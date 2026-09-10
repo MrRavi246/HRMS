@@ -1,0 +1,60 @@
+import { Request, Response } from 'express';
+import { LeaveService } from '../services/leave.service.js';
+import { sendSuccess, sendError } from '../utils/response.js';
+
+export class LeaveController {
+  static async getBalances(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const employeeId = req.user!.employee?.id || 'emp-demo';
+
+      const balances = await LeaveService.getBalances(companyId, employeeId);
+      return sendSuccess(res, balances, 'Leave balances retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch leave balances', 500, error.message);
+    }
+  }
+
+  static async getRequests(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const isManager = ['super_admin', 'hr_manager', 'department_manager'].includes(req.user!.role);
+      const employeeId = req.user!.employee?.id;
+
+      const requests = await LeaveService.getRequests(companyId, employeeId, isManager);
+      return sendSuccess(res, requests, 'Leave requests retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch leave requests', 500, error.message);
+    }
+  }
+
+  static async apply(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const employeeId = req.user!.employee?.id;
+
+      if (!employeeId) {
+        return sendError(res, 'No employee record linked to account', 400);
+      }
+
+      const leave = await LeaveService.applyLeave(companyId, employeeId, req.body);
+      return sendSuccess(res, leave, 'Leave application submitted successfully', 201);
+    } catch (error: any) {
+      return sendError(res, 'Failed to submit leave request', 500, error.message);
+    }
+  }
+
+  static async updateStatus(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const approverId = req.user!.id;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const { status, rejectionReason } = req.body;
+
+      const updated = await LeaveService.updateStatus(companyId, id, status, approverId, rejectionReason);
+      return sendSuccess(res, updated, `Leave request marked as ${status}`);
+    } catch (error: any) {
+      return sendError(res, 'Failed to update leave status', 500, error.message);
+    }
+  }
+}

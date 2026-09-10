@@ -1,0 +1,773 @@
+import React, { useState } from 'react';
+import { useHRMS } from '../../context/HRMSContext';
+import {
+  Plus,
+  ArrowUpRight,
+  ChevronDown,
+  MoreHorizontal,
+  Sparkles,
+  CheckCircle2,
+  TrendingUp,
+  CreditCard,
+  Building,
+  Clock,
+  CalendarCheck,
+  Users,
+  MapPin,
+  FileText,
+  Briefcase,
+  Check,
+  X,
+  Award,
+  AlertCircle,
+  Cake,
+  PartyPopper,
+  Zap,
+  Activity,
+  UserPlus,
+  ArrowDownRight,
+  PieChart,
+  BarChart3,
+  Calendar,
+} from 'lucide-react';
+
+export const FynixDashboard: React.FC = () => {
+  const {
+    currentUser,
+    activeRole,
+    isCheckedIn,
+    handleToggleCheckIn,
+    workingSeconds,
+    candidates,
+    setModalState,
+    showToast,
+    leaveRequests,
+    approveLeaveRequest,
+    rejectLeaveRequest,
+  } = useHRMS();
+
+  const [selectedMonth, setSelectedMonth] = useState('Aug');
+  const [funnelStageHover, setFunnelStageHover] = useState<string | null>(null);
+
+  const attendanceTrends = [
+    { name: 'Jan', present: 85, overtime: 25 },
+    { name: 'Feb', present: 90, overtime: 30 },
+    { name: 'Mar', present: 88, overtime: 35 },
+    { name: 'Apr', present: 92, overtime: 20 },
+    { name: 'May', present: 94, overtime: 40 },
+    { name: 'Jun', present: 91, overtime: 25 },
+    { name: 'Jul', present: 95, overtime: 30 },
+    { name: 'Aug', present: 96, overtime: 45, active: true },
+    { name: 'Sep', present: 89, overtime: 35 },
+    { name: 'Oct', present: 93, overtime: 25 },
+    { name: 'Nov', present: 90, overtime: 30 },
+    { name: 'Dec', present: 87, overtime: 20 },
+  ];
+
+  // 6-Month Payroll Expenditure Wave Points
+  const payrollMonths = [
+    { month: 'Mar', amount: '₹4.10 Cr', height: 48, staff: 398 },
+    { month: 'Apr', amount: '₹4.25 Cr', height: 56, staff: 405 },
+    { month: 'May', amount: '₹4.38 Cr', height: 64, staff: 412 },
+    { month: 'Jun', amount: '₹4.50 Cr', height: 72, staff: 418 },
+    { month: 'Jul', amount: '₹4.68 Cr', height: 82, staff: 422 },
+    { month: 'Aug', amount: '₹4.82 Cr', height: 94, staff: 428, active: true },
+  ];
+
+  // Hiring Funnel Conversion Data
+  const hiringFunnel = [
+    { stage: 'Applications', count: 184, rate: '100%', color: '#111214', width: '100%' },
+    { stage: 'AI Screened', count: 76, rate: '41.3%', color: '#3B82F6', width: '75%' },
+    { stage: 'Tech Round', count: 28, rate: '36.8%', color: '#65A30D', width: '52%' },
+    { stage: 'HR Interview', count: 12, rate: '42.8%', color: '#84CC16', width: '36%' },
+    { stage: 'Offers Extended', count: 8, rate: '66.6%', color: '#A3E635', width: '24%' },
+  ];
+
+  // Live Hourly Punch Density (Office Floor Flow)
+  const hourlyTraffic = [
+    { time: '08:00', in: 12, out: 0, peak: false },
+    { time: '09:00', in: 148, out: 2, peak: true },
+    { time: '10:00', in: 196, out: 5, peak: true },
+    { time: '11:00', in: 34, out: 8, peak: false },
+    { time: '13:00', in: 18, out: 22, peak: false },
+    { time: '15:00', in: 10, out: 14, peak: false },
+    { time: '17:00', in: 4, out: 42, peak: false },
+    { time: '18:00', in: 2, out: 186, peak: true },
+    { time: '19:00', in: 0, out: 112, peak: true },
+  ];
+
+  const recentLogs = [
+    {
+      id: 'log-1',
+      name: 'Aarav Sharma',
+      role: 'VP of Engineering',
+      department: 'Product & Tech',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:12 AM',
+      punchOut: '06:15 PM',
+      hours: '09h 03m',
+      status: 'Present',
+      statusType: 'present',
+    },
+    {
+      id: 'log-2',
+      name: 'Sneha Patel',
+      role: 'Head of People Operations',
+      department: 'Human Resources',
+      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:05 AM',
+      punchOut: '06:00 PM',
+      hours: '08h 55m',
+      status: 'Present',
+      statusType: 'present',
+    },
+    {
+      id: 'log-3',
+      name: 'Rohan Mehra',
+      role: 'Principal Product Designer',
+      department: 'Design Studio',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:48 AM',
+      punchOut: '06:30 PM',
+      hours: '08h 42m',
+      status: 'Late Mark',
+      statusType: 'late',
+    },
+    {
+      id: 'log-4',
+      name: 'Vikram Sengupta',
+      role: 'Senior Full Stack Engineer',
+      department: 'Engineering',
+      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:05 AM',
+      punchOut: '07:30 PM',
+      hours: '10h 25m',
+      status: 'Present',
+      statusType: 'present',
+    },
+  ];
+
+  return (
+    <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
+      {/* ======================================================== */}
+      {/* 1. TOP ROW: HERO CARD + WORKFORCE GAUGES + DONUT CHART    */}
+      {/* ======================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* LIME-GREEN HERO CARD (Col span 4) */}
+        <div
+          className="lg:col-span-4 rounded-3xl p-6 lg:p-7 relative overflow-hidden shadow-soft flex flex-col justify-between text-primaryText min-h-[220px]"
+          style={{
+            background: 'linear-gradient(135deg, #B7F544 0%, #8BE01A 50%, #40C034 100%)',
+          }}
+        >
+          {/* Organic wave graphic */}
+          <div className="absolute right-0 bottom-0 pointer-events-none opacity-25">
+            <svg width="220" height="180" viewBox="0 0 220 180" fill="none">
+              <path
+                d="M10 180C40 120 120 160 160 100C200 40 240 60 260 0"
+                stroke="#111318"
+                strokeWidth="14"
+                strokeLinecap="round"
+              />
+              <path
+                d="M40 180C70 130 140 170 180 110C220 50 250 70 270 10"
+                stroke="#111318"
+                strokeWidth="8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+
+          <div className="z-10">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black tracking-wide uppercase text-[#111318]/90">
+                {activeRole === 'employee' ? 'My Available Salary Balance' : 'Active Workforce Headcount'}
+              </span>
+              <button
+                onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
+                className="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-[#111318] flex items-center justify-center transition-all shadow-xs"
+                title="Quick Action"
+              >
+                <Plus className="w-4 h-4 stroke-[3]" />
+              </button>
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl font-black text-[#111318] tracking-tight font-sans mt-1">
+              {activeRole === 'employee' ? '₹1,23,600' : '428 Staff'}{' '}
+              <span className="text-sm font-black text-[#111318]/70">
+                {activeRole === 'employee' ? 'INR' : 'Active'}
+              </span>
+            </h2>
+            <p className="text-[11px] font-bold text-[#111318]/80 mt-1">
+              92.1% On-Duty Today • 3 Branches Synced
+            </p>
+          </div>
+
+          {/* Action Pills inside Hero */}
+          <div className="flex items-center gap-3 mt-6 z-10">
+            <button
+              onClick={handleToggleCheckIn}
+              className="flex-1 py-3 px-4 rounded-full bg-white hover:bg-slate-50 text-[#111318] font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all"
+            >
+              <span>{isCheckedIn ? 'Clock Out' : 'Clock In'}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+            </button>
+
+            <button
+              onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
+              className="flex-1 py-3 px-4 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all"
+            >
+              <span>Apply Leave</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#A3E635] stroke-[2.5]" />
+            </button>
+          </div>
+        </div>
+
+        {/* WORKFORCE HEALTH & RETENTION RADIAL GAUGE CARD (Col span 4) */}
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-2xl bg-[#A3E635]/20 text-[#3F6212] flex items-center justify-center font-bold">
+                <Activity className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-primaryText">Workforce Health & Retention</h3>
+                <p className="text-[10px] text-secondaryText">Organizational stability & tenure</p>
+              </div>
+            </div>
+            <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full border border-emerald-200/60">
+              Optimal
+            </span>
+          </div>
+
+          {/* Semi-Circle SVG Radial Gauge */}
+          <div className="flex flex-col items-center justify-center my-3">
+            <div className="relative w-52 h-28 flex items-end justify-center">
+              <svg className="w-52 h-28" viewBox="0 0 200 115">
+                <defs>
+                  <linearGradient id="retentionGaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#111214" />
+                    <stop offset="50%" stopColor="#65A30D" />
+                    <stop offset="100%" stopColor="#A3E635" />
+                  </linearGradient>
+                </defs>
+                {/* Background Track Arc */}
+                <path
+                  d="M 25 100 A 75 75 0 0 1 175 100"
+                  fill="none"
+                  stroke="#F1F5F9"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                />
+                {/* Active Progress Arc */}
+                <path
+                  d="M 25 100 A 75 75 0 0 1 175 100"
+                  fill="none"
+                  stroke="url(#retentionGaugeGrad)"
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  strokeDasharray="235.62"
+                  strokeDashoffset="12.25"
+                />
+              </svg>
+
+              <div className="absolute inset-x-0 bottom-1 flex flex-col items-center justify-center">
+                <span className="text-3xl font-black text-[#111318] tracking-tight font-sans leading-none">
+                  94.8%
+                </span>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mt-1">
+                  Retention Index
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Sub Metrics Strip */}
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+            <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+              <span className="text-[9px] font-bold text-slate-400 block uppercase tracking-wider">e-NPS Score</span>
+              <span className="text-xs font-black text-emerald-700 mt-0.5 block">+68 High</span>
+            </div>
+            <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+              <span className="text-[9px] font-bold text-slate-400 block uppercase tracking-wider">Monthly Attrition</span>
+              <span className="text-xs font-black text-[#111318] mt-0.5 block">1.2% Low</span>
+            </div>
+            <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+              <span className="text-[9px] font-bold text-slate-400 block uppercase tracking-wider">Avg Tenure</span>
+              <span className="text-xs font-black text-[#111318] mt-0.5 block">3.4 Years</span>
+            </div>
+          </div>
+        </div>
+
+        {/* DEPARTMENT HEADCOUNT SEGMENTED DONUT CHART (Col span 4) */}
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-border/80 p-6 shadow-soft flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-slate-100 text-primaryText flex items-center justify-center">
+                <PieChart className="w-4 h-4 text-[#65A30D]" />
+              </div>
+              <h3 className="text-sm font-extrabold text-primaryText">Department Distribution</h3>
+            </div>
+            <span className="text-xs font-bold text-secondaryText">4 Teams</span>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 my-2">
+            {/* SVG Donut */}
+            <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+              <svg className="w-28 h-28 -rotate-90" viewBox="0 0 36 36">
+                {/* Tech (48%) */}
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#111214" strokeWidth="4" strokeDasharray="48 100" strokeDashoffset="0" />
+                {/* Sales (24%) */}
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#65A30D" strokeWidth="4" strokeDasharray="24 100" strokeDashoffset="-48" />
+                {/* Product (16%) */}
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#3B82F6" strokeWidth="4" strokeDasharray="16 100" strokeDashoffset="-72" />
+                {/* Ops (12%) */}
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#F59E0B" strokeWidth="4" strokeDasharray="12 100" strokeDashoffset="-88" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-base font-black text-primaryText leading-none">428</span>
+                <span className="text-[8px] font-bold text-secondaryText uppercase mt-0.5">Staff</span>
+              </div>
+            </div>
+
+            {/* Legend & Percentages */}
+            <div className="flex-1 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="flex items-center gap-1.5 text-secondaryText">
+                  <span className="w-2 h-2 rounded-full bg-[#111214]"></span> Engineering
+                </span>
+                <strong className="font-black text-primaryText">205 (48%)</strong>
+              </div>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="flex items-center gap-1.5 text-secondaryText">
+                  <span className="w-2 h-2 rounded-full bg-[#65A30D]"></span> Sales & Mktg
+                </span>
+                <strong className="font-black text-primaryText">102 (24%)</strong>
+              </div>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="flex items-center gap-1.5 text-secondaryText">
+                  <span className="w-2 h-2 rounded-full bg-[#3B82F6]"></span> Product & UX
+                </span>
+                <strong className="font-black text-primaryText">68 (16%)</strong>
+              </div>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="flex items-center gap-1.5 text-secondaryText">
+                  <span className="w-2 h-2 rounded-full bg-[#F59E0B]"></span> Operations
+                </span>
+                <strong className="font-black text-primaryText">53 (12%)</strong>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={() => showToast('Viewing detailed org hierarchy chart...')}
+            className="w-full py-1.5 px-3 rounded-full bg-slate-50 hover:bg-slate-100 text-[#111214] font-bold text-[11px] border border-slate-200 text-center transition-colors mt-1"
+          >
+            Explore Complete Org Chart →
+          </button>
+        </div>
+      </div>
+
+      {/* ======================================================== */}
+      {/* 2. MIDDLE ROW: ATTENDANCE CHART + PAYROLL BURN + FUNNEL   */}
+      {/* ======================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* 12-MONTH ATTENDANCE & OVERTIME BAR CHART (Col span 5) */}
+        <div className="lg:col-span-5 bg-white rounded-3xl border border-border/80 p-6 shadow-soft flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-slate-100 flex items-center justify-center">
+                  <BarChart3 className="w-4 h-4 text-[#65A30D]" />
+                </div>
+                <h3 className="text-sm font-extrabold text-primaryText">Attendance & Overtime Histogram</h3>
+              </div>
+              <span className="text-xs font-bold text-secondaryText">Year 2026</span>
+            </div>
+
+            <div className="flex items-baseline justify-between mb-3">
+              <div>
+                <p className="text-[10px] font-semibold text-secondaryText">Workforce Consistency</p>
+                <h4 className="text-xl font-black text-primaryText">96.4% On-Time</h4>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] font-bold text-secondaryText">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm bg-[#111214]"></span> Present
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm bg-[#84CC16]"></span> Overtime
+                </span>
+              </div>
+            </div>
+
+            {/* 12-Month Bar Chart Container */}
+            <div className="relative pt-2">
+              <div className="relative h-40 border-b border-slate-200 flex items-end justify-between px-1">
+                {/* Horizontal Guide Lines */}
+                <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-30">
+                  <div className="w-full border-b border-dashed border-slate-300"></div>
+                  <div className="w-full border-b border-dashed border-slate-300"></div>
+                  <div className="w-full border-b border-dashed border-slate-300"></div>
+                </div>
+
+                {attendanceTrends.map((m) => (
+                  <div
+                    key={m.name}
+                    className="relative flex flex-col items-center gap-1.5 h-full justify-end flex-1 max-w-[34px] px-0.5 group cursor-pointer z-10"
+                    onClick={() => {
+                      setSelectedMonth(m.name);
+                      showToast(`Selected ${m.name} 2026: ${m.present}% attendance rate`);
+                    }}
+                  >
+                    <div
+                      className={`w-full h-32 rounded-xl flex items-end justify-center gap-0.5 p-1 transition-all ${
+                        m.name === selectedMonth
+                          ? 'bg-slate-200/90 ring-2 ring-[#111214]/20'
+                          : 'bg-slate-100/80 hover:bg-slate-200/60'
+                      }`}
+                    >
+                      <div
+                        className="w-2 sm:w-2.5 rounded-full transition-all"
+                        style={{ height: `${m.present}%`, backgroundColor: '#111214' }}
+                      />
+                      <div
+                        className="w-2 sm:w-2.5 rounded-full transition-all"
+                        style={{ height: `${m.overtime}%`, backgroundColor: '#84CC16' }}
+                      />
+                    </div>
+                    <span
+                      className={`text-[9px] font-bold ${
+                        m.name === selectedMonth ? 'text-[#111214] font-black' : 'text-slate-400'
+                      }`}
+                    >
+                      {m.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* PAYROLL & SALARY EXPENDITURE TREND (Col span 4) */}
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-border/80 p-6 shadow-soft flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+                  <CreditCard className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm font-extrabold text-primaryText">Payroll Expenditure Trajectory</h3>
+              </div>
+              <span className="text-xs font-bold text-brandGreen-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                ↗ +17.5% YoY
+              </span>
+            </div>
+
+            <div className="flex items-baseline justify-between mb-4">
+              <div>
+                <p className="text-[10px] font-semibold text-secondaryText">Current Monthly Cycle</p>
+                <h4 className="text-xl font-black text-primaryText">₹4.82 Cr</h4>
+              </div>
+              <span className="text-[11px] font-bold text-secondaryText font-mono">
+                Avg CTC: ₹1.12L
+              </span>
+            </div>
+
+            {/* 6-Month Expenditure Area Visualization */}
+            <div className="space-y-2 pt-1">
+              {payrollMonths.map((p) => (
+                <div key={p.month} className="space-y-1">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span className="text-slate-500 text-[11px]">{p.month} 2026 ({p.staff} Staff)</span>
+                    <span className="text-[#111214] text-[11px] font-black">{p.amount}</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${p.height}%`,
+                        backgroundColor: p.active ? '#111214' : '#65A30D',
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* HIRING VELOCITY & ATS CONVERSION FUNNEL (Col span 3) */}
+        <div className="lg:col-span-3 bg-white rounded-3xl border border-border/80 p-6 shadow-soft flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-blue-50 text-brandBlue-700 flex items-center justify-center">
+                  <UserPlus className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm font-extrabold text-primaryText">ATS Hiring Funnel</h3>
+              </div>
+              <span className="text-xs font-bold text-secondaryText">6 Openings</span>
+            </div>
+
+            <p className="text-xs text-secondaryText mb-4">
+              Stage-by-stage candidate progression & conversion rate
+            </p>
+
+            {/* Funnel Step-Down Bars */}
+            <div className="space-y-2.5">
+              {hiringFunnel.map((step) => (
+                <div
+                  key={step.stage}
+                  className="space-y-1 group cursor-pointer"
+                  onMouseEnter={() => setFunnelStageHover(step.stage)}
+                  onMouseLeave={() => setFunnelStageHover(null)}
+                  onClick={() => showToast(`Opening candidates in ${step.stage} stage`)}
+                >
+                  <div className="flex justify-between text-[11px] font-bold">
+                    <span className="text-secondaryText group-hover:text-primaryText transition-colors">
+                      {step.stage}
+                    </span>
+                    <span className="text-primaryText font-black">
+                      {step.count} ({step.rate})
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-300 group-hover:brightness-90"
+                      style={{
+                        width: step.width,
+                        backgroundColor: step.color,
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={() => setModalState((prev) => ({ ...prev, candidateProfile: candidates[0] }))}
+            className="w-full py-2 px-3 rounded-full text-white font-bold text-xs flex items-center justify-center gap-1 mt-4 hover:bg-slate-800 transition-colors"
+            style={{ backgroundColor: '#111214' }}
+          >
+            <span>Review Candidate Dossiers</span>
+            <ArrowUpRight className="w-3 h-3 text-[#A3E635]" />
+          </button>
+        </div>
+      </div>
+
+      {/* ======================================================== */}
+      {/* 3. BOTTOM ROW: HOURLY PEAKS + ATTENDANCE + APPROVALS      */}
+      {/* ======================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* HOURLY BIOMETRIC PUNCH TRAFFIC WAVE (Col span 4) */}
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-border/80 p-6 shadow-soft flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm font-extrabold text-primaryText">Hourly Office Density Wave</h3>
+              </div>
+              <span className="text-xs font-bold text-[#65A30D] bg-emerald-50 px-2 py-0.5 rounded-full">
+                Live Today
+              </span>
+            </div>
+
+            <p className="text-xs text-secondaryText mb-4">
+              Real-time biometric punch spikes during shift check-in & check-out
+            </p>
+
+            {/* Hourly Punch Bars */}
+            <div className="h-32 flex items-end justify-between gap-1 border-b border-slate-200 pb-2">
+              {hourlyTraffic.map((h) => {
+                const heightPct = Math.min(100, Math.max(12, (h.in + h.out) / 2));
+                return (
+                  <div key={h.time} className="flex flex-col items-center gap-1.5 flex-1 group">
+                    <div
+                      className={`w-full rounded-t-lg transition-all ${
+                        h.peak ? 'bg-[#111214] group-hover:bg-[#65A30D]' : 'bg-slate-200'
+                      }`}
+                      style={{ height: `${heightPct}%` }}
+                      title={`${h.time}: ${h.in} Checked In, ${h.out} Checked Out`}
+                    />
+                    <span className="text-[8px] font-mono text-slate-400 font-bold">{h.time.slice(0, 2)}h</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-secondaryText pt-3">
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#111214]"></span> Morning Peak: <strong>09:00 - 10:00 AM</strong>
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#65A30D]"></span> Evening: <strong>06:00 - 07:30 PM</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* RECENT LIVE ATTENDANCE LOG (Col span 4) */}
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-border/80 p-6 shadow-soft flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-extrabold text-primaryText">Live Attendance Register</h3>
+              <span className="text-xs font-bold text-secondaryText">Today (30 Aug)</span>
+            </div>
+
+            <div className="space-y-3">
+              {recentLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-100/60 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img src={log.avatar} alt={log.name} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-primaryText truncate">{log.name}</p>
+                      <p className="text-[10px] text-secondaryText truncate">{log.department}</p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-xs font-mono font-bold text-primaryText">{log.punchIn}</p>
+                    <span
+                      className={`text-[9px] font-black px-1.5 py-0.2 rounded ${
+                        log.statusType === 'present'
+                          ? 'bg-emerald-50 text-brandGreen-700'
+                          : 'bg-amber-50 text-amber-700'
+                      }`}
+                    >
+                      {log.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* HR ACTION CENTER / PENDING APPROVALS QUEUE (Col span 4) */}
+        <div className="lg:col-span-4 bg-white rounded-3xl border border-border/80 p-6 shadow-soft flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                  <AlertCircle className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm font-extrabold text-primaryText">Pending Approvals Queue</h3>
+              </div>
+              <span className="text-[10px] font-black bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200/60">
+                12 Items
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {/* Leave Request Item */}
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded">
+                      Leave
+                    </span>
+                    <p className="text-xs font-bold text-primaryText truncate">Aarav Sharma</p>
+                  </div>
+                  <p className="text-[10px] text-secondaryText truncate mt-0.5">
+                    2 Days Casual Leave (Sep 04 - 05)
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => {
+                      approveLeaveRequest('lr-1');
+                      showToast('Approved leave request for Aarav Sharma');
+                    }}
+                    className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                  <button
+                    onClick={() => {
+                      rejectLeaveRequest('lr-1');
+                      showToast('Rejected leave request');
+                    }}
+                    className="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 flex items-center justify-center"
+                  >
+                    <X className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Attendance Regularization Item */}
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-black text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded">
+                      Punch Fix
+                    </span>
+                    <p className="text-xs font-bold text-primaryText truncate">Rohan Mehra</p>
+                  </div>
+                  <p className="text-[10px] text-secondaryText truncate mt-0.5">
+                    Missed Out-Punch (28 Aug)
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => showToast('Approved punch regularization for Rohan Mehra')}
+                    className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                  <button
+                    onClick={() => showToast('Rejected regularization request')}
+                    className="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 flex items-center justify-center"
+                  >
+                    <X className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Expense Claim Item */}
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
+                      Expense
+                    </span>
+                    <p className="text-xs font-bold text-primaryText truncate">Sneha Patel</p>
+                  </div>
+                  <p className="text-[10px] text-secondaryText truncate mt-0.5">
+                    Client Dinner (₹4,250)
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => showToast('Approved reimbursement of ₹4,250 for Sneha Patel')}
+                    className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                  <button
+                    onClick={() => showToast('Rejected expense claim')}
+                    className="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 flex items-center justify-center"
+                  >
+                    <X className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => showToast('Opening bulk approval queue...')}
+              className="w-full py-2.5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs transition-colors mt-3 shadow-xs"
+            >
+              Review All Approvals (12) →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

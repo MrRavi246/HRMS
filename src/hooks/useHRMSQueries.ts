@@ -1,0 +1,235 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  employeeService,
+  adminService,
+  attendanceService,
+  leaveService,
+  payrollService,
+  expenseService,
+  taskService,
+} from '../services/api';
+
+// ==================== EMPLOYEES ====================
+export const useEmployeesQuery = (filters?: { department?: string; status?: string; search?: string }) => {
+  return useQuery({
+    queryKey: ['employees', filters],
+    queryFn: async () => {
+      const res = await employeeService.getEmployees(filters);
+      return res.data;
+    },
+    staleTime: 60 * 1000,
+  });
+};
+
+export const useEmployeeDetailQuery = (id: string) => {
+  return useQuery({
+    queryKey: ['employee', id],
+    queryFn: async () => {
+      const res = await employeeService.getEmployeeById(id);
+      return res.data;
+    },
+    enabled: !!id,
+  });
+};
+
+// ==================== ADMIN & ORG ====================
+export const useAdminUsersQuery = () => {
+  return useQuery({
+    queryKey: ['admin-users'],
+    queryFn: async () => {
+      const res = await adminService.getUsers();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useDepartmentsQuery = () => {
+  return useQuery({
+    queryKey: ['departments'],
+    queryFn: async () => {
+      const res = await adminService.getDepartments();
+      return res.data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+export const useOrgHierarchyQuery = () => {
+  return useQuery({
+    queryKey: ['org-hierarchy'],
+    queryFn: async () => {
+      const res = await adminService.getOrgHierarchy();
+      return res.data;
+    },
+    staleTime: 10 * 60 * 1000,
+  });
+};
+
+export const useAuditLogsQuery = () => {
+  return useQuery({
+    queryKey: ['audit-logs'],
+    queryFn: async () => {
+      const res = await adminService.getAuditLogs();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useCreateUserMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: adminService.createUser,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+};
+
+export const useToggleUserStatusMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => adminService.toggleUserStatus(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+};
+
+// ==================== ATTENDANCE ====================
+export const useAttendanceQuery = () => {
+  return useQuery({
+    queryKey: ['attendance'],
+    queryFn: async () => {
+      const res = await attendanceService.getAttendance();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const usePunchMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ type, location }: { type: 'in' | 'out'; location?: string }) =>
+      attendanceService.punch(type, location),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+    },
+  });
+};
+
+export const useRegularizeMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: attendanceService.regularize,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+    },
+  });
+};
+
+// ==================== LEAVES ====================
+export const useLeaveBalancesQuery = () => {
+  return useQuery({
+    queryKey: ['leave-balances'],
+    queryFn: async () => {
+      const res = await leaveService.getBalances();
+      return res.data;
+    },
+    staleTime: 2 * 60 * 1000,
+  });
+};
+
+export const useLeaveRequestsQuery = () => {
+  return useQuery({
+    queryKey: ['leave-requests'],
+    queryFn: async () => {
+      const res = await leaveService.getRequests();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useApplyLeaveMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: leaveService.apply,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['leave-requests'] });
+      queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+    },
+  });
+};
+
+// ==================== PAYROLL ====================
+export const usePayslipsQuery = () => {
+  return useQuery({
+    queryKey: ['payslips'],
+    queryFn: async () => {
+      const res = await payrollService.getPayslips();
+      return res.data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+// ==================== EXPENSES ====================
+export const useExpenseClaimsQuery = () => {
+  return useQuery({
+    queryKey: ['expenses'],
+    queryFn: async () => {
+      const res = await expenseService.getClaims();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useSubmitExpenseMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: expenseService.submit,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['expenses'] });
+    },
+  });
+};
+
+// ==================== TASKS ====================
+export const useTasksQuery = () => {
+  return useQuery({
+    queryKey: ['tasks'],
+    queryFn: async () => {
+      const res = await taskService.getTasks();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useCreateTaskMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: taskService.create,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    },
+  });
+};
+
+export const useToggleTaskMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (taskId: string) => taskService.toggle(taskId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    },
+  });
+};

@@ -1,0 +1,152 @@
+export type Role = 'super_admin' | 'hr_manager' | 'department_manager' | 'employee';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string;
+  role: Role;
+  employeeCode: string;
+  department: string;
+  designation: string;
+  branch: string;
+  reportingManager: string;
+  joiningDate: string;
+  phone: string;
+  shift: string;
+}
+
+export type AttendanceStatus = 'present' | 'absent' | 'late' | 'half_day' | 'on_leave' | 'holiday' | 'weekly_off';
+
+export interface AttendanceRecord {
+  id: string;
+  date: string;
+  punchIn: string;
+  punchOut: string;
+  workingHours: string;
+  status: AttendanceStatus;
+  location: string;
+  geofenceValid: boolean;
+  regularizationStatus?: 'none' | 'pending' | 'approved' | 'rejected';
+  regularizationReason?: string;
+}
+
+export interface LeaveBalance {
+  type: 'CL' | 'SL' | 'PL' | 'LOP' | 'Comp-Off';
+  name: string;
+  allocated: number;
+  used: number;
+  pending: number;
+  remaining: number;
+}
+
+export interface LeaveRequest {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  avatar: string;
+  department: string;
+  type: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  appliedOn: string;
+}
+
+export interface PayslipItem {
+  id: string;
+  month: string;
+  year: number;
+  grossSalary: number;
+  basicSalary: number;
+  hra: number;
+  conveyance: number;
+  specialAllowance: number;
+  pf: number;
+  pt: number;
+  tds: number;
+  loanEmi: number;
+  netSalary: number;
+  status: 'paid' | 'processed' | 'pending';
+  paidOn: string;
+}
+
+export interface JobOpening {
+  id: string;
+  title: string;
+  department: string;
+  location: string;
+  experience: string;
+  vacancies: number;
+  applicantsCount: number;
+  status: 'active' | 'draft' | 'closed';
+  salaryRange: string;
+}
+
+export interface Candidate {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  experience: string;
+  source: 'Naukri' | 'LinkedIn' | 'Career Portal' | 'Referral' | 'WorkIndia';
+  matchScore: number;
+  skills: string[];
+  status: 'recommended' | 'shortlisted' | 'in_interview' | 'offered' | 'rejected';
+  aiRecommendation: string;
+  avatar: string;
+}
+
+export interface ExpenseClaim {
+  id: string;
+  title: string;
+  category: 'Travel' | 'Food' | 'Hotel' | 'Fuel' | 'Internet' | 'Office';
+  amount: number;
+  date: string;
+  status: 'pending' | 'approved' | 'rejected' | 'paid';
+  receiptUrl?: string;
+  submittedBy: string;
+  avatar: string;
+}
+
+export interface CompanyAsset {
+  id: string;
+  assetCode: string;
+  name: string;
+  category: 'Laptop' | 'Desktop' | 'Mobile' | 'SIM' | 'Accessory';
+  serialNumber: string;
+  assignedTo: string;
+  assignedDate: string;
+  warrantyExpiry: string;
+  status: 'in_use' | 'available' | 'under_repair';
+}
+
+export type TaskType = 'task' | 'review_request' | 'approval_request' | 'delegation';
+
+export interface TaskItem {
+  id: string;
+  title: string;
+  description: string;
+  priority: 'urgent' | 'high' | 'medium' | 'low';
+  dueDate: string;
+  progress: number;
+  completed: boolean;
+  assignedTo: string;
+  createdBy?: string;
+  taskType?: TaskType;
+  reviewer?: string;
+  reviewStatus?: 'none' | 'pending_review' | 'approved' | 'changes_requested';
+  subtasks: { id: string; title: string; done: boolean }[];
+}
+
+export interface AIInsight {
+  id: string;
+  title: string;
+  description: string;
+  type: 'recommendation' | 'alert' | 'prediction' | 'optimization';
+  score?: number;
+  actionLabel?: string;
+}

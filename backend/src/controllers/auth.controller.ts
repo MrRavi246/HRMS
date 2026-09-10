@@ -1,0 +1,52 @@
+import { Request, Response } from 'express';
+import { AuthService } from '../services/auth.service.js';
+import { sendSuccess, sendUnauthorized, sendError } from '../utils/response.js';
+
+export class AuthController {
+  static async login(req: Request, res: Response) {
+    try {
+      const { email, password, remember_me } = req.body;
+      const meta = {
+        ipAddress: req.ip || req.socket.remoteAddress,
+        userAgent: req.headers['user-agent'],
+      };
+
+      const result = await AuthService.login({ email, password, remember_me }, meta);
+      return sendSuccess(res, result, 'Authentication successful', 200);
+    } catch (error: any) {
+      if (error.message === 'INVALID_CREDENTIALS') {
+        return sendUnauthorized(res, 'Invalid work email or password');
+      }
+      if (error.message === 'ACCOUNT_SUSPENDED') {
+        return sendUnauthorized(res, 'Your enterprise access has been suspended. Please contact HR.');
+      }
+      return sendError(res, 'An unexpected authentication error occurred', 500, error.message);
+    }
+  }
+
+  static async me(req: Request, res: Response) {
+    try {
+      if (!req.user) {
+        return sendUnauthorized(res);
+      }
+      const profile = await AuthService.getProfile(req.user.id);
+      return sendSuccess(res, profile, 'Current profile retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to retrieve user profile', 500, error.message);
+    }
+  }
+
+  static async logout(req: Request, res: Response) {
+    try {
+      if (req.user) {
+        await AuthService.logout(req.user.id, {
+          ipAddress: req.ip,
+          userAgent: req.headers['user-agent'],
+        });
+      }
+      return sendSuccess(res, null, 'Session successfully terminated');
+    } catch (error: any) {
+      return sendError(res, 'Logout encountered an issue', 500, error.message);
+    }
+  }
+}

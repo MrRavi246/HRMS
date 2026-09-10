@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import { AdminController } from '../controllers/admin.controller.js';
+import { authenticate } from '../middleware/auth.middleware.js';
+import { authorize } from '../middleware/rbac.middleware.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { createUserSchema } from '../validators/admin.validator.js';
+
+const router = Router();
+
+router.use(authenticate);
+
+// Super Admin & HR Manager User Directory
+router.get('/users', authorize(['super_admin', 'hr_manager']), AdminController.getUsers);
+
+// Super Admin User Provisioning
+router.post('/users', authorize(['super_admin']), validate(createUserSchema), AdminController.createUser);
+router.post('/users/bulk', authorize(['super_admin']), AdminController.createBulkUsers);
+
+// Super Admin Access Status Toggle
+router.post('/users/:id/toggle-status', authorize(['super_admin']), AdminController.toggleUserStatus);
+
+// Organization Structure
+router.get('/departments', AdminController.getDepartments);
+router.post('/departments', authorize(['super_admin']), AdminController.createDepartment);
+router.get('/org-hierarchy', AdminController.getOrgHierarchy);
+
+// Super Admin Audit Logs
+router.get('/audit-logs', authorize(['super_admin']), AdminController.getAuditLogs);
+
+export default router;

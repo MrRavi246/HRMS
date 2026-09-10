@@ -1,0 +1,1054 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { TAB_ROUTES, PATH_TO_TAB } from '../routes/AppRouter';
+import {
+  User,
+  Role,
+  AttendanceRecord,
+  LeaveBalance,
+  LeaveRequest,
+  PayslipItem,
+  JobOpening,
+  Candidate,
+  ExpenseClaim,
+  CompanyAsset,
+  TaskItem,
+  AIInsight,
+} from '../types/hrms';
+
+import { authService, ApiResponse } from '../services/api';
+
+interface HRMSContextType {
+  currentUser: User;
+  activeRole: Role;
+  setActiveRole: (role: Role) => void;
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  
+  // Attendance Clock-in State
+  isCheckedIn: boolean;
+  checkInTime: string | null;
+  workingSeconds: number;
+  handleToggleCheckIn: () => void;
+
+  // Data Stores
+  attendanceRecords: AttendanceRecord[];
+  leaveBalances: LeaveBalance[];
+  leaveRequests: LeaveRequest[];
+  payslips: PayslipItem[];
+  jobOpenings: JobOpening[];
+  candidates: Candidate[];
+  expenseClaims: ExpenseClaim[];
+  assets: CompanyAsset[];
+  tasks: TaskItem[];
+  aiInsights: AIInsight[];
+
+  // Actions
+  addLeaveRequest: (req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>) => void;
+  approveLeaveRequest: (id: string) => void;
+  rejectLeaveRequest: (id: string) => void;
+  regularizeAttendance: (recordId: string, reason: string) => void;
+  addExpenseClaim: (claim: Omit<ExpenseClaim, 'id' | 'status' | 'submittedBy' | 'avatar'>) => void;
+  approveExpenseClaim: (id: string) => void;
+  toggleTaskCompletion: (taskId: string) => void;
+  toggleSubtask: (taskId: string, subtaskId: string) => void;
+  addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => void;
+  updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => void;
+
+  // Modals
+  modalState: {
+    applyLeave: boolean;
+    regularize: AttendanceRecord | null;
+    claimExpense: boolean;
+    createTask: boolean;
+    viewPayslip: PayslipItem | null;
+    candidateProfile: Candidate | null;
+    addEmployee: boolean;
+    createDepartment: boolean;
+  };
+  setModalState: React.Dispatch<React.SetStateAction<{
+    applyLeave: boolean;
+    regularize: AttendanceRecord | null;
+    claimExpense: boolean;
+    createTask: boolean;
+    viewPayslip: PayslipItem | null;
+    candidateProfile: Candidate | null;
+    addEmployee: boolean;
+    createDepartment: boolean;
+  }>>;
+
+  // Auth
+  isAuthenticated: boolean;
+  login: (email: string, password?: string, rememberMe?: boolean) => Promise<ApiResponse<any>>;
+  logout: () => Promise<void>;
+
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
+}
+
+export const DEMO_PERSONAS: Record<string, User> = {
+  'aarav.sharma@pulsecorp.io': {
+    id: 'usr-101',
+    name: 'Aarav Sharma',
+    email: 'aarav.sharma@pulsecorp.io',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    role: 'super_admin',
+    employeeCode: 'EMP-2048',
+    department: 'Product & Engineering',
+    designation: 'Staff Product Architect',
+    branch: 'Bengaluru Tech Park (HQ)',
+    reportingManager: 'Board of Directors',
+    joiningDate: '12 Jan 2022',
+    phone: '+91 98765 43210',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+  'sneha.patel@pulsecorp.io': {
+    id: 'usr-102',
+    name: 'Sneha Patel',
+    email: 'sneha.patel@pulsecorp.io',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+    role: 'hr_manager',
+    employeeCode: 'EMP-1024',
+    department: 'Human Resources',
+    designation: 'Senior HR Business Partner',
+    branch: 'Bengaluru Tech Park (HQ)',
+    reportingManager: 'Aarav Sharma (Staff Architect)',
+    joiningDate: '15 Jun 2022',
+    phone: '+91 98765 43211',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+  'rohan.mehra@pulsecorp.io': {
+    id: 'usr-103',
+    name: 'Rohan Mehra',
+    email: 'rohan.mehra@pulsecorp.io',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+    role: 'department_manager',
+    employeeCode: 'EMP-3012',
+    department: 'Engineering & Architecture',
+    designation: 'Director of Engineering',
+    branch: 'Bengaluru Tech Park (HQ)',
+    reportingManager: 'Aarav Sharma (Staff Architect)',
+    joiningDate: '01 Mar 2021',
+    phone: '+91 98765 43212',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+  'kamal.david@pulsecorp.io': {
+    id: 'usr-104',
+    name: 'Kamal David',
+    email: 'kamal.david@pulsecorp.io',
+    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+    role: 'employee',
+    employeeCode: 'EMP-4096',
+    department: 'Design & Experience',
+    designation: 'Lead Product Designer',
+    branch: 'Bengaluru Tech Park (HQ)',
+    reportingManager: 'Rohan Mehra (Engineering Director)',
+    joiningDate: '20 Aug 2023',
+    phone: '+91 98765 43213',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+};
+
+const defaultUser: User = DEMO_PERSONAS['aarav.sharma@pulsecorp.io'];
+
+const initialAttendance: AttendanceRecord[] = [
+  {
+    id: 'att-1',
+    date: '2026-08-30 (Today)',
+    punchIn: '09:28 AM',
+    punchOut: '--:--',
+    workingHours: '05h 42m',
+    status: 'present',
+    location: 'Bangalore Office (Geofence Verified)',
+    geofenceValid: true,
+    regularizationStatus: 'none',
+  },
+  {
+    id: 'att-2',
+    date: '2026-08-29 (Yesterday)',
+    punchIn: '09:35 AM',
+    punchOut: '06:45 PM',
+    workingHours: '09h 10m',
+    status: 'present',
+    location: 'Bangalore Office',
+    geofenceValid: true,
+    regularizationStatus: 'none',
+  },
+  {
+    id: 'att-3',
+    date: '2026-08-28',
+    punchIn: '10:15 AM',
+    punchOut: '06:30 PM',
+    workingHours: '08h 15m',
+    status: 'late',
+    location: 'Bangalore Office',
+    geofenceValid: true,
+    regularizationStatus: 'approved',
+    regularizationReason: 'Client site visit in morning',
+  },
+  {
+    id: 'att-4',
+    date: '2026-08-27',
+    punchIn: '09:20 AM',
+    punchOut: '06:35 PM',
+    workingHours: '09h 15m',
+    status: 'present',
+    location: 'Bangalore Office',
+    geofenceValid: true,
+    regularizationStatus: 'none',
+  },
+  {
+    id: 'att-5',
+    date: '2026-08-26',
+    punchIn: '--:--',
+    punchOut: '--:--',
+    workingHours: '00h 00m',
+    status: 'absent',
+    location: 'Not Recorded',
+    geofenceValid: false,
+    regularizationStatus: 'pending',
+    regularizationReason: 'Biometric server sync glitch',
+  },
+  {
+    id: 'att-6',
+    date: '2026-08-25',
+    punchIn: '09:30 AM',
+    punchOut: '06:30 PM',
+    workingHours: '09h 00m',
+    status: 'present',
+    location: 'Remote Work (Approved)',
+    geofenceValid: true,
+    regularizationStatus: 'none',
+  },
+];
+
+const initialLeaveBalances: LeaveBalance[] = [
+  { type: 'CL', name: 'Casual Leave', allocated: 12, used: 3, pending: 1, remaining: 8 },
+  { type: 'SL', name: 'Sick Leave', allocated: 10, used: 2, pending: 0, remaining: 8 },
+  { type: 'PL', name: 'Privilege / Paid Leave', allocated: 18, used: 5, pending: 0, remaining: 13 },
+  { type: 'Comp-Off', name: 'Compensatory Off', allocated: 4, used: 1, pending: 0, remaining: 3 },
+  { type: 'LOP', name: 'Loss of Pay (Unpaid)', allocated: 0, used: 0, pending: 0, remaining: 0 },
+];
+
+const initialLeaveRequests: LeaveRequest[] = [
+  {
+    id: 'lvr-1',
+    employeeId: 'EMP-2048',
+    employeeName: 'Aarav Sharma',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    department: 'Engineering',
+    type: 'Casual Leave',
+    startDate: '04 Sep 2026',
+    endDate: '05 Sep 2026',
+    days: 2,
+    reason: 'Family wedding event in native town',
+    status: 'pending',
+    appliedOn: '30 Aug 2026',
+  },
+  {
+    id: 'lvr-2',
+    employeeId: 'EMP-3012',
+    employeeName: 'Sneha Patel',
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+    department: 'Marketing',
+    type: 'Privilege Leave',
+    startDate: '10 Sep 2026',
+    endDate: '15 Sep 2026',
+    days: 5,
+    reason: 'Annual vacation trip',
+    status: 'approved',
+    appliedOn: '28 Aug 2026',
+  },
+  {
+    id: 'lvr-3',
+    employeeId: 'EMP-1890',
+    employeeName: 'Rohan Mehra',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+    department: 'Design',
+    type: 'Sick Leave',
+    startDate: '22 Aug 2026',
+    endDate: '23 Aug 2026',
+    days: 2,
+    reason: 'Viral fever rest advised by doctor',
+    status: 'approved',
+    appliedOn: '22 Aug 2026',
+  },
+];
+
+const initialPayslips: PayslipItem[] = [
+  {
+    id: 'pay-2026-07',
+    month: 'July',
+    year: 2026,
+    grossSalary: 145000,
+    basicSalary: 72500,
+    hra: 36250,
+    conveyance: 8000,
+    specialAllowance: 28250,
+    pf: 8700,
+    pt: 200,
+    tds: 12500,
+    loanEmi: 0,
+    netSalary: 123600,
+    status: 'paid',
+    paidOn: '31 Jul 2026',
+  },
+  {
+    id: 'pay-2026-06',
+    month: 'June',
+    year: 2026,
+    grossSalary: 145000,
+    basicSalary: 72500,
+    hra: 36250,
+    conveyance: 8000,
+    specialAllowance: 28250,
+    pf: 8700,
+    pt: 200,
+    tds: 12500,
+    loanEmi: 0,
+    netSalary: 123600,
+    status: 'paid',
+    paidOn: '30 Jun 2026',
+  },
+  {
+    id: 'pay-2026-05',
+    month: 'May',
+    year: 2026,
+    grossSalary: 145000,
+    basicSalary: 72500,
+    hra: 36250,
+    conveyance: 8000,
+    specialAllowance: 28250,
+    pf: 8700,
+    pt: 200,
+    tds: 12500,
+    loanEmi: 0,
+    netSalary: 123600,
+    status: 'paid',
+    paidOn: '31 May 2026',
+  },
+];
+
+const initialJobOpenings: JobOpening[] = [
+  {
+    id: 'job-1',
+    title: 'Senior Full Stack Engineer (React/Laravel)',
+    department: 'Engineering',
+    location: 'Bangalore (Hybrid)',
+    experience: '4 - 7 Years',
+    vacancies: 3,
+    applicantsCount: 48,
+    status: 'active',
+    salaryRange: '₹18 - ₹26 LPA',
+  },
+  {
+    id: 'job-2',
+    title: 'Product Design Lead (UI/UX)',
+    department: 'Design & UX',
+    location: 'Bangalore (On-site)',
+    experience: '5 - 8 Years',
+    vacancies: 1,
+    applicantsCount: 32,
+    status: 'active',
+    salaryRange: '₹22 - ₹30 LPA',
+  },
+  {
+    id: 'job-3',
+    title: 'HR Operations Executive',
+    department: 'People & Culture',
+    location: 'Mumbai (On-site)',
+    experience: '2 - 4 Years',
+    vacancies: 2,
+    applicantsCount: 65,
+    status: 'active',
+    salaryRange: '₹6 - ₹9 LPA',
+  },
+];
+
+const initialCandidates: Candidate[] = [
+  {
+    id: 'cand-1',
+    name: 'Vikram Sengupta',
+    role: 'Senior Full Stack Engineer',
+    email: 'vikram.sen@outlook.com',
+    phone: '+91 99887 76655',
+    experience: '5.5 Years',
+    source: 'LinkedIn',
+    matchScore: 96,
+    skills: ['React', 'TypeScript', 'Laravel', 'PostgreSQL', 'TailwindCSS', 'Redis'],
+    status: 'recommended',
+    aiRecommendation: '96% Strong Match. Exceptional expertise in React architecture, Laravel Eloquent and Redis caching. Recommended for immediate technical round.',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'cand-2',
+    name: 'Ananya Deshmukh',
+    role: 'Product Design Lead',
+    email: 'ananya.deshmukh@designhub.in',
+    phone: '+91 98221 34567',
+    experience: '6 Years',
+    source: 'Naukri',
+    matchScore: 92,
+    skills: ['Figma', 'Design Systems', 'Fintech UI', 'User Research', 'Prototyping'],
+    status: 'shortlisted',
+    aiRecommendation: '92% Strong Fit. Proven track record in B2B SaaS and Design Systems at Scale.',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'cand-3',
+    name: 'Karthik Raja',
+    role: 'Senior Full Stack Engineer',
+    email: 'karthik.raja@devmail.com',
+    phone: '+91 97110 88223',
+    experience: '4 Years',
+    source: 'Career Portal',
+    matchScore: 84,
+    skills: ['React', 'Node.js', 'MySQL', 'Docker'],
+    status: 'in_interview',
+    aiRecommendation: '84% Good Match. Solid backend background, minor gap in advanced state management.',
+    avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80',
+  },
+];
+
+const initialExpenses: ExpenseClaim[] = [
+  {
+    id: 'exp-1',
+    title: 'Client Meeting Dinner at Leela Palace',
+    category: 'Food',
+    amount: 4250,
+    date: '28 Aug 2026',
+    status: 'pending',
+    submittedBy: 'Aarav Sharma',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'exp-2',
+    title: 'Uber to Airport for Mumbai Client Demo',
+    category: 'Travel',
+    amount: 1840,
+    date: '25 Aug 2026',
+    status: 'approved',
+    submittedBy: 'Aarav Sharma',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  },
+  {
+    id: 'exp-3',
+    title: 'Home High-Speed Fiber Internet Bill',
+    category: 'Internet',
+    amount: 1499,
+    date: '20 Aug 2026',
+    status: 'paid',
+    submittedBy: 'Aarav Sharma',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  },
+];
+
+const initialAssets: CompanyAsset[] = [
+  {
+    id: 'ast-1',
+    assetCode: 'AST-LPT-0428',
+    name: 'Apple MacBook Pro M3 Pro (16-inch, 36GB RAM, 1TB SSD)',
+    category: 'Laptop',
+    serialNumber: 'C02G901XMD6R',
+    assignedTo: 'Aarav Sharma',
+    assignedDate: '12 Jan 2024',
+    warrantyExpiry: '11 Jan 2027',
+    status: 'in_use',
+  },
+  {
+    id: 'ast-2',
+    assetCode: 'AST-MON-0812',
+    name: 'Dell UltraSharp 27" 4K USB-C Hub Monitor',
+    category: 'Desktop',
+    serialNumber: 'CN-0K793H-74261',
+    assignedTo: 'Aarav Sharma',
+    assignedDate: '15 Feb 2024',
+    warrantyExpiry: '14 Feb 2027',
+    status: 'in_use',
+  },
+  {
+    id: 'ast-3',
+    assetCode: 'AST-SIM-0199',
+    name: 'Airtel Corporate Postpaid SIM (Unlimited 5G Data)',
+    category: 'SIM',
+    serialNumber: '899187239100234',
+    assignedTo: 'Aarav Sharma',
+    assignedDate: '12 Jan 2024',
+    warrantyExpiry: 'Lifetime Corporate',
+    status: 'in_use',
+  },
+];
+
+const initialTasks: TaskItem[] = [
+  {
+    id: 'tsk-1',
+    title: 'Q3 Mobile App Design Review & UX Sign-off',
+    description: 'Review updated Figma high-fidelity wireframes and prototype before engineering kickoff.',
+    priority: 'urgent',
+    dueDate: '02 Sep 2026',
+    progress: 75,
+    completed: false,
+    assignedTo: 'Rohan Mehra',
+    createdBy: 'Kamal David',
+    taskType: 'review_request',
+    reviewer: 'Rohan Mehra (Director of Engineering)',
+    reviewStatus: 'pending_review',
+    subtasks: [
+      { id: 'st-1', title: 'Review Dark Mode glassmorphic tokens', done: true },
+      { id: 'st-2', title: 'Verify responsive bottom-sheet animations', done: true },
+      { id: 'st-3', title: 'Sign off accessibility contrast ratios', done: false },
+    ],
+  },
+  {
+    id: 'tsk-2',
+    title: 'Finalize Database Schema for Shift Attendance Geofencing',
+    description: 'Ensure spatial coordinates and GPS polygon boundaries conform to PostgreSQL / MySQL index standards.',
+    priority: 'high',
+    dueDate: '04 Sep 2026',
+    progress: 50,
+    completed: false,
+    assignedTo: 'Aarav Sharma',
+    createdBy: 'Vikram Roy',
+    taskType: 'review_request',
+    reviewer: 'Aarav Sharma (Staff Product Architect)',
+    reviewStatus: 'pending_review',
+    subtasks: [
+      { id: 'st-4', title: 'Run database migration benchmark tests', done: true },
+      { id: 'st-5', title: 'Review indexing strategy for 10M records', done: false },
+    ],
+  },
+  {
+    id: 'tsk-3',
+    title: 'Prepare Statutory PF & ESIC Annual Return Filing',
+    description: 'Verify employee EPF UAN numbers and generate Form 5 / 10 monthly summaries.',
+    priority: 'medium',
+    dueDate: '10 Sep 2026',
+    progress: 100,
+    completed: true,
+    assignedTo: 'Sneha Patel',
+    createdBy: 'Ananya Sen',
+    taskType: 'approval_request',
+    reviewer: 'Aarav Sharma (Staff Architect)',
+    reviewStatus: 'approved',
+    subtasks: [
+      { id: 'st-7', title: 'Verify August payroll deductions against bank receipts', done: true },
+      { id: 'st-8', title: 'Obtain digital signature token', done: true },
+    ],
+  },
+  {
+    id: 'tsk-4',
+    title: 'Implement Dark Theme Component Library in Figma',
+    description: 'Design system revamp with lime green (#A3E635) accents and deep canvas tokens.',
+    priority: 'high',
+    dueDate: '08 Sep 2026',
+    progress: 40,
+    completed: false,
+    assignedTo: 'Kamal David',
+    createdBy: 'Rohan Mehra',
+    taskType: 'task',
+    subtasks: [
+      { id: 'st-9', title: 'Audit existing button & card variants', done: true },
+      { id: 'st-10', title: 'Build interactive Figma component sets', done: false },
+      { id: 'st-11', title: 'Request director feedback upon completion', done: false },
+    ],
+  },
+];
+
+const initialAIInsights: AIInsight[] = [
+  {
+    id: 'ai-1',
+    title: 'Recruitment Fast-Track Recommendation',
+    description: 'Candidate Vikram Sengupta matches 96% of Senior Full Stack criteria. 2 other companies are interviewing him — recommend issuing fast-track offer.',
+    type: 'recommendation',
+    score: 96,
+    actionLabel: 'View Candidate Profile',
+  },
+  {
+    id: 'ai-2',
+    title: 'Workforce Overtime Spike Alert',
+    description: 'Engineering team logged 42% higher overtime hours this sprint. Potential burnout risk identified in Backend Squad.',
+    type: 'alert',
+    score: 88,
+    actionLabel: 'Inspect Attendance Logs',
+  },
+  {
+    id: 'ai-3',
+    title: 'Leave Planning Optimization',
+    description: 'Upcoming festival season (10–18 Sep) has 7 overlapping leave requests in Product team. Recommend shift balancing.',
+    type: 'prediction',
+    score: 91,
+    actionLabel: 'Open Leave Calendar',
+  },
+];
+
+const HRMSContext = createContext<HRMSContextType | undefined>(undefined);
+
+export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [currentUser, setCurrentUser] = useState<User>(defaultUser);
+  const [activeRole, setActiveRoleState] = useState<Role>('super_admin');
+  const [activeTab, setActiveTabState] = useState<string>(() => {
+    return PATH_TO_TAB[window.location.pathname] || 'overview';
+  });
+
+  // Synchronize activeTab when browser URL changes (e.g. Back/Forward button)
+  useEffect(() => {
+    const currentTab = PATH_TO_TAB[location.pathname];
+    if (currentTab && currentTab !== activeTab) {
+      setActiveTabState(currentTab);
+    }
+  }, [location.pathname, activeTab]);
+
+  // Navigate cleanly when tab is clicked
+  const setActiveTab = (tab: string) => {
+    setActiveTabState(tab);
+    const targetPath = TAB_ROUTES[tab] || (tab === 'overview' ? '/' : `/${tab}`);
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
+    }
+  };
+
+  // Clock-in State
+  const [isCheckedIn, setIsCheckedIn] = useState<boolean>(true);
+  const [checkInTime, setCheckInTime] = useState<string | null>('09:28 AM');
+  const [workingSeconds, setWorkingSeconds] = useState<number>(5 * 3600 + 42 * 60);
+
+  // Data Stores
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(initialAttendance);
+  const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>(initialLeaveBalances);
+  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
+  const [payslips] = useState<PayslipItem[]>(initialPayslips);
+  const [jobOpenings] = useState<JobOpening[]>(initialJobOpenings);
+  const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
+  const [expenseClaims, setExpenseClaims] = useState<ExpenseClaim[]>(initialExpenses);
+  const [assets] = useState<CompanyAsset[]>(initialAssets);
+  const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
+  const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
+
+  // Toast
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Modals
+  const [modalState, setModalState] = useState<{
+    applyLeave: boolean;
+    regularize: AttendanceRecord | null;
+    claimExpense: boolean;
+    createTask: boolean;
+    viewPayslip: PayslipItem | null;
+    candidateProfile: Candidate | null;
+    addEmployee: boolean;
+    createDepartment: boolean;
+  }>({
+    applyLeave: false,
+    regularize: null,
+    claimExpense: false,
+    createTask: false,
+    viewPayslip: null,
+    candidateProfile: null,
+    addEmployee: false,
+    createDepartment: false,
+  });
+
+  // Working timer effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (isCheckedIn) {
+      interval = setInterval(() => {
+        setWorkingSeconds((prev) => prev + 1);
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isCheckedIn]);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 4000);
+  };
+
+  const setActiveRole = (role: Role) => {
+    setActiveRoleState(role);
+    const persona = Object.values(DEMO_PERSONAS).find((p) => p.role === role);
+    if (persona) {
+      setCurrentUser(persona);
+    } else {
+      setCurrentUser((prev) => ({
+        ...prev,
+        role,
+        designation:
+          role === 'super_admin'
+            ? 'Super Administrator'
+            : role === 'hr_manager'
+            ? 'HR Operations Manager'
+            : role === 'department_manager'
+            ? 'Engineering Director'
+            : 'Staff Product Architect',
+      }));
+    }
+    showToast(`Switched view to: ${role.replace('_', ' ').toUpperCase()}`);
+  };
+
+  const handleToggleCheckIn = () => {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (isCheckedIn) {
+      setIsCheckedIn(false);
+      showToast(`Clocked Out successfully at ${timeStr}. Total working hours recorded.`);
+    } else {
+      setIsCheckedIn(true);
+      setCheckInTime(timeStr);
+      showToast(`Clocked In successfully at ${timeStr} (Geofence verified: Bangalore HQ)`);
+    }
+  };
+
+  const addLeaveRequest = (
+    req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>
+  ) => {
+    const newReq: LeaveRequest = {
+      ...req,
+      id: `lvr-${Date.now()}`,
+      employeeId: currentUser.employeeCode,
+      employeeName: currentUser.name,
+      avatar: currentUser.avatar,
+      department: currentUser.department,
+      appliedOn: 'Today',
+      status: 'pending',
+    };
+    setLeaveRequests([newReq, ...leaveRequests]);
+    // update balance pending
+    setLeaveBalances((prev) =>
+      prev.map((bal) =>
+        bal.name.toLowerCase().includes(req.type.toLowerCase()) || (req.type === 'Casual Leave' && bal.type === 'CL')
+          ? { ...bal, pending: bal.pending + req.days, remaining: Math.max(0, bal.remaining - req.days) }
+          : bal
+      )
+    );
+    showToast(`Leave application for ${req.days} day(s) submitted for manager approval!`);
+  };
+
+  const approveLeaveRequest = (id: string) => {
+    setLeaveRequests((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, status: 'approved' } : r))
+    );
+    showToast('Leave request approved successfully.');
+  };
+
+  const rejectLeaveRequest = (id: string) => {
+    setLeaveRequests((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, status: 'rejected' } : r))
+    );
+    showToast('Leave request rejected.');
+  };
+
+  const regularizeAttendance = (recordId: string, reason: string) => {
+    setAttendanceRecords((prev) =>
+      prev.map((rec) =>
+        rec.id === recordId
+          ? { ...rec, regularizationStatus: 'pending', regularizationReason: reason }
+          : rec
+      )
+    );
+    showToast('Attendance regularization request submitted to Reporting Manager.');
+  };
+
+  const addExpenseClaim = (claim: Omit<ExpenseClaim, 'id' | 'status' | 'submittedBy' | 'avatar'>) => {
+    const newClaim: ExpenseClaim = {
+      ...claim,
+      id: `exp-${Date.now()}`,
+      status: 'pending',
+      submittedBy: currentUser.name,
+      avatar: currentUser.avatar,
+    };
+    setExpenseClaims([newClaim, ...expenseClaims]);
+    showToast(`Expense voucher of ₹${claim.amount.toLocaleString()} submitted.`);
+  };
+
+  const approveExpenseClaim = (id: string) => {
+    setExpenseClaims((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, status: 'approved' } : c))
+    );
+    showToast('Expense voucher approved for reimbursement.');
+  };
+
+  const toggleTaskCompletion = (taskId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          const nextCompleted = !t.completed;
+          return {
+            ...t,
+            completed: nextCompleted,
+            progress: nextCompleted ? 100 : 0,
+            subtasks: t.subtasks.map((st) => ({ ...st, done: nextCompleted })),
+          };
+        }
+        return t;
+      })
+    );
+  };
+
+  const toggleSubtask = (taskId: string, subtaskId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          const updatedSubtasks = t.subtasks.map((st) =>
+            st.id === subtaskId ? { ...st, done: !st.done } : st
+          );
+          const doneCount = updatedSubtasks.filter((st) => st.done).length;
+          const progress = Math.round((doneCount / updatedSubtasks.length) * 100);
+          return {
+            ...t,
+            subtasks: updatedSubtasks,
+            progress,
+            completed: progress === 100,
+          };
+        }
+        return t;
+      })
+    );
+  };
+
+  const addTask = (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => {
+    const isReview = task.taskType === 'review_request' || task.taskType === 'approval_request';
+    const newTask: TaskItem = {
+      ...task,
+      id: `tsk-${Date.now()}`,
+      completed: false,
+      progress: 0,
+      createdBy: currentUser.name,
+      taskType: task.taskType || 'task',
+      reviewer: task.reviewer || (isReview ? task.assignedTo : undefined),
+      reviewStatus: isReview ? 'pending_review' : 'none',
+    };
+    setTasks([newTask, ...tasks]);
+    if (isReview) {
+      showToast(`Review & sign-off request dispatched to ${task.reviewer || task.assignedTo}.`);
+    } else {
+      showToast(`Deliverable assigned to ${task.assignedTo} successfully.`);
+    }
+  };
+
+  const updateTaskReviewStatus = (taskId: string, status: 'approved' | 'changes_requested') => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          return {
+            ...t,
+            reviewStatus: status,
+            completed: status === 'approved' ? true : t.completed,
+            progress: status === 'approved' ? 100 : t.progress,
+          };
+        }
+        return t;
+      })
+    );
+    showToast(status === 'approved' ? 'Deliverable approved & signed off by leadership.' : 'Changes requested on deliverable.');
+  };
+
+  // Auth State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return Boolean(localStorage.getItem('hrms_auth_token'));
+  });
+
+  // Restore authenticated user session on mount
+  useEffect(() => {
+    const token = localStorage.getItem('hrms_auth_token');
+    const cachedUser = localStorage.getItem('hrms_user_data');
+
+    if (token) {
+      if (cachedUser) {
+        try {
+          const parsed = JSON.parse(cachedUser);
+          if (parsed && (parsed.role || parsed.role?.name)) {
+            const mappedRole: Role = (typeof parsed.role === 'string' ? parsed.role : parsed.role?.name) as Role || 'super_admin';
+            setCurrentUser({
+              ...defaultUser,
+              ...parsed,
+              role: mappedRole,
+            });
+            setActiveRoleState(mappedRole);
+            setIsAuthenticated(true);
+          }
+        } catch {
+          // ignore cache parse error
+        }
+      }
+
+      // Sync with backend API profile if available
+      authService.getProfile()
+        .then((res) => {
+          if (res.success && res.data) {
+            const u = res.data;
+            const mappedRole: Role = (u.role?.name as Role) || 'employee';
+            const freshUser: User = {
+              id: `usr-${u.id}`,
+              name: u.name,
+              email: u.email,
+              avatar: u.avatar || defaultUser.avatar,
+              role: mappedRole,
+              employeeCode: u.employee?.employee_code || 'EMP-2048',
+              department: u.employee?.department || 'Operations',
+              designation: u.employee?.designation || u.role?.display_name || 'Staff',
+              branch: u.employee?.branch || 'HQ',
+              reportingManager: u.employee?.reporting_manager || 'Executive Team',
+              joiningDate: u.employee?.joining_date || '2024-01-01',
+              phone: u.phone || '+91 98765 43210',
+              shift: u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            };
+            setCurrentUser(freshUser);
+            setActiveRoleState(mappedRole);
+            setIsAuthenticated(true);
+            localStorage.setItem('hrms_user_data', JSON.stringify(freshUser));
+          }
+        })
+        .catch((err) => {
+          // Only de-authenticate if the backend explicitly returned a 401 Unauthorized
+          if (err?.response?.status === 401) {
+            setIsAuthenticated(false);
+            localStorage.removeItem('hrms_auth_token');
+            localStorage.removeItem('hrms_user_data');
+          }
+          // If offline / network error, retain existing authenticated session from cachedUser
+        });
+    } else {
+      setIsAuthenticated(false);
+    }
+  }, []);
+
+  const login = async (email: string, password: string = 'PulsePass2026!', rememberMe: boolean = true) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    try {
+      const res = await authService.login({
+        email: normalizedEmail,
+        password,
+        remember_me: rememberMe,
+        device_name: 'React Web Client',
+      });
+
+      if (res.success && res.data?.user) {
+        const u = res.data.user;
+        const mappedRole: Role = (u.role?.name as Role) || 'employee';
+        const userObj: User = {
+          id: `usr-${u.id}`,
+          name: u.name,
+          email: u.email,
+          avatar: u.avatar || defaultUser.avatar,
+          role: mappedRole,
+          employeeCode: u.employee?.employee_code || 'EMP-2048',
+          department: u.employee?.department || 'Operations',
+          designation: u.employee?.designation || u.role?.display_name || 'Staff',
+          branch: u.employee?.branch || 'HQ',
+          reportingManager: u.employee?.reporting_manager || 'Executive Team',
+          joiningDate: u.employee?.joining_date || '2024-01-01',
+          phone: u.phone || '+91 98765 43210',
+          shift: u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+        };
+        setCurrentUser(userObj);
+        setActiveRoleState(mappedRole);
+        setIsAuthenticated(true);
+        showToast(`Welcome back, ${u.name}! Signed in successfully.`);
+        return res;
+      }
+      return res;
+    } catch (err: any) {
+      // If backend responded with explicit 401/422 credentials/validation error, propagate it
+      if (err?.response && (err.response.status === 401 || err.response.status === 422)) {
+        throw err;
+      }
+
+      // If backend is offline / network unreachable, fallback gracefully to mock demo persona
+      const matchedDemo = DEMO_PERSONAS[normalizedEmail] || {
+        ...defaultUser,
+        id: `usr-${Date.now()}`,
+        email: normalizedEmail,
+        name: normalizedEmail.split('@')[0].replace(/[\._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+      };
+
+      setCurrentUser(matchedDemo);
+      setActiveRoleState(matchedDemo.role);
+      setIsAuthenticated(true);
+      localStorage.setItem('hrms_auth_token', 'demo_token_' + Date.now());
+      localStorage.setItem('hrms_user_data', JSON.stringify(matchedDemo));
+      showToast(`Welcome back, ${matchedDemo.name}! Signed in successfully.`);
+
+      return {
+        success: true,
+        message: 'Signed in successfully (Demo Persona)',
+        data: {
+          token: 'demo_token_' + Date.now(),
+          token_type: 'Bearer',
+          expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+          user: matchedDemo,
+        },
+      };
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } catch {
+      // ignore
+    }
+    setIsAuthenticated(false);
+    showToast('Logged out of CMK HRMS securely.');
+  };
+
+  return (
+    <HRMSContext.Provider
+      value={{
+        isAuthenticated,
+        login,
+        logout,
+        currentUser,
+        activeRole,
+        setActiveRole,
+        activeTab,
+        setActiveTab,
+        isCheckedIn,
+        checkInTime,
+        workingSeconds,
+        handleToggleCheckIn,
+        attendanceRecords,
+        leaveBalances,
+        leaveRequests,
+        payslips,
+        jobOpenings,
+        candidates,
+        expenseClaims,
+        assets,
+        tasks,
+        aiInsights,
+        addLeaveRequest,
+        approveLeaveRequest,
+        rejectLeaveRequest,
+        regularizeAttendance,
+        addExpenseClaim,
+        approveExpenseClaim,
+        toggleTaskCompletion,
+        toggleSubtask,
+        addTask,
+        updateTaskReviewStatus,
+        modalState,
+        setModalState,
+        toastMessage,
+        showToast,
+      }}
+    >
+      {children}
+    </HRMSContext.Provider>
+  );
+};
+
+export const useHRMS = () => {
+  const context = useContext(HRMSContext);
+  if (!context) {
+    throw new Error('useHRMS must be used within an HRMSProvider');
+  }
+  return context;
+};

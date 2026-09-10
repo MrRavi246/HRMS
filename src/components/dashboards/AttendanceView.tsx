@@ -1,0 +1,476 @@
+import React, { useState } from 'react';
+import { useHRMS } from '../../context/HRMSContext';
+import {
+  Clock,
+  MapPin,
+  Calendar,
+  CheckCircle,
+  AlertTriangle,
+  FileCheck,
+  Search,
+  Filter,
+  Download,
+  Users,
+  Building,
+  RefreshCw,
+  SlidersHorizontal,
+  Check,
+  X,
+  Smartphone,
+  ScanFace,
+  Fingerprint,
+  Play,
+  Square,
+  Sparkles,
+} from 'lucide-react';
+import { Card } from '../common/Card';
+import { Button } from '../common/Button';
+import { Badge } from '../common/Badge';
+import { MetricCard } from '../common/MetricCard';
+
+export const AttendanceView: React.FC = () => {
+  const {
+    currentUser,
+    setModalState,
+    activeRole,
+    showToast,
+    isCheckedIn,
+    workingSeconds,
+    handleToggleCheckIn,
+    attendanceRecords,
+  } = useHRMS();
+
+  const isHRorAdmin = activeRole !== 'employee';
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterDept, setFilterDept] = useState<string>('all');
+
+  // Format working seconds into HH:MM:SS
+  const formatTime = (secs: number) => {
+    const hours = Math.floor(secs / 3600);
+    const minutes = Math.floor((secs % 3600) / 60);
+    const seconds = secs % 60;
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  };
+
+  // Company-wide live employee attendance roster (visible only to HR/Admin)
+  const companyAttendanceLogs = [
+    {
+      id: 'att-101',
+      employeeName: 'Aarav Sharma',
+      employeeCode: 'EMP-2048',
+      department: 'Product & Engineering',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:28 AM',
+      punchOut: '06:45 PM',
+      totalHours: '9h 17m',
+      overtime: '1h 17m',
+      status: 'present',
+      location: 'Bengaluru Tech Park (HQ)',
+      terminal: 'Face Terminal A',
+      gpsVerified: true,
+    },
+    {
+      id: 'att-102',
+      employeeName: 'Sneha Patel',
+      employeeCode: 'EMP-1024',
+      department: 'Human Resources',
+      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:12 AM',
+      punchOut: '06:10 PM',
+      totalHours: '8h 58m',
+      overtime: '0h 58m',
+      status: 'present',
+      location: 'Bengaluru Tech Park (HQ)',
+      terminal: 'Biometric Gate 01',
+      gpsVerified: true,
+    },
+    {
+      id: 'att-103',
+      employeeName: 'Rohan Mehra',
+      employeeCode: 'EMP-3012',
+      department: 'Engineering & Architecture',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      punchIn: '10:05 AM',
+      punchOut: '07:15 PM',
+      totalHours: '9h 10m',
+      overtime: '1h 10m',
+      status: 'late',
+      location: 'Bengaluru Tech Park (HQ)',
+      terminal: 'Mobile Geofence',
+      gpsVerified: true,
+    },
+    {
+      id: 'att-104',
+      employeeName: 'Kamal David',
+      employeeCode: 'EMP-4096',
+      department: 'Design & Experience',
+      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:28 AM',
+      punchOut: '--:--',
+      totalHours: '05h 42m',
+      overtime: '0h 00m',
+      status: 'present',
+      location: 'Bengaluru Tech Park (HQ)',
+      terminal: 'Mobile Geofence',
+      gpsVerified: true,
+    },
+    {
+      id: 'att-105',
+      employeeName: 'Vikram Roy',
+      employeeCode: 'EMP-5120',
+      department: 'Engineering & Architecture',
+      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+      punchIn: '09:15 AM',
+      punchOut: '06:30 PM',
+      totalHours: '9h 15m',
+      overtime: '0h 45m',
+      status: 'present',
+      location: 'Bengaluru Tech Park (HQ)',
+      terminal: 'Face Terminal B',
+      gpsVerified: true,
+    },
+    {
+      id: 'att-106',
+      employeeName: 'Ananya Sen',
+      employeeCode: 'EMP-6144',
+      department: 'Human Resources',
+      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+      punchIn: '--:--',
+      punchOut: '--:--',
+      totalHours: '0h 00m',
+      overtime: '0h 00m',
+      status: 'absent',
+      location: 'Not Recorded',
+      terminal: 'None',
+      gpsVerified: false,
+    },
+  ];
+
+  const filteredLogs = companyAttendanceLogs.filter((log) => {
+    const matchesSearch =
+      log.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      log.employeeCode.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || log.status === filterStatus;
+    const matchesDept = filterDept === 'all' || log.department === filterDept;
+    return matchesSearch && matchesStatus && matchesDept;
+  });
+
+  return (
+    <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
+      {/* 1. Header / KPI Section */}
+      {isHRorAdmin ? (
+        /* HR / Admin Organization KPI Stats */
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard
+            title="Present Today"
+            value="394 / 428"
+            subtitle="92.1% workforce on duty"
+            icon={CheckCircle}
+            accentColor="brand"
+          />
+          <MetricCard
+            title="Late Arrivals"
+            value="43 Employees"
+            subtitle="Grace threshold exceeded (>15m)"
+            icon={AlertTriangle}
+            accentColor="amber"
+          />
+          <MetricCard
+            title="Biometric Sync Health"
+            value="99.8%"
+            subtitle="14 Facial terminals active"
+            icon={Fingerprint}
+            accentColor="purple"
+          />
+          <MetricCard
+            title="Regularization Queue"
+            value="18 Pending"
+            subtitle="Require manager signoff"
+            icon={FileCheck}
+            accentColor="blue"
+          />
+        </div>
+      ) : (
+        /* Employee Personal Attendance Stats & Clock-in Banner */
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <MetricCard
+              title="My Working Hours (Today)"
+              value={isCheckedIn ? formatTime(workingSeconds) : '05h 42m'}
+              subtitle={isCheckedIn ? 'Live punch active' : 'Shift logged'}
+              icon={Clock}
+              accentColor="brand"
+            />
+            <MetricCard
+              title="Monthly Present Days"
+              value="22 / 24 Days"
+              subtitle="91.6% attendance rate"
+              icon={CheckCircle}
+              accentColor="purple"
+            />
+            <MetricCard
+              title="Late Marks (This Month)"
+              value="1 Incident"
+              subtitle="10:15 AM on 28 Aug (Approved)"
+              icon={AlertTriangle}
+              accentColor="amber"
+            />
+            <MetricCard
+              title="Shift Timing"
+              value="09:30 AM - 06:30 PM"
+              subtitle="General Shift (HQ Office)"
+              icon={Calendar}
+              accentColor="blue"
+            />
+          </div>
+
+          {/* Personal Live Punch In / Punch Out Card */}
+          <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div
+                className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black ${
+                  isCheckedIn ? 'bg-[#A3E635] text-[#111214]' : 'bg-slate-100 text-slate-400'
+                }`}
+              >
+                <Clock className="w-7 h-7 stroke-[2.5]" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-black text-[#111318]">
+                    {isCheckedIn ? 'You are currently Clocked In' : 'You are currently Clocked Out'}
+                  </h3>
+                  <span
+                    className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                      isCheckedIn
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    ● {isCheckedIn ? 'LIVE SESSION' : 'OFF DUTY'}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  Logged in as <strong className="text-slate-700">{currentUser.name}</strong> ({currentUser.employeeCode}) • Location: {currentUser.branch}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+              <div className="text-right mr-2 hidden sm:block">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Today's Session</span>
+                <span className="text-lg font-mono font-black text-[#111318]">{formatTime(workingSeconds)}</span>
+              </div>
+
+              <Button
+                onClick={handleToggleCheckIn}
+                variant={isCheckedIn ? 'danger' : 'primary'}
+                size="lg"
+                className="rounded-2xl px-6 py-3 text-xs font-black shadow-md cursor-pointer"
+                icon={isCheckedIn ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              >
+                {isCheckedIn ? 'Punch Out & End Shift' : 'Punch In Attendance'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Main Attendance Register Card */}
+      <Card>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 className="text-base font-extrabold text-primaryText">
+              {isHRorAdmin ? 'Company-Wide Attendance Register' : 'My Attendance Logs & Swipe History'}
+            </h3>
+            <p className="text-xs text-secondaryText mt-0.5">
+              {isHRorAdmin
+                ? 'Live biometric, facial recognition, and GPS mobile check-ins across all departments'
+                : `Showing attendance punches and hours recorded for ${currentUser.name} (${currentUser.employeeCode})`}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {isHRorAdmin && (
+              <>
+                <div className="relative w-48">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search employee, ID..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full bg-slate-50 text-xs pl-8 pr-3 py-1.5 rounded-full border border-slate-200 focus:bg-white focus:border-[#111214] outline-none"
+                  />
+                </div>
+
+                <select
+                  value={filterDept}
+                  onChange={(e) => setFilterDept(e.target.value)}
+                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none focus:bg-white"
+                >
+                  <option value="all">All Departments</option>
+                  <option value="Product & Engineering">Product & Engineering</option>
+                  <option value="Human Resources">Human Resources</option>
+                  <option value="Engineering & Architecture">Engineering & Architecture</option>
+                  <option value="Design & Experience">Design & Experience</option>
+                </select>
+              </>
+            )}
+
+            <button
+              onClick={() => showToast('Attendance logs exported to spreadsheet (.xlsx)')}
+              className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Attendance Register Table */}
+        <div className="overflow-x-auto">
+          {isHRorAdmin ? (
+            /* HR View: Shows All Employees */
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+                  <th className="pb-3 pl-2">Employee</th>
+                  <th className="pb-3">Department</th>
+                  <th className="pb-3">Punch In</th>
+                  <th className="pb-3">Punch Out</th>
+                  <th className="pb-3">Shift Duration</th>
+                  <th className="pb-3">Overtime</th>
+                  <th className="pb-3">Punch Location & Source</th>
+                  <th className="pb-3">Status</th>
+                  <th className="pb-3 text-right pr-2">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredLogs.map((log) => (
+                  <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-3.5 pl-2">
+                      <div className="flex items-center gap-2.5">
+                        <img src={log.avatar} alt={log.employeeName} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
+                        <div>
+                          <p className="font-bold text-primaryText leading-tight">{log.employeeName}</p>
+                          <p className="text-[10px] text-slate-400 font-mono">{log.employeeCode}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3.5 font-medium text-slate-600">{log.department}</td>
+                    <td className="py-3.5 font-mono font-bold text-primaryText">{log.punchIn}</td>
+                    <td className="py-3.5 font-mono text-secondaryText">{log.punchOut}</td>
+                    <td className="py-3.5 font-bold text-primaryText">{log.totalHours}</td>
+                    <td className="py-3.5 font-mono text-[#65A30D] font-bold">{log.overtime}</td>
+                    <td className="py-3.5">
+                      <div className="flex items-center gap-1.5 text-secondaryText">
+                        <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
+                        <span className="truncate max-w-[150px]">{log.location}</span>
+                      </div>
+                      <span className="text-[9px] text-slate-400 flex items-center gap-1 mt-0.5">
+                        <ScanFace className="w-2.5 h-2.5" /> {log.terminal}
+                      </span>
+                    </td>
+                    <td className="py-3.5">
+                      <Badge
+                        variant={
+                          log.status === 'present'
+                            ? 'success'
+                            : log.status === 'late'
+                            ? 'warning'
+                            : 'error'
+                        }
+                        dot
+                      >
+                        {log.status.toUpperCase()}
+                      </Badge>
+                    </td>
+                    <td className="py-3.5 text-right pr-2">
+                      <button
+                        onClick={() => showToast(`Audited biometric record for ${log.employeeName}`)}
+                        className="text-xs font-bold text-[#111214] hover:underline"
+                      >
+                        Audit ↗
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            /* Employee View: Shows ONLY Logged-in Employee Personal Logs */
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+                  <th className="pb-3 pl-2">Date</th>
+                  <th className="pb-3">Punch In</th>
+                  <th className="pb-3">Punch Out</th>
+                  <th className="pb-3">Working Hours</th>
+                  <th className="pb-3">Location & Device</th>
+                  <th className="pb-3">Status</th>
+                  <th className="pb-3">Regularization</th>
+                  <th className="pb-3 text-right pr-2">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {attendanceRecords.map((rec) => (
+                  <tr key={rec.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-3.5 pl-2 font-bold text-primaryText">{rec.date}</td>
+                    <td className="py-3.5 font-mono font-bold text-[#111318]">{rec.punchIn}</td>
+                    <td className="py-3.5 font-mono text-secondaryText">{rec.punchOut}</td>
+                    <td className="py-3.5 font-bold text-primaryText">{rec.workingHours}</td>
+                    <td className="py-3.5">
+                      <div className="flex items-center gap-1.5 text-secondaryText">
+                        <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
+                        <span>{rec.location}</span>
+                      </div>
+                    </td>
+                    <td className="py-3.5">
+                      <Badge
+                        variant={
+                          rec.status === 'present'
+                            ? 'success'
+                            : rec.status === 'late'
+                            ? 'warning'
+                            : 'error'
+                        }
+                        dot
+                      >
+                        {rec.status.toUpperCase()}
+                      </Badge>
+                    </td>
+                    <td className="py-3.5">
+                      {rec.regularizationStatus === 'approved' ? (
+                        <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Approved</span>
+                      ) : rec.regularizationStatus === 'pending' ? (
+                        <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">Pending HR</span>
+                      ) : (
+                        <span className="text-[10px] text-slate-400 font-medium">None</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 text-right pr-2">
+                      {rec.status !== 'present' && rec.regularizationStatus !== 'approved' ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setModalState((prev) => ({ ...prev, regularize: rec }))}
+                          className="text-[11px] py-1 px-2.5"
+                        >
+                          Regularize
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-slate-400 font-bold">Verified ✓</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+};

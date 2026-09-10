@@ -1,0 +1,117 @@
+import { Request, Response } from 'express';
+import { AdminService } from '../services/admin.service.js';
+import { sendSuccess, sendForbidden, sendNotFound, sendError, sendValidation } from '../utils/response.js';
+
+export class AdminController {
+  static async getUsers(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const users = await AdminService.getUsers(companyId);
+      return sendSuccess(res, users, 'Users retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch enterprise users', 500, error.message);
+    }
+  }
+
+  static async createUser(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const adminUser = { id: req.user!.id, email: req.user!.email };
+      const meta = { ipAddress: req.ip, userAgent: req.headers['user-agent'] };
+
+      const result = await AdminService.createUser(companyId, req.body, adminUser, meta);
+      return sendSuccess(res, result, 'User and employee account created successfully', 201);
+    } catch (error: any) {
+      if (error.message === 'EMAIL_ALREADY_EXISTS') {
+        return sendValidation(res, 'A user with this email address already exists in the system', {
+          email: ['Email already taken'],
+        });
+      }
+      return sendError(res, 'Failed to create user', 500, error.message);
+    }
+  }
+
+  static async createBulkUsers(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const adminUser = { id: req.user!.id, email: req.user!.email };
+      const meta = { ipAddress: req.ip, userAgent: req.headers['user-agent'] };
+      const employees = Array.isArray(req.body.employees) ? req.body.employees : [];
+
+      if (employees.length === 0) {
+        return sendValidation(res, 'No employees provided for bulk import');
+      }
+
+      const result = await AdminService.createBulkUsers(companyId, employees, adminUser, meta);
+      return sendSuccess(res, result, `Bulk import completed: ${result.createdCount} employees created`, 201);
+    } catch (error: any) {
+      return sendError(res, 'Failed to process bulk import', 500, error.message);
+    }
+  }
+
+  static async createDepartment(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const adminUser = { id: req.user!.id, email: req.user!.email };
+      const meta = { ipAddress: req.ip, userAgent: req.headers['user-agent'] };
+
+      const result = await AdminService.createDepartment(companyId, req.body, adminUser, meta);
+      return sendSuccess(res, result, 'Department created successfully', 201);
+    } catch (error: any) {
+      if (error.message === 'DEPARTMENT_CODE_EXISTS') {
+        return sendValidation(res, 'A department with this code already exists', { code: ['Code already exists'] });
+      }
+      return sendError(res, 'Failed to create department', 500, error.message);
+    }
+  }
+
+  static async toggleUserStatus(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const adminUserId = req.user!.id;
+      const targetUserId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const meta = { ipAddress: req.ip, userAgent: req.headers['user-agent'] };
+
+      const updated = await AdminService.toggleUserStatus(companyId, targetUserId, adminUserId, meta);
+      return sendSuccess(res, updated, `User access status updated to '${updated.status}'`);
+    } catch (error: any) {
+      if (error.message === 'CANNOT_SUSPEND_SELF') {
+        return sendForbidden(res, 'You cannot revoke your own super admin access');
+      }
+      if (error.message === 'USER_NOT_FOUND') {
+        return sendNotFound(res, 'Target user not found');
+      }
+      return sendError(res, 'Failed to update user status', 500, error.message);
+    }
+  }
+
+  static async getDepartments(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const departments = await AdminService.getDepartments(companyId);
+      return sendSuccess(res, departments, 'Departments retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch departments', 500, error.message);
+    }
+  }
+
+  static async getOrgHierarchy(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const hierarchy = await AdminService.getOrgHierarchy(companyId);
+      return sendSuccess(res, hierarchy, 'Hierarchy tree retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch organization hierarchy', 500, error.message);
+    }
+  }
+
+  static async getAuditLogs(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const logs = await AdminService.getAuditLogs(companyId);
+      return sendSuccess(res, logs, 'Audit logs retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch enterprise audit logs', 500, error.message);
+    }
+  }
+}
