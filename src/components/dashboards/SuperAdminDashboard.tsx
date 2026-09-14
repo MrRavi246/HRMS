@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { useAuditLogsQuery, useDepartmentsQuery, useAdminUsersQuery } from '../../hooks/useHRMSQueries';
 import { adminService } from '../../services/api';
+import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 export const SuperAdminDashboard: React.FC = () => {
   const { setActiveTab, setModalState, showToast } = useHRMS();
@@ -89,8 +90,8 @@ export const SuperAdminDashboard: React.FC = () => {
   const enterpriseMetrics = [
     {
       title: 'Total Active Workforce',
-      value: `${dbAdminUsers.length || 106} Staff`,
-      change: '+106 Master Verified',
+      value: `${(dbAdminUsers.length > 0 ? dbAdminUsers.length : MASTER_EMPLOYEES.length)} Staff`,
+      change: '+107 Master Verified',
       icon: Users,
       trend: 'up',
       badge: '6 Company Branches',
@@ -136,24 +137,40 @@ export const SuperAdminDashboard: React.FC = () => {
 
   const departmentsList = dbDepartments.length > 0 ? dbDepartments : defaultDepartments;
 
-  // Default Users if DB not populated
-  const defaultUsers = [
-    { id: 'u-1', name: 'Ghanshyambhai Chovatiya', email: 'admin@cmkindia.com', role_name: 'super_admin', role_display: 'Super Admin', department: 'MANAGEMENT', designation: 'Director & Super Administrator', employee_code: 'DIR-111', status: 'active', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-2', name: 'Riddhi Yogesh Puranik', email: 'career@cmkindia.com', role_name: 'hr_manager', role_display: 'HR Manager', department: 'HR _ADMIN', designation: 'HR Executive', employee_code: '1045', status: 'active', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-3', name: 'Deshani Nikunj Ashokbhai', email: 'nikunjdesani24@gmail.com', role_name: 'department_manager', role_display: 'Dept Manager', department: 'PURCHASE', designation: 'MANAGER', employee_code: '8', status: 'active', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-4', name: 'Malaviya Nitinkumar Vishnubhai', email: 'nitinmalaviya3303@gmail.com', role_name: 'department_manager', role_display: 'Dept Manager', department: 'PRODUCTION', designation: 'OPERATION HEAD', employee_code: '2', status: 'active', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-5', name: 'Ronak Rajeshbhai Chavda', email: 'chavadaronak51446@gmail.com', role_name: 'employee', role_display: 'Employee (ESS)', department: 'ACCOUNT', designation: 'SR EXECUTIVE', employee_code: '12', status: 'active', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-6', name: 'Niraj Yadav', email: 'ny21734@gmail.com', role_name: 'employee', role_display: 'Employee (ESS)', department: 'DISPATCH', designation: 'OFFICE EXECUTIVE', employee_code: '2002', status: 'active', avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80' },
-  ];
+  // Default Users from master workforce dataset
+  const defaultUsers = MASTER_EMPLOYEES.map((emp) => ({
+    id: emp.id,
+    name: emp.name,
+    email: emp.email,
+    role_name: emp.role,
+    role_display:
+      emp.role === 'super_admin'
+        ? 'Super Admin'
+        : emp.role === 'hr_manager'
+        ? 'HR Manager'
+        : emp.role === 'department_manager'
+        ? 'Dept Manager'
+        : 'Employee (ESS)',
+    department: emp.department,
+    designation: emp.designation,
+    employee_code: emp.employee_code,
+    status: emp.status,
+    avatar: emp.avatar,
+    phone: emp.phone,
+    branch: emp.branch,
+  }));
 
   const usersList = dbAdminUsers.length > 0 ? dbAdminUsers : defaultUsers;
 
   const filteredUsers = usersList.filter((u: any) => {
+    const s = employeeSearch.toLowerCase().trim();
     const matchesSearch =
-      u.name?.toLowerCase().includes(employeeSearch.toLowerCase()) ||
-      u.email?.toLowerCase().includes(employeeSearch.toLowerCase()) ||
-      u.department?.toLowerCase().includes(employeeSearch.toLowerCase()) ||
-      u.employee_code?.toLowerCase().includes(employeeSearch.toLowerCase());
+      !s ||
+      u.name?.toLowerCase().includes(s) ||
+      u.email?.toLowerCase().includes(s) ||
+      u.department?.toLowerCase().includes(s) ||
+      u.designation?.toLowerCase().includes(s) ||
+      u.employee_code?.toLowerCase().includes(s);
     const matchesRole = roleFilter === 'all' || u.role_name === roleFilter || u.role === roleFilter;
     return matchesSearch && matchesRole;
   });

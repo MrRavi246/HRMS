@@ -34,6 +34,7 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 export const AdminSuiteView: React.FC = () => {
   const { currentUser, showToast, setModalState } = useHRMS();
@@ -41,69 +42,41 @@ export const AdminSuiteView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
 
-  // Live Users state
-  const [users, setUsers] = useState<any[]>([
-    {
-      id: 'usr-admin-master',
-      name: 'Ghanshyambhai Chovatiya',
-      email: 'admin@cmkindia.com',
-      role: { name: 'super_admin', display_name: 'Super Admin' },
-      employee: { employee_code: 'DIR-111', department: 'MANAGEMENT', designation: 'Director & Super Administrator' },
-      status: 'active',
+  // Live Users state populated with master employees
+  const [users, setUsers] = useState<any[]>(() =>
+    MASTER_EMPLOYEES.map((emp) => ({
+      id: emp.id,
+      name: emp.name,
+      email: emp.email,
+      role: {
+        name: emp.role,
+        display_name:
+          emp.role === 'super_admin'
+            ? 'Super Admin'
+            : emp.role === 'hr_manager'
+            ? 'HR Manager'
+            : emp.role === 'department_manager'
+            ? 'Department Manager'
+            : 'Employee (ESS)',
+      },
+      employee: {
+        employee_code: emp.employee_code,
+        department: emp.department,
+        designation: emp.designation,
+      },
+      status: emp.status,
       last_login_at: '2026-09-14 10:30',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'usr-hr-riddhi',
-      name: 'Riddhi Yogesh Puranik',
-      email: 'career@cmkindia.com',
-      role: { name: 'hr_manager', display_name: 'HR Manager' },
-      employee: { employee_code: '1045', department: 'HR _ADMIN', designation: 'HR Executive' },
-      status: 'active',
-      last_login_at: '2026-09-14 09:45',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'usr-mgr-nikunj',
-      name: 'Deshani Nikunj Ashokbhai',
-      email: 'nikunjdesani24@gmail.com',
-      role: { name: 'department_manager', display_name: 'Department Manager' },
-      employee: { employee_code: '8', department: 'PURCHASE', designation: 'MANAGER' },
-      status: 'active',
-      last_login_at: '2026-09-14 09:12',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'usr-mgr-nitin',
-      name: 'Malaviya Nitinkumar Vishnubhai',
-      email: 'nitinmalaviya3303@gmail.com',
-      role: { name: 'department_manager', display_name: 'Department Manager' },
-      employee: { employee_code: '2', department: 'PRODUCTION', designation: 'OPERATION HEAD' },
-      status: 'active',
-      last_login_at: '2026-09-14 08:30',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'usr-emp-ronak',
-      name: 'Ronak Rajeshbhai Chavda',
-      email: 'chavadaronak51446@gmail.com',
-      role: { name: 'employee', display_name: 'Employee (ESS)' },
-      employee: { employee_code: '12', department: 'ACCOUNT', designation: 'SR EXECUTIVE' },
-      status: 'active',
-      last_login_at: '2026-09-14 09:20',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'usr-emp-niraj',
-      name: 'Niraj Yadav',
-      email: 'ny21734@gmail.com',
-      role: { name: 'employee', display_name: 'Employee (ESS)' },
-      employee: { employee_code: '2002', department: 'DISPATCH', designation: 'OFFICE EXECUTIVE' },
-      status: 'active',
-      last_login_at: '2026-09-14 09:10',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
-    },
-  ]);
+      avatar: emp.avatar,
+    }))
+  );
+
+  useEffect(() => {
+    adminService.getUsers().then((res) => {
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setUsers(res.data);
+      }
+    }).catch(() => {});
+  }, []);
 
   // Departments State
   const [departments, setDepartments] = useState<any[]>([

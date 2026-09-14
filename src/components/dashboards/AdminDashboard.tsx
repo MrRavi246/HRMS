@@ -31,6 +31,7 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { employeeService, BackendEmployee } from '../../services/api';
+import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 export const AdminDashboard: React.FC = () => {
   const {
@@ -45,7 +46,7 @@ export const AdminDashboard: React.FC = () => {
   } = useHRMS();
 
   const [activeSubTab, setActiveSubTab] = useState<'directory' | 'overview'>('directory');
-  const [employees, setEmployees] = useState<BackendEmployee[]>([]);
+  const [employees, setEmployees] = useState<BackendEmployee[]>(MASTER_EMPLOYEES);
   const [isLoading, setIsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
@@ -59,11 +60,14 @@ export const AdminDashboard: React.FC = () => {
         status: selectedStatus !== 'all' ? selectedStatus : undefined,
         search: searchQuery || undefined,
       });
-      if (res.success && Array.isArray(res.data)) {
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
         setEmployees(res.data);
+      } else {
+        setEmployees(MASTER_EMPLOYEES);
       }
     } catch (err) {
-      console.error('Failed to fetch employees from API', err);
+      console.warn('Backend API error or offline, fallback to master employee dataset', err);
+      setEmployees(MASTER_EMPLOYEES);
     } finally {
       setIsLoading(false);
     }
@@ -96,13 +100,18 @@ export const AdminDashboard: React.FC = () => {
   ];
 
   const filteredEmployees = employees.filter((emp) => {
+    const matchesDept = selectedDept === 'all' || emp.department === selectedDept;
+    const matchesStatus = selectedStatus === 'all' || emp.status === selectedStatus;
+    const s = searchQuery.toLowerCase().trim();
     const matchesSearch =
-      !searchQuery ||
-      emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      emp.employee_code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      emp.designation.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      emp.email.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSearch;
+      !s ||
+      emp.name.toLowerCase().includes(s) ||
+      emp.employee_code.toLowerCase().includes(s) ||
+      emp.designation.toLowerCase().includes(s) ||
+      emp.department.toLowerCase().includes(s) ||
+      emp.email.toLowerCase().includes(s) ||
+      emp.branch.toLowerCase().includes(s);
+    return matchesDept && matchesStatus && matchesSearch;
   });
 
   return (
@@ -115,7 +124,7 @@ export const AdminDashboard: React.FC = () => {
               Enterprise Workforce & HR Operations
             </h2>
             <span className="text-[10px] font-extrabold bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase">
-              {employees.length || 106} Active Employees
+              {employees.length || 107} Active Employees
             </span>
           </div>
           <p className="text-xs text-secondaryText mt-0.5">
@@ -152,7 +161,7 @@ export const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Total Workforce"
-          value={`${employees.length || 106} Staff`}
+          value={`${employees.length || 107} Staff`}
           subtitle="100% active contracts"
           icon={Users}
           trend={{ value: '100%', isPositive: true }}
@@ -160,7 +169,7 @@ export const AdminDashboard: React.FC = () => {
         />
         <MetricCard
           title="Present Today"
-          value={`${Math.round((employees.length || 106) * 0.94)} / ${employees.length || 106}`}
+          value={`${Math.round((employees.length || 107) * 0.94)} / ${employees.length || 107}`}
           subtitle="94.2% attendance rate"
           icon={UserCheck}
           badge="Verified"
