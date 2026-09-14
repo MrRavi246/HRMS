@@ -415,4 +415,175 @@ export class AdminService {
       created_at: l.createdAt.toISOString(),
     }));
   }
+
+  static async getBranches(companyId: string) {
+    let branches = await prisma.branch.findMany({
+      where: { companyId },
+      include: { _count: { select: { employees: true } } },
+      orderBy: { name: 'asc' },
+    });
+
+    if (branches.length === 0) {
+      await prisma.branch.createMany({
+        data: [
+          {
+            companyId,
+            code: 'HQ-RAJ',
+            name: 'Head Office (Rajkot)',
+            address: 'Industrial Area, Gondal Road, Rajkot, Gujarat 360004',
+            city: 'Rajkot',
+            state: 'Gujarat',
+            timezone: 'Asia/Kolkata',
+            geofenceLat: 22.3039,
+            geofenceLng: 70.8022,
+            geofenceRadius: 300,
+          },
+          {
+            companyId,
+            code: 'BLR-TP',
+            name: 'Bengaluru Tech Park (HQ)',
+            address: 'Tower 4, Outer Ring Road, Bellandur, Bengaluru 560103',
+            city: 'Bengaluru',
+            state: 'Karnataka',
+            timezone: 'Asia/Kolkata',
+            geofenceLat: 12.9279,
+            geofenceLng: 77.6271,
+            geofenceRadius: 250,
+          },
+          {
+            companyId,
+            code: 'IND-RH',
+            name: 'Indore Regional Hub',
+            address: 'Sector B, Sanwer Road Industrial Area, Indore, MP 452015',
+            city: 'Indore',
+            state: 'Madhya Pradesh',
+            timezone: 'Asia/Kolkata',
+            geofenceLat: 22.7196,
+            geofenceLng: 75.8577,
+            geofenceRadius: 400,
+          },
+        ],
+      });
+
+      branches = await prisma.branch.findMany({
+        where: { companyId },
+        include: { _count: { select: { employees: true } } },
+        orderBy: { name: 'asc' },
+      });
+    }
+
+    return branches.map((b) => ({
+      id: b.id,
+      code: b.code,
+      name: b.name,
+      address: b.address,
+      city: b.city,
+      state: b.state,
+      country: b.country,
+      timezone: b.timezone,
+      geofenceLat: b.geofenceLat,
+      geofenceLng: b.geofenceLng,
+      geofenceRadius: b.geofenceRadius,
+      status: b.status,
+      employeeCount: b._count.employees,
+      createdAt: b.createdAt.toISOString(),
+    }));
+  }
+
+  static async createBranch(companyId: string, payload: {
+    code: string;
+    name: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    timezone?: string;
+    geofenceLat?: number;
+    geofenceLng?: number;
+    geofenceRadius?: number;
+  }) {
+    return await prisma.branch.create({
+      data: {
+        companyId,
+        code: payload.code.toUpperCase().trim(),
+        name: payload.name.trim(),
+        address: payload.address,
+        city: payload.city,
+        state: payload.state,
+        timezone: payload.timezone || 'Asia/Kolkata',
+        geofenceLat: payload.geofenceLat,
+        geofenceLng: payload.geofenceLng,
+        geofenceRadius: payload.geofenceRadius || 250,
+      },
+    });
+  }
+
+  static async getDesignations(companyId: string) {
+    let designations = await prisma.designation.findMany({
+      where: { companyId },
+      include: {
+        department: true,
+        _count: { select: { employees: true } },
+      },
+      orderBy: { title: 'asc' },
+    });
+
+    if (designations.length === 0) {
+      const depts = await prisma.department.findMany({ where: { companyId } });
+      const deptMap = new Map(depts.map((d) => [d.code, d.id]));
+
+      await prisma.designation.createMany({
+        data: [
+          { companyId, code: 'DES-DIR', title: 'MANAGING DIRECTOR', level: 1 },
+          { companyId, code: 'DES-OPHEAD', title: 'OPERATION HEAD', departmentId: deptMap.get('PROD'), level: 2 },
+          { companyId, code: 'DES-MGR', title: 'DEPARTMENT MANAGER', level: 3 },
+          { companyId, code: 'DES-SREXEC', title: 'SR EXECUTIVE', level: 4 },
+          { companyId, code: 'DES-EXEC', title: 'OFFICE EXECUTIVE', level: 5 },
+          { companyId, code: 'DES-ENG', title: 'DEVELOPMENT ENGINEER', departmentId: deptMap.get('NPD'), level: 5 },
+          { companyId, code: 'DES-QC', title: 'QUALITY ANALYST', departmentId: deptMap.get('QC_QA'), level: 5 },
+          { companyId, code: 'DES-SUPV', title: 'PRODUCTION SUPERVISOR', departmentId: deptMap.get('PROD'), level: 6 },
+          { companyId, code: 'DES-OPR', title: 'CNC OPERATOR', departmentId: deptMap.get('PROD'), level: 7 },
+        ],
+      });
+
+      designations = await prisma.designation.findMany({
+        where: { companyId },
+        include: {
+          department: true,
+          _count: { select: { employees: true } },
+        },
+        orderBy: { title: 'asc' },
+      });
+    }
+
+    return designations.map((d) => ({
+      id: d.id,
+      code: d.code,
+      title: d.title,
+      level: d.level,
+      departmentId: d.departmentId,
+      departmentName: d.department?.name || 'General',
+      employeeCount: d._count.employees,
+      status: d.status,
+      createdAt: d.createdAt.toISOString(),
+    }));
+  }
+
+  static async createDesignation(companyId: string, payload: {
+    code: string;
+    title: string;
+    departmentId?: string;
+    level?: number;
+    description?: string;
+  }) {
+    return await prisma.designation.create({
+      data: {
+        companyId,
+        code: payload.code.toUpperCase().trim(),
+        title: payload.title.trim(),
+        departmentId: payload.departmentId || null,
+        level: payload.level || 5,
+        description: payload.description,
+      },
+    });
+  }
 }

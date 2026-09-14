@@ -10,6 +10,12 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(10, 'JWT_SECRET must be at least 10 characters long'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  ALLOW_DEMO_AUTH: z
+    .string()
+    .optional()
+    .default('false')
+    .transform((val) => val === 'true'),
+  STORAGE_PATH: z.string().default('./uploads'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

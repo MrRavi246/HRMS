@@ -1,23 +1,34 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { useHRMS } from '../context/HRMSContext';
-import { FynixDashboard } from '../components/dashboards/FynixDashboard';
-import { MoneedDashboard } from '../components/dashboards/MoneedDashboard';
-import { AdminDashboard } from '../components/dashboards/AdminDashboard';
-import { EmployeeDashboard } from '../components/dashboards/EmployeeDashboard';
-import { SuperAdminDashboard } from '../components/dashboards/SuperAdminDashboard';
-import { HRDashboard } from '../components/dashboards/HRDashboard';
-import { DeptManagerDashboard } from '../components/dashboards/DeptManagerDashboard';
-import { AttendanceView } from '../components/dashboards/AttendanceView';
-import { LeaveView } from '../components/dashboards/LeaveView';
-import { PayrollView } from '../components/dashboards/PayrollView';
-import { RecruitmentView } from '../components/dashboards/RecruitmentView';
-import { ExpensesView } from '../components/dashboards/ExpensesView';
-import { AssetsView } from '../components/dashboards/AssetsView';
-import { TasksView } from '../components/dashboards/TasksView';
-import { AdminSuiteView } from '../components/dashboards/AdminSuiteView';
-import { SuperAdminSettingsView } from '../components/dashboards/SuperAdminSettingsView';
-import { AIPanel } from '../components/ai/AIPanel';
+
+// Dynamic code-split imports to drastically reduce initial bundle size
+const AdminDashboard = lazy(() => import('../components/dashboards/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const EmployeeDashboard = lazy(() => import('../components/dashboards/EmployeeDashboard').then((m) => ({ default: m.EmployeeDashboard })));
+const SuperAdminDashboard = lazy(() => import('../components/dashboards/SuperAdminDashboard').then((m) => ({ default: m.SuperAdminDashboard })));
+const HRDashboard = lazy(() => import('../components/dashboards/HRDashboard').then((m) => ({ default: m.HRDashboard })));
+const DeptManagerDashboard = lazy(() => import('../components/dashboards/DeptManagerDashboard').then((m) => ({ default: m.DeptManagerDashboard })));
+const AttendanceView = lazy(() => import('../components/dashboards/AttendanceView').then((m) => ({ default: m.AttendanceView })));
+const LeaveView = lazy(() => import('../components/dashboards/LeaveView').then((m) => ({ default: m.LeaveView })));
+const PayrollView = lazy(() => import('../components/dashboards/PayrollView').then((m) => ({ default: m.PayrollView })));
+const RecruitmentView = lazy(() => import('../components/dashboards/RecruitmentView').then((m) => ({ default: m.RecruitmentView })));
+const ExpensesView = lazy(() => import('../components/dashboards/ExpensesView').then((m) => ({ default: m.ExpensesView })));
+const AssetsView = lazy(() => import('../components/dashboards/AssetsView').then((m) => ({ default: m.AssetsView })));
+const TasksView = lazy(() => import('../components/dashboards/TasksView').then((m) => ({ default: m.TasksView })));
+const AdminSuiteView = lazy(() => import('../components/dashboards/AdminSuiteView').then((m) => ({ default: m.AdminSuiteView })));
+const SuperAdminSettingsView = lazy(() => import('../components/dashboards/SuperAdminSettingsView').then((m) => ({ default: m.SuperAdminSettingsView })));
+const MoneedDashboard = lazy(() => import('../components/dashboards/MoneedDashboard').then((m) => ({ default: m.MoneedDashboard })));
+const AIPanel = lazy(() => import('../components/ai/AIPanel').then((m) => ({ default: m.AIPanel })));
+const EmployeeDetailView = lazy(() => import('../components/dashboards/EmployeeDetailView').then((m) => ({ default: m.EmployeeDetailView })));
+
+const ViewLoader: React.FC = () => (
+  <div className="flex items-center justify-center min-h-[400px]">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
+      <span className="text-xs text-slate-500 font-medium">Loading workspace...</span>
+    </div>
+  </div>
+);
 
 // Tab to Path mapping
 export const TAB_ROUTES: Record<string, string> = {
@@ -77,25 +88,27 @@ export const AppRouter: React.FC = () => {
   };
 
   return (
-    <Routes>
-      <Route path="/" element={renderDashboard()} />
-      <Route path="/overview" element={renderDashboard()} />
-      <Route path="/employees" element={<AdminDashboard />} />
-      <Route path="/attendance" element={<AttendanceView />} />
-      <Route path="/leaves" element={<LeaveView />} />
-      <Route path="/payroll" element={<PayrollView />} />
-      <Route path="/recruitment" element={<RecruitmentView />} />
-      <Route path="/expenses" element={<ExpensesView />} />
-      <Route path="/assets" element={<AssetsView />} />
-      <Route path="/tasks" element={<TasksView />} />
-      <Route path="/admin" element={<AdminSuiteView />} />
-      <Route path="/settings" element={<SuperAdminSettingsView />} />
-      <Route path="/ai-insights" element={<AIPanel />} />
-      <Route path="/moneed" element={<MoneedDashboard />} />
-      <Route path="/employee-detail" element={<EmployeeDashboard />} />
-      <Route path="/admin-detail" element={<AdminDashboard />} />
-      {/* Catch-all fallback */}
-      <Route path="*" element={renderDashboard()} />
-    </Routes>
+    <Suspense fallback={<ViewLoader />}>
+      <Routes>
+        <Route path="/" element={renderDashboard()} />
+        <Route path="/overview" element={renderDashboard()} />
+        <Route path="/employees" element={<AdminDashboard />} />
+        <Route path="/attendance" element={<AttendanceView />} />
+        <Route path="/leaves" element={<LeaveView />} />
+        <Route path="/payroll" element={<PayrollView />} />
+        <Route path="/recruitment" element={<RecruitmentView />} />
+        <Route path="/expenses" element={<ExpensesView />} />
+        <Route path="/assets" element={<AssetsView />} />
+        <Route path="/tasks" element={<TasksView />} />
+        <Route path="/admin" element={<AdminSuiteView />} />
+        <Route path="/settings" element={<SuperAdminSettingsView />} />
+        <Route path="/ai-insights" element={<AIPanel />} />
+        <Route path="/moneed" element={<MoneedDashboard />} />
+        <Route path="/employee-detail" element={<EmployeeDetailView />} />
+        <Route path="/admin-detail" element={<AdminDashboard />} />
+        {/* Catch-all fallback */}
+        <Route path="*" element={renderDashboard()} />
+      </Routes>
+    </Suspense>
   );
 };

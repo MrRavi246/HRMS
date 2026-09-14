@@ -14,6 +14,7 @@ import {
   CompanyAsset,
   TaskItem,
   AIInsight,
+  WorkingSite,
 } from '../types/hrms';
 
 import {
@@ -24,6 +25,7 @@ import {
   taskService,
   payrollService,
   employeeService,
+  workingSiteService,
   BackendEmployee,
   ApiResponse,
 } from '../services/api';
@@ -35,6 +37,9 @@ interface HRMSContextType {
   setActiveRole: (role: Role) => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  selectedEmployee: BackendEmployee | null;
+  setSelectedEmployee: (emp: BackendEmployee | null) => void;
+  viewEmployeeDetail: (emp: BackendEmployee) => void;
   
   // Attendance Clock-in State
   isCheckedIn: boolean;
@@ -58,7 +63,9 @@ interface HRMSContextType {
   // Actions
   addLeaveRequest: (req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>) => void;
   approveLeaveRequest: (id: string) => void;
-  rejectLeaveRequest: (id: string) => void;
+  managerApproveLeave: (id: string, notes?: string) => void;
+  hrApproveLeave: (id: string, notes?: string) => void;
+  rejectLeaveRequest: (id: string, reason?: string) => void;
   regularizeAttendance: (recordId: string, reason: string) => void;
   addExpenseClaim: (claim: Omit<ExpenseClaim, 'id' | 'status' | 'submittedBy' | 'avatar'>) => void;
   approveExpenseClaim: (id: string) => void;
@@ -66,6 +73,11 @@ interface HRMSContextType {
   toggleSubtask: (taskId: string, subtaskId: string) => void;
   addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => void;
   updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => void;
+
+  workingSites: WorkingSite[];
+  addWorkingSite: (site: { name: string; code?: string; type?: string; address?: string }) => Promise<any>;
+  updateEmployeeCompensation: (employeeId: string, data: any) => Promise<any>;
+  updateEmployeeWorkingSite: (employeeId: string, siteName: string, siteId?: string) => Promise<any>;
 
   // Modals
   modalState: {
@@ -77,6 +89,8 @@ interface HRMSContextType {
     candidateProfile: Candidate | null;
     addEmployee: boolean;
     createDepartment: boolean;
+    editCompensation: any | null;
+    viewIdCard: any | null;
   };
   setModalState: React.Dispatch<React.SetStateAction<{
     applyLeave: boolean;
@@ -87,6 +101,8 @@ interface HRMSContextType {
     candidateProfile: Candidate | null;
     addEmployee: boolean;
     createDepartment: boolean;
+    editCompensation: any | null;
+    viewIdCard: any | null;
   }>>;
 
   // Auth
@@ -295,11 +311,17 @@ const initialAttendance: AttendanceRecord[] = [
 ];
 
 const initialLeaveBalances: LeaveBalance[] = [
-  { type: 'CL', name: 'Casual Leave', allocated: 12, used: 3, pending: 1, remaining: 8 },
-  { type: 'SL', name: 'Sick Leave', allocated: 10, used: 2, pending: 0, remaining: 8 },
-  { type: 'PL', name: 'Privilege / Paid Leave', allocated: 18, used: 5, pending: 0, remaining: 13 },
-  { type: 'Comp-Off', name: 'Compensatory Off', allocated: 4, used: 1, pending: 0, remaining: 3 },
-  { type: 'LOP', name: 'Loss of Pay (Unpaid)', allocated: 0, used: 0, pending: 0, remaining: 0 },
+  {
+    type: 'LEAVE',
+    name: 'Monthly Leave (1.5 Days/Mo)',
+    allocated: 18,
+    monthlyAccrual: 1.5,
+    accruedYTD: 13.5, // 9 months * 1.5 days = 13.5 days in September 2026
+    used: 3,
+    pending: 0,
+    remaining: 10.5, // 13.5 - 3 = 10.5 days available (accumulated rollover)
+    rolloverNotice: '1.5 days/month accrued. Unused days roll over and accumulate each month.',
+  },
 ];
 
 const initialLeaveRequests: LeaveRequest[] = [
@@ -309,12 +331,15 @@ const initialLeaveRequests: LeaveRequest[] = [
     employeeName: 'Ronak Rajeshbhai Chavda',
     avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
     department: 'ACCOUNT',
-    type: 'Casual Leave',
+    type: 'Monthly Leave (1.5 Days/Mo)',
     startDate: '16 Sep 2026',
     endDate: '17 Sep 2026',
     days: 2,
     reason: 'Family wedding event in native town',
-    status: 'pending',
+    status: 'pending_manager',
+    stage: 'manager',
+    managerApprovalStatus: 'pending',
+    hrApprovalStatus: 'pending',
     appliedOn: '14 Sep 2026',
   },
   {
@@ -323,12 +348,17 @@ const initialLeaveRequests: LeaveRequest[] = [
     employeeName: 'Niraj Yadav',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
     department: 'DISPATCH',
-    type: 'Privilege Leave',
+    type: 'Monthly Leave (1.5 Days/Mo)',
     startDate: '20 Sep 2026',
     endDate: '24 Sep 2026',
     days: 5,
     reason: 'Annual family festival visit',
-    status: 'approved',
+    status: 'pending_hr',
+    stage: 'hr',
+    managerApprovalStatus: 'approved',
+    managerApprovedBy: 'Nitin Malaviya (Dept Manager)',
+    managerApprovedAt: '14 Sep 2026',
+    hrApprovalStatus: 'pending',
     appliedOn: '10 Sep 2026',
   },
   {
@@ -337,12 +367,19 @@ const initialLeaveRequests: LeaveRequest[] = [
     employeeName: 'Jayeshkumar Premajibhai Chaudhari',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     department: 'QC_QA',
-    type: 'Sick Leave',
+    type: 'Monthly Leave (1.5 Days/Mo)',
     startDate: '08 Sep 2026',
     endDate: '09 Sep 2026',
     days: 2,
     reason: 'Medical rest advised by physician',
     status: 'approved',
+    stage: 'completed',
+    managerApprovalStatus: 'approved',
+    managerApprovedBy: 'Avesh Rathod (Dept Manager)',
+    managerApprovedAt: '08 Sep 2026',
+    hrApprovalStatus: 'approved',
+    hrApprovedBy: 'Career HR Team',
+    hrApprovedAt: '08 Sep 2026',
     appliedOn: '08 Sep 2026',
   },
 ];
@@ -699,6 +736,25 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [assets, setAssets] = useState<CompanyAsset[]>(initialAssets);
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
+  // Selected Employee for Detailed Dossier View
+  const [selectedEmployee, setSelectedEmployee] = useState<BackendEmployee | null>(() => {
+    try {
+      const savedCode = sessionStorage.getItem('selected_employee_code');
+      if (savedCode) {
+        const found = MASTER_EMPLOYEES.find((e) => String(e.employee_code) === String(savedCode));
+        if (found) return found;
+      }
+    } catch {}
+    return MASTER_EMPLOYEES[1] || MASTER_EMPLOYEES[0];
+  });
+
+  const viewEmployeeDetail = (emp: BackendEmployee) => {
+    try {
+      sessionStorage.setItem('selected_employee_code', String(emp.employee_code));
+    } catch {}
+    setSelectedEmployee(emp);
+    setActiveTab('employee_detail');
+  };
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -713,6 +769,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     candidateProfile: Candidate | null;
     addEmployee: boolean;
     createDepartment: boolean;
+    editCompensation: any | null;
+    viewIdCard: any | null;
   }>({
     applyLeave: false,
     regularize: null,
@@ -722,7 +780,94 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     candidateProfile: null,
     addEmployee: false,
     createDepartment: false,
+    editCompensation: null,
+    viewIdCard: null,
   });
+
+  const [workingSites, setWorkingSites] = useState<WorkingSite[]>([
+    { id: 'ws-plant', name: 'Plant', code: 'PLANT-MAIN', type: 'plant', status: 'active' },
+    { id: 'ws-office', name: 'Office', code: 'OFFICE-HQ', type: 'office', status: 'active' },
+  ]);
+
+  // Load working sites on mount
+  useEffect(() => {
+    workingSiteService.getWorkingSites()
+      .then((res) => {
+        if (res.success && res.data && res.data.length > 0) {
+          setWorkingSites(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const addWorkingSite = async (siteData: { name: string; code?: string; type?: string; address?: string }) => {
+    try {
+      const res = await workingSiteService.createWorkingSite(siteData);
+      if (res.success && res.data) {
+        setWorkingSites((prev) => {
+          const exists = prev.some((s) => s.id === res.data.id || s.name.toLowerCase() === res.data.name.toLowerCase());
+          return exists ? prev : [...prev, res.data];
+        });
+        showToast(`Working site '${res.data.name}' added successfully!`);
+        return res.data;
+      }
+    } catch (err: any) {
+      const newSite: WorkingSite = {
+        id: `ws-${Date.now()}`,
+        name: siteData.name,
+        code: siteData.code || siteData.name.toUpperCase().slice(0, 10),
+        type: (siteData.type as any) || 'plant',
+        status: 'active',
+      };
+      setWorkingSites((prev) => [...prev, newSite]);
+      showToast(`Working site '${newSite.name}' added!`);
+      return newSite;
+    }
+  };
+
+  const updateEmployeeCompensation = async (employeeId: string, data: any) => {
+    try {
+      const res = await employeeService.updateCompensation(employeeId, data);
+      showToast('Salary & compensation structure updated successfully!');
+      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
+        setSelectedEmployee((prev: any) => prev ? {
+          ...prev,
+          salaryStructure: {
+            ...(prev.salaryStructure || {}),
+            ...data,
+            basicSalary: data.basicSalary,
+            grossSalary: data.grossSalary,
+            hra: data.hra,
+            conveyance: data.conveyance,
+            specialAllowance: data.specialAllowance,
+            pfType: data.pfType,
+            pfValue: data.pfValue,
+            diwaliBonusType: data.diwaliBonusType,
+            diwaliBonusValue: data.diwaliBonusValue,
+          }
+        } : null);
+      }
+      return res.data;
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update compensation');
+    }
+  };
+
+  const updateEmployeeWorkingSite = async (employeeId: string, siteName: string, siteId?: string) => {
+    try {
+      await employeeService.updateWorkingSite(employeeId, { workingSite: siteName, workingSiteId: siteId });
+      showToast(`Working site updated to '${siteName}'!`);
+      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
+        setSelectedEmployee((prev: any) => prev ? {
+          ...prev,
+          workingSite: siteName,
+          workingSiteId: siteId,
+        } : null);
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update working site');
+    }
+  };
 
   // Working timer effect
   useEffect(() => {
@@ -787,6 +932,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addLeaveRequest = (
     req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>
   ) => {
+    if (req.days > 3) {
+      showToast('Error: Maximum 3 leaves can be taken per application, even with a larger quota.');
+      return;
+    }
+
     const newReq: LeaveRequest = {
       ...req,
       id: `lvr-${Date.now()}`,
@@ -795,18 +945,21 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       avatar: currentUser.avatar,
       department: currentUser.department,
       appliedOn: 'Today',
-      status: 'pending',
+      status: 'pending_manager',
+      stage: 'manager',
+      managerApprovalStatus: 'pending',
+      hrApprovalStatus: 'pending',
     };
     setLeaveRequests([newReq, ...leaveRequests]);
     // update balance pending
     setLeaveBalances((prev) =>
-      prev.map((bal) =>
-        bal.name.toLowerCase().includes(req.type.toLowerCase()) || (req.type === 'Casual Leave' && bal.type === 'CL')
-          ? { ...bal, pending: bal.pending + req.days, remaining: Math.max(0, bal.remaining - req.days) }
-          : bal
-      )
+      prev.map((bal) => ({
+        ...bal,
+        pending: bal.pending + req.days,
+        remaining: Math.max(0, bal.remaining - req.days),
+      }))
     );
-    showToast(`Leave application for ${req.days} day(s) submitted for manager approval!`);
+    showToast(`Leave application for ${req.days} day(s) submitted! Forwarded to Department Manager for initial approval.`);
 
     leaveService.apply({
       type: req.type,
@@ -817,20 +970,105 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }).catch(() => {});
   };
 
-  const approveLeaveRequest = (id: string) => {
+  const managerApproveLeave = (id: string, notes?: string) => {
     setLeaveRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: 'approved' } : r))
+      prev.map((r) => {
+        if (r.id === id) {
+          return {
+            ...r,
+            status: 'pending_hr',
+            stage: 'hr',
+            managerApprovalStatus: 'approved',
+            managerApprovedBy: currentUser.name,
+            managerApprovedAt: 'Today',
+          };
+        }
+        return r;
+      })
     );
-    showToast('Leave request approved successfully.');
+    showToast('Department Manager approved! Forwarded to HR for final sign-off.');
+    leaveService.updateStatus(id, 'pending_hr').catch(() => {});
+  };
+
+  const hrApproveLeave = (id: string, notes?: string) => {
+    let targetDays = 0;
+    setLeaveRequests((prev) =>
+      prev.map((r) => {
+        if (r.id === id) {
+          targetDays = r.days;
+          return {
+            ...r,
+            status: 'approved',
+            stage: 'completed',
+            hrApprovalStatus: 'approved',
+            hrApprovedBy: currentUser.name,
+            hrApprovedAt: 'Today',
+          };
+        }
+        return r;
+      })
+    );
+
+    // Finalize balance deduction
+    setLeaveBalances((prev) =>
+      prev.map((bal) => ({
+        ...bal,
+        used: bal.used + targetDays,
+        pending: Math.max(0, bal.pending - targetDays),
+        remaining: Math.max(0, bal.remaining - targetDays),
+      }))
+    );
+    showToast('Leave request approved and authorized by HR!');
     leaveService.updateStatus(id, 'approved').catch(() => {});
   };
 
-  const rejectLeaveRequest = (id: string) => {
+  const approveLeaveRequest = (id: string) => {
+    const target = leaveRequests.find((r) => r.id === id);
+    if (!target) return;
+
+    if (activeRole === 'department_manager') {
+      managerApproveLeave(id);
+    } else if (activeRole === 'hr_manager') {
+      hrApproveLeave(id);
+    } else {
+      // Super Admin: if pending_manager, advance to pending_hr or grant full approval
+      if (target.status === 'pending_manager' || target.status === 'pending') {
+        managerApproveLeave(id);
+      } else {
+        hrApproveLeave(id);
+      }
+    }
+  };
+
+  const rejectLeaveRequest = (id: string, reason?: string) => {
+    let targetDays = 0;
     setLeaveRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: 'rejected' } : r))
+      prev.map((r) => {
+        if (r.id === id) {
+          targetDays = r.days;
+          return {
+            ...r,
+            status: 'rejected',
+            stage: 'completed',
+            rejectionReason: reason || (activeRole === 'department_manager' ? 'Rejected by Department Manager' : 'Rejected by HR'),
+            managerApprovalStatus: activeRole === 'department_manager' ? 'rejected' : r.managerApprovalStatus,
+            hrApprovalStatus: activeRole !== 'department_manager' ? 'rejected' : r.hrApprovalStatus,
+          };
+        }
+        return r;
+      })
+    );
+
+    // Refund pending balance back to available
+    setLeaveBalances((prev) =>
+      prev.map((bal) => ({
+        ...bal,
+        pending: Math.max(0, bal.pending - targetDays),
+        remaining: bal.remaining + targetDays,
+      }))
     );
     showToast('Leave request rejected.');
-    leaveService.updateStatus(id, 'rejected').catch(() => {});
+    leaveService.updateStatus(id, 'rejected', reason).catch(() => {});
   };
 
   const regularizeAttendance = (recordId: string, reason: string) => {
@@ -1001,21 +1239,22 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .then((res) => {
           if (res.success && res.data) {
             const u = res.data;
-            const mappedRole: Role = (u.role?.name as Role) || 'employee';
+            const rawRole = typeof u.role === 'string' ? u.role : u.role?.name;
+            const mappedRole: Role = (rawRole as Role) || 'employee';
             const freshUser: User = {
               id: `usr-${u.id}`,
               name: u.name,
               email: u.email,
               avatar: u.avatar || defaultUser.avatar,
               role: mappedRole,
-              employeeCode: u.employee?.employee_code || 'EMP-2048',
-              department: u.employee?.department || 'Operations',
-              designation: u.employee?.designation || u.role?.display_name || 'Staff',
-              branch: u.employee?.branch || 'HQ',
-              reportingManager: u.employee?.reporting_manager || 'Executive Team',
-              joiningDate: u.employee?.joining_date || '2024-01-01',
+              employeeCode: u.employeeCode || u.employee?.employeeCode || u.employee?.employee_code || 'EMP-2048',
+              department: u.department || u.employee?.department || 'Operations',
+              designation: u.designation || u.employee?.designation || u.role?.displayName || u.role?.display_name || 'Staff',
+              branch: u.branch || u.employee?.branch || 'Head Office',
+              reportingManager: u.reportingManager || u.employee?.reportingManager || u.employee?.reporting_manager || 'Executive Team',
+              joiningDate: u.joiningDate || u.employee?.joiningDate || u.employee?.joining_date || '2024-01-01',
               phone: u.phone || '+91 98765 43210',
-              shift: u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+              shift: u.shift || u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
             };
             setCurrentUser(freshUser);
             setActiveRoleState(mappedRole);
@@ -1093,25 +1332,27 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (res.success && res.data?.user) {
         const u = res.data.user;
-        const mappedRole: Role = (u.role?.name as Role) || 'employee';
+        const rawRole = typeof u.role === 'string' ? u.role : u.role?.name;
+        const mappedRole: Role = (rawRole as Role) || 'employee';
         const userObj: User = {
           id: `usr-${u.id}`,
           name: u.name,
           email: u.email,
           avatar: u.avatar || defaultUser.avatar,
           role: mappedRole,
-          employeeCode: u.employee?.employee_code || 'EMP-2048',
-          department: u.employee?.department || 'Operations',
-          designation: u.employee?.designation || u.role?.display_name || 'Staff',
-          branch: u.employee?.branch || 'HQ',
-          reportingManager: u.employee?.reporting_manager || 'Executive Team',
-          joiningDate: u.employee?.joining_date || '2024-01-01',
+          employeeCode: u.employeeCode || u.employee?.employeeCode || u.employee?.employee_code || 'EMP-2048',
+          department: u.department || u.employee?.department || 'Operations',
+          designation: u.designation || u.employee?.designation || u.role?.displayName || u.role?.display_name || 'Staff',
+          branch: u.branch || u.employee?.branch || 'Head Office',
+          reportingManager: u.reportingManager || u.employee?.reportingManager || u.employee?.reporting_manager || 'Executive Team',
+          joiningDate: u.joiningDate || u.employee?.joiningDate || u.employee?.joining_date || '2024-01-01',
           phone: u.phone || '+91 98765 43210',
-          shift: u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+          shift: u.shift || u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
         };
         setCurrentUser(userObj);
         setActiveRoleState(mappedRole);
         setIsAuthenticated(true);
+        localStorage.setItem('hrms_user_data', JSON.stringify(userObj));
         showToast(`Welcome back, ${u.name}! Signed in successfully.`);
         return res;
       }
@@ -1155,9 +1396,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await authService.logout();
     } catch {
       // ignore
+    } finally {
+      localStorage.removeItem('hrms_auth_token');
+      localStorage.removeItem('hrms_user_data');
+      setIsAuthenticated(false);
+      showToast('Logged out of CMK HRMS securely.');
     }
-    setIsAuthenticated(false);
-    showToast('Logged out of CMK HRMS securely.');
   };
 
   return (
@@ -1171,6 +1415,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveRole,
         activeTab,
         setActiveTab,
+        selectedEmployee,
+        setSelectedEmployee,
+        viewEmployeeDetail,
         isCheckedIn,
         checkInTime,
         workingSeconds,
@@ -1188,6 +1435,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         aiInsights,
         addLeaveRequest,
         approveLeaveRequest,
+        managerApproveLeave,
+        hrApproveLeave,
         rejectLeaveRequest,
         regularizeAttendance,
         addExpenseClaim,
@@ -1200,6 +1449,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setModalState,
         toastMessage,
         showToast,
+        workingSites,
+        addWorkingSite,
+        updateEmployeeCompensation,
+        updateEmployeeWorkingSite,
       }}
     >
       {children}

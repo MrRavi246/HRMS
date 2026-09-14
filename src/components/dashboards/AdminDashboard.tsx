@@ -43,6 +43,7 @@ export const AdminDashboard: React.FC = () => {
     setActiveTab,
     setModalState,
     showToast,
+    viewEmployeeDetail,
   } = useHRMS();
 
   const [activeSubTab, setActiveSubTab] = useState<'directory' | 'overview'>('directory');
@@ -289,12 +290,17 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Card Footer Info */}
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-medium">
-                  <span>Joined {emp.joining_date}</span>
-                  <span className="capitalize font-bold text-slate-600">
-                    {emp.role.replace('_', ' ')}
-                  </span>
+                {/* Card Footer with View Detail Button */}
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span className="text-[10px] text-slate-400 font-medium">Joined {emp.joining_date}</span>
+                  <button
+                    onClick={() => viewEmployeeDetail(emp)}
+                    className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold flex items-center gap-1 transition-all shadow-xs group/btn"
+                    title={`View full details of ${emp.name}`}
+                  >
+                    <span>View Detail</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                  </button>
                 </div>
               </div>
             ))}

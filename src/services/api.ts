@@ -62,6 +62,9 @@ export interface BackendEmployee {
   shift: string;
   status: string;
   role: string;
+  workingSite?: string;
+  workingSiteId?: string;
+  salaryStructure?: any;
 }
 
 export const authService = {
@@ -119,6 +122,28 @@ export const employeeService = {
 
   async deleteEmployee(id: string): Promise<ApiResponse<any>> {
     const response = await api.delete<ApiResponse<any>>(`/employees/${id}`);
+    return response.data;
+  },
+
+  async updateCompensation(id: string, data: any): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/employees/${id}/compensation`, data);
+    return response.data;
+  },
+
+  async updateWorkingSite(id: string, data: { workingSite: string; workingSiteId?: string }): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/employees/${id}/workplace`, data);
+    return response.data;
+  },
+};
+
+export const workingSiteService = {
+  async getWorkingSites(): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/working-sites');
+    return response.data;
+  },
+
+  async createWorkingSite(payload: { name: string; code?: string; type?: string; address?: string }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/working-sites', payload);
     return response.data;
   },
 };
@@ -230,7 +255,11 @@ export const leaveService = {
     return response.data;
   },
 
-  async updateStatus(id: string, status: 'approved' | 'rejected', rejectionReason?: string): Promise<ApiResponse<any>> {
+  async updateStatus(
+    id: string,
+    status: 'approved' | 'rejected' | 'pending_hr' | 'pending_manager' | 'pending',
+    rejectionReason?: string
+  ): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>(`/leaves/requests/${id}/status`, { status, rejectionReason });
     return response.data;
   },
@@ -423,6 +452,99 @@ export const taskService = {
   async toggleSubtask(subtaskId: string): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>(`/tasks/subtasks/${subtaskId}/toggle`);
     return response.data;
+  },
+};
+
+export const documentService = {
+  async upload(formData: FormData): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/documents/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  async getDocuments(params?: { category?: string; employeeId?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/documents', { params });
+    return response.data;
+  },
+
+  async generateLetter(payload: {
+    templateType: 'offer' | 'appointment' | 'relieving' | 'experience';
+    employeeName: string;
+    designation: string;
+    department?: string;
+    joiningDate?: string;
+    relievingDate?: string;
+    ctcAmount?: string;
+  }): Promise<string> {
+    const response = await api.post('/documents/generate-letter', payload, {
+      responseType: 'text',
+    });
+    return response.data;
+  },
+
+  getDownloadUrl(id: string): string {
+    const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api/v1';
+    return `${baseURL}/documents/${id}/download`;
+  },
+};
+
+export const exportService = {
+  async downloadEmployeesCsv(): Promise<void> {
+    const response = await api.get('/export/employees', { responseType: 'blob' });
+    const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `cmk_employees_master_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  async downloadPayrollRegisterCsv(month?: string, year?: number): Promise<void> {
+    const response = await api.get('/export/payroll/register', {
+      params: { month, year },
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `cmk_salary_register_${month || 'current'}_${year || new Date().getFullYear()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  async downloadNeftBatch(month?: string, year?: number): Promise<void> {
+    const response = await api.get('/export/payroll/neft', {
+      params: { month, year },
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `cmk_neft_batch_${month || 'current'}_${year || new Date().getFullYear()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  async downloadAttendanceCsv(month?: string, year?: number): Promise<void> {
+    const response = await api.get('/export/attendance', {
+      params: { month, year },
+      responseType: 'blob',
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `cmk_attendance_register_${month || 'current'}_${year || new Date().getFullYear()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
   },
 };
 

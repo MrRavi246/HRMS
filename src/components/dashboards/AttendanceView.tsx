@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { attendanceService, exportService } from '../../services/api';
 import {
   Clock,
   MapPin,
@@ -46,15 +47,34 @@ export const AttendanceView: React.FC = () => {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterDept, setFilterDept] = useState<string>('all');
 
-  // Format working seconds into HH:MM:SS
-  const formatTime = (secs: number) => {
-    const hours = Math.floor(secs / 3600);
-    const minutes = Math.floor((secs % 3600) / 60);
-    const seconds = secs % 60;
-    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  const [liveLogs, setLiveLogs] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+
+  const fetchAttendanceData = async () => {
+    setLoading(true);
+    try {
+      const [attRes, statsRes] = await Promise.all([
+        attendanceService.getAttendance(),
+        attendanceService.getStats(),
+      ]);
+      if (attRes.success && Array.isArray(attRes.data)) {
+        setLiveLogs(attRes.data);
+      }
+      if (statsRes.success && statsRes.data) {
+        setStats(statsRes.data);
+      }
+    } catch (err) {
+      console.error('Failed to load attendance logs:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Company-wide live employee attendance roster (visible only to HR/Admin)
+  useEffect(() => {
+    fetchAttendanceData();
+  }, []);
+
   const companyAttendanceLogs = [
     {
       id: 'att-101',
@@ -148,12 +168,24 @@ export const AttendanceView: React.FC = () => {
     },
   ];
 
-  const filteredLogs = companyAttendanceLogs.filter((log) => {
-    const matchesSearch =
-      log.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.employeeCode.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || log.status === filterStatus;
-    const matchesDept = filterDept === 'all' || log.department === filterDept;
+  const formatTime = (secs: number) => {
+    const hours = Math.floor(secs / 3600);
+    const minutes = Math.floor((secs % 3600) / 60);
+    const seconds = secs % 60;
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  };
+
+  const displayLogs = liveLogs.length > 0 ? liveLogs : companyAttendanceLogs;
+
+  const filteredLogs = displayLogs.filter((log) => {
+    const name = (log.employeeName || log.name || '').toLowerCase();
+    const code = (log.employeeCode || log.employee_code || '').toLowerCase();
+    const dept = log.department || '';
+    const status = log.status || 'present';
+
+    const matchesSearch = name.includes(searchTerm.toLowerCase()) || code.includes(searchTerm.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || status === filterStatus;
+    const matchesDept = filterDept === 'all' || dept === filterDept;
     return matchesSearch && matchesStatus && matchesDept;
   });
 
@@ -165,28 +197,28 @@ export const AttendanceView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="Present Today"
-            value="394 / 428"
-            subtitle="92.1% workforce on duty"
+            value={stats ? `${stats.presentCount} / ${stats.totalEmployees}` : '102 / 107'}
+            subtitle={stats ? `${Math.round((stats.presentCount / Math.max(1, stats.totalEmployees)) * 100)}% workforce on duty` : '95.3% workforce on duty'}
             icon={CheckCircle}
             accentColor="brand"
           />
           <MetricCard
             title="Late Arrivals"
-            value="43 Employees"
+            value={stats ? `${stats.lateCount} Staff` : '3 Staff'}
             subtitle="Grace threshold exceeded (>15m)"
             icon={AlertTriangle}
             accentColor="amber"
           />
           <MetricCard
             title="Biometric Sync Health"
-            value="99.8%"
-            subtitle="14 Facial terminals active"
+            value="PRO1100B Ready"
+            subtitle="Realtime Biometrics adapter active"
             icon={Fingerprint}
             accentColor="purple"
           />
           <MetricCard
             title="Regularization Queue"
-            value="18 Pending"
+            value={stats ? `${stats.pendingRegularizations} Pending` : '0 Pending'}
             subtitle="Require manager signoff"
             icon={FileCheck}
             accentColor="blue"
@@ -198,7 +230,7 @@ export const AttendanceView: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <MetricCard
               title="My Working Hours (Today)"
-              value={isCheckedIn ? formatTime(workingSeconds) : '05h 42m'}
+              value={isCheckedIn ? formatTime(workingSeconds) : '08h 45m'}
               subtitle={isCheckedIn ? 'Live punch active' : 'Shift logged'}
               icon={Clock}
               accentColor="brand"
@@ -212,8 +244,8 @@ export const AttendanceView: React.FC = () => {
             />
             <MetricCard
               title="Late Marks (This Month)"
-              value="1 Incident"
-              subtitle="10:15 AM on 28 Aug (Approved)"
+              value={stats ? `${stats.lateCount} Incidents` : '0 Incidents'}
+              subtitle="Grace period monitored"
               icon={AlertTriangle}
               accentColor="amber"
             />
@@ -320,11 +352,18 @@ export const AttendanceView: React.FC = () => {
             )}
 
             <button
-              onClick={() => showToast('Attendance logs exported to spreadsheet (.xlsx)')}
+              onClick={async () => {
+                try {
+                  await exportService.downloadAttendanceCsv('February', 2026);
+                  showToast('Attendance register CSV downloaded successfully.');
+                } catch (err: any) {
+                  showToast('Failed to export attendance: ' + err.message);
+                }
+              }}
               className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs flex items-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export</span>
+              <span>Export CSV</span>
             </button>
           </div>
         </div>

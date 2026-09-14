@@ -32,6 +32,8 @@ export const LeaveView: React.FC = () => {
     leaveBalances,
     leaveRequests,
     approveLeaveRequest,
+    managerApproveLeave,
+    hrApproveLeave,
     rejectLeaveRequest,
     setModalState,
     activeRole,
@@ -54,11 +56,16 @@ export const LeaveView: React.FC = () => {
       req.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       req.type.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesDept = selectedDept === 'all' || req.department === selectedDept;
-    const matchesStatus = selectedStatus === 'all' || req.status === selectedStatus;
+    const matchesStatus =
+      selectedStatus === 'all' ||
+      req.status === selectedStatus ||
+      (selectedStatus === 'pending' && (req.status === 'pending_manager' || req.status === 'pending_hr' || req.status === 'pending'));
     return matchesSearch && matchesDept && matchesStatus;
   });
 
-  const pendingLeaves = leaveRequests.filter((r) => r.status === 'pending');
+  const pendingLeaves = leaveRequests.filter(
+    (r) => r.status === 'pending_manager' || r.status === 'pending_hr' || r.status === 'pending'
+  );
 
   const upcomingHolidays = [
     { date: '02 Oct 2026', name: 'Gandhi Jayanti', type: 'National Holiday', day: 'Friday' },
@@ -83,14 +90,14 @@ export const LeaveView: React.FC = () => {
           <MetricCard
             title="Pending Approvals"
             value={`${pendingLeaves.length} Requests`}
-            subtitle="Requires manager action"
+            subtitle="Manager & HR Queue"
             icon={Clock}
             accentColor="brand"
           />
           <MetricCard
-            title="Avg Monthly Leave Rate"
-            value="1.4 Days / emp"
-            subtitle="Within healthy threshold"
+            title="Monthly Accrual Rate"
+            value="1.5 Days / mo"
+            subtitle="Cumulative rollover rule"
             icon={CheckCircle2}
             accentColor="purple"
           />
@@ -103,33 +110,37 @@ export const LeaveView: React.FC = () => {
           />
         </div>
       ) : (
-        /* Employee Personal Leave Balances */
+        /* Employee Personal Leave Balances (Single 1.5 Leave Rule) */
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {leaveBalances.map((bal) => (
-              <div
-                key={bal.type}
-                className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                      {bal.name}
-                    </span>
-                    <h3 className="text-2xl font-black text-[#111318] mt-1 font-mono">
-                      {bal.remaining} <span className="text-xs text-slate-400 font-sans font-normal">/ {bal.allocated} Days</span>
-                    </h3>
-                  </div>
-                  <span className="w-8 h-8 rounded-2xl bg-[#A3E635]/20 text-[#3F6212] font-black text-xs flex items-center justify-center">
-                    {bal.type}
-                  </span>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-                  <span>Used: {bal.used} days</span>
-                  <span>Pending: {bal.pending} days</span>
-                </div>
-              </div>
-            ))}
+            <MetricCard
+              title="Available Leave"
+              value={`${leaveBalances[0]?.remaining ?? 10.5} Days`}
+              subtitle={`Of ${leaveBalances[0]?.accruedYTD ?? 13.5} accrued days YTD`}
+              icon={CalendarCheck}
+              accentColor="brand"
+            />
+            <MetricCard
+              title="Monthly Accrual"
+              value="1.5 Days / mo"
+              subtitle="Unused quota rolls over & accumulates"
+              icon={CheckCircle2}
+              accentColor="purple"
+            />
+            <MetricCard
+              title="Leaves Taken"
+              value={`${leaveBalances[0]?.used ?? 3} Days`}
+              subtitle="Approved time-off this year"
+              icon={Palmtree}
+              accentColor="blue"
+            />
+            <MetricCard
+              title="Pending Approvals"
+              value={`${leaveBalances[0]?.pending ?? 0} Days`}
+              subtitle="In manager & HR review pipeline"
+              icon={Clock}
+              accentColor="amber"
+            />
           </div>
 
           {/* Quick Apply Banner */}
@@ -140,7 +151,7 @@ export const LeaveView: React.FC = () => {
               </div>
               <div>
                 <h4 className="text-sm font-black text-[#111318]">Need time off work?</h4>
-                <p className="text-xs text-slate-500">Apply for casual, sick, or planned vacation leaves with 1-click</p>
+                <p className="text-xs text-slate-500">Apply for leave (Max 3 days per application • 1.5 days/mo accrual) • Reviewed by Dept Manager then authorized by HR</p>
               </div>
             </div>
             <Button
@@ -161,11 +172,11 @@ export const LeaveView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
             <h3 className="text-base font-extrabold text-primaryText">
-              {isHRorAdmin ? 'Leave Management & Approval Queue' : 'My Leave Applications & Status'}
+              {isHRorAdmin ? 'Leave Applications & Approval Pipeline' : 'My Leave Applications & Status'}
             </h3>
             <p className="text-xs text-secondaryText mt-0.5">
               {isHRorAdmin
-                ? 'Review employee time-off requests, authorize leaves, and monitor department availability'
+                ? 'Review employee time-off requests across Department Manager and HR approval stages'
                 : `Showing leave applications and balance history for ${currentUser.name} (${currentUser.employeeCode})`}
             </p>
           </div>
@@ -187,10 +198,12 @@ export const LeaveView: React.FC = () => {
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none"
+                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none font-medium"
                 >
                   <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
+                  <option value="pending">All Pending</option>
+                  <option value="pending_manager">Stage 1: Pending Dept Manager</option>
+                  <option value="pending_hr">Stage 2: Pending HR Sign-Off</option>
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
                 </select>
@@ -216,11 +229,11 @@ export const LeaveView: React.FC = () => {
               <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
                 {isHRorAdmin && <th className="pb-3 pl-2">Employee</th>}
                 <th className={`pb-3 ${!isHRorAdmin ? 'pl-2' : ''}`}>Leave Type</th>
-                <th className="pb-3">Start Date</th>
-                <th className="pb-3">End Date</th>
+                <th className="pb-3">Duration</th>
                 <th className="pb-3">Days</th>
                 <th className="pb-3">Reason</th>
                 <th className="pb-3">Applied On</th>
+                <th className="pb-3">Approval Stage</th>
                 <th className="pb-3">Status</th>
                 {isHRorAdmin && <th className="pb-3 text-right pr-2">Action</th>}
               </tr>
@@ -234,7 +247,7 @@ export const LeaveView: React.FC = () => {
                         <img src={req.avatar} alt={req.employeeName} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
                         <div>
                           <p className="font-bold text-primaryText leading-tight">{req.employeeName}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{req.employeeId}</p>
+                          <p className="text-[10px] text-slate-400 font-mono">{req.employeeId} • {req.department}</p>
                         </div>
                       </div>
                     </td>
@@ -242,44 +255,116 @@ export const LeaveView: React.FC = () => {
                   <td className={`py-3.5 font-bold text-primaryText ${!isHRorAdmin ? 'pl-2' : ''}`}>
                     {req.type}
                   </td>
-                  <td className="py-3.5 font-mono text-primaryText">{req.startDate}</td>
-                  <td className="py-3.5 font-mono text-primaryText">{req.endDate}</td>
+                  <td className="py-3.5 font-mono text-primaryText">{req.startDate} to {req.endDate}</td>
                   <td className="py-3.5 font-bold font-mono text-primaryText">{req.days} d</td>
                   <td className="py-3.5 text-slate-600 max-w-xs truncate italic">"{req.reason}"</td>
                   <td className="py-3.5 font-mono text-secondaryText">{req.appliedOn}</td>
+                  
+                  {/* Approval Stage Column */}
+                  <td className="py-3.5">
+                    {req.status === 'pending_manager' || req.status === 'pending' ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60">
+                        <Clock className="w-3 h-3" /> Stage 1: Dept Manager Review
+                      </span>
+                    ) : req.status === 'pending_hr' ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200/60">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Stage 2: Forwarded to HR
+                      </span>
+                    ) : req.status === 'approved' ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+                        <ShieldCheck className="w-3 h-3 text-emerald-600" /> Complete (HR Approved)
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200/60">
+                        <XCircle className="w-3 h-3 text-rose-600" /> Declined
+                      </span>
+                    )}
+                  </td>
+
+                  {/* Status Badge */}
                   <td className="py-3.5">
                     <Badge
                       variant={
                         req.status === 'approved'
                           ? 'success'
-                          : req.status === 'pending'
+                          : req.status === 'pending_hr'
+                          ? 'info'
+                          : req.status === 'pending_manager' || req.status === 'pending'
                           ? 'warning'
                           : 'error'
                       }
                       dot
                     >
-                      {req.status.toUpperCase()}
+                      {req.status === 'pending_manager'
+                        ? 'PENDING MGR'
+                        : req.status === 'pending_hr'
+                        ? 'PENDING HR'
+                        : req.status.toUpperCase()}
                     </Badge>
                   </td>
+
+                  {/* Multi-Stage Action Column */}
                   {isHRorAdmin && (
                     <td className="py-3.5 text-right pr-2">
-                      {req.status === 'pending' ? (
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => approveLeaveRequest(req.id)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] border border-emerald-200 transition-colors"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => rejectLeaveRequest(req.id)}
-                            className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] border border-rose-200 transition-colors"
-                          >
-                            Reject
-                          </button>
-                        </div>
+                      {req.status === 'pending_manager' || req.status === 'pending' ? (
+                        activeRole === 'department_manager' || activeRole === 'super_admin' ? (
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => managerApproveLeave(req.id)}
+                              className="px-2.5 py-1 rounded-lg bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+                              title="Department Manager Approve and forward to HR"
+                            >
+                              <Check className="w-3 h-3 stroke-[3]" />
+                              <span>Forward to HR</span>
+                            </button>
+                            <button
+                              onClick={() => rejectLeaveRequest(req.id)}
+                              className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] border border-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
+                              title="Reject leave application"
+                            >
+                              <X className="w-3 h-3" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] font-medium text-slate-400 italic">
+                            Awaiting Dept Mgr
+                          </span>
+                        )
+                      ) : req.status === 'pending_hr' ? (
+                        activeRole === 'hr_manager' || activeRole === 'super_admin' ? (
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => hrApproveLeave(req.id)}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+                              title="HR Final Approval"
+                            >
+                              <Check className="w-3 h-3 stroke-[3]" />
+                              <span>HR Approve</span>
+                            </button>
+                            <button
+                              onClick={() => rejectLeaveRequest(req.id)}
+                              className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] border border-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
+                              title="Reject leave application"
+                            >
+                              <X className="w-3 h-3" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200/60">
+                            Forwarded to HR
+                          </span>
+                        )
+                      ) : req.status === 'approved' ? (
+                        <span className="text-[11px] font-bold text-emerald-700 flex items-center justify-end gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Approved</span>
+                        </span>
                       ) : (
-                        <span className="text-xs text-slate-400 font-semibold">Processed</span>
+                        <span className="text-[11px] font-semibold text-rose-600">
+                          Rejected
+                        </span>
                       )}
                     </td>
                   )}

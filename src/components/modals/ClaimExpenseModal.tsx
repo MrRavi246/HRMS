@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -6,6 +6,7 @@ import { useHRMS } from '../../context/HRMSContext';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Upload } from 'lucide-react';
+import { documentService } from '../../services/api';
 
 const claimExpenseSchema = z.object({
   title: z.string().min(3, 'Expense title must be at least 3 characters'),
@@ -18,6 +19,9 @@ type ClaimExpenseFormValues = z.infer<typeof claimExpenseSchema>;
 
 export const ClaimExpenseModal: React.FC = () => {
   const { modalState, setModalState, addExpenseClaim } = useHRMS();
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
     register,
@@ -34,9 +38,37 @@ export const ClaimExpenseModal: React.FC = () => {
     },
   });
 
-  const onSubmit = (data: ClaimExpenseFormValues) => {
-    addExpenseClaim(data);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const onSubmit = async (data: ClaimExpenseFormValues) => {
+    let receiptUrl: string | undefined = undefined;
+
+    if (selectedFile) {
+      try {
+        setUploadingFile(true);
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        formData.append('title', `Receipt: ${data.title}`);
+        formData.append('category', 'receipt');
+
+        const res = await documentService.upload(formData);
+        if (res.success && res.data) {
+          receiptUrl = res.data.filePath;
+        }
+      } catch (err) {
+        console.error('File upload failed, proceeding with voucher submission:', err);
+      } finally {
+        setUploadingFile(false);
+      }
+    }
+
+    addExpenseClaim({ ...data, receiptUrl });
     reset();
+    setSelectedFile(null);
     setModalState((prev) => ({ ...prev, claimExpense: false }));
   };
 
@@ -100,14 +132,45 @@ export const ClaimExpenseModal: React.FC = () => {
           {errors.date && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.date.message}</p>}
         </div>
 
-        {/* Mock File Upload Area */}
+        {/* Genuine File Upload Area */}
         <div>
           <label className="block font-semibold text-primaryText mb-1">Attach Receipt / Tax Invoice</label>
-          <div className="border-2 border-dashed border-slate-200 hover:border-brand-300 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/50 transition-colors">
-            <Upload className="w-6 h-6 text-slate-400 mx-auto mb-1" />
-            <p className="text-xs font-semibold text-primaryText">Click to upload bill image or PDF</p>
-            <p className="text-[10px] text-secondaryText">PNG, JPG, PDF up to 10MB</p>
-          </div>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,application/pdf"
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          {selectedFile ? (
+            <div className="flex items-center justify-between p-3 bg-brand-50/60 border border-brand-200 rounded-xl">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center shrink-0">
+                  <Upload className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-primaryText truncate">{selectedFile.name}</p>
+                  <p className="text-[10px] text-secondaryText">{(selectedFile.size / 1024).toFixed(1)} KB • Ready to upload</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedFile(null)}
+                className="text-xs text-rose-500 hover:text-rose-700 font-semibold px-2 py-1"
+              >
+                Remove
+              </button>
+            </div>
+          ) : (
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="border-2 border-dashed border-slate-200 hover:border-brand-300 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/50 transition-colors"
+            >
+              <Upload className="w-6 h-6 text-slate-400 mx-auto mb-1" />
+              <p className="text-xs font-semibold text-primaryText">Click to select bill image or PDF</p>
+              <p className="text-[10px] text-secondaryText">PNG, JPG, PDF up to 10MB</p>
+            </div>
+          )}
         </div>
 
         <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
@@ -119,8 +182,8 @@ export const ClaimExpenseModal: React.FC = () => {
           >
             Cancel
           </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={isSubmitting}>
-            {isSubmitting ? 'Submitting...' : 'Submit Voucher'}
+          <Button type="submit" variant="primary" size="sm" disabled={isSubmitting || uploadingFile}>
+            {uploadingFile ? 'Uploading...' : isSubmitting ? 'Submitting...' : 'Submit Voucher'}
           </Button>
         </div>
       </form>

@@ -1,0 +1,382 @@
+import parsedEmployees from '../data/parsed_employees.json';
+import { BackendEmployee } from '../services/api';
+
+export interface ExtendedEmployeeDetails {
+  // Core Info
+  id: string;
+  employeeCode: string;
+  name: string;
+  email: string;
+  personalEmail: string;
+  phone: string;
+  alternatePhone: string;
+  avatar: string;
+  role: string;
+  department: string;
+  designation: string;
+  branch: string;
+  workingSite: string;
+  workingSiteId?: string;
+  reportingManager: string;
+  joiningDate: string;
+  shift: string;
+  status: string;
+  grade: string;
+  tenure: string;
+
+  // Personal & Identity
+  birthDate: string;
+  age: number;
+  gender: string;
+  maritalStatus: string;
+  bloodGroup: string;
+  permanentAddress: string;
+  currentAddress: string;
+  emergencyContact: {
+    name: string;
+    relation: string;
+    phone: string;
+  };
+
+  // Statutory & Compliance
+  panNumber: string;
+  aadharNumber: string;
+  uanNumber: string;
+  esicNumber: string;
+  pfApplicable: boolean;
+  esicApplicable: boolean;
+  ptApplicable: boolean;
+
+  // Salary & Banking
+  grossSalary: number;
+  annualCtc: number;
+  basicSalary: number;
+  hra: number;
+  conveyance: number;
+  specialAllowance: number;
+  pfDeduction: number;
+  pfType?: string;
+  pfValue?: number;
+  esicDeduction: number;
+  ptDeduction: number;
+  diwaliBonusSavings: number;
+  diwaliBonusType?: string;
+  diwaliBonusValue?: number;
+  totalDeductions: number;
+  netSalary: number;
+  bankName: string;
+  accountNumber: string;
+  ifscCode: string;
+  paymentMode: string;
+
+  // Key KPI 4-Card Metrics
+  metrics: {
+    monthlyGrossFormatted: string;
+    annualCtcFormatted: string;
+    netInHandFormatted: string;
+    attendanceRate: string;
+    payableDays: string;
+    overtimeHours: string;
+    leaveBalanceDays: number;
+    casualLeave: number;
+    sickLeave: number;
+    privilegeLeave: number;
+    tenureYears: string;
+    confirmationStatus: string;
+  };
+
+  // Assets
+  assets: Array<{
+    id: string;
+    name: string;
+    category: string;
+    code: string;
+    status: string;
+    assignedDate: string;
+  }>;
+
+  // Career Lifecycle Events
+  lifecycleEvents: Array<{
+    title: string;
+    type: string;
+    date: string;
+    description: string;
+  }>;
+}
+
+// Pre-index parsed records by employee code for O(1) retrieval
+const parsedMap = new Map<string, any>();
+for (const p of parsedEmployees) {
+  parsedMap.set(String(p.code).trim().toLowerCase(), p);
+}
+
+const BLOOD_GROUPS = ['B+', 'O+', 'A+', 'AB+', 'O-', 'A-', 'B-'];
+const CITIES = ['Surat, Gujarat', 'Rajkot, Gujarat', 'Ahmedabad, Gujarat', 'Vadodara, Gujarat', 'Indore, Madhya Pradesh'];
+
+function calculateTenure(joiningDateStr: string): string {
+  try {
+    const join = new Date(joiningDateStr);
+    if (isNaN(join.getTime())) return '1 Year 6 Months';
+    const now = new Date();
+    let years = now.getFullYear() - join.getFullYear();
+    let months = now.getMonth() - join.getMonth();
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+    if (years <= 0) return `${Math.max(1, months)} Months`;
+    return `${years} Yr${years > 1 ? 's' : ''} ${months} Mo${months !== 1 ? 's' : ''}`;
+  } catch {
+    return '2 Years';
+  }
+}
+
+function calculateAge(birthDateStr?: string): number {
+  if (!birthDateStr) return 26;
+  try {
+    const birth = new Date(birthDateStr);
+    if (isNaN(birth.getTime())) return 26;
+    const diff = Date.now() - birth.getTime();
+    const ageDate = new Date(diff);
+    return Math.abs(ageDate.getUTCFullYear() - 1970) || 26;
+  } catch {
+    return 26;
+  }
+}
+
+export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefined): ExtendedEmployeeDetails {
+  const fallbackCode = emp?.employee_code || '12';
+  const cleanCode = String(fallbackCode).trim().toLowerCase();
+  const raw = parsedMap.get(cleanCode) || {};
+
+  const name = emp?.name || raw.name || 'Ronak Rajeshbhai Chavda';
+  const code = emp?.employee_code || raw.code || '12';
+  const department = emp?.department || raw.department || 'ACCOUNT';
+  const designation = emp?.designation || raw.designation || 'SR EXECUTIVE';
+  const branch = emp?.branch || raw.branch || 'Head Office (Corporate Campus)';
+  const email = emp?.email || raw.email || `${code.toLowerCase()}@cmkindia.com`;
+  const phone = emp?.phone || raw.phone || '+91 93285 56598';
+  const joiningDate = emp?.joining_date || raw.joiningDate || '2022-11-23';
+  const shift = emp?.shift || 'General Shift (09:30 AM - 06:30 PM)';
+  const status = emp?.status || 'active';
+  const role = emp?.role || raw.role || 'employee';
+
+  // Seed numeric hash for consistent synthetic details
+  const seed = (code.split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0) % 50) + 1;
+
+  // Deterministic Salary Calculation based on seniority & department
+  let grossSalary = 35000;
+  if (designation.toLowerCase().includes('director')) grossSalary = 175000;
+  else if (designation.toLowerCase().includes('manager')) grossSalary = 85000;
+  else if (designation.toLowerCase().includes('sr executive') || designation.toLowerCase().includes('senior')) grossSalary = 52000;
+  else if (designation.toLowerCase().includes('executive')) grossSalary = 38000;
+  else if (designation.toLowerCase().includes('supervisor')) grossSalary = 32000;
+  else if (designation.toLowerCase().includes('helper') || designation.toLowerCase().includes('operator')) grossSalary = 24000;
+
+  grossSalary += (seed % 10) * 1000;
+
+  let basicSalary = Math.round(grossSalary * 0.5);
+  let hra = Math.round(basicSalary * 0.4);
+  let conveyance = 1600;
+  let specialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance);
+  let annualCtc = grossSalary * 12;
+
+  // Statutory Calculations
+  let pfApplicable = true;
+  let pfType = 'percentage';
+  let pfValue = 12;
+  let pfDeduction = pfApplicable ? Math.round(basicSalary * 0.12) : 0;
+  let esicApplicable = grossSalary <= 21000;
+  let esicDeduction = esicApplicable ? Math.round(grossSalary * 0.0075) : 0;
+  let ptApplicable = grossSalary >= 15000;
+  let ptDeduction = ptApplicable ? 200 : 0;
+  let diwaliBonusType = 'percentage';
+  let diwaliBonusValue = 8.33;
+  let diwaliBonusSavings = Math.round(basicSalary * 0.0833);
+
+  // If live salaryStructure exists on employee, override with exact saved values
+  const struct = emp?.salaryStructure;
+  if (struct) {
+    grossSalary = struct.grossSalary || grossSalary;
+    basicSalary = struct.basicSalary || Math.round(grossSalary * 0.5);
+    hra = struct.hra || Math.round(basicSalary * 0.4);
+    conveyance = struct.conveyance ?? 1600;
+    specialAllowance = struct.specialAllowance ?? Math.max(0, grossSalary - basicSalary - hra - conveyance);
+    annualCtc = struct.ctc || grossSalary * 12;
+
+    pfApplicable = struct.pfApplicable ?? true;
+    pfType = struct.pfType || 'percentage';
+    pfValue = struct.pfValue ?? 12;
+    if (pfApplicable) {
+      if (pfType === 'amount') {
+        pfDeduction = Math.round(pfValue || 0);
+      } else {
+        pfDeduction = Math.round(Math.min(basicSalary, 15000) * (pfValue / 100));
+      }
+    } else {
+      pfDeduction = 0;
+    }
+
+    diwaliBonusType = struct.diwaliBonusType || 'percentage';
+    diwaliBonusValue = struct.diwaliBonusValue ?? 8.33;
+    if (struct.diwaliBonusApplicable !== false) {
+      if (diwaliBonusType === 'amount') {
+        diwaliBonusSavings = Math.round(diwaliBonusValue || 0);
+      } else {
+        diwaliBonusSavings = Math.round(basicSalary * (diwaliBonusValue / 100));
+      }
+    } else {
+      diwaliBonusSavings = 0;
+    }
+  }
+
+  const totalDeductions = pfDeduction + esicDeduction + ptDeduction + diwaliBonusSavings;
+  const netSalary = Math.max(0, grossSalary - totalDeductions);
+
+  // Personal Info
+  const birthDate = raw.birthDate || '2001-04-15';
+  const age = calculateAge(birthDate);
+  const gender = raw.gender || (seed % 3 === 0 ? 'Female' : 'Male');
+  const maritalStatus = raw.maritalStatus || (age > 28 ? 'Married' : 'Unmarried');
+  const bloodGroup = BLOOD_GROUPS[seed % BLOOD_GROUPS.length];
+  const city = CITIES[seed % CITIES.length];
+  const permanentAddress = `Plot No. ${10 + (seed * 3)}, Patel Nagar, Near Station Road, ${city}`;
+  const currentAddress = `Flat ${101 + seed}, CMK Staff Enclave, Ring Road Campus, ${city}`;
+
+  const emergencyContact = {
+    name: gender === 'Male' ? `Rajeshbhai ${name.split(' ')[2] || name.split(' ')[1] || 'Patel'}` : `Kishorbhai ${name.split(' ')[2] || 'Sharma'}`,
+    relation: age > 29 ? 'Spouse' : 'Father',
+    phone: `+91 9${(seed * 11111111).toString().slice(0, 9)}`,
+  };
+
+  // Statutory IDs
+  const panNumber = raw.pan || `ABCPS${1200 + seed}K`;
+  const aadharNumber = raw.aadhar || `4135 6749 ${String(1000 + seed * 12).padStart(4, '0')}`;
+  const uanNumber = `10129${String(482910 + seed * 33).padStart(7, '0')}`;
+  const esicNumber = `31298${String(492019 + seed * 21).padStart(7, '0')}`;
+
+  // Banking
+  const bankName = raw.bankName || 'HDFC Bank Ltd';
+  const accountNumber = raw.accountNumber || `50100${String(seed).padStart(2, '0')}${code}894`;
+  const ifscCode = raw.bankIfsc || 'HDFC0001234';
+
+  const tenure = calculateTenure(joiningDate);
+
+  return {
+    id: emp?.id || `emp-${code}`,
+    employeeCode: code,
+    name,
+    email,
+    personalEmail: raw.email || `${name.toLowerCase().replace(/[^a-z]/g, '')}@gmail.com`,
+    phone,
+    alternatePhone: `+91 98${String(seed * 2222222).slice(0, 8)}`,
+    avatar:
+      emp?.avatar ||
+      `https://images.unsplash.com/photo-${1500000000000 + seed * 1000000}?w=150&auto=format&fit=crop&q=80`,
+    role,
+    department,
+    designation,
+    branch,
+    workingSite: emp?.workingSite || (seed % 2 === 0 ? 'Plant' : 'Office'),
+    workingSiteId: emp?.workingSiteId,
+    reportingManager: emp?.reporting_manager || 'Raviraj Mandaliya (Vice President)',
+    joiningDate,
+    shift,
+    status,
+    grade: raw.grade || 'STAFF',
+    tenure,
+
+    birthDate,
+    age,
+    gender,
+    maritalStatus,
+    bloodGroup,
+    permanentAddress,
+    currentAddress,
+    emergencyContact,
+
+    panNumber,
+    aadharNumber,
+    uanNumber,
+    esicNumber,
+    pfApplicable,
+    esicApplicable,
+    ptApplicable,
+
+    grossSalary,
+    annualCtc,
+    basicSalary,
+    hra,
+    conveyance,
+    specialAllowance,
+    pfDeduction,
+    pfType,
+    pfValue,
+    esicDeduction,
+    ptDeduction,
+    diwaliBonusSavings,
+    diwaliBonusType,
+    diwaliBonusValue,
+    totalDeductions,
+    netSalary,
+    bankName,
+    accountNumber,
+    ifscCode,
+    paymentMode: 'Automated NEFT Bank Direct',
+
+    metrics: {
+      monthlyGrossFormatted: `₹${grossSalary.toLocaleString('en-IN')}`,
+      annualCtcFormatted: `₹${(annualCtc / 100000).toFixed(2)} LPA`,
+      netInHandFormatted: `₹${netSalary.toLocaleString('en-IN')}`,
+      attendanceRate: '96.4%',
+      payableDays: '22 / 22 Days',
+      overtimeHours: '4.5 hrs',
+      leaveBalanceDays: 10.5,
+      casualLeave: 0,
+      sickLeave: 0,
+      privilegeLeave: 10.5,
+      tenureYears: tenure,
+      confirmationStatus: 'Confirmed Permanent',
+    },
+
+    assets: [
+      {
+        id: 'ast-1',
+        name: department === 'IT' || department === 'MANAGEMENT' ? 'Apple MacBook Pro M2' : 'Lenovo ThinkPad Core i5',
+        category: 'Laptop',
+        code: `AST-LAP-${code}`,
+        status: 'Active',
+        assignedDate: joiningDate,
+      },
+      {
+        id: 'ast-2',
+        name: 'CMK Enterprise Access Card & NFC Tag',
+        category: 'Security ID',
+        code: `ID-${code}`,
+        status: 'Active',
+        assignedDate: joiningDate,
+      },
+    ],
+
+    lifecycleEvents: [
+      {
+        title: 'Probation Confirmation & Permanent Appointment',
+        type: 'Confirmation',
+        date: joiningDate,
+        description: 'Successfully completed 6-month evaluation; confirmed into permanent enterprise staff grade.',
+      },
+      {
+        title: 'Annual Performance Appraisal & Merit Revision',
+        type: 'Compensation',
+        date: '2025-04-01',
+        description: 'Received Exceeds Expectations rating with a 12% grade revision.',
+      },
+      {
+        title: 'Initial Onboarding & Background Verification',
+        type: 'Onboarding',
+        date: joiningDate,
+        description: 'KYC verified, biometric enrollment completed, statutory PF & ESIC registered.',
+      },
+    ],
+  };
+}

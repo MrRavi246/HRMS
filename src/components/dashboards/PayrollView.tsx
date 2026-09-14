@@ -22,7 +22,7 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
-import { payrollService, loanService } from '../../services/api';
+import { payrollService, loanService, exportService } from '../../services/api';
 
 export const PayrollView: React.FC = () => {
   const { payslips: contextPayslips, setModalState, activeRole, currentUser, showToast } = useHRMS();
@@ -115,6 +115,32 @@ export const PayrollView: React.FC = () => {
       showToast('Error disbursing payroll: ' + err.message);
     } finally {
       setIsDisbursing(false);
+    }
+  };
+
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportNeft = async () => {
+    try {
+      setIsExporting(true);
+      await exportService.downloadNeftBatch('February', 2026);
+      showToast('Bank disbursement NEFT batch downloaded.');
+    } catch (err: any) {
+      showToast('Failed to export NEFT batch: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportRegister = async () => {
+    try {
+      setIsExporting(true);
+      await exportService.downloadPayrollRegisterCsv('February', 2026);
+      showToast('Salary register CSV downloaded.');
+    } catch (err: any) {
+      showToast('Failed to export salary register: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -352,10 +378,22 @@ export const PayrollView: React.FC = () => {
                 </select>
 
                 <button
-                  onClick={() => showToast('Bank disbursement NEFT TXT file generated successfully.')}
-                  className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 transition-colors"
+                  onClick={handleExportRegister}
+                  disabled={isExporting}
+                  className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  title="Export full monthly salary register as CSV"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3.5 h-3.5 text-slate-600" />
+                  <span>Salary Register</span>
+                </button>
+
+                <button
+                  onClick={handleExportNeft}
+                  disabled={isExporting}
+                  className="px-3 py-1.5 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-brand-200 disabled:opacity-50"
+                  title="Export bank-ready NEFT / RTGS payment file"
+                >
+                  <Download className="w-3.5 h-3.5 text-brand-600" />
                   <span>NEFT Batch</span>
                 </button>
               </div>

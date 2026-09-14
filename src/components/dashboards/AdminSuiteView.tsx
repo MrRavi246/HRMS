@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
-import { adminService } from '../../services/api';
+import { adminService, exportService } from '../../services/api';
 import {
   ShieldAlert,
   Users,
@@ -445,10 +445,17 @@ export const AdminSuiteView: React.FC = () => {
                 </select>
 
                 <button
-                  onClick={() => showToast('Exporting user security audit list...')}
+                  onClick={async () => {
+                    try {
+                      await exportService.downloadEmployeesCsv();
+                      showToast('Employees master list downloaded as CSV.');
+                    } catch (err: any) {
+                      showToast('Failed to export employee list: ' + err.message);
+                    }
+                  }}
                   className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs flex items-center gap-1.5 transition-colors"
                 >
-                  <Download className="w-3.5 h-3.5" /> Export
+                  <Download className="w-3.5 h-3.5" /> Export Master CSV
                 </button>
               </div>
             </div>
@@ -806,7 +813,29 @@ export const AdminSuiteView: React.FC = () => {
               <p className="text-xs text-secondaryText">Immutable log of security events, privilege updates, and API interactions</p>
             </div>
             <button
-              onClick={() => showToast('Exporting security audit trail to CSV...')}
+              onClick={() => {
+                const headers = ['Event Code', 'User', 'Action', 'Target Resource', 'IP Address', 'Timestamp', 'Status'];
+                const rows = auditLogs.map((log) => [
+                  log.id,
+                  `"${log.userName || log.userEmail || ''}"`,
+                  `"${log.action || ''}"`,
+                  `"${log.target || ''}"`,
+                  log.ipAddress || '127.0.0.1',
+                  log.createdAt || new Date().toISOString(),
+                  'SUCCESS',
+                ]);
+                const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cmk_security_audit_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast('Security audit log exported to CSV.');
+              }}
               className="px-3.5 py-1.5 rounded-full bg-[#111214] text-white font-bold text-xs flex items-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5 text-[#A3E635]" /> Export Audit Log

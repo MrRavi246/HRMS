@@ -32,6 +32,11 @@ model Company {
   auditLogs   AuditLog[]
   loans       Loan[]
   salaryStructures SalaryStructure[]
+  branches    Branch[]
+  workingSites WorkingSite[]
+  designations Designation[]
+  documents   Document[]
+  lifecycleEvents EmployeeLifecycleEvent[]
 
   @@map("companies")
 }
@@ -90,6 +95,7 @@ model Department {
 
   company        Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employees      Employee[]
+  designations   Designation[]
 
   @@index([companyId])
   @@map("departments")
@@ -102,8 +108,12 @@ model Employee {
   employeeCode        String         @unique @db.VarChar(50)
   departmentId        String?
   department          String         @db.VarChar(100)
+  designationId       String?
   designation         String         @db.VarChar(100)
+  branchId            String?
   branch              String         @default("Bengaluru Tech Park (HQ)") @db.VarChar(100)
+  workingSite         String         @default("Office") @db.VarChar(100) // Plant, Office, or custom working site
+  workingSiteId       String?
   reportingManagerId  String?
   reportingManagerName String?       @db.VarChar(100)
   joiningDate         DateTime       @default(now())
@@ -116,6 +126,9 @@ model Employee {
   company             Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
   user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   departmentRel       Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  branchRel           Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  workingSiteRel      WorkingSite?   @relation(fields: [workingSiteId], references: [id], onDelete: SetNull)
+  designationRel      Designation?   @relation(fields: [designationId], references: [id], onDelete: SetNull)
   attendances         Attendance[]
   leaveRequests       LeaveRequest[]
   leaveBalances       LeaveBalance[]
@@ -125,10 +138,13 @@ model Employee {
   assignedTasks       Task[]         @relation("AssignedTasks")
   loans               Loan[]
   salaryStructure     SalaryStructure?
+  documents           Document[]
+  lifecycleEvents     EmployeeLifecycleEvent[]
 
   @@index([companyId])
   @@index([department])
   @@index([status])
+  @@index([companyId, status])
   @@map("employees")
 }
 
@@ -155,25 +171,27 @@ model Attendance {
   @@index([companyId])
   @@index([date])
   @@index([status])
+  @@index([companyId, date, status])
   @@map("attendances")
 }
 
 model LeaveBalance {
-  id          String    @id @default(uuid())
-  companyId   String
-  employeeId  String
-  type        String    @db.VarChar(30) // CL, SL, PL, LOP, Comp-Off
-  name        String    @db.VarChar(100)
-  allocated   Int       @default(0)
-  used        Int       @default(0)
-  pending     Int       @default(0)
-  remaining   Int       @default(0)
-  year        Int       @default(2026)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  companyId      String
+  employeeId     String
+  type           String    @db.VarChar(30) // CL, SL, PL, LOP, Comp-Off
+  name           String    @db.VarChar(100)
+  allocated      Float     @default(0)
+  used           Float     @default(0)
+  pending        Float     @default(0)
+  remaining      Float     @default(0)
+  monthlyAccrual Float     @default(1.5)
+  year           Int       @default(2026)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@unique([employeeId, type, year])
   @@index([companyId])
@@ -181,23 +199,29 @@ model LeaveBalance {
 }
 
 model LeaveRequest {
-  id           String    @id @default(uuid())
-  companyId    String
-  employeeId   String
-  type         String    @db.VarChar(50)
-  startDate    DateTime  @db.Date
-  endDate      DateTime  @db.Date
-  days         Float     @default(1.0)
-  reason       String    @db.Text
-  status       String    @default("pending") @db.VarChar(50) // pending, approved, rejected
-  appliedOn    DateTime  @default(now())
-  approvedById String?   @db.VarChar(100)
-  rejectionReason String? @db.Text
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id                    String    @id @default(uuid())
+  companyId             String
+  employeeId            String
+  type                  String    @db.VarChar(50)
+  startDate             DateTime  @db.Date
+  endDate               DateTime  @db.Date
+  days                  Float     @default(1.0)
+  reason                String    @db.Text
+  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected
+  appliedOn             DateTime  @default(now())
+  managerApprovalStatus String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
+  managerApprovedAt     DateTime?
+  managerApprovedById   String?   @db.VarChar(100)
+  hrApprovalStatus      String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
+  hrApprovedAt          DateTime?
+  hrApprovedById        String?   @db.VarChar(100)
+  approvedById          String?   @db.VarChar(100)
+  rejectionReason       String?   @db.Text
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee     Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee              Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
   @@index([companyId])
   @@index([employeeId])
@@ -242,6 +266,7 @@ model Payslip {
 
   @@index([companyId])
   @@index([employeeId])
+  @@index([companyId, month, year])
   @@map("payslips")
 }
 
@@ -255,11 +280,16 @@ model SalaryStructure {
   hra                         Float     @default(0)
   conveyance                  Float     @default(0)
   specialAllowance            Float     @default(0)
-  diwaliBonusMonthlyDeduction Float     @default(0) // Default monthly deduction for Diwali bonus
   pfApplicable                Boolean   @default(true)
+  pfType                      String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  pfValue                     Float     @default(12.0) // 12% or fixed monthly amount e.g. 1800
   esicApplicable              Boolean   @default(false)
   ptApplicable                Boolean   @default(true)
   tdsMonthly                  Float     @default(0)
+  diwaliBonusApplicable       Boolean   @default(true)
+  diwaliBonusType             String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  diwaliBonusValue            Float     @default(8.33) // 8.33% or fixed monthly amount e.g. 2499
+  diwaliBonusMonthlyDeduction Float     @default(0) // Default monthly deduction for Diwali bonus
   bankName                    String?   @db.VarChar(100)
   accountNumber               String?   @db.VarChar(100)
   ifscCode                    String?   @db.VarChar(50)
@@ -464,3 +494,116 @@ model AuditLog {
   @@index([event])
   @@map("audit_logs")
 }
+
+model Branch {
+  id             String     @id @default(uuid())
+  companyId      String
+  code           String     @db.VarChar(50)
+  name           String     @db.VarChar(100)
+  address        String?    @db.Text
+  city           String?    @db.VarChar(100)
+  state          String?    @db.VarChar(100)
+  country        String     @default("India") @db.VarChar(100)
+  timezone       String     @default("Asia/Kolkata") @db.VarChar(50)
+  geofenceLat    Float?
+  geofenceLng    Float?
+  geofenceRadius Int        @default(250) // in meters
+  status         String     @default("active") @db.VarChar(50)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  company        Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees      Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("branches")
+}
+
+model WorkingSite {
+  id          String     @id @default(uuid())
+  companyId   String
+  name        String     @db.VarChar(100) // e.g. 'Plant', 'Office', 'Factory Unit 2'
+  code        String?    @db.VarChar(50)
+  type        String     @default("plant") @db.VarChar(50) // 'plant', 'office', 'warehouse', 'other'
+  address     String?    @db.Text
+  status      String     @default("active") @db.VarChar(50)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  company     Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees   Employee[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("working_sites")
+}
+
+model Designation {
+  id           String     @id @default(uuid())
+  companyId    String
+  departmentId String?
+  title        String     @db.VarChar(100)
+  code         String     @db.VarChar(50)
+  level        Int        @default(1)
+  description  String?    @db.Text
+  status       String     @default("active") @db.VarChar(50)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  company      Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  employees    Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([departmentId])
+  @@map("designations")
+}
+
+model Document {
+  id           String    @id @default(uuid())
+  companyId    String
+  employeeId   String?
+  title        String    @db.VarChar(150)
+  category     String    @db.VarChar(50) // offer_letter, appointment_letter, relieving_letter, experience_letter, kyc, policy, tax
+  filePath     String    @db.Text
+  fileName     String    @db.VarChar(255)
+  fileType     String    @db.VarChar(50) // application/pdf, image/png, image/jpeg
+  fileSize     Int       @default(0) // bytes
+  uploadedById String?   @db.VarChar(100)
+  expiryDate   DateTime? @db.Date
+  status       String    @default("active") @db.VarChar(50)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee     Employee? @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([category])
+  @@map("documents")
+}
+
+model EmployeeLifecycleEvent {
+  id             String    @id @default(uuid())
+  companyId      String
+  employeeId     String
+  eventType      String    @db.VarChar(50) // onboarding, confirmation, transfer, promotion, salary_revision, resignation, exit_clearance
+  previousValue  Json?
+  newValue       Json?
+  effectiveDate  DateTime  @default(now())
+  reason         String?   @db.Text
+  approvedById   String?   @db.VarChar(100)
+  createdAt      DateTime  @default(now())
+
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([eventType])
+  @@map("employee_lifecycle_events")
+}
+

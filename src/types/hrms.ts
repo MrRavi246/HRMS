@@ -10,10 +10,21 @@ export interface User {
   department: string;
   designation: string;
   branch: string;
+  workingSite?: string;
+  workingSiteId?: string;
   reportingManager: string;
   joiningDate: string;
   phone: string;
   shift: string;
+}
+
+export interface WorkingSite {
+  id: string;
+  name: string;
+  code?: string;
+  type: 'plant' | 'office' | 'warehouse' | 'other';
+  address?: string;
+  status: string;
 }
 
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'half_day' | 'on_leave' | 'holiday' | 'weekly_off';
@@ -32,12 +43,15 @@ export interface AttendanceRecord {
 }
 
 export interface LeaveBalance {
-  type: 'CL' | 'SL' | 'PL' | 'LOP' | 'Comp-Off';
+  type: 'LEAVE' | 'PL' | 'CL' | 'SL' | 'LOP' | 'Comp-Off' | string;
   name: string;
   allocated: number;
   used: number;
   pending: number;
   remaining: number;
+  monthlyAccrual?: number;
+  accruedYTD?: number;
+  rolloverNotice?: string;
 }
 
 export interface LeaveRequest {
@@ -51,7 +65,15 @@ export interface LeaveRequest {
   endDate: string;
   days: number;
   reason: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending';
+  stage?: 'manager' | 'hr' | 'completed';
+  managerApprovalStatus?: 'pending' | 'approved' | 'rejected';
+  managerApprovedAt?: string | null;
+  managerApprovedBy?: string;
+  hrApprovalStatus?: 'pending' | 'approved' | 'rejected';
+  hrApprovedAt?: string | null;
+  hrApprovedBy?: string;
+  rejectionReason?: string;
   appliedOn: string;
 }
 

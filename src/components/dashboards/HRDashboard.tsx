@@ -29,7 +29,10 @@ import {
   PieChart,
   BarChart3,
   Calendar,
+  Search,
+  ArrowRight,
 } from 'lucide-react';
+import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 export const HRDashboard: React.FC = () => {
   const {
@@ -43,11 +46,36 @@ export const HRDashboard: React.FC = () => {
     showToast,
     leaveRequests,
     approveLeaveRequest,
+    hrApproveLeave,
     rejectLeaveRequest,
+    viewEmployeeDetail,
+    employees: contextEmployees,
+    setActiveTab,
   } = useHRMS();
+
+  const [hrSearchQuery, setHrSearchQuery] = useState('');
+  const allEmployees = contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
+  const filteredStaff = hrSearchQuery.trim()
+    ? allEmployees.filter((emp) => {
+        const q = hrSearchQuery.toLowerCase().trim();
+        return (
+          emp.name.toLowerCase().includes(q) ||
+          emp.employee_code.toLowerCase().includes(q) ||
+          emp.department.toLowerCase().includes(q) ||
+          emp.designation.toLowerCase().includes(q)
+        );
+      }).slice(0, 6)
+    : [];
 
   const [selectedMonth, setSelectedMonth] = useState('Aug');
   const [funnelStageHover, setFunnelStageHover] = useState<string | null>(null);
+
+  const pendingHrLeaves = leaveRequests.filter(
+    (r) => r.status === 'pending_hr' || (r.status === 'pending' && r.managerApprovalStatus === 'approved')
+  );
+  const pendingManagerLeaves = leaveRequests.filter(
+    (r) => r.status === 'pending_manager' || (r.status === 'pending' && r.managerApprovalStatus !== 'approved')
+  );
 
   const attendanceTrends = [
     { name: 'Jan', present: 85, overtime: 25 },
@@ -149,6 +177,109 @@ export const HRDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
+      {/* ======================================================== */}
+      {/* 0. HR WORKFORCE SEARCH & EMPLOYEE DOSSIER LOOKUP WIDGET    */}
+      {/* ======================================================== */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-[#111214] text-white flex items-center justify-center font-bold">
+                <Search className="w-4 h-4 text-[#A3E635]" />
+              </div>
+              <h3 className="text-base font-black text-primaryText tracking-tight">
+                Search Employee & View Complete Dossier
+              </h3>
+              <span className="text-[10px] font-extrabold bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase">
+                {allEmployees.length} Personnel
+              </span>
+            </div>
+            <p className="text-xs text-secondaryText mt-0.5">
+              Instant search across all 107 staff members by Name, Employee Code (e.g. 12, 8, 2002), Department or Designation to view full salary, personal, and statutory details.
+            </p>
+          </div>
+
+          <button
+            onClick={() => setActiveTab('employees')}
+            className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors px-3 py-1.5 rounded-xl hover:bg-brand-50 shrink-0 self-start md:self-auto"
+          >
+            <span>View All in Directory</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Search Input */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={hrSearchQuery}
+            onChange={(e) => setHrSearchQuery(e.target.value)}
+            placeholder="Search employee by name, code (e.g. 12, 8, 2002, 1045), department or designation..."
+            className="w-full bg-slate-50 text-xs pl-11 pr-4 py-3 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium transition-all"
+          />
+          {hrSearchQuery && (
+            <button
+              onClick={() => setHrSearchQuery('')}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-600 px-2 py-0.5"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        {/* Live Search Results Grid */}
+        {filteredStaff.length > 0 && (
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filteredStaff.map((staff) => (
+              <div
+                key={staff.id}
+                className="p-3.5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-brand-300 hover:shadow-md transition-all flex items-center justify-between gap-3 group"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative shrink-0">
+                    <img
+                      src={staff.avatar}
+                      alt={staff.name}
+                      className="w-11 h-11 rounded-full object-cover ring-2 ring-white shadow-xs"
+                    />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <h4 className="text-xs font-black text-primaryText truncate group-hover:text-brand-600 transition-colors">
+                        {staff.name}
+                      </h4>
+                      <span className="text-[10px] font-mono font-bold bg-white text-slate-700 px-1.5 py-0.5 rounded-md border border-slate-200 shrink-0">
+                        {staff.employee_code}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-secondaryText truncate font-medium">
+                      {staff.designation} • <strong className="text-slate-700">{staff.department}</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => viewEmployeeDetail(staff)}
+                  className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold shrink-0 flex items-center gap-1 transition-all shadow-xs"
+                  title={`View full dossier of ${staff.name}`}
+                >
+                  <span>View Detail</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {hrSearchQuery.trim() && filteredStaff.length === 0 && (
+          <div className="mt-4 p-6 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
+            No employees match "{hrSearchQuery}". Try searching with code (e.g. 12, 8, 2002) or partial name.
+          </div>
+        )}
+      </div>
+
       {/* ======================================================== */}
       {/* 1. TOP ROW: HERO CARD + WORKFORCE GAUGES + DONUT CHART    */}
       {/* ======================================================== */}
@@ -660,45 +791,80 @@ export const HRDashboard: React.FC = () => {
                 <h3 className="text-sm font-extrabold text-primaryText">Pending Approvals Queue</h3>
               </div>
               <span className="text-[10px] font-black bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200/60">
-                12 Items
+                {pendingHrLeaves.length + 2} Items
               </span>
             </div>
 
             <div className="space-y-2.5">
-              {/* Leave Request Item */}
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded">
-                      Leave
-                    </span>
-                    <p className="text-xs font-bold text-primaryText truncate">Ronak Rajeshbhai Chavda</p>
+              {/* Dynamic Leave Requests Awaiting HR Sign-Off (Stage 2) */}
+              {pendingHrLeaves.length > 0 ? (
+                pendingHrLeaves.map((leave) => (
+                  <div
+                    key={leave.id}
+                    className="p-3 rounded-2xl bg-sky-50/70 border border-sky-200/80 flex items-center justify-between gap-3 transition-all"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[9px] font-black text-sky-800 bg-sky-100 px-1.5 py-0.5 rounded uppercase">
+                          Stage 2 • HR Sign-Off
+                        </span>
+                        <p className="text-xs font-bold text-primaryText truncate">{leave.employeeName}</p>
+                      </div>
+                      <p className="text-[10px] text-secondaryText truncate mt-0.5">
+                        {leave.days} d {leave.type} ({leave.startDate} to {leave.endDate}) • Mgr Approved
+                      </p>
+                      {leave.reason && (
+                        <p className="text-[10px] text-slate-500 italic truncate mt-0.5">
+                          "{leave.reason}"
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        onClick={() => {
+                          hrApproveLeave(leave.id);
+                          showToast(`HR Approved leave for ${leave.employeeName}`);
+                        }}
+                        title="Authorize leave & debit balance"
+                        className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs cursor-pointer transition-transform active:scale-95"
+                      >
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          rejectLeaveRequest(leave.id);
+                          showToast(`Declined leave request for ${leave.employeeName}`);
+                        }}
+                        title="Decline leave"
+                        className="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+                      >
+                        <X className="w-3.5 h-3.5 stroke-[3]" />
+                      </button>
+                    </div>
                   </div>
-                  <p className="text-[10px] text-secondaryText truncate mt-0.5">
-                    2 Days Casual Leave (Sep 04 - 05)
-                  </p>
+                ))
+              ) : pendingManagerLeaves.length > 0 ? (
+                <div className="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/60 flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[9px] font-black text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded uppercase">
+                        Stage 1 Active
+                      </span>
+                      <p className="text-xs font-bold text-amber-900 truncate">
+                        {pendingManagerLeaves.length} Request(s) with Dept Managers
+                      </p>
+                    </div>
+                    <p className="text-[10px] text-amber-700 mt-0.5">
+                      Leaves will route here for final sign-off once department managers approve them.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => {
-                      approveLeaveRequest('lr-1');
-                      showToast('Approved leave request for Ronak Rajeshbhai Chavda');
-                    }}
-                    className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
-                  >
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
-                  </button>
-                  <button
-                    onClick={() => {
-                      rejectLeaveRequest('lr-1');
-                      showToast('Rejected leave request');
-                    }}
-                    className="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 flex items-center justify-center"
-                  >
-                    <X className="w-3.5 h-3.5 stroke-[3]" />
-                  </button>
+              ) : (
+                <div className="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/60 flex items-center gap-2 text-xs text-emerald-800">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <p className="text-[11px] font-semibold">All leave applications are fully processed.</p>
                 </div>
-              </div>
+              )}
 
               {/* Attendance Regularization Item */}
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
@@ -760,10 +926,13 @@ export const HRDashboard: React.FC = () => {
             </div>
 
             <button
-              onClick={() => showToast('Opening bulk approval queue...')}
-              className="w-full py-2.5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs transition-colors mt-3 shadow-xs"
+              onClick={() => {
+                setActiveTab('leaves');
+                showToast('Switching to Leaves & Approvals management');
+              }}
+              className="w-full py-2.5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs transition-colors mt-3 shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
             >
-              Review All Approvals (12) →
+              <span>Manage All Leave Approvals ({pendingHrLeaves.length} HR Pending) →</span>
             </button>
           </div>
         </div>

@@ -17,7 +17,6 @@ export const Header: React.FC = () => {
     currentUser,
     activeTab,
     activeRole,
-    setActiveRole,
     isCheckedIn,
     handleToggleCheckIn,
     workingSeconds,
@@ -120,13 +119,6 @@ export const Header: React.FC = () => {
 
   const { title, subtitle } = getPageTitle();
 
-  const roles: { key: Role; label: string; desc: string }[] = [
-    { key: 'super_admin', label: 'Super Admin', desc: 'Full enterprise control' },
-    { key: 'hr_manager', label: 'HR Manager', desc: 'Recruitment & payroll' },
-    { key: 'department_manager', label: 'Dept Manager', desc: 'Team & approvals' },
-    { key: 'employee', label: 'Employee (ESS)', desc: 'My personal workspace & slips' },
-  ];
-
   return (
     <header className="px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 bg-white/70 backdrop-blur-md sticky top-0 z-20">
       {/* Page Title & Subtitle */}
@@ -206,58 +198,47 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* Persona Switcher Dropdown */}
+        {/* Current User Profile Popover */}
         <div className="relative">
           <button
             onClick={() => setShowRoleMenu(!showRoleMenu)}
-            className="flex items-center gap-2 pl-1 pr-2.5 py-1 bg-white border border-border rounded-full hover:bg-slate-50 transition-all shadow-xs"
+            className="flex items-center gap-2 pl-1 pr-2.5 py-1 bg-white border border-border rounded-full hover:bg-slate-50 transition-all shadow-xs cursor-pointer"
           >
             <img
               src={currentUser.avatar}
               alt={currentUser.name}
-              className="w-7 h-7 rounded-full object-cover ring-1 ring-brandLime-400"
+              className="w-7 h-7 rounded-full object-cover ring-1 ring-[#A3E635]"
             />
-            <span className="text-xs font-bold text-primaryText truncate max-w-[80px]">
+            <span className="text-xs font-bold text-primaryText truncate max-w-[90px]">
               {currentUser.name.split(' ')[0]}
             </span>
             <ChevronDown className="w-3 h-3 text-slate-400" />
           </button>
 
           {showRoleMenu && (
-            <div className="absolute right-0 mt-2 w-64 bg-white rounded-3xl border border-border shadow-dropdown p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="px-3 py-2 border-b border-slate-100 mb-1 text-xs">
-                <p className="font-bold text-primaryText">Select HRMS Persona</p>
-                <p className="text-[10px] text-secondaryText">Instant preview of module permissions</p>
+            <div className="absolute right-0 mt-2 w-64 bg-white rounded-3xl border border-border shadow-dropdown p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-slate-50 border border-slate-100 mb-2">
+                <img
+                  src={currentUser.avatar}
+                  alt={currentUser.name}
+                  className="w-10 h-10 rounded-full object-cover ring-1 ring-white"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-primaryText truncate">{currentUser.name}</p>
+                  <p className="text-[10px] text-slate-500 font-mono truncate">{currentUser.email}</p>
+                  <span className="inline-block text-[9px] font-black uppercase tracking-wider bg-[#111214] text-[#A3E635] px-2 py-0.5 rounded-md mt-1">
+                    {activeRole.replace('_', ' ')}
+                  </span>
+                </div>
               </div>
-              <div className="space-y-1">
-                {roles.map((r) => (
-                  <button
-                    key={r.key}
-                    onClick={() => {
-                      setActiveRole(r.key);
-                      setShowRoleMenu(false);
-                    }}
-                    className="w-full text-left px-3 py-2 rounded-2xl text-xs transition-all"
-                    style={
-                      activeRole === r.key
-                        ? { backgroundColor: '#111214', color: '#FFFFFF' }
-                        : {}
-                    }
-                  >
-                    <p className="font-semibold">{r.label}</p>
-                    <p className={`text-[10px] ${activeRole === r.key ? 'text-slate-300' : 'text-secondaryText'}`}>
-                      {r.desc}
-                    </p>
-                  </button>
-                ))}
-              </div>
-              <div className="pt-2 mt-2 border-t border-slate-100">
+
+              <div className="pt-2 border-t border-slate-100">
                 <button
                   onClick={() => {
                     setShowRoleMenu(false);
                     logout();
                   }}
-                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-between transition-colors"
+                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span>Sign Out</span>
                   <LogOut className="w-3.5 h-3.5 text-rose-500" />

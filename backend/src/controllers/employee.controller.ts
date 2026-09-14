@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { EmployeeService } from '../services/employee.service.js';
 import { sendSuccess, sendNotFound, sendError, sendForbidden } from '../utils/response.js';
+import { updateCompensationSchema, updateWorkingSiteSchema } from '../validators/compensation.validator.js';
 
 export class EmployeeController {
   static async index(req: Request, res: Response) {
@@ -20,7 +21,12 @@ export class EmployeeController {
       const companyId = req.user!.companyId;
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
-      const employee = await EmployeeService.getEmployeeById(companyId, id);
+      const caller = {
+        role: req.user!.role,
+        employeeId: req.user!.employee?.id,
+      };
+
+      const employee = await EmployeeService.getEmployeeById(companyId, id, caller);
       return sendSuccess(res, employee, 'Employee details retrieved successfully');
     } catch (error: any) {
       if (error.message === 'EMPLOYEE_NOT_FOUND') {
@@ -35,7 +41,26 @@ export class EmployeeController {
       const companyId = req.user!.companyId;
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
-      const updated = await EmployeeService.updateEmployee(companyId, id, req.body);
+      const isElevated = req.user!.role === 'super_admin' || req.user!.role === 'hr_manager';
+      const isSelf = req.user!.employee?.id === id;
+
+      if (!isElevated && !isSelf) {
+        return sendForbidden(res, 'Access denied: You are not authorized to edit this employee record');
+      }
+
+      // If regular employee editing own profile, restrict mutable fields to non-privileged contact details
+      let updatePayload = req.body;
+      if (!isElevated) {
+        const allowedKeys = ['phone', 'avatar'];
+        updatePayload = {};
+        for (const key of allowedKeys) {
+          if (req.body[key] !== undefined) {
+            updatePayload[key] = req.body[key];
+          }
+        }
+      }
+
+      const updated = await EmployeeService.updateEmployee(companyId, id, updatePayload);
       return sendSuccess(res, updated, 'Employee profile updated successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to update employee', 500, error.message);
@@ -45,8 +70,8 @@ export class EmployeeController {
   static async delete(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      if (req.user!.role === 'employee') {
-        return sendForbidden(res, 'Permission denied');
+      if (req.user!.role !== 'super_admin' && req.user!.role !== 'hr_manager') {
+        return sendForbidden(res, 'Access denied: Only Super Admin and HR Managers can deactivate employees');
       }
 
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
@@ -54,6 +79,36 @@ export class EmployeeController {
       return sendSuccess(res, null, 'Employee status marked as terminated');
     } catch (error: any) {
       return sendError(res, 'Failed to deactivate employee', 500, error.message);
+    }
+  }
+
+  static async updateCompensation(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const validated = updateCompensationSchema.parse(req.body);
+      const structure = await EmployeeService.updateCompensation(companyId, id, validated, req.user!.id);
+      return sendSuccess(res, structure, 'Salary and compensation updated successfully');
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to update compensation', 400, error.message);
+    }
+  }
+
+  static async updateWorkingSite(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const validated = updateWorkingSiteSchema.parse(req.body);
+      const updated = await EmployeeService.updateWorkingSite(
+        companyId,
+        id,
+        validated.workingSite,
+        validated.workingSiteId,
+        req.user!.id
+      );
+      return sendSuccess(res, updated, 'Working site updated successfully');
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to update working site', 400, error.message);
     }
   }
 }

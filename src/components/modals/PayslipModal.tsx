@@ -11,6 +11,127 @@ export const PayslipModal: React.FC = () => {
 
   if (!payslip) return null;
 
+  const generatePayslipHtml = () => {
+    return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Payslip - ${currentUser.name} (${payslip.month} ${payslip.year})</title>
+  <style>
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; padding: 40px; color: #1e293b; max-width: 800px; margin: 0 auto; line-height: 1.5; }
+    .header { border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+    .company { font-size: 20px; font-weight: bold; color: #0f172a; }
+    .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; padding: 16px; background: #f8fafc; border-radius: 8px; font-size: 12px; }
+    .label { color: #64748b; font-size: 11px; display: block; }
+    .val { font-weight: 600; color: #0f172a; }
+    .tables-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #f1f5f9; text-align: left; padding: 8px 12px; font-weight: 700; border-bottom: 1px solid #cbd5e1; }
+    td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; }
+    .amount { text-align: right; font-weight: 600; }
+    .net-box { background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 8px; padding: 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .net-val { font-size: 22px; font-weight: bold; color: #0369a1; }
+    .footer { font-size: 11px; color: #64748b; text-align: center; margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 16px; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="company">CMK HRMS Technologies India Pvt Ltd</div>
+      <div style="font-size: 12px; color: #64748b;">Global Tech Park, Outer Ring Road, Bengaluru 560103</div>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-weight: bold; color: #0284c7; font-size: 14px;">SALARY STATEMENT</div>
+      <div style="font-size: 12px; color: #64748b;">${payslip.month} ${payslip.year}</div>
+      <div style="font-size: 11px; color: #16a34a; font-weight: 600;">PAID • ${payslip.paidOn || 'Disbursed'}</div>
+    </div>
+  </div>
+
+  <div class="meta-grid">
+    <div><span class="label">Employee Name</span><span class="val">${currentUser.name}</span></div>
+    <div><span class="label">Employee Code</span><span class="val">${currentUser.employeeCode}</span></div>
+    <div><span class="label">Designation</span><span class="val">${currentUser.designation}</span></div>
+    <div><span class="label">Department</span><span class="val">${currentUser.department}</span></div>
+    <div><span class="label">PAN Number</span><span class="val">ABCPS1294K</span></div>
+    <div><span class="label">PF UAN</span><span class="val">101294829102</span></div>
+    <div><span class="label">Payment Mode</span><span class="val">Bank Transfer (NEFT)</span></div>
+    <div><span class="label">Payable Days</span><span class="val">30 Days</span></div>
+  </div>
+
+  <div class="tables-container">
+    <div>
+      <table>
+        <thead><tr><th>Earnings</th><th style="text-align: right;">Amount (₹)</th></tr></thead>
+        <tbody>
+          <tr><td>Basic Salary</td><td class="amount">₹${payslip.basicSalary.toLocaleString()}</td></tr>
+          <tr><td>House Rent Allowance</td><td class="amount">₹${payslip.hra.toLocaleString()}</td></tr>
+          <tr><td>Conveyance Allowance</td><td class="amount">₹${payslip.conveyance.toLocaleString()}</td></tr>
+          <tr><td>Special Allowance</td><td class="amount">₹${payslip.specialAllowance.toLocaleString()}</td></tr>
+          <tr style="font-weight: bold; background: #f8fafc;"><td>Gross Earnings</td><td class="amount" style="color: #0369a1;">₹${payslip.grossSalary.toLocaleString()}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <table>
+        <thead><tr><th>Deductions</th><th style="text-align: right;">Amount (₹)</th></tr></thead>
+        <tbody>
+          <tr><td>Provident Fund (PF)</td><td class="amount" style="color: #e11d48;">₹${payslip.pf.toLocaleString()}</td></tr>
+          ${payslip.esic ? `<tr><td>ESIC Contribution</td><td class="amount" style="color: #e11d48;">₹${payslip.esic.toLocaleString()}</td></tr>` : ''}
+          <tr><td>Professional Tax (PT)</td><td class="amount" style="color: #e11d48;">₹${payslip.pt.toLocaleString()}</td></tr>
+          <tr><td>TDS (Income Tax)</td><td class="amount" style="color: #e11d48;">₹${payslip.tds.toLocaleString()}</td></tr>
+          <tr><td>Loan Recovery / EMI</td><td class="amount" style="color: #e11d48;">₹${payslip.loanEmi.toLocaleString()}</td></tr>
+          <tr><td>Diwali Bonus Savings</td><td class="amount" style="color: #d97706;">₹${(payslip.diwaliBonusDeduction || 2499).toLocaleString()}</td></tr>
+          ${payslip.lopDeduction ? `<tr><td>Loss of Pay (LOP)</td><td class="amount" style="color: #e11d48;">₹${payslip.lopDeduction.toLocaleString()}</td></tr>` : ''}
+          <tr style="font-weight: bold; background: #f8fafc;"><td>Total Deductions</td><td class="amount" style="color: #e11d48;">₹${(payslip.totalDeductions || (payslip.pf + (payslip.esic || 0) + payslip.pt + payslip.tds + payslip.loanEmi + (payslip.diwaliBonusDeduction || 2499) + (payslip.lopDeduction || 0))).toLocaleString()}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="net-box">
+    <div>
+      <div style="font-size: 12px; font-weight: 600; color: #075985;">NET PAYABLE SALARY</div>
+      <div style="font-size: 11px; color: #0284c7;">Directly credited to verified bank account</div>
+    </div>
+    <div class="net-val">₹${payslip.netSalary.toLocaleString()}</div>
+  </div>
+
+  <div class="footer">
+    <p>This is a computer-generated salary statement from CMK HRMS and does not require physical signature.</p>
+  </div>
+</body>
+</html>`;
+  };
+
+  const handlePrint = () => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      window.print();
+      return;
+    }
+    printWindow.document.write(generatePayslipHtml());
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+    }, 250);
+  };
+
+  const handleDownload = () => {
+    const html = generatePayslipHtml();
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Payslip_${payslip.month}_${payslip.year}_${currentUser.employeeCode}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Modal
       isOpen={!!payslip}
@@ -175,22 +296,19 @@ export const PayslipModal: React.FC = () => {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => window.print()}
+              onClick={handlePrint}
               icon={<Printer className="w-3.5 h-3.5" />}
             >
-              Print
+              Print / Save PDF
             </Button>
             <Button
               type="button"
               variant="primary"
               size="sm"
-              onClick={() => {
-                alert('Payslip PDF downloaded to your device!');
-                setModalState((prev) => ({ ...prev, viewPayslip: null }));
-              }}
+              onClick={handleDownload}
               icon={<Download className="w-3.5 h-3.5" />}
             >
-              Download PDF
+              Download Statement
             </Button>
           </div>
         </div>

@@ -12,6 +12,8 @@ import { PayslipModal } from './components/modals/PayslipModal';
 import { CandidateProfileModal } from './components/modals/CandidateProfileModal';
 import { AddEmployeeModal } from './components/modals/AddEmployeeModal';
 import { CreateDepartmentModal } from './components/modals/CreateDepartmentModal';
+import { EditCompensationModal } from './components/modals/EditCompensationModal';
+import { EmployeeIdCardModal } from './components/modals/EmployeeIdCardModal';
 import { CheckCircle2 } from 'lucide-react';
 
 const MainContent: React.FC = () => {
@@ -72,6 +74,8 @@ const MainContent: React.FC = () => {
       <CandidateProfileModal />
       <AddEmployeeModal />
       <CreateDepartmentModal />
+      <EditCompensationModal />
+      <EmployeeIdCardModal />
     </div>
   );
 };

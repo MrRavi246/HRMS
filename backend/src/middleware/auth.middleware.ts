@@ -3,6 +3,8 @@ import { verifyToken, TokenPayload } from '../utils/jwt.js';
 import { sendUnauthorized } from '../utils/response.js';
 import { prisma } from '../config/prisma.js';
 
+import { env } from '../config/env.js';
+
 export interface AuthenticatedUser {
   id: string;
   name: string;
@@ -45,16 +47,26 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
 
     let user;
 
-    if (token.startsWith('demo_token_') || token === 'demo' || token === 'null' || token === 'undefined') {
-      // In demo / development session, authenticate seamlessly as Master Admin
+    // Gated development/demo fallback: only allowed in non-production with explicit ALLOW_DEMO_AUTH
+    const isDevDemoAllowed = env.NODE_ENV !== 'production' && env.ALLOW_DEMO_AUTH;
+
+    if (isDevDemoAllowed && (token.startsWith('demo_token_') || token === 'demo')) {
+      let targetEmail = 'admin@cmkindia.com';
+      if (token.includes('employee')) {
+        targetEmail = 'chavadaronak51446@gmail.com'; // Real employee code 12
+      } else if (token.includes('hr')) {
+        targetEmail = 'career@cmkindia.com'; // Real HR Executive code 1045
+      }
+
       user = await prisma.user.findFirst({
-        where: { email: 'admin@cmkindia.com', status: 'active' },
+        where: { email: targetEmail, status: 'active' },
         include: {
           role: true,
           employee: true,
         },
       });
     } else {
+      // Production & standard flow: Strictly verify cryptographic JWT signature
       try {
         const payload = verifyToken(token) as TokenPayload;
         user = await prisma.user.findUnique({
@@ -64,15 +76,8 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
             employee: true,
           },
         });
-      } catch {
-        // Fallback for demo session if token expired or mismatch
-        user = await prisma.user.findFirst({
-          where: { email: 'admin@cmkindia.com', status: 'active' },
-          include: {
-            role: true,
-            employee: true,
-          },
-        });
+      } catch (tokenErr: any) {
+        return sendUnauthorized(res, 'Session expired or invalid authentication token');
       }
     }
 

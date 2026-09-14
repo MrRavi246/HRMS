@@ -675,7 +675,7 @@ export const FynixDashboard: React.FC = () => {
                     <p className="text-xs font-bold text-primaryText truncate">Ronak Rajeshbhai Chavda</p>
                   </div>
                   <p className="text-[10px] text-secondaryText truncate mt-0.5">
-                    2 Days Casual Leave (Sep 04 - 05)
+                    2 Days Leave (Sep 04 - 05)
                   </p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">

@@ -19,9 +19,13 @@ router.post('/users/bulk', authorize(['super_admin']), AdminController.createBul
 // Super Admin Access Status Toggle
 router.post('/users/:id/toggle-status', authorize(['super_admin']), AdminController.toggleUserStatus);
 
-// Organization Structure
+// Organization Structure: Departments, Branches, Designations & Hierarchy
 router.get('/departments', AdminController.getDepartments);
-router.post('/departments', authorize(['super_admin']), AdminController.createDepartment);
+router.post('/departments', authorize(['super_admin', 'hr_manager']), AdminController.createDepartment);
+router.get('/branches', AdminController.getBranches);
+router.post('/branches', authorize(['super_admin', 'hr_manager']), AdminController.createBranch);
+router.get('/designations', AdminController.getDesignations);
+router.post('/designations', authorize(['super_admin', 'hr_manager']), AdminController.createDesignation);
 router.get('/org-hierarchy', AdminController.getOrgHierarchy);
 
 // Super Admin Audit Logs

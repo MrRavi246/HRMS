@@ -48,11 +48,15 @@ export class LeaveController {
     try {
       const companyId = req.user!.companyId;
       const approverId = req.user!.id;
+      const approverRole = req.user!.role;
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-      const { status, rejectionReason } = req.body;
+      const { status, action, rejectionReason } = req.body;
 
-      const updated = await LeaveService.updateStatus(companyId, id, status, approverId, rejectionReason);
-      return sendSuccess(res, updated, `Leave request marked as ${status}`);
+      // Map action or status
+      const targetStatus = action === 'manager_approve' ? 'pending_hr' : action === 'hr_approve' ? 'approved' : status;
+
+      const updated = await LeaveService.updateStatus(companyId, id, targetStatus, approverId, approverRole, rejectionReason);
+      return sendSuccess(res, updated, `Leave request marked as ${targetStatus}`);
     } catch (error: any) {
       return sendError(res, 'Failed to update leave status', 500, error.message);
     }

@@ -1,10 +1,11 @@
 import { prisma } from '../config/prisma.js';
 import { LoanService } from './loan.service.js';
+import { PayrollConfigService } from './payrollConfig.service.js';
 
 export interface GeneratePayrollParams {
   month: string; // e.g. "September" or "September 2026"
   year: number;  // e.g. 2026
-  diwaliBonusPercent?: number; // e.g. 8.33 (standard 1-month bonus over 12 months)
+  diwaliBonusPercent?: number; // e.g. 8.33
   diwaliBonusFixedCut?: number; // e.g. 1500
   disburseNow?: boolean;
 }
@@ -36,8 +37,7 @@ export class PayrollService {
     const basicSalary = Math.round(gross * 0.50);
     const hra = Math.round(gross * 0.25);
     const specialAllowance = Math.round(gross * 0.25);
-    // Standard Diwali Bonus deduction: 8.33% of Basic, minimum ₹1,000, maximum ₹3,500
-    const diwaliBonusMonthlyDeduction = Math.max(1000, Math.min(3500, Math.round(basicSalary * 0.0833)));
+    const diwaliBonusMonthlyDeduction = PayrollConfigService.calculateDiwaliBonusDeduction(basicSalary);
 
     return {
       ctc,
@@ -112,8 +112,9 @@ export class PayrollService {
   }
 
   /**
-   * Automated Salary Calculation Engine
+   * Automated, Atomic, and Batch-Optimized Salary Calculation Engine
    * Calculates Gross, PF, ESIC, PT, TDS, Active Loan EMI, and Diwali Bonus Monthly Deduction
+   * Guarantees atomic transaction boundaries to prevent partial execution.
    */
   static async generateMonthlyPayroll(companyId: string, params: GeneratePayrollParams) {
     const { month, year, diwaliBonusPercent = 8.33, diwaliBonusFixedCut, disburseNow = false } = params;
@@ -127,145 +128,210 @@ export class PayrollService {
       },
     });
 
-    const generatedPayslips = [];
-    const loanDeductionsProcessed: any[] = [];
+    const empIds = employees.map((e) => e.id);
 
-    for (const emp of employees) {
-      // 2. Fetch or create salary structure
-      const structure = await this.getOrCreateSalaryStructure(companyId, emp.id);
+    // 2. Batch pre-fetch salary structures, active loans, and unapproved absences (O(1) lookups)
+    const existingStructures = await prisma.salaryStructure.findMany({
+      where: { companyId, employeeId: { in: empIds } },
+    });
+    const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
 
-      // 3. Determine attendance & LOP (Loss of Pay)
-      // Check unapproved absences for this month
-      const unpaidAttendanceCount = await prisma.attendance.count({
-        where: {
-          companyId,
-          employeeId: emp.id,
-          status: 'absent',
-          regularizationStatus: { not: 'approved' },
-        },
-      });
+    const activeLoans = await prisma.loan.findMany({
+      where: { companyId, status: 'active', balanceAmount: { gt: 0 } },
+    });
+    const loanMap = new Map(activeLoans.map((l) => [l.employeeId, l]));
 
-      const workingDays = 30;
-      const unpaidDays = Math.min(10, unpaidAttendanceCount);
-      const perDayWage = structure.grossSalary / workingDays;
-      const lopDeduction = Math.round(perDayWage * unpaidDays);
+    const absences = await prisma.attendance.findMany({
+      where: {
+        companyId,
+        status: 'absent',
+        regularizationStatus: { not: 'approved' },
+        employeeId: { in: empIds },
+      },
+      select: { employeeId: true },
+    });
+    const absenceCountMap = new Map<string, number>();
+    for (const a of absences) {
+      absenceCountMap.set(a.employeeId, (absenceCountMap.get(a.employeeId) || 0) + 1);
+    }
 
-      // 4. Calculate Earnings
-      const basicSalary = structure.basicSalary;
-      const hra = structure.hra;
-      const conveyance = structure.conveyance;
-      const specialAllowance = structure.specialAllowance;
-      const grossSalary = basicSalary + hra + conveyance + specialAllowance;
-      const overtimePay = 0;
-      const diwaliBonusPayout = 0;
-      const totalEarnings = grossSalary + overtimePay + diwaliBonusPayout;
+    const existingPayslips = await prisma.payslip.findMany({
+      where: {
+        companyId,
+        month: formattedMonth,
+        year,
+        employeeId: { in: empIds },
+      },
+    });
+    const payslipMap = new Map(existingPayslips.map((p) => [p.employeeId, p]));
 
-      // 5. Calculate Statutory Deductions
-      // Provident Fund (PF): 12% of Basic Salary
-      const pf = structure.pfApplicable ? Math.round(basicSalary * 0.12) : 0;
+    // 3. Execute all writes inside an atomic database transaction
+    return await prisma.$transaction(async (tx) => {
+      const generatedPayslips = [];
+      const loanDeductionsProcessed: any[] = [];
 
-      // ESIC: 0.75% of Gross (if applicable or gross <= 21,000)
-      const esic = (structure.esicApplicable || grossSalary <= 21000) ? Math.round(grossSalary * 0.0075) : 0;
+      for (const emp of employees) {
+        // Resolve structure or insert default
+        let structure = structureMap.get(emp.id);
+        if (!structure) {
+          const defaults = this.getDefaultSalaryForDesignation(emp.designation, emp.department);
+          structure = await tx.salaryStructure.create({
+            data: {
+              companyId,
+              employeeId: emp.id,
+              ...defaults,
+            },
+          });
+        }
 
-      // Professional Tax (PT): standard ₹200/month
-      const pt = structure.ptApplicable ? 200 : 0;
+        // Check if payslip is already locked/paid
+        const existingSlip = payslipMap.get(emp.id);
+        if (existingSlip && existingSlip.status === 'paid' && !disburseNow) {
+          generatedPayslips.push(existingSlip);
+          continue; // Respect immutability of finalized salary runs
+        }
 
-      // TDS: monthly tax withholding
-      const tds = structure.tdsMonthly || 0;
+        // Attendance & LOP calculation
+        const unpaidAttendanceCount = absenceCountMap.get(emp.id) || 0;
+        const workingDays = 30;
+        const unpaidDays = Math.min(10, unpaidAttendanceCount);
+        const perDayWage = structure.grossSalary / workingDays;
+        const lopDeduction = Math.round(perDayWage * unpaidDays);
 
-      // 6. Calculate Active Loan EMI Deduction
-      let loanEmi = 0;
-      let activeLoan = await LoanService.getActiveLoanForEmployee(companyId, emp.id);
-      if (activeLoan && activeLoan.balanceAmount > 0) {
-        loanEmi = Math.min(activeLoan.monthlyEmi, activeLoan.balanceAmount);
-      }
+        // Earnings
+        const basicSalary = structure.basicSalary;
+        const hra = structure.hra;
+        const conveyance = structure.conveyance;
+        const specialAllowance = structure.specialAllowance;
+        const grossSalary = basicSalary + hra + conveyance + specialAllowance;
+        const overtimePay = 0;
+        const diwaliBonusPayout = 0;
+        const totalEarnings = grossSalary + overtimePay + diwaliBonusPayout;
 
-      // 7. Calculate Diwali Bonus Monthly Savings Deduction
-      // Cut from employee monthly salary to accumulate for Diwali festival disbursement
-      let diwaliBonusDeduction = diwaliBonusFixedCut !== undefined
-        ? diwaliBonusFixedCut
-        : structure.diwaliBonusMonthlyDeduction || Math.round(basicSalary * (diwaliBonusPercent / 100));
+        // Configurable Indian Statutory Deductions (respect individual employee pfType & pfValue)
+        let pf = 0;
+        if (structure.pfApplicable) {
+          if (structure.pfType === 'amount') {
+            pf = Math.round(structure.pfValue || 0);
+          } else {
+            const pfRate = (structure.pfValue || 12) / 100;
+            pf = Math.round(Math.min(basicSalary, 15000) * pfRate);
+          }
+        }
 
-      // 8. Total Deductions and Net Salary
-      const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + lopDeduction;
-      const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
+        const esic = PayrollConfigService.calculateESIC(grossSalary, structure.esicApplicable);
+        const pt = PayrollConfigService.calculatePT(grossSalary, structure.ptApplicable);
+        const tds = structure.tdsMonthly || 0;
 
-      // 9. Upsert Payslip Record
-      // Check if payslip for this month/year already exists
-      const existingSlip = await prisma.payslip.findFirst({
-        where: {
+        // Active Loan EMI
+        let loanEmi = 0;
+        const activeLoan = loanMap.get(emp.id);
+        if (activeLoan && activeLoan.balanceAmount > 0) {
+          loanEmi = Math.min(activeLoan.monthlyEmi, activeLoan.balanceAmount);
+        }
+
+        // Diwali Bonus Savings Fund (respect individual employee diwaliBonusType & diwaliBonusValue)
+        let diwaliBonusDeduction = 0;
+        if (structure.diwaliBonusApplicable !== false) {
+          if (structure.diwaliBonusType === 'amount') {
+            diwaliBonusDeduction = Math.round(structure.diwaliBonusValue || 0);
+          } else {
+            const bonusRate = (structure.diwaliBonusValue || diwaliBonusPercent || 8.33) / 100;
+            diwaliBonusDeduction = Math.round(basicSalary * bonusRate);
+          }
+        }
+
+        // Net Salary
+        const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + lopDeduction;
+        const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
+
+        const payslipData = {
           companyId,
           employeeId: emp.id,
           month: formattedMonth,
           year,
-        },
-      });
+          grossSalary,
+          basicSalary,
+          hra,
+          conveyance,
+          specialAllowance,
+          overtimePay,
+          diwaliBonusPayout,
+          totalEarnings,
+          pf,
+          esic,
+          pt,
+          tds,
+          loanEmi,
+          diwaliBonusDeduction,
+          lopDeduction,
+          totalDeductions,
+          netSalary,
+          workingDays,
+          unpaidDays,
+          remarks: unpaidDays > 0 ? `${unpaidDays} day(s) LOP deduction applied` : 'Standard monthly payroll cycle',
+          status: disburseNow ? 'paid' : 'processed',
+          paidOn: disburseNow ? new Date().toISOString().split('T')[0] : null,
+        };
 
-      let payslip;
-      const payslipData = {
-        companyId,
-        employeeId: emp.id,
+        let payslip;
+        if (existingSlip) {
+          payslip = await tx.payslip.update({
+            where: { id: existingSlip.id },
+            data: payslipData,
+          });
+        } else {
+          payslip = await tx.payslip.create({
+            data: payslipData,
+          });
+        }
+
+        // Process Loan Repayment deduction atomically
+        if (loanEmi > 0 && activeLoan) {
+          await tx.loanRepayment.create({
+            data: {
+              loanId: activeLoan.id,
+              payslipId: payslip.id,
+              amount: loanEmi,
+              deductedMonth: formattedMonth,
+            },
+          });
+
+          const newBalance = Math.max(0, activeLoan.balanceAmount - loanEmi);
+          const newPaidMonths = activeLoan.paidMonths + 1;
+          const newStatus = newBalance === 0 ? 'completed' : 'active';
+
+          await tx.loan.update({
+            where: { id: activeLoan.id },
+            data: {
+              balanceAmount: newBalance,
+              totalPaid: activeLoan.totalPaid + loanEmi,
+              paidMonths: newPaidMonths,
+              status: newStatus,
+            },
+          });
+
+          loanDeductionsProcessed.push({
+            employeeName: emp.user.name,
+            employeeCode: emp.employeeCode,
+            loanId: activeLoan.id,
+            deductedEmi: loanEmi,
+            remainingBalance: newBalance,
+          });
+        }
+
+        generatedPayslips.push(payslip);
+      }
+
+      return {
         month: formattedMonth,
         year,
-        grossSalary,
-        basicSalary,
-        hra,
-        conveyance,
-        specialAllowance,
-        overtimePay,
-        diwaliBonusPayout,
-        totalEarnings,
-        pf,
-        esic,
-        pt,
-        tds,
-        loanEmi,
-        diwaliBonusDeduction,
-        lopDeduction,
-        totalDeductions,
-        netSalary,
-        workingDays,
-        unpaidDays,
-        remarks: unpaidDays > 0 ? `${unpaidDays} day(s) LOP deduction applied` : 'Standard monthly payroll cycle',
+        processedEmployeesCount: generatedPayslips.length,
+        loanDeductionsCount: loanDeductionsProcessed.length,
+        loanDeductions: loanDeductionsProcessed,
         status: disburseNow ? 'paid' : 'processed',
-        paidOn: disburseNow ? new Date().toISOString().split('T')[0] : null,
       };
-
-      if (existingSlip) {
-        payslip = await prisma.payslip.update({
-          where: { id: existingSlip.id },
-          data: payslipData,
-        });
-      } else {
-        payslip = await prisma.payslip.create({
-          data: payslipData,
-        });
-      }
-
-      // 10. Record Loan Repayment if Loan EMI was deducted
-      if (loanEmi > 0 && activeLoan) {
-        await LoanService.recordRepayment(activeLoan.id, loanEmi, payslip.id, formattedMonth);
-        loanDeductionsProcessed.push({
-          employeeName: emp.user.name,
-          employeeCode: emp.employeeCode,
-          loanId: activeLoan.id,
-          deductedEmi: loanEmi,
-          remainingBalance: Math.max(0, activeLoan.balanceAmount - loanEmi),
-        });
-      }
-
-      generatedPayslips.push(payslip);
-    }
-
-    return {
-      success: true,
-      month: formattedMonth,
-      year,
-      processedEmployeesCount: generatedPayslips.length,
-      loanDeductionsCount: loanDeductionsProcessed.length,
-      loanDeductions: loanDeductionsProcessed,
-      summary: await this.getPayrollSummary(companyId, formattedMonth, year),
-    };
+    });
   }
 
   /**

@@ -114,4 +114,44 @@ export class AdminController {
       return sendError(res, 'Failed to fetch enterprise audit logs', 500, error.message);
     }
   }
+
+  static async getBranches(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const branches = await AdminService.getBranches(companyId);
+      return sendSuccess(res, branches, 'Company branches retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch company branches', 500, error.message);
+    }
+  }
+
+  static async createBranch(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const branch = await AdminService.createBranch(companyId, req.body);
+      return sendSuccess(res, branch, 'Branch created successfully', 201);
+    } catch (error: any) {
+      return sendError(res, 'Failed to create branch', 500, error.message);
+    }
+  }
+
+  static async getDesignations(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const designations = await AdminService.getDesignations(companyId);
+      return sendSuccess(res, designations, 'Designations retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch designations', 500, error.message);
+    }
+  }
+
+  static async createDesignation(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const designation = await AdminService.createDesignation(companyId, req.body);
+      return sendSuccess(res, designation, 'Designation created successfully', 201);
+    } catch (error: any) {
+      return sendError(res, 'Failed to create designation', 500, error.message);
+    }
+  }
 }

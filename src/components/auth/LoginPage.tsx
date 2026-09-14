@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useHRMS } from '../../context/HRMSContext';
-import { Role } from '../../types/hrms';
 import {
   Building2,
   Lock,
@@ -15,7 +14,6 @@ import {
   Clock,
   CreditCard,
   Users,
-  Zap,
   AlertCircle,
 } from 'lucide-react';
 
@@ -30,67 +28,21 @@ type LoginFormValues = z.infer<typeof loginFormSchema>;
 export const LoginPage: React.FC = () => {
   const { login } = useHRMS();
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<Role>('super_admin');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
-      email: 'admin@cmkindia.com',
-      password: 'Admin@123456',
+      email: '',
+      password: '',
       rememberMe: true,
     },
   });
-
-  const demoAccounts: {
-    role: Role;
-    title: string;
-    email: string;
-    desc: string;
-    avatar: string;
-  }[] = [
-    {
-      role: 'super_admin',
-      title: 'Director (Super Admin)',
-      email: 'admin@cmkindia.com',
-      desc: 'Ghanshyambhai Chovatiya - Executive Control',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      role: 'hr_manager',
-      title: 'HR Manager',
-      email: 'career@cmkindia.com',
-      desc: 'Riddhi Yogesh Puranik - HR & People Ops',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      role: 'department_manager',
-      title: 'Dept Manager (Purchase)',
-      email: 'nikunjdesani24@gmail.com',
-      desc: 'Deshani Nikunj Ashokbhai - Purchase Dept',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      role: 'employee',
-      title: 'Employee (ESS)',
-      email: 'chavadaronak51446@gmail.com',
-      desc: 'Ronak Chavda - Account Sr Executive',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-    },
-  ];
-
-  const handleSelectDemo = (acc: (typeof demoAccounts)[0]) => {
-    setSelectedRole(acc.role);
-    setValue('email', acc.email, { shouldValidate: true });
-    setValue('password', 'Admin@123456', { shouldValidate: true });
-    setErrorMessage(null);
-  };
 
   const onSubmit = async (values: LoginFormValues) => {
     setIsLoading(true);
@@ -217,54 +169,18 @@ export const LoginPage: React.FC = () => {
         <div className="lg:col-span-7 p-8 lg:p-10 flex flex-col justify-between bg-white">
           <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-8">
               <div>
                 <h3 className="text-2xl font-black text-[#111318] tracking-tight">
                   Welcome to CMK HRMS
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Sign in with your corporate ID or select a demo persona below
+                  Sign in with your corporate work email and password
                 </p>
               </div>
               <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-1 rounded-full">
-                ● System v2.6 Online
+                ● Enterprise Security Active
               </span>
-            </div>
-
-            {/* Quick Demo Personas Bar */}
-            <div className="mb-6 space-y-2">
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <Zap className="w-3 h-3 text-[#65A30D]" /> 1-Click Demo Personas:
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {demoAccounts.map((acc) => {
-                  const isSelected = selectedRole === acc.role;
-                  return (
-                    <button
-                      key={acc.role}
-                      type="button"
-                      onClick={() => handleSelectDemo(acc)}
-                      className={`p-2.5 rounded-2xl border text-left transition-all flex flex-col justify-between ${
-                        isSelected
-                          ? 'border-[#111214] bg-slate-50 ring-1 ring-[#111214]'
-                          : 'border-slate-200 hover:border-slate-300 bg-white'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <img
-                          src={acc.avatar}
-                          alt={acc.title}
-                          className="w-6 h-6 rounded-full object-cover ring-1 ring-white"
-                        />
-                        <span className="text-xs font-bold text-[#111318] truncate">{acc.title}</span>
-                      </div>
-                      <span className="text-[9px] text-slate-400 font-mono mt-1.5 truncate">
-                        {acc.role.replace('_', ' ')}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {/* Login Form with React Hook Form + Zod */}

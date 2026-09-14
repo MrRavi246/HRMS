@@ -1,6 +1,108 @@
 import { prisma } from '../config/prisma.js';
 
 export class AttendanceService {
+  /**
+   * Normalize any Date object to Indian Standard Time (IST, UTC+05:30) midnight boundary
+   */
+  static getISTDate(date = new Date()): Date {
+    const istString = date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const [year, month, day] = istString.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day));
+  }
+
+  /**
+   * Format current or given time as standard 12-hour IST string (e.g. "09:30 AM")
+   */
+  static getISTTimeString(date = new Date()): string {
+    return date.toLocaleTimeString('en-US', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+  }
+
+  /**
+   * Parse a 12-hour formatted string like "09:30 AM" into total minutes from midnight
+   */
+  static parseTimeToMinutes(timeStr: string): number {
+    const cleaned = timeStr.trim();
+    const match = cleaned.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return 0;
+
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const meridiem = match[3].toUpperCase();
+
+    if (meridiem === 'PM' && hours !== 12) hours += 12;
+    if (meridiem === 'AM' && hours === 12) hours = 0;
+
+    return hours * 60 + minutes;
+  }
+
+  /**
+   * Accurately calculate elapsed duration and overtime between punch in and punch out
+   */
+  static calculateWorkingDuration(
+    punchInStr?: string | null,
+    punchOutStr?: string | null
+  ): { durationStr: string; totalMinutes: number; overtimeMinutes: number } {
+    if (!punchInStr || !punchOutStr) {
+      return { durationStr: '0 hrs', totalMinutes: 0, overtimeMinutes: 0 };
+    }
+
+    const inMinutes = this.parseTimeToMinutes(punchInStr);
+    const outMinutes = this.parseTimeToMinutes(punchOutStr);
+
+    let diffMinutes = outMinutes - inMinutes;
+    // Handle overnight shifts spanning across midnight
+    if (diffMinutes < 0) {
+      diffMinutes += 24 * 60;
+    }
+
+    const hours = Math.floor(diffMinutes / 60);
+    const mins = diffMinutes % 60;
+
+    // Standard workday: 9 hours (540 minutes, including 1 hr lunch)
+    const standardWorkMinutes = 9 * 60;
+    const overtimeMinutes = Math.max(0, diffMinutes - standardWorkMinutes);
+
+    return {
+      durationStr: `${hours}h ${mins.toString().padStart(2, '0')}m`,
+      totalMinutes: diffMinutes,
+      overtimeMinutes,
+    };
+  }
+
+  /**
+   * Determine whether an arrival is Late based on shift grace period
+   */
+  static determineStatusFromShift(punchInStr: string, shift = 'General Shift (09:30 AM - 06:30 PM)'): string {
+    const inMinutes = this.parseTimeToMinutes(punchInStr);
+
+    // Default general shift starts at 09:30 AM (570 minutes), with 15-minute grace period to 09:45 AM (585 minutes)
+    let graceCutoffMinutes = 9 * 60 + 45; // 09:45 AM
+    if (shift.includes('09:00 AM')) {
+      graceCutoffMinutes = 9 * 60 + 15; // 09:15 AM
+    } else if (shift.includes('08:00 AM')) {
+      graceCutoffMinutes = 8 * 60 + 15; // 08:15 AM
+    }
+
+    return inMinutes > graceCutoffMinutes ? 'late' : 'present';
+  }
+
+  /**
+   * Debounce check to prevent duplicate punches within N minutes
+   */
+  static isWithinMinutes(time1Str: string, time2Str: string, minutesThreshold = 5): boolean {
+    const t1 = this.parseTimeToMinutes(time1Str);
+    const t2 = this.parseTimeToMinutes(time2Str);
+    return Math.abs(t2 - t1) <= minutesThreshold;
+  }
+
+  /**
+   * Retrieve company-wide or employee-specific attendance logs
+   */
   static async getAttendanceLogs(companyId: string, employeeId?: string) {
     const where: any = { companyId };
     if (employeeId) {
@@ -15,35 +117,43 @@ export class AttendanceService {
         },
       },
       orderBy: { date: 'desc' },
-      take: 30,
+      take: 150,
     });
 
-    return records.map((r) => ({
-      id: r.id,
-      date: r.date.toISOString().split('T')[0],
-      punchIn: r.punchIn || '--:--',
-      punchOut: r.punchOut || '--:--',
-      workingHours: r.workingHours || '0 hrs',
-      status: r.status,
-      location: r.location,
-      geofenceValid: r.geofenceValid,
-      regularizationStatus: r.regularizationStatus,
-      regularizationReason: r.regularizationReason,
-      employeeName: r.employee.user.name,
-      employeeCode: r.employee.employeeCode,
-      department: r.employee.department || 'GENERAL',
-      avatar: r.employee.user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    }));
+    return records.map((r) => {
+      const { durationStr, overtimeMinutes } = this.calculateWorkingDuration(r.punchIn, r.punchOut);
+      const overtimeStr = overtimeMinutes > 0 ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m` : '0h 00m';
+
+      return {
+        id: r.id,
+        date: r.date.toISOString().split('T')[0],
+        punchIn: r.punchIn || '--:--',
+        punchOut: r.punchOut || '--:--',
+        workingHours: r.punchOut ? durationStr : (r.workingHours || '0 hrs'),
+        overtime: overtimeStr,
+        status: r.status,
+        location: r.location,
+        geofenceValid: r.geofenceValid,
+        regularizationStatus: r.regularizationStatus,
+        regularizationReason: r.regularizationReason,
+        employeeName: r.employee.user.name,
+        employeeCode: r.employee.employeeCode,
+        department: r.employee.department || 'GENERAL',
+        avatar: r.employee.user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      };
+    });
   }
 
+  /**
+   * Clock In or Clock Out with IST normalization & dynamic duration calculation
+   */
   static async punch(companyId: string, employeeId: string, type: 'in' | 'out', location?: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getISTDate();
+    const nowTimeStr = this.getISTTimeString();
 
-    const nowTimeStr = new Date().toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
+    const emp = await prisma.employee.findUnique({
+      where: { id: employeeId },
+      select: { shift: true },
     });
 
     let record = await prisma.attendance.findUnique({
@@ -55,6 +165,8 @@ export class AttendanceService {
       },
     });
 
+    const punchLocation = location || 'CMK Industrial Campus (Bengaluru HQ Floor 4)';
+
     if (type === 'in') {
       if (!record) {
         record = await prisma.attendance.create({
@@ -63,19 +175,20 @@ export class AttendanceService {
             employeeId,
             date: today,
             punchIn: nowTimeStr,
-            status: 'present',
-            location: location || 'Bengaluru HQ (Office Floor 4)',
+            status: this.determineStatusFromShift(nowTimeStr, emp?.shift),
+            location: punchLocation,
             geofenceValid: true,
           },
         });
       }
     } else {
       if (record) {
+        const { durationStr } = this.calculateWorkingDuration(record.punchIn, nowTimeStr);
         record = await prisma.attendance.update({
           where: { id: record.id },
           data: {
             punchOut: nowTimeStr,
-            workingHours: '8 hrs 45 mins',
+            workingHours: durationStr,
           },
         });
       } else {
@@ -86,8 +199,9 @@ export class AttendanceService {
             date: today,
             punchOut: nowTimeStr,
             status: 'present',
-            workingHours: '8 hrs 00 mins',
-            location: location || 'Bengaluru HQ (Office Floor 4)',
+            workingHours: '8h 00m',
+            location: punchLocation,
+            geofenceValid: true,
           },
         });
       }
@@ -96,19 +210,24 @@ export class AttendanceService {
     return record;
   }
 
+  /**
+   * Request attendance regularization for missed punches
+   */
   static async regularize(
     companyId: string,
     employeeId: string,
     payload: { date: string; punchIn: string; punchOut: string; reason: string }
   ) {
     const targetDate = new Date(payload.date);
-    targetDate.setHours(0, 0, 0, 0);
+    const normalizedTarget = this.getISTDate(targetDate);
+
+    const { durationStr } = this.calculateWorkingDuration(payload.punchIn, payload.punchOut);
 
     const record = await prisma.attendance.upsert({
       where: {
         employeeId_date: {
           employeeId,
-          date: targetDate,
+          date: normalizedTarget,
         },
       },
       update: {
@@ -116,23 +235,28 @@ export class AttendanceService {
         regularizationReason: payload.reason,
         punchIn: payload.punchIn,
         punchOut: payload.punchOut,
+        workingHours: durationStr,
       },
       create: {
         companyId,
         employeeId,
-        date: targetDate,
+        date: normalizedTarget,
         punchIn: payload.punchIn,
         punchOut: payload.punchOut,
-        workingHours: '8 hrs 30 mins',
+        workingHours: durationStr,
         status: 'present',
         regularizationStatus: 'pending',
         regularizationReason: payload.reason,
+        location: 'Regularized via ESS',
       },
     });
 
     return record;
   }
 
+  /**
+   * Approve or reject an attendance regularization request (Manager / HR only)
+   */
   static async updateRegularizationStatus(
     companyId: string,
     recordId: string,
@@ -147,9 +271,11 @@ export class AttendanceService {
     });
   }
 
+  /**
+   * Current daily clock status for self-service dashboard
+   */
   static async getTodayStatus(companyId: string, employeeId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getISTDate();
 
     const record = await prisma.attendance.findUnique({
       where: {
@@ -169,9 +295,11 @@ export class AttendanceService {
     };
   }
 
+  /**
+   * Real-time executive attendance statistics computed from live database
+   */
   static async getStats(companyId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = this.getISTDate();
 
     const totalEmployees = await prisma.employee.count({
       where: { companyId, status: 'active' },
@@ -198,7 +326,7 @@ export class AttendanceService {
       presentCount,
       lateCount,
       onLeaveCount,
-      absentCount: Math.max(0, totalEmployees - presentCount - onLeaveCount),
+      absentCount: Math.max(0, totalEmployees - presentCount - lateCount - onLeaveCount),
       pendingRegularizations,
     };
   }

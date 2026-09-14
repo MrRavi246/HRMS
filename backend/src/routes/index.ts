@@ -11,18 +11,39 @@ import assetRoutes from './asset.routes.js';
 import taskRoutes from './task.routes.js';
 import recruitmentRoutes from './recruitment.routes.js';
 
+import { prisma } from '../config/prisma.js';
+
 const router = Router();
 
-// Health Check
-router.get('/health', (req, res) => {
-  res.json({
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    service: 'CMK HRMS Enterprise REST API (Node.js + Express + Prisma)',
-  });
+// Enterprise Production Health Check with Live DB Ping
+router.get('/health', async (req, res) => {
+  const startTime = Date.now();
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    const dbLatencyMs = Date.now() - startTime;
+    return res.status(200).json({
+      status: 'healthy',
+      database: 'connected',
+      dbLatencyMs,
+      timestamp: new Date().toISOString(),
+      service: 'CMK HRMS Enterprise REST API (Node.js + Express + Prisma)',
+      environment: process.env.NODE_ENV || 'development',
+    });
+  } catch (dbError: any) {
+    return res.status(503).json({
+      status: 'unhealthy',
+      database: 'disconnected',
+      error: dbError.message,
+      timestamp: new Date().toISOString(),
+      service: 'CMK HRMS Enterprise REST API',
+    });
+  }
 });
 
-// Mounted Endpoints
+import documentRoutes from './document.routes.js';
+import exportRoutes from './export.routes.js';
+import workingSiteRoutes from './workingSite.routes.js';
+
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
 router.use('/admin', adminRoutes);
@@ -34,5 +55,8 @@ router.use('/expenses', expenseRoutes);
 router.use('/assets', assetRoutes);
 router.use('/tasks', taskRoutes);
 router.use('/recruitment', recruitmentRoutes);
+router.use('/documents', documentRoutes);
+router.use('/export', exportRoutes);
+router.use('/working-sites', workingSiteRoutes);
 
 export default router;

@@ -24,6 +24,15 @@ export class PayrollController {
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
       const payslip = await PayrollService.getPayslipById(companyId, id);
+      if (!payslip) {
+        return sendError(res, 'Payslip not found', 404);
+      }
+
+      // IDOR Protection: Employees can only view their own certified payslip
+      if (req.user!.role === 'employee' && payslip.employeeId !== req.user!.employee?.id) {
+        return sendForbidden(res, 'Access denied: You are not authorized to view another employee\'s payslip');
+      }
+
       return sendSuccess(res, payslip, 'Payslip details retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch payslip details', 500, error.message);

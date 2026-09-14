@@ -86,7 +86,7 @@ export const DeptManagerDashboard: React.FC = () => {
     },
   ];
 
-  const pendingSquadLeaves = leaveRequests.filter((l) => l.status === 'pending');
+  const pendingSquadLeaves = leaveRequests.filter((l) => l.status === 'pending_manager' || l.status === 'pending');
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10 select-none">
@@ -188,7 +188,7 @@ export const DeptManagerDashboard: React.FC = () => {
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">On Leave</span>
               <p className="text-2xl font-black text-amber-600 mt-0.5">1</p>
-              <span className="text-[9px] text-slate-500">Casual Leave</span>
+              <span className="text-[9px] text-slate-500">Monthly Leave</span>
             </div>
           </div>
 

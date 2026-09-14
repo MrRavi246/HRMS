@@ -184,28 +184,20 @@ async function main() {
       },
     });
 
-    const leaveTypes = [
-      { type: 'CL', name: 'Casual Leave', allocated: 12, used: 2, pending: 0, remaining: 10 },
-      { type: 'SL', name: 'Sick Leave', allocated: 10, used: 1, pending: 0, remaining: 9 },
-      { type: 'PL', name: 'Privilege / Paid Leave', allocated: 18, used: 3, pending: 0, remaining: 15 },
-      { type: 'Comp-Off', name: 'Compensatory Off', allocated: 2, used: 0, pending: 0, remaining: 2 },
-    ];
-
-    for (const lt of leaveTypes) {
-      await prisma.leaveBalance.create({
-        data: {
-          companyId: company.id,
-          employeeId: createdEmp.id,
-          type: lt.type,
-          name: lt.name,
-          allocated: lt.allocated,
-          used: lt.used,
-          pending: lt.pending,
-          remaining: lt.remaining,
-          year: 2026,
-        },
-      });
-    }
+    await prisma.leaveBalance.create({
+      data: {
+        companyId: company.id,
+        employeeId: createdEmp.id,
+        type: 'LEAVE',
+        name: 'Monthly Accrued Leave (1.5 Days/Mo)',
+        allocated: 18,
+        monthlyAccrual: 1.5,
+        used: 2,
+        pending: 0,
+        remaining: 11.5,
+        year: 2026,
+      },
+    });
 
     await prisma.attendance.create({
       data: {
