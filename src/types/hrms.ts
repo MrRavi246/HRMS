@@ -64,13 +64,39 @@ export interface PayslipItem {
   hra: number;
   conveyance: number;
   specialAllowance: number;
+  overtimePay?: number;
+  totalEarnings?: number;
   pf: number;
+  esic?: number;
   pt: number;
   tds: number;
   loanEmi: number;
+  diwaliBonusDeduction?: number;
+  lopDeduction?: number;
+  totalDeductions?: number;
   netSalary: number;
   status: 'paid' | 'processed' | 'pending';
   paidOn: string;
+}
+
+export interface LoanItem {
+  id: string;
+  employeeId: string;
+  employeeName?: string;
+  employeeCode?: string;
+  department?: string;
+  avatar?: string;
+  loanType: string;
+  amount: number;
+  monthlyEmi: number;
+  tenureMonths: number;
+  paidMonths: number;
+  totalPaid: number;
+  balanceAmount: number;
+  status: 'pending' | 'active' | 'completed' | 'rejected';
+  disbursedDate?: string | null;
+  reason?: string;
+  createdAt: string;
 }
 
 export interface JobOpening {

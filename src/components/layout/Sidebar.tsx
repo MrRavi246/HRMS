@@ -31,16 +31,16 @@ export const Sidebar: React.FC = () => {
   const [showRoleMenu, setShowRoleMenu] = useState(false);
 
   const roleConfigs: { role: Role; label: string; badge: string; name: string }[] = [
-    { role: 'super_admin', label: 'Super Admin', badge: 'ROOT', name: 'Aarav Sharma' },
-    { role: 'hr_manager', label: 'HR Manager', badge: 'PEOPLE', name: 'Sneha Patel' },
-    { role: 'department_manager', label: 'Dept Manager', badge: 'LEAD', name: 'Rohan Mehra' },
-    { role: 'employee', label: 'Employee ESS', badge: 'STAFF', name: 'Kamal David' },
+    { role: 'super_admin', label: 'Super Admin', badge: 'ROOT', name: 'Ghanshyambhai Chovatiya' },
+    { role: 'hr_manager', label: 'HR Manager', badge: 'PEOPLE', name: 'Riddhi Yogesh Puranik' },
+    { role: 'department_manager', label: 'Dept Manager', badge: 'LEAD', name: 'Deshani Nikunj Ashokbhai' },
+    { role: 'employee', label: 'Employee ESS', badge: 'STAFF', name: 'Ronak Rajeshbhai Chavda' },
   ];
 
   const superAdminMenu: MenuItem[] = [
     { id: 'overview', label: 'Executive Command', icon: LayoutDashboard },
     { id: 'admin_suite', label: 'Super Admin Center', icon: Building2, badge: 'RBAC' },
-    { id: 'employees', label: 'All Employees Directory', icon: Users, badge: '428' },
+    { id: 'employees', label: 'All Employees Directory', icon: Users, badge: '106' },
     { id: 'attendance', label: 'Attendance & Logs', icon: Clock },
     { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck },
     { id: 'payroll', label: 'Payroll & Compensation', icon: CreditCard, badge: '₹4.8Cr' },
@@ -52,7 +52,7 @@ export const Sidebar: React.FC = () => {
 
   const hrMenu: MenuItem[] = [
     { id: 'overview', label: 'HR Operations Hub', icon: LayoutDashboard },
-    { id: 'employees', label: 'Staff Directory', icon: Users, badge: '428' },
+    { id: 'employees', label: 'Staff Directory', icon: Users, badge: '106' },
     { id: 'attendance', label: 'Biometric Attendance', icon: Clock, badge: 'Live' },
     { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: 'Review' },
     { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },

@@ -38,4 +38,29 @@ export class TaskController {
       return sendError(res, 'Failed to update task', 500, error.message);
     }
   }
+
+  static async updateReview(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const { status } = req.body;
+
+      const updated = await TaskService.updateReviewStatus(companyId, id, status);
+      return sendSuccess(res, updated, `Task review status updated to ${status}`);
+    } catch (error: any) {
+      return sendError(res, 'Failed to update review status', 500, error.message);
+    }
+  }
+
+  static async toggleSubtask(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const subtaskId = Array.isArray(req.params.subtaskId) ? req.params.subtaskId[0] : req.params.subtaskId;
+
+      const updated = await TaskService.toggleSubtask(companyId, subtaskId);
+      return sendSuccess(res, updated, 'Subtask status toggled');
+    } catch (error: any) {
+      return sendError(res, 'Failed to toggle subtask', 500, error.message);
+    }
+  }
 }

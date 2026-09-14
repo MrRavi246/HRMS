@@ -112,6 +112,16 @@ export const employeeService = {
     const response = await api.get<ApiResponse<BackendEmployee>>(`/employees/${id}`);
     return response.data;
   },
+
+  async updateEmployee(id: string, data: any): Promise<ApiResponse<BackendEmployee>> {
+    const response = await api.put<ApiResponse<BackendEmployee>>(`/employees/${id}`, data);
+    return response.data;
+  },
+
+  async deleteEmployee(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/employees/${id}`);
+    return response.data;
+  },
 };
 
 export const adminService = {
@@ -188,6 +198,21 @@ export const attendanceService = {
     const response = await api.post<ApiResponse<any>>('/attendance/regularize', payload);
     return response.data;
   },
+
+  async updateRegularization(id: string, status: 'approved' | 'rejected'): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/attendance/regularize/${id}`, { status });
+    return response.data;
+  },
+
+  async getToday(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/attendance/today');
+    return response.data;
+  },
+
+  async getStats(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/attendance/stats');
+    return response.data;
+  },
 };
 
 export const leaveService = {
@@ -213,8 +238,139 @@ export const leaveService = {
 };
 
 export const payrollService = {
-  async getPayslips(): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/payroll/payslips');
+  async getPayslips(params?: { employeeId?: string; month?: string; year?: number; status?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/payroll/payslips', { params });
+    return response.data;
+  },
+
+  async getPayslipById(id: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/payroll/payslips/${id}`);
+    return response.data;
+  },
+
+  async generate(payload: {
+    month: string;
+    year: number;
+    diwaliBonusPercent?: number;
+    diwaliBonusFixedCut?: number;
+    disburseNow?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/generate', payload);
+    return response.data;
+  },
+
+  async disburse(payslipIds?: string[]): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/disburse', { payslipIds });
+    return response.data;
+  },
+
+  async getSummary(params?: { month?: string; year?: number }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/payroll/summary', { params });
+    return response.data;
+  },
+
+  async getDiwaliBonus(year?: number): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/payroll/diwali-bonus', { params: { year } });
+    return response.data;
+  },
+
+  async getSalaryStructure(employeeId: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/payroll/structure/${employeeId}`);
+    return response.data;
+  },
+
+  async updateSalaryStructure(employeeId: string, data: any): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/payroll/structure/${employeeId}`, data);
+    return response.data;
+  },
+};
+
+export const loanService = {
+  async getLoans(params?: { employeeId?: string; status?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/loans', { params });
+    return response.data;
+  },
+
+  async apply(payload: {
+    loanType?: string;
+    amount: number;
+    tenureMonths: number;
+    reason?: string;
+    employeeId?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/loans/apply', payload);
+    return response.data;
+  },
+
+  async updateStatus(id: string, status: 'active' | 'rejected' | 'completed'): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/loans/${id}/status`, { status });
+    return response.data;
+  },
+
+  async getSummary(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/loans/summary');
+    return response.data;
+  },
+};
+
+export const assetService = {
+  async getAssets(params?: { employeeId?: string; category?: string; status?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/assets', { params });
+    return response.data;
+  },
+
+  async create(payload: {
+    name: string;
+    category: string;
+    serialNumber: string;
+    assetCode?: string;
+    employeeId?: string;
+    warrantyExpiry?: string;
+    status?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/assets', payload);
+    return response.data;
+  },
+
+  async assign(assetId: string, employeeId: string | null): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/assets/${assetId}/assign`, { employeeId });
+    return response.data;
+  },
+
+  async updateStatus(assetId: string, status: string): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/assets/${assetId}/status`, { status });
+    return response.data;
+  },
+
+  async delete(assetId: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/assets/${assetId}`);
+    return response.data;
+  },
+};
+
+export const recruitmentService = {
+  async getJobs(): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/recruitment/jobs');
+    return response.data;
+  },
+
+  async createJob(payload: any): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/recruitment/jobs', payload);
+    return response.data;
+  },
+
+  async getCandidates(params?: { jobOpeningId?: string; status?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/recruitment/candidates', { params });
+    return response.data;
+  },
+
+  async createCandidate(payload: any): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/recruitment/candidates', payload);
+    return response.data;
+  },
+
+  async updateCandidateStatus(id: string, status: string): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/recruitment/candidates/${id}/status`, { status });
     return response.data;
   },
 };
@@ -227,6 +383,11 @@ export const expenseService = {
 
   async submit(payload: { title: string; category: string; amount: number; date: string; receiptUrl?: string }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/expenses/claim', payload);
+    return response.data;
+  },
+
+  async updateStatus(id: string, status: 'approved' | 'rejected' | 'paid'): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/expenses/${id}/status`, { status });
     return response.data;
   },
 };
@@ -254,6 +415,17 @@ export const taskService = {
     const response = await api.patch<ApiResponse<any>>(`/tasks/${id}/toggle`);
     return response.data;
   },
+
+  async updateReview(id: string, status: 'approved' | 'changes_requested'): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/tasks/${id}/review`, { status });
+    return response.data;
+  },
+
+  async toggleSubtask(subtaskId: string): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/tasks/subtasks/${subtaskId}/toggle`);
+    return response.data;
+  },
 };
 
 export default api;
+

@@ -42,7 +42,7 @@ export const LoginPage: React.FC = () => {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
-      email: 'admin@cmkhrms.com',
+      email: 'admin@cmkindia.com',
       password: 'Admin@123456',
       rememberMe: true,
     },
@@ -57,31 +57,31 @@ export const LoginPage: React.FC = () => {
   }[] = [
     {
       role: 'super_admin',
-      title: 'Super Admin',
-      email: 'admin@cmkhrms.com',
-      desc: 'Full enterprise control & configuration',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      title: 'Director (Super Admin)',
+      email: 'admin@cmkindia.com',
+      desc: 'Ghanshyambhai Chovatiya - Executive Control',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     },
     {
       role: 'hr_manager',
       title: 'HR Manager',
-      email: 'hr@cmkhrms.com',
-      desc: 'Recruitment pipeline & payroll runs',
+      email: 'career@cmkindia.com',
+      desc: 'Riddhi Yogesh Puranik - HR & People Ops',
       avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
     },
     {
       role: 'department_manager',
-      title: 'Dept Manager',
-      email: 'manager@cmkhrms.com',
-      desc: 'Team deliverables & approval queue',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      title: 'Dept Manager (Purchase)',
+      email: 'nikunjdesani24@gmail.com',
+      desc: 'Deshani Nikunj Ashokbhai - Purchase Dept',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
     },
     {
       role: 'employee',
       title: 'Employee (ESS)',
-      email: 'employee@cmkhrms.com',
-      desc: 'Self-service dashboard, slips & leaves',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
+      email: 'chavadaronak51446@gmail.com',
+      desc: 'Ronak Chavda - Account Sr Executive',
+      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
     },
   ];
 

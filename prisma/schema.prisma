@@ -5,6 +5,7 @@ datasource db {
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../backend/node_modules/.prisma/client"
 }
 
 model Company {
@@ -29,6 +30,8 @@ model Company {
   assets      Asset[]
   tasks       Task[]
   auditLogs   AuditLog[]
+  loans       Loan[]
+  salaryStructures SalaryStructure[]
 
   @@map("companies")
 }
@@ -120,6 +123,8 @@ model Employee {
   expenses            ExpenseClaim[]
   assets              Asset[]
   assignedTasks       Task[]         @relation("AssignedTasks")
+  loans               Loan[]
+  salaryStructure     SalaryStructure?
 
   @@index([companyId])
   @@index([department])
@@ -201,32 +206,114 @@ model LeaveRequest {
 }
 
 model Payslip {
-  id               String    @id @default(uuid())
-  companyId        String
-  employeeId       String
-  month            String    @db.VarChar(30) // e.g. "February 2026"
-  year             Int
-  grossSalary      Float     @default(0)
-  basicSalary      Float     @default(0)
-  hra              Float     @default(0)
-  conveyance       Float     @default(0)
-  specialAllowance Float     @default(0)
-  pf               Float     @default(0)
-  pt               Float     @default(0)
-  tds              Float     @default(0)
-  loanEmi          Float     @default(0)
-  netSalary        Float     @default(0)
-  status           String    @default("paid") @db.VarChar(50) // paid, processed, pending
-  paidOn           String?   @db.VarChar(50)
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id                    String          @id @default(uuid())
+  companyId             String
+  employeeId            String
+  month                 String          @db.VarChar(30) // e.g. "February 2026"
+  year                  Int
+  grossSalary           Float           @default(0)
+  basicSalary           Float           @default(0)
+  hra                   Float           @default(0)
+  conveyance            Float           @default(0)
+  specialAllowance      Float           @default(0)
+  overtimePay           Float           @default(0)
+  diwaliBonusPayout     Float           @default(0)
+  totalEarnings         Float           @default(0)
+  pf                    Float           @default(0)
+  esic                  Float           @default(0)
+  pt                    Float           @default(0)
+  tds                   Float           @default(0)
+  loanEmi               Float           @default(0)
+  diwaliBonusDeduction  Float           @default(0) // Cut from monthly salary for Diwali bonus savings fund
+  lopDeduction          Float           @default(0)
+  totalDeductions       Float           @default(0)
+  netSalary             Float           @default(0)
+  workingDays           Int             @default(30)
+  unpaidDays            Int             @default(0)
+  remarks               String?         @db.Text
+  status                String          @default("paid") @db.VarChar(50) // paid, processed, pending
+  paidOn                String?         @db.VarChar(50)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
 
-  company          Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employee         Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company               Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee              Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  loanRepayments        LoanRepayment[]
 
   @@index([companyId])
   @@index([employeeId])
   @@map("payslips")
+}
+
+model SalaryStructure {
+  id                          String    @id @default(uuid())
+  companyId                   String
+  employeeId                  String    @unique
+  ctc                         Float     @default(0)
+  grossSalary                 Float     @default(0)
+  basicSalary                 Float     @default(0)
+  hra                         Float     @default(0)
+  conveyance                  Float     @default(0)
+  specialAllowance            Float     @default(0)
+  diwaliBonusMonthlyDeduction Float     @default(0) // Default monthly deduction for Diwali bonus
+  pfApplicable                Boolean   @default(true)
+  esicApplicable              Boolean   @default(false)
+  ptApplicable                Boolean   @default(true)
+  tdsMonthly                  Float     @default(0)
+  bankName                    String?   @db.VarChar(100)
+  accountNumber               String?   @db.VarChar(100)
+  ifscCode                    String?   @db.VarChar(50)
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  company                     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee                    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("salary_structures")
+}
+
+model Loan {
+  id            String          @id @default(uuid())
+  companyId     String
+  employeeId    String
+  loanType      String          @default("personal") @db.VarChar(50) // personal, emergency, festival_advance, medical
+  amount        Float           // Total principal loan amount
+  monthlyEmi    Float           // Monthly EMI to deduct from salary
+  tenureMonths  Int             // Total tenure months
+  paidMonths    Int             @default(0)
+  totalPaid     Float           @default(0)
+  balanceAmount Float           // Remaining balance
+  status        String          @default("pending") @db.VarChar(50) // pending, active, completed, rejected
+  disbursedDate DateTime?       @db.Date
+  reason        String?         @db.Text
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee      Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  repayments    LoanRepayment[]
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([status])
+  @@map("loans")
+}
+
+model LoanRepayment {
+  id            String    @id @default(uuid())
+  loanId        String
+  payslipId     String?
+  amount        Float
+  deductedMonth String    @db.VarChar(30)
+  createdAt     DateTime  @default(now())
+
+  loan          Loan      @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  payslip       Payslip?  @relation(fields: [payslipId], references: [id], onDelete: SetNull)
+
+  @@index([loanId])
+  @@index([payslipId])
+  @@map("loan_repayments")
 }
 
 model JobOpening {

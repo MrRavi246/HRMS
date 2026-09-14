@@ -5,8 +5,11 @@ import adminRoutes from './admin.routes.js';
 import attendanceRoutes from './attendance.routes.js';
 import leaveRoutes from './leave.routes.js';
 import payrollRoutes from './payroll.routes.js';
+import loanRoutes from './loan.routes.js';
 import expenseRoutes from './expense.routes.js';
+import assetRoutes from './asset.routes.js';
 import taskRoutes from './task.routes.js';
+import recruitmentRoutes from './recruitment.routes.js';
 
 const router = Router();
 
@@ -26,7 +29,10 @@ router.use('/admin', adminRoutes);
 router.use('/attendance', attendanceRoutes);
 router.use('/leaves', leaveRoutes);
 router.use('/payroll', payrollRoutes);
+router.use('/loans', loanRoutes);
 router.use('/expenses', expenseRoutes);
+router.use('/assets', assetRoutes);
 router.use('/tasks', taskRoutes);
+router.use('/recruitment', recruitmentRoutes);
 
 export default router;

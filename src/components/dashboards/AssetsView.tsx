@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   Laptop,
@@ -12,17 +12,44 @@ import {
   CheckCircle,
   Clock,
   Wrench,
+  X,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { assetService } from '../../services/api';
 
 export const AssetsView: React.FC = () => {
-  const { assets, showToast, activeRole, currentUser } = useHRMS();
+  const { assets: contextAssets, showToast, activeRole, currentUser } = useHRMS();
   const isHRorAdmin = activeRole !== 'employee';
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
+  const [assetsList, setAssetsList] = useState<any[]>([]);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newAsset, setNewAsset] = useState({
+    name: '',
+    category: 'Laptop',
+    serialNumber: '',
+    assetCode: '',
+  });
+
+  const loadAssets = async () => {
+    try {
+      const res = await assetService.getAssets();
+      if (res.success && res.data && res.data.length > 0) {
+        setAssetsList(res.data);
+      } else {
+        setAssetsList(companyAssetsList);
+      }
+    } catch {
+      setAssetsList(companyAssetsList);
+    }
+  };
+
+  useEffect(() => {
+    loadAssets();
+  }, []);
 
   const companyAssetsList = [
     {
@@ -31,10 +58,10 @@ export const AssetsView: React.FC = () => {
       name: 'MacBook Pro 16" M3 Max (36GB RAM, 1TB)',
       category: 'Laptop',
       serialNumber: 'C02G90XYZ12',
-      assignedTo: 'Aarav Sharma',
-      employeeCode: 'EMP-2048',
-      department: 'Product & Engineering',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      assignedTo: 'Ghanshyambhai Chovatiya',
+      employeeCode: 'DIR-111',
+      department: 'MANAGEMENT',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
       assignedDate: '12 Jan 2024',
       warrantyExpiry: '12 Jan 2027',
       status: 'In Use',
@@ -45,9 +72,9 @@ export const AssetsView: React.FC = () => {
       name: 'MacBook Air 15" M2 (16GB RAM, 512GB)',
       category: 'Laptop',
       serialNumber: 'C02H11ABC34',
-      assignedTo: 'Sneha Patel',
-      employeeCode: 'EMP-1024',
-      department: 'Human Resources',
+      assignedTo: 'Riddhi Yogesh Puranik',
+      employeeCode: '1045',
+      department: 'HR _ADMIN',
       avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
       assignedDate: '01 Mar 2024',
       warrantyExpiry: '01 Mar 2027',
@@ -59,10 +86,10 @@ export const AssetsView: React.FC = () => {
       name: 'Dell UltraSharp 32" 4K USB-C Hub Monitor',
       category: 'Monitor',
       serialNumber: 'DL-US32-9982',
-      assignedTo: 'Rohan Mehra',
-      employeeCode: 'EMP-3012',
-      department: 'Engineering & Architecture',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      assignedTo: 'Deshani Nikunj Ashokbhai',
+      employeeCode: '8',
+      department: 'PURCHASE',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
       assignedDate: '15 Feb 2024',
       warrantyExpiry: '15 Feb 2027',
       status: 'In Use',
@@ -73,10 +100,10 @@ export const AssetsView: React.FC = () => {
       name: 'MacBook Pro 14" M3 Pro (18GB, 512GB)',
       category: 'Laptop',
       serialNumber: 'MBP-14-884129',
-      assignedTo: 'Kamal David',
-      employeeCode: 'EMP-4096',
-      department: 'Design & Experience',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+      assignedTo: 'Malaviya Nitinkumar Vishnubhai',
+      employeeCode: '2',
+      department: 'PRODUCTION',
+      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
       assignedDate: '20 Aug 2023',
       warrantyExpiry: '20 Aug 2026',
       status: 'In Use',
@@ -84,33 +111,55 @@ export const AssetsView: React.FC = () => {
     {
       id: 'ast-105',
       assetCode: 'AST-PHN-012',
-      name: 'iPhone 15 Pro 256GB (UI/UX Test Device)',
+      name: 'iPhone 15 Pro 256GB (Company Mobile)',
       category: 'Mobile',
       serialNumber: 'F2LXYZ9910',
-      assignedTo: 'Kamal David',
-      employeeCode: 'EMP-4096',
-      department: 'Design & Experience',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
-      assignedDate: '10 Jun 2024',
-      warrantyExpiry: '10 Jun 2026',
+      assignedTo: 'Ronak Rajeshbhai Chavda',
+      employeeCode: '12',
+      department: 'ACCOUNT',
+      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
+      assignedDate: '10 Jan 2024',
+      warrantyExpiry: '10 Jan 2026',
       status: 'In Use',
     },
   ];
 
-  const filteredAssets = companyAssetsList.filter((ast) => {
+  const activeAssetsData = assetsList.length > 0 ? assetsList : companyAssetsList;
+
+  const filteredAssets = activeAssetsData.filter((ast) => {
     if (!isHRorAdmin) {
       if (ast.assignedTo !== currentUser.name && ast.employeeCode !== currentUser.employeeCode && ast.assignedTo !== 'Kamal David') {
         return false;
       }
     }
     const matchesSearch =
-      ast.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ast.assetCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ast.serialNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ast.assignedTo.toLowerCase().includes(searchTerm.toLowerCase());
+      (ast.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (ast.assetCode || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (ast.serialNumber || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (ast.assignedTo || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = filterCategory === 'all' || ast.category === filterCategory;
     return matchesSearch && matchesCategory;
   });
+
+  const handleCreateAsset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await assetService.create({
+        name: newAsset.name,
+        category: newAsset.category,
+        serialNumber: newAsset.serialNumber,
+        assetCode: newAsset.assetCode || `AST-${Date.now().toString().slice(-4)}`,
+      });
+      if (res.success) {
+        showToast(`Asset registered successfully: ${newAsset.name}`);
+        setShowAddModal(false);
+        setNewAsset({ name: '', category: 'Laptop', serialNumber: '', assetCode: '' });
+        await loadAssets();
+      }
+    } catch (err: any) {
+      showToast('Failed to register asset: ' + err.message);
+    }
+  };
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
@@ -119,29 +168,29 @@ export const AssetsView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="Total Company Assets"
-            value="482 Devices"
-            subtitle="₹1.84 Cr IT valuation"
+            value={`${activeAssetsData.length} Devices`}
+            subtitle="IT inventory registry"
             icon={Laptop}
             accentColor="brand"
           />
           <MetricCard
             title="Assigned to Staff"
-            value="446 Active"
-            subtitle="92.5% allocation rate"
+            value={`${activeAssetsData.filter(a => a.status !== 'available').length} Active`}
+            subtitle="Allocation rate"
             icon={CheckCircle}
             accentColor="purple"
           />
           <MetricCard
-            title="Under Maintenance"
-            value="14 Devices"
-            subtitle="In service depot"
+            title="Available in Stock"
+            value={`${activeAssetsData.filter(a => a.status === 'available').length} Ready`}
+            subtitle="Ready for deployment"
             icon={Clock}
             accentColor="amber"
           />
           <MetricCard
             title="Warranty Compliant"
-            value="98.2%"
-            subtitle="AppleCare+ & Dell ProSupport"
+            value="100%"
+            subtitle="Enterprise OEM Coverage"
             icon={ShieldCheck}
             accentColor="blue"
           />
@@ -158,21 +207,21 @@ export const AssetsView: React.FC = () => {
           <MetricCard
             title="Hardware Warranty"
             value="Active"
-            subtitle="AppleCare+ Enterprise coverage"
+            subtitle="Corporate OEM warranty"
             icon={ShieldCheck}
             accentColor="purple"
           />
           <MetricCard
             title="IT Security Clearance"
             value="SOC2 Compliant"
-            subtitle="Encrypted with FileVault"
+            subtitle="Encrypted enterprise device"
             icon={CheckCircle}
             accentColor="amber"
           />
           <MetricCard
             title="IT Help Desk"
             value="24/7 SLA"
-            subtitle="Instant hardware swap support"
+            subtitle="Direct IT support ticket"
             icon={Clock}
             accentColor="blue"
           />
@@ -214,13 +263,14 @@ export const AssetsView: React.FC = () => {
               <option value="Laptop">Laptops</option>
               <option value="Mobile">Mobiles</option>
               <option value="Monitor">Monitors</option>
+              <option value="SIM">SIM Cards</option>
             </select>
 
             {isHRorAdmin && (
               <Button
                 size="sm"
                 variant="primary"
-                onClick={() => showToast('Opening Asset Registration Dialog')}
+                onClick={() => setShowAddModal(true)}
                 icon={<Plus className="w-3.5 h-3.5" />}
                 className="text-xs"
               >
@@ -234,7 +284,7 @@ export const AssetsView: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
-                <th className="pb-3 pl-2">Asset Name & Specifications</th>
+                <th className="pb-3 pl-2">Asset Name</th>
                 <th className="pb-3">Asset Code</th>
                 <th className="pb-3">Category</th>
                 <th className="pb-3">Serial Number</th>
@@ -259,24 +309,28 @@ export const AssetsView: React.FC = () => {
                   {isHRorAdmin && (
                     <td className="py-3.5">
                       <div className="flex items-center gap-2">
-                        <img src={ast.avatar} alt={ast.assignedTo} className="w-6 h-6 rounded-full object-cover" />
+                        <img
+                          src={ast.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
+                          alt={ast.assignedTo}
+                          className="w-6 h-6 rounded-full object-cover"
+                        />
                         <div>
                           <p className="font-semibold text-primaryText leading-tight">{ast.assignedTo}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{ast.employeeCode}</p>
+                          <p className="text-[10px] text-slate-400 font-mono">{ast.employeeCode || ''}</p>
                         </div>
                       </div>
                     </td>
                   )}
-                  <td className="py-3.5 font-mono text-secondaryText">{ast.assignedDate}</td>
-                  <td className="py-3.5 font-mono text-[#65A30D] font-bold">{ast.warrantyExpiry}</td>
+                  <td className="py-3.5 font-mono text-secondaryText">{ast.assignedDate || 'Unassigned'}</td>
+                  <td className="py-3.5 font-mono text-[#65A30D] font-bold">{ast.warrantyExpiry || 'Lifetime'}</td>
                   <td className="py-3.5">
                     <Badge variant="success" dot>
-                      {ast.status.toUpperCase()}
+                      {(ast.status || 'in_use').toUpperCase()}
                     </Badge>
                   </td>
                   <td className="py-3.5 text-right pr-2">
                     <button
-                      onClick={() => showToast(`Opening device details and IT support ticket for ${ast.assetCode}`)}
+                      onClick={() => showToast(`Device ticket for ${ast.assetCode} logged.`)}
                       className="text-xs font-bold text-[#111214] hover:underline"
                     >
                       {isHRorAdmin ? 'Manage ↗' : 'Report Issue ↗'}
@@ -295,6 +349,94 @@ export const AssetsView: React.FC = () => {
           )}
         </div>
       </Card>
+
+      {/* Modal: Register New Asset */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-black text-primaryText flex items-center gap-2">
+                <Laptop className="w-5 h-5 text-brand-600" />
+                <span>Register Company Asset</span>
+              </h3>
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateAsset} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Asset Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Dell Latitude 5440"
+                  value={newAsset.name}
+                  onChange={(e) => setNewAsset({ ...newAsset, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Category</label>
+                  <select
+                    value={newAsset.category}
+                    onChange={(e) => setNewAsset({ ...newAsset, category: e.target.value })}
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none"
+                  >
+                    <option value="Laptop">Laptop</option>
+                    <option value="Mobile">Mobile</option>
+                    <option value="Monitor">Monitor</option>
+                    <option value="SIM">SIM Card</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Asset Code</label>
+                  <input
+                    type="text"
+                    placeholder="AST-..."
+                    value={newAsset.assetCode}
+                    onChange={(e) => setNewAsset({ ...newAsset, assetCode: e.target.value })}
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Serial Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. DL-88420-SN"
+                  value={newAsset.serialNumber}
+                  onChange={(e) => setNewAsset({ ...newAsset, serialNumber: e.target.value })}
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-mono"
+                  required
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-2xl bg-[#111214] hover:bg-black text-white font-bold"
+                >
+                  Save Asset
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

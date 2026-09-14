@@ -30,4 +30,17 @@ export class ExpenseController {
       return sendError(res, 'Failed to submit expense claim', 500, error.message);
     }
   }
+
+  static async updateStatus(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const claimId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const { status } = req.body;
+
+      const updated = await ExpenseService.updateClaimStatus(companyId, claimId, status);
+      return sendSuccess(res, updated, `Expense claim marked as ${status}`);
+    } catch (error: any) {
+      return sendError(res, 'Failed to update expense claim status', 500, error.message);
+    }
+  }
 }

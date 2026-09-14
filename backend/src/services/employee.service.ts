@@ -94,4 +94,42 @@ export class EmployeeService {
       assets: emp.assets,
     };
   }
+
+  static async updateEmployee(companyId: string, id: string, data: any) {
+    const emp = await prisma.employee.findFirst({
+      where: { id, companyId },
+    });
+    if (!emp) throw new Error('EMPLOYEE_NOT_FOUND');
+
+    if (data.name || data.phone) {
+      await prisma.user.update({
+        where: { id: emp.userId },
+        data: {
+          name: data.name || undefined,
+          phone: data.phone || undefined,
+        },
+      });
+    }
+
+    const updated = await prisma.employee.update({
+      where: { id },
+      data: {
+        department: data.department || undefined,
+        designation: data.designation || undefined,
+        branch: data.branch || undefined,
+        shift: data.shift || undefined,
+        status: data.status || undefined,
+        reportingManagerName: data.reporting_manager || data.reportingManagerName || undefined,
+      },
+    });
+
+    return updated;
+  }
+
+  static async deleteEmployee(companyId: string, id: string) {
+    return await prisma.employee.update({
+      where: { id },
+      data: { status: 'terminated' },
+    });
+  }
 }

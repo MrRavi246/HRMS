@@ -31,6 +31,8 @@ export class AttendanceService {
       regularizationReason: r.regularizationReason,
       employeeName: r.employee.user.name,
       employeeCode: r.employee.employeeCode,
+      department: r.employee.department || 'GENERAL',
+      avatar: r.employee.user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     }));
   }
 
@@ -129,5 +131,75 @@ export class AttendanceService {
     });
 
     return record;
+  }
+
+  static async updateRegularizationStatus(
+    companyId: string,
+    recordId: string,
+    status: 'approved' | 'rejected'
+  ) {
+    return await prisma.attendance.update({
+      where: { id: recordId },
+      data: {
+        regularizationStatus: status,
+        status: status === 'approved' ? 'present' : undefined,
+      },
+    });
+  }
+
+  static async getTodayStatus(companyId: string, employeeId: string) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const record = await prisma.attendance.findUnique({
+      where: {
+        employeeId_date: {
+          employeeId,
+          date: today,
+        },
+      },
+    });
+
+    return {
+      isCheckedIn: !!record && !record.punchOut,
+      punchIn: record?.punchIn || null,
+      punchOut: record?.punchOut || null,
+      workingHours: record?.workingHours || '0 hrs',
+      status: record?.status || 'not_punched',
+    };
+  }
+
+  static async getStats(companyId: string) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const totalEmployees = await prisma.employee.count({
+      where: { companyId, status: 'active' },
+    });
+
+    const presentCount = await prisma.attendance.count({
+      where: { companyId, date: today, status: 'present' },
+    });
+
+    const lateCount = await prisma.attendance.count({
+      where: { companyId, date: today, status: 'late' },
+    });
+
+    const onLeaveCount = await prisma.attendance.count({
+      where: { companyId, date: today, status: 'on_leave' },
+    });
+
+    const pendingRegularizations = await prisma.attendance.count({
+      where: { companyId, regularizationStatus: 'pending' },
+    });
+
+    return {
+      totalEmployees,
+      presentCount,
+      lateCount,
+      onLeaveCount,
+      absentCount: Math.max(0, totalEmployees - presentCount - onLeaveCount),
+      pendingRegularizations,
+    };
   }
 }

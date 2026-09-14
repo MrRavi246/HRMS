@@ -90,4 +90,27 @@ export class TaskService {
 
     return updated;
   }
+
+  static async updateReviewStatus(companyId: string, taskId: string, status: 'approved' | 'changes_requested') {
+    return await prisma.task.update({
+      where: { id: taskId },
+      data: {
+        reviewStatus: status,
+        completed: status === 'approved',
+        progress: status === 'approved' ? 100 : 75,
+      },
+    });
+  }
+
+  static async toggleSubtask(companyId: string, subtaskId: string) {
+    const subtask = await prisma.subtask.findUnique({
+      where: { id: subtaskId },
+    });
+    if (!subtask) throw new Error('SUBTASK_NOT_FOUND');
+
+    return await prisma.subtask.update({
+      where: { id: subtaskId },
+      data: { done: !subtask.done },
+    });
+  }
 }

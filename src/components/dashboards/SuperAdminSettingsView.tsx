@@ -36,15 +36,15 @@ export const SuperAdminSettingsView: React.FC = () => {
 
   // General Settings State
   const [generalConfig, setGeneralConfig] = useState({
-    companyName: 'PulseCorp Global Technologies India Pvt Ltd',
-    cinNumber: 'U72200KA2022PTC158921',
-    gstinNumber: '29AABCP1234F1Z5',
+    companyName: 'CMK Enterprise HQ',
+    cinNumber: 'U72200GJ2022PTC158921',
+    gstinNumber: '24AABCP1234F1Z5',
     defaultCurrency: 'INR (₹)',
     timezone: 'Asia/Kolkata (IST, UTC+05:30)',
-    workWeek: '5_days',
+    workWeek: '6_days',
     shiftStart: '09:30 AM',
     shiftEnd: '06:30 PM',
-    hqAddress: 'Bengaluru Tech Park, 4th Floor, Tower B, Outer Ring Road, Bengaluru - 560103',
+    hqAddress: 'CMK Enterprise HQ, Industrial Area, Rajkot, Gujarat',
   });
 
   // Security & Compliance State (SOC2)
@@ -80,7 +80,7 @@ export const SuperAdminSettingsView: React.FC = () => {
     poolMax: '50',
     connectionTimeoutSec: '30',
     autoBackupTime: '02:00 AM IST',
-    s3BucketName: 'pulsecorp-hrms-enterprise-vault-ap-south-1',
+    s3BucketName: 'cmk-hrms-enterprise-vault-ap-south-1',
     lastBackupTimestamp: 'Today, 02:00 AM IST (Size: 42.8 MB)',
   });
 
@@ -436,7 +436,7 @@ export const SuperAdminSettingsView: React.FC = () => {
               <div>
                 <h4 className="text-xs font-black text-[#111318]">Google Workspace SAML 2.0 Single Sign-On</h4>
                 <p className="text-[11px] text-slate-500 font-medium">
-                  Allows one-click sign-in for users with verified `@pulsecorp.io` Google accounts.
+                  Allows one-click sign-in for users with verified `@cmkindia.com` Google accounts.
                 </p>
               </div>
               <button

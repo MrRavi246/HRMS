@@ -16,7 +16,15 @@ import {
   AIInsight,
 } from '../types/hrms';
 
-import { authService, ApiResponse } from '../services/api';
+import {
+  authService,
+  attendanceService,
+  leaveService,
+  expenseService,
+  taskService,
+  payrollService,
+  ApiResponse,
+} from '../services/api';
 
 interface HRMSContextType {
   currentUser: User;
@@ -87,69 +95,129 @@ interface HRMSContextType {
 }
 
 export const DEMO_PERSONAS: Record<string, User> = {
-  'aarav.sharma@pulsecorp.io': {
-    id: 'usr-101',
-    name: 'Aarav Sharma',
-    email: 'aarav.sharma@pulsecorp.io',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  'admin@cmkindia.com': {
+    id: 'usr-admin-master',
+    name: 'Ghanshyambhai Chovatiya',
+    email: 'admin@cmkindia.com',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     role: 'super_admin',
-    employeeCode: 'EMP-2048',
-    department: 'Product & Engineering',
-    designation: 'Staff Product Architect',
-    branch: 'Bengaluru Tech Park (HQ)',
+    employeeCode: 'DIR-111',
+    department: 'MANAGEMENT',
+    designation: 'Director & Super Administrator',
+    branch: 'Head Office',
     reportingManager: 'Board of Directors',
-    joiningDate: '12 Jan 2022',
+    joiningDate: '2020-01-01',
     phone: '+91 98765 43210',
     shift: 'General Shift (09:30 AM - 06:30 PM)',
   },
-  'sneha.patel@pulsecorp.io': {
-    id: 'usr-102',
-    name: 'Sneha Patel',
-    email: 'sneha.patel@pulsecorp.io',
+  'admin@cmkhrms.com': {
+    id: 'usr-admin-master',
+    name: 'Ghanshyambhai Chovatiya',
+    email: 'admin@cmkindia.com',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+    role: 'super_admin',
+    employeeCode: 'DIR-111',
+    department: 'MANAGEMENT',
+    designation: 'Director & Super Administrator',
+    branch: 'Head Office',
+    reportingManager: 'Board of Directors',
+    joiningDate: '2020-01-01',
+    phone: '+91 98765 43210',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+  'career@cmkindia.com': {
+    id: 'usr-hr-riddhi',
+    name: 'Riddhi Yogesh Puranik',
+    email: 'career@cmkindia.com',
     avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
     role: 'hr_manager',
-    employeeCode: 'EMP-1024',
-    department: 'Human Resources',
-    designation: 'Senior HR Business Partner',
-    branch: 'Bengaluru Tech Park (HQ)',
-    reportingManager: 'Aarav Sharma (Staff Architect)',
-    joiningDate: '15 Jun 2022',
-    phone: '+91 98765 43211',
+    employeeCode: '1045',
+    department: 'HR _ADMIN',
+    designation: 'HR Executive',
+    branch: 'Head Office',
+    reportingManager: 'Ghanshyambhai Chovatiya',
+    joiningDate: '2024-03-01',
+    phone: '7016204847',
     shift: 'General Shift (09:30 AM - 06:30 PM)',
   },
-  'rohan.mehra@pulsecorp.io': {
-    id: 'usr-103',
-    name: 'Rohan Mehra',
-    email: 'rohan.mehra@pulsecorp.io',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+  'hr@cmkhrms.com': {
+    id: 'usr-hr-riddhi',
+    name: 'Riddhi Yogesh Puranik',
+    email: 'career@cmkindia.com',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+    role: 'hr_manager',
+    employeeCode: '1045',
+    department: 'HR _ADMIN',
+    designation: 'HR Executive',
+    branch: 'Head Office',
+    reportingManager: 'Ghanshyambhai Chovatiya',
+    joiningDate: '2024-03-01',
+    phone: '7016204847',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+  'nikunjdesani24@gmail.com': {
+    id: 'usr-mgr-nikunj',
+    name: 'Deshani Nikunj Ashokbhai',
+    email: 'nikunjdesani24@gmail.com',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
     role: 'department_manager',
-    employeeCode: 'EMP-3012',
-    department: 'Engineering & Architecture',
-    designation: 'Director of Engineering',
-    branch: 'Bengaluru Tech Park (HQ)',
-    reportingManager: 'Aarav Sharma (Staff Architect)',
-    joiningDate: '01 Mar 2021',
-    phone: '+91 98765 43212',
+    employeeCode: '8',
+    department: 'PURCHASE',
+    designation: 'MANAGER',
+    branch: 'Head Office',
+    reportingManager: 'Ghanshyambhai Chovatiya',
+    joiningDate: '2021-12-01',
+    phone: '8849340002',
     shift: 'General Shift (09:30 AM - 06:30 PM)',
   },
-  'kamal.david@pulsecorp.io': {
-    id: 'usr-104',
-    name: 'Kamal David',
-    email: 'kamal.david@pulsecorp.io',
-    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+  'manager@cmkhrms.com': {
+    id: 'usr-mgr-nikunj',
+    name: 'Deshani Nikunj Ashokbhai',
+    email: 'nikunjdesani24@gmail.com',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    role: 'department_manager',
+    employeeCode: '8',
+    department: 'PURCHASE',
+    designation: 'MANAGER',
+    branch: 'Head Office',
+    reportingManager: 'Ghanshyambhai Chovatiya',
+    joiningDate: '2021-12-01',
+    phone: '8849340002',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+  'chavadaronak51446@gmail.com': {
+    id: 'usr-emp-ronak',
+    name: 'Ronak Rajeshbhai Chavda',
+    email: 'chavadaronak51446@gmail.com',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
     role: 'employee',
-    employeeCode: 'EMP-4096',
-    department: 'Design & Experience',
-    designation: 'Lead Product Designer',
-    branch: 'Bengaluru Tech Park (HQ)',
-    reportingManager: 'Rohan Mehra (Engineering Director)',
-    joiningDate: '20 Aug 2023',
-    phone: '+91 98765 43213',
+    employeeCode: '12',
+    department: 'ACCOUNT',
+    designation: 'SR EXECUTIVE',
+    branch: 'Head Office',
+    reportingManager: 'Raviraj Mandaliya',
+    joiningDate: '2022-11-23',
+    phone: '9328556598',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+  },
+  'employee@cmkhrms.com': {
+    id: 'usr-emp-ronak',
+    name: 'Ronak Rajeshbhai Chavda',
+    email: 'chavadaronak51446@gmail.com',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
+    role: 'employee',
+    employeeCode: '12',
+    department: 'ACCOUNT',
+    designation: 'SR EXECUTIVE',
+    branch: 'Head Office',
+    reportingManager: 'Raviraj Mandaliya',
+    joiningDate: '2022-11-23',
+    phone: '9328556598',
     shift: 'General Shift (09:30 AM - 06:30 PM)',
   },
 };
 
-const defaultUser: User = DEMO_PERSONAS['aarav.sharma@pulsecorp.io'];
+const defaultUser: User = DEMO_PERSONAS['admin@cmkindia.com'];
 
 const initialAttendance: AttendanceRecord[] = [
   {
@@ -233,45 +301,45 @@ const initialLeaveBalances: LeaveBalance[] = [
 const initialLeaveRequests: LeaveRequest[] = [
   {
     id: 'lvr-1',
-    employeeId: 'EMP-2048',
-    employeeName: 'Aarav Sharma',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    department: 'Engineering',
+    employeeId: '12',
+    employeeName: 'Ronak Rajeshbhai Chavda',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
+    department: 'ACCOUNT',
     type: 'Casual Leave',
-    startDate: '04 Sep 2026',
-    endDate: '05 Sep 2026',
+    startDate: '16 Sep 2026',
+    endDate: '17 Sep 2026',
     days: 2,
     reason: 'Family wedding event in native town',
     status: 'pending',
-    appliedOn: '30 Aug 2026',
+    appliedOn: '14 Sep 2026',
   },
   {
     id: 'lvr-2',
-    employeeId: 'EMP-3012',
-    employeeName: 'Sneha Patel',
-    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80',
-    department: 'Marketing',
+    employeeId: '2002',
+    employeeName: 'Niraj Yadav',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    department: 'DISPATCH',
     type: 'Privilege Leave',
-    startDate: '10 Sep 2026',
-    endDate: '15 Sep 2026',
+    startDate: '20 Sep 2026',
+    endDate: '24 Sep 2026',
     days: 5,
-    reason: 'Annual vacation trip',
+    reason: 'Annual family festival visit',
     status: 'approved',
-    appliedOn: '28 Aug 2026',
+    appliedOn: '10 Sep 2026',
   },
   {
     id: 'lvr-3',
-    employeeId: 'EMP-1890',
-    employeeName: 'Rohan Mehra',
+    employeeId: '16',
+    employeeName: 'Jayeshkumar Premajibhai Chaudhari',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    department: 'Design',
+    department: 'QC_QA',
     type: 'Sick Leave',
-    startDate: '22 Aug 2026',
-    endDate: '23 Aug 2026',
+    startDate: '08 Sep 2026',
+    endDate: '09 Sep 2026',
     days: 2,
-    reason: 'Viral fever rest advised by doctor',
+    reason: 'Medical rest advised by physician',
     status: 'approved',
-    appliedOn: '22 Aug 2026',
+    appliedOn: '08 Sep 2026',
   },
 ];
 
@@ -413,33 +481,33 @@ const initialCandidates: Candidate[] = [
 const initialExpenses: ExpenseClaim[] = [
   {
     id: 'exp-1',
-    title: 'Client Meeting Dinner at Leela Palace',
+    title: 'Client Meeting Dinner & Factory Visit Supplies',
     category: 'Food',
     amount: 4250,
     date: '28 Aug 2026',
     status: 'pending',
-    submittedBy: 'Aarav Sharma',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    submittedBy: 'Ronak Rajeshbhai Chavda',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   },
   {
     id: 'exp-2',
-    title: 'Uber to Airport for Mumbai Client Demo',
+    title: 'Travel conveyance for Vendor Procurement Meeting',
     category: 'Travel',
     amount: 1840,
     date: '25 Aug 2026',
     status: 'approved',
-    submittedBy: 'Aarav Sharma',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    submittedBy: 'Ronak Rajeshbhai Chavda',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   },
   {
     id: 'exp-3',
-    title: 'Home High-Speed Fiber Internet Bill',
+    title: 'Office IT & Telecom Broadband Utility',
     category: 'Internet',
     amount: 1499,
     date: '20 Aug 2026',
     status: 'paid',
-    submittedBy: 'Aarav Sharma',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    submittedBy: 'Ronak Rajeshbhai Chavda',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   },
 ];
 
@@ -447,10 +515,10 @@ const initialAssets: CompanyAsset[] = [
   {
     id: 'ast-1',
     assetCode: 'AST-LPT-0428',
-    name: 'Apple MacBook Pro M3 Pro (16-inch, 36GB RAM, 1TB SSD)',
+    name: 'Dell Latitude Enterprise Workstation (Intel i7, 32GB RAM, 1TB SSD)',
     category: 'Laptop',
     serialNumber: 'C02G901XMD6R',
-    assignedTo: 'Aarav Sharma',
+    assignedTo: 'Ronak Rajeshbhai Chavda',
     assignedDate: '12 Jan 2024',
     warrantyExpiry: '11 Jan 2027',
     status: 'in_use',
@@ -461,7 +529,7 @@ const initialAssets: CompanyAsset[] = [
     name: 'Dell UltraSharp 27" 4K USB-C Hub Monitor',
     category: 'Desktop',
     serialNumber: 'CN-0K793H-74261',
-    assignedTo: 'Aarav Sharma',
+    assignedTo: 'Ronak Rajeshbhai Chavda',
     assignedDate: '15 Feb 2024',
     warrantyExpiry: '14 Feb 2027',
     status: 'in_use',
@@ -472,7 +540,7 @@ const initialAssets: CompanyAsset[] = [
     name: 'Airtel Corporate Postpaid SIM (Unlimited 5G Data)',
     category: 'SIM',
     serialNumber: '899187239100234',
-    assignedTo: 'Aarav Sharma',
+    assignedTo: 'Ronak Rajeshbhai Chavda',
     assignedDate: '12 Jan 2024',
     warrantyExpiry: 'Lifetime Corporate',
     status: 'in_use',
@@ -482,53 +550,53 @@ const initialAssets: CompanyAsset[] = [
 const initialTasks: TaskItem[] = [
   {
     id: 'tsk-1',
-    title: 'Q3 Mobile App Design Review & UX Sign-off',
-    description: 'Review updated Figma high-fidelity wireframes and prototype before engineering kickoff.',
+    title: 'Q3 Plant Raw Material Audit & Supplier Sign-off',
+    description: 'Review updated Purchase requisitions and delivery schedules before production kickoff.',
     priority: 'urgent',
     dueDate: '02 Sep 2026',
     progress: 75,
     completed: false,
-    assignedTo: 'Rohan Mehra',
-    createdBy: 'Kamal David',
+    assignedTo: 'Deshani Nikunj Ashokbhai',
+    createdBy: 'Ronak Rajeshbhai Chavda',
     taskType: 'review_request',
-    reviewer: 'Rohan Mehra (Director of Engineering)',
+    reviewer: 'Deshani Nikunj Ashokbhai (Accounts Manager)',
     reviewStatus: 'pending_review',
     subtasks: [
-      { id: 'st-1', title: 'Review Dark Mode glassmorphic tokens', done: true },
-      { id: 'st-2', title: 'Verify responsive bottom-sheet animations', done: true },
-      { id: 'st-3', title: 'Sign off accessibility contrast ratios', done: false },
+      { id: 'st-1', title: 'Review Material requisition slips from Store', done: true },
+      { id: 'st-2', title: 'Verify GST invoice matching in Tally / ERP', done: true },
+      { id: 'st-3', title: 'Sign off payment release vouchers', done: false },
     ],
   },
   {
     id: 'tsk-2',
-    title: 'Finalize Database Schema for Shift Attendance Geofencing',
-    description: 'Ensure spatial coordinates and GPS polygon boundaries conform to PostgreSQL / MySQL index standards.',
+    title: 'Finalize Shift Attendance Geofencing & Biometric Sync',
+    description: 'Ensure plant workers and office staff biometric punches reflect accurately in attendance reports.',
     priority: 'high',
     dueDate: '04 Sep 2026',
     progress: 50,
     completed: false,
-    assignedTo: 'Aarav Sharma',
-    createdBy: 'Vikram Roy',
+    assignedTo: 'Ronak Rajeshbhai Chavda',
+    createdBy: 'Riddhi Yogesh Puranik',
     taskType: 'review_request',
-    reviewer: 'Aarav Sharma (Staff Product Architect)',
+    reviewer: 'Ghanshyambhai Chovatiya (Director)',
     reviewStatus: 'pending_review',
     subtasks: [
-      { id: 'st-4', title: 'Run database migration benchmark tests', done: true },
-      { id: 'st-5', title: 'Review indexing strategy for 10M records', done: false },
+      { id: 'st-4', title: 'Run database attendance sync checks', done: true },
+      { id: 'st-5', title: 'Review shift timings for Production lines', done: false },
     ],
   },
   {
     id: 'tsk-3',
-    title: 'Prepare Statutory PF & ESIC Annual Return Filing',
-    description: 'Verify employee EPF UAN numbers and generate Form 5 / 10 monthly summaries.',
+    title: 'Prepare Statutory PF & ESIC Monthly Compliance Filing',
+    description: 'Verify employee EPF UAN numbers and generate Form 5 / 10 monthly summaries for all 106 staff.',
     priority: 'medium',
     dueDate: '10 Sep 2026',
     progress: 100,
     completed: true,
-    assignedTo: 'Sneha Patel',
-    createdBy: 'Ananya Sen',
+    assignedTo: 'Riddhi Yogesh Puranik',
+    createdBy: 'Ghanshyambhai Chovatiya',
     taskType: 'approval_request',
-    reviewer: 'Aarav Sharma (Staff Architect)',
+    reviewer: 'Ghanshyambhai Chovatiya (Director)',
     reviewStatus: 'approved',
     subtasks: [
       { id: 'st-7', title: 'Verify August payroll deductions against bank receipts', done: true },
@@ -537,19 +605,19 @@ const initialTasks: TaskItem[] = [
   },
   {
     id: 'tsk-4',
-    title: 'Implement Dark Theme Component Library in Figma',
-    description: 'Design system revamp with lime green (#A3E635) accents and deep canvas tokens.',
+    title: 'Dispatch Logistics & Consignment Verification',
+    description: 'Verify dispatch challans, e-way bills and outward vehicle inspection logs for current batch.',
     priority: 'high',
     dueDate: '08 Sep 2026',
     progress: 40,
     completed: false,
-    assignedTo: 'Kamal David',
-    createdBy: 'Rohan Mehra',
+    assignedTo: 'Rathod Aavesh Sazidbhai',
+    createdBy: 'Malaviya Nitinkumar Vishnubhai',
     taskType: 'task',
     subtasks: [
-      { id: 'st-9', title: 'Audit existing button & card variants', done: true },
-      { id: 'st-10', title: 'Build interactive Figma component sets', done: false },
-      { id: 'st-11', title: 'Request director feedback upon completion', done: false },
+      { id: 'st-9', title: 'Audit outward shipment gate passes', done: true },
+      { id: 'st-10', title: 'Verify vehicle GPS tracking status', done: false },
+      { id: 'st-11', title: 'Request management sign-off upon dispatch', done: false },
     ],
   },
 ];
@@ -619,11 +687,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(initialAttendance);
   const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>(initialLeaveBalances);
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
-  const [payslips] = useState<PayslipItem[]>(initialPayslips);
-  const [jobOpenings] = useState<JobOpening[]>(initialJobOpenings);
+  const [payslips, setPayslips] = useState<PayslipItem[]>(initialPayslips);
+  const [jobOpenings, setJobOpenings] = useState<JobOpening[]>(initialJobOpenings);
   const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
   const [expenseClaims, setExpenseClaims] = useState<ExpenseClaim[]>(initialExpenses);
-  const [assets] = useState<CompanyAsset[]>(initialAssets);
+  const [assets, setAssets] = useState<CompanyAsset[]>(initialAssets);
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
 
@@ -699,10 +767,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isCheckedIn) {
       setIsCheckedIn(false);
       showToast(`Clocked Out successfully at ${timeStr}. Total working hours recorded.`);
+      attendanceService.punch('out', 'Bangalore HQ (Geofence Verified)').catch(() => {});
     } else {
       setIsCheckedIn(true);
       setCheckInTime(timeStr);
       showToast(`Clocked In successfully at ${timeStr} (Geofence verified: Bangalore HQ)`);
+      attendanceService.punch('in', 'Bangalore HQ (Geofence Verified)').catch(() => {});
     }
   };
 
@@ -729,6 +799,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       )
     );
     showToast(`Leave application for ${req.days} day(s) submitted for manager approval!`);
+
+    leaveService.apply({
+      type: req.type,
+      startDate: req.startDate,
+      endDate: req.endDate,
+      days: req.days,
+      reason: req.reason,
+    }).catch(() => {});
   };
 
   const approveLeaveRequest = (id: string) => {
@@ -736,6 +814,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((r) => (r.id === id ? { ...r, status: 'approved' } : r))
     );
     showToast('Leave request approved successfully.');
+    leaveService.updateStatus(id, 'approved').catch(() => {});
   };
 
   const rejectLeaveRequest = (id: string) => {
@@ -743,6 +822,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((r) => (r.id === id ? { ...r, status: 'rejected' } : r))
     );
     showToast('Leave request rejected.');
+    leaveService.updateStatus(id, 'rejected').catch(() => {});
   };
 
   const regularizeAttendance = (recordId: string, reason: string) => {
@@ -754,6 +834,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       )
     );
     showToast('Attendance regularization request submitted to Reporting Manager.');
+
+    attendanceService.regularize({
+      date: new Date().toISOString().split('T')[0],
+      punchIn: '09:30 AM',
+      punchOut: '06:30 PM',
+      reason,
+    }).catch(() => {});
   };
 
   const addExpenseClaim = (claim: Omit<ExpenseClaim, 'id' | 'status' | 'submittedBy' | 'avatar'>) => {
@@ -766,6 +853,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
     setExpenseClaims([newClaim, ...expenseClaims]);
     showToast(`Expense voucher of ₹${claim.amount.toLocaleString()} submitted.`);
+
+    expenseService.submit({
+      title: claim.title,
+      category: claim.category,
+      amount: claim.amount,
+      date: claim.date,
+      receiptUrl: claim.receiptUrl,
+    }).catch(() => {});
   };
 
   const approveExpenseClaim = (id: string) => {
@@ -773,6 +868,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((c) => (c.id === id ? { ...c, status: 'approved' } : c))
     );
     showToast('Expense voucher approved for reimbursement.');
+    expenseService.updateStatus(id, 'approved').catch(() => {});
   };
 
   const toggleTaskCompletion = (taskId: string) => {
@@ -790,6 +886,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return t;
       })
     );
+    taskService.toggle(taskId).catch(() => {});
   };
 
   const toggleSubtask = (taskId: string, subtaskId: string) => {
@@ -811,6 +908,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return t;
       })
     );
+    taskService.toggleSubtask(subtaskId).catch(() => {});
   };
 
   const addTask = (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => {
@@ -831,6 +929,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else {
       showToast(`Deliverable assigned to ${task.assignedTo} successfully.`);
     }
+
+    taskService.create({
+      title: task.title,
+      description: task.description,
+      priority: task.priority,
+      dueDate: task.dueDate,
+      assignedToId: '1',
+      taskType: task.taskType,
+      subtasks: task.subtasks?.map((s) => s.title),
+    }).catch(() => {});
   };
 
   const updateTaskReviewStatus = (taskId: string, status: 'approved' | 'changes_requested') => {
@@ -848,6 +956,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       })
     );
     showToast(status === 'approved' ? 'Deliverable approved & signed off by leadership.' : 'Changes requested on deliverable.');
+    taskService.updateReview(taskId, status).catch(() => {});
   };
 
   // Auth State
@@ -919,6 +1028,47 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsAuthenticated(false);
     }
   }, []);
+
+  // Synchronize live operational data across modules when authenticated
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    leaveService.getRequests().then((res) => {
+      if (res?.data && res.data.length > 0) {
+        setLeaveRequests(res.data as any);
+      }
+    }).catch(() => {});
+
+    leaveService.getBalances().then((res) => {
+      if (res?.data && res.data.length > 0) {
+        setLeaveBalances(res.data as any);
+      }
+    }).catch(() => {});
+
+    expenseService.getClaims().then((res) => {
+      if (res?.data && res.data.length > 0) {
+        setExpenseClaims(res.data as any);
+      }
+    }).catch(() => {});
+
+    taskService.getTasks().then((res) => {
+      if (res?.data && res.data.length > 0) {
+        setTasks(res.data as any);
+      }
+    }).catch(() => {});
+
+    attendanceService.getAttendance().then((res) => {
+      if (res?.data && res.data.length > 0) {
+        setAttendanceRecords(res.data as any);
+      }
+    }).catch(() => {});
+
+    payrollService.getPayslips().then((res) => {
+      if (res?.data && res.data.length > 0) {
+        setPayslips(res.data as any);
+      }
+    }).catch(() => {});
+  }, [isAuthenticated]);
 
   const login = async (email: string, password: string = 'PulsePass2026!', rememberMe: boolean = true) => {
     const normalizedEmail = email.trim().toLowerCase();

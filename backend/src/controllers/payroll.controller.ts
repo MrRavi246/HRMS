@@ -1,17 +1,125 @@
 import { Request, Response } from 'express';
 import { PayrollService } from '../services/payroll.service.js';
-import { sendSuccess, sendError } from '../utils/response.js';
+import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 
 export class PayrollController {
   static async getPayslips(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.role === 'employee' ? req.user!.employee?.id : undefined;
+      const employeeId = req.user!.role === 'employee' ? req.user!.employee?.id : (req.query.employeeId as string);
+      const month = req.query.month as string;
+      const year = req.query.year ? Number(req.query.year) : undefined;
+      const status = req.query.status as string;
 
-      const payslips = await PayrollService.getPayslips(companyId, employeeId);
+      const payslips = await PayrollService.getPayslips(companyId, { employeeId, month, year, status });
       return sendSuccess(res, payslips, 'Payslips retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch payslips', 500, error.message);
+    }
+  }
+
+  static async getPayslipById(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const payslip = await PayrollService.getPayslipById(companyId, id);
+      return sendSuccess(res, payslip, 'Payslip details retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch payslip details', 500, error.message);
+    }
+  }
+
+  static async generate(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      if (req.user!.role === 'employee') {
+        return sendForbidden(res, 'Only HR Managers and Administrators can generate payroll');
+      }
+
+      const { month, year, diwaliBonusPercent, diwaliBonusFixedCut, disburseNow } = req.body;
+      if (!month || !year) {
+        return sendError(res, 'Month and year are required to generate payroll', 400);
+      }
+
+      const result = await PayrollService.generateMonthlyPayroll(companyId, {
+        month,
+        year: Number(year),
+        diwaliBonusPercent: diwaliBonusPercent ? Number(diwaliBonusPercent) : 8.33,
+        diwaliBonusFixedCut: diwaliBonusFixedCut ? Number(diwaliBonusFixedCut) : undefined,
+        disburseNow: !!disburseNow,
+      });
+
+      return sendSuccess(res, result, `Payroll generation completed for ${month} ${year}`, 201);
+    } catch (error: any) {
+      return sendError(res, 'Failed to generate monthly payroll', 500, error.message);
+    }
+  }
+
+  static async disburse(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      if (req.user!.role === 'employee') {
+        return sendForbidden(res, 'Only HR Managers and Administrators can disburse payroll');
+      }
+
+      const { payslipIds } = req.body;
+      const result = await PayrollService.disbursePayroll(companyId, payslipIds);
+      return sendSuccess(res, result, 'Payroll successfully disbursed and batch marked as paid');
+    } catch (error: any) {
+      return sendError(res, 'Failed to disburse payroll', 500, error.message);
+    }
+  }
+
+  static async getSummary(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const month = req.query.month as string;
+      const year = req.query.year ? Number(req.query.year) : undefined;
+
+      const summary = await PayrollService.getPayrollSummary(companyId, month, year);
+      return sendSuccess(res, summary, 'Payroll summary retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch payroll summary', 500, error.message);
+    }
+  }
+
+  static async getDiwaliBonusSummary(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const year = req.query.year ? Number(req.query.year) : 2026;
+
+      const summary = await PayrollService.getDiwaliBonusSummary(companyId, year);
+      return sendSuccess(res, summary, 'Diwali bonus fund accumulation summary retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch Diwali bonus fund summary', 500, error.message);
+    }
+  }
+
+  static async getSalaryStructure(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const employeeId = Array.isArray(req.params.employeeId) ? req.params.employeeId[0] : req.params.employeeId;
+
+      const structure = await PayrollService.getOrCreateSalaryStructure(companyId, employeeId);
+      return sendSuccess(res, structure, 'Salary structure retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch salary structure', 500, error.message);
+    }
+  }
+
+  static async updateSalaryStructure(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      if (req.user!.role === 'employee') {
+        return sendForbidden(res, 'Only HR Managers and Administrators can modify salary structures');
+      }
+
+      const employeeId = Array.isArray(req.params.employeeId) ? req.params.employeeId[0] : req.params.employeeId;
+      const updated = await PayrollService.updateSalaryStructure(companyId, employeeId, req.body);
+      return sendSuccess(res, updated, 'Salary structure updated successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to update salary structure', 500, error.message);
     }
   }
 }

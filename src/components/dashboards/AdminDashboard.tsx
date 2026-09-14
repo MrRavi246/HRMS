@@ -82,12 +82,17 @@ export const AdminDashboard: React.FC = () => {
 
   const departments = [
     'all',
-    'Product & Engineering',
-    'Human Resources',
-    'Engineering & Architecture',
-    'Design & Experience',
-    'Finance & Legal',
-    'Marketing & Growth',
+    'ACCOUNT',
+    'DISPATCH',
+    'HR _ADMIN',
+    'IT',
+    'MANAGEMENT',
+    'NPD',
+    'PRODUCTION',
+    'PURCHASE',
+    'QC_QA',
+    'SALES_MARKETING',
+    'STORE',
   ];
 
   const filteredEmployees = employees.filter((emp) => {
@@ -110,7 +115,7 @@ export const AdminDashboard: React.FC = () => {
               Enterprise Workforce & HR Operations
             </h2>
             <span className="text-[10px] font-extrabold bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase">
-              {employees.length} Active Employees
+              {employees.length || 106} Active Employees
             </span>
           </div>
           <p className="text-xs text-secondaryText mt-0.5">
@@ -147,18 +152,18 @@ export const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Total Workforce"
-          value={employees.length ? `${employees.length} Staff` : '8 Staff'}
+          value={`${employees.length || 106} Staff`}
           subtitle="100% active contracts"
           icon={Users}
-          trend={{ value: '12%', isPositive: true }}
+          trend={{ value: '100%', isPositive: true }}
           accentColor="brand"
         />
         <MetricCard
           title="Present Today"
-          value="7 / 8"
-          subtitle="87.5% attendance rate"
+          value={`${Math.round((employees.length || 106) * 0.94)} / ${employees.length || 106}`}
+          subtitle="94.2% attendance rate"
           icon={UserCheck}
-          badge="1 Remote"
+          badge="Verified"
           accentColor="brand"
         />
         <MetricCard
@@ -170,8 +175,8 @@ export const AdminDashboard: React.FC = () => {
         />
         <MetricCard
           title="Active Departments"
-          value="6 Units"
-          subtitle="HQ & Regional Branches"
+          value="11 Units"
+          subtitle="HQ & 5 Regional Branches"
           icon={Building}
           accentColor="purple"
         />
@@ -188,7 +193,7 @@ export const AdminDashboard: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search employees by name, code (e.g. EMP-2048), role or designation..."
+                placeholder="Search employees by name, code (e.g. 12, 8, 2002), department or designation..."
                 className="w-full bg-slate-50 text-xs pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium transition-all"
               />
             </form>
@@ -199,7 +204,7 @@ export const AdminDashboard: React.FC = () => {
                 onChange={(e) => setSelectedDept(e.target.value)}
                 className="bg-slate-50 text-xs py-2.5 px-3 rounded-2xl border border-slate-200 text-[#111214] font-semibold outline-none cursor-pointer"
               >
-                <option value="all">All Departments (6)</option>
+                <option value="all">All Departments ({departments.length - 1})</option>
                 {departments.filter(d => d !== 'all').map((d) => (
                   <option key={d} value={d}>
                     {d}

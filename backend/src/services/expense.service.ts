@@ -50,4 +50,11 @@ export class ExpenseService {
 
     return claim;
   }
+
+  static async updateClaimStatus(companyId: string, claimId: string, status: 'approved' | 'rejected' | 'paid') {
+    return await prisma.expenseClaim.update({
+      where: { id: claimId },
+      data: { status },
+    });
+  }
 }

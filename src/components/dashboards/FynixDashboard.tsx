@@ -99,21 +99,21 @@ export const FynixDashboard: React.FC = () => {
   const recentLogs = [
     {
       id: 'log-1',
-      name: 'Aarav Sharma',
-      role: 'VP of Engineering',
-      department: 'Product & Tech',
+      name: 'Mahesh Dhirubhai Shiyal',
+      role: 'Production Supervisor',
+      department: 'PRODUCTION',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      punchIn: '09:12 AM',
-      punchOut: '06:15 PM',
-      hours: '09h 03m',
+      punchIn: '08:55 AM',
+      punchOut: '05:30 PM',
+      hours: '08h 35m',
       status: 'Present',
       statusType: 'present',
     },
     {
       id: 'log-2',
-      name: 'Sneha Patel',
-      role: 'Head of People Operations',
-      department: 'Human Resources',
+      name: 'Riddhi Yogesh Puranik',
+      role: 'HR & Admin Manager',
+      department: 'HR _ADMIN',
       avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
       punchIn: '09:05 AM',
       punchOut: '06:00 PM',
@@ -123,25 +123,25 @@ export const FynixDashboard: React.FC = () => {
     },
     {
       id: 'log-3',
-      name: 'Rohan Mehra',
-      role: 'Principal Product Designer',
-      department: 'Design Studio',
+      name: 'Deshani Nikunj Ashokbhai',
+      role: 'Accounts Manager',
+      department: 'ACCOUNT',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      punchIn: '09:48 AM',
+      punchIn: '09:15 AM',
       punchOut: '06:30 PM',
-      hours: '08h 42m',
-      status: 'Late Mark',
-      statusType: 'late',
+      hours: '09h 15m',
+      status: 'Present',
+      statusType: 'present',
     },
     {
       id: 'log-4',
-      name: 'Vikram Sengupta',
-      role: 'Senior Full Stack Engineer',
-      department: 'Engineering',
+      name: 'Ronak Rajeshbhai Chavda',
+      role: 'Purchase Executive',
+      department: 'PURCHASE',
       avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      punchIn: '09:05 AM',
-      punchOut: '07:30 PM',
-      hours: '10h 25m',
+      punchIn: '09:02 AM',
+      punchOut: '06:10 PM',
+      hours: '09h 08m',
       status: 'Present',
       statusType: 'present',
     },
@@ -672,7 +672,7 @@ export const FynixDashboard: React.FC = () => {
                     <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded">
                       Leave
                     </span>
-                    <p className="text-xs font-bold text-primaryText truncate">Aarav Sharma</p>
+                    <p className="text-xs font-bold text-primaryText truncate">Ronak Rajeshbhai Chavda</p>
                   </div>
                   <p className="text-[10px] text-secondaryText truncate mt-0.5">
                     2 Days Casual Leave (Sep 04 - 05)
@@ -682,7 +682,7 @@ export const FynixDashboard: React.FC = () => {
                   <button
                     onClick={() => {
                       approveLeaveRequest('lr-1');
-                      showToast('Approved leave request for Aarav Sharma');
+                      showToast('Approved leave request for Ronak Rajeshbhai Chavda');
                     }}
                     className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
                   >
@@ -707,7 +707,7 @@ export const FynixDashboard: React.FC = () => {
                     <span className="text-[10px] font-black text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded">
                       Punch Fix
                     </span>
-                    <p className="text-xs font-bold text-primaryText truncate">Rohan Mehra</p>
+                    <p className="text-xs font-bold text-primaryText truncate">Mahesh Dhirubhai Shiyal</p>
                   </div>
                   <p className="text-[10px] text-secondaryText truncate mt-0.5">
                     Missed Out-Punch (28 Aug)
@@ -715,7 +715,7 @@ export const FynixDashboard: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
-                    onClick={() => showToast('Approved punch regularization for Rohan Mehra')}
+                    onClick={() => showToast('Approved punch regularization for Mahesh Dhirubhai Shiyal')}
                     className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -736,7 +736,7 @@ export const FynixDashboard: React.FC = () => {
                     <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
                       Expense
                     </span>
-                    <p className="text-xs font-bold text-primaryText truncate">Sneha Patel</p>
+                    <p className="text-xs font-bold text-primaryText truncate">Deshani Nikunj Ashokbhai</p>
                   </div>
                   <p className="text-[10px] text-secondaryText truncate mt-0.5">
                     Client Dinner (₹4,250)
@@ -744,7 +744,7 @@ export const FynixDashboard: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
-                    onClick={() => showToast('Approved reimbursement of ₹4,250 for Sneha Patel')}
+                    onClick={() => showToast('Approved reimbursement of ₹4,250 for Deshani Nikunj Ashokbhai')}
                     className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />

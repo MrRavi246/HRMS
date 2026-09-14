@@ -68,11 +68,11 @@ export const SuperAdminDashboard: React.FC = () => {
   // 1. Download Pre-written CSV Template
   const handleDownloadTemplate = () => {
     const csvContent = `employee_code,name,email,password,role_name,department,designation,branch,phone,reporting_manager
-EMP-6101,Vikram Sengupta,vikram.sengupta@pulsecorp.io,Admin@123456,employee,Engineering & Architecture,Senior Backend Architect,Bengaluru Tech Park (HQ),+91 98765 43220,Rohan Mehra
-EMP-6102,Ananya Sen,ananya.sen@pulsecorp.io,Admin@123456,hr_manager,Human Resources,Lead Talent Partner,Bengaluru Tech Park (HQ),+91 98765 43221,Sneha Patel
-EMP-6103,Sameer Verma,sameer.verma@pulsecorp.io,Admin@123456,employee,Product & Engineering,Principal Frontend Lead,Mumbai Innovation Lab,+91 98765 43222,Aarav Sharma
-EMP-6104,Pooja Hegde,pooja.hegde@pulsecorp.io,Admin@123456,department_manager,Design & Experience,Design Director,Bengaluru Tech Park (HQ),+91 98765 43223,Aarav Sharma
-EMP-6105,Devendra Joshi,devendra.joshi@pulsecorp.io,Admin@123456,employee,Finance & Legal,Senior Financial Analyst,Pune Tech Hub,+91 98765 43224,Arjun Kapoor`;
+12,Ronak Rajeshbhai Chavda,chavadaronak51446@gmail.com,Admin@123456,employee,ACCOUNT,SR EXECUTIVE,Head Office,9328556598,Raviraj Mandaliya
+2002,Niraj Yadav,ny21734@gmail.com,Admin@123456,employee,DISPATCH,OFFICE EXECUTIVE,Indore,7804085840,Rathod Aavesh Sazidbhai
+8,Deshani Nikunj Ashokbhai,nikunjdesani24@gmail.com,Admin@123456,department_manager,PURCHASE,MANAGER,Head Office,8849340002,Ghanshyambhai Chovatiya
+1045,Riddhi Yogesh Puranik,career@cmkindia.com,Admin@123456,hr_manager,HR _ADMIN,EXECUTIVE,Head Office,7016204847,Ghanshyambhai Chovatiya
+2,Malaviya Nitinkumar Vishnubhai,nitinmalaviya3303@gmail.com,Admin@123456,department_manager,PRODUCTION,OPERATION HEAD,Head Office,8758290396,Ghanshyambhai Chovatiya`;
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -89,19 +89,19 @@ EMP-6105,Devendra Joshi,devendra.joshi@pulsecorp.io,Admin@123456,employee,Financ
   const enterpriseMetrics = [
     {
       title: 'Total Active Workforce',
-      value: '428 Staff',
-      change: '+14 this quarter',
+      value: `${dbAdminUsers.length || 106} Staff`,
+      change: '+106 Master Verified',
       icon: Users,
       trend: 'up',
-      badge: '3 Global Branches',
+      badge: '6 Company Branches',
     },
     {
       title: 'Monthly CTC Bill',
-      value: '₹4.82 Cr',
+      value: '₹1.84 Cr',
       change: '100% On-Time',
       icon: CreditCard,
       trend: 'up',
-      badge: 'August 2026 Disbursed',
+      badge: 'September 2026 Ready',
     },
     {
       title: 'Security & Compliance',
@@ -123,24 +123,27 @@ EMP-6105,Devendra Joshi,devendra.joshi@pulsecorp.io,Admin@123456,employee,Financ
 
   // Default Departments if DB not populated
   const defaultDepartments = [
-    { id: 'dept-1', name: 'Product & Engineering', code: 'ENG-PROD', hod: 'Aarav Sharma', hodDesignation: 'Staff Product Architect', membersCount: 142, budget: '₹1.84 Cr / quarter', status: 'active' },
-    { id: 'dept-2', name: 'Engineering & Architecture', code: 'ENG-ARCH', hod: 'Rohan Mehra', hodDesignation: 'Director of Engineering', membersCount: 96, budget: '₹1.45 Cr / quarter', status: 'active' },
-    { id: 'dept-3', name: 'Marketing & Growth Engine', code: 'MKT-GROWTH', hod: 'Pooja Hegde', hodDesignation: 'Head of Growth', membersCount: 45, budget: '₹65.0 Lakhs / quarter', status: 'active' },
-    { id: 'dept-4', name: 'Human Resources & People Ops', code: 'HR-PEOPLE', hod: 'Sneha Patel', hodDesignation: 'Senior HR Business Partner', membersCount: 28, budget: '₹42.5 Lakhs / quarter', status: 'active' },
-    { id: 'dept-5', name: 'Design & Experience Studio', code: 'DES-UX', hod: 'Kamal David', hodDesignation: 'Lead Product Designer', membersCount: 34, budget: '₹38.2 Lakhs / quarter', status: 'active' },
-    { id: 'dept-6', name: 'Finance & Legal Operations', code: 'FIN-LEG', hod: 'Arjun Kapoor', hodDesignation: 'Senior Financial Controller', membersCount: 22, budget: '₹29.0 Lakhs / quarter', status: 'active' },
+    { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hod: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52, budget: '₹1.80 Cr / Q3', status: 'active' },
+    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hod: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 25, budget: '₹95.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hod: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9, budget: '₹35.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hod: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 4, budget: '₹30.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hod: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 4, budget: '₹60.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hod: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹25.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hod: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3, budget: '₹22.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hod: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹40.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-store', name: 'STORE', code: 'STORE', hod: 'Babariya Vipul Babubhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹18.0 Lakhs / Q3', status: 'active' },
   ];
 
   const departmentsList = dbDepartments.length > 0 ? dbDepartments : defaultDepartments;
 
   // Default Users if DB not populated
   const defaultUsers = [
-    { id: 'u-1', name: 'Aarav Sharma', email: 'aarav.sharma@pulsecorp.io', role_name: 'super_admin', role_display: 'Super Admin', department: 'Product & Engineering', designation: 'Staff Product Architect', employee_code: 'EMP-2048', status: 'active', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-2', name: 'Sneha Patel', email: 'sneha.patel@pulsecorp.io', role_name: 'hr_manager', role_display: 'HR Manager', department: 'Human Resources', designation: 'Senior HR Business Partner', employee_code: 'EMP-1024', status: 'active', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-3', name: 'Rohan Mehra', email: 'rohan.mehra@pulsecorp.io', role_name: 'department_manager', role_display: 'Dept Manager', department: 'Engineering & Architecture', designation: 'Director of Engineering', employee_code: 'EMP-3012', status: 'active', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-4', name: 'Kamal David', email: 'kamal.david@pulsecorp.io', role_name: 'employee', role_display: 'Employee (ESS)', department: 'Design & Experience', designation: 'Lead Product Designer', employee_code: 'EMP-4096', status: 'active', avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-5', name: 'Vikram Sengupta', email: 'vikram.sengupta@pulsecorp.io', role_name: 'employee', role_display: 'Employee (ESS)', department: 'Engineering & Architecture', designation: 'Senior Backend Architect', employee_code: 'EMP-5120', status: 'active', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80' },
-    { id: 'u-6', name: 'Ananya Sen', email: 'ananya.sen@pulsecorp.io', role_name: 'employee', role_display: 'Employee (ESS)', department: 'Human Resources', designation: 'Talent Acquisition Partner', employee_code: 'EMP-5121', status: 'active', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80' },
+    { id: 'u-1', name: 'Ghanshyambhai Chovatiya', email: 'admin@cmkindia.com', role_name: 'super_admin', role_display: 'Super Admin', department: 'MANAGEMENT', designation: 'Director & Super Administrator', employee_code: 'DIR-111', status: 'active', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80' },
+    { id: 'u-2', name: 'Riddhi Yogesh Puranik', email: 'career@cmkindia.com', role_name: 'hr_manager', role_display: 'HR Manager', department: 'HR _ADMIN', designation: 'HR Executive', employee_code: '1045', status: 'active', avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80' },
+    { id: 'u-3', name: 'Deshani Nikunj Ashokbhai', email: 'nikunjdesani24@gmail.com', role_name: 'department_manager', role_display: 'Dept Manager', department: 'PURCHASE', designation: 'MANAGER', employee_code: '8', status: 'active', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80' },
+    { id: 'u-4', name: 'Malaviya Nitinkumar Vishnubhai', email: 'nitinmalaviya3303@gmail.com', role_name: 'department_manager', role_display: 'Dept Manager', department: 'PRODUCTION', designation: 'OPERATION HEAD', employee_code: '2', status: 'active', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80' },
+    { id: 'u-5', name: 'Ronak Rajeshbhai Chavda', email: 'chavadaronak51446@gmail.com', role_name: 'employee', role_display: 'Employee (ESS)', department: 'ACCOUNT', designation: 'SR EXECUTIVE', employee_code: '12', status: 'active', avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80' },
+    { id: 'u-6', name: 'Niraj Yadav', email: 'ny21734@gmail.com', role_name: 'employee', role_display: 'Employee (ESS)', department: 'DISPATCH', designation: 'OFFICE EXECUTIVE', employee_code: '2002', status: 'active', avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80' },
   ];
 
   const usersList = dbAdminUsers.length > 0 ? dbAdminUsers : defaultUsers;
@@ -450,10 +453,10 @@ EMP-6105,Devendra Joshi,devendra.joshi@pulsecorp.io,Admin@123456,employee,Financ
                   {(auditLogs.length > 0
                     ? auditLogs.slice(0, 6)
                     : [
-                        { event: 'user.created', user_name: 'Aarav Sharma', ip_address: '127.0.0.1', created_at: 'Just now' },
-                        { event: 'auth.login_success', user_name: 'Sneha Patel', ip_address: '192.168.1.15', created_at: '10 mins ago' },
-                        { event: 'payroll.disbursed', user_name: 'Aarav Sharma', ip_address: '127.0.0.1', created_at: '45 mins ago' },
-                        { event: 'department.created', user_name: 'Aarav Sharma', ip_address: '127.0.0.1', created_at: '2 hours ago' },
+                        { event: 'user.created', user_name: 'Ghanshyambhai Chovatiya', ip_address: '127.0.0.1', created_at: 'Just now' },
+                        { event: 'auth.login_success', user_name: 'Riddhi Yogesh Puranik', ip_address: '192.168.1.15', created_at: '10 mins ago' },
+                        { event: 'payroll.disbursed', user_name: 'Ghanshyambhai Chovatiya', ip_address: '127.0.0.1', created_at: '45 mins ago' },
+                        { event: 'department.created', user_name: 'Ghanshyambhai Chovatiya', ip_address: '127.0.0.1', created_at: '2 hours ago' },
                       ]
                   ).map((log: any, i: number) => (
                     <div key={i} className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between">
@@ -661,13 +664,13 @@ EMP-6105,Devendra Joshi,devendra.joshi@pulsecorp.io,Admin@123456,employee,Financ
                 <div className="flex items-center gap-3">
                   <img
                     src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                    alt="Aarav Sharma"
+                    alt="Ghanshyambhai Chovatiya"
                     className="w-12 h-12 rounded-full object-cover ring-2 ring-[#A3E635]"
                   />
                   <div>
-                    <h3 className="text-sm font-black">Aarav Sharma</h3>
-                    <p className="text-xs text-[#A3E635] font-bold">Chief Executive & Staff Architect</p>
-                    <p className="text-[10px] text-slate-400 font-medium mt-0.5">Direct Supervision: 428 Staff</p>
+                    <h3 className="text-sm font-black">Ghanshyambhai Chovatiya</h3>
+                    <p className="text-xs text-[#A3E635] font-bold">Director & Managing Head</p>
+                    <p className="text-[10px] text-slate-400 font-medium mt-0.5">Direct Workforce: 106 Staff</p>
                   </div>
                 </div>
               </div>
@@ -676,127 +679,127 @@ EMP-6105,Devendra Joshi,devendra.joshi@pulsecorp.io,Admin@123456,employee,Financ
 
             {/* Level 2: Department Heads Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Dept Head 1: Rohan Mehra */}
+              {/* Dept Head 1: Malaviya Nitinkumar Vishnubhai */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[9px] font-black px-2 py-0.5 rounded bg-blue-100 text-blue-800 uppercase">
-                    ENG & ARCH
+                    PRODUCTION
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">238 Members</span>
+                  <span className="text-[10px] font-bold text-slate-400">45 Members</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <img
                     src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-                    alt="Rohan Mehra"
+                    alt="Malaviya Nitinkumar Vishnubhai"
                     className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Rohan Mehra</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">Director of Engineering</p>
+                    <p className="text-xs font-black text-[#111318] truncate">Malaviya Nitinkumar Vishnubhai</p>
+                    <p className="text-[10px] text-slate-500 font-medium truncate">Operation Head (Production)</p>
                   </div>
                 </div>
-                {/* Squad breakdown under Rohan */}
+                {/* Squad breakdown */}
                 <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Vikram Roy (Squad Alpha)</span>
-                    <span className="font-bold text-slate-800">18 Devs</span>
+                    <span>↳ Mahesh Dhirubhai Shiyal</span>
+                    <span className="font-bold text-slate-800">Shift Lead</span>
                   </div>
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Karthik Raja (Cloud Infra)</span>
-                    <span className="font-bold text-slate-800">12 Devs</span>
+                    <span>↳ Assembly & Machining</span>
+                    <span className="font-bold text-slate-800">44 Techs</span>
                   </div>
                 </div>
               </div>
 
-              {/* Dept Head 2: Sneha Patel */}
+              {/* Dept Head 2: Riddhi Yogesh Puranik */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[9px] font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase">
-                    PEOPLE & HR
+                    HR & ADMIN
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">28 Members</span>
+                  <span className="text-[10px] font-bold text-slate-400">106 Members</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <img
                     src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80"
-                    alt="Sneha Patel"
+                    alt="Riddhi Yogesh Puranik"
                     className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Sneha Patel</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">Senior HR Business Partner</p>
+                    <p className="text-xs font-black text-[#111318] truncate">Riddhi Yogesh Puranik</p>
+                    <p className="text-[10px] text-slate-500 font-medium truncate">HR & Admin Manager</p>
                   </div>
                 </div>
                 <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Ananya Sen (ATS Lead)</span>
-                    <span className="font-bold text-slate-800">6 Recruiters</span>
+                    <span>↳ Statutory PF & ESIC</span>
+                    <span className="font-bold text-slate-800">Compliant</span>
                   </div>
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Payroll & Compliance</span>
-                    <span className="font-bold text-slate-800">4 Staff</span>
+                    <span>↳ Biometric Attendance</span>
+                    <span className="font-bold text-slate-800">Active</span>
                   </div>
                 </div>
               </div>
 
-              {/* Dept Head 3: Kamal David */}
+              {/* Dept Head 3: Deshani Nikunj Ashokbhai */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[9px] font-black px-2 py-0.5 rounded bg-purple-100 text-purple-800 uppercase">
-                    DESIGN STUDIO
+                    ACCOUNT
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">34 Members</span>
+                  <span className="text-[10px] font-bold text-slate-400">6 Members</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <img
                     src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
-                    alt="Kamal David"
+                    alt="Deshani Nikunj Ashokbhai"
                     className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Kamal David</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">Lead Product Designer</p>
+                    <p className="text-xs font-black text-[#111318] truncate">Deshani Nikunj Ashokbhai</p>
+                    <p className="text-[10px] text-slate-500 font-medium truncate">Accounts Manager</p>
                   </div>
                 </div>
                 <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ UX Design Systems</span>
-                    <span className="font-bold text-slate-800">14 Designers</span>
+                    <span>↳ Raviraj Mandaliya</span>
+                    <span className="font-bold text-slate-800">Account Lead</span>
                   </div>
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Motion & Spatial UI</span>
-                    <span className="font-bold text-slate-800">8 Devs</span>
+                    <span>↳ GST & Audit Filing</span>
+                    <span className="font-bold text-slate-800">Up to date</span>
                   </div>
                 </div>
               </div>
 
-              {/* Dept Head 4: Arjun Kapoor */}
+              {/* Dept Head 4: Ronak Rajeshbhai Chavda */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[9px] font-black px-2 py-0.5 rounded bg-amber-100 text-amber-800 uppercase">
-                    FINANCE & LEGAL
+                    PURCHASE & STORE
                   </span>
-                  <span className="text-[10px] font-bold text-slate-400">22 Members</span>
+                  <span className="text-[10px] font-bold text-slate-400">12 Members</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <img
                     src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80"
-                    alt="Arjun Kapoor"
+                    alt="Ronak Rajeshbhai Chavda"
                     className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Arjun Kapoor</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">Senior Financial Controller</p>
+                    <p className="text-xs font-black text-[#111318] truncate">Ronak Rajeshbhai Chavda</p>
+                    <p className="text-[10px] text-slate-500 font-medium truncate">Purchase Executive</p>
                   </div>
                 </div>
                 <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Payroll & Statutory Tax</span>
-                    <span className="font-bold text-slate-800">₹4.82 Cr</span>
+                    <span>↳ Vendor Requisitions</span>
+                    <span className="font-bold text-slate-800">Active</span>
                   </div>
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Legal & Regulatory</span>
-                    <span className="font-bold text-slate-800">SOC2 Grade A</span>
+                    <span>↳ Inventory Control</span>
+                    <span className="font-bold text-slate-800">Verified</span>
                   </div>
                 </div>
               </div>

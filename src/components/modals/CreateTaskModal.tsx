@@ -21,7 +21,7 @@ export const CreateTaskModal: React.FC = () => {
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'urgent' | 'high' | 'medium' | 'low'>('high');
   const [dueDate, setDueDate] = useState('08 Sep 2026');
-  const [assignee, setAssignee] = useState('Rohan Mehra');
+  const [assignee, setAssignee] = useState('Deshani Nikunj Ashokbhai');
   const [subtasks, setSubtasks] = useState<string[]>([
     'Review architecture & Figma specification',
     'Verify acceptance criteria & security test results',
@@ -29,15 +29,15 @@ export const CreateTaskModal: React.FC = () => {
   const [newSubtaskInput, setNewSubtaskInput] = useState('');
 
   const teamAndLeadership = [
-    { name: 'Rohan Mehra', role: 'Director of Engineering', group: 'Leadership & Above Authorities' },
-    { name: 'Aarav Sharma', role: 'Staff Product Architect / Super Admin', group: 'Leadership & Above Authorities' },
-    { name: 'Sneha Patel', role: 'Senior HR Business Partner / HR Manager', group: 'Leadership & Above Authorities' },
-    { name: 'Priya Iyer', role: 'VP of Technology', group: 'Leadership & Above Authorities' },
-    { name: 'Vikram Roy', role: 'Senior Backend Engineer', group: 'Engineering Team' },
-    { name: 'Kamal David', role: 'Lead Product Designer', group: 'Design Team' },
-    { name: 'Ananya Sen', role: 'Talent Acquisition Specialist', group: 'HR & Talent Team' },
-    { name: 'Arjun Kapoor', role: 'Senior Financial Analyst', group: 'Finance Team' },
-    { name: 'Divya Nair', role: 'Product Marketing Lead', group: 'Marketing Team' },
+    { name: 'Ghanshyambhai Chovatiya', role: 'Director (Super Admin)', group: 'Leadership & Above Authorities' },
+    { name: 'Riddhi Yogesh Puranik', role: 'HR Executive / HR Manager', group: 'Leadership & Above Authorities' },
+    { name: 'Deshani Nikunj Ashokbhai', role: 'Purchase Manager', group: 'Leadership & Above Authorities' },
+    { name: 'Malaviya Nitinkumar Vishnubhai', role: 'Operation Head (PRODUCTION)', group: 'Department Heads' },
+    { name: 'Raviraj Mandaliya', role: 'Account Manager', group: 'Department Heads' },
+    { name: 'Jayeshkumar Premajibhai Chaudhari', role: 'QC/QA Manager', group: 'Department Heads' },
+    { name: 'Rathod Aavesh Sazidbhai', role: 'Dispatch Manager', group: 'Department Heads' },
+    { name: 'Ronak Rajeshbhai Chavda', role: 'Account Sr Executive', group: 'Staff & Operations' },
+    { name: 'Niraj Yadav', role: 'Dispatch Office Executive', group: 'Staff & Operations' },
   ];
 
   const handleAddSubtask = () => {

@@ -39,11 +39,11 @@ interface ParsedEmployeeRow {
 }
 
 const SAMPLE_CSV_TEMPLATE = `employee_code,name,email,password,role_name,department,designation,branch,phone,reporting_manager
-EMP-6101,Vikram Sengupta,vikram.sengupta@pulsecorp.io,Admin@123456,employee,Engineering & Architecture,Senior Backend Architect,Bengaluru Tech Park (HQ),+91 98765 43220,Rohan Mehra
-EMP-6102,Ananya Sen,ananya.sen@pulsecorp.io,Admin@123456,hr_manager,Human Resources,Lead Talent Partner,Bengaluru Tech Park (HQ),+91 98765 43221,Sneha Patel
-EMP-6103,Sameer Verma,sameer.verma@pulsecorp.io,Admin@123456,employee,Product & Engineering,Principal Frontend Lead,Mumbai Innovation Lab,+91 98765 43222,Aarav Sharma
-EMP-6104,Pooja Hegde,pooja.hegde@pulsecorp.io,Admin@123456,department_manager,Design & Experience,Design Director,Bengaluru Tech Park (HQ),+91 98765 43223,Aarav Sharma
-EMP-6105,Devendra Joshi,devendra.joshi@pulsecorp.io,Admin@123456,employee,Finance & Legal,Senior Financial Analyst,Pune Tech Hub,+91 98765 43224,Arjun Kapoor`;
+12,Ronak Rajeshbhai Chavda,chavadaronak51446@gmail.com,Admin@123456,employee,ACCOUNT,SR EXECUTIVE,Head Office,9328556598,Raviraj Mandaliya
+2002,Niraj Yadav,ny21734@gmail.com,Admin@123456,employee,DISPATCH,OFFICE EXECUTIVE,Indore,7804085840,Rathod Aavesh Sazidbhai
+8,Deshani Nikunj Ashokbhai,nikunjdesani24@gmail.com,Admin@123456,department_manager,PURCHASE,MANAGER,Head Office,8849340002,Ghanshyambhai Chovatiya
+1045,Riddhi Yogesh Puranik,career@cmkindia.com,Admin@123456,hr_manager,HR _ADMIN,EXECUTIVE,Head Office,7016204847,Ghanshyambhai Chovatiya
+2,Malaviya Nitinkumar Vishnubhai,nitinmalaviya3303@gmail.com,Admin@123456,department_manager,PRODUCTION,OPERATION HEAD,Head Office,8758290396,Ghanshyambhai Chovatiya`;
 
 export const AddEmployeeModal: React.FC = () => {
   const { modalState, setModalState, showToast } = useHRMS();
@@ -58,11 +58,11 @@ export const AddEmployeeModal: React.FC = () => {
     email: '',
     password: 'Admin@123456',
     role_name: 'employee',
-    department: 'Engineering & Architecture',
+    department: 'PRODUCTION',
     designation: '',
-    branch: 'Bengaluru Tech Park (HQ)',
+    branch: 'Head Office',
     phone: '+91 98765 43210',
-    reporting_manager: 'Rohan Mehra',
+    reporting_manager: 'Ghanshyambhai Chovatiya',
   });
 
   // Bulk Excel/CSV State
@@ -123,11 +123,11 @@ export const AddEmployeeModal: React.FC = () => {
           email: empEmail,
           password: rowMap['password'] || 'Admin@123456',
           role_name: rowMap['role_name'] || rowMap['role'] || 'employee',
-          department: rowMap['department'] || 'Engineering & Architecture',
+          department: rowMap['department'] || 'PRODUCTION',
           designation: rowMap['designation'] || rowMap['title'] || 'Staff Specialist',
-          branch: rowMap['branch'] || 'Bengaluru Tech Park (HQ)',
+          branch: rowMap['branch'] || 'Head Office',
           phone: rowMap['phone'] || '+91 98765 43210',
-          reporting_manager: rowMap['reporting_manager'] || rowMap['manager'] || 'Aarav Sharma',
+          reporting_manager: rowMap['reporting_manager'] || rowMap['manager'] || 'Ghanshyambhai Chovatiya',
           valid: isValid,
           error: !isValid ? 'Invalid name or email' : undefined,
         });
@@ -316,7 +316,7 @@ export const AddEmployeeModal: React.FC = () => {
                   <input
                     type="email"
                     required
-                    placeholder="vikram.sengupta@pulsecorp.io"
+                    placeholder="employee.name@cmkindia.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-medium text-[#111318] outline-none transition-all"
@@ -348,12 +348,17 @@ export const AddEmployeeModal: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-bold text-[#111318] outline-none transition-all"
                   >
-                    <option value="Engineering & Architecture">Engineering & Architecture</option>
-                    <option value="Product & Engineering">Product & Engineering</option>
-                    <option value="Design & Experience">Design & Experience</option>
-                    <option value="Human Resources">Human Resources</option>
-                    <option value="Finance & Legal">Finance & Legal</option>
-                    <option value="Marketing & Growth">Marketing & Growth</option>
+                    <option value="PRODUCTION">PRODUCTION</option>
+                    <option value="SALES_MARKETING">SALES_MARKETING</option>
+                    <option value="DISPATCH">DISPATCH</option>
+                    <option value="ACCOUNT">ACCOUNT</option>
+                    <option value="MANAGEMENT">MANAGEMENT</option>
+                    <option value="QC_QA">QC_QA</option>
+                    <option value="HR _ADMIN">HR _ADMIN</option>
+                    <option value="PURCHASE">PURCHASE</option>
+                    <option value="STORE">STORE</option>
+                    <option value="NPD">NPD</option>
+                    <option value="IT">IT</option>
                   </select>
                 </div>
 
@@ -363,7 +368,7 @@ export const AddEmployeeModal: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Senior Backend Architect"
+                    placeholder="e.g. Senior Executive"
                     value={formData.designation}
                     onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-medium text-[#111318] outline-none transition-all"
@@ -379,10 +384,12 @@ export const AddEmployeeModal: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-bold text-[#111318] outline-none transition-all"
                   >
-                    <option value="Bengaluru Tech Park (HQ)">Bengaluru Tech Park (HQ)</option>
-                    <option value="Mumbai Innovation Lab">Mumbai Innovation Lab</option>
-                    <option value="Pune Tech Hub">Pune Tech Hub</option>
-                    <option value="Remote - India">Remote - India</option>
+                    <option value="Head Office">Head Office</option>
+                    <option value="Bangaluru">Bangaluru</option>
+                    <option value="Indore">Indore</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Jaipur">Jaipur</option>
+                    <option value="Faridabad">Faridabad</option>
                   </select>
                 </div>
 
@@ -405,7 +412,7 @@ export const AddEmployeeModal: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Rohan Mehra"
+                    placeholder="e.g. Ghanshyambhai Chovatiya"
                     value={formData.reporting_manager}
                     onChange={(e) => setFormData({ ...formData, reporting_manager: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-medium text-[#111318] outline-none transition-all"

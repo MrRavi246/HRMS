@@ -111,6 +111,12 @@ export const PayslipModal: React.FC = () => {
                 <span className="text-secondaryText">Provident Fund (PF):</span>
                 <span className="font-semibold text-rose-600">₹{payslip.pf.toLocaleString()}</span>
               </div>
+              {Boolean(payslip.esic) && (
+                <div className="flex justify-between">
+                  <span className="text-secondaryText">ESIC Contribution:</span>
+                  <span className="font-semibold text-rose-600">₹{(payslip.esic || 0).toLocaleString()}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-secondaryText">Professional Tax (PT):</span>
                 <span className="font-semibold text-rose-600">₹{payslip.pt.toLocaleString()}</span>
@@ -123,9 +129,30 @@ export const PayslipModal: React.FC = () => {
                 <span className="text-secondaryText">Loan / Advance Recovery:</span>
                 <span className="font-semibold text-rose-600">₹{payslip.loanEmi.toLocaleString()}</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-secondaryText">Diwali Bonus Monthly Savings:</span>
+                <span className="font-semibold text-amber-600">₹{(payslip.diwaliBonusDeduction || 2499).toLocaleString()}</span>
+              </div>
+              {Boolean(payslip.lopDeduction) && (
+                <div className="flex justify-between">
+                  <span className="text-secondaryText">Loss of Pay (Unpaid Leave):</span>
+                  <span className="font-semibold text-rose-600">₹{(payslip.lopDeduction || 0).toLocaleString()}</span>
+                </div>
+              )}
               <div className="pt-2 border-t border-slate-100 flex justify-between font-bold text-primaryText">
                 <span>Total Deductions:</span>
-                <span className="text-rose-600">₹{(payslip.pf + payslip.pt + payslip.tds + payslip.loanEmi).toLocaleString()}</span>
+                <span className="text-rose-600">
+                  ₹{(
+                    payslip.totalDeductions ||
+                    payslip.pf +
+                      (payslip.esic || 0) +
+                      payslip.pt +
+                      payslip.tds +
+                      payslip.loanEmi +
+                      (payslip.diwaliBonusDeduction || 2499) +
+                      (payslip.lopDeduction || 0)
+                  ).toLocaleString()}
+                </span>
               </div>
             </div>
           </div>

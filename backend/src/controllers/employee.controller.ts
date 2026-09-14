@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { EmployeeService } from '../services/employee.service.js';
-import { sendSuccess, sendNotFound, sendError } from '../utils/response.js';
+import { sendSuccess, sendNotFound, sendError, sendForbidden } from '../utils/response.js';
 
 export class EmployeeController {
   static async index(req: Request, res: Response) {
@@ -27,6 +27,33 @@ export class EmployeeController {
         return sendNotFound(res, 'Employee not found');
       }
       return sendError(res, 'Failed to fetch employee details', 500, error.message);
+    }
+  }
+
+  static async update(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const updated = await EmployeeService.updateEmployee(companyId, id, req.body);
+      return sendSuccess(res, updated, 'Employee profile updated successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to update employee', 500, error.message);
+    }
+  }
+
+  static async delete(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      if (req.user!.role === 'employee') {
+        return sendForbidden(res, 'Permission denied');
+      }
+
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      await EmployeeService.deleteEmployee(companyId, id);
+      return sendSuccess(res, null, 'Employee status marked as terminated');
+    } catch (error: any) {
+      return sendError(res, 'Failed to deactivate employee', 500, error.message);
     }
   }
 }
