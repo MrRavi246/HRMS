@@ -75,6 +75,17 @@ export default {
         'soft': '0 2px 10px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.03)',
         'soft-hover': '0 12px 24px -4px rgba(0, 0, 0, 0.05), 0 4px 8px -2px rgba(0, 0, 0, 0.02)',
         'dropdown': '0 16px 36px -4px rgba(17, 19, 24, 0.12), 0 6px 12px -2px rgba(17, 19, 24, 0.04)',
+        'glass': '0 8px 32px 0 rgba(15, 23, 42, 0.06), inset 0 1px 0 0 rgba(255, 255, 255, 0.7)',
+        'glass-sm': '0 2px 12px 0 rgba(15, 23, 42, 0.04), inset 0 1px 0 0 rgba(255, 255, 255, 0.9)',
+        'glass-card': '0 4px 20px -2px rgba(0, 0, 0, 0.05), inset 0 1px 0 0 rgba(255, 255, 255, 0.6)',
+      },
+      transitionTimingFunction: {
+        'spring': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'spring-bouncy': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+      letterSpacing: {
+        'tightest': '-0.03em',
+        'tighter': '-0.02em',
       }
     },
   },

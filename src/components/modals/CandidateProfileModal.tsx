@@ -6,7 +6,7 @@ import { Sparkles, Phone, Mail, Award, CheckCircle, FileText } from 'lucide-reac
 import { Badge } from '../common/Badge';
 
 export const CandidateProfileModal: React.FC = () => {
-  const { modalState, setModalState } = useHRMS();
+  const { modalState, setModalState, showToast } = useHRMS();
   const candidate = modalState.candidateProfile;
 
   if (!candidate) return null;
@@ -80,7 +80,7 @@ export const CandidateProfileModal: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={() => {
-              alert(`Interview invite scheduled and email sent to ${candidate.email}!`);
+              showToast(`Interview invite scheduled and calendar invite sent to ${candidate.email}!`);
               setModalState((prev) => ({ ...prev, candidateProfile: null }));
             }}
           >
@@ -91,7 +91,7 @@ export const CandidateProfileModal: React.FC = () => {
             variant="primary"
             size="sm"
             onClick={() => {
-              alert(`Candidate ${candidate.name} moved to Offer Extended stage!`);
+              showToast(`Candidate ${candidate.name} moved to Offer Extended stage!`);
               setModalState((prev) => ({ ...prev, candidateProfile: null }));
             }}
           >

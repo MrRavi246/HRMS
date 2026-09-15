@@ -89,7 +89,7 @@ export const DeptManagerDashboard: React.FC = () => {
   const pendingSquadLeaves = leaveRequests.filter((l) => l.status === 'pending_manager' || l.status === 'pending');
 
   return (
-    <div className="space-y-6 max-w-[1500px] mx-auto pb-10 select-none">
+    <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
       {/* ======================================================== */}
       {/* 1. TOP ROW: DEPT SQUAD HERO + SQUAD ATTENDANCE SUMMARY   */}
       {/* ======================================================== */}

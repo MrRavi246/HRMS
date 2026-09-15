@@ -11,11 +11,13 @@ import {
   CheckSquare,
   Settings,
   HelpCircle,
-  ChevronDown,
   Building2,
   LogOut,
   UserCheck,
-  Check,
+  X,
+  Sparkles,
+  Shield,
+  HelpCircle as HelpIcon,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -26,8 +28,13 @@ interface MenuItem {
   badge?: string;
 }
 
-export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, currentUser, activeRole, logout } = useHRMS();
+interface SidebarProps {
+  isOpenMobile?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseMobile }) => {
+  const { activeTab, setActiveTab, currentUser, activeRole, logout, showToast } = useHRMS();
 
   const superAdminMenu: MenuItem[] = [
     { id: 'overview', label: 'Executive Command', icon: LayoutDashboard },
@@ -120,39 +127,51 @@ export const Sidebar: React.FC = () => {
 
   const currentMenu = getCurrentMenu();
 
-  const preferenceMenu = [
-    { id: 'settings', label: 'System Settings', icon: Settings },
-    { id: 'help', label: 'Help & Docs', icon: HelpCircle },
-  ];
+  const handleNavClick = (id: string) => {
+    setActiveTab(id);
+    if (onCloseMobile) onCloseMobile();
+  };
 
-  return (
-    <aside className="w-64 bg-white border-r border-slate-200/80 min-h-screen flex flex-col justify-between p-5 shrink-0 select-none">
+  const sidebarContent = (
+    <div className="flex flex-col justify-between h-full">
       <div>
-        {/* Brand Logo */}
-        <div
-          className="flex items-center gap-3 px-2 mb-6 cursor-pointer"
-          onClick={() => setActiveTab('overview')}
-        >
+        {/* Brand Logo Header */}
+        <div className="flex items-center justify-between px-2 mb-5">
           <div
-            className="w-9 h-9 rounded-2xl flex items-center justify-center text-[#111214] shadow-sm font-black shrink-0"
-            style={{ backgroundColor: '#A3E635' }}
+            className="flex items-center gap-3 cursor-pointer tap-spring"
+            onClick={() => handleNavClick('overview')}
           >
-            <Building2 className="w-5 h-5 text-[#111214] stroke-[2.5]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl font-black tracking-tight text-[#111318] font-sans">
-                CMK <span className="text-[#65A30D]">HRMS</span>
+            <div
+              className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#111214] shadow-sm font-black shrink-0 specular-top"
+              style={{ backgroundColor: '#A3E635' }}
+            >
+              <Building2 className="w-5 h-5 text-[#111214] stroke-[2.5]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xl font-black tracking-tight text-[#111318] font-sans">
+                  CMK <span className="text-[#65A30D]">HRMS</span>
+                </span>
+              </div>
+              <span className="text-[9px] font-extrabold bg-[#111214] text-white px-1.5 py-0.5 rounded tracking-wider">
+                {getRoleHeaderTag()}
               </span>
             </div>
-            <span className="text-[9px] font-extrabold bg-[#111214] text-white px-1.5 py-0.5 rounded tracking-wider">
-              {getRoleHeaderTag()}
-            </span>
           </div>
+
+          {/* Close Mobile Drawer Button */}
+          {onCloseMobile && (
+            <button
+              onClick={onCloseMobile}
+              className="lg:hidden w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Authenticated User Identity Card */}
-        <div className="mb-6 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 shadow-xs">
+        <div className="mb-5 p-3 rounded-2xl bg-white/90 border border-slate-200/80 flex items-center justify-between gap-3 shadow-xs glass-card">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={currentUser.avatar}
@@ -178,7 +197,7 @@ export const Sidebar: React.FC = () => {
         </div>
 
         {/* MAIN MENU */}
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div>
             <p className="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
               {getSectionTitle()}
@@ -190,31 +209,37 @@ export const Sidebar: React.FC = () => {
                 return (
                   <button
                     key={item.id}
-                    onClick={() => setActiveTab(item.id)}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-extrabold transition-all duration-150"
+                    onClick={() => handleNavClick(item.id)}
+                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-extrabold transition-all duration-150 tap-spring cursor-pointer"
                     style={
                       isActive
                         ? {
                             backgroundColor: '#111214',
                             color: '#FFFFFF',
-                            boxShadow: '0 2px 8px rgba(17, 18, 20, 0.15)',
+                            boxShadow: '0 4px 16px -2px rgba(17, 18, 20, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.2)',
                           }
                         : {
-                            color: '#64748B',
+                            color: '#475569',
                           }
                     }
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Icon
-                        className="w-4 h-4 shrink-0"
-                        style={{ color: isActive ? '#FFFFFF' : '#94A3B8' }}
+                        className="w-4 h-4 shrink-0 transition-colors"
+                        style={{ color: isActive ? '#A3E635' : '#94A3B8' }}
                       />
-                      <span className={`truncate ${isActive ? 'text-white' : 'text-slate-600 hover:text-slate-900'}`}>
+                      <span className={`truncate ${isActive ? 'text-white font-black' : 'hover:text-slate-900'}`}>
                         {item.label}
                       </span>
                     </div>
                     {item.badge && (
-                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#A3E635] text-[#111214]">
+                      <span
+                        className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${
+                          isActive
+                            ? 'bg-[#A3E635] text-[#111214]'
+                            : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
                         {item.badge}
                       </span>
                     )}
@@ -224,40 +249,41 @@ export const Sidebar: React.FC = () => {
             </nav>
           </div>
 
-          {/* PREFERENCE */}
+          {/* SYSTEM PREFERENCES */}
           <div>
             <p className="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">
               SYSTEM
             </p>
             <nav className="space-y-1">
-              {preferenceMenu.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      if (item.id === 'settings') {
-                        setActiveTab('settings');
-                      } else {
-                        alert('PulseCorp HRMS Enterprise Help & Support Center is online.');
-                      }
-                    }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-colors ${
-                      isActive
-                        ? 'bg-[#111214] text-white'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+              <button
+                onClick={() => handleNavClick('settings')}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all tap-spring cursor-pointer ${
+                  activeTab === 'settings'
+                    ? 'bg-[#111214] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                }`}
+              >
+                <Settings className={`w-4 h-4 ${activeTab === 'settings' ? 'text-[#A3E635]' : 'text-slate-400'}`} />
+                <span>System Settings</span>
+              </button>
 
               <button
-                onClick={logout}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors mt-1 cursor-pointer"
+                onClick={() => {
+                  showToast('CMK HRMS Enterprise v2.6 Knowledge Base: All compliance, attendance, and payroll guides active.');
+                  if (onCloseMobile) onCloseMobile();
+                }}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-all tap-spring cursor-pointer"
+              >
+                <HelpCircle className="w-4 h-4 text-slate-400" />
+                <span>Help & Docs</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  if (onCloseMobile) onCloseMobile();
+                  logout();
+                }}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors mt-1 tap-spring cursor-pointer"
               >
                 <LogOut className="w-4 h-4 text-rose-500" />
                 <span>Sign Out Workspace</span>
@@ -268,12 +294,40 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Bottom Compliance Badge */}
-      <div className="pt-4 border-t border-slate-100">
-        <div className="flex items-center justify-between text-[11px] text-slate-400">
-          <span>PulseCorp Cloud v2.6</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-500" title="Connected to Laravel API"></span>
+      <div className="pt-4 border-t border-slate-200/80">
+        <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
+          <span>CMK HRMS Enterprise v2.6</span>
+          <span className="flex items-center gap-1.5 text-emerald-600 text-[10px] font-bold">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Cloud Sync
+          </span>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden lg:flex w-64 bg-white/95 border-r border-slate-200/80 min-h-screen flex-col justify-between p-5 shrink-0 select-none glass-surface">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile / Tablet Sliding Drawer */}
+      {isOpenMobile && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          {/* Backdrop Scrim */}
+          <div
+            className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm animate-in fade-in duration-200"
+            onClick={onCloseMobile}
+          />
+
+          {/* Drawer Panel */}
+          <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl p-5 z-10 flex flex-col justify-between animate-in slide-in-from-left duration-200 glass-surface">
+            {sidebarContent}
+          </div>
+        </div>
+      )}
+    </>
   );
 };

@@ -15,6 +15,11 @@ import {
   CreditCard,
   Users,
   AlertCircle,
+  Shield,
+  Briefcase,
+  User,
+  Sparkles,
+  Zap,
 } from 'lucide-react';
 
 const loginFormSchema = z.object({
@@ -26,7 +31,7 @@ const loginFormSchema = z.object({
 type LoginFormValues = z.infer<typeof loginFormSchema>;
 
 export const LoginPage: React.FC = () => {
-  const { login } = useHRMS();
+  const { login, showToast } = useHRMS();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -34,6 +39,7 @@ export const LoginPage: React.FC = () => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
@@ -63,11 +69,25 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  const handleQuickPersona = async (email: string, roleName: string) => {
+    setValue('email', email);
+    setValue('password', 'Admin@123456');
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      await login(email, 'Admin@123456', true);
+    } catch (err: any) {
+      setErrorMessage(`Quick sign-in for ${roleName} failed. Please try manual login.`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSSOLogin = async (provider: 'google' | 'microsoft') => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      await login('admin@cmkhrms.com', 'Admin@123456', true);
+      await login('admin@cmkindia.com', 'Admin@123456', true);
     } catch (err: any) {
       setErrorMessage(`SSO Authentication via ${provider === 'google' ? 'Google' : 'Microsoft'} encountered an error.`);
     } finally {
@@ -75,15 +95,50 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  const demoPersonas = [
+    {
+      role: 'Super Admin',
+      name: 'Ghanshyam (Dir)',
+      email: 'admin@cmkindia.com',
+      icon: Shield,
+      badge: 'ROOT',
+      color: 'bg-emerald-50 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/70',
+    },
+    {
+      role: 'HR Manager',
+      name: 'Riddhi (HR Exec)',
+      email: 'career@cmkindia.com',
+      icon: Users,
+      badge: 'HR',
+      color: 'bg-blue-50 text-blue-800 border-blue-200/80 hover:bg-blue-100/70',
+    },
+    {
+      role: 'Dept Manager',
+      name: 'Nikunj (Purchase)',
+      email: 'nikunjdesani24@gmail.com',
+      icon: Briefcase,
+      badge: 'MGR',
+      color: 'bg-purple-50 text-purple-800 border-purple-200/80 hover:bg-purple-100/70',
+    },
+    {
+      role: 'Employee ESS',
+      name: 'Ronak (Accounts)',
+      email: 'chavadaronak51446@gmail.com',
+      icon: User,
+      badge: 'STAFF',
+      color: 'bg-amber-50 text-amber-800 border-amber-200/80 hover:bg-amber-100/70',
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8 select-none font-sans">
-      <div className="max-w-5xl w-full bg-white rounded-[36px] border border-border/80 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans">
+      <div className="max-w-5xl w-full bg-white/95 backdrop-blur-2xl rounded-[36px] border border-white/60 shadow-glass overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px] specular-top">
         {/* 1. LEFT HERO SHOWCASE BANNER */}
         <div
           className="lg:col-span-5 p-8 lg:p-10 flex flex-col justify-between text-white relative overflow-hidden"
           style={{ backgroundColor: '#111214' }}
         >
-          {/* Concentric rings pattern */}
+          {/* Subtle concentric rings pattern */}
           <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none">
             <svg width="300" height="300" viewBox="0 0 300 300" fill="none">
               <circle cx="200" cy="200" r="100" stroke="#FFFFFF" strokeWidth="12" />
@@ -96,7 +151,7 @@ export const LoginPage: React.FC = () => {
           <div className="space-y-6 z-10">
             <div className="flex items-center gap-3">
               <div
-                className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#111214] shadow-md font-black shrink-0"
+                className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#111214] shadow-md font-black shrink-0 specular-top"
                 style={{ backgroundColor: '#A3E635' }}
               >
                 <Building2 className="w-5 h-5 text-[#111214] stroke-[2.5]" />
@@ -106,13 +161,13 @@ export const LoginPage: React.FC = () => {
                   CMK <span className="text-[#A3E635]">HRMS</span>
                 </span>
                 <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                  Enterprise Platform
+                  Enterprise Platform v2.6
                 </span>
               </div>
             </div>
 
             {/* Headline */}
-            <div className="space-y-2 pt-4">
+            <div className="space-y-2 pt-2">
               <h2 className="text-2xl lg:text-3xl font-black tracking-tight text-white leading-snug">
                 Next-Generation Workforce & HR Intelligence
               </h2>
@@ -122,7 +177,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {/* Core Pillars List */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5 pt-2">
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 text-xs">
                 <div className="w-7 h-7 rounded-xl bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center shrink-0">
                   <Clock className="w-3.5 h-3.5" />
@@ -156,7 +211,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* Security Footnote */}
-          <div className="pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 z-10">
+          <div className="pt-5 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 z-10">
             <span className="flex items-center gap-1.5 font-semibold text-white">
               <ShieldCheck className="w-4 h-4 text-[#A3E635]" />
               SOC2 Type II & ISO27001
@@ -166,25 +221,59 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* 2. RIGHT AUTHENTICATION FORM */}
-        <div className="lg:col-span-7 p-8 lg:p-10 flex flex-col justify-between bg-white">
+        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-white">
           <div>
             {/* Header */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-2xl font-black text-[#111318] tracking-tight">
                   Welcome to CMK HRMS
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Sign in with your corporate work email and password
+                  Sign in with your corporate work email or 1-click test persona
                 </p>
               </div>
-              <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-1 rounded-full">
-                ● Enterprise Security Active
+              <span className="hidden sm:inline-block text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-1 rounded-full">
+                ● Active Cloud Sync
               </span>
             </div>
 
+            {/* Quick Demo Persona Pills (1-Click Login) */}
+            <div className="mb-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                  <Zap className="w-3 h-3 text-[#65A30D]" />
+                  Quick 1-Click Demo Personas
+                </span>
+                <span className="text-[9px] text-slate-400 font-medium">Click to instantly sign in</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {demoPersonas.map((p) => {
+                  const Icon = p.icon;
+                  return (
+                    <button
+                      key={p.role}
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => handleQuickPersona(p.email, p.role)}
+                      className={`p-2 rounded-xl border text-left transition-all tap-spring cursor-pointer disabled:opacity-50 ${p.color}`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <Icon className="w-3.5 h-3.5" />
+                        <span className="text-[8px] font-black uppercase px-1 py-0.2 rounded bg-black/10">
+                          {p.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs font-bold leading-tight truncate">{p.role}</p>
+                      <p className="text-[9px] opacity-75 truncate">{p.name}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Login Form with React Hook Form + Zod */}
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
               {errorMessage && (
                 <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-start gap-2.5 text-rose-700 animate-in fade-in slide-in-from-top-1 duration-200">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
@@ -204,8 +293,8 @@ export const LoginPage: React.FC = () => {
                   <input
                     type="email"
                     {...register('email')}
-                    placeholder="name@company.com"
-                    className="w-full bg-slate-50 text-xs pl-10 pr-4 py-3 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] focus:ring-1 focus:ring-[#111214] outline-none font-medium transition-all"
+                    placeholder="name@cmkindia.com"
+                    className="w-full bg-slate-50 text-xs pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] focus:ring-1 focus:ring-[#111214] outline-none font-medium transition-all"
                   />
                 </div>
                 {errors.email && (
@@ -220,7 +309,7 @@ export const LoginPage: React.FC = () => {
                     href="#forgot"
                     onClick={(e) => {
                       e.preventDefault();
-                      alert('Password reset link sent to registered email address.');
+                      showToast('Password reset link has been dispatched to your corporate email address.');
                     }}
                     className="text-[11px] font-bold text-slate-500 hover:text-slate-800 transition-colors"
                   >
@@ -233,7 +322,7 @@ export const LoginPage: React.FC = () => {
                     type={showPassword ? 'text' : 'password'}
                     {...register('password')}
                     placeholder="••••••••••••"
-                    className="w-full bg-slate-50 text-xs pl-10 pr-11 py-3 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] focus:ring-1 focus:ring-[#111214] outline-none font-medium transition-all font-mono"
+                    className="w-full bg-slate-50 text-xs pl-10 pr-11 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] focus:ring-1 focus:ring-[#111214] outline-none font-medium transition-all font-mono"
                   />
                   <button
                     type="button"
@@ -249,7 +338,7 @@ export const LoginPage: React.FC = () => {
               </div>
 
               {/* Remember Me */}
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center justify-between pt-0.5">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -264,13 +353,13 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 px-6 rounded-2xl font-black text-xs text-white transition-all shadow-md flex items-center justify-center gap-2 mt-2 disabled:opacity-50 active:scale-[0.99]"
+                className="w-full py-3 px-6 rounded-2xl font-black text-xs text-white transition-all shadow-md flex items-center justify-center gap-2 mt-2 disabled:opacity-50 tap-spring cursor-pointer"
                 style={{ backgroundColor: '#111214' }}
               >
                 {isLoading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Signing In...</span>
+                    <span>Signing In to Workspace...</span>
                   </>
                 ) : (
                   <>
@@ -282,7 +371,7 @@ export const LoginPage: React.FC = () => {
             </form>
 
             {/* Corporate SSO Divider */}
-            <div className="relative my-5 text-center">
+            <div className="relative my-4 text-center">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-slate-200" />
               </div>
@@ -296,7 +385,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleSSOLogin('google')}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs font-bold text-[#111318]"
+                className="flex items-center justify-center gap-2 py-2 px-4 rounded-2xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs font-bold text-[#111318] tap-spring cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path
@@ -322,7 +411,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleSSOLogin('microsoft')}
-                className="flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs font-bold text-[#111318]"
+                className="flex items-center justify-center gap-2 py-2 px-4 rounded-2xl border border-slate-200 hover:bg-slate-50 transition-colors text-xs font-bold text-[#111318] tap-spring cursor-pointer"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path fill="#F25022" d="M1 1h10v10H1z" />
@@ -336,7 +425,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           {/* Footer note */}
-          <p className="text-[11px] text-center text-slate-400 mt-6">
+          <p className="text-[11px] text-center text-slate-400 mt-4">
             By signing in, you agree to CMK Enterprise IT Security Policy & GDPR Data Terms.
           </p>
         </div>

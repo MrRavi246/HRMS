@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { HRMSProvider, useHRMS } from './context/HRMSContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { LoginPage } from './components/auth/LoginPage';
 import { AppRouter } from './routes/AppRouter';
+import { CommandPalette } from './components/common/CommandPalette';
 import { ApplyLeaveModal } from './components/modals/ApplyLeaveModal';
 import { RegularizeAttendanceModal } from './components/modals/RegularizeAttendanceModal';
 import { ClaimExpenseModal } from './components/modals/ClaimExpenseModal';
@@ -18,6 +19,8 @@ import { CheckCircle2 } from 'lucide-react';
 
 const MainContent: React.FC = () => {
   const { isAuthenticated, toastMessage } = useHRMS();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   // If user is not authenticated, show modern LoginPage
   if (!isAuthenticated) {
@@ -25,14 +28,11 @@ const MainContent: React.FC = () => {
       <>
         <LoginPage />
         {toastMessage && (
-          <div
-            className="fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-3 border border-slate-700 animate-in slide-in-from-bottom-5 duration-150 text-xs font-bold"
-            style={{ backgroundColor: '#111214', color: '#FFFFFF' }}
-          >
+          <div className="fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-full shadow-glass flex items-center gap-3 border border-white/15 glass-dark animate-in slide-in-from-bottom-5 duration-200 text-xs font-bold specular-top">
             <div className="w-5 h-5 rounded-full bg-[#A3E635] text-[#111214] flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />
             </div>
-            <p className="text-white font-medium">{toastMessage}</p>
+            <p className="text-white font-semibold">{toastMessage}</p>
           </div>
         )}
       </>
@@ -41,27 +41,36 @@ const MainContent: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-canvas text-primaryText font-sans">
-      {/* Left Navigation Sidebar */}
-      <Sidebar />
+      {/* Left Navigation Sidebar (Desktop + Responsive Mobile Drawer) */}
+      <Sidebar
+        isOpenMobile={isMobileMenuOpen}
+        onCloseMobile={() => setIsMobileMenuOpen(false)}
+      />
 
       {/* Main App Content */}
       <div className="flex-1 flex flex-col min-w-0 bg-background overflow-y-auto">
-        <Header />
+        <Header
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        />
         <main className="p-4 sm:p-6 lg:p-8 flex-1 w-full mx-auto animate-in fade-in duration-200">
           <AppRouter />
         </main>
       </div>
 
-      {/* Global Toast Notification */}
+      {/* Global ⌘K Command Palette */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+      />
+
+      {/* Global Toast Notification - Liquid Glass Capsule */}
       {toastMessage && (
-        <div
-          className="fixed bottom-6 right-6 z-50 px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-3 border border-slate-700 animate-in slide-in-from-bottom-5 duration-150 text-xs font-bold"
-          style={{ backgroundColor: '#111214', color: '#FFFFFF' }}
-        >
+        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-full shadow-glass flex items-center gap-3 border border-white/20 glass-dark animate-in slide-in-from-bottom-5 duration-200 text-xs font-bold specular-top">
           <div className="w-5 h-5 rounded-full bg-[#A3E635] text-[#111214] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />
           </div>
-          <p className="text-white font-medium">{toastMessage}</p>
+          <p className="text-white font-semibold tracking-tight">{toastMessage}</p>
         </div>
       )}
 
