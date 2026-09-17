@@ -41,19 +41,18 @@ export const TasksView: React.FC = () => {
       return (
         t.assignedTo === currentUser.name ||
         t.assignedTo === currentUser.employeeCode ||
-        t.assignedTo === 'Me' ||
-        (activeRole === 'employee' && !t.createdBy && t.assignedTo === 'Kamal David')
+        t.assignedTo === 'Me'
       );
     }
     if (filterTab === 'delegated_by_me') {
-      return t.createdBy === currentUser.name || t.createdBy === 'Kamal David';
+      return t.createdBy === currentUser.name;
     }
     // 'all' view (available to leadership/HR or when toggled)
     return true;
   });
 
-  const myAssignedCount = tasks.filter((t) => t.assignedTo === currentUser.name || t.assignedTo === 'Kamal David').length;
-  const sentReviewCount = tasks.filter((t) => (t.createdBy === currentUser.name || t.createdBy === 'Kamal David') && t.taskType === 'review_request').length;
+  const myAssignedCount = tasks.filter((t) => t.assignedTo === currentUser.name || t.assignedTo === currentUser.employeeCode).length;
+  const sentReviewCount = tasks.filter((t) => t.createdBy === currentUser.name && t.taskType === 'review_request').length;
   const pendingReviewCount = tasks.filter((t) => t.reviewStatus === 'pending_review').length;
   const completedCount = displayedTasks.filter((t) => t.completed).length;
 

@@ -100,7 +100,7 @@ export const DeptManagerDashboard: React.FC = () => {
   const displayTasks = squadTasks.length > 0 ? squadTasks : tasks;
 
   return (
-    <div className="space-y-6 max-w-[1500px] mx-auto pb-10 select-none">
+    <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
       {/* SQUAD LIVE DAILY ATTENDANCE & THAT DAY PAYROLL */}
       <DailyWorkforcePayrollCards
         metrics={squadMetrics}
@@ -111,7 +111,6 @@ export const DeptManagerDashboard: React.FC = () => {
           else setActiveTab('attendance');
         }}
       />
-
       {/* ======================================================== */}
       {/* 1. TOP ROW: DEPT SQUAD HERO + SQUAD ATTENDANCE SUMMARY   */}
       {/* ======================================================== */}

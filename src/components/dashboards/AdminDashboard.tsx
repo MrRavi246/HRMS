@@ -101,7 +101,9 @@ export const AdminDashboard: React.FC = () => {
     fetchEmployees();
   };
 
-  const pendingLeaves = leaveRequests.filter((r) => r.status === 'pending');
+  const pendingLeaves = leaveRequests.filter(
+    (r) => r.status === 'pending_manager' || r.status === 'pending_hr' || r.status === 'pending'
+  );
 
   const departments = [
     'all',

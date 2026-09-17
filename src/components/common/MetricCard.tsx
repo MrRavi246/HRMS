@@ -27,21 +27,25 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   onClick,
 }) => {
   const iconColors = {
-    brand: 'bg-brand-50 text-brand-600 border-brand-200/50',
-    purple: 'bg-accent-100 text-accent-700 border-accent-200/50',
-    amber: 'bg-amber-50 text-amber-600 border-amber-200/50',
-    blue: 'bg-sky-50 text-sky-600 border-sky-200/50',
+    brand: 'bg-emerald-50 text-emerald-700 border-emerald-200/60 shadow-2xs',
+    purple: 'bg-purple-50 text-purple-700 border-purple-200/60 shadow-2xs',
+    amber: 'bg-amber-50 text-amber-700 border-amber-200/60 shadow-2xs',
+    blue: 'bg-blue-50 text-blue-700 border-blue-200/60 shadow-2xs',
   };
 
   return (
-    <Card hover={!!onClick} onClick={onClick} className="flex flex-col justify-between relative overflow-hidden">
+    <Card
+      hover={!!onClick}
+      onClick={onClick}
+      className="flex flex-col justify-between relative overflow-hidden bg-white/90 backdrop-blur-xl border border-white/80 shadow-glass-card specular-top tap-spring"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-secondaryText tracking-wide uppercase">{title}</p>
-          <h3 className="text-2xl lg:text-3xl font-semibold text-primaryText tracking-tight">{value}</h3>
+          <p className="text-[11px] font-bold text-slate-500 tracking-wider uppercase">{title}</p>
+          <h3 className="text-2xl lg:text-3xl font-black text-[#111318] tracking-tight">{value}</h3>
         </div>
-        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${iconColors[accentColor]} shrink-0`}>
-          <Icon className="w-5 h-5" />
+        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${iconColors[accentColor]} shrink-0 specular-top`}>
+          <Icon className="w-5 h-5 stroke-[2.2]" />
         </div>
       </div>
 
@@ -49,17 +53,17 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
           {trend ? (
             <div className="flex items-center gap-1.5">
-              <span className={`font-semibold ${trend.isPositive ? 'text-brand-600' : 'text-rose-600'}`}>
+              <span className={`font-bold ${trend.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
                 {trend.isPositive ? '↑' : '↓'} {trend.value}
               </span>
-              <span className="text-secondaryText">vs last month</span>
+              <span className="text-slate-400 font-medium">vs last month</span>
             </div>
           ) : (
-            <span className="text-secondaryText">{subtitle}</span>
+            <span className="text-slate-500 font-medium text-[11px]">{subtitle}</span>
           )}
 
           {badge && (
-            <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-medium text-[11px]">
+            <span className="bg-slate-100/80 text-slate-700 border border-slate-200/60 px-2 py-0.5 rounded-full font-bold text-[10px]">
               {badge}
             </span>
           )}

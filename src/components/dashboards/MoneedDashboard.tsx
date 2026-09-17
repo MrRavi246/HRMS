@@ -38,6 +38,7 @@ export const MoneedDashboard: React.FC = () => {
     leaveBalances,
     setModalState,
     payslips,
+    showToast,
   } = useHRMS();
 
   const [showBalance, setShowBalance] = useState(true);
@@ -513,8 +514,8 @@ export const MoneedDashboard: React.FC = () => {
               </span>
               <div className="flex items-center gap-1.5">
                 <button
-                  onClick={() => alert('Upgrade to Enterprise Pro Plan')}
-                  className="bg-darkPill text-white text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1 hover:bg-slate-800 transition-colors"
+                  onClick={() => showToast('CMK Enterprise Pro Plan upgrade request received. Your enterprise manager will contact you.')}
+                  className="bg-darkPill text-white text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1 hover:bg-slate-800 transition-colors tap-spring cursor-pointer"
                 >
                   Join Pro Plan <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
