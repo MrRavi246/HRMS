@@ -43,6 +43,7 @@ router.get('/health', async (req, res) => {
 import documentRoutes from './document.routes.js';
 import exportRoutes from './export.routes.js';
 import workingSiteRoutes from './workingSite.routes.js';
+import preferenceRoutes from './preference.routes.js';
 
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
@@ -58,5 +59,6 @@ router.use('/recruitment', recruitmentRoutes);
 router.use('/documents', documentRoutes);
 router.use('/export', exportRoutes);
 router.use('/working-sites', workingSiteRoutes);
+router.use('/preferences', preferenceRoutes);
 
 export default router;

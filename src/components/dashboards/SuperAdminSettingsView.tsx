@@ -25,11 +25,15 @@ import {
   CreditCard,
   Sparkles,
   Zap,
+  Palette,
 } from 'lucide-react';
+import { ThemeSettingsPanel } from '../settings/ThemeSettingsPanel';
 
 export const SuperAdminSettingsView: React.FC = () => {
-  const { showToast } = useHRMS();
-  const [activeCategory, setActiveCategory] = useState<'general' | 'security' | 'notifications' | 'database' | 'api'>('general');
+  const { showToast, activeRole } = useHRMS();
+  const [activeCategory, setActiveCategory] = useState<'general' | 'security' | 'notifications' | 'database' | 'api' | 'appearance'>(
+    activeRole === 'super_admin' ? 'general' : 'appearance'
+  );
   const [saving, setSaving] = useState(false);
   const [backupInProgress, setBackupInProgress] = useState(false);
   const [apiKeyCopied, setApiKeyCopied] = useState(false);
@@ -129,27 +133,30 @@ export const SuperAdminSettingsView: React.FC = () => {
       {/* 1. TOP HERO: SETTINGS COMMAND COCKPIT                    */}
       {/* ======================================================== */}
       <div
-        className="rounded-[32px] p-7 sm:p-8 relative overflow-hidden shadow-sm text-[#111214] flex flex-col md:flex-row md:items-center justify-between gap-6 min-h-[190px]"
+        className="rounded-[32px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 min-h-[190px]"
         style={{
-          background: 'linear-gradient(135deg, #B7F544 0%, #99E622 50%, #5EC228 100%)',
+          background: 'var(--accent-gradient)',
+          color: 'var(--accent-fg)',
         }}
       >
         <div className="z-10 max-w-2xl">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[10px] font-black uppercase tracking-widest bg-[#111214] text-white px-3 py-1 rounded-full shadow-xs">
-              Super Admin Control Plane
+              {activeRole === 'super_admin' ? 'Super Admin Control Plane' : 'User Preferences'}
             </span>
-            <span className="text-xs font-bold text-[#111214]/80 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#111214] animate-pulse" />
+            <span className="text-xs font-bold opacity-80 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
               SOC2 Type II Certified
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-[#111214] tracking-tight">
-            Enterprise System & Workspace Settings
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+            {activeRole === 'super_admin' ? 'Enterprise System & Workspace Settings' : 'Workspace Preferences & Theme Customization'}
           </h1>
-          <p className="text-xs font-semibold text-[#111214]/80 mt-1 leading-relaxed">
-            Configure global workspace policies, multi-factor security rules, geofence radius coordinates, API webhooks, and automated MySQL database snapshots.
+          <p className="text-xs font-semibold opacity-80 mt-1 leading-relaxed">
+            {activeRole === 'super_admin'
+              ? 'Configure global workspace policies, multi-factor security rules, geofence radius coordinates, API webhooks, automated MySQL database snapshots, and appearance themes.'
+              : 'Customize your personal workspace appearance, dark mode preferences, accent colors, and notification alerts.'}
           </p>
         </div>
 
@@ -234,6 +241,21 @@ export const SuperAdminSettingsView: React.FC = () => {
         >
           <Key className="w-4 h-4" />
           <span>API Keys & Webhooks</span>
+        </button>
+
+        <button
+          onClick={() => setActiveCategory('appearance')}
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shrink-0 ${
+            activeCategory === 'appearance'
+              ? 'bg-[#111214] text-white shadow-xs'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Palette className="w-4 h-4" style={{ color: activeCategory === 'appearance' ? '#A3E635' : undefined }} />
+          <span>Appearance & Theme</span>
+          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212]">
+            New
+          </span>
         </button>
       </div>
 
@@ -840,6 +862,11 @@ export const SuperAdminSettingsView: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* CATEGORY 6: APPEARANCE & THEME CUSTOMIZATION */}
+      {activeCategory === 'appearance' && (
+        <ThemeSettingsPanel />
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   Building2,
@@ -17,6 +17,7 @@ import {
   Clock,
   ArrowRight,
   TrendingUp,
+  ShieldAlert,
   Cpu,
   Layers,
   ChevronDown,
@@ -36,15 +37,25 @@ import {
   Mail,
   MapPin,
 } from 'lucide-react';
-import { useAuditLogsQuery, useDepartmentsQuery, useAdminUsersQuery } from '../../hooks/useHRMSQueries';
+import { useAuditLogsQuery, useDepartmentsQuery, useAdminUsersQuery, useAttendanceQuery, useAttendanceStatsQuery } from '../../hooks/useHRMSQueries';
 import { adminService } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
+import { HierarchyView } from './HierarchyView';
+import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
+import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 
 export const SuperAdminDashboard: React.FC = () => {
-  const { setActiveTab, setModalState, showToast } = useHRMS();
+  const { setActiveTab, setModalState, showToast, employees = [] } = useHRMS();
   const { data: auditLogs = [] } = useAuditLogsQuery();
   const { data: dbDepartments = [], refetch: refetchDepts } = useDepartmentsQuery();
   const { data: dbAdminUsers = [], refetch: refetchUsers } = useAdminUsersQuery();
+  const { data: dbAttendance = [] } = useAttendanceQuery();
+  const { data: dbAttendanceStats } = useAttendanceStatsQuery();
+
+  const dailyWorkforceMetrics = useMemo(() => {
+    const roster = dbAdminUsers.length > 0 ? dbAdminUsers : (employees.length > 0 ? employees : MASTER_EMPLOYEES);
+    return calculateDailyWorkforceMetrics(roster as any, dbAttendance, dbAttendanceStats);
+  }, [dbAdminUsers, employees, dbAttendance, dbAttendanceStats]);
 
   // Active view inside Super Admin dashboard
   const [activeViewTab, setActiveViewTab] = useState<'overview' | 'employees' | 'hierarchy' | 'departments'>('overview');
@@ -183,16 +194,17 @@ export const SuperAdminDashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Lime Hero Banner */}
         <div
-          className="lg:col-span-8 rounded-[32px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between text-[#111214] min-h-[260px]"
+          className="lg:col-span-8 rounded-[32px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between min-h-[260px]"
           style={{
-            background: 'linear-gradient(135deg, #B7F544 0%, #99E622 50%, #5EC228 100%)',
+            background: 'var(--accent-gradient)',
+            color: 'var(--accent-fg)',
           }}
         >
           {/* Organic decorative rings */}
           <div className="absolute right-0 bottom-0 pointer-events-none opacity-20">
             <svg width="260" height="220" viewBox="0 0 260 220" fill="none">
-              <circle cx="200" cy="180" r="120" stroke="#111214" strokeWidth="16" />
-              <circle cx="200" cy="180" r="170" stroke="#111214" strokeWidth="10" />
+              <circle cx="200" cy="180" r="120" stroke="currentColor" strokeWidth="16" />
+              <circle cx="200" cy="180" r="170" stroke="currentColor" strokeWidth="10" />
             </svg>
           </div>
 
@@ -201,17 +213,17 @@ export const SuperAdminDashboard: React.FC = () => {
               <span className="text-[11px] font-black uppercase tracking-widest bg-[#111214] text-white px-3 py-1 rounded-full shadow-xs">
                 Super Admin Command Center
               </span>
-              <span className="text-xs font-bold text-[#111214]/80 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#111214] animate-pulse" />
+              <span className="text-xs font-bold opacity-80 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
                 Enterprise Production Node v2.6
               </span>
             </div>
 
             <div className="mt-4">
-              <h1 className="text-3xl sm:text-4xl font-black text-[#111214] tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
                 Enterprise Global Governance & Workforce
               </h1>
-              <p className="text-xs font-semibold text-[#111214]/80 mt-1 max-w-xl leading-relaxed">
+              <p className="text-xs font-semibold opacity-80 mt-1 max-w-xl leading-relaxed">
                 Add single employees via UI menu, bulk import workforces via Excel/CSV templates, visualize the company hierarchy tree, and manage organizational departments.
               </p>
             </div>
@@ -372,7 +384,18 @@ export const SuperAdminDashboard: React.FC = () => {
 
       {activeViewTab === 'overview' && (
         <div className="space-y-6">
-          {/* ENTERPRISE KPI CARDS */}
+          {/* DAILY WORKFORCE ATTENDANCE & THAT DAY PAYROLL COCKPIT */}
+          <DailyWorkforcePayrollCards
+            metrics={dailyWorkforceMetrics}
+            scopeTitle="Enterprise Daily Attendance & That Day Payroll"
+            onCardClick={(type) => {
+              if (type === 'payroll') setActiveTab('payroll');
+              else if (type === 'total') setActiveViewTab('employees');
+              else setActiveTab('attendance');
+            }}
+          />
+
+          {/* ENTERPRISE INFRASTRUCTURE & CTC STATS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {enterpriseMetrics.map((kpi, idx) => {
               const Icon = kpi.icon;
@@ -653,177 +676,7 @@ export const SuperAdminDashboard: React.FC = () => {
       {/* ======================================================== */}
       {/* TAB 3: VISUAL ORG HIERARCHY TREE                         */}
       {/* ======================================================== */}
-      {activeViewTab === 'hierarchy' && (
-        <div className="bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-black text-[#111318]">Executive Organizational Hierarchy Tree</h2>
-              <p className="text-xs text-slate-400 font-medium">
-                Live executive governance reporting lines, department leadership, and squad structure
-              </p>
-            </div>
-            <button
-              onClick={() => showToast('Exporting organization chart to high-res SVG / PDF...')}
-              className="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#111214] flex items-center gap-1.5 transition-colors self-start sm:self-auto"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export Chart</span>
-            </button>
-          </div>
-
-          {/* Level 1: Executive Node */}
-          <div className="space-y-6">
-            <div className="flex flex-col items-center">
-              <div className="p-4 rounded-3xl bg-[#111214] text-white border-2 border-[#A3E635] shadow-lg max-w-sm w-full relative">
-                <span className="absolute -top-2.5 right-4 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#A3E635] text-[#111214]">
-                  EXECUTIVE GOVERNANCE
-                </span>
-                <div className="flex items-center gap-3">
-                  <img
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                    alt="Ghanshyambhai Chovatiya"
-                    className="w-12 h-12 rounded-full object-cover ring-2 ring-[#A3E635]"
-                  />
-                  <div>
-                    <h3 className="text-sm font-black">Ghanshyambhai Chovatiya</h3>
-                    <p className="text-xs text-[#A3E635] font-bold">Director & Managing Head</p>
-                    <p className="text-[10px] text-slate-400 font-medium mt-0.5">Direct Workforce: 106 Staff</p>
-                  </div>
-                </div>
-              </div>
-              <div className="w-0.5 h-8 bg-slate-300" />
-            </div>
-
-            {/* Level 2: Department Heads Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Dept Head 1: Malaviya Nitinkumar Vishnubhai */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-black px-2 py-0.5 rounded bg-blue-100 text-blue-800 uppercase">
-                    PRODUCTION
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400">45 Members</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <img
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-                    alt="Malaviya Nitinkumar Vishnubhai"
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Malaviya Nitinkumar Vishnubhai</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">Operation Head (Production)</p>
-                  </div>
-                </div>
-                {/* Squad breakdown */}
-                <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Mahesh Dhirubhai Shiyal</span>
-                    <span className="font-bold text-slate-800">Shift Lead</span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Assembly & Machining</span>
-                    <span className="font-bold text-slate-800">44 Techs</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dept Head 2: Riddhi Yogesh Puranik */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase">
-                    HR & ADMIN
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400">106 Members</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <img
-                    src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80"
-                    alt="Riddhi Yogesh Puranik"
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Riddhi Yogesh Puranik</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">HR & Admin Manager</p>
-                  </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Statutory PF & ESIC</span>
-                    <span className="font-bold text-slate-800">Compliant</span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Biometric Attendance</span>
-                    <span className="font-bold text-slate-800">Active</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dept Head 3: Deshani Nikunj Ashokbhai */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-black px-2 py-0.5 rounded bg-purple-100 text-purple-800 uppercase">
-                    ACCOUNT
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400">6 Members</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <img
-                    src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80"
-                    alt="Deshani Nikunj Ashokbhai"
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Deshani Nikunj Ashokbhai</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">Accounts Manager</p>
-                  </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Raviraj Mandaliya</span>
-                    <span className="font-bold text-slate-800">Account Lead</span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ GST & Audit Filing</span>
-                    <span className="font-bold text-slate-800">Up to date</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Dept Head 4: Ronak Rajeshbhai Chavda */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-black px-2 py-0.5 rounded bg-amber-100 text-amber-800 uppercase">
-                    PURCHASE & STORE
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400">12 Members</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <img
-                    src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80"
-                    alt="Ronak Rajeshbhai Chavda"
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs font-black text-[#111318] truncate">Ronak Rajeshbhai Chavda</p>
-                    <p className="text-[10px] text-slate-500 font-medium truncate">Purchase Executive</p>
-                  </div>
-                </div>
-                <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-1.5 text-[11px]">
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Vendor Requisitions</span>
-                    <span className="font-bold text-slate-800">Active</span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-600">
-                    <span>↳ Inventory Control</span>
-                    <span className="font-bold text-slate-800">Verified</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {activeViewTab === 'hierarchy' && <HierarchyView />}
 
       {/* ======================================================== */}
       {/* TAB 4: DEPARTMENTS DIRECTORY MANAGEMENT                  */}

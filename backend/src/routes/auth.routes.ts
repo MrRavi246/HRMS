@@ -9,6 +9,7 @@ const router = Router();
 
 router.post('/login', authLimiter, validate(loginSchema), AuthController.login);
 router.get('/me', authenticate, AuthController.me);
+router.put('/profile', authenticate, AuthController.updateProfile);
 router.post('/logout', authenticate, AuthController.logout);
 
 export default router;

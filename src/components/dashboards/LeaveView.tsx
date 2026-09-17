@@ -37,13 +37,16 @@ export const LeaveView: React.FC = () => {
     rejectLeaveRequest,
     setModalState,
     activeRole,
+    employees,
     showToast,
   } = useHRMS();
 
   const isHRorAdmin = activeRole !== 'employee';
   const [activeSubTab, setActiveSubTab] = useState<'applications' | 'roster' | 'matrix' | 'holidays'>('applications');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDept, setSelectedDept] = useState('all');
+  const [selectedDept, setSelectedDept] = useState(
+    activeRole === 'department_manager' && currentUser.department ? currentUser.department : 'all'
+  );
   const [selectedStatus, setSelectedStatus] = useState('all');
 
   // Filter requests: if employee, ONLY show requests for current user!
@@ -67,6 +70,15 @@ export const LeaveView: React.FC = () => {
     (r) => r.status === 'pending_manager' || r.status === 'pending_hr' || r.status === 'pending'
   );
 
+  const todayStr = new Date().toISOString().split('T')[0];
+  const onLeaveTodayList = leaveRequests.filter((r) => {
+    if (r.status !== 'approved') return false;
+    return (r.startDate <= todayStr && r.endDate >= todayStr) || r.appliedOn === todayStr;
+  });
+  const onLeaveCount = onLeaveTodayList.length;
+  const totalStaffCount = employees?.length || 107;
+  const onLeavePercent = ((onLeaveCount / totalStaffCount) * 100).toFixed(1);
+
   const upcomingHolidays = [
     { date: '02 Oct 2026', name: 'Gandhi Jayanti', type: 'National Holiday', day: 'Friday' },
     { date: '20 Oct 2026', name: 'Dussehra (Vijayadashami)', type: 'Gazetted Holiday', day: 'Tuesday' },
@@ -82,8 +94,8 @@ export const LeaveView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="On Leave Today"
-            value="22 Employees"
-            subtitle="5.1% total workforce"
+            value={`${onLeaveCount} ${onLeaveCount === 1 ? 'Staff' : 'Staff'}`}
+            subtitle={`${onLeavePercent}% of active workforce (${totalStaffCount} total)`}
             icon={Palmtree}
             accentColor="amber"
           />

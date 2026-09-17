@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,13 +8,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#F0F1F5",
-        background: "#F4F5F8",
-        card: "#FFFFFF",
+        canvas: "var(--color-canvas, #F0F1F5)",
+        background: "var(--color-bg, #F4F5F8)",
+        card: "var(--color-card, #FFFFFF)",
         cardDark: "#161719",
-        border: "#E8EAEF",
-        primaryText: "#111318",
-        secondaryText: "#7A8293",
+        border: "var(--color-border, #E8EAEF)",
+        primaryText: "var(--color-text-primary, #111318)",
+        secondaryText: "var(--color-text-secondary, #7A8293)",
         darkPill: "#111214",
         brand: {
           50: "#ECFDF5",
@@ -32,13 +33,13 @@ export default {
           700: "#1D4ED8",
         },
         brandLime: {
-          50: "#F7FEE7",
-          100: "#ECFCCB",
-          200: "#D9F99D",
-          400: "#A3E635",
-          500: "#84CC16",
-          600: "#65A30D",
-          700: "#4D7C0F",
+          50: "rgba(var(--accent-rgb, 163, 230, 53), 0.08)",
+          100: "var(--accent-light, #ECFCCB)",
+          200: "rgba(var(--accent-rgb, 163, 230, 53), 0.25)",
+          400: "var(--accent, #A3E635)",
+          500: "var(--accent-hover, #84CC16)",
+          600: "var(--accent-active, #65A30D)",
+          700: "var(--accent-dark, #4D7C0F)",
         },
         brandGreen: {
           50: "#F0FDF4",

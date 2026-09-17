@@ -113,6 +113,17 @@ export const useAttendanceQuery = () => {
   });
 };
 
+export const useAttendanceStatsQuery = () => {
+  return useQuery({
+    queryKey: ['attendance-stats'],
+    queryFn: async () => {
+      const res = await attendanceService.getStats();
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
 export const usePunchMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({

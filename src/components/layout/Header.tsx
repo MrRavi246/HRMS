@@ -9,6 +9,7 @@ import {
   ChevronDown,
   UserCheck,
   LogOut,
+  User,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -16,11 +17,13 @@ export const Header: React.FC = () => {
   const {
     currentUser,
     activeTab,
+    setActiveTab,
     activeRole,
     isCheckedIn,
     handleToggleCheckIn,
     workingSeconds,
     logout,
+    setModalState,
   } = useHRMS();
 
   const [showRoleMenu, setShowRoleMenu] = useState(false);
@@ -147,7 +150,7 @@ export const Header: React.FC = () => {
             style={
               isCheckedIn
                 ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
-                : { backgroundColor: '#A3E635', color: '#111214' }
+                : { backgroundColor: 'var(--accent, #A3E635)', color: 'var(--accent-fg, #111214)' }
             }
           >
             {isCheckedIn ? 'Clock Out' : 'Clock In'}
@@ -198,41 +201,117 @@ export const Header: React.FC = () => {
           )}
         </div>
 
-        {/* Current User Profile Popover */}
+        {/* Current User Profile Pill (Matches UI screenshot: Avatar + Name + Chevron in one pill) */}
         <div className="relative">
-          <button
-            onClick={() => setShowRoleMenu(!showRoleMenu)}
-            className="flex items-center gap-2 pl-1 pr-2.5 py-1 bg-white border border-border rounded-full hover:bg-slate-50 transition-all shadow-xs cursor-pointer"
-          >
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="w-7 h-7 rounded-full object-cover ring-1 ring-[#A3E635]"
-            />
-            <span className="text-xs font-bold text-primaryText truncate max-w-[90px]">
+          <div className="flex items-center bg-white border border-border rounded-full hover:bg-slate-50 transition-all shadow-xs pl-1 pr-2.5 py-1 gap-2">
+            {/* Click avatar directly to open Profile view & edit modal */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowRoleMenu(false);
+                setModalState((prev) => ({ ...prev, viewProfile: true }));
+              }}
+              className="relative rounded-full focus:outline-none focus:ring-2 focus:ring-[#A3E635] cursor-pointer group/avatar shrink-0"
+              title="Click profile picture to view profile & edit basic info"
+            >
+              <img
+                src={currentUser.avatar}
+                alt={currentUser.name}
+                className="w-7 h-7 rounded-full object-cover ring-2 ring-[#A3E635] group-hover/avatar:scale-105 transition-transform"
+              />
+            </button>
+
+            {/* User First Name (Clicking also opens Profile modal) */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowRoleMenu(false);
+                setModalState((prev) => ({ ...prev, viewProfile: true }));
+              }}
+              className="text-xs font-bold text-primaryText truncate max-w-[90px] text-left hover:text-blue-600 transition-colors cursor-pointer"
+              title="Click to view profile & edit basic info"
+            >
               {currentUser.name.split(' ')[0]}
-            </span>
-            <ChevronDown className="w-3 h-3 text-slate-400" />
-          </button>
+            </button>
+
+            {/* Chevron toggle inside the pill */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowRoleMenu(!showRoleMenu);
+              }}
+              className="p-0.5 -mr-1 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+              title="More account options"
+            >
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${showRoleMenu ? 'rotate-180 text-slate-800' : ''}`}
+              />
+            </button>
+          </div>
 
           {showRoleMenu && (
-            <div className="absolute right-0 mt-2 w-64 bg-white rounded-3xl border border-border shadow-dropdown p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-slate-50 border border-slate-100 mb-2">
+            <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-3xl border border-border shadow-dropdown p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div
+                onClick={() => {
+                  setShowRoleMenu(false);
+                  setModalState((prev) => ({ ...prev, viewProfile: true }));
+                }}
+                className="flex items-center gap-2.5 p-2 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100 transition-colors mb-2 cursor-pointer group"
+                title="Click to view & edit profile"
+              >
                 <img
                   src={currentUser.avatar}
                   alt={currentUser.name}
-                  className="w-10 h-10 rounded-full object-cover ring-1 ring-white"
+                  className="w-10 h-10 rounded-full object-cover ring-1 ring-white group-hover:scale-105 transition-transform"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-primaryText truncate">{currentUser.name}</p>
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold text-primaryText truncate">{currentUser.name}</p>
+                    <span className="text-[10px] text-blue-600 font-bold group-hover:underline">Edit ↗</span>
+                  </div>
                   <p className="text-[10px] text-slate-500 font-mono truncate">{currentUser.email}</p>
-                  <span className="inline-block text-[9px] font-black uppercase tracking-wider bg-[#111214] text-[#A3E635] px-2 py-0.5 rounded-md mt-1">
+                  <span
+                    className="inline-block text-[9px] font-black uppercase tracking-wider bg-[#111214] px-2 py-0.5 rounded-md mt-1"
+                    style={{ color: 'var(--accent, #A3E635)' }}
+                  >
                     {activeRole.replace('_', ' ')}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-slate-100">
+              <div className="pt-2 border-t border-slate-100 space-y-1">
+                <button
+                  onClick={() => {
+                    setShowRoleMenu(false);
+                    setModalState((prev) => ({ ...prev, viewProfile: true }));
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-between transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <User className="w-3.5 h-3.5 text-[#65A30D]" />
+                    <span>View & Edit Profile</span>
+                  </div>
+                  <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full">
+                    Basic Info
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setShowRoleMenu(false);
+                    setActiveTab('settings');
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-between transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <Settings className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Appearance & Settings</span>
+                  </div>
+                </button>
+
                 <button
                   onClick={() => {
                     setShowRoleMenu(false);
@@ -240,8 +319,10 @@ export const Header: React.FC = () => {
                   }}
                   className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-between transition-colors cursor-pointer"
                 >
-                  <span>Sign Out</span>
-                  <LogOut className="w-3.5 h-3.5 text-rose-500" />
+                  <div className="flex items-center gap-2">
+                    <LogOut className="w-3.5 h-3.5 text-rose-500" />
+                    <span>Sign Out</span>
+                  </div>
                 </button>
               </div>
             </div>

@@ -155,9 +155,10 @@ export const FynixDashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* LIME-GREEN HERO CARD (Col span 4) */}
         <div
-          className="lg:col-span-4 rounded-3xl p-6 lg:p-7 relative overflow-hidden shadow-soft flex flex-col justify-between text-primaryText min-h-[220px]"
+          className="lg:col-span-4 rounded-3xl p-6 lg:p-7 relative overflow-hidden shadow-soft flex flex-col justify-between min-h-[220px]"
           style={{
-            background: 'linear-gradient(135deg, #B7F544 0%, #8BE01A 50%, #40C034 100%)',
+            background: 'var(--accent-gradient)',
+            color: 'var(--accent-fg)',
           }}
         >
           {/* Organic wave graphic */}
@@ -165,13 +166,13 @@ export const FynixDashboard: React.FC = () => {
             <svg width="220" height="180" viewBox="0 0 220 180" fill="none">
               <path
                 d="M10 180C40 120 120 160 160 100C200 40 240 60 260 0"
-                stroke="#111318"
+                stroke="currentColor"
                 strokeWidth="14"
                 strokeLinecap="round"
               />
               <path
                 d="M40 180C70 130 140 170 180 110C220 50 250 70 270 10"
-                stroke="#111318"
+                stroke="currentColor"
                 strokeWidth="8"
                 strokeLinecap="round"
               />

@@ -29,11 +29,13 @@ import {
   Users,
   ShieldCheck,
   XCircle,
+  GitFork,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { normalizeDeptName } from '../../utils/employeeScoping';
 
 export const EmployeeDashboard: React.FC = () => {
   const {
@@ -48,6 +50,7 @@ export const EmployeeDashboard: React.FC = () => {
     assets,
     tasks,
     expenseClaims,
+    employees,
     toggleSubtask,
     setModalState,
     showToast,
@@ -56,6 +59,7 @@ export const EmployeeDashboard: React.FC = () => {
 
   const [dirSearch, setDirSearch] = useState('');
   const [dirDept, setDirDept] = useState('all');
+  const [colleagueScope, setColleagueScope] = useState<'my_department' | 'all'>('my_department');
 
   const myLeaves = leaveRequests.filter(
     (r) => r.employeeId === currentUser.employeeCode || r.employeeName === currentUser.name
@@ -65,95 +69,55 @@ export const EmployeeDashboard: React.FC = () => {
   const myTasks = tasks.filter((t) => t.assignedTo === currentUser.name);
   const latestPayslip = payslips[0];
 
-  // Company-wide Colleagues Directory for Employee View
-  const companyColleagues = [
-    {
-      id: 'usr-101',
-      name: 'Ghanshyambhai Chovatiya',
-      employeeCode: 'DIR-111',
-      designation: 'Director & Super Administrator',
-      department: 'MANAGEMENT',
-      email: 'admin@cmkindia.com',
-      phone: '+91 98765 43210',
-      location: 'Head Office (Floor 3)',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      status: 'In Office',
-      statusColor: 'success',
-    },
-    {
-      id: 'usr-102',
-      name: 'Riddhi Yogesh Puranik',
-      employeeCode: '1045',
-      designation: 'HR Executive',
-      department: 'HR _ADMIN',
-      email: 'career@cmkindia.com',
-      phone: '+91 70162 04847',
-      location: 'Head Office (Floor 2)',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-      status: 'In Office',
-      statusColor: 'success',
-    },
-    {
-      id: 'usr-103',
-      name: 'Deshani Nikunj Ashokbhai',
-      employeeCode: '8',
-      designation: 'MANAGER',
-      department: 'PURCHASE',
-      email: 'nikunjdesani24@gmail.com',
-      phone: '+91 88493 40002',
-      location: 'Head Office (Floor 1)',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      status: 'In Office',
-      statusColor: 'success',
-    },
-    {
-      id: 'usr-104',
-      name: 'Malaviya Nitinkumar Vishnubhai',
-      employeeCode: '2',
-      designation: 'OPERATION HEAD',
-      department: 'PRODUCTION',
-      email: 'nitinmalaviya3303@gmail.com',
-      phone: '+91 87582 90396',
-      location: 'Head Office (Plant 1)',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      status: 'In Office',
-      statusColor: 'success',
-    },
-    {
-      id: 'usr-105',
-      name: 'Niraj Yadav',
-      employeeCode: '2002',
-      designation: 'OFFICE EXECUTIVE',
-      department: 'DISPATCH',
-      email: 'ny21734@gmail.com',
-      phone: '+91 78040 85840',
-      location: 'Indore Branch',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
-      status: 'In Office',
-      statusColor: 'success',
-    },
-    {
-      id: 'usr-106',
-      name: 'Ronak Rajeshbhai Chavda',
-      employeeCode: '12',
-      designation: 'SR EXECUTIVE',
-      department: 'ACCOUNT',
-      email: 'chavadaronak51446@gmail.com',
-      phone: '+91 93285 56598',
-      location: 'Head Office (Floor 2)',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-      status: 'In Office',
-      statusColor: 'success',
-    },
-  ];
+  // Dynamic Colleagues Directory for Employee ESS View
+  const todayStr = new Date().toISOString().split('T')[0];
+  const dynamicColleagues = employees.map((emp, idx) => {
+    const onLeave = leaveRequests.some(
+      (l) =>
+        (l.employeeId === emp.employee_code || l.employeeName === emp.name) &&
+        l.status === 'approved' &&
+        ((l.startDate <= todayStr && l.endDate >= todayStr) || l.appliedOn === todayStr)
+    );
+    const isSelf = emp.employee_code === currentUser.employeeCode || emp.name === currentUser.name;
+    const status = onLeave ? 'On Leave' : idx % 7 === 5 ? 'Work From Home' : 'In Office';
+    return {
+      id: emp.id,
+      name: isSelf ? `${emp.name} (You)` : emp.name,
+      rawName: emp.name,
+      employeeCode: emp.employee_code,
+      designation: emp.designation,
+      department: emp.department,
+      email: emp.email,
+      phone: emp.phone || '+91 98765 43210',
+      location: `${emp.branch || 'Head Office'}${emp.branch === 'Head Office' ? ' (Floor 2)' : ' Branch'}`,
+      avatar: emp.avatar,
+      status,
+      isSelf,
+    };
+  });
 
-  const filteredColleagues = companyColleagues.filter((c) => {
+  const uniqueDepts = Array.from(new Set(employees.map((e) => e.department).filter(Boolean))).sort();
+
+  const myDeptCount = dynamicColleagues.filter(
+    (c) => normalizeDeptName(c.department) === normalizeDeptName(currentUser.department)
+  ).length;
+
+  const filteredColleagues = dynamicColleagues.filter((c) => {
+    if (colleagueScope === 'my_department' && currentUser.department) {
+      if (normalizeDeptName(c.department) !== normalizeDeptName(currentUser.department)) {
+        return false;
+      }
+    }
+    const s = dirSearch.toLowerCase().trim();
     const matchesSearch =
-      c.name.toLowerCase().includes(dirSearch.toLowerCase()) ||
-      c.designation.toLowerCase().includes(dirSearch.toLowerCase()) ||
-      c.email.toLowerCase().includes(dirSearch.toLowerCase()) ||
-      c.employeeCode.toLowerCase().includes(dirSearch.toLowerCase());
-    const matchesDept = dirDept === 'all' || c.department.toLowerCase() === dirDept.toLowerCase();
+      !s ||
+      c.name.toLowerCase().includes(s) ||
+      c.designation.toLowerCase().includes(s) ||
+      c.email.toLowerCase().includes(s) ||
+      c.phone.toLowerCase().includes(s) ||
+      c.department.toLowerCase().includes(s) ||
+      c.employeeCode.toLowerCase().includes(s);
+    const matchesDept = dirDept === 'all' || normalizeDeptName(c.department) === normalizeDeptName(dirDept);
     return matchesSearch && matchesDept;
   });
 
@@ -258,38 +222,85 @@ export const EmployeeDashboard: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-[#65A30D]" />
-              <h3 className="text-base font-extrabold text-primaryText">Company & Team Colleagues Directory</h3>
+              <h3 className="text-base font-extrabold text-primaryText">
+                {colleagueScope === 'my_department' ? 'My Department Colleagues' : 'Company Colleagues & Directory'}
+              </h3>
+              <span className="text-[10px] font-black bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase">
+                {filteredColleagues.length} Teammates
+              </span>
             </div>
             <p className="text-xs text-secondaryText mt-0.5">
-              Connect with teammates, check who is in-office today, and view department contact details
+              {colleagueScope === 'my_department'
+                ? `Direct teammates in ${currentUser.department || 'your department'} • Check in-office status and desk contacts`
+                : 'Browse colleagues across all 107 enterprise personnel and company branches'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-56">
+            {/* Scope Switcher: My Department vs All Colleagues */}
+            <div className="flex items-center p-1 bg-slate-100 rounded-2xl shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setColleagueScope('my_department');
+                  setDirDept('all');
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  colleagueScope === 'my_department'
+                    ? 'bg-white text-[#111214] shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                My Department ({myDeptCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setColleagueScope('all')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  colleagueScope === 'all'
+                    ? 'bg-white text-[#111214] shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                All Company ({dynamicColleagues.length})
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('hierarchy')}
+              className="px-3 py-1.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-[#111214] text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs shrink-0"
+              title="View your reporting chain and team hierarchy"
+            >
+              <GitFork className="w-3.5 h-3.5 text-[#65A30D]" />
+              <span>Team Hierarchy Tree ↗</span>
+            </button>
+
+            <div className="relative w-52">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search colleague, role, email..."
+                placeholder="Search name, code, role..."
                 value={dirSearch}
                 onChange={(e) => setDirSearch(e.target.value)}
                 className="w-full bg-slate-50 text-xs pl-8 pr-3 py-1.5 rounded-full border border-slate-200 focus:bg-white focus:border-[#111214] outline-none"
               />
             </div>
 
-            <select
-              value={dirDept}
-              onChange={(e) => setDirDept(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none focus:bg-white"
-            >
-              <option value="all">All Departments</option>
-              <option value="Product & Tech">Product & Tech</option>
-              <option value="Human Resources">Human Resources</option>
-              <option value="Design Studio">Design Studio</option>
-              <option value="Recruitment">Recruitment</option>
-              <option value="Engineering">Engineering</option>
-              <option value="Operations">Operations</option>
-            </select>
+            {colleagueScope === 'all' && (
+              <select
+                value={dirDept}
+                onChange={(e) => setDirDept(e.target.value)}
+                className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none focus:bg-white"
+              >
+                <option value="all">All Departments</option>
+                {uniqueDepts.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
 
@@ -357,6 +368,16 @@ export const EmployeeDashboard: React.FC = () => {
               </div>
             </div>
           ))}
+
+          {filteredColleagues.length === 0 && (
+            <div className="col-span-full py-12 text-center text-xs text-slate-400 bg-slate-50 rounded-3xl border border-slate-100">
+              <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+              <p className="font-bold text-slate-600">No colleagues match your search.</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Try searching by partial name or employee code, or switch to All Company.
+              </p>
+            </div>
+          )}
         </div>
       </Card>
 

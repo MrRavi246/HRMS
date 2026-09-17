@@ -26,10 +26,13 @@ import {
   payrollService,
   employeeService,
   workingSiteService,
+  recruitmentService,
   BackendEmployee,
   ApiResponse,
 } from '../services/api';
 import { MASTER_EMPLOYEES } from '../data/masterEmployees';
+import { canViewEmployeeProfile } from '../utils/employeeScoping';
+import { useAuthStore } from '../store/useAuthStore';
 
 interface HRMSContextType {
   currentUser: User;
@@ -67,8 +70,12 @@ interface HRMSContextType {
   hrApproveLeave: (id: string, notes?: string) => void;
   rejectLeaveRequest: (id: string, reason?: string) => void;
   regularizeAttendance: (recordId: string, reason: string) => void;
+  approveRegularization: (recordId: string) => void;
+  rejectRegularization: (recordId: string, reason?: string) => void;
   addExpenseClaim: (claim: Omit<ExpenseClaim, 'id' | 'status' | 'submittedBy' | 'avatar'>) => void;
   approveExpenseClaim: (id: string) => void;
+  rejectExpenseClaim: (id: string, reason?: string) => void;
+  addJobOpening: (job: Omit<JobOpening, 'id' | 'applicantsCount' | 'status'>) => void;
   toggleTaskCompletion: (taskId: string) => void;
   toggleSubtask: (taskId: string, subtaskId: string) => void;
   addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => void;
@@ -91,6 +98,7 @@ interface HRMSContextType {
     createDepartment: boolean;
     editCompensation: any | null;
     viewIdCard: any | null;
+    viewProfile: boolean;
   };
   setModalState: React.Dispatch<React.SetStateAction<{
     applyLeave: boolean;
@@ -103,7 +111,11 @@ interface HRMSContextType {
     createDepartment: boolean;
     editCompensation: any | null;
     viewIdCard: any | null;
+    viewProfile: boolean;
   }>>;
+
+  // User Profile
+  updateCurrentUserData: (updated: Partial<User>) => Promise<void>;
 
   // Auth
   isAuthenticated: boolean;
@@ -749,6 +761,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const viewEmployeeDetail = (emp: BackendEmployee) => {
+    if (!canViewEmployeeProfile(currentUser, emp)) {
+      setToastMessage(`Access Restricted: You are not authorized to view ${emp.name}'s personnel dossier.`);
+      setTimeout(() => setToastMessage(null), 4000);
+      return;
+    }
     try {
       sessionStorage.setItem('selected_employee_code', String(emp.employee_code));
     } catch {}
@@ -771,6 +788,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     createDepartment: boolean;
     editCompensation: any | null;
     viewIdCard: any | null;
+    viewProfile: boolean;
   }>({
     applyLeave: false,
     regularize: null,
@@ -782,6 +800,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     createDepartment: false,
     editCompensation: null,
     viewIdCard: null,
+    viewProfile: false,
   });
 
   const [workingSites, setWorkingSites] = useState<WorkingSite[]>([
@@ -912,6 +931,71 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('hrms_auth_token', `demo_token_${role}`);
     }
     showToast(`Switched view to: ${role.replace('_', ' ').toUpperCase()}`);
+  };
+
+  const updateCurrentUserData = async (updated: Partial<User>) => {
+    // 1. Strictly enforce rule: employee CANNOT change their email
+    const { email: _disallowedEmail, ...allowedUpdates } = updated;
+
+    const nextUser: User = {
+      ...currentUser,
+      ...allowedUpdates,
+    };
+
+    // 2. Immediate state update for snappy UI
+    setCurrentUser(nextUser);
+
+    // 3. Persist across ALL local storage keys used across the app
+    try {
+      localStorage.setItem('hrms_user_data', JSON.stringify(nextUser));
+      localStorage.setItem('hrms_user', JSON.stringify(nextUser));
+    } catch (err) {
+      console.warn('Failed to write to localStorage', err);
+    }
+
+    // 4. Synchronize Zustand auth store
+    try {
+      const authStore = useAuthStore.getState();
+      if (authStore && authStore.setUser) {
+        authStore.setUser(nextUser);
+      }
+    } catch {}
+
+    // 5. Synchronize matching employee in employees master list
+    setEmployees((prev) =>
+      prev.map((emp) => {
+        const isTarget =
+          (currentUser.employeeCode && (emp.employee_code === currentUser.employeeCode || (emp as any).employeeCode === currentUser.employeeCode)) ||
+          (currentUser.id && (emp.id === currentUser.id || emp.id === currentUser.id.replace('usr-', ''))) ||
+          (currentUser.email && emp.email && emp.email.toLowerCase() === currentUser.email.toLowerCase()) ||
+          emp.name.toLowerCase() === currentUser.name.toLowerCase();
+        if (isTarget) {
+          return {
+            ...emp,
+            name: allowedUpdates.name || emp.name,
+            phone: allowedUpdates.phone || emp.phone,
+            avatar: allowedUpdates.avatar || emp.avatar,
+          };
+        }
+        return emp;
+      })
+    );
+
+    // 6. Persist to Backend API if user is logged in
+    try {
+      const token = localStorage.getItem('hrms_auth_token');
+      if (token && !token.startsWith('demo_token_')) {
+        await authService.updateProfile({
+          name: allowedUpdates.name,
+          phone: allowedUpdates.phone,
+          avatar: allowedUpdates.avatar,
+        });
+      }
+    } catch (err) {
+      console.warn('Backend profile update notice:', err);
+    }
+
+    showToast('Profile updated! Basic information saved successfully.');
   };
 
   const handleToggleCheckIn = () => {
@@ -1117,6 +1201,48 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     expenseService.updateStatus(id, 'approved').catch(() => {});
   };
 
+  const rejectExpenseClaim = (id: string, reason?: string) => {
+    setExpenseClaims((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, status: 'rejected' } : c))
+    );
+    showToast('Expense voucher declined.');
+    expenseService.updateStatus(id, 'rejected').catch(() => {});
+  };
+
+  const approveRegularization = (recordId: string) => {
+    setAttendanceRecords((prev) =>
+      prev.map((rec) =>
+        rec.id === recordId
+          ? { ...rec, regularizationStatus: 'approved', status: 'present' }
+          : rec
+      )
+    );
+    showToast('Attendance punch regularization approved.');
+  };
+
+  const rejectRegularization = (recordId: string, reason?: string) => {
+    setAttendanceRecords((prev) =>
+      prev.map((rec) =>
+        rec.id === recordId
+          ? { ...rec, regularizationStatus: 'rejected' }
+          : rec
+      )
+    );
+    showToast('Attendance regularization declined.');
+  };
+
+  const addJobOpening = (job: Omit<JobOpening, 'id' | 'applicantsCount' | 'status'>) => {
+    const newJob: JobOpening = {
+      ...job,
+      id: `job-${Date.now()}`,
+      applicantsCount: 0,
+      status: 'active',
+    };
+    setJobOpenings((prev) => [newJob, ...prev]);
+    showToast(`Job opening "${job.title}" created successfully.`);
+    recruitmentService.createJob(job).catch(() => {});
+  };
+
   const toggleTaskCompletion = (taskId: string) => {
     setTasks((prev) =>
       prev.map((t) => {
@@ -1279,7 +1405,32 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     employeeService.getEmployees().then((res) => {
       if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-        setEmployees(res.data);
+        const cachedRaw = localStorage.getItem('hrms_user_data');
+        let activeUser: any = null;
+        try {
+          if (cachedRaw) activeUser = JSON.parse(cachedRaw);
+        } catch {}
+
+        if (activeUser) {
+          const merged = res.data.map((emp) => {
+            const isSelf =
+              (activeUser.employeeCode && (emp.employee_code === activeUser.employeeCode || (emp as any).employeeCode === activeUser.employeeCode)) ||
+              (activeUser.id && (emp.id === activeUser.id || emp.id === activeUser.id.replace('usr-', ''))) ||
+              (activeUser.email && emp.email && emp.email.toLowerCase() === activeUser.email.toLowerCase());
+            if (isSelf) {
+              return {
+                ...emp,
+                name: activeUser.name || emp.name,
+                phone: activeUser.phone || emp.phone,
+                avatar: activeUser.avatar || emp.avatar,
+              };
+            }
+            return emp;
+          });
+          setEmployees(merged);
+        } else {
+          setEmployees(res.data);
+        }
       }
     }).catch(() => {});
 
@@ -1439,8 +1590,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         hrApproveLeave,
         rejectLeaveRequest,
         regularizeAttendance,
+        approveRegularization,
+        rejectRegularization,
         addExpenseClaim,
         approveExpenseClaim,
+        rejectExpenseClaim,
+        addJobOpening,
         toggleTaskCompletion,
         toggleSubtask,
         addTask,
@@ -1453,6 +1608,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addWorkingSite,
         updateEmployeeCompensation,
         updateEmployeeWorkingSite,
+        updateCurrentUserData,
       }}
     >
       {children}

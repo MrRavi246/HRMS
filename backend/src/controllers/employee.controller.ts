@@ -51,7 +51,7 @@ export class EmployeeController {
       // If regular employee editing own profile, restrict mutable fields to non-privileged contact details
       let updatePayload = req.body;
       if (!isElevated) {
-        const allowedKeys = ['phone', 'avatar'];
+        const allowedKeys = ['phone', 'avatar', 'name'];
         updatePayload = {};
         for (const key of allowedKeys) {
           if (req.body[key] !== undefined) {

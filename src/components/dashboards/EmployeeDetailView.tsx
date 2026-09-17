@@ -33,6 +33,7 @@ import {
   Sliders,
   Factory,
   Building2,
+  Lock,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -42,6 +43,7 @@ import { getExtendedEmployeeDetails, ExtendedEmployeeDetails } from '../../utils
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { BackendEmployee, employeeService } from '../../services/api';
 import { IdCardStudio } from '../idcard/IdCardStudio';
+import { canViewEmployeeProfile } from '../../utils/employeeScoping';
 
 interface EmployeeDetailViewProps {
   initialEmployeeId?: string;
@@ -49,14 +51,29 @@ interface EmployeeDetailViewProps {
 }
 
 export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialEmployeeId, onBack }) => {
-  const { selectedEmployee, setSelectedEmployee, setActiveTab, employees: contextEmployees, showToast, setModalState } = useHRMS();
+  const {
+    selectedEmployee,
+    setSelectedEmployee,
+    setActiveTab,
+    employees: contextEmployees,
+    showToast,
+    setModalState,
+    currentUser,
+    activeRole,
+  } = useHRMS();
 
-  // Active employee resolution
+  // Active employee resolution with authorization fallback
   const allEmployees = contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
   const currentEmp =
-    selectedEmployee ||
-    (initialEmployeeId ? allEmployees.find((e) => e.id === initialEmployeeId || e.employee_code === initialEmployeeId) : null) ||
-    allEmployees[1] ||
+    (selectedEmployee && canViewEmployeeProfile(currentUser, selectedEmployee) ? selectedEmployee : null) ||
+    (initialEmployeeId
+      ? allEmployees.find(
+          (e) =>
+            (e.id === initialEmployeeId || e.employee_code === initialEmployeeId) &&
+            canViewEmployeeProfile(currentUser, e)
+        )
+      : null) ||
+    allEmployees.find((e) => canViewEmployeeProfile(currentUser, e)) ||
     allEmployees[0];
 
   const [employee, setEmployee] = useState<BackendEmployee>(currentEmp);
@@ -90,19 +107,28 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   const details: ExtendedEmployeeDetails = getExtendedEmployeeDetails(employee);
 
+  // Only permit searching employees that the viewer is authorized to inspect
+  const accessibleEmployees = allEmployees.filter((e) => canViewEmployeeProfile(currentUser, e));
+
   const searchResults = searchQuery.trim()
-    ? allEmployees.filter((e) => {
-        const q = searchQuery.toLowerCase().trim();
-        return (
-          e.name.toLowerCase().includes(q) ||
-          e.employee_code.toLowerCase().includes(q) ||
-          e.department.toLowerCase().includes(q) ||
-          e.designation.toLowerCase().includes(q)
-        );
-      }).slice(0, 8)
+    ? accessibleEmployees
+        .filter((e) => {
+          const q = searchQuery.toLowerCase().trim();
+          return (
+            e.name.toLowerCase().includes(q) ||
+            e.employee_code.toLowerCase().includes(q) ||
+            e.department.toLowerCase().includes(q) ||
+            e.designation.toLowerCase().includes(q)
+          );
+        })
+        .slice(0, 8)
     : [];
 
   const handleSelectEmployee = (emp: BackendEmployee) => {
+    if (!canViewEmployeeProfile(currentUser, emp)) {
+      showToast(`Access Restricted: You are not authorized to view ${emp.name}'s dossier.`);
+      return;
+    }
     setEmployee(emp);
     setSelectedEmployee(emp);
     setSearchQuery('');
@@ -118,9 +144,35 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     if (onBack) {
       onBack();
     } else {
-      setActiveTab('employees');
+      setActiveTab(activeRole === 'department_manager' ? 'overview' : 'employees');
     }
   };
+
+  // Authorization Security Screen
+  const isAuthorized = canViewEmployeeProfile(currentUser, employee);
+  if (!isAuthorized) {
+    return (
+      <div className="min-h-[480px] flex flex-col items-center justify-center p-8 bg-white rounded-3xl border border-slate-200 text-center select-none shadow-xs">
+        <div className="w-16 h-16 rounded-3xl bg-rose-50 border-2 border-rose-200 flex items-center justify-center text-rose-600 mb-4 shadow-sm">
+          <Lock className="w-8 h-8" />
+        </div>
+        <h2 className="text-xl font-black text-slate-900 tracking-tight">Confidential Personnel Dossier</h2>
+        <p className="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed">
+          {activeRole === 'employee'
+            ? "Employee Self-Service (ESS) accounts are restricted from inspecting colleague compensation, statutory documents, and personnel records."
+            : "Department Managers may only inspect detailed personnel records for subordinates directly within their departmental squad."}
+        </p>
+        <div className="mt-6 flex items-center gap-3">
+          <button
+            onClick={handleBack}
+            className="px-5 py-2.5 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white text-xs font-bold transition-all shadow-sm"
+          >
+            ← Return to Directory
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 pb-12">
@@ -144,51 +196,53 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
         {/* Quick Employee Search & Switcher Widget */}
         <div className="flex items-center gap-2 relative">
-          <div className="relative w-72 sm:w-80 md:w-96">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setIsSearchOpen(true);
-              }}
-              onFocus={() => setIsSearchOpen(true)}
-              placeholder="Search employee (Name, Code 12, 8, 2002)..."
-              className="w-full bg-slate-50 text-xs pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium transition-all"
-            />
+          {activeRole !== 'employee' && (
+            <div className="relative w-72 sm:w-80 md:w-96">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setIsSearchOpen(true);
+                }}
+                onFocus={() => setIsSearchOpen(true)}
+                placeholder="Search employee (Name, Code 12, 8, 2002)..."
+                className="w-full bg-slate-50 text-xs pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium transition-all"
+              />
 
-            {/* Live Search Dropdown */}
-            {isSearchOpen && searchResults.length > 0 && (
-              <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 max-h-80 overflow-y-auto">
-                <div className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                  Select Employee to Inspect
-                </div>
-                {searchResults.map((resEmp) => (
-                  <button
-                    key={resEmp.id}
-                    onClick={() => handleSelectEmployee(resEmp)}
-                    className="w-full px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 text-left transition-colors border-b border-slate-50 last:border-0 cursor-pointer"
-                  >
-                    <img
-                      src={resEmp.avatar}
-                      alt={resEmp.name}
-                      className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-primaryText truncate">{resEmp.name}</span>
-                        <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-md shrink-0">
-                          {resEmp.employee_code}
-                        </span>
+              {/* Live Search Dropdown */}
+              {isSearchOpen && searchResults.length > 0 && (
+                <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 max-h-80 overflow-y-auto">
+                  <div className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                    Select Employee to Inspect
+                  </div>
+                  {searchResults.map((resEmp) => (
+                    <button
+                      key={resEmp.id}
+                      onClick={() => handleSelectEmployee(resEmp)}
+                      className="w-full px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 text-left transition-colors border-b border-slate-50 last:border-0 cursor-pointer"
+                    >
+                      <img
+                        src={resEmp.avatar}
+                        alt={resEmp.name}
+                        className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-primaryText truncate">{resEmp.name}</span>
+                          <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-md shrink-0">
+                            {resEmp.employee_code}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-secondaryText truncate">{resEmp.designation} • {resEmp.department}</p>
                       </div>
-                      <p className="text-[10px] text-secondaryText truncate">{resEmp.designation} • {resEmp.department}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <Button
             variant="outline"

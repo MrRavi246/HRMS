@@ -10,6 +10,10 @@ import {
   ArrowRight,
   Star,
   CheckCircle,
+  Building,
+  MapPin,
+  Clock,
+  X,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -17,8 +21,52 @@ import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 
 export const RecruitmentView: React.FC = () => {
-  const { jobOpenings, candidates, setModalState } = useHRMS();
+  const { jobOpenings, candidates, setModalState, addJobOpening, showToast } = useHRMS();
   const [activeFilter, setActiveFilter] = useState<string>('all');
+  const [showPostJobModal, setShowPostJobModal] = useState(false);
+
+  const [newJob, setNewJob] = useState({
+    title: '',
+    department: 'PRODUCTION',
+    location: 'Head Office Plant',
+    experience: '2-4 Years',
+    vacancies: 1,
+    salaryRange: '₹3.5 LPA - ₹5.0 LPA',
+  });
+
+  const totalApplicants = jobOpenings.reduce((sum, j) => sum + (j.applicantsCount || 0), 0) + (candidates.length * 12);
+  const aiScreenedCount = candidates.filter((c) => (c.matchScore || 0) >= 80).length;
+  const uniqueTeamsCount = Math.max(1, new Set(jobOpenings.map((j) => j.department)).size);
+
+  const filteredCandidates = candidates.filter((c) => {
+    if (activeFilter === 'all') return true;
+    return c.status.toLowerCase().includes(activeFilter.toLowerCase());
+  });
+
+  const handleCreateJob = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newJob.title.trim()) {
+      showToast('Please specify a job title.');
+      return;
+    }
+    addJobOpening({
+      title: newJob.title,
+      department: newJob.department,
+      location: newJob.location,
+      experience: newJob.experience,
+      vacancies: Number(newJob.vacancies) || 1,
+      salaryRange: newJob.salaryRange,
+    });
+    setShowPostJobModal(false);
+    setNewJob({
+      title: '',
+      department: 'PRODUCTION',
+      location: 'Head Office Plant',
+      experience: '2-4 Years',
+      vacancies: 1,
+      salaryRange: '₹3.5 LPA - ₹5.0 LPA',
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -27,21 +75,21 @@ export const RecruitmentView: React.FC = () => {
         <MetricCard
           title="Active Job Openings"
           value={jobOpenings.length}
-          subtitle="6 open positions across 3 teams"
+          subtitle={`${jobOpenings.reduce((sum, j) => sum + (j.vacancies || 1), 0)} open positions across ${uniqueTeamsCount} teams`}
           icon={Briefcase}
           accentColor="brand"
         />
         <MetricCard
           title="Total CVs Ingested"
-          value="145"
+          value={totalApplicants.toString()}
           subtitle="Naukri, LinkedIn, Career Portal"
           icon={Users}
-          trend={{ value: '28 this week', isPositive: true }}
+          trend={{ value: 'Realtime Sync', isPositive: true }}
           accentColor="purple"
         />
         <MetricCard
           title="AI Screened Matches"
-          value="42"
+          value={aiScreenedCount.toString()}
           subtitle="Match Score > 80%"
           icon={Sparkles}
           accentColor="blue"
@@ -69,8 +117,14 @@ export const RecruitmentView: React.FC = () => {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setModalState((prev) => ({ ...prev, candidateProfile: candidates[0] }))}
-          className="bg-white text-accent-800 border-none font-bold text-xs py-2 px-4 shadow-sm shrink-0"
+          onClick={() => {
+            if (candidates && candidates.length > 0) {
+              setModalState((prev) => ({ ...prev, candidateProfile: candidates[0] }));
+            } else {
+              showToast('No candidate profiles currently available for review.');
+            }
+          }}
+          className="bg-white text-accent-800 border-none font-bold text-xs py-2 px-4 shadow-sm shrink-0 cursor-pointer"
         >
           Review Top Candidate (96%)
         </Button>
@@ -80,16 +134,32 @@ export const RecruitmentView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Candidates List */}
         <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
               <h3 className="text-base font-bold text-primaryText">AI-Screened Candidates</h3>
               <p className="text-xs text-secondaryText">Ranked by algorithm match against active job descriptions</p>
             </div>
-            <Badge variant="purple" dot>{candidates.length} Profiles</Badge>
+            
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+                {['all', 'screened', 'interview', 'offered'].map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setActiveFilter(f)}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold capitalize transition-all cursor-pointer ${
+                      activeFilter === f ? 'bg-white text-[#111214] shadow-2xs' : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <Badge variant="purple" dot>{filteredCandidates.length} Profiles</Badge>
+            </div>
           </div>
 
           <div className="space-y-3">
-            {candidates.map((c) => (
+            {filteredCandidates.map((c) => (
               <div
                 key={c.id}
                 onClick={() => setModalState((prev) => ({ ...prev, candidateProfile: c }))}
@@ -132,6 +202,12 @@ export const RecruitmentView: React.FC = () => {
                 </div>
               </div>
             ))}
+
+            {filteredCandidates.length === 0 && (
+              <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
+                No candidates in the "{activeFilter}" stage. Click another filter or post a requisition.
+              </div>
+            )}
           </div>
         </Card>
 
@@ -140,7 +216,13 @@ export const RecruitmentView: React.FC = () => {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base font-bold text-primaryText">Job Openings</h3>
-              <Button size="sm" variant="secondary" icon={<Plus className="w-3 h-3" />} className="text-xs py-1">
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={<Plus className="w-3 h-3" />}
+                onClick={() => setShowPostJobModal(true)}
+                className="text-xs py-1 cursor-pointer"
+              >
                 Post Job
               </Button>
             </div>
@@ -150,10 +232,13 @@ export const RecruitmentView: React.FC = () => {
               {jobOpenings.map((job) => (
                 <div
                   key={job.id}
-                  className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5"
+                  className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 hover:border-slate-300 transition-colors"
                 >
                   <div className="flex justify-between items-start">
                     <h4 className="text-xs font-bold text-primaryText leading-snug">{job.title}</h4>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      {job.vacancies || 1} Open
+                    </span>
                   </div>
                   <p className="text-[11px] text-secondaryText">{job.department} • {job.location}</p>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-200/50 text-[11px]">
@@ -167,10 +252,137 @@ export const RecruitmentView: React.FC = () => {
 
           <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-secondaryText mt-4">
             <p className="font-semibold text-primaryText">Connected Job Boards</p>
-            <p className="text-[11px] mt-0.5">Naukri API & LinkedIn Jobs auto-sync enabled.</p>
+            <p className="text-[11px] mt-0.5">Naukri API & LinkedIn Jobs auto-sync enabled for all 6 branches.</p>
           </div>
         </Card>
       </div>
+
+      {/* Post Job Requisition Modal */}
+      {showPostJobModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-bold">
+                  <Briefcase className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-[#111318]">Create Job Requisition</h3>
+                  <p className="text-[10px] text-slate-500">Post open vacancy to ATS pipeline</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowPostJobModal(false)}
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateJob} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Job Requisition Title</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Senior CNC Operator / Quality Auditor"
+                  value={newJob.title}
+                  onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 outline-none focus:bg-white focus:border-[#111214] font-medium"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Department</label>
+                  <select
+                    value={newJob.department}
+                    onChange={(e) => setNewJob({ ...newJob, department: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-medium"
+                  >
+                    <option value="PRODUCTION">PRODUCTION</option>
+                    <option value="SALES & MARKETING">SALES & MARKETING</option>
+                    <option value="ACCOUNT">ACCOUNT</option>
+                    <option value="DISPATCH">DISPATCH</option>
+                    <option value="QC QA">QC QA</option>
+                    <option value="PURCHASE">PURCHASE</option>
+                    <option value="HR & ADMIN">HR & ADMIN</option>
+                    <option value="IT">IT</option>
+                    <option value="NPD">NPD</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Branch Plant</label>
+                  <select
+                    value={newJob.location}
+                    onChange={(e) => setNewJob({ ...newJob, location: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-medium"
+                  >
+                    <option value="Head Office Plant">Head Office Plant</option>
+                    <option value="Indore Branch">Indore Branch</option>
+                    <option value="Pune Plant">Pune Plant</option>
+                    <option value="Jaipur Facility">Jaipur Facility</option>
+                    <option value="Faridabad Works">Faridabad Works</option>
+                    <option value="Bengaluru Hub">Bengaluru Hub</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Experience Required</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 3-5 Years"
+                    value={newJob.experience}
+                    onChange={(e) => setNewJob({ ...newJob, experience: e.target.value })}
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Open Positions</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={newJob.vacancies}
+                    onChange={(e) => setNewJob({ ...newJob, vacancies: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Annual CTC / Salary Range</label>
+                <input
+                  type="text"
+                  placeholder="e.g. ₹4.5 LPA - ₹6.5 LPA"
+                  value={newJob.salaryRange}
+                  onChange={(e) => setNewJob({ ...newJob, salaryRange: e.target.value })}
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-mono"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setShowPostJobModal(false)}
+                  className="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-bold cursor-pointer shadow-xs"
+                >
+                  Publish Requisition
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

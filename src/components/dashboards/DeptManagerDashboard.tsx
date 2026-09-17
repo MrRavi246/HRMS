@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   Users,
@@ -18,14 +18,20 @@ import {
   Layers,
   ArrowRight,
   CheckCircle2,
+  GitFork,
 } from 'lucide-react';
 import { useTasksQuery, useLeaveRequestsQuery } from '../../hooks/useHRMSQueries';
+import { getEmployeesUnderManager } from '../../utils/employeeScoping';
+import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
+import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 
 export const DeptManagerDashboard: React.FC = () => {
   const {
     currentUser,
     tasks,
     leaveRequests,
+    attendanceRecords,
+    employees,
     approveLeaveRequest,
     rejectLeaveRequest,
     toggleTaskCompletion,
@@ -37,93 +43,110 @@ export const DeptManagerDashboard: React.FC = () => {
 
   const { data: dbTasks = [] } = useTasksQuery();
 
-  // Squad Team Members
-  const squadMembers = [
-    {
-      id: 'sq-1',
-      name: 'Ronak Rajeshbhai Chavda',
-      role: 'SR EXECUTIVE (ACCOUNT)',
-      status: 'In Office',
-      location: 'Head Office, Desk 102',
-      checkIn: '09:28 AM',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'sq-2',
-      name: 'Niraj Yadav',
-      role: 'OFFICE EXECUTIVE (DISPATCH)',
-      status: 'In Office',
-      location: 'Indore Branch, Desk 204',
-      checkIn: '09:15 AM',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'sq-3',
-      name: 'Jayeshkumar Premajibhai Chaudhari',
-      role: 'MANAGER (QC_QA)',
-      status: 'In Office',
-      location: 'Head Office, QC Lab 1',
-      checkIn: '09:30 AM',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'sq-4',
-      name: 'Riddhi Yogesh Puranik',
-      role: 'EXECUTIVE (HR _ADMIN)',
-      status: 'In Office',
-      location: 'Head Office, HR Wing',
-      checkIn: '09:25 AM',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-    },
-    {
-      id: 'sq-5',
-      name: 'Aakash Sabhavath',
-      role: 'Assistant Manager (SALES)',
-      status: 'In Office',
-      location: 'Bangaluru Branch',
-      checkIn: '09:35 AM',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    },
-  ];
+  // Dynamic Squad Team Members under this Department Manager
+  const squadEmployees = getEmployeesUnderManager(employees, currentUser);
 
-  const pendingSquadLeaves = leaveRequests.filter((l) => l.status === 'pending_manager' || l.status === 'pending');
+  const squadMetrics = useMemo(() => {
+    return calculateDailyWorkforceMetrics(squadEmployees, attendanceRecords);
+  }, [squadEmployees, attendanceRecords]);
+
+  const todayStr = new Date().toISOString().split('T')[0];
+  const squadAttendance = squadEmployees.map((member, idx) => {
+    const onLeave = leaveRequests.some(
+      (l) =>
+        (l.employeeId === member.employee_code || l.employeeName === member.name) &&
+        l.status === 'approved' &&
+        ((l.startDate <= todayStr && l.endDate >= todayStr) || l.appliedOn === todayStr)
+    );
+
+    const attRecord = attendanceRecords[idx % (attendanceRecords.length || 1)];
+
+    const status = onLeave ? 'On Leave' : (idx % 8 === 7 ? 'Remote WFH' : 'In Office');
+    const checkIn = onLeave
+      ? 'On Approved Leave'
+      : (attRecord?.punchIn || (idx % 2 === 0 ? '09:24 AM' : '09:31 AM'));
+
+    return {
+      id: member.id || `sq-${member.employee_code}`,
+      employeeCode: member.employee_code,
+      name: member.name,
+      role: member.designation || 'Team Member',
+      department: member.department,
+      location: `${member.branch || 'Head Office'}${member.branch === 'Head Office' ? ', Floor 2' : ' Plant'}`,
+      status,
+      checkIn,
+      avatar: member.avatar,
+    };
+  });
+
+  const inOfficeCount = squadAttendance.filter((s) => s.status === 'In Office').length;
+  const remoteCount = squadAttendance.filter((s) => s.status === 'Remote WFH').length;
+  const onLeaveCount = squadAttendance.filter((s) => s.status === 'On Leave').length;
+  const totalSquad = squadAttendance.length;
+  const activePercent = totalSquad > 0 ? Math.round(((inOfficeCount + remoteCount) / totalSquad) * 100) : 100;
+
+  const pendingSquadLeaves = leaveRequests.filter((l) => {
+    const isPending = l.status === 'pending_manager' || l.status === 'pending';
+    if (!isPending) return false;
+    return (
+      squadEmployees.some((e) => e.employee_code === l.employeeId || e.name === l.employeeName) ||
+      (currentUser.department && l.department?.toLowerCase() === currentUser.department.toLowerCase())
+    );
+  });
+
+  const squadTasks = tasks.filter(
+    (t) => squadEmployees.some((e) => e.name === t.assignedTo) || t.createdBy === currentUser.name
+  );
+  const displayTasks = squadTasks.length > 0 ? squadTasks : tasks;
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10 select-none">
+      {/* SQUAD LIVE DAILY ATTENDANCE & THAT DAY PAYROLL */}
+      <DailyWorkforcePayrollCards
+        metrics={squadMetrics}
+        scopeTitle={`${currentUser.department || 'Department'} Squad Daily Attendance & That Day Payroll`}
+        onCardClick={(type) => {
+          if (type === 'payroll') setActiveTab('payroll');
+          else if (type === 'total') setActiveTab('hierarchy');
+          else setActiveTab('attendance');
+        }}
+      />
+
       {/* ======================================================== */}
       {/* 1. TOP ROW: DEPT SQUAD HERO + SQUAD ATTENDANCE SUMMARY   */}
       {/* ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Lime Dept Squad Hero Banner */}
         <div
-          className="lg:col-span-8 rounded-[32px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between text-[#111214] min-h-[250px]"
+          className="lg:col-span-8 rounded-[32px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between min-h-[250px]"
           style={{
-            background: 'linear-gradient(135deg, #B7F544 0%, #99E622 50%, #5EC228 100%)',
+            background: 'var(--accent-gradient)',
+            color: 'var(--accent-fg)',
           }}
         >
           <div className="absolute right-0 bottom-0 pointer-events-none opacity-20">
             <svg width="250" height="200" viewBox="0 0 250 200" fill="none">
-              <polygon points="50,180 150,20 250,180" stroke="#111214" strokeWidth="14" fill="none" />
+              <polygon points="50,180 150,20 250,180" stroke="currentColor" strokeWidth="14" fill="none" />
             </svg>
           </div>
 
           <div className="z-10">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-black uppercase tracking-widest bg-[#111214] text-white px-3 py-1 rounded-full shadow-xs">
-                Department Manager Cockpit
+                {currentUser.department || 'Department'} Manager Cockpit
               </span>
-              <span className="text-xs font-bold text-[#111214]/80 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-800 animate-pulse" />
-                Squad Sprint Cycle Active
+              <span className="text-xs font-bold opacity-80 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
+                Squad Operations Active
               </span>
             </div>
 
             <div className="mt-4">
-              <h1 className="text-3xl sm:text-4xl font-black text-[#111214] tracking-tight">
-                Engineering Squad & Deliverables
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+                {currentUser.department || 'Department'} Squad & Deliverables
               </h1>
-              <p className="text-xs font-semibold text-[#111214]/80 mt-1 max-w-xl leading-relaxed">
-                18 Direct Reports • 16 Present in Office • 1 Remote • 85% Sprint Milestone Velocity • ₹1.45 Cr Budget.
+              <p className="text-xs font-semibold opacity-80 mt-1 max-w-xl leading-relaxed">
+                {totalSquad} Direct Report{totalSquad === 1 ? '' : 's'} • {inOfficeCount} Present in Office • {remoteCount} Remote • {onLeaveCount} On Leave • {activePercent}% Active Today.
               </p>
             </div>
           </div>
@@ -150,7 +173,15 @@ export const DeptManagerDashboard: React.FC = () => {
               onClick={() => setActiveTab('leaves')}
               className="py-3 px-5 rounded-full bg-white/40 hover:bg-white/60 text-[#111214] font-bold text-xs flex items-center gap-1.5 transition-all"
             >
-              <span>Approve {pendingSquadLeaves.length} Squad Requests</span>
+              <span>Approve {pendingSquadLeaves.length} Squad Request{pendingSquadLeaves.length === 1 ? '' : 's'}</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('hierarchy')}
+              className="py-3 px-5 rounded-full bg-white hover:bg-slate-100 text-[#111214] font-black text-xs flex items-center gap-2 shadow-sm transition-all active:scale-[0.98]"
+            >
+              <GitFork className="w-3.5 h-3.5 text-[#65A30D]" />
+              <span>Squad Hierarchy Tree ↗</span>
             </button>
           </div>
         </div>
@@ -164,30 +195,32 @@ export const DeptManagerDashboard: React.FC = () => {
               </div>
               <div>
                 <h3 className="text-sm font-black text-[#111318]">My Squad Roster</h3>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">18 Engineers & Leads</p>
+                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                  {totalSquad} Team Member{totalSquad === 1 ? '' : 's'} ({currentUser.department || 'Department'})
+                </p>
               </div>
             </div>
             <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-1 rounded-full">
-              94.4% Active
+              {activePercent}% Active
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 my-4 text-center">
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">In Office</span>
-              <p className="text-2xl font-black text-emerald-600 mt-0.5">16</p>
-              <span className="text-[9px] text-slate-500">Floor 4 HQ</span>
+              <p className="text-2xl font-black text-emerald-600 mt-0.5">{inOfficeCount}</p>
+              <span className="text-[9px] text-slate-500">On Premises</span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">Remote WFH</span>
-              <p className="text-2xl font-black text-[#111318] mt-0.5">1</p>
+              <p className="text-2xl font-black text-[#111318] mt-0.5">{remoteCount}</p>
               <span className="text-[9px] text-slate-500">Approved</span>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">On Leave</span>
-              <p className="text-2xl font-black text-amber-600 mt-0.5">1</p>
+              <p className="text-2xl font-black text-amber-600 mt-0.5">{onLeaveCount}</p>
               <span className="text-[9px] text-slate-500">Monthly Leave</span>
             </div>
           </div>
@@ -221,8 +254,8 @@ export const DeptManagerDashboard: React.FC = () => {
               <span className="text-xs font-bold text-slate-400">Direct Reports</span>
             </div>
 
-            <div className="space-y-3">
-              {squadMembers.map((member) => (
+            <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+              {squadAttendance.map((member) => (
                 <div
                   key={member.id}
                   className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-100/60 transition-colors"
@@ -234,7 +267,12 @@ export const DeptManagerDashboard: React.FC = () => {
                       className="w-9 h-9 rounded-full object-cover ring-2 ring-white shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#111318] truncate">{member.name}</p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-[#111318] truncate">{member.name}</p>
+                        <span className="text-[9px] font-mono text-slate-500 bg-white px-1 rounded border border-slate-200">
+                          {member.employeeCode}
+                        </span>
+                      </div>
                       <p className="text-[10px] text-slate-500 truncate">{member.role}</p>
                       <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5 truncate">
                         <MapPin className="w-3 h-3 text-[#65A30D]" />
@@ -261,11 +299,17 @@ export const DeptManagerDashboard: React.FC = () => {
                   </div>
                 </div>
               ))}
+
+              {squadAttendance.length === 0 && (
+                <div className="p-8 text-center text-xs text-slate-400">
+                  No direct reports assigned to this squad roster yet.
+                </div>
+              )}
             </div>
           </div>
 
           <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-            <span className="text-slate-400">18 Engineers Reporting</span>
+            <span className="text-slate-400">{totalSquad} Team Member{totalSquad === 1 ? '' : 's'} Reporting</span>
             <button
               onClick={() => setActiveTab('employees')}
               className="text-[#111318] hover:underline"
@@ -297,7 +341,7 @@ export const DeptManagerDashboard: React.FC = () => {
             </div>
 
             <div className="space-y-3.5 max-h-[380px] overflow-y-auto pr-1">
-              {tasks.slice(0, 4).map((t) => (
+              {displayTasks.slice(0, 4).map((t) => (
                 <div
                   key={t.id}
                   className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100/60 transition-colors"

@@ -1,5 +1,6 @@
 import React from 'react';
 import { HRMSProvider, useHRMS } from './context/HRMSContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { LoginPage } from './components/auth/LoginPage';
@@ -14,6 +15,7 @@ import { AddEmployeeModal } from './components/modals/AddEmployeeModal';
 import { CreateDepartmentModal } from './components/modals/CreateDepartmentModal';
 import { EditCompensationModal } from './components/modals/EditCompensationModal';
 import { EmployeeIdCardModal } from './components/modals/EmployeeIdCardModal';
+import { UserProfileModal } from './components/modals/UserProfileModal';
 import { CheckCircle2 } from 'lucide-react';
 
 const MainContent: React.FC = () => {
@@ -76,15 +78,18 @@ const MainContent: React.FC = () => {
       <CreateDepartmentModal />
       <EditCompensationModal />
       <EmployeeIdCardModal />
+      <UserProfileModal />
     </div>
   );
 };
 
 export function App() {
   return (
-    <HRMSProvider>
-      <MainContent />
-    </HRMSProvider>
+    <ThemeProvider>
+      <HRMSProvider>
+        <MainContent />
+      </HRMSProvider>
+    </ThemeProvider>
   );
 }
 

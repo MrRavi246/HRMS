@@ -102,6 +102,11 @@ export const authService = {
     const response = await api.get<ApiResponse<any>>('/auth/me');
     return response.data;
   },
+
+  async updateProfile(data: { name?: string; phone?: string; avatar?: string }): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>('/auth/profile', data);
+    return response.data;
+  },
 };
 
 export const employeeService = {

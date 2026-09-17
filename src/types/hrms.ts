@@ -16,6 +16,9 @@ export interface User {
   joiningDate: string;
   phone: string;
   shift: string;
+  address?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
 }
 
 export interface WorkingSite {

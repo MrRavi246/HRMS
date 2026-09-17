@@ -36,6 +36,19 @@ export class AuthController {
     }
   }
 
+  static async updateProfile(req: Request, res: Response) {
+    try {
+      if (!req.user) {
+        return sendUnauthorized(res);
+      }
+      const { name, phone, avatar } = req.body;
+      const updated = await AuthService.updateProfile(req.user.id, { name, phone, avatar });
+      return sendSuccess(res, updated, 'Profile updated successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to update profile', 500, error.message);
+    }
+  }
+
   static async logout(req: Request, res: Response) {
     try {
       if (req.user) {

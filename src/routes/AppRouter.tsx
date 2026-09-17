@@ -20,6 +20,7 @@ const SuperAdminSettingsView = lazy(() => import('../components/dashboards/Super
 const MoneedDashboard = lazy(() => import('../components/dashboards/MoneedDashboard').then((m) => ({ default: m.MoneedDashboard })));
 const AIPanel = lazy(() => import('../components/ai/AIPanel').then((m) => ({ default: m.AIPanel })));
 const EmployeeDetailView = lazy(() => import('../components/dashboards/EmployeeDetailView').then((m) => ({ default: m.EmployeeDetailView })));
+const HierarchyView = lazy(() => import('../components/dashboards/HierarchyView').then((m) => ({ default: m.HierarchyView })));
 
 const ViewLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px]">
@@ -47,6 +48,7 @@ export const TAB_ROUTES: Record<string, string> = {
   moneed_view: '/moneed',
   employee_detail: '/employee-detail',
   admin_detail: '/admin-detail',
+  hierarchy: '/hierarchy',
 };
 
 // Path to Tab mapping
@@ -67,6 +69,7 @@ export const PATH_TO_TAB: Record<string, string> = {
   '/moneed': 'moneed_view',
   '/employee-detail': 'employee_detail',
   '/admin-detail': 'admin_detail',
+  '/hierarchy': 'hierarchy',
 };
 
 export const AppRouter: React.FC = () => {
@@ -106,6 +109,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/moneed" element={<MoneedDashboard />} />
         <Route path="/employee-detail" element={<EmployeeDetailView />} />
         <Route path="/admin-detail" element={<AdminDashboard />} />
+        <Route path="/hierarchy" element={<HierarchyView />} />
         {/* Catch-all fallback */}
         <Route path="*" element={renderDashboard()} />
       </Routes>

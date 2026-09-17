@@ -39,17 +39,28 @@ export const AttendanceView: React.FC = () => {
     workingSeconds,
     handleToggleCheckIn,
     attendanceRecords,
+    employees,
   } = useHRMS();
 
   const isHRorAdmin = activeRole !== 'employee';
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
-  const [filterDept, setFilterDept] = useState<string>('all');
+  const [filterDept, setFilterDept] = useState<string>(
+    (activeRole === 'department_manager' || activeRole === 'employee') && currentUser.department
+      ? currentUser.department
+      : 'all'
+  );
 
   const [liveLogs, setLiveLogs] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [auditLog, setAuditLog] = useState<any | null>(null);
+
+  const uniqueDepartments = [
+    'all',
+    ...Array.from(new Set((employees || []).map((e) => e.department).filter(Boolean))),
+  ];
 
   const fetchAttendanceData = async () => {
     setLoading(true);
@@ -197,14 +208,30 @@ export const AttendanceView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="Present Today"
-            value={stats ? `${stats.presentCount} / ${stats.totalEmployees}` : '102 / 107'}
-            subtitle={stats ? `${Math.round((stats.presentCount / Math.max(1, stats.totalEmployees)) * 100)}% workforce on duty` : '95.3% workforce on duty'}
+            value={
+              stats
+                ? `${stats.presentCount} / ${stats.totalEmployees}`
+                : `${displayLogs.filter((l) => l.status === 'present').length} / ${employees?.length || 107}`
+            }
+            subtitle={
+              stats
+                ? `${Math.round((stats.presentCount / Math.max(1, stats.totalEmployees)) * 100)}% workforce on duty`
+                : `${Math.round(
+                    (displayLogs.filter((l) => l.status === 'present').length /
+                      Math.max(1, employees?.length || 107)) *
+                      100
+                  )}% workforce on duty`
+            }
             icon={CheckCircle}
             accentColor="brand"
           />
           <MetricCard
             title="Late Arrivals"
-            value={stats ? `${stats.lateCount} Staff` : '3 Staff'}
+            value={
+              stats
+                ? `${stats.lateCount} Staff`
+                : `${displayLogs.filter((l) => l.status === 'late').length} Staff`
+            }
             subtitle="Grace threshold exceeded (>15m)"
             icon={AlertTriangle}
             accentColor="amber"
@@ -218,7 +245,11 @@ export const AttendanceView: React.FC = () => {
           />
           <MetricCard
             title="Regularization Queue"
-            value={stats ? `${stats.pendingRegularizations} Pending` : '0 Pending'}
+            value={
+              stats
+                ? `${stats.pendingRegularizations} Pending`
+                : `${attendanceRecords.filter((r) => r.regularizationStatus === 'pending').length} Pending`
+            }
             subtitle="Require manager signoff"
             icon={FileCheck}
             accentColor="blue"
@@ -340,13 +371,16 @@ export const AttendanceView: React.FC = () => {
                 <select
                   value={filterDept}
                   onChange={(e) => setFilterDept(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none focus:bg-white"
+                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none focus:bg-white font-semibold cursor-pointer"
                 >
-                  <option value="all">All Departments</option>
-                  <option value="Product & Engineering">Product & Engineering</option>
-                  <option value="Human Resources">Human Resources</option>
-                  <option value="Engineering & Architecture">Engineering & Architecture</option>
-                  <option value="Design & Experience">Design & Experience</option>
+                  <option value="all">All Departments ({uniqueDepartments.length - 1})</option>
+                  {uniqueDepartments
+                    .filter((d) => d !== 'all')
+                    .map((dept) => (
+                      <option key={dept} value={dept}>
+                        {dept}
+                      </option>
+                    ))}
                 </select>
               </>
             )}
@@ -354,13 +388,15 @@ export const AttendanceView: React.FC = () => {
             <button
               onClick={async () => {
                 try {
-                  await exportService.downloadAttendanceCsv('February', 2026);
-                  showToast('Attendance register CSV downloaded successfully.');
+                  const currMonth = new Date().toLocaleString('en-US', { month: 'long' });
+                  const currYear = new Date().getFullYear();
+                  await exportService.downloadAttendanceCsv(currMonth, currYear);
+                  showToast(`Attendance register CSV for ${currMonth} ${currYear} downloaded successfully.`);
                 } catch (err: any) {
                   showToast('Failed to export attendance: ' + err.message);
                 }
               }}
-              className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
@@ -428,8 +464,8 @@ export const AttendanceView: React.FC = () => {
                     </td>
                     <td className="py-3.5 text-right pr-2">
                       <button
-                        onClick={() => showToast(`Audited biometric record for ${log.employeeName}`)}
-                        className="text-xs font-bold text-[#111214] hover:underline"
+                        onClick={() => setAuditLog(log)}
+                        className="text-xs font-bold text-[#111214] hover:text-brand-600 hover:underline cursor-pointer"
                       >
                         Audit ↗
                       </button>
@@ -510,6 +546,123 @@ export const AttendanceView: React.FC = () => {
           )}
         </div>
       </Card>
+      {/* Biometric Audit Detail Modal */}
+      {auditLog && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-bold">
+                  <Fingerprint className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-[#111318]">Biometric Punch Audit Record</h3>
+                  <p className="text-[10px] text-slate-500">Device terminal & GPS verification inspection</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setAuditLog(null)}
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Employee Banner */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <img
+                  src={auditLog.avatar}
+                  alt={auditLog.employeeName}
+                  className="w-11 h-11 rounded-full object-cover ring-2 ring-white"
+                />
+                <div>
+                  <h4 className="text-xs font-black text-[#111318]">{auditLog.employeeName}</h4>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    Code: <span className="font-mono font-bold text-slate-700">{auditLog.employeeCode}</span> • {auditLog.department}
+                  </p>
+                </div>
+              </div>
+              <Badge
+                variant={
+                  auditLog.status === 'present'
+                    ? 'success'
+                    : auditLog.status === 'late'
+                    ? 'warning'
+                    : 'error'
+                }
+                dot
+              >
+                {String(auditLog.status || 'present').toUpperCase()}
+              </Badge>
+            </div>
+
+            {/* Terminal & Biometric Diagnostics */}
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 block uppercase">Punch In Recorded</span>
+                <span className="text-xs font-mono font-black text-[#111318] mt-0.5 block">{auditLog.punchIn}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 block uppercase">Punch Out Recorded</span>
+                <span className="text-xs font-mono font-black text-[#111318] mt-0.5 block">{auditLog.punchOut || 'Active Shift'}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 block uppercase">Effective Hours</span>
+                <span className="text-xs font-bold text-[#111318] mt-0.5 block">{auditLog.totalHours}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 block uppercase">Overtime Credited</span>
+                <span className="text-xs font-mono font-black text-[#65A30D] mt-0.5 block">{auditLog.overtime || '0h 00m'}</span>
+              </div>
+            </div>
+
+            {/* Hardware & Terminal Trace */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">Terminal Device:</span>
+                <span className="font-mono font-bold text-slate-800 flex items-center gap-1">
+                  <ScanFace className="w-3.5 h-3.5 text-brand-600" /> {auditLog.terminal || 'Biometric Gate 01'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">Location Station:</span>
+                <span className="font-semibold text-slate-800 flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#65A30D]" /> {auditLog.location || 'Head Office Plant'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">GPS Geofence Status:</span>
+                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 text-[10px]">
+                  ✓ Coordinates Verified Within 50m
+                </span>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setAuditLog(null)}
+                className="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+              >
+                Close Record
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalState((prev) => ({ ...prev, regularize: auditLog }));
+                  setAuditLog(null);
+                }}
+                className="px-4 py-2 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              >
+                <FileCheck className="w-3.5 h-3.5 text-[#A3E635]" />
+                <span>Submit Correction / Regularize</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

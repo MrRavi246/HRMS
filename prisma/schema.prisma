@@ -6,6 +6,7 @@ datasource db {
 generator client {
   provider = "prisma-client-js"
   output   = "../backend/node_modules/.prisma/client"
+  binaryTargets = ["native"]
 }
 
 model Company {
@@ -73,6 +74,7 @@ model User {
   role        Role      @relation(fields: [roleId], references: [id])
   employee    Employee?
   auditLogs   AuditLog[]
+  preference  UserPreference?
 
   @@index([companyId])
   @@index([roleId])
@@ -607,3 +609,18 @@ model EmployeeLifecycleEvent {
   @@map("employee_lifecycle_events")
 }
 
+// ============================================================
+// USER PREFERENCE — Per-user theme & appearance settings
+// ============================================================
+model UserPreference {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  themeMode   String   @default("light") @db.VarChar(10)  // light | dark | system
+  accentColor String   @default("#A3E635") @db.VarChar(7) // 7-char hex e.g. #A3E635
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}

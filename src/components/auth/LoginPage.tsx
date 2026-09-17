@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 const loginFormSchema = z.object({
-  email: z.string().email('Please enter a valid work email address'),
+  email: z.string().min(1, 'Please enter your work email or employee code'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
   rememberMe: z.boolean().optional(),
 });
@@ -202,9 +202,9 @@ export const LoginPage: React.FC = () => {
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="email"
+                    type="text"
                     {...register('email')}
-                    placeholder="name@company.com"
+                    placeholder="Work email or employee code (e.g. 1514@cmk.com or 12)"
                     className="w-full bg-slate-50 text-xs pl-10 pr-4 py-3 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] focus:ring-1 focus:ring-[#111214] outline-none font-medium transition-all"
                   />
                 </div>

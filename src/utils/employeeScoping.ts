@@ -1,0 +1,418 @@
+import { BackendEmployee } from '../services/api';
+import { User, Role } from '../types/hrms';
+
+/**
+ * Normalizes a department string for robust comparison across variations
+ * (e.g. 'QC_QA', 'QC / QA', 'QCQA' -> 'qcqa'; 'HR _ADMIN', 'HR & Admin' -> 'hradmin')
+ */
+export const normalizeDeptName = (dept?: string): string => {
+  if (!dept) return '';
+  return dept
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]/g, '')
+    .trim();
+};
+
+/**
+ * Checks if an employee is under a given department manager
+ * (Matches direct reporting manager name or department)
+ */
+export const isEmployeeUnderManager = (
+  emp: BackendEmployee,
+  manager: { name?: string; department?: string; employeeCode?: string }
+): boolean => {
+  if (!emp) return false;
+
+  const empMgr = emp.reporting_manager?.toLowerCase().trim();
+  const mgrName = manager.name?.toLowerCase().trim();
+
+  // 1. Direct reporting manager name match
+  if (empMgr && mgrName && (empMgr === mgrName || empMgr.includes(mgrName) || mgrName.includes(empMgr))) {
+    return true;
+  }
+
+  // 2. Department match
+  if (manager.department && emp.department) {
+    const normMgrDept = normalizeDeptName(manager.department);
+    const normEmpDept = normalizeDeptName(emp.department);
+    if (normMgrDept && normEmpDept && normMgrDept === normEmpDept) {
+      return true;
+    }
+  }
+
+  // 3. Known department manager code mappings (from password.md)
+  const managerDeptOverrides: Record<string, string[]> = {
+    '8': ['purchase'], // Deshani Nikunj Ashokbhai -> Purchase
+    '71': ['dispatch'], // Rathod Aavesh Sazidbhai -> Dispatch
+    '16': ['qcqa'], // Jayeshkumar Premajibhai Chaudhari -> QC_QA
+    '4': ['production'], // Pipalava Achyut Jivrajbhai -> Production
+    '2': ['production'], // Malaviya Nitinkumar Vishnubhai -> Production
+    '14': ['store'], // Babariya Vipul Babubhai -> Store
+    '86': ['npd'], // Haresh Viradiya -> NPD
+    '10019': ['account'], // Raviraj Mandaliya -> Account
+    '1002': ['salesmarketing'], // Daxini Charmi Bharatbhai -> Sales & Marketing
+    '10003': ['salesmarketing'], // Dheeraj Kashyap -> Sales & Marketing
+    '10004': ['salesmarketing'], // Aakash Sabhavath -> Sales & Marketing
+    '1045': ['hradmin'], // Riddhi Yogesh Puranik -> HR & Admin
+    '1101': ['hradmin'], // Sonalben Rahulbhai Maru -> HR & Admin
+    '10022': ['management'], // Yogesh Sangani -> Management
+    '10016': ['it'], // Jainish Khandhar -> IT
+  };
+
+  if (manager.employeeCode && managerDeptOverrides[manager.employeeCode]) {
+    const allowedDepts = managerDeptOverrides[manager.employeeCode];
+    const normEmpDept = normalizeDeptName(emp.department);
+    if (allowedDepts.includes(normEmpDept)) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
+/**
+ * Retrieves all employees under a department manager
+ */
+export const getEmployeesUnderManager = (
+  employees: BackendEmployee[],
+  manager: { name?: string; department?: string; employeeCode?: string }
+): BackendEmployee[] => {
+  if (!Array.isArray(employees) || employees.length === 0) return [];
+  const filtered = employees.filter((emp) => isEmployeeUnderManager(emp, manager));
+  // If no match found (e.g. non-standard manager), fallback to returning all or department-level
+  if (filtered.length === 0 && manager.department) {
+    const normMgrDept = normalizeDeptName(manager.department);
+    return employees.filter((emp) => normalizeDeptName(emp.department) === normMgrDept);
+  }
+  return filtered;
+};
+
+/**
+ * Retrieves colleagues for an employee in the same department/team
+ */
+export const getColleaguesForEmployee = (
+  employees: BackendEmployee[],
+  employee: { id?: string; name?: string; department?: string; employeeCode?: string },
+  includeSelf = true
+): BackendEmployee[] => {
+  if (!Array.isArray(employees) || employees.length === 0) return [];
+  const normEmpDept = normalizeDeptName(employee.department);
+  if (!normEmpDept) return employees;
+
+  return employees.filter((emp) => {
+    if (!includeSelf && (emp.employee_code === employee.employeeCode || emp.name === employee.name)) {
+      return false;
+    }
+    return normalizeDeptName(emp.department) === normEmpDept;
+  });
+};
+
+/**
+ * Returns role-scoped employee list and descriptive metadata:
+ * - Super Admin & HR: All 107 employees across all departments
+ * - Department Manager: Employees under manager (squad / department)
+ * - Employee: Department colleagues / teammates
+ */
+export const getScopedEmployees = (
+  employees: BackendEmployee[],
+  currentUser: {
+    role?: Role | string;
+    name?: string;
+    department?: string;
+    employeeCode?: string;
+  }
+): {
+  scopedEmployees: BackendEmployee[];
+  scopeTitle: string;
+  scopeBadge: string;
+  isScoped: boolean;
+  totalCompanyCount: number;
+} => {
+  const totalCount = employees?.length || 107;
+  const role = currentUser?.role;
+
+  if (role === 'super_admin' || role === 'hr_manager') {
+    return {
+      scopedEmployees: employees,
+      scopeTitle: 'All Employees Directory',
+      scopeBadge: `${totalCount} Active Personnel`,
+      isScoped: false,
+      totalCompanyCount: totalCount,
+    };
+  }
+
+  if (role === 'department_manager') {
+    const squad = getEmployeesUnderManager(employees, currentUser);
+    const deptName = currentUser.department || 'Department';
+    return {
+      scopedEmployees: squad.length > 0 ? squad : employees,
+      scopeTitle: `${deptName} Squad Roster`,
+      scopeBadge: `${squad.length} Team Members`,
+      isScoped: true,
+      totalCompanyCount: totalCount,
+    };
+  }
+
+  if (role === 'employee') {
+    const colleagues = getColleaguesForEmployee(employees, currentUser, true);
+    const deptName = currentUser.department || 'Team';
+    return {
+      scopedEmployees: colleagues.length > 0 ? colleagues : employees,
+      scopeTitle: `${deptName} Colleagues Directory`,
+      scopeBadge: `${colleagues.length} Teammates`,
+      isScoped: true,
+      totalCompanyCount: totalCount,
+    };
+  }
+
+  return {
+    scopedEmployees: employees,
+    scopeTitle: 'All Employees Directory',
+    scopeBadge: `${totalCount} Active Personnel`,
+    isScoped: false,
+    totalCompanyCount: totalCount,
+  };
+};
+
+export interface DepartmentGroup {
+  department: string;
+  displayName: string;
+  normalizedDept: string;
+  heads: BackendEmployee[];
+  members: BackendEmployee[];
+  totalCount: number;
+}
+
+/**
+ * Returns the apex enterprise authority (Director & Managing Head)
+ */
+export const getApexAuthority = (employees: BackendEmployee[]): BackendEmployee => {
+  if (!Array.isArray(employees) || employees.length === 0) {
+    return {
+      id: 'apex-director',
+      employee_code: 'DIR-111',
+      name: 'Ghanshyambhai Chovatiya',
+      email: 'admin@cmkindia.com',
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      department: 'MANAGEMENT',
+      designation: 'Director & Super Administrator',
+      branch: 'Head Office',
+      reporting_manager: 'Board of Directors',
+      joining_date: '2020-01-01',
+      phone: '+91 98765 43210',
+      shift: 'General Shift (09:30 AM - 06:30 PM)',
+      status: 'active',
+      role: 'super_admin',
+    };
+  }
+
+  const director = employees.find(
+    (e) => e.employee_code === 'DIR-111' || e.employee_code === '111' || e.name.toLowerCase().includes('ghanshyam')
+  );
+  if (director) return director;
+
+  const superAdmin = employees.find((e) => e.role === 'super_admin');
+  if (superAdmin) return superAdmin;
+
+  return employees[0];
+};
+
+/**
+ * Known designated department head employee codes in CMK
+ */
+const KNOWN_DEPT_HEAD_CODES: Record<string, string[]> = {
+  account: ['10019'], // Raviraj Mandaliya
+  dispatch: ['71'], // Rathod Aavesh Sazidbhai
+  hradmin: ['1045', '1101'], // Riddhi Yogesh Puranik, Sonalben Rahulbhai Maru
+  it: ['10016'], // Jainish Khandhar
+  management: ['DIR-111', '10022'], // Ghanshyambhai Chovatiya, Yogesh Sangani
+  npd: ['86'], // Haresh Viradiya
+  production: ['2', '4'], // Malaviya Nitinkumar Vishnubhai, Pipalava Achyut Jivrajbhai
+  purchase: ['8'], // Deshani Nikunj Ashokbhai
+  qcqa: ['16'], // Jayeshkumar Premajibhai Chaudhari
+  salesmarketing: ['1002', '10003', '10004'], // Daxini Charmi Bharatbhai, Dheeraj Kashyap, Aakash Sabhavath
+  store: ['14'], // Babariya Vipul Babubhai
+};
+
+/**
+ * Pretty display names for departments
+ */
+export const DEPARTMENT_DISPLAY_NAMES: Record<string, string> = {
+  management: 'Executive Management',
+  production: 'Production & Manufacturing',
+  salesmarketing: 'Sales & Marketing',
+  dispatch: 'Dispatch & Logistics',
+  account: 'Accounts & Finance',
+  purchase: 'Purchase & Procurement',
+  qcqa: 'Quality Control & QA',
+  store: 'Warehouse & Inventory Store',
+  npd: 'New Product Development (NPD)',
+  hradmin: 'HR & People Operations',
+  it: 'Information Technology (IT)',
+};
+
+/**
+ * Retrieves the department heads for a given department
+ */
+export const getDepartmentHeads = (employees: BackendEmployee[], department: string): BackendEmployee[] => {
+  if (!Array.isArray(employees) || employees.length === 0) return [];
+  const normDept = normalizeDeptName(department);
+  const deptEmployees = employees.filter((e) => normalizeDeptName(e.department) === normDept);
+
+  // 1. Check known codes
+  const knownCodes = KNOWN_DEPT_HEAD_CODES[normDept] || [];
+  const matchedKnown = deptEmployees.filter((e) => e.employee_code && knownCodes.includes(e.employee_code));
+  if (matchedKnown.length > 0) return matchedKnown;
+
+  // 2. Check role / designation
+  const managerial = deptEmployees.filter((e) => {
+    const des = (e.designation || '').toUpperCase();
+    return (
+      e.role === 'department_manager' ||
+      des.includes('HEAD') ||
+      des.includes('MANAGER') ||
+      des.includes('DIRECTOR')
+    );
+  });
+  if (managerial.length > 0) return managerial;
+
+  // 3. Fallback to first employee
+  return deptEmployees.slice(0, 1);
+};
+
+/**
+ * Builds full enterprise hierarchy groups across all departments
+ */
+export const buildEnterpriseHierarchy = (employees: BackendEmployee[]): DepartmentGroup[] => {
+  if (!Array.isArray(employees)) return [];
+
+  // Group employees by normalized department
+  const deptMap: Record<string, { rawDept: string; list: BackendEmployee[] }> = {};
+  for (const emp of employees) {
+    const rawDept = emp.department || 'General';
+    const norm = normalizeDeptName(rawDept);
+    if (!deptMap[norm]) {
+      deptMap[norm] = { rawDept, list: [] };
+    }
+    deptMap[norm].list.push(emp);
+  }
+
+  // Predefined department ordering for logical top-to-bottom presentation
+  const deptOrder = [
+    'management',
+    'production',
+    'salesmarketing',
+    'dispatch',
+    'account',
+    'purchase',
+    'qcqa',
+    'store',
+    'npd',
+    'hradmin',
+    'it',
+  ];
+
+  const result: DepartmentGroup[] = [];
+
+  // Add in predefined order
+  for (const normKey of deptOrder) {
+    if (deptMap[normKey]) {
+      const { rawDept, list } = deptMap[normKey];
+      const heads = getDepartmentHeads(employees, rawDept);
+      const headCodes = new Set(heads.map((h) => h.employee_code));
+      const members = list.filter((e) => !headCodes.has(e.employee_code));
+
+      result.push({
+        department: rawDept,
+        displayName: DEPARTMENT_DISPLAY_NAMES[normKey] || rawDept,
+        normalizedDept: normKey,
+        heads,
+        members,
+        totalCount: list.length,
+      });
+      delete deptMap[normKey];
+    }
+  }
+
+  // Add any remaining departments
+  for (const [normKey, { rawDept, list }] of Object.entries(deptMap)) {
+    const heads = getDepartmentHeads(employees, rawDept);
+    const headCodes = new Set(heads.map((h) => h.employee_code));
+    const members = list.filter((e) => !headCodes.has(e.employee_code));
+
+    result.push({
+      department: rawDept,
+      displayName: DEPARTMENT_DISPLAY_NAMES[normKey] || rawDept,
+      normalizedDept: normKey,
+      heads,
+      members,
+      totalCount: list.length,
+    });
+  }
+
+  return result;
+};
+
+/**
+ * Determines whether a user has permission to view another employee's detailed profile/dossier:
+ * - Super Admin & HR Manager: Can view ALL employees ("hr can show all of them")
+ * - Department Manager: Can view THEMSELVES and their UNDERLINGS (direct reports in their department).
+ *   Cannot view superiors/Director or other departments ("department manager can show their underling")
+ * - Employee: CANNOT view anyone else ("emaployees can't see anyones").
+ */
+export const canViewEmployeeProfile = (
+  viewer?: {
+    role?: Role | string;
+    employeeCode?: string;
+    id?: string;
+    name?: string;
+    department?: string;
+  } | null,
+  targetEmployee?: BackendEmployee | null
+): boolean => {
+  if (!viewer || !targetEmployee) return false;
+
+  const role = viewer.role;
+
+  // 1. HR Manager & Super Admin: Can view all of them
+  if (role === 'super_admin' || role === 'hr_manager') {
+    return true;
+  }
+
+  // Check if viewing self
+  const isSelf = Boolean(
+    (viewer.employeeCode && targetEmployee.employee_code === viewer.employeeCode) ||
+    (viewer.id && targetEmployee.id === viewer.id) ||
+    (viewer.name && targetEmployee.name && viewer.name.toLowerCase().trim() === targetEmployee.name.toLowerCase().trim())
+  );
+
+  // 2. Department Manager: Can view themselves and their underlings (subordinates)
+  if (role === 'department_manager') {
+    if (isSelf) return true;
+
+    // Cannot view the Director / Super Admin
+    if (
+      targetEmployee.role === 'super_admin' ||
+      targetEmployee.employee_code === 'DIR-111' ||
+      targetEmployee.employee_code === '111' ||
+      (targetEmployee.designation && targetEmployee.designation.toLowerCase().includes('director')) ||
+      (targetEmployee.name && targetEmployee.name.toLowerCase().includes('ghanshyam'))
+    ) {
+      return false;
+    }
+
+    // Must be an underling in this manager's department squad
+    return isEmployeeUnderManager(targetEmployee, viewer);
+  }
+
+  // 3. Employee: Cannot view anyone else ("emaployees can't see anyones")
+  if (role === 'employee') {
+    // Only self (viewing own profile)
+    return isSelf;
+  }
+
+  return false;
+};
+
+

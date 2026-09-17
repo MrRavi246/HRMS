@@ -16,8 +16,11 @@ import {
   LogOut,
   UserCheck,
   Check,
+  GitFork,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
+
+import { getEmployeesUnderManager, getColleaguesForEmployee } from '../../utils/employeeScoping';
 
 interface MenuItem {
   id: string;
@@ -27,15 +30,32 @@ interface MenuItem {
 }
 
 export const Sidebar: React.FC = () => {
-  const { activeTab, setActiveTab, currentUser, activeRole, logout } = useHRMS();
+  const { activeTab, setActiveTab, currentUser, activeRole, logout, employees, leaveRequests } = useHRMS();
+
+  const totalHeadcount = (employees?.length || 107).toString();
+  const pendingHrLeavesCount = leaveRequests.filter(
+    (r) => r.status === 'pending_hr' || r.status === 'pending'
+  ).length;
+
+  const squadEmployees = getEmployeesUnderManager(employees, currentUser);
+  const colleagueEmployees = getColleaguesForEmployee(employees, currentUser, true);
+  const pendingSquadLeavesCount = leaveRequests.filter((l) => {
+    const isPending = l.status === 'pending_manager' || l.status === 'pending';
+    if (!isPending) return false;
+    return (
+      squadEmployees.some((e) => e.employee_code === l.employeeId || e.name === l.employeeName) ||
+      (currentUser.department && l.department?.toLowerCase() === currentUser.department.toLowerCase())
+    );
+  }).length;
 
   const superAdminMenu: MenuItem[] = [
     { id: 'overview', label: 'Executive Command', icon: LayoutDashboard },
     { id: 'admin_suite', label: 'Super Admin Center', icon: Building2, badge: 'RBAC' },
-    { id: 'employees', label: 'All Employees Directory', icon: Users, badge: '106' },
+    { id: 'employees', label: 'All Employees Directory', icon: Users, badge: totalHeadcount },
+    { id: 'hierarchy', label: 'Org Hierarchy Tree', icon: GitFork },
     { id: 'attendance', label: 'Attendance & Logs', icon: Clock },
-    { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck },
-    { id: 'payroll', label: 'Payroll & Compensation', icon: CreditCard, badge: '₹4.8Cr' },
+    { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
+    { id: 'payroll', label: 'Payroll & Compensation', icon: CreditCard, badge: '₹58.8L' },
     { id: 'recruitment', label: 'Recruitment & ATS', icon: UserCheck },
     { id: 'expenses', label: 'Expense Vouchers', icon: Receipt },
     { id: 'assets', label: 'Asset Inventory', icon: Laptop },
@@ -44,11 +64,12 @@ export const Sidebar: React.FC = () => {
 
   const hrMenu: MenuItem[] = [
     { id: 'overview', label: 'HR Operations Hub', icon: LayoutDashboard },
-    { id: 'employees', label: 'Staff Directory', icon: Users, badge: '106' },
+    { id: 'employees', label: 'Staff Directory', icon: Users, badge: totalHeadcount },
+    { id: 'hierarchy', label: 'Company Hierarchy', icon: GitFork },
     { id: 'attendance', label: 'Biometric Attendance', icon: Clock, badge: 'Live' },
-    { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: 'Review' },
+    { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },
-    { id: 'payroll', label: 'Salary Processing', icon: CreditCard },
+    { id: 'payroll', label: 'Salary Processing', icon: CreditCard, badge: '₹58.8L' },
     { id: 'expenses', label: 'Expense Claims', icon: Receipt },
     { id: 'assets', label: 'Asset Custody', icon: Laptop },
     { id: 'tasks', label: 'HR Task Tracker', icon: CheckSquare },
@@ -56,11 +77,12 @@ export const Sidebar: React.FC = () => {
 
   const deptManagerMenu: MenuItem[] = [
     { id: 'overview', label: 'Squad Dashboard', icon: LayoutDashboard },
-    { id: 'attendance', label: 'Squad Attendance', icon: Clock, badge: '18 Devs' },
+    { id: 'attendance', label: 'Squad Attendance', icon: Clock, badge: 'Active' },
     { id: 'tasks', label: 'Sprint Deliverables', icon: CheckSquare, badge: 'Active' },
-    { id: 'leaves', label: 'Squad Leave Sign-offs', icon: CalendarCheck, badge: 'Pending' },
+    { id: 'leaves', label: 'Squad Leave Sign-offs', icon: CalendarCheck, badge: pendingSquadLeavesCount > 0 ? `${pendingSquadLeavesCount}` : undefined },
     { id: 'expenses', label: 'Department Claims', icon: Receipt },
-    { id: 'employees', label: 'Team Members Roster', icon: Users },
+    { id: 'employees', label: 'Team Members Roster', icon: Users, badge: squadEmployees.length > 0 ? `${squadEmployees.length}` : undefined },
+    { id: 'hierarchy', label: 'Department Hierarchy', icon: GitFork },
   ];
 
   const employeeMenu: MenuItem[] = [
@@ -70,7 +92,8 @@ export const Sidebar: React.FC = () => {
     { id: 'payroll', label: 'My Payslips & Tax', icon: CreditCard },
     { id: 'expenses', label: 'My Expense Claims', icon: Receipt },
     { id: 'tasks', label: 'My Assigned Tasks', icon: CheckSquare },
-    { id: 'employees', label: 'Colleague Directory', icon: Users },
+    { id: 'employees', label: 'Colleague Directory', icon: Users, badge: colleagueEmployees.length > 0 ? `${colleagueEmployees.length}` : undefined },
+    { id: 'hierarchy', label: 'Team Hierarchy', icon: GitFork },
   ];
 
   const getCurrentMenu = (): MenuItem[] => {
@@ -195,7 +218,7 @@ export const Sidebar: React.FC = () => {
                     style={
                       isActive
                         ? {
-                            backgroundColor: '#111214',
+                            backgroundColor: 'var(--sidebar-active, #111214)',
                             color: '#FFFFFF',
                             boxShadow: '0 2px 8px rgba(17, 18, 20, 0.15)',
                           }
@@ -214,7 +237,13 @@ export const Sidebar: React.FC = () => {
                       </span>
                     </div>
                     {item.badge && (
-                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#A3E635] text-[#111214]">
+                      <span
+                        className="text-[9px] font-black px-1.5 py-0.5 rounded-full"
+                        style={{
+                          backgroundColor: 'var(--accent, #A3E635)',
+                          color: 'var(--accent-fg, #111214)',
+                        }}
+                      >
                         {item.badge}
                       </span>
                     )}
@@ -245,9 +274,14 @@ export const Sidebar: React.FC = () => {
                     }}
                     className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-colors ${
                       isActive
-                        ? 'bg-[#111214] text-white'
+                        ? 'text-white'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                     }`}
+                    style={
+                      isActive
+                        ? { backgroundColor: 'var(--sidebar-active, #111214)', color: '#FFFFFF' }
+                        : undefined
+                    }
                   >
                     <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                     <span>{item.label}</span>

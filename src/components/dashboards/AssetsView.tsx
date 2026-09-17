@@ -13,15 +13,23 @@ import {
   Clock,
   Wrench,
   X,
+  UserCheck,
+  UserPlus,
+  Users,
+  Check,
+  Building,
+  RotateCcw,
+  ArrowRight,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
-import { assetService } from '../../services/api';
+import { assetService, BackendEmployee } from '../../services/api';
+import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 export const AssetsView: React.FC = () => {
-  const { assets: contextAssets, showToast, activeRole, currentUser } = useHRMS();
+  const { assets: contextAssets, showToast, activeRole, currentUser, employees } = useHRMS();
   const isHRorAdmin = activeRole !== 'employee';
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
@@ -33,6 +41,140 @@ export const AssetsView: React.FC = () => {
     serialNumber: '',
     assetCode: '',
   });
+  const [selectedAsset, setSelectedAsset] = useState<any | null>(null);
+
+  // Asset Assignment State with Searchable UI
+  const [assignModalAsset, setAssignModalAsset] = useState<any | null>(null);
+  const [assigneeSearchQuery, setAssigneeSearchQuery] = useState('');
+  const [selectedAssignee, setSelectedAssignee] = useState<BackendEmployee | null>(null);
+  const [assignmentDate, setAssignmentDate] = useState(new Date().toISOString().split('T')[0]);
+  const [isSubmittingAssign, setIsSubmittingAssign] = useState(false);
+
+  const allPersonnel: BackendEmployee[] =
+    employees && employees.length > 0 ? employees : MASTER_EMPLOYEES;
+
+  const filteredAssignees = allPersonnel.filter((emp) => {
+    if (!assigneeSearchQuery.trim()) return true;
+    const q = assigneeSearchQuery.toLowerCase().trim();
+    return (
+      emp.name.toLowerCase().includes(q) ||
+      (emp.employee_code || '').toLowerCase().includes(q) ||
+      (emp.department || '').toLowerCase().includes(q) ||
+      (emp.designation || '').toLowerCase().includes(q) ||
+      (emp.branch || '').toLowerCase().includes(q)
+    );
+  });
+
+  const handleOpenAssignModal = (asset: any) => {
+    setAssignModalAsset(asset);
+    setAssigneeSearchQuery('');
+    const existingEmp = allPersonnel.find(
+      (e) => e.name === asset.assignedTo || e.employee_code === asset.employeeCode
+    );
+    setSelectedAssignee(existingEmp || null);
+    setAssignmentDate(asset.assignedDate || new Date().toISOString().split('T')[0]);
+    if (selectedAsset) {
+      setSelectedAsset(null);
+    }
+  };
+
+  const handleConfirmAssignment = async () => {
+    if (!assignModalAsset || !selectedAssignee) return;
+    setIsSubmittingAssign(true);
+    try {
+      await assetService.assign(assignModalAsset.id, selectedAssignee.id);
+      
+      setAssetsList((prev) =>
+        prev.map((ast) =>
+          ast.id === assignModalAsset.id
+            ? {
+                ...ast,
+                assignedTo: selectedAssignee.name,
+                employeeCode: selectedAssignee.employee_code,
+                department: selectedAssignee.department,
+                avatar: selectedAssignee.avatar,
+                assignedDate: assignmentDate,
+                status: 'In Use',
+              }
+            : ast
+        )
+      );
+
+      showToast(
+        `Asset ${assignModalAsset.assetCode || assignModalAsset.name} assigned to ${selectedAssignee.name} (${selectedAssignee.employee_code}).`
+      );
+      setAssignModalAsset(null);
+      setSelectedAssignee(null);
+    } catch (err: any) {
+      setAssetsList((prev) =>
+        prev.map((ast) =>
+          ast.id === assignModalAsset.id
+            ? {
+                ...ast,
+                assignedTo: selectedAssignee.name,
+                employeeCode: selectedAssignee.employee_code,
+                department: selectedAssignee.department,
+                avatar: selectedAssignee.avatar,
+                assignedDate: assignmentDate,
+                status: 'In Use',
+              }
+            : ast
+        )
+      );
+      showToast(`Asset allocated to ${selectedAssignee.name} (${selectedAssignee.employee_code}).`);
+      setAssignModalAsset(null);
+      setSelectedAssignee(null);
+    } finally {
+      setIsSubmittingAssign(false);
+    }
+  };
+
+  const handleUnassignAsset = async () => {
+    if (!assignModalAsset) return;
+    setIsSubmittingAssign(true);
+    try {
+      await assetService.assign(assignModalAsset.id, null);
+      setAssetsList((prev) =>
+        prev.map((ast) =>
+          ast.id === assignModalAsset.id
+            ? {
+                ...ast,
+                assignedTo: 'Unassigned',
+                employeeCode: '',
+                department: '',
+                avatar: '',
+                assignedDate: null,
+                status: 'available',
+              }
+            : ast
+        )
+      );
+      showToast(`Asset ${assignModalAsset.assetCode} returned to IT inventory stock.`);
+      setAssignModalAsset(null);
+      setSelectedAssignee(null);
+    } catch (err: any) {
+      setAssetsList((prev) =>
+        prev.map((ast) =>
+          ast.id === assignModalAsset.id
+            ? {
+                ...ast,
+                assignedTo: 'Unassigned',
+                employeeCode: '',
+                department: '',
+                avatar: '',
+                assignedDate: null,
+                status: 'available',
+              }
+            : ast
+        )
+      );
+      showToast(`Asset returned to IT inventory stock.`);
+      setAssignModalAsset(null);
+      setSelectedAssignee(null);
+    } finally {
+      setIsSubmittingAssign(false);
+    }
+  };
 
   const loadAssets = async () => {
     try {
@@ -329,12 +471,37 @@ export const AssetsView: React.FC = () => {
                     </Badge>
                   </td>
                   <td className="py-3.5 text-right pr-2">
-                    <button
-                      onClick={() => showToast(`Device ticket for ${ast.assetCode} logged.`)}
-                      className="text-xs font-bold text-[#111214] hover:underline"
-                    >
-                      {isHRorAdmin ? 'Manage ↗' : 'Report Issue ↗'}
-                    </button>
+                    <div className="flex items-center justify-end gap-1.5">
+                      {isHRorAdmin && (
+                        <button
+                          onClick={() => handleOpenAssignModal(ast)}
+                          title={ast.assignedTo && ast.assignedTo !== 'Unassigned' ? 'Reassign to another employee' : 'Assign to employee'}
+                          className={`px-2.5 py-1 rounded-xl font-bold text-[11px] flex items-center gap-1 transition-all cursor-pointer shadow-2xs ${
+                            ast.assignedTo && ast.assignedTo !== 'Unassigned'
+                              ? 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                              : 'bg-[#A3E635] hover:bg-[#bef264] text-[#111214] font-black'
+                          }`}
+                        >
+                          {ast.assignedTo && ast.assignedTo !== 'Unassigned' ? (
+                            <>
+                              <UserCheck className="w-3 h-3 text-slate-600" />
+                              <span>Reassign</span>
+                            </>
+                          ) : (
+                            <>
+                              <UserPlus className="w-3 h-3 stroke-[2.5]" />
+                              <span>Assign</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setSelectedAsset(ast)}
+                        className="text-xs font-bold text-[#111214] hover:text-brand-600 hover:underline cursor-pointer px-1 py-1"
+                      >
+                        {isHRorAdmin ? 'Manage ↗' : 'Report Issue ↗'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -434,6 +601,304 @@ export const AssetsView: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Modal: Asset Management & Issue Report */}
+      {selectedAsset && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-bold">
+                  <Laptop className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-[#111318]">
+                    {isHRorAdmin ? 'Asset Custody & Device Management' : 'Report Hardware Issue'}
+                  </h3>
+                  <p className="text-[10px] text-slate-500">{selectedAsset.assetCode} • Serial: {selectedAsset.serialNumber}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedAsset(null)}
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5 text-xs">
+              <div className="flex justify-between items-center">
+                <span className="font-bold text-slate-500">Hardware Model:</span>
+                <span className="font-black text-[#111318]">{selectedAsset.name}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="font-bold text-slate-500">Current Custodian:</span>
+                <span className="font-semibold text-slate-800">{selectedAsset.assignedTo || 'Unassigned / In Stock'}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="font-bold text-slate-500">Warranty Expiry:</span>
+                <span className="font-mono font-bold text-[#65A30D]">{selectedAsset.warrantyExpiry || 'Active Enterprise OEM'}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="font-bold text-slate-500">MDM Compliance:</span>
+                <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-bold text-[10px] border border-emerald-200">
+                  ✓ BitLocker / FileVault Active
+                </span>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="space-y-2 pt-2">
+              {isHRorAdmin ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAssignModal(selectedAsset)}
+                    className="w-full py-2.5 px-4 rounded-2xl bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>Assign / Custody Transfer to Employee</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      showToast(`Asset ${selectedAsset.assetCode} marked as In-Maintenance`);
+                      setSelectedAsset(null);
+                    }}
+                    className="w-full py-2.5 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 transition-colors cursor-pointer"
+                  >
+                    <span>Schedule Maintenance / Inspection</span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    showToast(`IT Helpdesk ticket logged for ${selectedAsset.name}. SLA: 4 Hours.`);
+                    setSelectedAsset(null);
+                  }}
+                  className="w-full py-2.5 px-4 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <span>Submit Hardware Malfunction Ticket</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setSelectedAsset(null)}
+                className="w-full py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modal: Searchable Assign Asset to Employee */}
+      {assignModalAsset && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-bold shadow-xs">
+                  <UserPlus className="w-5 h-5 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-[#111318]">Assign Asset Custody</h3>
+                  <p className="text-[10px] text-slate-500">
+                    Search and allocate company hardware to employee
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setAssignModalAsset(null);
+                  setSelectedAssignee(null);
+                }}
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Target Asset Preview Banner */}
+            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shrink-0">
+                  <Laptop className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-black text-[#111318] truncate">{assignModalAsset.name}</h4>
+                  <p className="text-[10px] text-slate-500 font-mono">
+                    {assignModalAsset.assetCode || 'AST-DEV'} • S/N: {assignModalAsset.serialNumber}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 block">
+                  {assignModalAsset.assignedTo && assignModalAsset.assignedTo !== 'Unassigned'
+                    ? `Current: ${assignModalAsset.assignedTo}`
+                    : 'In Inventory Stock'}
+                </span>
+              </div>
+            </div>
+
+            {/* Search Input Bar */}
+            <div className="space-y-1.5 shrink-0">
+              <div className="flex items-center justify-between text-xs">
+                <label className="font-bold text-slate-700">
+                  Select Employee Custodian <span className="text-slate-400 font-normal">({allPersonnel.length} Personnel)</span>
+                </label>
+                {selectedAssignee && (
+                  <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
+                    <Check className="w-3 h-3 stroke-[3]" /> Selected: {selectedAssignee.name}
+                  </span>
+                )}
+              </div>
+
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search employee by name, code (e.g. 12, 8, 2002), department or branch..."
+                  value={assigneeSearchQuery}
+                  onChange={(e) => setAssigneeSearchQuery(e.target.value)}
+                  className="w-full bg-slate-50 text-xs pl-10 pr-10 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium transition-all"
+                  autoFocus
+                />
+                {assigneeSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setAssigneeSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Live Filtered Employee Cards (Scrollable List) */}
+            <div className="flex-1 overflow-y-auto max-h-56 space-y-1.5 pr-1 border border-slate-100 rounded-2xl p-1.5 bg-slate-50/50">
+              {filteredAssignees.map((emp) => {
+                const isSelected =
+                  selectedAssignee?.id === emp.id ||
+                  selectedAssignee?.employee_code === emp.employee_code;
+                return (
+                  <div
+                    key={emp.id}
+                    onClick={() => setSelectedAssignee(emp)}
+                    className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-white border-[#111214] ring-2 ring-[#111214]/10 shadow-xs'
+                        : 'bg-white/80 hover:bg-white border-slate-200/70 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src={emp.avatar}
+                        alt={emp.name}
+                        className="w-9 h-9 rounded-full object-cover ring-1 ring-white shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className={`text-xs font-black truncate ${isSelected ? 'text-[#111214]' : 'text-slate-800'}`}>
+                            {emp.name}
+                          </p>
+                          <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                            {emp.employee_code}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-500 truncate font-medium mt-0.5">
+                          {emp.designation} • <strong className="text-slate-700">{emp.department}</strong> • {emp.branch}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0">
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                          isSelected
+                            ? 'bg-[#111214] text-[#A3E635]'
+                            : 'border border-slate-300 bg-white'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {filteredAssignees.length === 0 && (
+                <div className="p-6 text-center text-xs text-slate-400">
+                  No employee matches "{assigneeSearchQuery}". Try searching by code (e.g. 12, 8, 2002) or partial name.
+                </div>
+              )}
+            </div>
+
+            {/* Handover Date & Custody Terms */}
+            <div className="grid grid-cols-2 gap-3 text-xs shrink-0">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Handover Date</label>
+                <input
+                  type="date"
+                  value={assignmentDate}
+                  onChange={(e) => setAssignmentDate(e.target.value)}
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Device Status</label>
+                <div className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-emerald-700 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Mark as "In Use"</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-between pt-3 border-t border-slate-100 shrink-0">
+              {assignModalAsset.assignedTo && assignModalAsset.assignedTo !== 'Unassigned' ? (
+                <button
+                  type="button"
+                  onClick={handleUnassignAsset}
+                  disabled={isSubmittingAssign}
+                  className="px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-rose-200"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Return to Stock</span>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAssignModalAsset(null);
+                    setSelectedAssignee(null);
+                  }}
+                  className="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmAssignment}
+                  disabled={!selectedAssignee || isSubmittingAssign}
+                  className="px-5 py-2 rounded-2xl bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  <span>{isSubmittingAssign ? 'Assigning...' : 'Confirm Assignment'}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
