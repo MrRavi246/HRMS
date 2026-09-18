@@ -6,7 +6,7 @@ export class LeaveController {
   static async getBalances(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.employee?.id || 'emp-demo';
+      const employeeId = req.user!.employee?.id || '';
 
       const balances = await LeaveService.getBalances(companyId, employeeId);
       return sendSuccess(res, balances, 'Leave balances retrieved successfully');

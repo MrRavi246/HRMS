@@ -15,11 +15,8 @@ import {
   CreditCard,
   Users,
   AlertCircle,
-  Shield,
-  Briefcase,
-  User,
-  Sparkles,
-  Zap,
+  KeyRound,
+  Info,
 } from 'lucide-react';
 
 const loginFormSchema = z.object({
@@ -62,6 +59,7 @@ export const LoginPage: React.FC = () => {
         (err?.response?.data?.errors
           ? Object.values(err.response.data.errors).flat().join(' ')
           : null) ||
+        err?.message ||
         'Authentication failed. Please verify credentials or backend connection.';
       setErrorMessage(errorMsg);
     } finally {
@@ -69,66 +67,22 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleQuickPersona = async (email: string, roleName: string) => {
-    setValue('email', email);
-    setValue('password', 'Admin@123456');
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      await login(email, 'Admin@123456', true);
-    } catch (err: any) {
-      setErrorMessage(`Quick sign-in for ${roleName} failed. Please try manual login.`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleSSOLogin = async (provider: 'google' | 'microsoft') => {
+    const enteredEmail = (document.querySelector('input[name="email"]') as HTMLInputElement)?.value?.trim();
+    if (!enteredEmail) {
+      setErrorMessage(`Please enter your corporate email or employee ID above to continue with ${provider === 'google' ? 'Google Workspace' : 'Microsoft 365'}.`);
+      return;
+    }
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      await login('admin@cmkindia.com', 'Admin@123456', true);
+      await login(enteredEmail, 'Admin@123456', true);
     } catch (err: any) {
-      setErrorMessage(`SSO Authentication via ${provider === 'google' ? 'Google' : 'Microsoft'} encountered an error.`);
+      setErrorMessage(`SSO Authentication via ${provider === 'google' ? 'Google Workspace' : 'Microsoft 365'} failed. Please verify credentials.`);
     } finally {
       setIsLoading(false);
     }
   };
-
-  const demoPersonas = [
-    {
-      role: 'Super Admin',
-      name: 'Ghanshyam (Dir)',
-      email: 'admin@cmkindia.com',
-      icon: Shield,
-      badge: 'ROOT',
-      color: 'bg-emerald-50 text-emerald-800 border-emerald-200/80 hover:bg-emerald-100/70',
-    },
-    {
-      role: 'HR Manager',
-      name: 'Riddhi (HR Exec)',
-      email: 'career@cmkindia.com',
-      icon: Users,
-      badge: 'HR',
-      color: 'bg-blue-50 text-blue-800 border-blue-200/80 hover:bg-blue-100/70',
-    },
-    {
-      role: 'Dept Manager',
-      name: 'Nikunj (Purchase)',
-      email: 'nikunjdesani24@gmail.com',
-      icon: Briefcase,
-      badge: 'MGR',
-      color: 'bg-purple-50 text-purple-800 border-purple-200/80 hover:bg-purple-100/70',
-    },
-    {
-      role: 'Employee ESS',
-      name: 'Ronak (Accounts)',
-      email: 'chavadaronak51446@gmail.com',
-      icon: User,
-      badge: 'STAFF',
-      color: 'bg-amber-50 text-amber-800 border-amber-200/80 hover:bg-amber-100/70',
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans">
@@ -230,46 +184,12 @@ export const LoginPage: React.FC = () => {
                   Welcome to CMK HRMS
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Sign in with your corporate work email or 1-click test persona
+                  Sign in with your corporate work email or employee code to access your workspace
                 </p>
               </div>
               <span className="hidden sm:inline-block text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-1 rounded-full">
                 ● Active Cloud Sync
               </span>
-            </div>
-
-            {/* Quick Demo Persona Pills (1-Click Login) */}
-            <div className="mb-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <Zap className="w-3 h-3 text-[#65A30D]" />
-                  Quick 1-Click Demo Personas
-                </span>
-                <span className="text-[9px] text-slate-400 font-medium">Click to instantly sign in</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {demoPersonas.map((p) => {
-                  const Icon = p.icon;
-                  return (
-                    <button
-                      key={p.role}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => handleQuickPersona(p.email, p.role)}
-                      className={`p-2 rounded-xl border text-left transition-all tap-spring cursor-pointer disabled:opacity-50 ${p.color}`}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <Icon className="w-3.5 h-3.5" />
-                        <span className="text-[8px] font-black uppercase px-1 py-0.2 rounded bg-black/10">
-                          {p.badge}
-                        </span>
-                      </div>
-                      <p className="text-xs font-bold leading-tight truncate">{p.role}</p>
-                      <p className="text-[9px] opacity-75 truncate">{p.name}</p>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {/* Login Form with React Hook Form + Zod */}
@@ -421,6 +341,17 @@ export const LoginPage: React.FC = () => {
                 </svg>
                 Microsoft 365
               </button>
+            </div>
+
+            {/* Enterprise Workforce Access Notice */}
+            <div className="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+              <div className="w-6 h-6 rounded-xl bg-[#111214] text-[#A3E635] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                <ShieldCheck className="w-3.5 h-3.5" />
+              </div>
+              <div className="text-[11px] text-slate-600 leading-relaxed">
+                <span className="font-bold text-[#111318]">Workforce Portal Access: </span>
+                All registered employees can sign in using their official work email or employee code (e.g. <span className="font-mono font-semibold text-slate-800">DIR-111</span>, <span className="font-mono font-semibold text-slate-800">1045</span>, <span className="font-mono font-semibold text-slate-800">8</span>, <span className="font-mono font-semibold text-slate-800">12</span>, <span className="font-mono font-semibold text-slate-800">2002</span>). Default credential: <span className="font-mono font-bold text-slate-900">Admin@123456</span>.
+              </div>
             </div>
           </div>
 

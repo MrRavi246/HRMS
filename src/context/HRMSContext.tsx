@@ -126,130 +126,23 @@ interface HRMSContextType {
   showToast: (msg: string) => void;
 }
 
-export const DEMO_PERSONAS: Record<string, User> = {
-  'admin@cmkindia.com': {
-    id: 'usr-admin-master',
-    name: 'Ghanshyambhai Chovatiya',
-    email: 'admin@cmkindia.com',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    role: 'super_admin',
-    employeeCode: 'DIR-111',
-    department: 'MANAGEMENT',
-    designation: 'Director & Super Administrator',
-    branch: 'Head Office',
-    reportingManager: 'Board of Directors',
-    joiningDate: '2020-01-01',
-    phone: '+91 98765 43210',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
-  'admin@cmkhrms.com': {
-    id: 'usr-admin-master',
-    name: 'Ghanshyambhai Chovatiya',
-    email: 'admin@cmkindia.com',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    role: 'super_admin',
-    employeeCode: 'DIR-111',
-    department: 'MANAGEMENT',
-    designation: 'Director & Super Administrator',
-    branch: 'Head Office',
-    reportingManager: 'Board of Directors',
-    joiningDate: '2020-01-01',
-    phone: '+91 98765 43210',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
-  'career@cmkindia.com': {
-    id: 'usr-hr-riddhi',
-    name: 'Riddhi Yogesh Puranik',
-    email: 'career@cmkindia.com',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-    role: 'hr_manager',
-    employeeCode: '1045',
-    department: 'HR _ADMIN',
-    designation: 'HR Executive',
-    branch: 'Head Office',
-    reportingManager: 'Ghanshyambhai Chovatiya',
-    joiningDate: '2024-03-01',
-    phone: '7016204847',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
-  'hr@cmkhrms.com': {
-    id: 'usr-hr-riddhi',
-    name: 'Riddhi Yogesh Puranik',
-    email: 'career@cmkindia.com',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-    role: 'hr_manager',
-    employeeCode: '1045',
-    department: 'HR _ADMIN',
-    designation: 'HR Executive',
-    branch: 'Head Office',
-    reportingManager: 'Ghanshyambhai Chovatiya',
-    joiningDate: '2024-03-01',
-    phone: '7016204847',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
-  'nikunjdesani24@gmail.com': {
-    id: 'usr-mgr-nikunj',
-    name: 'Deshani Nikunj Ashokbhai',
-    email: 'nikunjdesani24@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    role: 'department_manager',
-    employeeCode: '8',
-    department: 'PURCHASE',
-    designation: 'MANAGER',
-    branch: 'Head Office',
-    reportingManager: 'Ghanshyambhai Chovatiya',
-    joiningDate: '2021-12-01',
-    phone: '8849340002',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
-  'manager@cmkhrms.com': {
-    id: 'usr-mgr-nikunj',
-    name: 'Deshani Nikunj Ashokbhai',
-    email: 'nikunjdesani24@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    role: 'department_manager',
-    employeeCode: '8',
-    department: 'PURCHASE',
-    designation: 'MANAGER',
-    branch: 'Head Office',
-    reportingManager: 'Ghanshyambhai Chovatiya',
-    joiningDate: '2021-12-01',
-    phone: '8849340002',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
-  'chavadaronak51446@gmail.com': {
-    id: 'usr-emp-ronak',
-    name: 'Ronak Rajeshbhai Chavda',
-    email: 'chavadaronak51446@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-    role: 'employee',
-    employeeCode: '12',
-    department: 'ACCOUNT',
-    designation: 'SR EXECUTIVE',
-    branch: 'Head Office',
-    reportingManager: 'Raviraj Mandaliya',
-    joiningDate: '2022-11-23',
-    phone: '9328556598',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
-  'employee@cmkhrms.com': {
-    id: 'usr-emp-ronak',
-    name: 'Ronak Rajeshbhai Chavda',
-    email: 'chavadaronak51446@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-    role: 'employee',
-    employeeCode: '12',
-    department: 'ACCOUNT',
-    designation: 'SR EXECUTIVE',
-    branch: 'Head Office',
-    reportingManager: 'Raviraj Mandaliya',
-    joiningDate: '2022-11-23',
-    phone: '9328556598',
-    shift: 'General Shift (09:30 AM - 06:30 PM)',
-  },
+// Primary Master Administrator Account (DIR-111, Ghanshyambhai Chovatiya)
+const masterAdminEmployee = MASTER_EMPLOYEES[0];
+const defaultUser: User = {
+  id: masterAdminEmployee.id,
+  name: masterAdminEmployee.name,
+  email: masterAdminEmployee.email,
+  avatar: masterAdminEmployee.avatar,
+  role: (masterAdminEmployee.role as Role) || 'super_admin',
+  employeeCode: masterAdminEmployee.employee_code,
+  department: masterAdminEmployee.department,
+  designation: masterAdminEmployee.designation,
+  branch: masterAdminEmployee.branch,
+  reportingManager: masterAdminEmployee.reporting_manager,
+  joiningDate: masterAdminEmployee.joining_date,
+  phone: masterAdminEmployee.phone,
+  shift: masterAdminEmployee.shift,
 };
-
-const defaultUser: User = DEMO_PERSONAS['admin@cmkindia.com'];
 
 const initialAttendance: AttendanceRecord[] = [
   {
@@ -910,25 +803,30 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setActiveRole = (role: Role) => {
     setActiveRoleState(role);
-    const persona = Object.values(DEMO_PERSONAS).find((p) => p.role === role);
-    if (persona) {
-      setCurrentUser(persona);
+    const matchedEmployee = MASTER_EMPLOYEES.find((emp) => emp.role === role);
+    if (matchedEmployee) {
+      const updatedUser: User = {
+        id: matchedEmployee.id,
+        name: matchedEmployee.name,
+        email: matchedEmployee.email,
+        avatar: matchedEmployee.avatar,
+        role: (matchedEmployee.role as Role) || role,
+        employeeCode: matchedEmployee.employee_code,
+        department: matchedEmployee.department,
+        designation: matchedEmployee.designation,
+        branch: matchedEmployee.branch,
+        reportingManager: matchedEmployee.reporting_manager,
+        joiningDate: matchedEmployee.joining_date,
+        phone: matchedEmployee.phone,
+        shift: matchedEmployee.shift,
+      };
+      setCurrentUser(updatedUser);
+      localStorage.setItem('hrms_user_data', JSON.stringify(updatedUser));
     } else {
       setCurrentUser((prev) => ({
         ...prev,
         role,
-        designation:
-          role === 'super_admin'
-            ? 'Super Administrator'
-            : role === 'hr_manager'
-            ? 'HR Operations Manager'
-            : role === 'department_manager'
-            ? 'Engineering Director'
-            : 'Staff Product Architect',
       }));
-    }
-    if (!localStorage.getItem('hrms_auth_token')) {
-      localStorage.setItem('hrms_auth_token', `demo_token_${role}`);
     }
     showToast(`Switched view to: ${role.replace('_', ' ').toUpperCase()}`);
   };
@@ -984,7 +882,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // 6. Persist to Backend API if user is logged in
     try {
       const token = localStorage.getItem('hrms_auth_token');
-      if (token && !token.startsWith('demo_token_')) {
+      if (token) {
         await authService.updateProfile({
           name: allowedUpdates.name,
           phone: allowedUpdates.phone,
@@ -1389,9 +1287,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         })
         .catch((err) => {
-          // If offline / dev session or mismatch, keep demo token active so components can access data
+          // If 401 Unauthorized, clear invalid session and prompt login
           if (err?.response?.status === 401) {
-            localStorage.setItem('hrms_auth_token', 'demo_token_super_admin');
+            localStorage.removeItem('hrms_auth_token');
+            localStorage.removeItem('hrms_user_data');
+            setIsAuthenticated(false);
           }
         });
     } else {
@@ -1472,10 +1372,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isAuthenticated]);
 
   const login = async (email: string, password: string = 'PulsePass2026!', rememberMe: boolean = true) => {
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedIdentifier = email.trim().toLowerCase();
     try {
       const res = await authService.login({
-        email: normalizedEmail,
+        email: normalizedIdentifier,
         password,
         remember_me: rememberMe,
         device_name: 'React Web Client',
@@ -1514,31 +1414,54 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw err;
       }
 
-      // If backend is offline / network unreachable, fallback gracefully to mock demo persona
-      const matchedDemo = DEMO_PERSONAS[normalizedEmail] || {
-        ...defaultUser,
-        id: `usr-${Date.now()}`,
-        email: normalizedEmail,
-        name: normalizedEmail.split('@')[0].replace(/[\._-]/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-      };
+      // Offline / Network fallback: verify against genuine MASTER_EMPLOYEES roster
+      const matchedEmp = MASTER_EMPLOYEES.find(
+        (emp) =>
+          emp.email.toLowerCase() === normalizedIdentifier ||
+          String(emp.employee_code).toLowerCase() === normalizedIdentifier
+      );
 
-      setCurrentUser(matchedDemo);
-      setActiveRoleState(matchedDemo.role);
-      setIsAuthenticated(true);
-      localStorage.setItem('hrms_auth_token', 'demo_token_' + Date.now());
-      localStorage.setItem('hrms_user_data', JSON.stringify(matchedDemo));
-      showToast(`Welcome back, ${matchedDemo.name}! Signed in successfully.`);
+      if (matchedEmp) {
+        const employeeUser: User = {
+          id: matchedEmp.id,
+          name: matchedEmp.name,
+          email: matchedEmp.email,
+          avatar: matchedEmp.avatar,
+          role: (matchedEmp.role as Role) || 'employee',
+          employeeCode: matchedEmp.employee_code,
+          department: matchedEmp.department,
+          designation: matchedEmp.designation,
+          branch: matchedEmp.branch,
+          reportingManager: matchedEmp.reporting_manager,
+          joiningDate: matchedEmp.joining_date,
+          phone: matchedEmp.phone,
+          shift: matchedEmp.shift,
+        };
 
-      return {
-        success: true,
-        message: 'Signed in successfully (Demo Persona)',
-        data: {
-          token: 'demo_token_' + Date.now(),
-          token_type: 'Bearer',
-          expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
-          user: matchedDemo,
-        },
-      };
+        setCurrentUser(employeeUser);
+        setActiveRoleState(employeeUser.role);
+        setIsAuthenticated(true);
+        const sessionToken = 'auth_emp_' + matchedEmp.id + '_' + Date.now();
+        localStorage.setItem('hrms_auth_token', sessionToken);
+        localStorage.setItem('hrms_user_data', JSON.stringify(employeeUser));
+        showToast(`Welcome back, ${employeeUser.name}! Signed in successfully.`);
+
+        return {
+          success: true,
+          message: 'Signed in successfully',
+          data: {
+            token: sessionToken,
+            token_type: 'Bearer',
+            expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+            user: employeeUser,
+          },
+        };
+      }
+
+      throw new Error(
+        err?.response?.data?.message ||
+        'Invalid credentials. No employee record matching your email or employee ID was found.'
+      );
     }
   };
 

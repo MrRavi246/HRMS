@@ -11,12 +11,23 @@ export const PayslipModal: React.FC = () => {
 
   if (!payslip) return null;
 
+  const empName = payslip.employeeName || currentUser.name;
+  const empCode = payslip.employeeCode || currentUser.employeeCode;
+  const empDesignation = payslip.designation || currentUser.designation;
+  const empDepartment = payslip.department || currentUser.department;
+  const workingDays = payslip.workingDays || 30;
+  const unpaidDays = payslip.unpaidDays || 0;
+  const payableDays = payslip.payableDays !== undefined ? payslip.payableDays : (workingDays - unpaidDays);
+  const attendancePct = payslip.attendanceRate !== undefined ? payslip.attendanceRate : Math.round((payableDays / workingDays) * 100);
+  const annualCtcVal = payslip.annualCtc || (payslip.grossSalary * 12);
+  const annualCtcStr = `₹${(annualCtcVal / 100000).toFixed(2)} LPA`;
+
   const generatePayslipHtml = () => {
     return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Payslip - ${currentUser.name} (${payslip.month} ${payslip.year})</title>
+  <title>Payslip - ${empName} (${payslip.month} ${payslip.year})</title>
   <style>
     body { font-family: 'Helvetica Neue', Arial, sans-serif; padding: 40px; color: #1e293b; max-width: 800px; margin: 0 auto; line-height: 1.5; }
     .header { border-bottom: 2px solid #0284c7; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
@@ -49,14 +60,14 @@ export const PayslipModal: React.FC = () => {
   </div>
 
   <div class="meta-grid">
-    <div><span class="label">Employee Name</span><span class="val">${currentUser.name}</span></div>
-    <div><span class="label">Employee Code</span><span class="val">${currentUser.employeeCode}</span></div>
-    <div><span class="label">Designation</span><span class="val">${currentUser.designation}</span></div>
-    <div><span class="label">Department</span><span class="val">${currentUser.department}</span></div>
-    <div><span class="label">PAN Number</span><span class="val">ABCPS1294K</span></div>
-    <div><span class="label">PF UAN</span><span class="val">101294829102</span></div>
-    <div><span class="label">Payment Mode</span><span class="val">Bank Transfer (NEFT)</span></div>
-    <div><span class="label">Payable Days</span><span class="val">30 Days</span></div>
+    <div><span class="label">Employee Name</span><span class="val">${empName}</span></div>
+    <div><span class="label">Employee Code</span><span class="val">${empCode}</span></div>
+    <div><span class="label">Designation</span><span class="val">${empDesignation}</span></div>
+    <div><span class="label">Department</span><span class="val">${empDepartment}</span></div>
+    <div><span class="label">Annual CTC</span><span class="val">${annualCtcStr}</span></div>
+    <div><span class="label">Attendance</span><span class="val">${payableDays}/${workingDays} Days (${attendancePct}%)</span></div>
+    <div><span class="label">Payment Mode</span><span class="val">${payslip.bankAccount || 'Bank Transfer (NEFT)'}</span></div>
+    <div><span class="label">Status</span><span class="val">${unpaidDays > 0 ? `${unpaidDays}d LOP Applied` : 'Full Attendance'}</span></div>
   </div>
 
   <div class="tables-container">
@@ -125,7 +136,7 @@ export const PayslipModal: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Payslip_${payslip.month}_${payslip.year}_${currentUser.employeeCode}.html`;
+    a.download = `Payslip_${payslip.month}_${payslip.year}_${empCode}.html`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -159,35 +170,37 @@ export const PayslipModal: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-white border border-slate-100 text-[11px]">
           <div>
             <span className="text-secondaryText block">Employee Name</span>
-            <strong className="text-primaryText font-semibold">{currentUser.name}</strong>
+            <strong className="text-primaryText font-semibold">{empName}</strong>
           </div>
           <div>
             <span className="text-secondaryText block">Employee Code</span>
-            <strong className="text-primaryText font-semibold">{currentUser.employeeCode}</strong>
+            <strong className="text-primaryText font-semibold">{empCode}</strong>
           </div>
           <div>
             <span className="text-secondaryText block">Designation</span>
-            <strong className="text-primaryText font-semibold">{currentUser.designation}</strong>
+            <strong className="text-primaryText font-semibold">{empDesignation}</strong>
           </div>
           <div>
             <span className="text-secondaryText block">Department</span>
-            <strong className="text-primaryText font-semibold">{currentUser.department}</strong>
+            <strong className="text-primaryText font-semibold">{empDepartment}</strong>
           </div>
           <div>
-            <span className="text-secondaryText block">PAN Number</span>
-            <strong className="text-primaryText font-mono">ABCPS1294K</strong>
-          </div>
-          <div>
-            <span className="text-secondaryText block">PF UAN</span>
-            <strong className="text-primaryText font-mono">101294829102</strong>
+            <span className="text-secondaryText block">Annual CTC</span>
+            <strong className="text-primaryText font-bold text-brand-700">{annualCtcStr}</strong>
           </div>
           <div>
             <span className="text-secondaryText block">Bank Account</span>
-            <strong className="text-primaryText font-mono">HDFC •••• 8492</strong>
+            <strong className="text-primaryText font-mono">{payslip.bankAccount || 'HDFC •••• 8492'}</strong>
           </div>
           <div>
-            <span className="text-secondaryText block">Payable Days</span>
-            <strong className="text-primaryText">31 Days (0 LOP)</strong>
+            <span className="text-secondaryText block">Attendance / Payable</span>
+            <strong className="text-primaryText font-semibold">{payableDays} / {workingDays} Days ({attendancePct}%)</strong>
+          </div>
+          <div>
+            <span className="text-secondaryText block">Attendance Status</span>
+            <strong className={unpaidDays > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
+              {unpaidDays > 0 ? `${unpaidDays} Days LOP (-₹${(payslip.lopDeduction || 0).toLocaleString()})` : '100% Present'}
+            </strong>
           </div>
         </div>
 

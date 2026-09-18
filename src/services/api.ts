@@ -27,7 +27,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.setItem('hrms_auth_token', 'demo_token_super_admin');
+      localStorage.removeItem('hrms_auth_token');
+      localStorage.removeItem('hrms_user_data');
     }
     return Promise.reject(error);
   }

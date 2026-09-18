@@ -82,8 +82,15 @@ export interface LeaveRequest {
 
 export interface PayslipItem {
   id: string;
+  employeeId?: string;
+  employeeName?: string;
+  employeeCode?: string;
+  department?: string;
+  designation?: string;
+  avatar?: string;
   month: string;
   year: number;
+  annualCtc?: number;
   grossSalary: number;
   basicSalary: number;
   hra: number;
@@ -100,8 +107,15 @@ export interface PayslipItem {
   lopDeduction?: number;
   totalDeductions?: number;
   netSalary: number;
+  workingDays?: number;
+  unpaidDays?: number;
+  payableDays?: number;
+  attendanceRate?: number;
+  remarks?: string;
   status: 'paid' | 'processed' | 'pending';
   paidOn: string;
+  bankAccount?: string;
+  salaryStructure?: any;
 }
 
 export interface LoanItem {

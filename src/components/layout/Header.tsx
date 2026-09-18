@@ -10,15 +10,10 @@ import {
   UserCheck,
   LogOut,
   Menu,
-  Shield,
-  Briefcase,
-  Users,
   User,
-  Check,
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
-import { Role } from '../../types/hrms';
 
 interface HeaderProps {
   onOpenMobileMenu?: () => void;
@@ -31,7 +26,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     activeTab,
     setActiveTab,
     activeRole,
-    setActiveRole,
     isCheckedIn,
     handleToggleCheckIn,
     workingSeconds,
@@ -163,13 +157,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
   };
 
   const { title, subtitle } = getPageTitle();
-
-  const roleOptions: { role: Role; label: string; name: string; icon: any }[] = [
-    { role: 'super_admin', label: 'Super Admin', name: 'Ghanshyambhai (Director)', icon: Shield },
-    { role: 'hr_manager', label: 'HR Manager', name: 'Riddhi (HR Executive)', icon: Users },
-    { role: 'department_manager', label: 'Dept Manager', name: 'Nikunj (Purchase Mgr)', icon: Briefcase },
-    { role: 'employee', label: 'Employee ESS', name: 'Ronak (Sr Executive)', icon: User },
-  ];
 
   return (
     <header className="px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/60 bg-white/75 backdrop-blur-xl sticky top-0 z-20 specular-top shadow-xs">
@@ -384,47 +371,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                     <span>Appearance & Settings</span>
                   </div>
                 </button>
-              </div>
-
-              {/* Interactive Role Switcher */}
-              <div className="pt-2 border-t border-slate-100 mb-2">
-                <p className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
-                  <span>Switch Active Role</span>
-                  <span className="text-[9px] text-[#65A30D] font-bold">1-Click Test</span>
-                </p>
-                <div className="space-y-1">
-                  {roleOptions.map((opt) => {
-                    const Icon = opt.icon;
-                    const isSelected = activeRole === opt.role;
-                    return (
-                      <button
-                        key={opt.role}
-                        onClick={() => {
-                          setActiveRole(opt.role);
-                          setShowRoleMenu(false);
-                        }}
-                        className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-bold transition-all tap-spring cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#111214] text-white shadow-xs'
-                            : 'hover:bg-slate-100 text-slate-700'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-[#A3E635]' : 'text-slate-400'}`} />
-                          <div className="text-left min-w-0">
-                            <p className={`text-xs font-bold leading-tight ${isSelected ? 'text-white' : 'text-[#111318]'}`}>
-                              {opt.label}
-                            </p>
-                            <p className={`text-[10px] truncate ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
-                              {opt.name}
-                            </p>
-                          </div>
-                        </div>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-[#A3E635] shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
               {/* Sign Out Button */}

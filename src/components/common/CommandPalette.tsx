@@ -15,14 +15,11 @@ import {
   Sparkles,
   Building2,
   ArrowRight,
-  Shield,
-  Briefcase,
   User,
   X,
   CornerDownLeft,
 } from 'lucide-react';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
-import { Role } from '../../types/hrms';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -32,7 +29,6 @@ interface CommandPaletteProps {
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
   const {
     setActiveTab,
-    setActiveRole,
     activeRole,
     viewEmployeeDetail,
     employees: contextEmployees,
@@ -142,54 +138,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     },
   ];
 
-  // Role Switching items
-  const roleItems = [
-    {
-      id: 'role-super_admin',
-      title: 'Switch Role: Super Administrator',
-      subtitle: 'Full enterprise control • Director Ghanshyambhai Chovatiya',
-      icon: Shield,
-      category: 'Roles',
-      action: () => {
-        setActiveRole('super_admin');
-        onClose();
-      },
-    },
-    {
-      id: 'role-hr_manager',
-      title: 'Switch Role: HR Manager',
-      subtitle: 'People operations & approvals • Riddhi Yogesh Puranik',
-      icon: Users,
-      category: 'Roles',
-      action: () => {
-        setActiveRole('hr_manager');
-        onClose();
-      },
-    },
-    {
-      id: 'role-department_manager',
-      title: 'Switch Role: Department Manager',
-      subtitle: 'Squad deliverables & leave sign-offs • Deshani Nikunj Ashokbhai',
-      icon: Briefcase,
-      category: 'Roles',
-      action: () => {
-        setActiveRole('department_manager');
-        onClose();
-      },
-    },
-    {
-      id: 'role-employee',
-      title: 'Switch Role: Employee Self-Service',
-      subtitle: 'Personal attendance, leaves & payslips • Ronak Rajeshbhai Chavda',
-      icon: User,
-      category: 'Roles',
-      action: () => {
-        setActiveRole('employee');
-        onClose();
-      },
-    },
-  ];
-
   // Employee matching
   const cleanQ = query.trim().toLowerCase();
   const matchedEmployees = cleanQ.length > 0
@@ -232,18 +180,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
       a.subtitle.toLowerCase().includes(cleanQ)
   );
 
-  const matchedRoles = roleItems.filter(
-    (r) =>
-      !cleanQ ||
-      r.title.toLowerCase().includes(cleanQ) ||
-      r.subtitle.toLowerCase().includes(cleanQ)
-  );
-
   const allFilteredItems = [
     ...matchedEmployees,
     ...matchedActions,
     ...matchedModules,
-    ...matchedRoles,
   ];
 
   const handleKeyDownList = (e: React.KeyboardEvent) => {
