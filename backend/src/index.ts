@@ -37,10 +37,10 @@ app.use(
         return callback(null, true);
       }
 
-      // In development, dynamically allow any port on localhost or 127.0.0.1
+      // In development, dynamically allow any port on localhost, 127.0.0.1, or local LAN network (Expo / physical devices)
       if (env.NODE_ENV !== 'production') {
-        const isLocalhost = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-        if (isLocalhost) {
+        const isLocalDev = /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(origin);
+        if (isLocalDev) {
           return callback(null, true);
         }
       }

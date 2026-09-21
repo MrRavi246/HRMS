@@ -65,15 +65,16 @@ export const AttendanceView: React.FC = () => {
   const fetchAttendanceData = async () => {
     setLoading(true);
     try {
-      const [attRes, statsRes] = await Promise.all([
-        attendanceService.getAttendance(),
-        attendanceService.getStats(),
-      ]);
-      if (attRes.success && Array.isArray(attRes.data)) {
-        setLiveLogs(attRes.data);
+      const attPromise = attendanceService.getAttendance();
+      const statsPromise = isHRorAdmin ? attendanceService.getStats() : attendanceService.getMyStats();
+
+      const [attResult, statsResult] = await Promise.allSettled([attPromise, statsPromise]);
+
+      if (attResult.status === 'fulfilled' && attResult.value?.success && Array.isArray(attResult.value.data)) {
+        setLiveLogs(attResult.value.data);
       }
-      if (statsRes.success && statsRes.data) {
-        setStats(statsRes.data);
+      if (statsResult.status === 'fulfilled' && statsResult.value?.success && statsResult.value.data) {
+        setStats(statsResult.value.data);
       }
     } catch (err) {
       console.error('Failed to load attendance logs:', err);
@@ -268,14 +269,14 @@ export const AttendanceView: React.FC = () => {
             />
             <MetricCard
               title="Monthly Present Days"
-              value="22 / 24 Days"
-              subtitle="91.6% attendance rate"
+              value={stats?.daysPresent !== undefined ? `${stats.daysPresent} Days` : '22 / 24 Days'}
+              subtitle="Current month attendance"
               icon={CheckCircle}
               accentColor="purple"
             />
             <MetricCard
               title="Late Marks (This Month)"
-              value={stats ? `${stats.lateCount} Incidents` : '0 Incidents'}
+              value={stats?.lateDays !== undefined ? `${stats.lateDays} Incidents` : (stats?.lateCount !== undefined ? `${stats.lateCount} Staff` : '0 Incidents')}
               subtitle="Grace period monitored"
               icon={AlertTriangle}
               accentColor="amber"
@@ -437,15 +438,15 @@ export const AttendanceView: React.FC = () => {
                     <td className="py-3.5 font-medium text-slate-600">{log.department}</td>
                     <td className="py-3.5 font-mono font-bold text-primaryText">{log.punchIn}</td>
                     <td className="py-3.5 font-mono text-secondaryText">{log.punchOut}</td>
-                    <td className="py-3.5 font-bold text-primaryText">{log.totalHours}</td>
-                    <td className="py-3.5 font-mono text-[#65A30D] font-bold">{log.overtime}</td>
+                    <td className="py-3.5 font-bold text-primaryText">{log.workingHours || log.totalHours || '0 hrs'}</td>
+                    <td className="py-3.5 font-mono text-[#65A30D] font-bold">{log.overtime || '0h 00m'}</td>
                     <td className="py-3.5">
                       <div className="flex items-center gap-1.5 text-secondaryText">
                         <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
                         <span className="truncate max-w-[150px]">{log.location}</span>
                       </div>
                       <span className="text-[9px] text-slate-400 flex items-center gap-1 mt-0.5">
-                        <ScanFace className="w-2.5 h-2.5" /> {log.terminal}
+                        <ScanFace className="w-2.5 h-2.5" /> {log.terminal || 'Biometric Terminal'}
                       </span>
                     </td>
                     <td className="py-3.5">
@@ -475,7 +476,7 @@ export const AttendanceView: React.FC = () => {
               </tbody>
             </table>
           ) : (
-            /* Employee View: Shows ONLY Logged-in Employee Personal Logs */
+            /* Employee View: Shows Logged-in Employee Personal Logs */
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
@@ -490,16 +491,16 @@ export const AttendanceView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {attendanceRecords.map((rec) => (
+                {(liveLogs.length > 0 ? liveLogs : attendanceRecords).map((rec) => (
                   <tr key={rec.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 pl-2 font-bold text-primaryText">{rec.date}</td>
-                    <td className="py-3.5 font-mono font-bold text-[#111318]">{rec.punchIn}</td>
-                    <td className="py-3.5 font-mono text-secondaryText">{rec.punchOut}</td>
-                    <td className="py-3.5 font-bold text-primaryText">{rec.workingHours}</td>
+                    <td className="py-3.5 font-mono font-bold text-[#111318]">{rec.punchIn || '--:--'}</td>
+                    <td className="py-3.5 font-mono text-secondaryText">{rec.punchOut || '--:--'}</td>
+                    <td className="py-3.5 font-bold text-primaryText">{rec.workingHours || rec.totalHours || '0 hrs'}</td>
                     <td className="py-3.5">
                       <div className="flex items-center gap-1.5 text-secondaryText">
                         <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
-                        <span>{rec.location}</span>
+                        <span>{rec.location || 'Office Terminal'}</span>
                       </div>
                     </td>
                     <td className="py-3.5">
@@ -513,7 +514,7 @@ export const AttendanceView: React.FC = () => {
                         }
                         dot
                       >
-                        {rec.status.toUpperCase()}
+                        {(rec.status || 'present').toUpperCase()}
                       </Badge>
                     </td>
                     <td className="py-3.5">

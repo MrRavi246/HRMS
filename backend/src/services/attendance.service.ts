@@ -278,14 +278,37 @@ export class AttendanceService {
   static async getTodayStatus(companyId: string, employeeId: string) {
     const today = this.getISTDate();
 
-    const record = await prisma.attendance.findUnique({
-      where: {
-        employeeId_date: {
-          employeeId,
-          date: today,
+    const [record, employee] = await Promise.all([
+      prisma.attendance.findUnique({
+        where: {
+          employeeId_date: {
+            employeeId,
+            date: today,
+          },
         },
-      },
-    });
+      }),
+      prisma.employee.findUnique({
+        where: { id: employeeId },
+        select: { shift: true, branch: true, workingSite: true },
+      }),
+    ]);
+
+    let elapsedSeconds = 0;
+    if (record?.punchIn && !record?.punchOut) {
+      const punchInMinutes = this.parseTimeToMinutes(record.punchIn);
+      const nowTimeStr = this.getISTTimeString();
+      const nowMinutes = this.parseTimeToMinutes(nowTimeStr);
+      let diffMinutes = nowMinutes - punchInMinutes;
+      if (diffMinutes < 0) diffMinutes += 24 * 60;
+      elapsedSeconds = diffMinutes * 60;
+    } else if (record?.workingHours) {
+      const parts = record.workingHours.match(/(\d+)\s*h\s*(\d+)?/i);
+      if (parts) {
+        const hrs = parseInt(parts[1], 10) || 0;
+        const mins = parseInt(parts[2], 10) || 0;
+        elapsedSeconds = hrs * 3600 + mins * 60;
+      }
+    }
 
     return {
       isCheckedIn: !!record && !record.punchOut,
@@ -293,6 +316,76 @@ export class AttendanceService {
       punchOut: record?.punchOut || null,
       workingHours: record?.workingHours || '0 hrs',
       status: record?.status || 'not_punched',
+      shift: employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+      quotaSeconds: 9 * 3600,
+      elapsedSeconds,
+      station: record?.location || (employee ? `${employee.branch} (${employee.workingSite || 'Office'})` : 'Head Office'),
+    };
+  }
+
+  /**
+   * Personal attendance statistics for self-service employee portal
+   * Strictly returns only personal data and never leaks company payroll or financials
+   */
+  static async getMyStats(companyId: string, employeeId: string) {
+    const today = this.getISTDate();
+    const currentYear = today.getUTCFullYear();
+    const currentMonth = today.getUTCMonth();
+
+    const startOfMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
+    const endOfMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0, 23, 59, 59, 999));
+
+    const records = await prisma.attendance.findMany({
+      where: {
+        companyId,
+        employeeId,
+        date: {
+          gte: startOfMonth,
+          lte: endOfMonth,
+        },
+      },
+    });
+
+    let daysPresent = 0;
+    let lateDays = 0;
+    let absentDays = 0;
+    let totalWorkingMinutes = 0;
+
+    for (const rec of records) {
+      if (rec.status === 'present') {
+        daysPresent++;
+      } else if (rec.status === 'late') {
+        lateDays++;
+        daysPresent++;
+      } else if (rec.status === 'absent') {
+        absentDays++;
+      }
+
+      if (rec.punchIn && rec.punchOut) {
+        const inMin = this.parseTimeToMinutes(rec.punchIn);
+        const outMin = this.parseTimeToMinutes(rec.punchOut);
+        let diff = outMin - inMin;
+        if (diff < 0) diff += 24 * 60;
+        totalWorkingMinutes += diff;
+      }
+    }
+
+    const workingHoursThisMonth = Math.round((totalWorkingMinutes / 60) * 10) / 10;
+
+    const pendingRegularizations = await prisma.attendance.count({
+      where: {
+        companyId,
+        employeeId,
+        regularizationStatus: 'pending',
+      },
+    });
+
+    return {
+      daysPresent,
+      lateDays,
+      absentDays,
+      workingHoursThisMonth,
+      pendingRegularizations,
     };
   }
 

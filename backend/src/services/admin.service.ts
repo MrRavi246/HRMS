@@ -586,4 +586,80 @@ export class AdminService {
       },
     });
   }
+
+  private static settingsStore: Record<string, any> = {};
+
+  static async getSettings(companyId: string) {
+    if (this.settingsStore[companyId]) {
+      return this.settingsStore[companyId];
+    }
+    const company = await prisma.company.findUnique({ where: { id: companyId } });
+    const defaults = {
+      generalConfig: {
+        companyName: company?.name || 'CMK Enterprise HQ',
+        cinNumber: 'U72200GJ2022PTC158921',
+        gstinNumber: '24AABCP1234F1Z5',
+        defaultCurrency: 'INR (₹)',
+        timezone: 'Asia/Kolkata (IST, UTC+05:30)',
+        workWeek: '6_days',
+        shiftStart: '09:30 AM',
+        shiftEnd: '06:30 PM',
+        hqAddress: 'CMK Enterprise HQ, Industrial Area, Rajkot, Gujarat',
+      },
+      securityConfig: {
+        enforce2FA: true,
+        strictPasswordPolicy: true,
+        sessionTimeoutMins: '30',
+        geofenceRadiusMeters: '250',
+        geofenceEnabled: true,
+        ssoGoogleEnabled: true,
+        ssoOktaEnabled: false,
+        ipAllowlisting: true,
+        allowedIPs: '103.24.120.0/24, 192.168.1.0/24',
+        auditLogRetentionYears: '3',
+      },
+      notificationConfig: {
+        emailPunchDiscrepancy: true,
+        slackLeaveAlerts: true,
+        autoEscalateLeaveHours: '48',
+        payrollReminderDays: '3',
+        broadcastBirthdays: true,
+        broadcastWorkAnniversaries: true,
+        notifyLateMarks: true,
+      },
+    };
+    this.settingsStore[companyId] = defaults;
+    return defaults;
+  }
+
+  static async updateSettings(companyId: string, settings: any, adminUser?: { id: string; email: string }) {
+    this.settingsStore[companyId] = {
+      ...(this.settingsStore[companyId] || {}),
+      ...settings,
+    };
+
+    if (settings.generalConfig?.companyName) {
+      await prisma.company.update({
+        where: { id: companyId },
+        data: { name: settings.generalConfig.companyName },
+      }).catch(() => {});
+    }
+
+    if (adminUser) {
+      await prisma.auditLog.create({
+        data: {
+          companyId,
+          userId: adminUser.id,
+          event: 'system.settings_updated',
+          payload: {
+            updatedCategories: Object.keys(settings),
+            timestamp: new Date().toISOString(),
+          },
+        },
+      }).catch(() => {});
+    }
+
+    return this.settingsStore[companyId];
+  }
 }
+

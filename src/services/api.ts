@@ -211,6 +211,16 @@ export const adminService = {
     const response = await api.get<ApiResponse<any[]>>('/admin/audit-logs');
     return response.data;
   },
+
+  async getSettings(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/admin/settings');
+    return response.data;
+  },
+
+  async updateSettings(payload: any): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/admin/settings', payload);
+    return response.data;
+  },
 };
 
 export const attendanceService = {
@@ -241,6 +251,11 @@ export const attendanceService = {
 
   async getStats(): Promise<ApiResponse<any>> {
     const response = await api.get<ApiResponse<any>>('/attendance/stats');
+    return response.data;
+  },
+
+  async getMyStats(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/attendance/my-stats');
     return response.data;
   },
 };

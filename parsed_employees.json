@@ -18,7 +18,16 @@
     "accountNumber": "100242383296",
     "bankIfsc": "INDB0001387",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 22000,
+    "hra": 14500,
+    "specialAllowance": 0,
+    "grossSalary": 36500,
+    "annualCtc": 438000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "8",
@@ -39,7 +48,16 @@
     "accountNumber": "158849340002",
     "bankIfsc": "INDB0001930",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 25000,
+    "hra": 17918,
+    "specialAllowance": 0,
+    "grossSalary": 42918,
+    "annualCtc": 515016,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "2002",
@@ -60,7 +78,16 @@
     "accountNumber": "0623100100008151",
     "bankIfsc": "PUNB0062310",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15000,
+    "hra": 3200,
+    "specialAllowance": 0,
+    "grossSalary": 18200,
+    "annualCtc": 218400,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "16",
@@ -81,7 +108,16 @@
     "accountNumber": "20483905476",
     "bankIfsc": "SBIN0013464",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 22000,
+    "hra": 12050,
+    "specialAllowance": 0,
+    "grossSalary": 34050,
+    "annualCtc": 430200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1514",
@@ -102,7 +138,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13000,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 13000,
+    "annualCtc": 156000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1517",
@@ -123,7 +168,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13260,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 13260,
+    "annualCtc": 159120,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "2",
@@ -144,7 +198,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 50000,
+    "hra": 25499,
+    "specialAllowance": 12551,
+    "grossSalary": 88050,
+    "annualCtc": 1078200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "22",
@@ -165,7 +228,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 18200,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 18200,
+    "annualCtc": 218400,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "17",
@@ -186,7 +258,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14500,
+    "hra": 6115,
+    "specialAllowance": 0,
+    "grossSalary": 20615,
+    "annualCtc": 268260,
+    "pfDeduction": 1740,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "3",
@@ -207,7 +288,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 35000,
+    "hra": 23134,
+    "specialAllowance": 0,
+    "grossSalary": 58134,
+    "annualCtc": 719208,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "21",
@@ -228,7 +318,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15600,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 15600,
+    "annualCtc": 187200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "15",
@@ -249,7 +348,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14950,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14950,
+    "annualCtc": 179400,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "4",
@@ -270,7 +378,16 @@
     "accountNumber": "93940100015848",
     "bankIfsc": "BARB0DBJAMK",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 22000,
+    "hra": 15217,
+    "specialAllowance": 0,
+    "grossSalary": 37217,
+    "annualCtc": 468204,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "18",
@@ -291,7 +408,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12567,
+    "hra": 5300,
+    "specialAllowance": 0,
+    "grossSalary": 17867,
+    "annualCtc": 232500,
+    "pfDeduction": 1508,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "2001",
@@ -312,7 +438,16 @@
     "accountNumber": "63048437221",
     "bankIfsc": "SBIN0030466",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 24000,
+    "hra": 14051,
+    "specialAllowance": 0,
+    "grossSalary": 38051,
+    "annualCtc": 478212,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "31",
@@ -333,7 +468,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "57",
@@ -354,7 +498,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15600,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 15600,
+    "annualCtc": 187200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "35",
@@ -375,7 +528,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14820,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14820,
+    "annualCtc": 177840,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "19",
@@ -396,7 +558,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 18200,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 18200,
+    "annualCtc": 218400,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "75",
@@ -417,7 +588,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15600,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 15600,
+    "annualCtc": 187200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "2013",
@@ -438,7 +618,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15500,
+    "hra": 8500,
+    "specialAllowance": 0,
+    "grossSalary": 24000,
+    "annualCtc": 288000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "138",
@@ -459,7 +648,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12754,
+    "hra": 2588,
+    "specialAllowance": 0,
+    "grossSalary": 15342,
+    "annualCtc": 202464,
+    "pfDeduction": 1530,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "71",
@@ -480,7 +678,16 @@
     "accountNumber": "03600100046073",
     "bankIfsc": "BARB0RAJKOT",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 16000,
+    "hra": 10167,
+    "specialAllowance": 0,
+    "grossSalary": 26167,
+    "annualCtc": 314004,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "94",
@@ -501,7 +708,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15600,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 15600,
+    "annualCtc": 187200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "111",
@@ -522,7 +738,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "super_admin",
-    "role_id": 1
+    "role_id": 1,
+    "basicSalary": 225000,
+    "hra": 150000,
+    "specialAllowance": 73050,
+    "grossSalary": 448050,
+    "annualCtc": 5398200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 45000
   },
   {
     "code": "134",
@@ -543,7 +768,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13780,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 13780,
+    "annualCtc": 165360,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "74",
@@ -564,7 +798,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15600,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 15600,
+    "annualCtc": 187200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "2009",
@@ -585,7 +828,16 @@
     "accountNumber": "001201609209",
     "bankIfsc": "ICIC0000012",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 27000,
+    "hra": 18050,
+    "specialAllowance": 0,
+    "grossSalary": 45050,
+    "annualCtc": 562200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10014",
@@ -606,7 +858,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15000,
+    "hra": 8750,
+    "specialAllowance": 0,
+    "grossSalary": 23750,
+    "annualCtc": 285000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10019",
@@ -648,7 +909,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 18000,
+    "hra": 12000,
+    "specialAllowance": 0,
+    "grossSalary": 30000,
+    "annualCtc": 360000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "136",
@@ -669,7 +939,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13700,
+    "hra": 3000,
+    "specialAllowance": 0,
+    "grossSalary": 16700,
+    "annualCtc": 200400,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "14",
@@ -690,7 +969,16 @@
     "accountNumber": "50100528211150",
     "bankIfsc": "HDFC0000378",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 25000,
+    "hra": 19500,
+    "specialAllowance": 0,
+    "grossSalary": 44500,
+    "annualCtc": 534000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "9",
@@ -711,7 +999,16 @@
     "accountNumber": "158469480280",
     "bankIfsc": "INDB0001930",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 17000,
+    "hra": 15000,
+    "specialAllowance": 0,
+    "grossSalary": 32000,
+    "annualCtc": 384000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "2004",
@@ -732,7 +1029,16 @@
     "accountNumber": "40780116257",
     "bankIfsc": "SBIN0018354",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 16000,
+    "hra": 5500,
+    "specialAllowance": 0,
+    "grossSalary": 21500,
+    "annualCtc": 258000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10024",
@@ -753,7 +1059,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 24000,
+    "hra": 12051,
+    "specialAllowance": 0,
+    "grossSalary": 36051,
+    "annualCtc": 454212,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10006",
@@ -774,7 +1089,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13000,
+    "hra": 12310,
+    "specialAllowance": 0,
+    "grossSalary": 25310,
+    "annualCtc": 322440,
+    "pfDeduction": 1560,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "33",
@@ -795,7 +1119,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "2007",
@@ -816,7 +1149,16 @@
     "accountNumber": "20158698437",
     "bankIfsc": "SBIN0001851",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 17000,
+    "hra": 9584,
+    "specialAllowance": 0,
+    "grossSalary": 26584,
+    "annualCtc": 319008,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "70",
@@ -837,7 +1179,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1044",
@@ -858,7 +1209,16 @@
     "accountNumber": "924010017547097",
     "bankIfsc": "UTIB0000087",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14500,
+    "hra": 11115,
+    "specialAllowance": 0,
+    "grossSalary": 25615,
+    "annualCtc": 328260,
+    "pfDeduction": 1740,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "120",
@@ -879,7 +1239,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15600,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 15600,
+    "annualCtc": 187200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "86",
@@ -900,7 +1269,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 45000,
+    "hra": 25000,
+    "specialAllowance": 0,
+    "grossSalary": 70000,
+    "annualCtc": 840000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1412",
@@ -921,7 +1299,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15000,
+    "hra": 10000,
+    "specialAllowance": 0,
+    "grossSalary": 25000,
+    "annualCtc": 300000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1405",
@@ -942,7 +1329,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1416",
@@ -963,7 +1359,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13000,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 13000,
+    "annualCtc": 156000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1423",
@@ -984,7 +1389,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 10000,
+    "hra": 7000,
+    "specialAllowance": 0,
+    "grossSalary": 17000,
+    "annualCtc": 218400,
+    "pfDeduction": 1200,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1424",
@@ -1005,7 +1419,16 @@
     "accountNumber": "6646526934",
     "bankIfsc": "IDIB000B743",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 17400,
+    "hra": 9650,
+    "specialAllowance": 0,
+    "grossSalary": 27050,
+    "annualCtc": 346200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10009",
@@ -1026,7 +1449,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15200,
+    "hra": 3534,
+    "specialAllowance": 0,
+    "grossSalary": 18734,
+    "annualCtc": 224808,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10008",
@@ -1047,7 +1479,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 10000,
+    "hra": 4867,
+    "specialAllowance": 0,
+    "grossSalary": 14867,
+    "annualCtc": 192804,
+    "pfDeduction": 1200,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "2026",
@@ -1068,7 +1509,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15000,
+    "hra": 3000,
+    "specialAllowance": 0,
+    "grossSalary": 18000,
+    "annualCtc": 216000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1420",
@@ -1089,7 +1539,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 16000,
+    "hra": 7000,
+    "specialAllowance": 0,
+    "grossSalary": 23000,
+    "annualCtc": 276000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10004",
@@ -1110,7 +1569,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 50000,
+    "hra": 20000,
+    "specialAllowance": 29815,
+    "grossSalary": 99815,
+    "annualCtc": 1219380,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1515",
@@ -1131,7 +1599,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 21580,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 21580,
+    "annualCtc": 258960,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "145",
@@ -1152,7 +1629,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "10017",
@@ -1173,7 +1659,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 11000,
+    "hra": 7570,
+    "specialAllowance": 0,
+    "grossSalary": 18570,
+    "annualCtc": 238680,
+    "pfDeduction": 1320,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10018",
@@ -1194,7 +1689,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13500,
+    "hra": 8621,
+    "specialAllowance": 0,
+    "grossSalary": 22121,
+    "annualCtc": 284892,
+    "pfDeduction": 1620,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1046",
@@ -1215,7 +1719,16 @@
     "accountNumber": "922010021995325",
     "bankIfsc": "UTIB0004022",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12000,
+    "hra": 8440,
+    "specialAllowance": 0,
+    "grossSalary": 20440,
+    "annualCtc": 262560,
+    "pfDeduction": 1440,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "2010",
@@ -1236,7 +1749,16 @@
     "accountNumber": "310410100014618",
     "bankIfsc": "BKID0003104",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 25000,
+    "hra": 17000,
+    "specialAllowance": 0,
+    "grossSalary": 42000,
+    "annualCtc": 504000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10011",
@@ -1257,7 +1779,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15500,
+    "hra": 9500,
+    "specialAllowance": 0,
+    "grossSalary": 25000,
+    "annualCtc": 300000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1428",
@@ -1278,7 +1809,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12480,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 12480,
+    "annualCtc": 149760,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1418",
@@ -1299,7 +1839,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1429",
@@ -1320,7 +1869,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12480,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 12480,
+    "annualCtc": 149760,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "10013",
@@ -1341,7 +1899,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12500,
+    "hra": 3875,
+    "specialAllowance": 0,
+    "grossSalary": 16375,
+    "annualCtc": 214500,
+    "pfDeduction": 1500,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10016",
@@ -1362,7 +1929,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 17000,
+    "hra": 10500,
+    "specialAllowance": 0,
+    "grossSalary": 27500,
+    "annualCtc": 330000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10010",
@@ -1383,7 +1959,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 10000,
+    "hra": 4867,
+    "specialAllowance": 0,
+    "grossSalary": 14867,
+    "annualCtc": 192804,
+    "pfDeduction": 1200,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1427",
@@ -1404,7 +1989,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13000,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 13000,
+    "annualCtc": 156000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "10025",
@@ -1425,7 +2019,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 16000,
+    "hra": 9000,
+    "specialAllowance": 0,
+    "grossSalary": 25000,
+    "annualCtc": 300000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1419",
@@ -1446,7 +2049,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "10026",
@@ -1467,7 +2079,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "hr_manager",
-    "role_id": 2
+    "role_id": 2,
+    "basicSalary": 16000,
+    "hra": 11050,
+    "specialAllowance": 0,
+    "grossSalary": 27050,
+    "annualCtc": 346200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1417",
@@ -1488,7 +2109,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14560,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14560,
+    "annualCtc": 174720,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1425",
@@ -1509,7 +2139,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "10003",
@@ -1530,7 +2169,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 50000,
+    "hra": 20000,
+    "specialAllowance": 29815,
+    "grossSalary": 99815,
+    "annualCtc": 1219380,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1433",
@@ -1551,7 +2199,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13000,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 13000,
+    "annualCtc": 156000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "10022",
@@ -1572,7 +2229,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 30000,
+    "hra": 20000,
+    "specialAllowance": 0,
+    "grossSalary": 50000,
+    "annualCtc": 600000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "2012",
@@ -1593,7 +2259,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 29000,
+    "hra": 19500,
+    "specialAllowance": 0,
+    "grossSalary": 48500,
+    "annualCtc": 582000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "2015",
@@ -1614,7 +2289,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 27000,
+    "hra": 20050,
+    "specialAllowance": 0,
+    "grossSalary": 47050,
+    "annualCtc": 586200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1426",
@@ -1635,7 +2319,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1432",
@@ -1656,7 +2349,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 21580,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 21580,
+    "annualCtc": 258960,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1404",
@@ -1677,7 +2379,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15600,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 15600,
+    "annualCtc": 187200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1403",
@@ -1698,7 +2409,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 13000,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 13000,
+    "annualCtc": 156000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1402",
@@ -1719,7 +2439,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1401",
@@ -1740,7 +2469,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1414",
@@ -1761,7 +2499,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15000,
+    "hra": 3000,
+    "specialAllowance": 0,
+    "grossSalary": 18000,
+    "annualCtc": 216000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "37",
@@ -1782,7 +2529,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12220,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 12220,
+    "annualCtc": 146640,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "49",
@@ -1803,7 +2559,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 10140,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 10140,
+    "annualCtc": 121680,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1431",
@@ -1824,7 +2589,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 7800,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 7800,
+    "annualCtc": 93600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1101",
@@ -1845,7 +2619,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "hr_manager",
-    "role_id": 2
+    "role_id": 2,
+    "basicSalary": 36000,
+    "hra": 24000,
+    "specialAllowance": 0,
+    "grossSalary": 60000,
+    "annualCtc": 720000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1430",
@@ -1866,7 +2649,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 7800,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 7800,
+    "annualCtc": 93600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "10021",
@@ -1887,7 +2679,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 15500,
+    "hra": 6500,
+    "specialAllowance": 0,
+    "grossSalary": 22000,
+    "annualCtc": 264000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "41",
@@ -1908,7 +2709,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12740,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 12740,
+    "annualCtc": 152880,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "38",
@@ -1929,7 +2739,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 14300,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 14300,
+    "annualCtc": 171600,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1024",
@@ -1950,7 +2769,16 @@
     "accountNumber": "50100359773421",
     "bankIfsc": "HDFC0002149",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 18000,
+    "hra": 12050,
+    "specialAllowance": 0,
+    "grossSalary": 30050,
+    "annualCtc": 382200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1002",
@@ -1971,7 +2799,16 @@
     "accountNumber": "019003100007340",
     "bankIfsc": "RNSB0000001",
     "role": "department_manager",
-    "role_id": 3
+    "role_id": 3,
+    "basicSalary": 38000,
+    "hra": 20050,
+    "specialAllowance": 0,
+    "grossSalary": 58050,
+    "annualCtc": 718200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "76",
@@ -1992,7 +2829,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12480,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 12480,
+    "annualCtc": 149760,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "100",
@@ -2013,7 +2859,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 9100,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 9100,
+    "annualCtc": 109200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "47",
@@ -2034,7 +2889,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 10140,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 10140,
+    "annualCtc": 121680,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "46",
@@ -2055,7 +2919,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 10140,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 10140,
+    "annualCtc": 121680,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "40",
@@ -2076,7 +2949,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 10400,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 10400,
+    "annualCtc": 124800,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   },
   {
     "code": "1004",
@@ -2097,7 +2979,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 17000,
+    "hra": 14084,
+    "specialAllowance": 0,
+    "grossSalary": 31084,
+    "annualCtc": 373008,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1045",
@@ -2118,7 +3009,16 @@
     "accountNumber": "20514371337",
     "bankIfsc": "SBIN0000573",
     "role": "hr_manager",
-    "role_id": 2
+    "role_id": 2,
+    "basicSalary": 17000,
+    "hra": 9050,
+    "specialAllowance": 0,
+    "grossSalary": 26050,
+    "annualCtc": 334200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10007",
@@ -2139,7 +3039,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 18600,
+    "hra": 12400,
+    "specialAllowance": 0,
+    "grossSalary": 31000,
+    "annualCtc": 372000,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1003",
@@ -2160,7 +3069,16 @@
     "accountNumber": "50100336526705",
     "bankIfsc": "HDFC0001253",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 28000,
+    "hra": 20050,
+    "specialAllowance": 0,
+    "grossSalary": 48050,
+    "annualCtc": 598200,
+    "pfDeduction": 1800,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "1016",
@@ -2181,7 +3099,16 @@
     "accountNumber": "38760100016553",
     "bankIfsc": "BARB0RINRAJ",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 17000,
+    "hra": 5084,
+    "specialAllowance": 0,
+    "grossSalary": 22084,
+    "annualCtc": 265008,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "10023",
@@ -2202,7 +3129,16 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 12000,
+    "hra": 5440,
+    "specialAllowance": 0,
+    "grossSalary": 17440,
+    "annualCtc": 226560,
+    "pfDeduction": 1440,
+    "esicDeduction": 0,
+    "ptDeduction": 200,
+    "tds": 0
   },
   {
     "code": "117",
@@ -2223,6 +3159,15 @@
     "accountNumber": "",
     "bankIfsc": "",
     "role": "employee",
-    "role_id": 4
+    "role_id": 4,
+    "basicSalary": 9100,
+    "hra": 0,
+    "specialAllowance": 0,
+    "grossSalary": 9100,
+    "annualCtc": 109200,
+    "pfDeduction": 0,
+    "esicDeduction": 0,
+    "ptDeduction": 0,
+    "tds": 0
   }
 ]

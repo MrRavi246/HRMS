@@ -164,32 +164,33 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   // Seed numeric hash for consistent synthetic details
   const seed = (code.split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0) % 50) + 1;
 
-  // Deterministic Salary Calculation based on seniority & department
-  let grossSalary = 35000;
-  if (designation.toLowerCase().includes('director')) grossSalary = 175000;
-  else if (designation.toLowerCase().includes('manager')) grossSalary = 85000;
-  else if (designation.toLowerCase().includes('sr executive') || designation.toLowerCase().includes('senior')) grossSalary = 52000;
-  else if (designation.toLowerCase().includes('executive')) grossSalary = 38000;
-  else if (designation.toLowerCase().includes('supervisor')) grossSalary = 32000;
-  else if (designation.toLowerCase().includes('helper') || designation.toLowerCase().includes('operator')) grossSalary = 24000;
+  // Default Salary Calculation from verified CTC Master or fallback benchmark
+  let grossSalary = raw.grossSalary !== undefined ? raw.grossSalary : 35000;
+  if (raw.grossSalary === undefined) {
+    if (designation.toLowerCase().includes('director')) grossSalary = 175000;
+    else if (designation.toLowerCase().includes('manager')) grossSalary = 85000;
+    else if (designation.toLowerCase().includes('sr executive') || designation.toLowerCase().includes('senior')) grossSalary = 52000;
+    else if (designation.toLowerCase().includes('executive')) grossSalary = 38000;
+    else if (designation.toLowerCase().includes('supervisor')) grossSalary = 32000;
+    else if (designation.toLowerCase().includes('helper') || designation.toLowerCase().includes('operator')) grossSalary = 24000;
+    grossSalary += (seed % 10) * 1000;
+  }
 
-  grossSalary += (seed % 10) * 1000;
-
-  let basicSalary = Math.round(grossSalary * 0.5);
-  let hra = Math.round(basicSalary * 0.4);
-  let conveyance = 1600;
-  let specialAllowance = Math.max(0, grossSalary - basicSalary - hra - conveyance);
-  let annualCtc = grossSalary * 12;
+  let basicSalary = raw.basicSalary !== undefined ? raw.basicSalary : Math.round(grossSalary * 0.5);
+  let hra = raw.hra !== undefined ? raw.hra : Math.round(basicSalary * 0.4);
+  let conveyance = 0;
+  let specialAllowance = raw.specialAllowance !== undefined ? raw.specialAllowance : Math.max(0, grossSalary - basicSalary - hra - conveyance);
+  let annualCtc = raw.annualCtc || grossSalary * 12;
 
   // Statutory Calculations
-  let pfApplicable = true;
-  let pfType = 'percentage';
-  let pfValue = 12;
-  let pfDeduction = pfApplicable ? Math.round(basicSalary * 0.12) : 0;
-  let esicApplicable = grossSalary <= 21000;
-  let esicDeduction = esicApplicable ? Math.round(grossSalary * 0.0075) : 0;
-  let ptApplicable = grossSalary >= 15000;
-  let ptDeduction = ptApplicable ? 200 : 0;
+  let pfApplicable = raw.pfDeduction !== undefined ? raw.pfDeduction > 0 : true;
+  let pfType = 'amount';
+  let pfValue = raw.pfDeduction !== undefined ? raw.pfDeduction : (pfApplicable ? Math.round(basicSalary * 0.12) : 0);
+  let pfDeduction = pfValue;
+  let esicApplicable = raw.esicDeduction !== undefined ? raw.esicDeduction > 0 : (grossSalary <= 21000);
+  let esicDeduction = raw.esicDeduction !== undefined ? raw.esicDeduction : (esicApplicable ? Math.round(grossSalary * 0.0075) : 0);
+  let ptApplicable = raw.ptDeduction !== undefined ? raw.ptDeduction > 0 : (grossSalary >= 15000);
+  let ptDeduction = raw.ptDeduction !== undefined ? raw.ptDeduction : (ptApplicable ? 200 : 0);
   let diwaliBonusType = 'percentage';
   let diwaliBonusValue = 8.33;
   let diwaliBonusSavings = Math.round(basicSalary * 0.0833);

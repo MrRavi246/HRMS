@@ -116,6 +116,8 @@ export const PayslipModal: React.FC = () => {
 </html>`;
   };
 
+  const [isExportingSlip, setIsExportingSlip] = React.useState(false);
+
   const handlePrint = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
@@ -130,17 +132,34 @@ export const PayslipModal: React.FC = () => {
     }, 250);
   };
 
-  const handleDownload = () => {
-    const html = generatePayslipHtml();
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Payslip_${payslip.month}_${payslip.year}_${empCode}.html`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+  const handleDownload = async () => {
+    const el = document.getElementById('printable-payslip');
+    if (!el) {
+      handlePrint();
+      return;
+    }
+    try {
+      setIsExportingSlip(true);
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+      } as any);
+      const imgUrl = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = imgUrl;
+      a.download = `Payslip_${payslip.month}_${payslip.year}_${empCode}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {
+      console.error('Failed to export statement image:', e);
+      handlePrint();
+    } finally {
+      setIsExportingSlip(false);
+    }
   };
 
   return (

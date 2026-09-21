@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { AttendanceService } from '../services/attendance.service.js';
+import { BiometricIngestionService } from '../services/biometric/BiometricIngestionService.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 
 export class AttendanceController {
@@ -24,7 +25,9 @@ export class AttendanceController {
         return sendError(res, 'No associated employee record found for user', 400);
       }
 
-      const { type, location } = req.body;
+      const typeRaw = req.body.type || req.body.punchType || 'in';
+      const type = String(typeRaw).replace('punch_', '').toLowerCase() as 'in' | 'out';
+      const location = req.body.location;
       const record = await AttendanceService.punch(companyId, employeeId, type, location);
       return sendSuccess(res, record, `Successfully clocked ${type.toUpperCase()}`);
     } catch (error: any) {
@@ -86,4 +89,56 @@ export class AttendanceController {
       return sendError(res, 'Failed to fetch attendance stats', 500, error.message);
     }
   }
+
+  static async getMyStats(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const employeeId = req.user!.employee?.id;
+
+      if (!employeeId) {
+        return sendSuccess(
+          res,
+          {
+            daysPresent: 0,
+            lateDays: 0,
+            absentDays: 0,
+            workingHoursThisMonth: 0,
+            pendingRegularizations: 0,
+          },
+          'Personal attendance statistics retrieved'
+        );
+      }
+
+      const stats = await AttendanceService.getMyStats(companyId, employeeId);
+      return sendSuccess(res, stats, 'Personal attendance statistics retrieved');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch personal attendance stats', 500, error.message);
+    }
+  }
+
+  static async biometricSync(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const logs = Array.isArray(req.body.logs) ? req.body.logs : (Array.isArray(req.body) ? req.body : []);
+      if (logs.length === 0) {
+        return sendError(res, 'No biometric punch logs provided', 400);
+      }
+      const result = await BiometricIngestionService.ingestLogs(companyId, logs);
+      return sendSuccess(res, result, `Biometric ingestion complete: ${result.successfullyIngested} punches recorded`);
+    } catch (error: any) {
+      return sendError(res, 'Biometric synchronization failed', 500, error.message);
+    }
+  }
+
+  static async biometricWebhook(req: Request, res: Response) {
+    try {
+      const companyId = req.user?.companyId || (req.headers['x-company-id'] as string) || 'default-company';
+      const logs = Array.isArray(req.body.logs) ? req.body.logs : (Array.isArray(req.body) ? req.body : [req.body]);
+      const result = await BiometricIngestionService.ingestLogs(companyId, logs);
+      return sendSuccess(res, result, 'Webhook biometric logs ingested successfully');
+    } catch (error: any) {
+      return sendError(res, 'Biometric webhook processing failed', 500, error.message);
+    }
+  }
 }
+

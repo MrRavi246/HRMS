@@ -103,9 +103,10 @@ export const PayrollView: React.FC = () => {
   const handleGeneratePayroll = async () => {
     setIsGenerating(true);
     try {
+      const { cycleMonth, cycleYear } = getCycleParts();
       const res = await payrollService.generate({
-        month: 'September',
-        year: 2026,
+        month: cycleMonth,
+        year: cycleYear,
         diwaliBonusPercent: 8.33,
         disburseNow: true,
       });
@@ -140,11 +141,19 @@ export const PayrollView: React.FC = () => {
 
   const [isExporting, setIsExporting] = useState(false);
 
+  const getCycleParts = () => {
+    const parts = selectedCycle === 'all' ? ['September', '2026'] : selectedCycle.split(' ');
+    const cycleMonth = parts[0] || 'September';
+    const cycleYear = parseInt(parts[1], 10) || 2026;
+    return { cycleMonth, cycleYear };
+  };
+
   const handleExportNeft = async () => {
     try {
       setIsExporting(true);
-      await exportService.downloadNeftBatch('February', 2026);
-      showToast('Bank disbursement NEFT batch downloaded.');
+      const { cycleMonth, cycleYear } = getCycleParts();
+      await exportService.downloadNeftBatch(cycleMonth, cycleYear);
+      showToast(`Bank disbursement NEFT batch downloaded for ${cycleMonth} ${cycleYear}.`);
     } catch (err: any) {
       showToast('Failed to export NEFT batch: ' + (err.response?.data?.message || err.message));
     } finally {
@@ -155,8 +164,9 @@ export const PayrollView: React.FC = () => {
   const handleExportRegister = async () => {
     try {
       setIsExporting(true);
-      await exportService.downloadPayrollRegisterCsv('February', 2026);
-      showToast('Salary register CSV downloaded.');
+      const { cycleMonth, cycleYear } = getCycleParts();
+      await exportService.downloadPayrollRegisterCsv(cycleMonth, cycleYear);
+      showToast(`Salary register CSV downloaded for ${cycleMonth} ${cycleYear}.`);
     } catch (err: any) {
       showToast('Failed to export salary register: ' + (err.response?.data?.message || err.message));
     } finally {
@@ -287,23 +297,18 @@ export const PayrollView: React.FC = () => {
         };
       }
 
-      // Synthesize full details from extended data model for 100% workforce coverage
+      // Compute standard salary figures from extended data model for prospective cycle view
       const ext = getExtendedEmployeeDetails(emp);
       const workingDays = 30;
-      const seed =
-        String(emp.employee_code)
-          .split('')
-          .reduce((acc, c) => acc + c.charCodeAt(0), 0) % 15;
-      const unpaidDays = seed === 7 ? 2 : seed === 12 ? 1 : 0;
-      const payableDays = workingDays - unpaidDays;
-      const attendanceRate = Math.round((payableDays / workingDays) * 100);
-      const perDayWage = Math.round(ext.grossSalary / workingDays);
-      const lopDeduction = unpaidDays * perDayWage;
+      const unpaidDays = 0;
+      const payableDays = workingDays;
+      const attendanceRate = 100;
+      const lopDeduction = 0;
       const totalDeductions = ext.totalDeductions + lopDeduction;
       const netSalary = Math.max(0, ext.grossSalary - totalDeductions);
 
       return {
-        id: `synth-${emp.id}-${selectedCycle}`,
+        id: `calc-${emp.id}-${selectedCycle}`,
         employeeId: emp.id,
         employeeName: emp.name,
         employeeCode: emp.employee_code,
@@ -326,19 +331,16 @@ export const PayrollView: React.FC = () => {
         tds: ext.grossSalary > 75000 ? Math.round(ext.grossSalary * 0.08) : 0,
         loanEmi: 0,
         diwaliBonusDeduction: ext.diwaliBonusSavings,
-        lopDeduction,
+        lopDeduction: 0,
         totalDeductions,
         netSalary,
         workingDays,
-        unpaidDays,
+        unpaidDays: 0,
         payableDays,
         attendanceRate,
-        remarks:
-          unpaidDays > 0
-            ? `${unpaidDays} day(s) LOP deduction applied`
-            : 'Standard monthly payroll cycle',
-        status: 'paid',
-        paidOn: '2026-09-01',
+        remarks: 'Standard monthly payroll cycle',
+        status: 'processed',
+        paidOn: null,
         bankAccount: `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}`,
         backendEmployee: emp,
       };

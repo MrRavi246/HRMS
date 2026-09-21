@@ -13,7 +13,7 @@ const envSchema = z.object({
   ALLOW_DEMO_AUTH: z
     .string()
     .optional()
-    .default('false')
+    .default(process.env.NODE_ENV === 'production' ? 'false' : 'true')
     .transform((val) => val === 'true'),
   STORAGE_PATH: z.string().default('./uploads'),
 });

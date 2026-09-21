@@ -15,30 +15,26 @@ import {
 } from 'lucide-react';
 
 export const CreateTaskModal: React.FC = () => {
-  const { modalState, setModalState, addTask, currentUser, activeRole } = useHRMS();
+  const { modalState, setModalState, addTask, currentUser, activeRole, employees } = useHRMS();
   const [taskType, setTaskType] = useState<TaskType>('review_request');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'urgent' | 'high' | 'medium' | 'low'>('high');
   const [dueDate, setDueDate] = useState('08 Sep 2026');
-  const [assignee, setAssignee] = useState('Deshani Nikunj Ashokbhai');
+  const [assignee, setAssignee] = useState('Ghanshyambhai Chovatiya');
   const [subtasks, setSubtasks] = useState<string[]>([
     'Review architecture & Figma specification',
     'Verify acceptance criteria & security test results',
   ]);
   const [newSubtaskInput, setNewSubtaskInput] = useState('');
 
-  const teamAndLeadership = [
-    { name: 'Ghanshyambhai Chovatiya', role: 'Director (Super Admin)', group: 'Leadership & Above Authorities' },
-    { name: 'Riddhi Yogesh Puranik', role: 'HR Executive / HR Manager', group: 'Leadership & Above Authorities' },
-    { name: 'Deshani Nikunj Ashokbhai', role: 'Purchase Manager', group: 'Leadership & Above Authorities' },
-    { name: 'Malaviya Nitinkumar Vishnubhai', role: 'Operation Head (PRODUCTION)', group: 'Department Heads' },
-    { name: 'Raviraj Mandaliya', role: 'Account Manager', group: 'Department Heads' },
-    { name: 'Jayeshkumar Premajibhai Chaudhari', role: 'QC/QA Manager', group: 'Department Heads' },
-    { name: 'Rathod Aavesh Sazidbhai', role: 'Dispatch Manager', group: 'Department Heads' },
-    { name: 'Ronak Rajeshbhai Chavda', role: 'Account Sr Executive', group: 'Staff & Operations' },
-    { name: 'Niraj Yadav', role: 'Dispatch Office Executive', group: 'Staff & Operations' },
-  ];
+  const personnelList = (employees && employees.length > 0) ? employees : [];
+  const leadershipGroup = personnelList.filter((p) => {
+    const role = (p.role || '').toLowerCase();
+    const des = (p.designation || '').toLowerCase();
+    return role.includes('admin') || role.includes('manager') || des.includes('director') || des.includes('manager') || des.includes('head');
+  });
+  const staffGroup = personnelList.filter((p) => !leadershipGroup.includes(p));
 
   const handleAddSubtask = () => {
     if (newSubtaskInput.trim()) {
@@ -186,23 +182,19 @@ export const CreateTaskModal: React.FC = () => {
             onChange={(e) => setAssignee(e.target.value)}
             className="w-full bg-slate-50 border border-slate-200 p-3 rounded-2xl text-primaryText outline-none focus:bg-white focus:border-[#111214] font-bold"
           >
-            <optgroup label="Leadership & Above Authorities">
-              {teamAndLeadership
-                .filter((p) => p.group === 'Leadership & Above Authorities')
-                .map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.name} ({p.role})
-                  </option>
-                ))}
+            <optgroup label="Leadership & Department Heads">
+              {leadershipGroup.map((p) => (
+                <option key={p.id || p.name} value={p.name}>
+                  {p.name} ({p.designation || p.department})
+                </option>
+              ))}
             </optgroup>
-            <optgroup label="Team Members & Peers">
-              {teamAndLeadership
-                .filter((p) => p.group !== 'Leadership & Above Authorities')
-                .map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.name} ({p.role})
-                  </option>
-                ))}
+            <optgroup label="Workforce Staff & Peers">
+              {staffGroup.slice(0, 50).map((p) => (
+                <option key={p.id || p.name} value={p.name}>
+                  {p.name} ({p.designation || p.department})
+                </option>
+              ))}
             </optgroup>
           </select>
         </div>

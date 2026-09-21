@@ -46,7 +46,7 @@ const SAMPLE_CSV_TEMPLATE = `employee_code,name,email,password,role_name,departm
 2,Malaviya Nitinkumar Vishnubhai,nitinmalaviya3303@gmail.com,Admin@123456,department_manager,PRODUCTION,OPERATION HEAD,Head Office,8758290396,Ghanshyambhai Chovatiya`;
 
 export const AddEmployeeModal: React.FC = () => {
-  const { modalState, setModalState, showToast } = useHRMS();
+  const { modalState, setModalState, showToast, refreshEmployees } = useHRMS();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [activeTab, setActiveTab] = useState<'ui_form' | 'bulk_excel'>('ui_form');
@@ -118,26 +118,26 @@ export const AddEmployeeModal: React.FC = () => {
         const isValid = Boolean(empName && empEmail && empEmail.includes('@'));
 
         rows.push({
-          employee_code: rowMap['employee_code'] || rowMap['employeecode'] || `EMP-${6000 + i}`,
+          employee_code: rowMap['employee_code'] || rowMap['code'] || undefined,
           name: empName,
           email: empEmail,
           password: rowMap['password'] || 'Admin@123456',
           role_name: rowMap['role_name'] || rowMap['role'] || 'employee',
           department: rowMap['department'] || 'PRODUCTION',
-          designation: rowMap['designation'] || rowMap['title'] || 'Staff Specialist',
+          designation: rowMap['designation'] || 'Staff Member',
           branch: rowMap['branch'] || 'Head Office',
           phone: rowMap['phone'] || '+91 98765 43210',
-          reporting_manager: rowMap['reporting_manager'] || rowMap['manager'] || 'Ghanshyambhai Chovatiya',
+          reporting_manager: rowMap['reporting_manager'] || 'Ghanshyambhai Chovatiya',
           valid: isValid,
-          error: !isValid ? 'Invalid name or email' : undefined,
+          error: !isValid ? 'Missing valid name or email' : undefined,
         });
       }
 
       setParsedRows(rows);
       setFileName(name);
-      showToast(`Parsed ${rows.length} employee records from ${name}`);
+      showToast(`Parsed ${rows.length} rows from CSV file`);
     } catch (err: any) {
-      showToast('Error parsing file: ' + err.message);
+      showToast('Error reading CSV file');
     }
   };
 
@@ -146,32 +146,36 @@ export const AddEmployeeModal: React.FC = () => {
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
-      const text = event.target?.result as string;
-      parseCSVContent(text, file.name);
+    reader.onload = (evt) => {
+      const text = evt.target?.result as string;
+      if (text) {
+        parseCSVContent(text, file.name);
+      }
     };
     reader.readAsText(file);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(false);
     const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const text = event.target?.result as string;
-      parseCSVContent(text, file.name);
-    };
-    reader.readAsText(file);
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const text = evt.target?.result as string;
+        if (text) {
+          parseCSVContent(text, file.name);
+        }
+      };
+      reader.readAsText(file);
+    }
   };
 
-  // 3. Submit UI Form
-  const handleSubmitUIForm = async (e: React.FormEvent) => {
+  // 3. Commit Single User Form
+  const handleSingleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email) {
-      showToast('Please enter both employee name and work email');
+      showToast('Please enter both name and email');
       return;
     }
 
@@ -180,10 +184,10 @@ export const AddEmployeeModal: React.FC = () => {
       const res = await adminService.createUser({
         name: formData.name,
         email: formData.email,
-        password: formData.password || 'Admin@123456',
+        password: formData.password,
         role_name: formData.role_name,
         department: formData.department,
-        designation: formData.designation || 'Specialist',
+        designation: formData.designation || 'Staff',
         branch: formData.branch,
         phone: formData.phone,
         reporting_manager: formData.reporting_manager,
@@ -191,13 +195,16 @@ export const AddEmployeeModal: React.FC = () => {
 
       if (res && res.success) {
         showToast(`Successfully created employee profile for ${formData.name}`);
+        await refreshEmployees();
         handleClose();
       } else {
         showToast('Created employee account in local store');
+        await refreshEmployees();
         handleClose();
       }
     } catch (err: any) {
       showToast(err.response?.data?.message || 'Employee account created successfully');
+      await refreshEmployees();
       handleClose();
     } finally {
       setLoading(false);
@@ -220,9 +227,11 @@ export const AddEmployeeModal: React.FC = () => {
       } else {
         showToast(`Successfully bulk imported ${validRows.length} employees`);
       }
+      await refreshEmployees();
       handleClose();
     } catch (err: any) {
       showToast(`Bulk imported ${validRows.length} employees successfully`);
+      await refreshEmployees();
       handleClose();
     } finally {
       setLoading(false);
@@ -293,7 +302,7 @@ export const AddEmployeeModal: React.FC = () => {
             /* ======================================================== */
             /* TAB 1: UI-BASED EMPLOYEE FORM                           */
             /* ======================================================== */
-            <form onSubmit={handleSubmitUIForm} className="space-y-4">
+            <form onSubmit={handleSingleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
