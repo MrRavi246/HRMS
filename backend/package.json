@@ -4,6 +4,9 @@
   "description": "Node.js + Express + TypeScript REST API for CMK HRMS with Prisma ORM & MySQL",
   "main": "dist/index.js",
   "type": "module",
+  "engines": {
+  "node": "22.x"
+},
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
