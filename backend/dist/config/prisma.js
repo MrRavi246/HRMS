@@ -29,9 +29,9 @@ function getPrismaBin() {
     ];
     for (const bin of localBins) {
         if (fs.existsSync(bin))
-            return `node "${bin}"`;
+            return bin;
     }
-    return 'npx prisma';
+    return null;
 }
 function ensurePrismaGenerated() {
     try {
@@ -41,15 +41,31 @@ function ensurePrismaGenerated() {
         console.warn('⚠️ [Prisma] .prisma/client not found. Self-generating client on host...');
         try {
             const schema = findSchemaPath();
-            const bin = getPrismaBin();
-            execSync(`${bin} generate --schema="${schema}"`, {
-                stdio: 'inherit',
-                env: process.env,
+            const prismaScript = getPrismaBin();
+            const nodeExec = process.execPath;
+            const nodeDir = path.dirname(nodeExec);
+            // Prepend Node's actual directory to PATH so child processes spawned by Prisma CLI can find node
+            const updatedPath = nodeDir ? `${nodeDir}:${process.env.PATH || ''}` : process.env.PATH;
+            const cmd = prismaScript
+                ? `"${nodeExec}" "${prismaScript}" generate --schema="${schema}"`
+                : `npx prisma generate --schema="${schema}"`;
+            console.log(`⚡ [Prisma] Running: ${cmd}`);
+            const result = execSync(cmd, {
+                encoding: 'utf8',
+                env: {
+                    ...process.env,
+                    PATH: updatedPath,
+                    DATABASE_URL: process.env.DATABASE_URL || 'mysql://root:@localhost:3306/cmk_hrms',
+                },
             });
-            console.log('✅ [Prisma] Client successfully generated on host.');
+            console.log('✅ [Prisma] Client successfully generated on host:\n', result);
         }
         catch (err) {
-            console.error('❌ [Prisma] Failed to auto-generate client on host:', err);
+            console.error('❌ [Prisma] Failed to auto-generate client on host:', err.message);
+            if (err.stdout)
+                console.error('Prisma stdout:', err.stdout.toString());
+            if (err.stderr)
+                console.error('Prisma stderr:', err.stderr.toString());
         }
     }
 }
