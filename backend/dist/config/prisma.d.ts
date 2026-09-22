@@ -1,4 +1,4 @@
-import type { PrismaClient as PrismaClientType } from '@prisma/client';
+import type { PrismaClient as PrismaClientType } from '../../prisma/generated/client/index.js';
 declare global {
     var prisma: PrismaClientType | undefined;
 }

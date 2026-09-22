@@ -164,8 +164,8 @@ export declare class EmployeeService {
             effectiveDate: Date;
             employeeId: string;
             eventType: string;
-            previousValue: import("@prisma/client/runtime/library").JsonValue | null;
-            newValue: import("@prisma/client/runtime/library").JsonValue | null;
+            previousValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            newValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             reason: string | null;
             approvedById: string | null;
         }[];

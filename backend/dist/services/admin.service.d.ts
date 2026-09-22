@@ -131,7 +131,7 @@ export declare class AdminService {
             updatedAt: Date;
             displayName: string;
             description: string | null;
-            permissions: import("@prisma/client/runtime/library").JsonValue | null;
+            permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         };
     } & {
         status: string;
@@ -179,7 +179,7 @@ export declare class AdminService {
         user_name: string;
         user_email: string;
         ip_address: string;
-        payload: import("@prisma/client/runtime/library").JsonValue;
+        payload: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         created_at: string;
     }[]>;
     static getBranches(companyId: string): Promise<{

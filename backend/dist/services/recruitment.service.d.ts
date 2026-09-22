@@ -37,7 +37,7 @@ export declare class RecruitmentService {
         experience: string;
         source: string;
         matchScore: number;
-        skills: string | number | true | import("@prisma/client/runtime/library").JsonObject | import("@prisma/client/runtime/library").JsonArray;
+        skills: string | number | true | import("../../prisma/generated/client/runtime/library.js").JsonObject | import("../../prisma/generated/client/runtime/library.js").JsonArray;
         status: string;
         aiRecommendation: string | null;
         avatar: string;
@@ -59,7 +59,7 @@ export declare class RecruitmentService {
         jobOpeningId: string | null;
         source: string;
         matchScore: number;
-        skills: import("@prisma/client/runtime/library").JsonValue | null;
+        skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         aiRecommendation: string | null;
     }>;
     static updateCandidateStatus(companyId: string, candidateId: string, status: string): Promise<{
@@ -77,7 +77,7 @@ export declare class RecruitmentService {
         jobOpeningId: string | null;
         source: string;
         matchScore: number;
-        skills: import("@prisma/client/runtime/library").JsonValue | null;
+        skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         aiRecommendation: string | null;
     }>;
 }
