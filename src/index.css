@@ -30,25 +30,63 @@
   --accent-fg: #111214;
   --accent-rgb: 163, 230, 53;
   --accent-gradient: linear-gradient(135deg, #B7F544 0%, #A3E635 50%, #5EC228 100%);
+
+  /* Surface elevation scale */
+  --surface-0: #F0F1F5;
+  --surface-1: #FFFFFF;
+  --surface-2: #F8F9FA;
+  --surface-3: #F1F3F6;
+  --surface-4: #E8EAEF;
+
+  /* Semantic state colors — separated from brand accent */
+  --color-success: #16A34A;
+  --color-success-muted: rgba(22, 163, 74, 0.12);
+  --color-success-text: #15803D;
+  --color-warning: #D97706;
+  --color-warning-muted: rgba(217, 119, 6, 0.12);
+  --color-warning-text: #92400E;
+  --color-destructive: #DC2626;
+  --color-destructive-muted: rgba(220, 38, 38, 0.10);
+  --color-destructive-text: #B91C1C;
 }
 
 html.dark {
   color-scheme: dark;
-  --color-canvas: #090A0D;
-  --color-bg: #0F1115;
-  --color-card: #15181E;
-  --color-card-secondary: #1B1F26;
-  --color-border: #232732;
-  --color-border-subtle: #1C2028;
-  --color-text-primary: #F3F4F6;
-  --color-text-secondary: #9CA3AF;
-  --color-text-muted: #6B7280;
-  --header-bg: rgba(21, 24, 30, 0.88);
-  --sidebar-bg: #111317;
-  --sidebar-active: #232732;
+
+  /* Apple HIG dark mode palette — warmer blacks, not blue-gray */
+  --color-canvas: #000000;
+  --color-bg: #000000;
+  --color-card: #1C1C1E;
+  --color-card-secondary: #2C2C2E;
+  --color-border: #38383A;
+  --color-border-subtle: #2C2C2E;
+  --color-text-primary: #F5F5F7;
+  --color-text-secondary: #A1A1A6;
+  --color-text-muted: #8E8E93;
+  --header-bg: rgba(22, 22, 24, 0.92);
+  --sidebar-bg: #0D0D0D;
+  --sidebar-active: #2C2C2E;
   --sidebar-active-text: #FFFFFF;
-  --input-bg: #191C22;
-  --input-border: #2B303C;
+  --input-bg: #1C1C1E;
+  --input-border: #38383A;
+
+  /* Apple-aligned surface scale — true black base, warm gray elevations */
+  --surface-0: #000000;
+  --surface-1: #1C1C1E;
+  --surface-2: #2C2C2E;
+  --surface-3: #3A3A3C;
+  --surface-4: #48484A;
+
+  /* Semantic state colors — dark mode tuned */
+  --color-success: #30D158;
+  --color-success-muted: rgba(48, 209, 88, 0.16);
+  --color-success-text: #30D158;
+  --color-warning: #FFD60A;
+  --color-warning-muted: rgba(255, 214, 10, 0.16);
+  --color-warning-text: #FFD60A;
+  --color-destructive: #FF453A;
+  --color-destructive-muted: rgba(255, 69, 58, 0.16);
+  --color-destructive-text: #FF453A;
 }
 
 @layer base {
@@ -146,13 +184,30 @@ html.dark {
     transform: scale(0.975);
   }
 
+  /* Interactive card — selection cards, settings toggle rows */
+  .interactive-card {
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 180ms ease,
+                background-color 180ms ease,
+                border-color 180ms ease;
+    cursor: pointer;
+  }
+  .interactive-card:active {
+    transform: scale(0.97);
+  }
+
   /* Smooth Optical Transitions */
   .transition-spring {
     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
+
+  /* Tabular numbers — prevents layout shift on timers, counters, prices */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* Accessibility: Reduced Motion */
+/* Accessibility: Reduced Motion — opacity-only fallback */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -160,9 +215,53 @@ html.dark {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .tap-spring:active {
+  .tap-spring:active,
+  .interactive-card:active {
     transform: none !important;
+    opacity: 0.85;
   }
+}
+
+/* =======================================================
+   TYPE SCALE — 6 named steps, descending hierarchy
+   ======================================================= */
+.type-display {
+  font-size: 1.75rem;        /* 28px */
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.type-h1 {
+  font-size: 1.375rem;       /* 22px */
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.type-h2 {
+  font-size: 1.0625rem;      /* 17px */
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.type-h3 {
+  font-size: 0.9375rem;      /* 15px */
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+.type-body {
+  font-size: 0.875rem;       /* 14px */
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+.type-caption {
+  font-size: 0.8125rem;      /* 13px */
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
 }
 
 html.dark .bg-canvas {
@@ -189,13 +288,51 @@ html.dark .bg-slate-50\/80 {
 
 html.dark .bg-slate-100,
 html.dark .bg-slate-100\/80 {
-  background-color: #20242D !important;
+  background-color: var(--surface-2) !important;
 }
 
 html.dark .bg-slate-200,
 html.dark .bg-slate-200\/60,
 html.dark .bg-slate-200\/90 {
-  background-color: #292E3A !important;
+  background-color: var(--surface-3) !important;
+}
+
+/* Emerald/success badges — dark mode override */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-100 {
+  background-color: var(--color-success-muted) !important;
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-900 {
+  color: var(--color-success-text) !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/60,
+html.dark .border-emerald-200\/70 {
+  border-color: rgba(48, 209, 88, 0.2) !important;
+}
+
+/* Amber/warning badges — dark mode override */
+html.dark .bg-amber-50 {
+  background-color: var(--color-warning-muted) !important;
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800 {
+  color: var(--color-warning-text) !important;
+}
+
+/* Rose/red badges — dark mode override */
+html.dark .bg-rose-50,
+html.dark .bg-red-50 {
+  background-color: var(--color-destructive-muted) !important;
+}
+html.dark .text-rose-700,
+html.dark .text-red-700 {
+  color: var(--color-destructive-text) !important;
 }
 
 /* Sidebar & Header */
@@ -255,33 +392,64 @@ html.dark textarea {
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #6B7280 !important;
+  color: var(--color-text-muted) !important;
 }
 
-/* Dark Mode Dropdowns & Modals */
+/* Dark Mode Dropdowns, Modals, Popovers */
 html.dark .shadow-dropdown,
 html.dark .shadow-2xl,
 html.dark .shadow-soft {
-  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6), 0 6px 16px -2px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 16px 48px -4px rgba(0, 0, 0, 0.8), 0 8px 20px -4px rgba(0, 0, 0, 0.6) !important;
 }
 
 /* Dark Mode Button Elements */
 html.dark button.bg-\[\#111214\] {
-  background-color: #232732 !important;
+  background-color: var(--surface-2) !important;
   color: #FFFFFF !important;
 }
 html.dark button.bg-\[\#111214\]:hover {
-  background-color: #2E3342 !important;
+  background-color: var(--surface-3) !important;
+}
+
+/* Notification Dropdown — dark override */
+html.dark .bg-white\/95 {
+  background-color: rgba(28, 28, 30, 0.96) !important;
+  border-color: var(--color-border) !important;
+}
+
+/* Search / Command Palette — dark override */
+html.dark .bg-white\/90 {
+  background-color: rgba(28, 28, 30, 0.96) !important;
+}
+
+/* Dropdown hover states — dark mode */
+html.dark .hover\:bg-slate-50:hover {
+  background-color: var(--surface-2) !important;
+}
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/80:hover {
+  background-color: var(--surface-2) !important;
+}
+html.dark .hover\:bg-slate-200:hover,
+html.dark .hover\:bg-slate-200\/60:hover {
+  background-color: var(--surface-3) !important;
+}
+
+/* Apple-style focus ring */
+html.dark *:focus-visible {
+  outline-color: var(--accent) !important;
 }
 
 /* Glassmorphism */
 .bg-glass {
   background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 html.dark .bg-glass {
-  background: rgba(21, 24, 30, 0.88);
-  backdrop-filter: blur(12px);
+  background: rgba(28, 28, 30, 0.88);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 
 /* =======================================================

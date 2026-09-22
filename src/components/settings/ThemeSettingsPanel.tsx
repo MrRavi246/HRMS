@@ -65,25 +65,61 @@ export const ThemeSettingsPanel: React.FC = () => {
     setTimeout(() => setSaveSuccess(false), 2500);
   };
 
+  const displayModes = [
+    {
+      id: 'light' as const,
+      label: 'Light mode',
+      description: 'Crisp high-contrast day mode',
+      icon: Sun,
+      iconBg: 'bg-amber-50 dark:bg-amber-950/40',
+      iconColor: 'text-amber-500',
+      iconBorder: 'border-amber-200 dark:border-amber-800/60',
+    },
+    {
+      id: 'dark' as const,
+      label: 'Dark mode',
+      description: 'Low-glare deep night mode',
+      icon: Moon,
+      iconBg: 'bg-slate-900 dark:bg-slate-800',
+      iconColor: 'text-indigo-400',
+      iconBorder: 'border-slate-700 dark:border-slate-600',
+    },
+    {
+      id: 'system' as const,
+      label: 'System preference',
+      description: `Follows OS (${isDark ? 'Dark' : 'Light'})`,
+      icon: Laptop,
+      iconBg: 'bg-slate-100 dark:bg-slate-800',
+      iconColor: 'text-slate-600 dark:text-slate-300',
+      iconBorder: 'border-slate-300 dark:border-slate-700',
+    },
+  ];
+
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-5 animate-in fade-in duration-200">
       {/* 1. Panel Header Card */}
-      <div className="bg-white dark:bg-[#15181E] rounded-3xl p-6 sm:p-7 border border-[#E8EAEF] dark:border-[#232732] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+      <div
+        className="rounded-2xl p-6 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+        style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--color-border)' }}
+      >
         <div className="flex items-center gap-4">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
+            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
             style={{ backgroundColor: 'var(--accent-light)', color: 'var(--accent)' }}
           >
-            <Palette className="w-6 h-6" />
+            <Palette className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-black text-[#111318] dark:text-[#F3F4F6] tracking-tight flex items-center gap-2">
-              Appearance & Theme Customization
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] dark:bg-lime-950/80 dark:text-lime-400">
-                Live Preview
+            <h2 className="type-h2 text-[var(--color-text-primary)] flex items-center gap-2">
+              Appearance & theme customization
+              <span
+                className="type-caption px-2 py-0.5 rounded-md"
+                style={{ backgroundColor: 'var(--surface-3)', color: 'var(--color-text-muted)', fontSize: '11px' }}
+              >
+                Live preview
               </span>
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="type-body mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
               Personalize your workspace display mode and signature accent color. Preferences are saved to your account.
             </p>
           </div>
@@ -93,25 +129,26 @@ export const ThemeSettingsPanel: React.FC = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="px-4 py-2 rounded-xl border border-[#E8EAEF] dark:border-[#2D333F] bg-white dark:bg-[#1E222A] hover:bg-slate-50 dark:hover:bg-[#262B36] text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-xs"
+            className="px-4 py-2.5 rounded-xl border type-body font-semibold flex items-center gap-1.5 transition-all tap-spring"
+            style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--surface-4)', color: 'var(--color-text-primary)' }}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset Default
+            Reset default
           </button>
           <button
             type="button"
             onClick={handleSave}
-            className="px-5 py-2 rounded-xl bg-[#111214] dark:bg-white text-white dark:text-[#111214] hover:bg-slate-800 dark:hover:bg-slate-100 text-xs font-black flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+            className="px-5 py-2.5 rounded-xl bg-[#111214] dark:bg-white text-white dark:text-[#111214] hover:bg-slate-800 dark:hover:bg-slate-100 type-body font-semibold flex items-center gap-1.5 shadow-sm transition-all tap-spring"
           >
             {saveSuccess ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5" style={{ color: 'var(--color-success)' }} />
                 Saved!
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
-                Save Preferences
+                <Sparkles className="w-3.5 h-3.5" />
+                Save preferences
               </>
             )}
           </button>
@@ -119,117 +156,86 @@ export const ThemeSettingsPanel: React.FC = () => {
       </div>
 
       {/* 2. Display Mode Card */}
-      <div className="bg-white dark:bg-[#15181E] rounded-3xl p-6 sm:p-7 border border-[#E8EAEF] dark:border-[#232732] shadow-xs space-y-4 transition-colors">
+      <div
+        className="rounded-2xl p-6 border space-y-4 transition-colors"
+        style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--color-border)' }}
+      >
         <div>
-          <h3 className="text-sm font-black text-[#111318] dark:text-[#F3F4F6] tracking-tight flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-slate-400" />
-            Display Mode
+          <h3 className="type-h3 text-[var(--color-text-primary)] flex items-center gap-2">
+            <Sliders className="w-4 h-4" style={{ color: 'var(--color-text-muted)' }} />
+            Display mode
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="type-body mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
             Choose whether CMK HRMS displays in light, dark, or matches your operating system theme.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {/* Light Mode Option */}
-          <button
-            type="button"
-            onClick={() => setThemeMode('light')}
-            className={`p-4 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-3 ${
-              themeMode === 'light'
-                ? 'border-[#111214] dark:border-white bg-slate-50 dark:bg-[#222733] shadow-xs'
-                : 'border-[#E8EAEF] dark:border-[#282D38] bg-white dark:bg-[#1A1D24] hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-[#20242D]'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 border border-amber-200 dark:border-amber-800/60 flex items-center justify-center shrink-0">
-                <Sun className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xs font-black text-[#111318] dark:text-[#F3F4F6]">Light Mode</div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Crisp high-contrast day mode</div>
-              </div>
-            </div>
-            {themeMode === 'light' && (
-              <div
-                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 shadow-xs"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+          {displayModes.map(({ id, label, description, icon: Icon, iconBg, iconColor, iconBorder }) => {
+            const isSelected = themeMode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setThemeMode(id)}
+                className={`p-4 rounded-xl text-left flex items-center justify-between gap-3 interactive-card ${
+                  isSelected
+                    ? 'ring-2 shadow-xs'
+                    : 'border hover:border-slate-300 dark:hover:border-[var(--surface-4)]'
+                }`}
+                style={
+                  isSelected
+                    ? {
+                        backgroundColor: 'var(--surface-2)',
+                        borderColor: 'transparent',
+                        '--tw-ring-color': 'var(--accent)',
+                      } as React.CSSProperties
+                    : {
+                        backgroundColor: 'var(--surface-2)',
+                        borderColor: 'var(--color-border)',
+                      }
+                }
               >
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-              </div>
-            )}
-          </button>
-
-          {/* Dark Mode Option */}
-          <button
-            type="button"
-            onClick={() => setThemeMode('dark')}
-            className={`p-4 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-3 ${
-              themeMode === 'dark'
-                ? 'border-[#111214] dark:border-white bg-slate-50 dark:bg-[#222733] shadow-xs'
-                : 'border-[#E8EAEF] dark:border-[#282D38] bg-white dark:bg-[#1A1D24] hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-[#20242D]'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 text-indigo-400 border border-slate-700 dark:border-slate-600 flex items-center justify-center shrink-0">
-                <Moon className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xs font-black text-[#111318] dark:text-[#F3F4F6]">Dark Mode</div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Low-glare deep night mode</div>
-              </div>
-            </div>
-            {themeMode === 'dark' && (
-              <div
-                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 shadow-xs"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-              >
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-              </div>
-            )}
-          </button>
-
-          {/* System Mode Option */}
-          <button
-            type="button"
-            onClick={() => setThemeMode('system')}
-            className={`p-4 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-3 ${
-              themeMode === 'system'
-                ? 'border-[#111214] dark:border-white bg-slate-50 dark:bg-[#222733] shadow-xs'
-                : 'border-[#E8EAEF] dark:border-[#282D38] bg-white dark:bg-[#1A1D24] hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-[#20242D]'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 flex items-center justify-center shrink-0">
-                <Laptop className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xs font-black text-[#111318] dark:text-[#F3F4F6]">System Preference</div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  Follows OS ({isDark ? 'Dark' : 'Light'})
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-xl ${iconBg} ${iconColor} border ${iconBorder} flex items-center justify-center shrink-0`}>
+                    <Icon className="w-5 h-5" />
+                    {isSelected && (
+                      <Check
+                        className="w-3 h-3 stroke-[3] absolute"
+                        style={{ color: 'var(--accent)' }}
+                      />
+                    )}
+                  </div>
+                  <div>
+                    <div className="type-body font-semibold text-[var(--color-text-primary)]">{label}</div>
+                    <div className="type-caption" style={{ color: 'var(--color-text-muted)' }}>{description}</div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            {themeMode === 'system' && (
-              <div
-                className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 shadow-xs"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
-              >
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-              </div>
-            )}
-          </button>
+                {isSelected && (
+                  <div
+                    className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                  >
+                    <Check className="w-3 h-3 stroke-[3]" />
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* 3. Preset Accent Colors Card */}
-      <div className="bg-white dark:bg-[#15181E] rounded-3xl p-6 sm:p-7 border border-[#E8EAEF] dark:border-[#232732] shadow-xs space-y-4 transition-colors">
+      <div
+        className="rounded-2xl p-6 border space-y-4 transition-colors"
+        style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--color-border)' }}
+      >
         <div>
-          <h3 className="text-sm font-black text-[#111318] dark:text-[#F3F4F6] tracking-tight flex items-center gap-2">
-            <Palette className="w-4 h-4 text-slate-400" />
-            Curated Signature Accent Colors
+          <h3 className="type-h3 text-[var(--color-text-primary)] flex items-center gap-2">
+            <Palette className="w-4 h-4" style={{ color: 'var(--color-text-muted)' }} />
+            Curated signature accent colors
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="type-body mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
             Select one of 8 enterprise-grade colors tuned for high readability and visual hierarchy.
           </p>
         </div>
@@ -242,14 +248,26 @@ export const ThemeSettingsPanel: React.FC = () => {
                 key={preset.id}
                 type="button"
                 onClick={() => handlePresetSelect(preset.hex)}
-                className={`p-3.5 rounded-2xl border-2 text-left transition-all flex items-center gap-3 relative group ${
+                className={`p-3.5 rounded-xl text-left flex items-center gap-3 relative interactive-card ${
                   isSelected
-                    ? 'border-[#111214] dark:border-white bg-slate-50 dark:bg-[#222733] shadow-xs'
-                    : 'border-[#E8EAEF] dark:border-[#282D38] bg-white dark:bg-[#1A1D24] hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-[#20242D]'
+                    ? 'ring-2 shadow-xs'
+                    : 'border hover:border-slate-300 dark:hover:border-[var(--surface-4)]'
                 }`}
+                style={
+                  isSelected
+                    ? {
+                        backgroundColor: 'var(--surface-2)',
+                        borderColor: 'transparent',
+                        '--tw-ring-color': 'var(--accent)',
+                      } as React.CSSProperties
+                    : {
+                        backgroundColor: 'var(--surface-2)',
+                        borderColor: 'var(--color-border)',
+                      }
+                }
               >
                 <div
-                  className="w-8 h-8 rounded-xl shadow-xs flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+                  className="w-8 h-8 rounded-lg shadow-xs flex items-center justify-center shrink-0"
                   style={{ backgroundColor: preset.hex }}
                 >
                   {isSelected && (
@@ -262,10 +280,10 @@ export const ThemeSettingsPanel: React.FC = () => {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-black text-[#111318] dark:text-[#F3F4F6] truncate">
+                  <div className="type-body font-medium text-[var(--color-text-primary)] truncate">
                     {preset.name}
                   </div>
-                  <div className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 uppercase">
+                  <div className="type-caption font-mono" style={{ color: 'var(--color-text-muted)' }}>
                     {preset.hex}
                   </div>
                 </div>
@@ -276,13 +294,16 @@ export const ThemeSettingsPanel: React.FC = () => {
       </div>
 
       {/* 4. Custom Hex Color Picker Card */}
-      <div className="bg-white dark:bg-[#15181E] rounded-3xl p-6 sm:p-7 border border-[#E8EAEF] dark:border-[#232732] shadow-xs space-y-4 transition-colors">
+      <div
+        className="rounded-2xl p-6 border space-y-4 transition-colors"
+        style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--color-border)' }}
+      >
         <div>
-          <h3 className="text-sm font-black text-[#111318] dark:text-[#F3F4F6] tracking-tight flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-slate-400" />
-            Custom Accent Hex Code
+          <h3 className="type-h3 text-[var(--color-text-primary)] flex items-center gap-2">
+            <Sparkles className="w-4 h-4" style={{ color: 'var(--color-text-muted)' }} />
+            Custom accent hex code
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="type-body mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
             Input an exact corporate brand hex code or use the interactive color wheel picker.
           </p>
         </div>
@@ -298,8 +319,11 @@ export const ThemeSettingsPanel: React.FC = () => {
                 className="sr-only"
               />
               <div
-                className="w-12 h-12 rounded-2xl border-2 border-slate-300 dark:border-slate-600 shadow-sm flex items-center justify-center transition-transform hover:scale-105"
-                style={{ backgroundColor: isValidHex(accentColor) ? accentColor : DEFAULT_ACCENT_COLOR }}
+                className="w-11 h-11 rounded-xl border-2 shadow-sm flex items-center justify-center transition-transform hover:scale-105"
+                style={{
+                  backgroundColor: isValidHex(accentColor) ? accentColor : DEFAULT_ACCENT_COLOR,
+                  borderColor: 'var(--surface-4)',
+                }}
                 title="Click to open color picker"
               >
                 <Palette className="w-5 h-5 mix-blend-difference text-white" />
@@ -314,23 +338,23 @@ export const ThemeSettingsPanel: React.FC = () => {
                 onChange={(e) => handleCustomHexChange(e.target.value)}
                 placeholder="#A3E635"
                 maxLength={7}
-                className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-mono font-bold tracking-wider uppercase transition-colors outline-none ${
+                className={`w-full px-3.5 py-2.5 rounded-xl border type-body font-mono font-medium tracking-wider uppercase transition-colors outline-none ${
                   hexError
                     ? 'border-rose-400 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
-                    : 'border-[#E8EAEF] dark:border-[#282D38] bg-slate-50 dark:bg-[#1A1D24] text-[#111318] dark:text-[#F3F4F6] focus:bg-white dark:focus:bg-[#20242D] focus:border-[#111214] dark:focus:border-white'
+                    : 'border-[var(--surface-4)] bg-[var(--surface-2)] text-[var(--color-text-primary)] focus:bg-[var(--surface-3)] focus:border-[var(--accent)]'
                 }`}
               />
             </div>
           </div>
 
           {hexError ? (
-            <div className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-semibold">
+            <div className="flex items-center gap-1.5 type-body font-medium" style={{ color: 'var(--color-destructive-text)' }}>
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{hexError}</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <div className="flex items-center gap-2 type-body font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--color-success)' }} />
               <span>Valid hex color applied</span>
             </div>
           )}
@@ -338,109 +362,126 @@ export const ThemeSettingsPanel: React.FC = () => {
       </div>
 
       {/* 5. Live Interactive UI Preview Card */}
-      <div className="bg-white dark:bg-[#15181E] rounded-3xl p-6 sm:p-7 border border-[#E8EAEF] dark:border-[#232732] shadow-xs space-y-5 transition-colors">
+      <div
+        className="rounded-2xl p-6 border space-y-5 transition-colors"
+        style={{ backgroundColor: 'var(--surface-1)', borderColor: 'var(--color-border)' }}
+      >
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-black text-[#111318] dark:text-[#F3F4F6] tracking-tight flex items-center gap-2">
-              <Eye className="w-4 h-4 text-slate-400" />
-              Live Component Preview
+            <h3 className="type-h3 text-[var(--color-text-primary)] flex items-center gap-2">
+              <Eye className="w-4 h-4" style={{ color: 'var(--color-text-muted)' }} />
+              Live component preview
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Preview how buttons, active badges, and navigation elements adapt to your active theme in real-time.
+            <p className="type-body mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
+              Preview how buttons, badges, and navigation adapt to your active theme in real-time.
             </p>
           </div>
-          <span className="text-[10px] font-bold font-mono px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#1E222A] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-            {isDark ? 'Dark Mode' : 'Light Mode'} &bull; {accentColor}
+          <span
+            className="type-caption font-mono px-2.5 py-1 rounded-md"
+            style={{ backgroundColor: 'var(--surface-3)', color: 'var(--color-text-muted)', border: '1px solid var(--surface-4)' }}
+          >
+            {isDark ? 'Dark mode' : 'Light mode'} &bull; {accentColor}
           </span>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[#F4F5F8] dark:bg-[#0E1014] border border-[#E8EAEF] dark:border-[#232732] space-y-6">
+        <div
+          className="p-5 rounded-xl space-y-5"
+          style={{ backgroundColor: 'var(--surface-0)', border: '1px solid var(--color-border)' }}
+        >
           {/* Sample Action Buttons */}
           <div>
-            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">
-              Buttons & Action Triggers
+            <div className="type-caption font-semibold mb-2" style={{ color: 'var(--color-text-muted)' }}>
+              Buttons & action triggers
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                className="px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs transition-transform active:scale-95 flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl type-body font-semibold shadow-xs tap-spring flex items-center gap-2"
                 style={{
                   backgroundColor: 'var(--accent)',
                   color: 'var(--accent-fg)',
                 }}
               >
                 <Check className="w-3.5 h-3.5 stroke-[3]" />
-                Primary Accent Button
+                Primary accent button
               </button>
 
               <button
                 type="button"
-                className="px-5 py-2.5 rounded-xl font-bold text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#1A1D24] text-[#111318] dark:text-[#F3F4F6] transition-transform active:scale-95 flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl type-body font-semibold tap-spring flex items-center gap-2 border"
                 style={{
                   borderColor: 'var(--accent)',
+                  backgroundColor: 'var(--surface-1)',
+                  color: 'var(--color-text-primary)',
                 }}
               >
-                Outline Accent
+                Outline accent
               </button>
 
               <button
                 type="button"
-                className="px-5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl type-body font-semibold transition-colors tap-spring flex items-center gap-2"
                 style={{
                   backgroundColor: 'var(--accent-light)',
-                  color: isDark ? '#FFFFFF' : '#111318',
+                  color: 'var(--color-text-primary)',
                 }}
               >
-                Subtle Accent Tint
+                Subtle accent tint
               </button>
             </div>
           </div>
 
           {/* Sample Badges */}
           <div>
-            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">
-              Status Indicators & Badges
+            <div className="type-caption font-semibold mb-2" style={{ color: 'var(--color-text-muted)' }}>
+              Status indicators & badges
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <span
-                className="px-3 py-1 rounded-full text-xs font-black flex items-center gap-1.5"
+                className="px-3 py-1 rounded-md type-body font-semibold flex items-center gap-1.5"
                 style={{
                   backgroundColor: 'var(--accent)',
                   color: 'var(--accent-fg)',
                 }}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                Active Session
+                Active session
               </span>
 
               <span
-                className="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 border"
+                className="px-3 py-1 rounded-md type-body font-semibold flex items-center gap-1.5 border"
                 style={{
                   backgroundColor: 'var(--accent-light)',
                   borderColor: 'var(--accent)',
-                  color: isDark ? '#FFFFFF' : '#111318',
+                  color: 'var(--color-text-primary)',
                 }}
               >
-                Approved Request
+                Approved request
               </span>
 
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                Regular Badge
+              <span
+                className="px-3 py-1 rounded-md type-body font-semibold"
+                style={{ backgroundColor: 'var(--surface-3)', color: 'var(--color-text-secondary)' }}
+              >
+                Regular badge
               </span>
             </div>
           </div>
 
           {/* Mock Sidebar Navigation Item */}
           <div>
-            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">
-              Navigation Selection Mockup
+            <div className="type-caption font-semibold mb-2" style={{ color: 'var(--color-text-muted)' }}>
+              Navigation selection mockup
             </div>
-            <div className="max-w-xs p-2 rounded-2xl bg-white dark:bg-[#15181E] border border-[#E8EAEF] dark:border-[#232732] space-y-1">
+            <div
+              className="max-w-xs p-2 rounded-xl space-y-1"
+              style={{ backgroundColor: 'var(--surface-1)', border: '1px solid var(--color-border)' }}
+            >
               <div
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-black"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg type-body font-semibold"
                 style={{
-                  backgroundColor: isDark ? '#232732' : '#111214',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--surface-3)',
+                  color: 'var(--color-text-primary)',
                 }}
               >
                 <div
@@ -449,18 +490,21 @@ export const ThemeSettingsPanel: React.FC = () => {
                 />
                 <span>Dashboard (Active)</span>
                 <span
-                  className="ml-auto text-[10px] px-1.5 py-0.5 rounded-md font-bold"
+                  className="ml-auto type-caption px-1.5 py-0.5 rounded-md font-semibold"
                   style={{
-                    backgroundColor: 'var(--accent)',
-                    color: 'var(--accent-fg)',
+                    backgroundColor: 'var(--color-warning-muted)',
+                    color: 'var(--color-warning-text)',
                   }}
                 >
                   Live
                 </span>
               </div>
-              <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400">
-                <div className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600" />
-                <span>Attendance View</span>
+              <div
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg type-body"
+                style={{ color: 'var(--color-text-muted)' }}
+              >
+                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--surface-4)' }} />
+                <span>Attendance view</span>
               </div>
             </div>
           </div>

@@ -203,18 +203,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-slate-950/40 backdrop-blur-md animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/40 dark:bg-black/60 backdrop-blur-xl animate-in fade-in duration-150">
       <div
         className="fixed inset-0"
         onClick={onClose}
       />
       <div
-        className="relative w-full max-w-2xl bg-white/90 backdrop-blur-2xl rounded-3xl border border-white/60 shadow-2xl overflow-hidden flex flex-col z-10 animate-in zoom-in-95 duration-150 specular-top"
+        className="relative w-full max-w-2xl bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-white/60 dark:border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col z-10 animate-in zoom-in-95 duration-150 specular-top"
         onKeyDown={handleKeyDownList}
       >
         {/* Search Header */}
-        <div className="flex items-center px-5 py-4 border-b border-slate-200/80 bg-slate-50/50">
-          <Search className="w-5 h-5 text-slate-400 shrink-0" />
+        <div className="flex items-center px-5 py-4 border-b border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50/50 dark:bg-[var(--surface-2)]">
+          <Search className="w-5 h-5 text-slate-400 dark:text-[var(--color-text-muted)] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -223,16 +223,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Search employees, modules, or switch roles... (Type name or code)"
-            className="w-full bg-transparent pl-3 pr-4 text-sm font-semibold text-[#111318] placeholder:text-slate-400 outline-none"
+            placeholder="Search employees, modules, or switch roles… (Type name or code)"
+            className="w-full bg-transparent pl-3 pr-4 text-sm font-semibold text-[#111318] dark:text-[var(--color-text-primary)] placeholder:text-slate-400 dark:placeholder:text-[var(--color-text-muted)] outline-none"
           />
           <div className="flex items-center gap-1.5 shrink-0">
-            <kbd className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-slate-500 shadow-2xs">
+            <kbd className="px-2 py-0.5 rounded-lg bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-[10px] font-bold text-slate-500 dark:text-[var(--color-text-muted)] shadow-2xs">
               ESC
             </kbd>
             <button
               onClick={onClose}
-              className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 dark:text-[var(--color-text-muted)] hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-[var(--surface-3)] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -242,10 +242,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         {/* Results List */}
         <div ref={listRef} className="max-h-[380px] overflow-y-auto p-2 space-y-1">
           {allFilteredItems.length === 0 ? (
-            <div className="py-10 text-center text-slate-400">
-              <Search className="w-8 h-8 mx-auto mb-2 opacity-30" />
-              <p className="text-xs font-semibold text-slate-500">No results found for &ldquo;{query}&rdquo;</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Try searching by employee name, code, or module</p>
+            <div className="py-10 text-center">
+              <Search className="w-8 h-8 mx-auto mb-2 opacity-30 text-slate-400 dark:text-[var(--color-text-muted)]" />
+              <p className="text-xs font-semibold text-slate-500 dark:text-[var(--color-text-secondary)]">No results found for &ldquo;{query}&rdquo;</p>
+              <p className="text-[11px] text-slate-400 dark:text-[var(--color-text-muted)] mt-0.5">Try searching by employee name, code, or module</p>
             </div>
           ) : (
             allFilteredItems.map((item, index) => {
@@ -258,8 +258,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                   onMouseEnter={() => setSelectedIndex(index)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl cursor-pointer transition-all duration-100 ${
                     isSelected
-                      ? 'bg-[#111214] text-white shadow-xs'
-                      : 'hover:bg-slate-100/80 text-[#111318]'
+                      ? 'bg-[#111214] dark:bg-[var(--surface-3)] text-white shadow-xs'
+                      : 'hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2)] text-[#111318] dark:text-[var(--color-text-primary)]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -272,17 +272,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                     ) : (
                       <div
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                          isSelected ? 'bg-white/10 text-white' : 'bg-slate-100 text-slate-600'
+                          isSelected ? 'bg-white/10 text-white' : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-[var(--color-text-secondary)]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className={`text-xs font-bold truncate ${isSelected ? 'text-white' : 'text-[#111318]'}`}>
+                      <p className={`text-xs font-bold truncate ${isSelected ? 'text-white' : 'text-[#111318] dark:text-[var(--color-text-primary)]'}`}>
                         {item.title}
                       </p>
-                      <p className={`text-[10px] truncate ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
+                      <p className={`text-[11px] truncate ${isSelected ? 'text-white/60' : 'text-slate-500 dark:text-[var(--color-text-muted)]'}`}>
                         {item.subtitle}
                       </p>
                     </div>
@@ -290,13 +290,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
 
                   <div className="flex items-center gap-2 shrink-0 ml-3">
                     <span
-                      className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                        isSelected ? 'bg-white/20 text-[#A3E635]' : 'bg-slate-100 text-slate-500'
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                        isSelected ? 'bg-white/15 text-white' : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 dark:text-[var(--color-text-muted)]'
                       }`}
                     >
                       {item.category}
                     </span>
-                    {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-[#A3E635]" />}
+                    {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-white/60" />}
                   </div>
                 </div>
               );
@@ -305,19 +305,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         </div>
 
         {/* Footer Navigation Bar */}
-        <div className="px-5 py-2.5 border-t border-slate-200/80 bg-slate-50/70 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="px-5 py-2.5 border-t border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50/70 dark:bg-[var(--surface-2)] flex items-center justify-between text-[11px] text-slate-500 dark:text-[var(--color-text-muted)]">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9px] font-bold">↑</kbd>
-              <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9px] font-bold">↓</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-[9px] font-bold">↑</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-[9px] font-bold">↓</kbd>
               Navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9px] font-bold">↵</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-[9px] font-bold">↵</kbd>
               Select
             </span>
           </div>
-          <div className="flex items-center gap-1.5 font-semibold text-slate-600">
+          <div className="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-[var(--color-text-secondary)]">
             <span>CMK HRMS Spotlight</span>
           </div>
         </div>
