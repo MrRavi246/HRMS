@@ -10,16 +10,10 @@
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # 2. Reverse proxy /api/v1/ requests to Node.js backend on Port 5001
-  # (Used if Node.js is running as a background service on port 5001)
-  <IfModule mod_proxy.c>
-    RewriteRule ^api/v1/(.*)$ http://127.0.0.1:5001/api/v1/$1 [P,L]
-  </IfModule>
-
-  # 3. Prevent directory listing
+  # 2. Prevent directory listing
   Options -Indexes
 
-  # 4. Static Assets Caching (1 Year Immutable)
+  # 3. Static Assets Caching (1 Year Immutable)
   <IfModule mod_headers.c>
     <FilesMatch "\.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webp)$">
       Header set Cache-Control "max-age=31536000, public, immutable"
@@ -38,6 +32,13 @@
     Header always set X-XSS-Protection "1; mode=block"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
   </IfModule>
+
+  # 4. OPTIONAL: Reverse proxy to standalone Node.js process on Port 5001
+  # (Only uncomment if you are running Node.js via SSH / PM2 on port 5001.
+  # DO NOT use this if using Hostinger's hPanel Node.js Application Manager!)
+  # <IfModule mod_proxy.c>
+  #   RewriteRule ^api/v1/(.*)$ http://127.0.0.1:5001/api/v1/$1 [P,L]
+  # </IfModule>
 
   # 5. Single Page Application (SPA) Routing Fallback
   # If requested path is not an existing file or directory, serve index.html

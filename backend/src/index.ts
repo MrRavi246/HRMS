@@ -124,8 +124,9 @@ app.use(errorHandler);
 
 // Start Server
 const server = app.listen(env.PORT, () => {
-  logger.info(`🚀 CMK HRMS Express API Server running on http://localhost:${env.PORT}`);
-  logger.info(`📋 API Documentation available under http://localhost:${env.PORT}/api/v1/health`);
+  const listenTarget = typeof env.PORT === 'number' ? `http://localhost:${env.PORT}` : `pipe/socket ${env.PORT}`;
+  logger.info(`🚀 CMK HRMS Express API Server running on ${listenTarget}`);
+  logger.info(`📋 API Documentation available under /api/v1/health`);
 });
 
 // Graceful Shutdown
