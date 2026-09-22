@@ -10,7 +10,9 @@ router.use(authenticate, authorize(['super_admin', 'hr_manager']));
 
 router.get('/employees', ExportController.exportEmployees);
 router.get('/payroll/register', ExportController.exportPayrollRegister);
+router.get('/payroll-register-csv', ExportController.exportPayrollRegister);
 router.get('/payroll/neft', ExportController.exportNeftBatch);
+router.get('/neft-batch', ExportController.exportNeftBatch);
 router.get('/attendance', ExportController.exportAttendance);
 
 export default router;

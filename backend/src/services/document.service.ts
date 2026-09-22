@@ -1,6 +1,7 @@
 import { prisma } from '../config/prisma.js';
 import path from 'path';
 import fs from 'fs';
+import { env } from '../config/env.js';
 
 export interface UploadDocumentParams {
   employeeId?: string;
@@ -89,7 +90,7 @@ export class DocumentService {
       throw new Error('DOCUMENT_NOT_FOUND');
     }
 
-    const fullPath = path.resolve(process.cwd(), 'uploads', doc.filePath);
+    const fullPath = path.resolve(env.STORAGE_PATH || 'uploads', doc.filePath);
     if (!fs.existsSync(fullPath)) {
       throw new Error('FILE_NOT_FOUND_ON_DISK');
     }

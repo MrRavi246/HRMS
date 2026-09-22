@@ -1,0 +1,549 @@
+import bcrypt from 'bcryptjs';
+import { prisma } from '../config/prisma.js';
+export class AdminService {
+    static async getUsers(companyId) {
+        const users = await prisma.user.findMany({
+            where: { companyId },
+            include: {
+                role: true,
+                employee: true,
+            },
+            orderBy: { createdAt: 'asc' },
+        });
+        return users.map((u) => ({
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            phone: u.phone,
+            avatar: u.avatar,
+            status: u.status,
+            role: u.role.name,
+            role_name: u.role.name,
+            role_display: u.role.displayName,
+            department: u.employee?.department || 'Administration',
+            designation: u.employee?.designation || u.role.displayName,
+            employee_code: u.employee?.employeeCode || 'N/A',
+            created_at: u.createdAt.toISOString(),
+        }));
+    }
+    static async createUser(companyId, payload, adminUser, meta) {
+        const existing = await prisma.user.findUnique({
+            where: { email: payload.email.toLowerCase().trim() },
+        });
+        if (existing) {
+            throw new Error('EMAIL_ALREADY_EXISTS');
+        }
+        const role = await prisma.role.findFirst({
+            where: { name: payload.role_name },
+        });
+        const roleId = role ? role.id : 4;
+        const hashedPassword = await bcrypt.hash(payload.password, 10);
+        const empCode = 'EMP-' + Math.floor(1000 + Math.random() * 9000);
+        const result = await prisma.$transaction(async (tx) => {
+            const newUser = await tx.user.create({
+                data: {
+                    companyId,
+                    roleId,
+                    name: payload.name,
+                    email: payload.email.toLowerCase().trim(),
+                    password: hashedPassword,
+                    phone: payload.phone || '+91 98765 43210',
+                    status: 'active',
+                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+                },
+            });
+            const newEmp = await tx.employee.create({
+                data: {
+                    companyId,
+                    userId: newUser.id,
+                    employeeCode: empCode,
+                    department: payload.department || 'Engineering & Architecture',
+                    designation: payload.designation || (role ? role.displayName : 'Employee'),
+                    branch: payload.branch || 'Bengaluru Tech Park (HQ)',
+                    reportingManagerName: payload.reporting_manager || 'Rohan Mehra',
+                    phone: payload.phone || '+91 98765 43210',
+                    shift: 'General Shift (09:30 AM - 06:30 PM)',
+                    status: 'active',
+                },
+            });
+            await tx.auditLog.create({
+                data: {
+                    companyId,
+                    userId: adminUser.id,
+                    event: 'user.created',
+                    ipAddress: meta.ipAddress || '127.0.0.1',
+                    userAgent: meta.userAgent || 'Unknown',
+                    payload: {
+                        created_user_id: newUser.id,
+                        email: newUser.email,
+                        role: payload.role_name,
+                        employee_code: empCode,
+                    },
+                },
+            });
+            return { user: newUser, employee: newEmp, roleName: role?.name || 'employee' };
+        });
+        return result;
+    }
+    static async createBulkUsers(companyId, employees, adminUser, meta) {
+        let createdCount = 0;
+        const errors = [];
+        for (const emp of employees) {
+            try {
+                if (!emp.email || !emp.name) {
+                    errors.push({ email: emp.email || 'N/A', reason: 'Missing name or email' });
+                    continue;
+                }
+                const existing = await prisma.user.findUnique({
+                    where: { email: emp.email.toLowerCase().trim() },
+                });
+                if (existing) {
+                    errors.push({ email: emp.email, reason: 'Email already exists' });
+                    continue;
+                }
+                const role = await prisma.role.findFirst({
+                    where: { name: emp.role_name || 'employee' },
+                });
+                const roleId = role ? role.id : 4;
+                const hashedPassword = await bcrypt.hash(emp.password || 'Employee@123', 10);
+                const empCode = emp.employee_code || ('EMP-' + Math.floor(1000 + Math.random() * 9000));
+                await prisma.$transaction(async (tx) => {
+                    const newUser = await tx.user.create({
+                        data: {
+                            companyId,
+                            roleId,
+                            name: emp.name,
+                            email: emp.email.toLowerCase().trim(),
+                            password: hashedPassword,
+                            phone: emp.phone || '+91 98765 43210',
+                            status: 'active',
+                            avatar: `https://images.unsplash.com/photo-${1534528741775 + (createdCount % 20)}?w=150&auto=format&fit=crop&q=80`,
+                        },
+                    });
+                    await tx.employee.create({
+                        data: {
+                            companyId,
+                            userId: newUser.id,
+                            employeeCode: empCode,
+                            department: emp.department || 'Engineering & Architecture',
+                            designation: emp.designation || (role ? role.displayName : 'Staff Specialist'),
+                            branch: emp.branch || 'Bengaluru Tech Park (HQ)',
+                            reportingManagerName: emp.reporting_manager || 'Ghanshyambhai Chovatiya',
+                            phone: emp.phone || '+91 98765 43210',
+                            shift: 'General Shift (09:30 AM - 06:30 PM)',
+                            status: 'active',
+                        },
+                    });
+                });
+                createdCount++;
+            }
+            catch (err) {
+                errors.push({ email: emp.email, reason: err.message });
+            }
+        }
+        await prisma.auditLog.create({
+            data: {
+                companyId,
+                userId: adminUser.id,
+                event: 'user.bulk_imported',
+                ipAddress: meta.ipAddress || '127.0.0.1',
+                userAgent: meta.userAgent || 'Unknown',
+                payload: {
+                    imported_count: createdCount,
+                    total_submitted: employees.length,
+                    errors_count: errors.length,
+                },
+            },
+        });
+        return { createdCount, errors, total: employees.length };
+    }
+    static async createDepartment(companyId, payload, adminUser, meta) {
+        const existing = await prisma.department.findFirst({
+            where: { companyId, code: payload.code.toUpperCase().trim() },
+        });
+        if (existing) {
+            throw new Error('DEPARTMENT_CODE_EXISTS');
+        }
+        const newDept = await prisma.department.create({
+            data: {
+                companyId,
+                name: payload.name,
+                code: payload.code.toUpperCase().trim(),
+                hodName: payload.hodName || 'Executive Lead',
+                hodDesignation: payload.hodDesignation || 'Department Head',
+                budget: payload.budget || '₹30.0 Lakhs / quarter',
+                membersCount: payload.membersCount || 0,
+                status: 'active',
+            },
+        });
+        await prisma.auditLog.create({
+            data: {
+                companyId,
+                userId: adminUser.id,
+                event: 'department.created',
+                ipAddress: meta.ipAddress || '127.0.0.1',
+                userAgent: meta.userAgent || 'Unknown',
+                payload: {
+                    department_id: newDept.id,
+                    name: newDept.name,
+                    code: newDept.code,
+                },
+            },
+        });
+        return newDept;
+    }
+    static async toggleUserStatus(companyId, targetUserId, adminUserId, meta) {
+        if (targetUserId === adminUserId) {
+            throw new Error('CANNOT_SUSPEND_SELF');
+        }
+        const targetUser = await prisma.user.findFirst({
+            where: { id: targetUserId, companyId },
+        });
+        if (!targetUser) {
+            throw new Error('USER_NOT_FOUND');
+        }
+        const newStatus = targetUser.status === 'active' ? 'suspended' : 'active';
+        const updatedUser = await prisma.user.update({
+            where: { id: targetUser.id },
+            data: { status: newStatus },
+            include: { role: true },
+        });
+        await prisma.auditLog.create({
+            data: {
+                companyId,
+                userId: adminUserId,
+                event: 'user.status_toggled',
+                ipAddress: meta.ipAddress || '127.0.0.1',
+                userAgent: meta.userAgent || 'Unknown',
+                payload: {
+                    target_user_id: targetUser.id,
+                    target_email: targetUser.email,
+                    new_status: newStatus,
+                },
+            },
+        });
+        return updatedUser;
+    }
+    static async getDepartments(companyId) {
+        const depts = await prisma.department.findMany({
+            where: { companyId },
+            orderBy: { name: 'asc' },
+        });
+        return depts.map((d) => ({
+            id: d.id,
+            name: d.name,
+            code: d.code,
+            hod: d.hodName || 'Executive Lead',
+            hodDesignation: d.hodDesignation || 'Department Head',
+            membersCount: d.membersCount,
+            budget: d.budget || '₹30.0 Lakhs / quarter',
+            status: d.status,
+        }));
+    }
+    static async getOrgHierarchy(companyId) {
+        return {
+            id: 'node-root',
+            name: 'Ghanshyambhai Chovatiya',
+            title: 'Director & Executive Leadership',
+            department: 'MANAGEMENT',
+            avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+            teamSize: 106,
+            children: [
+                {
+                    id: 'node-prod',
+                    name: 'Malaviya Nitinkumar Vishnubhai',
+                    title: 'Operation Head',
+                    department: 'PRODUCTION',
+                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 52,
+                },
+                {
+                    id: 'node-sales',
+                    name: 'Daxini Charmi Bharatbhai',
+                    title: 'Manager',
+                    department: 'SALES_MARKETING',
+                    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 25,
+                },
+                {
+                    id: 'node-disp',
+                    name: 'Rathod Aavesh Sazidbhai',
+                    title: 'Manager',
+                    department: 'DISPATCH',
+                    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 9,
+                },
+                {
+                    id: 'node-acc',
+                    name: 'Raviraj Mandaliya',
+                    title: 'Manager',
+                    department: 'ACCOUNT',
+                    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 4,
+                },
+                {
+                    id: 'node-qcqa',
+                    name: 'Jayeshkumar Premajibhai Chaudhari',
+                    title: 'Manager',
+                    department: 'QC_QA',
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 3,
+                },
+                {
+                    id: 'node-hr',
+                    name: 'Riddhi Yogesh Puranik',
+                    title: 'HR Executive',
+                    department: 'HR _ADMIN',
+                    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 3,
+                },
+                {
+                    id: 'node-purch',
+                    name: 'Deshani Nikunj Ashokbhai',
+                    title: 'Manager',
+                    department: 'PURCHASE',
+                    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 2,
+                },
+                {
+                    id: 'node-store',
+                    name: 'Babariya Vipul Babubhai',
+                    title: 'Manager',
+                    department: 'STORE',
+                    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80',
+                    teamSize: 2,
+                },
+            ],
+        };
+    }
+    static async getAuditLogs(companyId) {
+        const logs = await prisma.auditLog.findMany({
+            where: { companyId },
+            include: { user: true },
+            orderBy: { createdAt: 'desc' },
+            take: 50,
+        });
+        return logs.map((l) => ({
+            id: l.id,
+            event: l.event,
+            user_name: l.user ? l.user.name : 'System',
+            user_email: l.user ? l.user.email : 'system@cmkhrms.com',
+            ip_address: l.ipAddress || '127.0.0.1',
+            payload: l.payload,
+            created_at: l.createdAt.toISOString(),
+        }));
+    }
+    static async getBranches(companyId) {
+        let branches = await prisma.branch.findMany({
+            where: { companyId },
+            include: { _count: { select: { employees: true } } },
+            orderBy: { name: 'asc' },
+        });
+        if (branches.length === 0) {
+            await prisma.branch.createMany({
+                data: [
+                    {
+                        companyId,
+                        code: 'HQ-RAJ',
+                        name: 'Head Office (Rajkot)',
+                        address: 'Industrial Area, Gondal Road, Rajkot, Gujarat 360004',
+                        city: 'Rajkot',
+                        state: 'Gujarat',
+                        timezone: 'Asia/Kolkata',
+                        geofenceLat: 22.3039,
+                        geofenceLng: 70.8022,
+                        geofenceRadius: 300,
+                    },
+                    {
+                        companyId,
+                        code: 'BLR-TP',
+                        name: 'Bengaluru Tech Park (HQ)',
+                        address: 'Tower 4, Outer Ring Road, Bellandur, Bengaluru 560103',
+                        city: 'Bengaluru',
+                        state: 'Karnataka',
+                        timezone: 'Asia/Kolkata',
+                        geofenceLat: 12.9279,
+                        geofenceLng: 77.6271,
+                        geofenceRadius: 250,
+                    },
+                    {
+                        companyId,
+                        code: 'IND-RH',
+                        name: 'Indore Regional Hub',
+                        address: 'Sector B, Sanwer Road Industrial Area, Indore, MP 452015',
+                        city: 'Indore',
+                        state: 'Madhya Pradesh',
+                        timezone: 'Asia/Kolkata',
+                        geofenceLat: 22.7196,
+                        geofenceLng: 75.8577,
+                        geofenceRadius: 400,
+                    },
+                ],
+            });
+            branches = await prisma.branch.findMany({
+                where: { companyId },
+                include: { _count: { select: { employees: true } } },
+                orderBy: { name: 'asc' },
+            });
+        }
+        return branches.map((b) => ({
+            id: b.id,
+            code: b.code,
+            name: b.name,
+            address: b.address,
+            city: b.city,
+            state: b.state,
+            country: b.country,
+            timezone: b.timezone,
+            geofenceLat: b.geofenceLat,
+            geofenceLng: b.geofenceLng,
+            geofenceRadius: b.geofenceRadius,
+            status: b.status,
+            employeeCount: b._count.employees,
+            createdAt: b.createdAt.toISOString(),
+        }));
+    }
+    static async createBranch(companyId, payload) {
+        return await prisma.branch.create({
+            data: {
+                companyId,
+                code: payload.code.toUpperCase().trim(),
+                name: payload.name.trim(),
+                address: payload.address,
+                city: payload.city,
+                state: payload.state,
+                timezone: payload.timezone || 'Asia/Kolkata',
+                geofenceLat: payload.geofenceLat,
+                geofenceLng: payload.geofenceLng,
+                geofenceRadius: payload.geofenceRadius || 250,
+            },
+        });
+    }
+    static async getDesignations(companyId) {
+        let designations = await prisma.designation.findMany({
+            where: { companyId },
+            include: {
+                department: true,
+                _count: { select: { employees: true } },
+            },
+            orderBy: { title: 'asc' },
+        });
+        if (designations.length === 0) {
+            const depts = await prisma.department.findMany({ where: { companyId } });
+            const deptMap = new Map(depts.map((d) => [d.code, d.id]));
+            await prisma.designation.createMany({
+                data: [
+                    { companyId, code: 'DES-DIR', title: 'MANAGING DIRECTOR', level: 1 },
+                    { companyId, code: 'DES-OPHEAD', title: 'OPERATION HEAD', departmentId: deptMap.get('PROD'), level: 2 },
+                    { companyId, code: 'DES-MGR', title: 'DEPARTMENT MANAGER', level: 3 },
+                    { companyId, code: 'DES-SREXEC', title: 'SR EXECUTIVE', level: 4 },
+                    { companyId, code: 'DES-EXEC', title: 'OFFICE EXECUTIVE', level: 5 },
+                    { companyId, code: 'DES-ENG', title: 'DEVELOPMENT ENGINEER', departmentId: deptMap.get('NPD'), level: 5 },
+                    { companyId, code: 'DES-QC', title: 'QUALITY ANALYST', departmentId: deptMap.get('QC_QA'), level: 5 },
+                    { companyId, code: 'DES-SUPV', title: 'PRODUCTION SUPERVISOR', departmentId: deptMap.get('PROD'), level: 6 },
+                    { companyId, code: 'DES-OPR', title: 'CNC OPERATOR', departmentId: deptMap.get('PROD'), level: 7 },
+                ],
+            });
+            designations = await prisma.designation.findMany({
+                where: { companyId },
+                include: {
+                    department: true,
+                    _count: { select: { employees: true } },
+                },
+                orderBy: { title: 'asc' },
+            });
+        }
+        return designations.map((d) => ({
+            id: d.id,
+            code: d.code,
+            title: d.title,
+            level: d.level,
+            departmentId: d.departmentId,
+            departmentName: d.department?.name || 'General',
+            employeeCount: d._count.employees,
+            status: d.status,
+            createdAt: d.createdAt.toISOString(),
+        }));
+    }
+    static async createDesignation(companyId, payload) {
+        return await prisma.designation.create({
+            data: {
+                companyId,
+                code: payload.code.toUpperCase().trim(),
+                title: payload.title.trim(),
+                departmentId: payload.departmentId || null,
+                level: payload.level || 5,
+                description: payload.description,
+            },
+        });
+    }
+    static settingsStore = {};
+    static async getSettings(companyId) {
+        if (this.settingsStore[companyId]) {
+            return this.settingsStore[companyId];
+        }
+        const company = await prisma.company.findUnique({ where: { id: companyId } });
+        const defaults = {
+            generalConfig: {
+                companyName: company?.name || 'CMK Enterprise HQ',
+                cinNumber: 'U72200GJ2022PTC158921',
+                gstinNumber: '24AABCP1234F1Z5',
+                defaultCurrency: 'INR (₹)',
+                timezone: 'Asia/Kolkata (IST, UTC+05:30)',
+                workWeek: '6_days',
+                shiftStart: '09:30 AM',
+                shiftEnd: '06:30 PM',
+                hqAddress: 'CMK Enterprise HQ, Industrial Area, Rajkot, Gujarat',
+            },
+            securityConfig: {
+                enforce2FA: true,
+                strictPasswordPolicy: true,
+                sessionTimeoutMins: '30',
+                geofenceRadiusMeters: '250',
+                geofenceEnabled: true,
+                ssoGoogleEnabled: true,
+                ssoOktaEnabled: false,
+                ipAllowlisting: true,
+                allowedIPs: '103.24.120.0/24, 192.168.1.0/24',
+                auditLogRetentionYears: '3',
+            },
+            notificationConfig: {
+                emailPunchDiscrepancy: true,
+                slackLeaveAlerts: true,
+                autoEscalateLeaveHours: '48',
+                payrollReminderDays: '3',
+                broadcastBirthdays: true,
+                broadcastWorkAnniversaries: true,
+                notifyLateMarks: true,
+            },
+        };
+        this.settingsStore[companyId] = defaults;
+        return defaults;
+    }
+    static async updateSettings(companyId, settings, adminUser) {
+        this.settingsStore[companyId] = {
+            ...(this.settingsStore[companyId] || {}),
+            ...settings,
+        };
+        if (settings.generalConfig?.companyName) {
+            await prisma.company.update({
+                where: { id: companyId },
+                data: { name: settings.generalConfig.companyName },
+            }).catch(() => { });
+        }
+        if (adminUser) {
+            await prisma.auditLog.create({
+                data: {
+                    companyId,
+                    userId: adminUser.id,
+                    event: 'system.settings_updated',
+                    payload: {
+                        updatedCategories: Object.keys(settings),
+                        timestamp: new Date().toISOString(),
+                    },
+                },
+            }).catch(() => { });
+        }
+        return this.settingsStore[companyId];
+    }
+}

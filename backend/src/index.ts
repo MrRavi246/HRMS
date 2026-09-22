@@ -1,11 +1,17 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import { globalLimiter } from './middleware/rateLimiter.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { logger } from './utils/logger.js';
 import apiRoutes from './routes/index.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -16,9 +22,17 @@ app.use(
   })
 );
 
-// Dynamic CORS Configuration
-const allowedOrigins = [
-  env.CORS_ORIGIN,
+// Dynamic CORS Configuration (supports comma-separated origins e.g. "https://cmkhr.com,https://www.cmkhr.com")
+const envOrigins = (env.CORS_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const defaultOrigins = [
+  'https://cmkhr.com',
+  'https://www.cmkhr.com',
+  'http://cmkhr.com',
+  'http://www.cmkhr.com',
   'http://localhost:5173',
   'http://localhost:5174',
   'http://localhost:5175',
@@ -26,6 +40,8 @@ const allowedOrigins = [
   'http://127.0.0.1:5174',
   'http://127.0.0.1:5175',
 ];
+
+const allowedOrigins = Array.from(new Set([...envOrigins, ...defaultOrigins]));
 
 app.use(
   cors({
@@ -37,10 +53,10 @@ app.use(
         return callback(null, true);
       }
 
-      // In development, dynamically allow any port on localhost or 127.0.0.1
+      // In development, dynamically allow any port on localhost, 127.0.0.1, or local LAN network (Expo / physical devices)
       if (env.NODE_ENV !== 'production') {
-        const isLocalhost = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-        if (isLocalhost) {
+        const isLocalDev = /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(origin);
+        if (isLocalDev) {
           return callback(null, true);
         }
       }
@@ -73,7 +89,34 @@ app.use((req, res, next) => {
 // API Routes
 app.use('/api/v1', apiRoutes);
 
-// 404 Not Found Handler
+// Static Client Asset Serving & SPA Routing (Production & Unified Server Mode)
+const candidateStaticPaths = [
+  process.env.CLIENT_DIST_PATH,
+  path.resolve(__dirname, '../../dist'),
+  path.resolve(__dirname, '../dist'),
+  path.resolve(process.cwd(), 'dist'),
+  path.resolve(process.cwd(), '../dist'),
+  path.resolve(process.cwd(), 'public_html'),
+].filter(Boolean) as string[];
+
+const staticPath = candidateStaticPaths.find(
+  (p) => fs.existsSync(p) && fs.existsSync(path.join(p, 'index.html'))
+);
+
+if (staticPath) {
+  logger.info(`📁 Serving static frontend SPA from: ${staticPath}`);
+  app.use(express.static(staticPath, { maxAge: '1d' }));
+
+  // SPA Fallback: Route all non-API requests to index.html
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    res.sendFile(path.join(staticPath, 'index.html'));
+  });
+}
+
+// 404 Not Found Handler for unmatched API routes
 app.use(notFoundHandler);
 
 // Centralized Error Handler
@@ -81,8 +124,9 @@ app.use(errorHandler);
 
 // Start Server
 const server = app.listen(env.PORT, () => {
-  logger.info(`🚀 CMK HRMS Express API Server running on http://localhost:${env.PORT}`);
-  logger.info(`📋 API Documentation available under http://localhost:${env.PORT}/api/v1/health`);
+  const listenTarget = typeof env.PORT === 'number' ? `http://localhost:${env.PORT}` : `pipe/socket ${env.PORT}`;
+  logger.info(`🚀 CMK HRMS Express API Server running on ${listenTarget}`);
+  logger.info(`📋 API Documentation available under /api/v1/health`);
 });
 
 // Graceful Shutdown

@@ -154,4 +154,26 @@ export class AdminController {
       return sendError(res, 'Failed to create designation', 500, error.message);
     }
   }
+
+  static async getSettings(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const settings = await AdminService.getSettings(companyId);
+      return sendSuccess(res, settings, 'System settings retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch settings', 500, error.message);
+    }
+  }
+
+  static async updateSettings(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const adminUser = { id: req.user!.id, email: req.user!.email };
+      const settings = await AdminService.updateSettings(companyId, req.body, adminUser);
+      return sendSuccess(res, settings, 'System settings updated successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to update settings', 500, error.message);
+    }
+  }
 }
+

@@ -4,7 +4,9 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { Request } from 'express';
 
-const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+import { env } from '../config/env.js';
+
+const UPLOADS_DIR = path.resolve(env.STORAGE_PATH || 'uploads');
 
 // Ensure upload directory exists
 if (!fs.existsSync(UPLOADS_DIR)) {

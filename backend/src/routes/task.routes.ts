@@ -11,5 +11,6 @@ router.post('/', TaskController.create);
 router.patch('/:id/toggle', TaskController.toggle);
 router.patch('/:id/review', TaskController.updateReview);
 router.patch('/subtasks/:subtaskId/toggle', TaskController.toggleSubtask);
+router.patch('/:taskId/subtasks/:subtaskId/toggle', TaskController.toggleSubtask);
 
 export default router;

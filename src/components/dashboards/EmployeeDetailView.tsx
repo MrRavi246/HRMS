@@ -41,7 +41,7 @@ import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { getExtendedEmployeeDetails, ExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
-import { BackendEmployee, employeeService } from '../../services/api';
+import { BackendEmployee, employeeService, assetService } from '../../services/api';
 import { IdCardStudio } from '../idcard/IdCardStudio';
 import { canViewEmployeeProfile } from '../../utils/employeeScoping';
 
@@ -102,6 +102,27 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       }).catch(() => {
         // graceful offline fallback
       });
+    }
+  }, [employee?.id]);
+
+  const [liveAssets, setLiveAssets] = useState<any[] | null>(null);
+  const [isLoadingAssets, setIsLoadingAssets] = useState(false);
+
+  // Fetch live assigned assets from Asset Inventory
+  useEffect(() => {
+    if (employee?.id) {
+      setIsLoadingAssets(true);
+      assetService
+        .getAssets({ employeeId: employee.id })
+        .then((res) => {
+          if (res.success && Array.isArray(res.data)) {
+            setLiveAssets(res.data);
+          }
+        })
+        .catch(() => {
+          // Graceful fallback to static profile assets
+        })
+        .finally(() => setIsLoadingAssets(false));
     }
   }, [employee?.id]);
 
@@ -943,29 +964,75 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       {/* TAB 6: ASSIGNED COMPANY ASSETS */}
       {activeTab === 'assets' && (
         <Card>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
             <div>
               <h3 className="text-base font-black text-primaryText">Assigned Equipment & Access Credentials</h3>
-              <p className="text-xs text-secondaryText">Company property entrusted to employee with signed custody acknowledgment</p>
+              <p className="text-xs text-secondaryText">Company property entrusted to employee with verified custody records</p>
             </div>
-            <Badge variant="success">All Handed Over</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant={liveAssets && liveAssets.length > 0 ? 'success' : 'neutral'} dot>
+                {liveAssets && liveAssets.length > 0
+                  ? `${liveAssets.length} Active Asset${liveAssets.length > 1 ? 's' : ''}`
+                  : `${details.assets.length} Standard Issues`}
+              </Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab('assets')}
+                className="text-xs font-bold gap-1.5"
+              >
+                <Laptop className="w-3.5 h-3.5" />
+                Manage In Inventory
+              </Button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {details.assets.map((ast) => (
-              <div key={ast.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
-                    <Laptop className="w-5 h-5" />
+            {liveAssets && liveAssets.length > 0 ? (
+              liveAssets.map((ast) => (
+                <div
+                  key={ast.id}
+                  className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 hover:border-brand-300 transition-all flex items-center justify-between shadow-xs"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold shrink-0">
+                      <Laptop className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-black text-primaryText truncate">{ast.name}</h4>
+                      <p className="text-[11px] font-mono text-secondaryText truncate">
+                        Tag: {ast.assetCode || 'N/A'} • SN: {ast.serialNumber || 'N/A'}
+                      </p>
+                      <p className="text-[10px] text-secondaryText mt-0.5">
+                        Category: {ast.category} {ast.assignedDate ? `• Assigned: ${ast.assignedDate}` : ''}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-black text-primaryText">{ast.name}</h4>
-                    <p className="text-[11px] font-mono text-secondaryText">Tag: {ast.code} • {ast.category}</p>
-                  </div>
+                  <Badge variant={ast.status === 'allocated' || ast.status === 'in-use' || ast.status === 'Active' ? 'success' : 'neutral'} dot>
+                    {ast.status}
+                  </Badge>
                 </div>
-                <Badge variant="success" dot>{ast.status}</Badge>
-              </div>
-            ))}
+              ))
+            ) : (
+              details.assets.map((ast) => (
+                <div
+                  key={ast.id}
+                  className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
+                      <Laptop className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black text-primaryText">{ast.name}</h4>
+                      <p className="text-[11px] font-mono text-secondaryText">Tag: {ast.code} • {ast.category}</p>
+                      <p className="text-[10px] text-secondaryText mt-0.5">Standard provisioned credentials</p>
+                    </div>
+                  </div>
+                  <Badge variant="success" dot>{ast.status}</Badge>
+                </div>
+              ))
+            )}
           </div>
         </Card>
       )}

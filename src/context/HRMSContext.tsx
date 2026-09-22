@@ -122,6 +122,8 @@ interface HRMSContextType {
   login: (email: string, password?: string, rememberMe?: boolean) => Promise<ApiResponse<any>>;
   logout: () => Promise<void>;
 
+  refreshEmployees: () => Promise<void>;
+
   toastMessage: string | null;
   showToast: (msg: string) => void;
 }
@@ -1200,15 +1202,25 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       showToast(`Deliverable assigned to ${task.assignedTo} successfully.`);
     }
 
+    const matchedEmployee = employees.find(
+      (e) =>
+        e.name.toLowerCase() === (task.assignedTo || '').toLowerCase() ||
+        String(e.employee_code).toLowerCase() === (task.assignedTo || '').toLowerCase() ||
+        e.id === task.assignedTo
+    );
+    const assignedId = matchedEmployee?.id || (employees.length > 0 ? employees[0].id : currentUser.id.replace('usr-', ''));
+
     taskService.create({
       title: task.title,
       description: task.description,
       priority: task.priority,
       dueDate: task.dueDate,
-      assignedToId: '1',
+      assignedToId: assignedId,
       taskType: task.taskType,
       subtasks: task.subtasks?.map((s) => s.title),
-    }).catch(() => {});
+    }).catch((err) => {
+      console.warn('Backend task create warning:', err);
+    });
   };
 
   const updateTaskReviewStatus = (taskId: string, status: 'approved' | 'changes_requested') => {
@@ -1369,7 +1381,30 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setPayslips(res.data as any);
       }
     }).catch(() => {});
+
+    recruitmentService.getJobs().then((res) => {
+      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        setJobOpenings(res.data as any);
+      }
+    }).catch(() => {});
+
+    recruitmentService.getCandidates().then((res) => {
+      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        setCandidates(res.data as any);
+      }
+    }).catch(() => {});
   }, [isAuthenticated]);
+
+  const refreshEmployees = async () => {
+    try {
+      const res = await employeeService.getEmployees();
+      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        setEmployees(res.data);
+      }
+    } catch (err) {
+      console.warn('Failed to refresh employees:', err);
+    }
+  };
 
   const login = async (email: string, password: string = 'PulsePass2026!', rememberMe: boolean = true) => {
     const normalizedIdentifier = email.trim().toLowerCase();
@@ -1532,6 +1567,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateEmployeeCompensation,
         updateEmployeeWorkingSite,
         updateCurrentUserData,
+        refreshEmployees,
       }}
     >
       {children}

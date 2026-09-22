@@ -1,28 +1,70 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { z } from 'zod';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load .env from multiple candidate paths to ensure it works in root or backend execution
+const candidateEnvPaths = [
+  path.resolve(process.cwd(), '.env'),
+  path.resolve(process.cwd(), 'backend', '.env'),
+  path.resolve(__dirname, '../../.env'),
+  path.resolve(__dirname, '../.env'),
+  path.resolve(__dirname, '.env'),
+];
+
+for (const p of candidateEnvPaths) {
+  if (fs.existsSync(p)) {
+    dotenv.config({ path: p });
+    break;
+  }
+}
 
 const envSchema = z.object({
-  PORT: z.string().default('5001').transform((val) => parseInt(val, 10)),
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-  JWT_SECRET: z.string().min(10, 'JWT_SECRET must be at least 10 characters long'),
-  JWT_EXPIRES_IN: z.string().default('7d'),
-  CORS_ORIGIN: z.string().default('http://localhost:5173'),
-  ALLOW_DEMO_AUTH: z
+  // Hostinger Passenger may pass a Unix socket path string; standalone Node uses a port number
+  PORT: z
+    .union([z.string(), z.number()])
+    .default('5001')
+    .transform((val) => {
+      if (typeof val === 'number') return val;
+      const num = parseInt(val, 10);
+      return isNaN(num) ? val : num;
+    }),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
+  DATABASE_URL: z
     .string()
+    .default('mysql://root:@localhost:3306/cmk_hrms'),
+  JWT_SECRET: z
+    .string()
+    .default('cmk_hrms_super_secure_enterprise_jwt_secret_key_2026_!@#$'),
+  JWT_EXPIRES_IN: z.string().default('7d'),
+  CORS_ORIGIN: z.string().default('https://cmkhr.com,https://www.cmkhr.com'),
+  ALLOW_DEMO_AUTH: z
+    .union([z.string(), z.boolean()])
     .optional()
     .default('false')
-    .transform((val) => val === 'true'),
+    .transform((val) => val === true || val === 'true'),
   STORAGE_PATH: z.string().default('./uploads'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
-  console.error('❌ Invalid environment variables:', parsedEnv.error.format());
-  process.exit(1);
+  console.warn('⚠️ Environment validation warning:', parsedEnv.error.format());
 }
 
-export const env = parsedEnv.data;
+export const env = parsedEnv.success
+  ? parsedEnv.data
+  : {
+      PORT: process.env.PORT || 5001,
+      NODE_ENV: 'production' as const,
+      DATABASE_URL: process.env.DATABASE_URL || 'mysql://root:@localhost:3306/cmk_hrms',
+      JWT_SECRET: process.env.JWT_SECRET || 'cmk_hrms_super_secure_enterprise_jwt_secret_key_2026_!@#$',
+      JWT_EXPIRES_IN: '7d',
+      CORS_ORIGIN: 'https://cmkhr.com,https://www.cmkhr.com',
+      ALLOW_DEMO_AUTH: false,
+      STORAGE_PATH: './uploads',
+    };

@@ -31,4 +31,8 @@ router.get('/org-hierarchy', AdminController.getOrgHierarchy);
 // Super Admin Audit Logs
 router.get('/audit-logs', authorize(['super_admin']), AdminController.getAuditLogs);
 
+// System Settings & Configuration
+router.get('/settings', authorize(['super_admin', 'hr_manager']), AdminController.getSettings);
+router.post('/settings', authorize(['super_admin']), AdminController.updateSettings);
+
 export default router;

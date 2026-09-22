@@ -1,0 +1,302 @@
+import { prisma } from '../config/prisma.js';
+import { WorkingSiteService } from './workingSite.service.js';
+export class EmployeeService {
+    static async getEmployees(companyId, filters) {
+        const where = { companyId };
+        if (filters.department && filters.department !== 'all') {
+            where.department = filters.department;
+        }
+        if (filters.status && filters.status !== 'all') {
+            where.status = filters.status;
+        }
+        if (filters.search) {
+            const s = filters.search.trim();
+            where.OR = [
+                { employeeCode: { contains: s } },
+                { department: { contains: s } },
+                { designation: { contains: s } },
+                { user: { name: { contains: s } } },
+                { user: { email: { contains: s } } },
+            ];
+        }
+        const employees = await prisma.employee.findMany({
+            where,
+            include: {
+                user: {
+                    include: {
+                        role: true,
+                    },
+                },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        return employees.map((emp) => ({
+            id: emp.id,
+            employee_code: emp.employeeCode,
+            name: emp.user.name,
+            email: emp.user.email,
+            avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+            department: emp.department,
+            designation: emp.designation,
+            branch: emp.branch,
+            reporting_manager: emp.reportingManagerName || 'Executive Team',
+            joining_date: emp.joiningDate.toISOString().split('T')[0],
+            phone: emp.phone || emp.user.phone || '+91 98765 43210',
+            shift: emp.shift,
+            status: emp.status,
+            role: emp.user.role.name,
+        }));
+    }
+    static async getEmployeeById(companyId, id, caller) {
+        const emp = await prisma.employee.findFirst({
+            where: {
+                companyId,
+                OR: [{ id }, { employeeCode: id }],
+            },
+            include: {
+                user: {
+                    include: {
+                        role: true,
+                    },
+                },
+                salaryStructure: true,
+                attendances: { take: 10, orderBy: { date: 'desc' } },
+                leaveBalances: true,
+                payslips: { take: 6, orderBy: { year: 'desc' } },
+                assets: true,
+                documents: { take: 10, orderBy: { createdAt: 'desc' } },
+                lifecycleEvents: { orderBy: { effectiveDate: 'desc' }, take: 10 },
+            },
+        });
+        if (!emp) {
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        }
+        const isElevated = caller?.role === 'super_admin' || caller?.role === 'hr_manager';
+        const isSelf = caller?.employeeId === emp.id;
+        // Field-level masking: regular employees viewing a colleague should not see confidential financial or balance data
+        const canViewFinancials = isElevated || isSelf;
+        return {
+            id: emp.id,
+            employee_code: emp.employeeCode,
+            name: emp.user.name,
+            email: emp.user.email,
+            avatar: emp.user.avatar,
+            department: emp.department,
+            designation: emp.designation,
+            branch: emp.branch,
+            workingSite: emp.workingSite || 'Office',
+            workingSiteId: emp.workingSiteId,
+            reporting_manager: emp.reportingManagerName || 'Executive Team',
+            joining_date: emp.joiningDate.toISOString().split('T')[0],
+            phone: canViewFinancials ? (emp.phone || emp.user.phone) : '+91 ••••• •••••',
+            shift: emp.shift,
+            status: emp.status,
+            role: emp.user.role.name,
+            salaryStructure: canViewFinancials && emp.salaryStructure ? {
+                ...emp.salaryStructure,
+                accountNumber: isElevated || isSelf ? emp.salaryStructure.accountNumber : '••••••••' + (emp.salaryStructure.accountNumber?.slice(-4) || 'XXXX'),
+            } : null,
+            attendances: canViewFinancials ? emp.attendances : [],
+            leaveBalances: canViewFinancials ? emp.leaveBalances : [],
+            payslips: canViewFinancials ? emp.payslips : [],
+            assets: emp.assets,
+            documents: canViewFinancials ? emp.documents : [],
+            lifecycleEvents: canViewFinancials ? emp.lifecycleEvents : [],
+        };
+    }
+    static async updateEmployee(companyId, id, data, updaterId) {
+        const emp = await prisma.employee.findFirst({
+            where: { id, companyId },
+            include: { user: true },
+        });
+        if (!emp)
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        if (data.name || data.phone || data.avatar) {
+            await prisma.user.update({
+                where: { id: emp.userId },
+                data: {
+                    name: data.name || undefined,
+                    phone: data.phone || undefined,
+                    avatar: data.avatar || undefined,
+                },
+            });
+        }
+        const updated = await prisma.employee.update({
+            where: { id },
+            data: {
+                department: data.department || undefined,
+                designation: data.designation || undefined,
+                branch: data.branch || undefined,
+                shift: data.shift || undefined,
+                status: data.status || undefined,
+                reportingManagerName: data.reporting_manager || data.reportingManagerName || undefined,
+            },
+        });
+        // Detect structural changes and log an immutable lifecycle event
+        const changes = {};
+        if (data.department && data.department !== emp.department) {
+            changes.department = { from: emp.department, to: data.department };
+        }
+        if (data.designation && data.designation !== emp.designation) {
+            changes.designation = { from: emp.designation, to: data.designation };
+        }
+        if (data.branch && data.branch !== emp.branch) {
+            changes.branch = { from: emp.branch, to: data.branch };
+        }
+        if (data.status && data.status !== emp.status) {
+            changes.status = { from: emp.status, to: data.status };
+        }
+        if (Object.keys(changes).length > 0) {
+            const eventType = changes.status
+                ? changes.status.to === 'terminated' ? 'exit_clearance' : 'status_change'
+                : changes.designation ? 'promotion' : 'transfer';
+            await prisma.employeeLifecycleEvent.create({
+                data: {
+                    companyId,
+                    employeeId: id,
+                    eventType,
+                    previousValue: Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v.from])),
+                    newValue: Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v.to])),
+                    reason: data.changeReason || 'Official administrative update',
+                    approvedById: updaterId || null,
+                },
+            });
+        }
+        return updated;
+    }
+    static async deleteEmployee(companyId, id, updaterId) {
+        const updated = await prisma.employee.update({
+            where: { id },
+            data: { status: 'terminated' },
+        });
+        await prisma.employeeLifecycleEvent.create({
+            data: {
+                companyId,
+                employeeId: id,
+                eventType: 'exit_clearance',
+                previousValue: { status: 'active' },
+                newValue: { status: 'terminated' },
+                reason: 'Employee deactivation / offboarding clearance',
+                approvedById: updaterId || null,
+            },
+        });
+        return updated;
+    }
+    static async updateCompensation(companyId, id, data, updaterId) {
+        const emp = await prisma.employee.findFirst({
+            where: { companyId, OR: [{ id }, { employeeCode: id }] },
+            include: { salaryStructure: true },
+        });
+        if (!emp) {
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        }
+        const basic = data.basicSalary || Math.round(data.grossSalary * 0.5);
+        const hra = data.hra ?? Math.round(basic * 0.4);
+        const conveyance = data.conveyance ?? 1600;
+        const special = data.specialAllowance ?? Math.max(0, data.grossSalary - (basic + hra + conveyance));
+        const ctc = data.grossSalary * 12;
+        // Calculate monthly Diwali bonus deduction
+        let diwaliMonthly = 0;
+        if (data.diwaliBonusApplicable !== false) {
+            if (data.diwaliBonusType === 'amount') {
+                diwaliMonthly = Math.round(data.diwaliBonusValue || 0);
+            }
+            else {
+                const rate = (data.diwaliBonusValue || 8.33) / 100;
+                diwaliMonthly = Math.round(basic * rate);
+            }
+        }
+        const structure = await prisma.salaryStructure.upsert({
+            where: { employeeId: emp.id },
+            create: {
+                companyId,
+                employeeId: emp.id,
+                grossSalary: data.grossSalary,
+                basicSalary: basic,
+                hra,
+                conveyance,
+                specialAllowance: special,
+                ctc,
+                pfApplicable: data.pfApplicable ?? true,
+                pfType: data.pfType || 'percentage',
+                pfValue: data.pfValue ?? 12,
+                esicApplicable: data.esicApplicable ?? false,
+                ptApplicable: data.ptApplicable ?? true,
+                diwaliBonusApplicable: data.diwaliBonusApplicable ?? true,
+                diwaliBonusType: data.diwaliBonusType || 'percentage',
+                diwaliBonusValue: data.diwaliBonusValue ?? 8.33,
+                diwaliBonusMonthlyDeduction: diwaliMonthly,
+                tdsMonthly: data.tdsMonthly || 0,
+                bankName: data.bankName || emp.salaryStructure?.bankName || null,
+                accountNumber: data.accountNumber || emp.salaryStructure?.accountNumber || null,
+                ifscCode: data.ifscCode || emp.salaryStructure?.ifscCode || null,
+            },
+            update: {
+                grossSalary: data.grossSalary,
+                basicSalary: basic,
+                hra,
+                conveyance,
+                specialAllowance: special,
+                ctc,
+                pfApplicable: data.pfApplicable ?? true,
+                pfType: data.pfType || 'percentage',
+                pfValue: data.pfValue ?? 12,
+                esicApplicable: data.esicApplicable ?? false,
+                ptApplicable: data.ptApplicable ?? true,
+                diwaliBonusApplicable: data.diwaliBonusApplicable ?? true,
+                diwaliBonusType: data.diwaliBonusType || 'percentage',
+                diwaliBonusValue: data.diwaliBonusValue ?? 8.33,
+                diwaliBonusMonthlyDeduction: diwaliMonthly,
+                tdsMonthly: data.tdsMonthly || 0,
+                bankName: data.bankName ?? undefined,
+                accountNumber: data.accountNumber ?? undefined,
+                ifscCode: data.ifscCode ?? undefined,
+            },
+        });
+        // Record lifecycle event
+        await prisma.employeeLifecycleEvent.create({
+            data: {
+                companyId,
+                employeeId: emp.id,
+                eventType: 'salary_revision',
+                reason: `Gross revised to ₹${data.grossSalary.toLocaleString()}. PF: ${data.pfType === 'amount' ? `₹${data.pfValue}/mo` : `${data.pfValue}%`}. Diwali Bonus: ${data.diwaliBonusType === 'amount' ? `₹${data.diwaliBonusValue}/mo` : `${data.diwaliBonusValue}%`}.`,
+                effectiveDate: new Date(),
+                approvedById: updaterId || null,
+            },
+        }).catch(() => { });
+        return structure;
+    }
+    static async updateWorkingSite(companyId, id, workingSite, workingSiteId, updaterId) {
+        const emp = await prisma.employee.findFirst({
+            where: { companyId, OR: [{ id }, { employeeCode: id }] },
+        });
+        if (!emp) {
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        }
+        const trimmedSite = workingSite.trim();
+        let targetSiteId = workingSiteId;
+        if (!targetSiteId && trimmedSite) {
+            const site = await WorkingSiteService.createWorkingSite(companyId, { name: trimmedSite });
+            targetSiteId = site.id;
+        }
+        const updated = await prisma.employee.update({
+            where: { id: emp.id },
+            data: {
+                workingSite: trimmedSite,
+                workingSiteId: targetSiteId,
+            },
+        });
+        // Record lifecycle event
+        await prisma.employeeLifecycleEvent.create({
+            data: {
+                companyId,
+                employeeId: emp.id,
+                eventType: 'transfer',
+                reason: `Assigned to working site: ${trimmedSite}`,
+                effectiveDate: new Date(),
+                approvedById: updaterId || null,
+            },
+        }).catch(() => { });
+        return updated;
+    }
+}

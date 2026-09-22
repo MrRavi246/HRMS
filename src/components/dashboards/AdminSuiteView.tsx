@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
-import { adminService, exportService } from '../../services/api';
+import { adminService, exportService, documentService } from '../../services/api';
 import {
   ShieldAlert,
   Users,
@@ -257,7 +257,64 @@ export const AdminSuiteView: React.FC = () => {
         setDepartments(res.data);
       }
     }).catch(() => {});
+
+    // Fetch live immutable audit logs from backend
+    adminService.getAuditLogs().then((res) => {
+      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+        setAuditLogs(
+          res.data.map((l: any) => ({
+            id: l.id,
+            event: l.event,
+            user: l.user_name ? `${l.user_name} (${l.user_email})` : (l.user_email || 'System Operation'),
+            userName: l.user_name,
+            userEmail: l.user_email,
+            ip: l.ip_address || '127.0.0.1',
+            ipAddress: l.ip_address || '127.0.0.1',
+            timestamp: l.created_at ? l.created_at.replace('T', ' ').substring(0, 19) : new Date().toISOString(),
+            createdAt: l.created_at,
+            action: l.event,
+            target: typeof l.payload === 'object' ? JSON.stringify(l.payload) : (l.payload || 'General'),
+            status: 'Success',
+          }))
+        );
+      }
+    }).catch(() => {});
   }, []);
+
+  // Generate relieving & experience letters for exits
+  const handleGenerateExitDoc = async (exit: any) => {
+    try {
+      showToast(`Generating Relieving & Experience Letter for ${exit.employeeName}...`);
+      const html = await documentService.generateLetter({
+        templateType: 'relieving',
+        employeeName: exit.employeeName,
+        designation: exit.designation || 'Staff Member',
+        department: exit.department || 'Corporate Operations',
+        joiningDate: exit.resignationDate,
+        relievingDate: exit.lastWorkingDate,
+      });
+
+      const printWindow = window.open('', '_blank');
+      if (printWindow) {
+        printWindow.document.write(html);
+        printWindow.document.close();
+        printWindow.focus();
+      } else {
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Relieving_Letter_${exit.employeeCode || exit.employeeName.replace(/\s+/g, '_')}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+      showToast(`Official Relieving Letter ready for ${exit.employeeName}`);
+    } catch (error: any) {
+      showToast(`Failed to generate document: ${error?.message || 'Server error'}`);
+    }
+  };
 
   // Toggle user active / suspended access
   const handleToggleAccess = async (user: any) => {
@@ -790,7 +847,7 @@ export const AdminSuiteView: React.FC = () => {
                     </td>
                     <td className="py-3.5 text-right pr-2">
                       <button
-                        onClick={() => showToast(`Generating Relieving & Experience Letter for ${exit.employeeName}`)}
+                        onClick={() => handleGenerateExitDoc(exit)}
                         className="text-xs font-bold text-[#111214] hover:underline"
                       >
                         Generate Docs ↗

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { adminService } from '../../services/api';
 import {
   Building2,
   ShieldCheck,
@@ -95,13 +96,61 @@ export const SuperAdminSettingsView: React.FC = () => {
     webhookEvents: ['employee.created', 'leave.approved', 'payroll.disbursed', 'security.alert'],
   });
 
+  // Hydrate settings on mount from backend or local storage
+  useEffect(() => {
+    // Try localStorage first for instantaneous load
+    const cached = localStorage.getItem('cmk_enterprise_settings');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (parsed.generalConfig) setGeneralConfig((p) => ({ ...p, ...parsed.generalConfig }));
+        if (parsed.securityConfig) setSecurityConfig((p) => ({ ...p, ...parsed.securityConfig }));
+        if (parsed.notificationConfig) setNotificationConfig((p) => ({ ...p, ...parsed.notificationConfig }));
+        if (parsed.databaseConfig) setDatabaseConfig((p) => ({ ...p, ...parsed.databaseConfig }));
+        if (parsed.apiConfig) setApiConfig((p) => ({ ...p, ...parsed.apiConfig }));
+      } catch {}
+    }
+
+    // Sync from live backend API
+    adminService
+      .getSettings()
+      .then((res) => {
+        if (res.success && res.data) {
+          if (res.data.generalConfig) setGeneralConfig((p) => ({ ...p, ...res.data.generalConfig }));
+          if (res.data.securityConfig) setSecurityConfig((p) => ({ ...p, ...res.data.securityConfig }));
+          if (res.data.notificationConfig) setNotificationConfig((p) => ({ ...p, ...res.data.notificationConfig }));
+          if (res.data.databaseConfig) setDatabaseConfig((p) => ({ ...p, ...res.data.databaseConfig }));
+          if (res.data.apiConfig) setApiConfig((p) => ({ ...p, ...res.data.apiConfig }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Handle Save
-  const handleSaveAll = () => {
+  const handleSaveAll = async () => {
     setSaving(true);
-    setTimeout(() => {
+    const fullPayload = {
+      generalConfig,
+      securityConfig,
+      notificationConfig,
+      databaseConfig,
+      apiConfig,
+    };
+
+    // Save to local storage cache immediately
+    try {
+      localStorage.setItem('cmk_enterprise_settings', JSON.stringify(fullPayload));
+    } catch {}
+
+    // Save to backend system settings API with audit trail
+    try {
+      await adminService.updateSettings(fullPayload);
+      showToast('Enterprise system settings updated and propagated to backend database');
+    } catch {
+      showToast('Enterprise settings saved locally to browser storage');
+    } finally {
       setSaving(false);
-      showToast('Enterprise system settings updated & propagated to cloud cluster');
-    }, 600);
+    }
   };
 
   // Handle Trigger Manual Backup Snapshot

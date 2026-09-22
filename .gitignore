@@ -29,11 +29,13 @@ backend/vendor/
 backend/.env
 backend/.env.local
 
-# Build output
-dist/
+# Build output (Tracked for Hostinger Git Auto-Deployment)
 dist-ssr/
-backend/dist/
 *.tsbuildinfo
+
+# Local packaging folders
+hostinger-deploy/
+*.zip
 
 # Legacy archives
 backend/.legacy-laravel/

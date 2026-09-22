@@ -1,0 +1,113 @@
+export interface CreateAssetInput {
+    name: string;
+    category: string;
+    serialNumber: string;
+    assetCode?: string;
+    employeeId?: string;
+    warrantyExpiry?: string;
+    status?: string;
+}
+export declare class AssetService {
+    static getAssets(companyId: string, filters?: {
+        employeeId?: string;
+        category?: string;
+        status?: string;
+    }): Promise<{
+        id: string;
+        assetCode: string;
+        name: string;
+        category: string;
+        serialNumber: string;
+        status: string;
+        assignedDate: string | null;
+        warrantyExpiry: string;
+        assignedToId: string | null;
+        assignedTo: string;
+        employeeCode: string | undefined;
+        department: string | undefined;
+        avatar: string | null | undefined;
+    }[]>;
+    static createAsset(companyId: string, input: CreateAssetInput): Promise<{
+        employee: ({
+            user: {
+                name: string;
+            };
+        } & {
+            shift: string;
+            status: string;
+            department: string;
+            branch: string;
+            workingSite: string;
+            designation: string;
+            id: string;
+            companyId: string;
+            phone: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            employeeCode: string;
+            departmentId: string | null;
+            designationId: string | null;
+            branchId: string | null;
+            workingSiteId: string | null;
+            reportingManagerId: string | null;
+            reportingManagerName: string | null;
+            joiningDate: Date;
+        }) | null;
+    } & {
+        status: string;
+        id: string;
+        companyId: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string | null;
+        assetCode: string;
+        category: string;
+        serialNumber: string;
+        assignedDate: Date | null;
+        warrantyExpiry: Date | null;
+    }>;
+    static assignAsset(companyId: string, assetId: string, employeeId: string | null): Promise<{
+        status: string;
+        id: string;
+        companyId: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string | null;
+        assetCode: string;
+        category: string;
+        serialNumber: string;
+        assignedDate: Date | null;
+        warrantyExpiry: Date | null;
+    }>;
+    static updateStatus(companyId: string, assetId: string, status: string): Promise<{
+        status: string;
+        id: string;
+        companyId: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string | null;
+        assetCode: string;
+        category: string;
+        serialNumber: string;
+        assignedDate: Date | null;
+        warrantyExpiry: Date | null;
+    }>;
+    static deleteAsset(companyId: string, assetId: string): Promise<{
+        status: string;
+        id: string;
+        companyId: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string | null;
+        assetCode: string;
+        category: string;
+        serialNumber: string;
+        assignedDate: Date | null;
+        warrantyExpiry: Date | null;
+    }>;
+}

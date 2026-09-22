@@ -1,0 +1,79 @@
+export declare class AuthService {
+    static login(credentials: {
+        email: string;
+        password: string;
+        remember_me?: boolean;
+    }, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        token: string;
+        token_type: string;
+        expires_at: string;
+        user: {
+            id: string;
+            name: string;
+            email: string;
+            role: string;
+            avatar: string | null;
+            phone: string | null;
+            employeeCode: string;
+            department: string;
+            designation: string;
+            branch: string;
+            reportingManager: string;
+            joiningDate: string;
+            shift: string;
+            company: {
+                id: string;
+                name: string;
+            };
+        };
+    }>;
+    static getProfile(userId: string): Promise<{
+        id: string;
+        name: string;
+        email: string;
+        role: string;
+        avatar: string | null;
+        phone: string | null;
+        employeeCode: string;
+        department: string;
+        designation: string;
+        branch: string;
+        reportingManager: string;
+        joiningDate: string;
+        shift: string;
+        company: {
+            id: string;
+            name: string;
+        };
+    }>;
+    static updateProfile(userId: string, data: {
+        name?: string;
+        phone?: string;
+        avatar?: string;
+    }): Promise<{
+        id: string;
+        name: string;
+        email: string;
+        role: string;
+        avatar: string | null;
+        phone: string | null;
+        employeeCode: string;
+        department: string;
+        designation: string;
+        branch: string;
+        reportingManager: string;
+        joiningDate: string;
+        shift: string;
+        company: {
+            id: string;
+            name: string;
+        };
+    }>;
+    static logout(userId: string, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<boolean>;
+}
