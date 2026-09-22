@@ -123,11 +123,16 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 // Start Server
-const server = app.listen(Number(env.PORT), '0.0.0.0', () => {
-  const listenTarget = `http://0.0.0.0:${env.PORT}`;
-  logger.info(`🚀 CMK HRMS Express API Server running on ${listenTarget}`);
-  logger.info(`📋 API Documentation available under /api/v1/health`);
-});
+const portNumber = Number(env.PORT);
+const server = !isNaN(portNumber) && portNumber > 0
+  ? app.listen(portNumber, '0.0.0.0', () => {
+      logger.info(`🚀 CMK HRMS Express API Server running on http://0.0.0.0:${portNumber}`);
+      logger.info(`📋 Health check available at /api/v1/health`);
+    })
+  : app.listen(env.PORT, () => {
+      logger.info(`🚀 CMK HRMS Express API Server running on ${env.PORT}`);
+      logger.info(`📋 Health check available at /api/v1/health`);
+    });
 
 
 // Graceful Shutdown

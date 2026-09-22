@@ -53,12 +53,17 @@ if (!parsedEnv.success) {
 export const env = parsedEnv.success
     ? parsedEnv.data
     : {
-        PORT: process.env.PORT || 5001,
-        NODE_ENV: 'production',
+        PORT: process.env.PORT
+            ? (!isNaN(Number(process.env.PORT)) ? Number(process.env.PORT) : process.env.PORT)
+            : 5001,
+        NODE_ENV: process.env.NODE_ENV || 'production',
         DATABASE_URL: process.env.DATABASE_URL || 'mysql://root:@localhost:3306/cmk_hrms',
         JWT_SECRET: process.env.JWT_SECRET || 'cmk_hrms_super_secure_enterprise_jwt_secret_key_2026_!@#$',
-        JWT_EXPIRES_IN: '7d',
-        CORS_ORIGIN: 'https://cmkhr.com,https://www.cmkhr.com',
-        ALLOW_DEMO_AUTH: false,
-        STORAGE_PATH: './uploads',
+        JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
+        CORS_ORIGIN: process.env.CORS_ORIGIN || 'https://cmkhr.com,https://www.cmkhr.com',
+        ALLOW_DEMO_AUTH: process.env.ALLOW_DEMO_AUTH === 'true',
+        STORAGE_PATH: process.env.STORAGE_PATH || './uploads',
     };
+if (env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+    console.warn('⚠️ Security Notice: JWT_SECRET environment variable is not explicitly set in production.');
+}
