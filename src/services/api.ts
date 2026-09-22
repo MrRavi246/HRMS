@@ -1,8 +1,13 @@
 import axios from 'axios';
 
+// In production, default to relative '/api/v1' to work seamlessly across domains (e.g. https://cmkhr.com)
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5001/api/v1');
+
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api/v1',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -505,8 +510,7 @@ export const documentService = {
   },
 
   getDownloadUrl(id: string): string {
-    const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api/v1';
-    return `${baseURL}/documents/${id}/download`;
+    return `${API_BASE_URL}/documents/${id}/download`;
   },
 };
 

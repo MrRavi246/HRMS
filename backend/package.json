@@ -5,15 +5,15 @@
   "main": "dist/index.js",
   "type": "module",
   "engines": {
-  "node": "22.x"
-},
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
     "postinstall": "npm run prisma:generate && npm run build",
-    "prisma:generate": "prisma generate --schema=../prisma/schema.prisma",
-    "prisma:db:push": "prisma db push --schema=../prisma/schema.prisma",
+    "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
+    "prisma:db:push": "prisma db push --schema=prisma/schema.prisma",
     "prisma:seed": "tsx src/seed.ts"
   },
   "dependencies": {

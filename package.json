@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "db:push": "npm --prefix backend run prisma:db:push",
     "db:seed": "npm --prefix backend run prisma:seed",
-    "prisma:generate": "npm --prefix backend run prisma:generate"
+    "prisma:generate": "npm --prefix backend run prisma:generate",
+    "package:hostinger": "node scripts/package-hostinger.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
