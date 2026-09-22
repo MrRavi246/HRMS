@@ -92,6 +92,20 @@ if (staticPath) {
         res.sendFile(path.join(staticPath, 'index.html'));
     });
 }
+else {
+    // Pure API Server Mode (e.g. api.cmkhr.com subdomain)
+    app.get(['/', '/api'], (req, res) => {
+        res.status(200).json({
+            status: 'healthy',
+            service: 'CMK HRMS Enterprise REST API (Node.js + Express + Prisma)',
+            version: '1.0.0',
+            endpoints: {
+                health: '/api/v1/health',
+                api: '/api/v1',
+            },
+        });
+    });
+}
 // 404 Not Found Handler for unmatched API routes
 app.use(notFoundHandler);
 // Centralized Error Handler

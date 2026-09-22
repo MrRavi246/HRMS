@@ -15,6 +15,16 @@ import { prisma } from '../config/prisma.js';
 
 const router = Router();
 
+// API Root Info
+router.get('/', (req, res) => {
+  return res.status(200).json({
+    status: 'healthy',
+    service: 'CMK HRMS Enterprise REST API',
+    version: 'v1',
+    health: '/api/v1/health',
+  });
+});
+
 // Enterprise Production Health Check with Live DB Ping
 router.get('/health', async (req, res) => {
   const startTime = Date.now();
