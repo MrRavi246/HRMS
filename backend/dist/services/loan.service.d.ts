@@ -52,10 +52,6 @@ export declare class LoanService {
         } & {
             shift: string;
             status: string;
-            department: string;
-            branch: string;
-            workingSite: string;
-            designation: string;
             id: string;
             companyId: string;
             phone: string | null;
@@ -64,8 +60,12 @@ export declare class LoanService {
             userId: string;
             employeeCode: string;
             departmentId: string | null;
+            department: string;
             designationId: string | null;
+            designation: string;
             branchId: string | null;
+            branch: string;
+            workingSite: string;
             workingSiteId: string | null;
             reportingManagerId: string | null;
             reportingManagerName: string | null;

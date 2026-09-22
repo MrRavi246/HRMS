@@ -173,10 +173,6 @@ export declare class EmployeeService {
     static updateEmployee(companyId: string, id: string, data: any, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        department: string;
-        branch: string;
-        workingSite: string;
-        designation: string;
         id: string;
         companyId: string;
         phone: string | null;
@@ -185,8 +181,12 @@ export declare class EmployeeService {
         userId: string;
         employeeCode: string;
         departmentId: string | null;
+        department: string;
         designationId: string | null;
+        designation: string;
         branchId: string | null;
+        branch: string;
+        workingSite: string;
         workingSiteId: string | null;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
@@ -195,10 +195,6 @@ export declare class EmployeeService {
     static deleteEmployee(companyId: string, id: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        department: string;
-        branch: string;
-        workingSite: string;
-        designation: string;
         id: string;
         companyId: string;
         phone: string | null;
@@ -207,8 +203,12 @@ export declare class EmployeeService {
         userId: string;
         employeeCode: string;
         departmentId: string | null;
+        department: string;
         designationId: string | null;
+        designation: string;
         branchId: string | null;
+        branch: string;
+        workingSite: string;
         workingSiteId: string | null;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
@@ -261,10 +261,6 @@ export declare class EmployeeService {
     static updateWorkingSite(companyId: string, id: string, workingSite: string, workingSiteId?: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        department: string;
-        branch: string;
-        workingSite: string;
-        designation: string;
         id: string;
         companyId: string;
         phone: string | null;
@@ -273,8 +269,12 @@ export declare class EmployeeService {
         userId: string;
         employeeCode: string;
         departmentId: string | null;
+        department: string;
         designationId: string | null;
+        designation: string;
         branchId: string | null;
+        branch: string;
+        workingSite: string;
         workingSiteId: string | null;
         reportingManagerId: string | null;
         reportingManagerName: string | null;

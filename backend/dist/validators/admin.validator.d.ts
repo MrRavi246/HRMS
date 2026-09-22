@@ -14,19 +14,19 @@ export declare const createUserSchema: z.ZodObject<{
     email: string;
     password: string;
     role_name: string;
-    department?: string | undefined;
-    branch?: string | undefined;
-    designation?: string | undefined;
     phone?: string | undefined;
+    department?: string | undefined;
+    designation?: string | undefined;
+    branch?: string | undefined;
     reporting_manager?: string | undefined;
 }, {
     name: string;
     email: string;
     password: string;
     role_name: string;
-    department?: string | undefined;
-    branch?: string | undefined;
-    designation?: string | undefined;
     phone?: string | undefined;
+    department?: string | undefined;
+    designation?: string | undefined;
+    branch?: string | undefined;
     reporting_manager?: string | undefined;
 }>;

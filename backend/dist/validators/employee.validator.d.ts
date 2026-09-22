@@ -5,12 +5,12 @@ export declare const getEmployeesQuerySchema: z.ZodObject<{
     search: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     status?: string | undefined;
-    search?: string | undefined;
     department?: string | undefined;
+    search?: string | undefined;
 }, {
     status?: string | undefined;
-    search?: string | undefined;
     department?: string | undefined;
+    search?: string | undefined;
 }>;
 export declare const createEmployeeSchema: z.ZodObject<{
     name: z.ZodString;
@@ -24,25 +24,25 @@ export declare const createEmployeeSchema: z.ZodObject<{
     phone: z.ZodOptional<z.ZodString>;
     shift: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    department: string;
-    designation: string;
     name: string;
     email: string;
     password: string;
+    department: string;
+    designation: string;
     roleName: "employee" | "super_admin" | "hr_manager" | "department_manager";
     shift?: string | undefined;
-    branch?: string | undefined;
     phone?: string | undefined;
+    branch?: string | undefined;
     reportingManager?: string | undefined;
 }, {
-    department: string;
-    designation: string;
     name: string;
     email: string;
     password: string;
+    department: string;
+    designation: string;
     roleName: "employee" | "super_admin" | "hr_manager" | "department_manager";
     shift?: string | undefined;
-    branch?: string | undefined;
     phone?: string | undefined;
+    branch?: string | undefined;
     reportingManager?: string | undefined;
 }>;
