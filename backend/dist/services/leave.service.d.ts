@@ -1,0 +1,93 @@
+export declare class LeaveService {
+    /**
+     * Calculate leave balance with 1.5 days/month accrual and cumulative rollover.
+     * If not used in a month, it accumulates and carries forward into next months.
+     */
+    static getBalances(companyId: string, employeeId: string): Promise<{
+        type: string;
+        name: string;
+        allocated: number;
+        accruedYTD: number;
+        monthlyAccrual: number;
+        used: number;
+        pending: number;
+        remaining: number;
+        rolloverNotice: string;
+    }[]>;
+    static getRequests(companyId: string, employeeId?: string, isManager?: boolean): Promise<{
+        id: string;
+        employeeId: string;
+        employeeName: string;
+        avatar: string;
+        department: string;
+        type: string;
+        startDate: string;
+        endDate: string;
+        days: number;
+        reason: string;
+        status: string;
+        managerApprovalStatus: string;
+        managerApprovedAt: string | null;
+        hrApprovalStatus: string;
+        hrApprovedAt: string | null;
+        stage: string;
+        appliedOn: string;
+        rejectionReason: string | null;
+    }[]>;
+    static applyLeave(companyId: string, employeeId: string, payload: {
+        type: string;
+        startDate: string;
+        endDate: string;
+        days: number;
+        reason: string;
+    }): Promise<{
+        type: string;
+        status: string;
+        days: number;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string;
+        reason: string;
+        approvedById: string | null;
+        startDate: Date;
+        endDate: Date;
+        appliedOn: Date;
+        managerApprovalStatus: string | null;
+        managerApprovedAt: Date | null;
+        managerApprovedById: string | null;
+        hrApprovalStatus: string | null;
+        hrApprovedAt: Date | null;
+        hrApprovedById: string | null;
+        rejectionReason: string | null;
+    }>;
+    /**
+     * Two-stage workflow:
+     * 1. Manager approval: status -> 'pending_hr', managerApprovalStatus -> 'approved'
+     * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted
+     * 3. Rejection at any stage: status -> 'rejected'
+     */
+    static updateStatus(companyId: string, leaveId: string, status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending', approverId: string, approverRole?: string, rejectionReason?: string): Promise<{
+        type: string;
+        status: string;
+        days: number;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string;
+        reason: string;
+        approvedById: string | null;
+        startDate: Date;
+        endDate: Date;
+        appliedOn: Date;
+        managerApprovalStatus: string | null;
+        managerApprovedAt: Date | null;
+        managerApprovedById: string | null;
+        hrApprovalStatus: string | null;
+        hrApprovedAt: Date | null;
+        hrApprovedById: string | null;
+        rejectionReason: string | null;
+    }>;
+}

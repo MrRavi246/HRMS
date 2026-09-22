@@ -1,0 +1,59 @@
+import { Router } from 'express';
+import authRoutes from './auth.routes.js';
+import employeeRoutes from './employee.routes.js';
+import adminRoutes from './admin.routes.js';
+import attendanceRoutes from './attendance.routes.js';
+import leaveRoutes from './leave.routes.js';
+import payrollRoutes from './payroll.routes.js';
+import loanRoutes from './loan.routes.js';
+import expenseRoutes from './expense.routes.js';
+import assetRoutes from './asset.routes.js';
+import taskRoutes from './task.routes.js';
+import recruitmentRoutes from './recruitment.routes.js';
+import { prisma } from '../config/prisma.js';
+const router = Router();
+// Enterprise Production Health Check with Live DB Ping
+router.get('/health', async (req, res) => {
+    const startTime = Date.now();
+    try {
+        await prisma.$queryRaw `SELECT 1`;
+        const dbLatencyMs = Date.now() - startTime;
+        return res.status(200).json({
+            status: 'healthy',
+            database: 'connected',
+            dbLatencyMs,
+            timestamp: new Date().toISOString(),
+            service: 'CMK HRMS Enterprise REST API (Node.js + Express + Prisma)',
+            environment: process.env.NODE_ENV || 'development',
+        });
+    }
+    catch (dbError) {
+        return res.status(503).json({
+            status: 'unhealthy',
+            database: 'disconnected',
+            error: dbError.message,
+            timestamp: new Date().toISOString(),
+            service: 'CMK HRMS Enterprise REST API',
+        });
+    }
+});
+import documentRoutes from './document.routes.js';
+import exportRoutes from './export.routes.js';
+import workingSiteRoutes from './workingSite.routes.js';
+import preferenceRoutes from './preference.routes.js';
+router.use('/auth', authRoutes);
+router.use('/employees', employeeRoutes);
+router.use('/admin', adminRoutes);
+router.use('/attendance', attendanceRoutes);
+router.use('/leaves', leaveRoutes);
+router.use('/payroll', payrollRoutes);
+router.use('/loans', loanRoutes);
+router.use('/expenses', expenseRoutes);
+router.use('/assets', assetRoutes);
+router.use('/tasks', taskRoutes);
+router.use('/recruitment', recruitmentRoutes);
+router.use('/documents', documentRoutes);
+router.use('/export', exportRoutes);
+router.use('/working-sites', workingSiteRoutes);
+router.use('/preferences', preferenceRoutes);
+export default router;

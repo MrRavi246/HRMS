@@ -1,0 +1,263 @@
+export declare class AdminService {
+    static getUsers(companyId: string): Promise<{
+        id: string;
+        name: string;
+        email: string;
+        phone: string | null;
+        avatar: string | null;
+        status: string;
+        role: string;
+        role_name: string;
+        role_display: string;
+        department: string;
+        designation: string;
+        employee_code: string;
+        created_at: string;
+    }[]>;
+    static createUser(companyId: string, payload: {
+        name: string;
+        email: string;
+        password: string;
+        role_name: string;
+        phone?: string;
+        department?: string;
+        designation?: string;
+        branch?: string;
+        reporting_manager?: string;
+    }, adminUser: {
+        id: string;
+        email: string;
+    }, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        user: {
+            status: string;
+            id: string;
+            companyId: string;
+            roleId: number;
+            name: string;
+            email: string;
+            password: string;
+            phone: string | null;
+            avatar: string | null;
+            lastLoginAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+        employee: {
+            shift: string;
+            status: string;
+            department: string;
+            branch: string;
+            workingSite: string;
+            designation: string;
+            id: string;
+            companyId: string;
+            phone: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            employeeCode: string;
+            departmentId: string | null;
+            designationId: string | null;
+            branchId: string | null;
+            workingSiteId: string | null;
+            reportingManagerId: string | null;
+            reportingManagerName: string | null;
+            joiningDate: Date;
+        };
+        roleName: string;
+    }>;
+    static createBulkUsers(companyId: string, employees: Array<{
+        name: string;
+        email: string;
+        password?: string;
+        role_name?: string;
+        phone?: string;
+        department?: string;
+        designation?: string;
+        branch?: string;
+        reporting_manager?: string;
+        employee_code?: string;
+    }>, adminUser: {
+        id: string;
+        email: string;
+    }, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        createdCount: number;
+        errors: {
+            email: string;
+            reason: string;
+        }[];
+        total: number;
+    }>;
+    static createDepartment(companyId: string, payload: {
+        name: string;
+        code: string;
+        hodName?: string;
+        hodDesignation?: string;
+        budget?: string;
+        membersCount?: number;
+    }, adminUser: {
+        id: string;
+        email: string;
+    }, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        code: string;
+        status: string;
+        id: string;
+        companyId: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        hodName: string | null;
+        hodDesignation: string | null;
+        membersCount: number;
+        budget: string | null;
+    }>;
+    static toggleUserStatus(companyId: string, targetUserId: string, adminUserId: string, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        role: {
+            id: number;
+            name: string;
+            createdAt: Date;
+            updatedAt: Date;
+            displayName: string;
+            description: string | null;
+            permissions: import("@prisma/client/runtime/library").JsonValue | null;
+        };
+    } & {
+        status: string;
+        id: string;
+        companyId: string;
+        roleId: number;
+        name: string;
+        email: string;
+        password: string;
+        phone: string | null;
+        avatar: string | null;
+        lastLoginAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
+    }>;
+    static getDepartments(companyId: string): Promise<{
+        id: string;
+        name: string;
+        code: string;
+        hod: string;
+        hodDesignation: string;
+        membersCount: number;
+        budget: string;
+        status: string;
+    }[]>;
+    static getOrgHierarchy(companyId: string): Promise<{
+        id: string;
+        name: string;
+        title: string;
+        department: string;
+        avatar: string;
+        teamSize: number;
+        children: {
+            id: string;
+            name: string;
+            title: string;
+            department: string;
+            avatar: string;
+            teamSize: number;
+        }[];
+    }>;
+    static getAuditLogs(companyId: string): Promise<{
+        id: string;
+        event: string;
+        user_name: string;
+        user_email: string;
+        ip_address: string;
+        payload: import("@prisma/client/runtime/library").JsonValue;
+        created_at: string;
+    }[]>;
+    static getBranches(companyId: string): Promise<{
+        id: string;
+        code: string;
+        name: string;
+        address: string | null;
+        city: string | null;
+        state: string | null;
+        country: string;
+        timezone: string;
+        geofenceLat: number | null;
+        geofenceLng: number | null;
+        geofenceRadius: number;
+        status: string;
+        employeeCount: number;
+        createdAt: string;
+    }[]>;
+    static createBranch(companyId: string, payload: {
+        code: string;
+        name: string;
+        address?: string;
+        city?: string;
+        state?: string;
+        timezone?: string;
+        geofenceLat?: number;
+        geofenceLng?: number;
+        geofenceRadius?: number;
+    }): Promise<{
+        code: string;
+        status: string;
+        id: string;
+        companyId: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        address: string | null;
+        city: string | null;
+        state: string | null;
+        country: string;
+        timezone: string;
+        geofenceLat: number | null;
+        geofenceLng: number | null;
+        geofenceRadius: number;
+    }>;
+    static getDesignations(companyId: string): Promise<{
+        id: string;
+        code: string;
+        title: string;
+        level: number;
+        departmentId: string | null;
+        departmentName: string;
+        employeeCount: number;
+        status: string;
+        createdAt: string;
+    }[]>;
+    static createDesignation(companyId: string, payload: {
+        code: string;
+        title: string;
+        departmentId?: string;
+        level?: number;
+        description?: string;
+    }): Promise<{
+        code: string;
+        status: string;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        departmentId: string | null;
+        description: string | null;
+        title: string;
+        level: number;
+    }>;
+    private static settingsStore;
+    static getSettings(companyId: string): Promise<any>;
+    static updateSettings(companyId: string, settings: any, adminUser?: {
+        id: string;
+        email: string;
+    }): Promise<any>;
+}

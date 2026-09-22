@@ -1,0 +1,42 @@
+# ==============================================================================
+# CMK HRMS - LiteSpeed / Apache Production Web Configuration (cmkhr.com)
+# ==============================================================================
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Force HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 2. Prevent directory listing
+  Options -Indexes
+
+  # 3. Static Assets Caching (1 Year Immutable)
+  <IfModule mod_headers.c>
+    <FilesMatch "\.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webp)$">
+      Header set Cache-Control "max-age=31536000, public, immutable"
+    </FilesMatch>
+
+    # Disable caching for index.html so users always get newest version
+    <FilesMatch "index\.html">
+      Header set Cache-Control "no-cache, no-store, must-revalidate"
+      Header set Pragma "no-cache"
+      Header set Expires 0
+    </FilesMatch>
+
+    # Enterprise Security Headers
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  </IfModule>
+
+  # 4. Single Page Application (SPA) Routing Fallback
+  # If requested path is not an existing file or directory and not an API call, serve index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteRule ^ dist/index.html [L]
+</IfModule>

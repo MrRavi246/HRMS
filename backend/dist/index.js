@@ -1,0 +1,112 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { env } from './config/env.js';
+import { globalLimiter } from './middleware/rateLimiter.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { logger } from './utils/logger.js';
+import apiRoutes from './routes/index.js';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const app = express();
+// Security Headers via Helmet
+app.use(helmet({
+    contentSecurityPolicy: false, // Allow client development & cross-origin embeddings
+}));
+// Dynamic CORS Configuration (supports comma-separated origins e.g. "https://cmkhr.com,https://www.cmkhr.com")
+const envOrigins = (env.CORS_ORIGIN || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+const defaultOrigins = [
+    'https://cmkhr.com',
+    'https://www.cmkhr.com',
+    'http://cmkhr.com',
+    'http://www.cmkhr.com',
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:5175',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5174',
+    'http://127.0.0.1:5175',
+];
+const allowedOrigins = Array.from(new Set([...envOrigins, ...defaultOrigins]));
+app.use(cors({
+    origin: (origin, callback) => {
+        // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+        if (!origin)
+            return callback(null, true);
+        if (allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+        // In development, dynamically allow any port on localhost, 127.0.0.1, or local LAN network (Expo / physical devices)
+        if (env.NODE_ENV !== 'production') {
+            const isLocalDev = /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(origin);
+            if (isLocalDev) {
+                return callback(null, true);
+            }
+        }
+        return callback(new Error(`CORS policy: origin ${origin} not allowed`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'X-Requested-With'],
+}));
+// Request Parsing
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Global Rate Limiting
+app.use(globalLimiter);
+// Request Logging Middleware
+app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+        const duration = Date.now() - start;
+        logger.info(`${req.method} ${req.originalUrl} [${res.statusCode}] - ${duration}ms`);
+    });
+    next();
+});
+// API Routes
+app.use('/api/v1', apiRoutes);
+// Static Client Asset Serving & SPA Routing (Production & Unified Server Mode)
+const candidateStaticPaths = [
+    process.env.CLIENT_DIST_PATH,
+    path.resolve(__dirname, '../../dist'),
+    path.resolve(__dirname, '../dist'),
+    path.resolve(process.cwd(), 'dist'),
+    path.resolve(process.cwd(), '../dist'),
+    path.resolve(process.cwd(), 'public_html'),
+].filter(Boolean);
+const staticPath = candidateStaticPaths.find((p) => fs.existsSync(p) && fs.existsSync(path.join(p, 'index.html')));
+if (staticPath) {
+    logger.info(`📁 Serving static frontend SPA from: ${staticPath}`);
+    app.use(express.static(staticPath, { maxAge: '1d' }));
+    // SPA Fallback: Route all non-API requests to index.html
+    app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api')) {
+            return next();
+        }
+        res.sendFile(path.join(staticPath, 'index.html'));
+    });
+}
+// 404 Not Found Handler for unmatched API routes
+app.use(notFoundHandler);
+// Centralized Error Handler
+app.use(errorHandler);
+// Start Server
+const server = app.listen(env.PORT, () => {
+    const listenTarget = typeof env.PORT === 'number' ? `http://localhost:${env.PORT}` : `pipe/socket ${env.PORT}`;
+    logger.info(`🚀 CMK HRMS Express API Server running on ${listenTarget}`);
+    logger.info(`📋 API Documentation available under /api/v1/health`);
+});
+// Graceful Shutdown
+process.on('SIGTERM', () => {
+    logger.info('SIGTERM received. Shutting down gracefully...');
+    server.close(() => {
+        logger.info('Process terminated.');
+    });
+});
+export default app;

@@ -1,0 +1,169 @@
+import { prisma } from '../config/prisma.js';
+export class LeaveService {
+    /**
+     * Calculate leave balance with 1.5 days/month accrual and cumulative rollover.
+     * If not used in a month, it accumulates and carries forward into next months.
+     */
+    static async getBalances(companyId, employeeId) {
+        const currentMonth = new Date().getMonth() + 1; // 1-12
+        const earnedYTD = Math.round(currentMonth * 1.5 * 10) / 10; // e.g. 9 * 1.5 = 13.5 days in September
+        const balance = await prisma.leaveBalance.findFirst({
+            where: { companyId, employeeId },
+        });
+        const used = balance?.used ?? 0;
+        const pending = balance?.pending ?? 0;
+        const remaining = Math.max(0, earnedYTD - used - pending);
+        return [
+            {
+                type: 'LEAVE',
+                name: 'Monthly Leave (1.5 Days/Mo)',
+                allocated: 18,
+                accruedYTD: earnedYTD,
+                monthlyAccrual: 1.5,
+                used,
+                pending,
+                remaining,
+                rolloverNotice: '1.5 days accrued monthly. Unused quota accumulates and rolls over.',
+            },
+        ];
+    }
+    static async getRequests(companyId, employeeId, isManager = false) {
+        const where = { companyId };
+        if (employeeId && !isManager) {
+            where.employeeId = employeeId;
+        }
+        const requests = await prisma.leaveRequest.findMany({
+            where,
+            include: {
+                employee: {
+                    include: { user: true },
+                },
+            },
+            orderBy: { appliedOn: 'desc' },
+        });
+        return requests.map((r) => ({
+            id: r.id,
+            employeeId: r.employee.employeeCode || r.employeeId,
+            employeeName: r.employee.user?.name || 'Staff Member',
+            avatar: r.employee.user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+            department: r.employee.department,
+            type: r.type,
+            startDate: r.startDate.toISOString().split('T')[0],
+            endDate: r.endDate.toISOString().split('T')[0],
+            days: r.days,
+            reason: r.reason,
+            status: r.status,
+            managerApprovalStatus: r.managerApprovalStatus || (r.status === 'approved' ? 'approved' : 'pending'),
+            managerApprovedAt: r.managerApprovedAt?.toISOString() || null,
+            hrApprovalStatus: r.hrApprovalStatus || (r.status === 'approved' ? 'approved' : 'pending'),
+            hrApprovedAt: r.hrApprovedAt?.toISOString() || null,
+            stage: r.status === 'pending_manager' ? 'manager' : r.status === 'pending_hr' ? 'hr' : 'completed',
+            appliedOn: r.appliedOn.toISOString().split('T')[0],
+            rejectionReason: r.rejectionReason,
+        }));
+    }
+    static async applyLeave(companyId, employeeId, payload) {
+        if (payload.days > 3) {
+            throw new Error('MAX_LEAVE_LIMIT_EXCEEDED: Employees can take a maximum of 3 leaves per application, even if total quota is higher.');
+        }
+        // Initial status is pending_manager
+        const newLeave = await prisma.leaveRequest.create({
+            data: {
+                companyId,
+                employeeId,
+                type: payload.type || 'Monthly Leave (1.5 Days/Mo)',
+                startDate: new Date(payload.startDate),
+                endDate: new Date(payload.endDate),
+                days: payload.days,
+                reason: payload.reason,
+                status: 'pending_manager',
+                managerApprovalStatus: 'pending',
+                hrApprovalStatus: 'pending',
+            },
+        });
+        // Mark pending in single leave balance
+        await prisma.leaveBalance.updateMany({
+            where: { companyId, employeeId },
+            data: { pending: { increment: payload.days } },
+        }).catch(() => { });
+        return newLeave;
+    }
+    /**
+     * Two-stage workflow:
+     * 1. Manager approval: status -> 'pending_hr', managerApprovalStatus -> 'approved'
+     * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted
+     * 3. Rejection at any stage: status -> 'rejected'
+     */
+    static async updateStatus(companyId, leaveId, status, approverId, approverRole, rejectionReason) {
+        const existing = await prisma.leaveRequest.findUnique({
+            where: { id: leaveId },
+        });
+        if (!existing) {
+            throw new Error('LEAVE_REQUEST_NOT_FOUND');
+        }
+        const updateData = {};
+        // Determine workflow step based on role or status
+        if (status === 'pending_hr' || (status === 'approved' && approverRole === 'department_manager')) {
+            // Step 1: Department Manager approval -> forwards to HR
+            updateData.status = 'pending_hr';
+            updateData.managerApprovalStatus = 'approved';
+            updateData.managerApprovedAt = new Date();
+            updateData.managerApprovedById = approverId;
+        }
+        else if (status === 'approved') {
+            // Step 2: HR Manager final approval -> approved!
+            updateData.status = 'approved';
+            updateData.hrApprovalStatus = 'approved';
+            updateData.hrApprovedAt = new Date();
+            updateData.hrApprovedById = approverId;
+            updateData.approvedById = approverId;
+            // Finalize leave balance deduction on the employee's single leave balance
+            const balance = await prisma.leaveBalance.findFirst({
+                where: {
+                    companyId: existing.companyId,
+                    employeeId: existing.employeeId,
+                },
+            });
+            if (balance) {
+                await prisma.leaveBalance.update({
+                    where: { id: balance.id },
+                    data: {
+                        used: { increment: existing.days },
+                        pending: { decrement: Math.min(balance.pending, existing.days) },
+                        remaining: { decrement: existing.days },
+                    },
+                });
+            }
+        }
+        else if (status === 'rejected') {
+            updateData.status = 'rejected';
+            updateData.rejectionReason = rejectionReason || 'Leave request declined';
+            if (approverRole === 'department_manager') {
+                updateData.managerApprovalStatus = 'rejected';
+            }
+            else {
+                updateData.hrApprovalStatus = 'rejected';
+            }
+            // Restore pending balance
+            const balance = await prisma.leaveBalance.findFirst({
+                where: {
+                    companyId: existing.companyId,
+                    employeeId: existing.employeeId,
+                },
+            });
+            if (balance && balance.pending >= existing.days) {
+                await prisma.leaveBalance.update({
+                    where: { id: balance.id },
+                    data: {
+                        pending: { decrement: existing.days },
+                    },
+                });
+            }
+        }
+        const updated = await prisma.leaveRequest.update({
+            where: { id: leaveId },
+            data: updateData,
+        });
+        return updated;
+    }
+}
