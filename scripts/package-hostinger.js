@@ -39,16 +39,20 @@ fs.cpSync(path.join(rootDir, 'server.js'), path.join(deployDir, 'server.js'));
 
 // Create a clean production package.json for root
 const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+const backendPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'backend', 'package.json'), 'utf8'));
+
 const prodPkg = {
-  name: rootPkg.name,
+  name: 'cmk-hrms-production',
   version: rootPkg.version,
   type: 'module',
   scripts: {
     start: 'node server.js',
     'start:backend': 'node backend/dist/index.js',
+    postinstall: 'npx prisma generate --schema=backend/prisma/schema.prisma',
   },
   dependencies: {
     ...rootPkg.dependencies,
+    ...backendPkg.dependencies,
   },
 };
 fs.writeFileSync(path.join(deployDir, 'package.json'), JSON.stringify(prodPkg, null, 2));
