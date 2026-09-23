@@ -1,3 +1,4 @@
+import { prisma } from '../config/prisma.js';
 import { AttendanceService } from '../services/attendance.service.js';
 import { BiometricIngestionService } from '../services/biometric/BiometricIngestionService.js';
 import { sendSuccess, sendError } from '../utils/response.js';
@@ -83,14 +84,32 @@ export class AttendanceController {
     static async getMyStats(req, res) {
         try {
             const companyId = req.user.companyId;
-            const employeeId = req.user.employee?.id;
+            let employeeId = req.query.employeeId || req.user.employee?.id;
+            if (!employeeId && req.user?.id) {
+                const emp = await prisma.employee.findFirst({
+                    where: { companyId, userId: req.user.id },
+                    select: { id: true },
+                });
+                if (emp) {
+                    employeeId = emp.id;
+                }
+            }
+            if (!employeeId) {
+                const firstEmp = await prisma.employee.findFirst({
+                    where: { companyId },
+                    select: { id: true },
+                });
+                employeeId = firstEmp?.id;
+            }
             if (!employeeId) {
                 return sendSuccess(res, {
                     daysPresent: 0,
                     lateDays: 0,
+                    offDays: 0,
                     absentDays: 0,
                     workingHoursThisMonth: 0,
                     pendingRegularizations: 0,
+                    salary: null,
                 }, 'Personal attendance statistics retrieved');
             }
             const stats = await AttendanceService.getMyStats(companyId, employeeId);

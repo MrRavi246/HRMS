@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   Clock,
@@ -30,12 +30,20 @@ import {
   ShieldCheck,
   XCircle,
   GitFork,
+  Calculator,
+  Info,
+  ChevronRight,
+  Wallet,
+  X,
+  IndianRupee,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { normalizeDeptName } from '../../utils/employeeScoping';
+import { attendanceService } from '../../services/api';
+import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
 
 export const EmployeeDashboard: React.FC = () => {
   const {
@@ -60,6 +68,29 @@ export const EmployeeDashboard: React.FC = () => {
   const [dirSearch, setDirSearch] = useState('');
   const [dirDept, setDirDept] = useState('all');
   const [colleagueScope, setColleagueScope] = useState<'my_department' | 'all'>('my_department');
+  const [myStats, setMyStats] = useState<any>(null);
+  const [showSalaryBreakdownModal, setShowSalaryBreakdownModal] = useState(false);
+
+  // Fetch authoritative personal attendance & salary stats from backend
+  useEffect(() => {
+    let isMounted = true;
+    attendanceService
+      .getMyStats()
+      .then((res) => {
+        if (isMounted && res?.data) {
+          setMyStats(res.data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, [currentUser.employeeCode, currentUser.id]);
+
+  // Compute live current month attendance metrics and salary according to attendance
+  const attMetrics = useMemo(() => {
+    return calculateEmployeeAttendanceSalary(currentUser, attendanceRecords, leaveRequests, myStats);
+  }, [currentUser, attendanceRecords, leaveRequests, myStats]);
 
   const myLeaves = leaveRequests.filter(
     (r) => r.employeeId === currentUser.employeeCode || r.employeeName === currentUser.name
@@ -184,37 +215,377 @@ export const EmployeeDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Personal KPI Cards */}
+      {/* 2. Personal KPI Cards: Present, Late, Off Days, and Attendance-Calculated Salary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Available Leave Quota"
-          value={`${totalAvailableLeaves} Days Left`}
-          subtitle="+1.5/mo earned • Cumulative rollover active"
-          icon={CalendarCheck}
+          title="Present Days"
+          value={`${attMetrics.daysPresent} Days`}
+          subtitle={`${attMetrics.totalWorkingDays} working sessions logged • On-time`}
+          icon={CheckCircle2}
           accentColor="brand"
         />
         <MetricCard
-          title="August Net Pay"
-          value="₹1,23,600"
-          subtitle="Disbursed on 30 Aug"
-          icon={CreditCard}
-          accentColor="purple"
+          title="Late Arrivals"
+          value={`${attMetrics.lateDays} Days`}
+          subtitle="Shift: 09:30 AM • Clocked in after grace period"
+          icon={Clock}
+          accentColor="amber"
         />
         <MetricCard
-          title="Active Deliverables"
-          value={`${myTasks.length} Tasks`}
-          subtitle="Sprint ends in 4 days"
-          icon={CheckSquare}
+          title="Monthly Off Days"
+          value={`${attMetrics.offDays} Days Off`}
+          subtitle={`${attMetrics.weeklyOffDays} Weekly Offs • ${attMetrics.leaveDays} Approved Leaves`}
+          icon={Palmtree}
           accentColor="blue"
         />
         <MetricCard
-          title="Company Staff On-Duty"
-          value="394 Active"
-          subtitle="428 Total workforce"
-          icon={Users}
-          accentColor="amber"
+          title={`${attMetrics.currentMonthName.split(' ')[0]} Net Salary`}
+          value={attMetrics.salary.netSalaryFormatted}
+          subtitle={`Calculated on ${attMetrics.payableDays}/30 Days • Gross ${attMetrics.salary.grossSalaryFormatted}`}
+          icon={CreditCard}
+          accentColor="purple"
+          onClick={() => setShowSalaryBreakdownModal(true)}
         />
       </div>
+
+      {/* 2.5 Live Attendance & Salary Accrual Section */}
+      <Card className="border-border bg-gradient-to-br from-white via-slate-50/50 to-white relative overflow-hidden shadow-soft">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-lime-50 border border-lime-200/60 flex items-center justify-center text-[#65A30D]">
+                <Calculator className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-extrabold text-primaryText">
+                    Current Month Attendance & Live Salary Accrual
+                  </h3>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Live Accrual Active
+                  </span>
+                </div>
+                <p className="text-xs text-secondaryText mt-0.5">
+                  {attMetrics.currentMonthName} • Indian Statutory 30-Day Payroll Billing Cycle
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowSalaryBreakdownModal(true)}
+              className="px-3.5 py-1.5 rounded-full bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <Info className="w-3.5 h-3.5" />
+              <span>Inspect Salary Calculation →</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Attendance Pillars Row */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+          {/* Present */}
+          <div className="p-4 rounded-2xl bg-white border border-emerald-100/80 shadow-2xs flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Present Days</span>
+              <span className="p-1 rounded-lg bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-black text-emerald-700 font-mono">{attMetrics.daysPresent}</span>
+                <span className="text-xs font-bold text-slate-400">/ 30 Days</span>
+              </div>
+              <p className="text-[10px] text-emerald-600 font-medium mt-1">● On-time punch within shift</p>
+            </div>
+          </div>
+
+          {/* Late */}
+          <div className="p-4 rounded-2xl bg-white border border-amber-100/80 shadow-2xs flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Late Days</span>
+              <span className="p-1 rounded-lg bg-amber-50 text-amber-600">
+                <Clock className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-black text-amber-700 font-mono">{attMetrics.lateDays}</span>
+                <span className="text-xs font-bold text-slate-400">Days</span>
+              </div>
+              <p className="text-[10px] text-amber-600 font-medium mt-1">● Clocked in after 09:30 AM</p>
+            </div>
+          </div>
+
+          {/* Off Days */}
+          <div className="p-4 rounded-2xl bg-white border border-blue-100/80 shadow-2xs flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Off Days (Paid)</span>
+              <span className="p-1 rounded-lg bg-blue-50 text-blue-600">
+                <Palmtree className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-black text-blue-700 font-mono">{attMetrics.offDays}</span>
+                <span className="text-xs font-bold text-slate-400">Days</span>
+              </div>
+              <p className="text-[10px] text-blue-600 font-medium mt-1">
+                ● {attMetrics.weeklyOffDays} Sundays + {attMetrics.leaveDays} Leaves
+              </p>
+            </div>
+          </div>
+
+          {/* Absent / LOP */}
+          <div className="p-4 rounded-2xl bg-white border border-rose-100/80 shadow-2xs flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Absent (LOP)</span>
+              <span className="p-1 rounded-lg bg-rose-50 text-rose-600">
+                <AlertCircle className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-black text-rose-700 font-mono">{attMetrics.absentDays}</span>
+                <span className="text-xs font-bold text-slate-400">Days</span>
+              </div>
+              <p className="text-[10px] text-rose-600 font-medium mt-1">
+                {attMetrics.absentDays > 0
+                  ? `● -${attMetrics.salary.lopDeductionFormatted} deducted`
+                  : '● 0 Loss of Pay days'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Salary Calculation Bar */}
+        <div className="bg-gradient-to-r from-slate-900 via-[#111214] to-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-black text-[#A3E635] uppercase tracking-wider">
+                  Attendance-Based Salary Formula
+                </span>
+                <span className="text-[10px] bg-white/10 text-slate-300 px-2 py-0.5 rounded-full font-mono">
+                  Payable = {attMetrics.payableDays} / 30 Days
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Net Salary = (Gross Salary − LOP Deduction) − Statutory Deductions (PF + ESIC + PT + Diwali Bonus)
+              </p>
+            </div>
+
+            <div className="text-left lg:text-right">
+              <span className="text-[11px] text-slate-400 uppercase tracking-wider font-bold">Estimated Take-Home (Net Pay)</span>
+              <h4 className="text-2xl sm:text-3xl font-black text-[#A3E635] font-mono tracking-tight">
+                {attMetrics.salary.netSalaryFormatted}
+              </h4>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4 text-xs">
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase font-bold">Monthly Gross</span>
+              <p className="font-bold text-white font-mono mt-0.5">{attMetrics.salary.grossSalaryFormatted}</p>
+              <span className="text-[10px] text-slate-400">Rate: {attMetrics.salary.dailyWageFormatted}/day</span>
+            </div>
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase font-bold">Payable Days</span>
+              <p className="font-bold text-emerald-400 font-mono mt-0.5">{attMetrics.payableDays} / 30 d</p>
+              <span className="text-[10px] text-emerald-500/80">{attMetrics.attendanceRatePercent}% Eligible</span>
+            </div>
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase font-bold">LOP Deduction</span>
+              <p className="font-bold text-rose-400 font-mono mt-0.5">
+                {attMetrics.absentDays > 0 ? `-${attMetrics.salary.lopDeductionFormatted}` : '₹0'}
+              </p>
+              <span className="text-[10px] text-slate-400">{attMetrics.absentDays} Unpaid Day(s)</span>
+            </div>
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase font-bold">Earned Gross</span>
+              <p className="font-bold text-white font-mono mt-0.5">{attMetrics.salary.earnedGrossFormatted}</p>
+              <span className="text-[10px] text-slate-400">Before deductions</span>
+            </div>
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase font-bold">Total Deductions</span>
+              <p className="font-bold text-amber-400 font-mono mt-0.5">-{attMetrics.salary.totalDeductionsFormatted}</p>
+              <span className="text-[10px] text-slate-400">PF, PT, ESIC, Bonus</span>
+            </div>
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase font-bold">In-Hand Salary</span>
+              <p className="font-black text-[#A3E635] font-mono mt-0.5">{attMetrics.salary.netSalaryFormatted}</p>
+              <span className="text-[10px] text-emerald-400">Accrued to Bank</span>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Itemized Salary & Attendance Calculation Breakdown Modal */}
+      {showSalaryBreakdownModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-6 relative max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setShowSalaryBreakdownModal(false)}
+              className="absolute top-5 right-5 p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-2xl bg-[#A3E635]/20 border border-[#A3E635]/40 flex items-center justify-center text-[#111214]">
+                <Calculator className="w-5 h-5 text-[#65A30D]" />
+              </div>
+              <div>
+                <h3 className="text-lg font-black text-primaryText">Attendance-Based Salary Breakdown</h3>
+                <p className="text-xs text-secondaryText">
+                  {currentUser.name} ({currentUser.employeeCode}) • {attMetrics.currentMonthName}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              {/* Attendance Summary Strip */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div>
+                  <span className="text-slate-400 text-[10px] font-bold uppercase">Present Days</span>
+                  <p className="text-sm font-black text-emerald-700 font-mono mt-0.5">{attMetrics.daysPresent} d</p>
+                </div>
+                <div>
+                  <span className="text-slate-400 text-[10px] font-bold uppercase">Late Days</span>
+                  <p className="text-sm font-black text-amber-700 font-mono mt-0.5">{attMetrics.lateDays} d</p>
+                </div>
+                <div>
+                  <span className="text-slate-400 text-[10px] font-bold uppercase">Paid Off Days</span>
+                  <p className="text-sm font-black text-blue-700 font-mono mt-0.5">{attMetrics.offDays} d</p>
+                </div>
+                <div>
+                  <span className="text-slate-400 text-[10px] font-bold uppercase">Loss of Pay (LOP)</span>
+                  <p className="text-sm font-black text-rose-700 font-mono mt-0.5">{attMetrics.absentDays} d</p>
+                </div>
+              </div>
+
+              {/* Earnings Table */}
+              <div className="border border-slate-200 rounded-2xl overflow-hidden">
+                <div className="bg-slate-100/70 px-4 py-2 font-black text-slate-700 uppercase tracking-wider text-[10px]">
+                  1. Monthly Earnings & Allowances
+                </div>
+                <div className="divide-y divide-slate-100 p-2 space-y-1">
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Basic Salary</span>
+                    <span className="font-mono font-bold text-primaryText">₹{attMetrics.salary.basicSalary.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">House Rent Allowance (HRA)</span>
+                    <span className="font-mono font-bold text-primaryText">₹{attMetrics.salary.hra.toLocaleString('en-IN')}</span>
+                  </div>
+                  {attMetrics.salary.conveyance > 0 && (
+                    <div className="flex justify-between py-1.5 px-2">
+                      <span className="text-slate-600">Conveyance Allowance</span>
+                      <span className="font-mono font-bold text-primaryText">₹{attMetrics.salary.conveyance.toLocaleString('en-IN')}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Special Allowance</span>
+                    <span className="font-mono font-bold text-primaryText">₹{attMetrics.salary.specialAllowance.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between py-2 px-2 bg-slate-50 rounded-xl font-bold">
+                    <span>Base Monthly Gross Total</span>
+                    <span className="font-mono text-primaryText">{attMetrics.salary.grossSalaryFormatted}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Attendance Wage Adjustment */}
+              <div className="border border-slate-200 rounded-2xl overflow-hidden">
+                <div className="bg-slate-100/70 px-4 py-2 font-black text-slate-700 uppercase tracking-wider text-[10px]">
+                  2. Attendance & Loss of Pay (LOP) Computation
+                </div>
+                <div className="divide-y divide-slate-100 p-2 space-y-1">
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Statutory Billing Cycle</span>
+                    <span className="font-mono font-bold text-primaryText">{attMetrics.totalMonthDays} Days</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Per-Day Wage (Gross ÷ 30)</span>
+                    <span className="font-mono font-bold text-primaryText">{attMetrics.salary.dailyWageFormatted} / day</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Payable Days (Present + Late + Paid Offs)</span>
+                    <span className="font-mono font-bold text-emerald-700">{attMetrics.payableDays} Days</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 px-2 text-rose-600">
+                    <span>LOP Deduction ({attMetrics.absentDays} unapproved absence × Daily Wage)</span>
+                    <span className="font-mono font-bold">-{attMetrics.salary.lopDeductionFormatted}</span>
+                  </div>
+                  <div className="flex justify-between py-2 px-2 bg-emerald-50 rounded-xl font-bold text-emerald-800">
+                    <span>Earned Gross Salary</span>
+                    <span className="font-mono">{attMetrics.salary.earnedGrossFormatted}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Deductions Table */}
+              <div className="border border-slate-200 rounded-2xl overflow-hidden">
+                <div className="bg-slate-100/70 px-4 py-2 font-black text-slate-700 uppercase tracking-wider text-[10px]">
+                  3. Indian Statutory Deductions
+                </div>
+                <div className="divide-y divide-slate-100 p-2 space-y-1">
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Provident Fund (EPF Employee Share)</span>
+                    <span className="font-mono font-bold text-slate-700">₹{attMetrics.salary.pfDeduction.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">ESIC Health Insurance</span>
+                    <span className="font-mono font-bold text-slate-700">₹{attMetrics.salary.esicDeduction.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Professional Tax (PT)</span>
+                    <span className="font-mono font-bold text-slate-700">₹{attMetrics.salary.ptDeduction.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 px-2">
+                    <span className="text-slate-600">Diwali Festive Bonus Savings Fund</span>
+                    <span className="font-mono font-bold text-slate-700">₹{attMetrics.salary.diwaliBonusDeduction.toLocaleString('en-IN')}</span>
+                  </div>
+                  {attMetrics.salary.tdsMonthly > 0 && (
+                    <div className="flex justify-between py-1.5 px-2">
+                      <span className="text-slate-600">TDS Tax Deduction</span>
+                      <span className="font-mono font-bold text-slate-700">₹{attMetrics.salary.tdsMonthly.toLocaleString('en-IN')}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between py-2 px-2 bg-amber-50 rounded-xl font-bold text-amber-900">
+                    <span>Total Deductions</span>
+                    <span className="font-mono">-{attMetrics.salary.totalDeductionsFormatted}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Net Take-Home Highlight */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between shadow-md">
+                <div>
+                  <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                    Net In-Hand Accrued Salary
+                  </span>
+                  <p className="text-2xl font-black text-[#A3E635] font-mono tracking-tight mt-0.5">
+                    {attMetrics.salary.netSalaryFormatted}
+                  </p>
+                  <p className="text-[11px] text-slate-300 mt-1">
+                    Direct Credit to {currentUser.name}'s Salary Account
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowSalaryBreakdownModal(false)}
+                  className="px-4 py-2 rounded-full bg-[#A3E635] hover:bg-[#bef264] text-[#111214] font-black text-xs transition-colors"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 3. COMPANY-WIDE COLLEAGUES & EMPLOYEE DIRECTORY */}
       <Card>

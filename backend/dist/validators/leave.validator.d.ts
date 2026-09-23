@@ -23,11 +23,11 @@ export declare const updateLeaveStatusSchema: z.ZodObject<{
     action: z.ZodOptional<z.ZodEnum<["manager_approve", "hr_approve", "reject", "approved"]>>;
     rejectionReason: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    status: "pending" | "approved" | "rejected" | "pending_manager" | "pending_hr";
+    status: "pending" | "rejected" | "approved" | "pending_manager" | "pending_hr";
     rejectionReason?: string | undefined;
     action?: "approved" | "manager_approve" | "hr_approve" | "reject" | undefined;
 }, {
-    status: "pending" | "approved" | "rejected" | "pending_manager" | "pending_hr";
+    status: "pending" | "rejected" | "approved" | "pending_manager" | "pending_hr";
     rejectionReason?: string | undefined;
     action?: "approved" | "manager_approve" | "hr_approve" | "reject" | undefined;
 }>;

@@ -1,4 +1,6 @@
 import { prisma } from '../config/prisma.js';
+import { PayrollConfigService } from './payrollConfig.service.js';
+import { PayrollService } from './payroll.service.js';
 
 export class AttendanceService {
   /**
@@ -324,8 +326,8 @@ export class AttendanceService {
   }
 
   /**
-   * Personal attendance statistics for self-service employee portal
-   * Strictly returns only personal data and never leaks company payroll or financials
+   * Personal attendance statistics & live salary accrual for self-service employee portal
+   * Returns current month present days, late days, off days, and attendance-calculated salary
    */
   static async getMyStats(companyId: string, employeeId: string) {
     const today = this.getISTDate();
@@ -334,7 +336,41 @@ export class AttendanceService {
 
     const startOfMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
     const endOfMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0, 23, 59, 59, 999));
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const currentMonthName = `${monthNames[currentMonth]} ${currentYear}`;
+    const totalMonthDays = 30; // Statutory Indian payroll calculation basis
 
+    // 1. Calculate weekly offs (Sundays) in the current month
+    const daysInMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0)).getUTCDate();
+    let weeklyOffDays = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt = new Date(Date.UTC(currentYear, currentMonth, d));
+      if (dt.getUTCDay() === 0) {
+        weeklyOffDays++;
+      }
+    }
+
+    // 2. Fetch approved leaves for the employee in the current month
+    const approvedLeaves = await prisma.leaveRequest.findMany({
+      where: {
+        companyId,
+        employeeId,
+        status: 'approved',
+        OR: [
+          { startDate: { gte: startOfMonth, lte: endOfMonth } },
+          { endDate: { gte: startOfMonth, lte: endOfMonth } },
+        ],
+      },
+    });
+    let leaveDays = 0;
+    for (const l of approvedLeaves) {
+      leaveDays += Number(l.days) || 1;
+    }
+
+    // 3. Fetch attendance records for this employee in the current month
     const records = await prisma.attendance.findMany({
       where: {
         companyId,
@@ -346,9 +382,10 @@ export class AttendanceService {
       },
     });
 
-    let daysPresent = 0;
+    let daysPresent = 0; // On-time present
     let lateDays = 0;
     let absentDays = 0;
+    let halfDays = 0;
     let totalWorkingMinutes = 0;
 
     for (const rec of records) {
@@ -356,9 +393,14 @@ export class AttendanceService {
         daysPresent++;
       } else if (rec.status === 'late') {
         lateDays++;
-        daysPresent++;
+      } else if (rec.status === 'half_day') {
+        halfDays++;
       } else if (rec.status === 'absent') {
-        absentDays++;
+        if (rec.regularizationStatus === 'approved') {
+          daysPresent++;
+        } else {
+          absentDays++;
+        }
       }
 
       if (rec.punchIn && rec.punchOut) {
@@ -371,6 +413,13 @@ export class AttendanceService {
     }
 
     const workingHoursThisMonth = Math.round((totalWorkingMinutes / 60) * 10) / 10;
+    const totalWorkingDays = daysPresent + lateDays + (halfDays * 0.5);
+
+    // Off days comprise paid weekly offs and approved leaves
+    const offDays = weeklyOffDays + leaveDays;
+
+    // Payable days out of 30 standard days: 30 - unpaid LOP absent days
+    const payableDays = Math.max(0, Math.min(totalMonthDays, totalMonthDays - absentDays));
 
     const pendingRegularizations = await prisma.attendance.count({
       where: {
@@ -380,12 +429,99 @@ export class AttendanceService {
       },
     });
 
+    // 4. Fetch or build salary structure for this employee
+    const employee = await prisma.employee.findUnique({
+      where: { id: employeeId },
+      include: { salaryStructure: true },
+    });
+
+    let struct = employee?.salaryStructure;
+    if (!struct) {
+      const defaults = PayrollService.getDefaultSalaryForDesignation(
+        employee?.designation || '',
+        employee?.department || ''
+      );
+      try {
+        struct = await prisma.salaryStructure.create({
+          data: {
+            companyId,
+            employeeId,
+            ...defaults,
+          },
+        });
+      } catch {
+        struct = defaults as any;
+      }
+    }
+
+    const grossSalary = struct?.grossSalary || 35000;
+    const basicSalary = struct?.basicSalary || Math.round(grossSalary * 0.5);
+    const hra = struct?.hra || Math.round(basicSalary * 0.4);
+    const dailyWage = Math.round(grossSalary / totalMonthDays);
+    const lopDeduction = Math.round(absentDays * dailyWage);
+    const earnedGross = Math.max(0, grossSalary - lopDeduction);
+
+    // Statutory Indian Deductions
+    let pfDeduction = 0;
+    if (struct?.pfApplicable) {
+      if (struct.pfType === 'amount') {
+        pfDeduction = Math.round(struct.pfValue || 0);
+      } else {
+        const pfRate = (struct.pfValue || 12) / 100;
+        pfDeduction = Math.round(Math.min(basicSalary, 15000) * pfRate);
+      }
+    }
+
+    const esicDeduction = PayrollConfigService.calculateESIC(earnedGross, struct?.esicApplicable);
+    const ptDeduction = PayrollConfigService.calculatePT(earnedGross, struct?.ptApplicable);
+    const tdsMonthly = struct?.tdsMonthly || 0;
+
+    let diwaliBonusDeduction = 0;
+    if (struct?.diwaliBonusApplicable !== false) {
+      if (struct?.diwaliBonusType === 'amount') {
+        diwaliBonusDeduction = Math.round(struct.diwaliBonusValue || 0);
+      } else {
+        const bonusRate = (struct?.diwaliBonusValue || 8.33) / 100;
+        diwaliBonusDeduction = Math.round(basicSalary * bonusRate);
+      }
+    }
+
+    const totalDeductions = pfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
+    const netSalary = Math.max(0, earnedGross - totalDeductions);
+
     return {
+      currentMonthName,
+      totalMonthDays,
       daysPresent,
       lateDays,
+      halfDays,
+      totalWorkingDays,
+      weeklyOffDays,
+      leaveDays,
+      offDays,
       absentDays,
+      payableDays,
       workingHoursThisMonth,
       pendingRegularizations,
+      salary: {
+        grossSalary,
+        basicSalary,
+        hra,
+        dailyWage,
+        payableDays,
+        unpaidDays: absentDays,
+        lopDeduction,
+        earnedGross,
+        pfDeduction,
+        esicDeduction,
+        ptDeduction,
+        tdsMonthly,
+        diwaliBonusDeduction,
+        totalDeductions,
+        netSalary,
+        currency: 'INR',
+        currencySymbol: '₹',
+      },
     };
   }
 

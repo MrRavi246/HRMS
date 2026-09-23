@@ -259,8 +259,10 @@ export const attendanceService = {
     return response.data;
   },
 
-  async getMyStats(): Promise<ApiResponse<any>> {
-    const response = await api.get<ApiResponse<any>>('/attendance/my-stats');
+  async getMyStats(employeeId?: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/attendance/my-stats', {
+      params: employeeId ? { employeeId } : undefined,
+    });
     return response.data;
   },
 };

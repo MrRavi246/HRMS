@@ -124,15 +124,42 @@ export declare class AttendanceService {
         station: string;
     }>;
     /**
-     * Personal attendance statistics for self-service employee portal
-     * Strictly returns only personal data and never leaks company payroll or financials
+     * Personal attendance statistics & live salary accrual for self-service employee portal
+     * Returns current month present days, late days, off days, and attendance-calculated salary
      */
     static getMyStats(companyId: string, employeeId: string): Promise<{
+        currentMonthName: string;
+        totalMonthDays: number;
         daysPresent: number;
         lateDays: number;
+        halfDays: number;
+        totalWorkingDays: number;
+        weeklyOffDays: number;
+        leaveDays: number;
+        offDays: number;
         absentDays: number;
+        payableDays: number;
         workingHoursThisMonth: number;
         pendingRegularizations: number;
+        salary: {
+            grossSalary: number;
+            basicSalary: number;
+            hra: number;
+            dailyWage: number;
+            payableDays: number;
+            unpaidDays: number;
+            lopDeduction: number;
+            earnedGross: number;
+            pfDeduction: number;
+            esicDeduction: number;
+            ptDeduction: number;
+            tdsMonthly: number;
+            diwaliBonusDeduction: number;
+            totalDeductions: number;
+            netSalary: number;
+            currency: string;
+            currencySymbol: string;
+        };
     }>;
     /**
      * Determine daily wage for an employee (grossSalary / 30)
