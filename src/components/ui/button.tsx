@@ -7,10 +7,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-[#A3E635] text-[#111214] hover:bg-[#84CC16] shadow-sm',
+        default: 'bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 shadow-sm',
         dark: 'bg-[#111214] text-white hover:bg-slate-800 shadow-sm',
         outline: 'border border-slate-200 bg-white text-primaryText hover:bg-slate-50',
-        secondary: 'bg-[#ECFCCB] text-[#0F281E] hover:bg-[#D9F99D]',
+        secondary: 'bg-[var(--accent-light)] text-[var(--accent)] hover:bg-[var(--accent-muted)]',
         ghost: 'hover:bg-slate-100 text-primaryText',
         danger: 'bg-rose-500 text-white hover:bg-rose-600',
         link: 'text-[#111214] underline-offset-4 hover:underline p-0 h-auto',

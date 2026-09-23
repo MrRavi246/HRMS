@@ -104,18 +104,19 @@ export const LoginPage: React.FC = () => {
           {/* Top Logo */}
           <div className="space-y-6 z-10">
             <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#111214] shadow-md font-black shrink-0 specular-top"
-                style={{ backgroundColor: '#A3E635' }}
-              >
-                <Building2 className="w-5 h-5 text-[#111214] stroke-[2.5]" />
+              <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center p-1.5 shadow-md shrink-0">
+                <img
+                  src="/cmk-logo.png"
+                  alt="CMK Electro Power"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <span className="text-2xl font-black tracking-tight text-white font-sans">
-                  CMK <span className="text-[#A3E635]">HRMS</span>
+                  CMK <span style={{ color: 'var(--accent, #38BDF8)' }}>HRMS</span>
                 </span>
                 <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                  Enterprise Platform v2.6
+                  CMK Electro Power Pvt. Ltd.
                 </span>
               </div>
             </div>
@@ -133,7 +134,7 @@ export const LoginPage: React.FC = () => {
             {/* Core Pillars List */}
             <div className="space-y-2.5 pt-2">
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 text-xs">
-                <div className="w-7 h-7 rounded-xl bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                 </div>
                 <div>
@@ -143,7 +144,7 @@ export const LoginPage: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 text-xs">
-                <div className="w-7 h-7 rounded-xl bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
                   <CreditCard className="w-3.5 h-3.5" />
                 </div>
                 <div>
@@ -153,7 +154,7 @@ export const LoginPage: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 text-xs">
-                <div className="w-7 h-7 rounded-xl bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
                   <Users className="w-3.5 h-3.5" />
                 </div>
                 <div>
@@ -167,7 +168,7 @@ export const LoginPage: React.FC = () => {
           {/* Security Footnote */}
           <div className="pt-5 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 z-10">
             <span className="flex items-center gap-1.5 font-semibold text-white">
-              <ShieldCheck className="w-4 h-4 text-[#A3E635]" />
+              <ShieldCheck className="w-4 h-4 text-sky-400" />
               SOC2 Type II & ISO27001
             </span>
             <span>256-bit Encryption</span>
@@ -263,7 +264,7 @@ export const LoginPage: React.FC = () => {
                   <input
                     type="checkbox"
                     {...register('rememberMe')}
-                    className="w-4 h-4 rounded-md border-slate-300 text-[#111214] focus:ring-[#A3E635] accent-[#111214]"
+                    className="w-4 h-4 rounded-md border-slate-300 text-[#111214] focus:ring-[var(--accent)] accent-[#004882]"
                   />
                   <span className="text-xs text-slate-600 font-medium">Remember this device for 30 days</span>
                 </label>
@@ -273,8 +274,8 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-6 rounded-2xl font-black text-xs text-white transition-all shadow-md flex items-center justify-center gap-2 mt-2 disabled:opacity-50 tap-spring cursor-pointer"
-                style={{ backgroundColor: '#111214' }}
+                className="w-full py-3 px-6 rounded-2xl font-black text-xs text-white transition-all shadow-md flex items-center justify-center gap-2 mt-2 disabled:opacity-50 hover:opacity-95 tap-spring cursor-pointer"
+                style={{ backgroundColor: 'var(--accent, #004882)' }}
               >
                 {isLoading ? (
                   <>
@@ -345,7 +346,7 @@ export const LoginPage: React.FC = () => {
 
             {/* Enterprise Workforce Access Notice */}
             <div className="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
-              <div className="w-6 h-6 rounded-xl bg-[#111214] text-[#A3E635] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+              <div className="w-6 h-6 rounded-xl bg-slate-900 text-[var(--accent)] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                 <ShieldCheck className="w-3.5 h-3.5" />
               </div>
               <div className="text-[11px] text-slate-600 leading-relaxed">

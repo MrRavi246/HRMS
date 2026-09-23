@@ -28,7 +28,7 @@ export const Button: React.FC<ButtonProps> = ({
     primary: 'bg-[#111214] hover:bg-slate-800 text-white shadow-xs',
     secondary: 'bg-slate-100 hover:bg-slate-200 text-[#111318] border border-slate-200/80',
     dark: 'bg-[#111214] hover:bg-slate-800 text-white shadow-xs',
-    lime: 'bg-[#A3E635] hover:bg-[#84CC16] text-[#111214] font-black shadow-xs',
+    lime: 'bg-[var(--accent)] hover:opacity-90 text-[var(--accent-fg)] font-black shadow-xs',
     outline: 'bg-white hover:bg-slate-50 text-[#111318] border border-slate-200 hover:border-slate-300 shadow-2xs',
     ghost: 'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-[#111318]',
     danger: 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80',

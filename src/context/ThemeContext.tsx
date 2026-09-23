@@ -41,6 +41,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (typeof window !== 'undefined') {
       const savedAccent = localStorage.getItem(STORAGE_ACCENT_KEY);
       if (savedAccent && isValidHex(savedAccent)) {
+        // Auto-migrate cached legacy lime colors to corporate blue default
+        if (savedAccent.toUpperCase() === '#A3E635' || savedAccent.toUpperCase() === '#84CC16') {
+          localStorage.setItem(STORAGE_ACCENT_KEY, DEFAULT_ACCENT_COLOR);
+          return DEFAULT_ACCENT_COLOR;
+        }
         return savedAccent;
       }
     }

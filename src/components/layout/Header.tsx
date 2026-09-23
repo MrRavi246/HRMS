@@ -197,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             style={
               isCheckedIn
                 ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
-                : { backgroundColor: 'var(--accent, #A3E635)', color: 'var(--accent-fg, #111214)' }
+                : { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #FFFFFF)' }
             }
           >
             {isCheckedIn ? 'Clock Out' : 'Clock In'}

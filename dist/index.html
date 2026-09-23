@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310B981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/></svg>" />
+    <link rel="icon" type="image/png" href="/cmk-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CMK HRMS — Modern Workforce & HR Management Platform</title>
+    <title>CMK Electro Power — Enterprise HRMS Platform</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -12,7 +12,12 @@
       (function() {
         try {
           var mode = localStorage.getItem('hrms_theme_mode') || 'light';
-          var accent = localStorage.getItem('hrms_accent_color') || '#A3E635';
+          var accent = localStorage.getItem('hrms_accent_color') || '#004882';
+          // Auto-migrate legacy default lime to CMK Corporate Blue
+          if (accent.toUpperCase() === '#A3E635' || accent.toUpperCase() === '#84CC16') {
+            accent = '#004882';
+            localStorage.setItem('hrms_accent_color', '#004882');
+          }
           var isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (isDark) {
             document.documentElement.classList.add('dark');
@@ -23,10 +28,10 @@
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-BvsX1b5s.js"></script>
+    <script type="module" crossorigin src="/assets/index-BTSbE7GL.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-BL-IkpaA.js">
-    <link rel="modulepreload" crossorigin href="/assets/icons-BvFLkgPp.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CEroiE4d.css">
+    <link rel="modulepreload" crossorigin href="/assets/icons-LT-FsnjK.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DQkiTkCt.css">
   </head>
   <body class="bg-background text-primaryText antialiased selection:bg-brand-100 selection:text-brand-700 min-h-screen">
     <div id="root"></div>

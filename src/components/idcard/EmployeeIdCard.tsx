@@ -50,7 +50,7 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
   // Generate verified dynamic QR code for employee
   useEffect(() => {
     const payload = JSON.stringify({
-      company: 'CMK EXTRUSIONS PVT LTD',
+      company: 'CMK ELECTRO POWER PVT. LTD.',
       id: details.employeeCode,
       name: details.name,
       dept: details.department,
@@ -128,18 +128,18 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
       default:
         return {
           cardBg: 'bg-gradient-to-b from-[#090D16] via-[#111827] to-[#0A0E17]',
-          cardBorder: 'border-emerald-400/30',
-          accentBg: 'bg-[#A3E635]',
-          accentText: 'text-[#A3E635]',
-          accentBorder: 'border-[#A3E635]/30',
-          badgeText: 'text-[#111214]',
-          highlightGradient: 'from-[#A3E635] via-emerald-300 to-[#84cc16]',
+          cardBorder: 'border-sky-500/30',
+          accentBg: 'bg-[#004882]',
+          accentText: 'text-sky-400',
+          accentBorder: 'border-sky-500/30',
+          badgeText: 'text-white',
+          highlightGradient: 'from-sky-400 via-blue-500 to-[#004882]',
           textColor: 'text-white',
           mutedText: 'text-slate-300',
           panelBg: 'bg-white/[0.06] backdrop-blur-md border-white/10',
-          hologramColor: 'from-lime-400/25 via-teal-400/25 to-indigo-400/25',
-          chipColor: '#A3E635',
-          barcodeColor: 'text-[#A3E635]',
+          hologramColor: 'from-sky-400/25 via-blue-400/25 to-indigo-400/25',
+          chipColor: '#38BDF8',
+          barcodeColor: 'text-sky-400',
         };
     }
   };
@@ -197,22 +197,20 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
         {/* Corporate Brand Bar */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center font-black shadow-xs ${themeStyle.accentBg} ${themeStyle.badgeText}`}
-            >
-              <Building2 className="w-4 h-4 stroke-[2.5]" />
+            <div className="w-8 h-8 rounded-xl bg-white border border-slate-200/60 shadow-xs flex items-center justify-center p-1 shrink-0">
+              <img src="/cmk-logo.png" alt="CMK" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="flex items-center gap-1">
                 <span className={`text-xs font-black tracking-wider uppercase font-sans ${themeStyle.textColor}`}>
-                  CMK INDIA
+                  CMK
                 </span>
                 <span className={`text-[9px] font-black uppercase px-1.5 py-0.2 rounded-md ${themeStyle.accentBg} ${themeStyle.badgeText}`}>
-                  GROUP
+                  POWER
                 </span>
               </div>
               <p className={`text-[8px] font-extrabold uppercase tracking-widest ${themeStyle.mutedText}`}>
-                CMK EXTRUSIONS PVT. LTD.
+                CMK ELECTRO POWER PVT. LTD.
               </p>
             </div>
           </div>
@@ -465,7 +463,7 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
             Terms of Issuance & Regulations:
           </p>
           <ul className="list-disc list-inside space-y-0.5 text-slate-400">
-            <li>This card is the exclusive property of <strong className="text-white">CMK Extrusions Pvt. Ltd.</strong></li>
+            <li>This card is the exclusive property of <strong className="text-white">CMK Electro Power Pvt. Ltd.</strong></li>
             <li>Cardholder must display badge visibly while in company offices and manufacturing plants.</li>
             <li>Loss or damage must be reported to HR within 24 hours.</li>
             <li>If found, please surrender to the nearest CMK security post or drop in any India Post letterbox.</li>

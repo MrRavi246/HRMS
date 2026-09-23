@@ -7,8 +7,8 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-[#A3E635] text-[#111214]',
-        secondary: 'bg-[#ECFCCB] text-[#0F281E]',
+        default: 'bg-[var(--accent)] text-[var(--accent-fg)]',
+        secondary: 'bg-[var(--accent-light)] text-[var(--accent)]',
         outline: 'border border-slate-200 text-slate-700 bg-white',
         success: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
         warning: 'bg-amber-50 text-amber-700 border border-amber-200',

@@ -161,24 +161,30 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
         {/* Brand Logo Header */}
         <div className="flex items-center justify-between px-2 mb-5">
           <div
-            className="flex items-center gap-3 cursor-pointer tap-spring"
+            className="flex items-center gap-3 cursor-pointer tap-spring group min-w-0"
             onClick={() => handleNavClick('overview')}
           >
-            <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center text-[#111214] shadow-sm font-black shrink-0 specular-top"
-              style={{ backgroundColor: '#A3E635' }}
-            >
-              <Building2 className="w-5 h-5 text-[#111214] stroke-[2.5]" />
+            <div className="h-11 w-11 rounded-2xl bg-white dark:bg-white/95 border border-slate-200/90 dark:border-slate-300 shadow-xs flex items-center justify-center p-1.5 shrink-0 transition-transform group-hover:scale-105">
+              <img
+                src="/cmk-logo.png"
+                alt="CMK Electro Power"
+                className="w-full h-full object-contain"
+              />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xl font-black tracking-tight text-[#111318] dark:text-[#F5F5F7] font-sans">
-                  CMK <span className="text-[#65A30D]">HRMS</span>
+                <span className="text-lg font-black tracking-tight text-[#111318] dark:text-[#F5F5F7] font-sans truncate">
+                  CMK <span style={{ color: 'var(--accent)' }}>HRMS</span>
                 </span>
               </div>
-              <span className="text-[11px] font-semibold bg-[#111214] dark:bg-[var(--surface-3)] text-[var(--color-text-secondary)] dark:text-[var(--color-text-muted)] px-1.5 py-0.5 rounded">
-                {getRoleHeaderTag()}
-              </span>
+              <p className="text-[10px] font-semibold text-slate-500 dark:text-[var(--color-text-muted)] truncate -mt-0.5">
+                Electro Power Pvt. Ltd.
+              </p>
+              <div className="mt-0.5">
+                <span className="inline-block text-[10px] font-bold bg-slate-100 dark:bg-[var(--surface-3)] text-[var(--color-text-secondary)] dark:text-[var(--color-text-muted)] px-1.5 py-0.5 rounded">
+                  {getRoleHeaderTag()}
+                </span>
+              </div>
             </div>
           </div>
 

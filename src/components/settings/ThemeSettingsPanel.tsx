@@ -56,7 +56,7 @@ export const ThemeSettingsPanel: React.FC = () => {
     resetTheme();
     setCustomHexInput(DEFAULT_ACCENT_COLOR);
     setHexError(null);
-    showToast('Theme reset to default CMK Lime');
+    showToast('Theme reset to default CMK Corporate Blue');
   };
 
   const handleSave = () => {
@@ -336,7 +336,7 @@ export const ThemeSettingsPanel: React.FC = () => {
                 type="text"
                 value={customHexInput}
                 onChange={(e) => handleCustomHexChange(e.target.value)}
-                placeholder="#A3E635"
+                placeholder="#004882"
                 maxLength={7}
                 className={`w-full px-3.5 py-2.5 rounded-xl border type-body font-mono font-medium tracking-wider uppercase transition-colors outline-none ${
                   hexError

@@ -8,17 +8,18 @@ export interface PresetColor {
 }
 
 export const PRESET_THEME_COLORS: PresetColor[] = [
-  { id: 'lime', name: 'CMK Lime (Default)', hex: '#A3E635', badge: 'Default' },
-  { id: 'emerald', name: 'Emerald Green', hex: '#10B981' },
-  { id: 'blue', name: 'Ocean Blue', hex: '#3B82F6' },
+  { id: 'cmk-blue', name: 'CMK Corporate Blue (Default)', hex: '#004882', badge: 'Default' },
+  { id: 'sapphire', name: 'Sapphire Blue', hex: '#2563EB' },
+  { id: 'sky', name: 'Electric Sky', hex: '#0284C7' },
   { id: 'indigo', name: 'Royal Indigo', hex: '#6366F1' },
+  { id: 'emerald', name: 'Emerald Green', hex: '#10B981' },
+  { id: 'teal', name: 'Nordic Teal', hex: '#0D9488' },
   { id: 'violet', name: 'Deep Violet', hex: '#8B5CF6' },
   { id: 'rose', name: 'Modern Rose', hex: '#F43F5E' },
   { id: 'amber', name: 'Warm Amber', hex: '#F59E0B' },
-  { id: 'teal', name: 'Nordic Teal', hex: '#06B6D4' },
 ];
 
-export const DEFAULT_ACCENT_COLOR = '#A3E635';
+export const DEFAULT_ACCENT_COLOR = '#004882';
 export const DEFAULT_THEME_MODE: ThemeMode = 'light';
 
 export const HEX_REGEX = /^#([0-9A-Fa-f]{6})$/;
@@ -98,13 +99,15 @@ export interface AccentPalette {
 
 export function deriveAccentPalette(hex: string): AccentPalette {
   const safeHex = isValidHex(hex) ? hex : DEFAULT_ACCENT_COLOR;
-  const rgb = hexToRgb(safeHex) || { r: 163, g: 230, b: 53 };
+  const rgb = hexToRgb(safeHex) || { r: 0, g: 72, b: 130 };
   
   const accentForeground = getContrastTextColor(safeHex);
-  const accentHover = adjustBrightness(safeHex, -10);
-  const accentActive = adjustBrightness(safeHex, -18);
-  const accentLight = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`;
-  const accentMuted = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.25)`;
+  const luminance = getRelativeLuminance(rgb.r, rgb.g, rgb.b);
+  // For deep corporate colors (like #004882), brightening on hover looks clean and responsive
+  const accentHover = luminance < 0.25 ? adjustBrightness(safeHex, 14) : adjustBrightness(safeHex, -10);
+  const accentActive = adjustBrightness(safeHex, -16);
+  const accentLight = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.12)`;
+  const accentMuted = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.22)`;
   const accentLightGrad = adjustBrightness(safeHex, 18);
   const accentDark = adjustBrightness(safeHex, -22);
   const accentGradient = `linear-gradient(135deg, ${accentLightGrad} 0%, ${safeHex} 50%, ${accentDark} 100%)`;

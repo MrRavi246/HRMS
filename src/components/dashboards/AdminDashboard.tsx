@@ -205,7 +205,10 @@ export const AdminDashboard: React.FC = () => {
             <h2 className="text-xl sm:text-2xl font-black text-primaryText tracking-tight">
               {headerMeta.title}
             </h2>
-            <span className="text-[10px] font-extrabold bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase">
+            <span
+              className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+            >
               {headerMeta.badge}
             </span>
           </div>
@@ -416,11 +419,16 @@ export const AdminDashboard: React.FC = () => {
                   </div>
 
                   {/* Department Pill */}
-                  <div className="mt-3">
-                    <span className="text-[10px] font-bold bg-[#A3E635]/15 text-[#3F6212] px-2.5 py-1 rounded-full border border-[#A3E635]/30">
+                    <span
+                      className="text-[10px] font-bold px-2.5 py-1 rounded-full border"
+                      style={{
+                        backgroundColor: 'var(--accent-light)',
+                        borderColor: 'var(--accent-muted)',
+                        color: 'var(--accent)',
+                      }}
+                    >
                       {emp.department}
                     </span>
-                  </div>
 
                   {/* Key Metadata Details */}
                   <div className="mt-4 pt-3.5 border-t border-slate-100 space-y-2 text-xs text-slate-600">

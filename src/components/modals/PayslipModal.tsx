@@ -49,7 +49,7 @@ export const PayslipModal: React.FC = () => {
 <body>
   <div class="header">
     <div>
-      <div class="company">CMK HRMS Technologies India Pvt Ltd</div>
+      <div class="company">CMK Electro Power Pvt. Ltd.</div>
       <div style="font-size: 12px; color: #64748b;">Global Tech Park, Outer Ring Road, Bengaluru 560103</div>
     </div>
     <div style="text-align: right;">
@@ -174,12 +174,12 @@ export const PayslipModal: React.FC = () => {
         {/* Header Branding */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-brand-500 text-white flex items-center justify-center font-bold">
-              <Building2 className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex items-center justify-center p-1 shrink-0">
+              <img src="/cmk-logo.png" alt="CMK Electro Power" className="w-full h-full object-contain" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-primaryText">CMK HRMS Technologies India Pvt Ltd</h4>
-              <p className="text-[11px] text-secondaryText">Global Tech Park, Outer Ring Road, Bengaluru 560103</p>
+              <h4 className="text-sm font-bold text-primaryText">CMK Electro Power Pvt. Ltd.</h4>
+              <p className="text-[11px] text-secondaryText">Industrial Area, Electronic Zone, Bengaluru 560100</p>
             </div>
           </div>
           <Badge variant="success" dot>PAID • {payslip.paidOn}</Badge>

@@ -20,16 +20,16 @@
   --input-bg: #F8FAFC;
   --input-border: #E2E8F0;
 
-  --accent: #A3E635;
-  --accent-hover: #84CC16;
-  --accent-active: #65A30D;
-  --accent-light: rgba(163, 230, 53, 0.15);
-  --accent-muted: rgba(163, 230, 53, 0.25);
-  --accent-light-grad: #B7F544;
-  --accent-dark: #5EC228;
-  --accent-fg: #111214;
-  --accent-rgb: 163, 230, 53;
-  --accent-gradient: linear-gradient(135deg, #B7F544 0%, #A3E635 50%, #5EC228 100%);
+  --accent: #004882;
+  --accent-hover: #1c5d96;
+  --accent-active: #003662;
+  --accent-light: rgba(0, 72, 130, 0.12);
+  --accent-muted: rgba(0, 72, 130, 0.22);
+  --accent-light-grad: #2b74b3;
+  --accent-dark: #003159;
+  --accent-fg: #FFFFFF;
+  --accent-rgb: 0, 72, 130;
+  --accent-gradient: linear-gradient(135deg, #2b74b3 0%, #004882 50%, #003159 100%);
 
   /* Surface elevation scale */
   --surface-0: #F0F1F5;

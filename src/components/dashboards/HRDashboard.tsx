@@ -44,6 +44,7 @@ import {
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
+import { HRWorkforceAnalytics } from './HRWorkforceAnalytics';
 
 export const HRDashboard: React.FC = () => {
   const {
@@ -368,6 +369,19 @@ export const HRDashboard: React.FC = () => {
           else if (type === 'total') setActiveTab('employees');
           else setActiveTab('attendance');
         }}
+      />
+
+      {/* ======================================================== */}
+      {/* 0.8. WORKFORCE PUNCTUALITY & EMPLOYEE ANALYTICS HUB      */}
+      {/* ======================================================== */}
+      <HRWorkforceAnalytics
+        employees={allEmployees}
+        attendanceRecords={attendanceList}
+        leaveRequests={leaveList}
+        payslips={payslipsList}
+        viewEmployeeDetail={viewEmployeeDetail}
+        showToast={showToast}
+        setActiveTab={setActiveTab}
       />
 
       {/* ======================================================== */}

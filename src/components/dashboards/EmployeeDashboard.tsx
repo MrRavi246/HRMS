@@ -207,7 +207,7 @@ export const EmployeeDashboard: React.FC = () => {
             style={
               isCheckedIn
                 ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
-                : { backgroundColor: '#A3E635', color: '#111214' }
+                : { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
             }
           >
             {isCheckedIn ? 'Clock Out' : 'Clock In'}
@@ -253,7 +253,7 @@ export const EmployeeDashboard: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-lime-50 border border-lime-200/60 flex items-center justify-center text-[#65A30D]">
+              <div className="w-8 h-8 rounded-xl bg-[var(--accent-light)] border border-[var(--accent-muted)] flex items-center justify-center text-[var(--accent)]">
                 <Calculator className="w-4 h-4" />
               </div>
               <div>
@@ -276,7 +276,7 @@ export const EmployeeDashboard: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowSalaryBreakdownModal(true)}
-              className="px-3.5 py-1.5 rounded-full bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 rounded-full bg-[#111214] hover:bg-slate-800 text-[var(--accent)] font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Info className="w-3.5 h-3.5" />
               <span>Inspect Salary Calculation →</span>
@@ -366,7 +366,7 @@ export const EmployeeDashboard: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-black text-[#A3E635] uppercase tracking-wider">
+                <span className="text-xs font-black text-sky-400 uppercase tracking-wider">
                   Attendance-Based Salary Formula
                 </span>
                 <span className="text-[10px] bg-white/10 text-slate-300 px-2 py-0.5 rounded-full font-mono">
@@ -380,7 +380,7 @@ export const EmployeeDashboard: React.FC = () => {
 
             <div className="text-left lg:text-right">
               <span className="text-[11px] text-slate-400 uppercase tracking-wider font-bold">Estimated Take-Home (Net Pay)</span>
-              <h4 className="text-2xl sm:text-3xl font-black text-[#A3E635] font-mono tracking-tight">
+              <h4 className="text-2xl sm:text-3xl font-black text-sky-400 font-mono tracking-tight">
                 {attMetrics.salary.netSalaryFormatted}
               </h4>
             </div>
@@ -416,7 +416,7 @@ export const EmployeeDashboard: React.FC = () => {
             </div>
             <div>
               <span className="text-slate-400 text-[10px] uppercase font-bold">In-Hand Salary</span>
-              <p className="font-black text-[#A3E635] font-mono mt-0.5">{attMetrics.salary.netSalaryFormatted}</p>
+              <p className="font-black text-sky-400 font-mono mt-0.5">{attMetrics.salary.netSalaryFormatted}</p>
               <span className="text-[10px] text-emerald-400">Accrued to Bank</span>
             </div>
           </div>
@@ -435,8 +435,8 @@ export const EmployeeDashboard: React.FC = () => {
             </button>
 
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-2xl bg-[#A3E635]/20 border border-[#A3E635]/40 flex items-center justify-center text-[#111214]">
-                <Calculator className="w-5 h-5 text-[#65A30D]" />
+              <div className="w-10 h-10 rounded-2xl bg-[var(--accent-light)] border border-[var(--accent-muted)] flex items-center justify-center text-[var(--accent)]">
+                <Calculator className="w-5 h-5 text-[var(--accent)]" />
               </div>
               <div>
                 <h3 className="text-lg font-black text-primaryText">Attendance-Based Salary Breakdown</h3>
@@ -568,7 +568,7 @@ export const EmployeeDashboard: React.FC = () => {
                   <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">
                     Net In-Hand Accrued Salary
                   </span>
-                  <p className="text-2xl font-black text-[#A3E635] font-mono tracking-tight mt-0.5">
+                  <p className="text-2xl font-black text-sky-400 font-mono tracking-tight mt-0.5">
                     {attMetrics.salary.netSalaryFormatted}
                   </p>
                   <p className="text-[11px] text-slate-300 mt-1">
@@ -577,7 +577,8 @@ export const EmployeeDashboard: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowSalaryBreakdownModal(false)}
-                  className="px-4 py-2 rounded-full bg-[#A3E635] hover:bg-[#bef264] text-[#111214] font-black text-xs transition-colors"
+                  className="px-4 py-2 rounded-full font-black text-xs transition-colors hover:opacity-90"
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                 >
                   Done
                 </button>
@@ -592,11 +593,14 @@ export const EmployeeDashboard: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#65A30D]" />
+              <Users className="w-5 h-5 text-[var(--accent)]" />
               <h3 className="text-base font-extrabold text-primaryText">
                 {colleagueScope === 'my_department' ? 'My Department Colleagues' : 'Company Colleagues & Directory'}
               </h3>
-              <span className="text-[10px] font-black bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase">
+              <span
+                className="text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+              >
                 {filteredColleagues.length} Teammates
               </span>
             </div>
@@ -766,7 +770,7 @@ export const EmployeeDashboard: React.FC = () => {
               className="px-3 py-1.5 rounded-full text-white font-bold text-xs flex items-center gap-1 hover:bg-slate-800"
               style={{ backgroundColor: '#111214' }}
             >
-              <Plus className="w-3.5 h-3.5 text-[#A3E635]" />
+              <Plus className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>New Task</span>
             </button>
           </div>
@@ -873,13 +877,13 @@ export const EmployeeDashboard: React.FC = () => {
       <Card>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-lime-50 text-[#65A30D] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[var(--accent-light)] text-[var(--accent)] flex items-center justify-center">
               <CalendarCheck className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-extrabold text-primaryText">My Leave Applications & Accrual</h3>
-                <span className="text-[10px] font-black uppercase tracking-wider bg-[#A3E635]/20 text-[#65A30D] px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-wider bg-[var(--accent-light)] text-[var(--accent)] px-2 py-0.5 rounded-full">
                   +1.5 Days/Mo Accrual
                 </span>
               </div>
@@ -897,7 +901,7 @@ export const EmployeeDashboard: React.FC = () => {
             </button>
             <button
               onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
-              className="px-3.5 py-1.5 rounded-full bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 rounded-full bg-[#111214] hover:bg-slate-800 text-[var(--accent)] font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Calendar className="w-3.5 h-3.5" />
               <span>+ Apply Leave</span>
