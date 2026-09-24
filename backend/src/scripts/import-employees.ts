@@ -7,19 +7,25 @@ import { prisma } from '../config/prisma.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-async function run() {
-  console.log('🚀 Starting Employee Master Data Import & Dummy Account Purge...');
+async function main() {
+  console.log('🌱 Starting database seeding for CMK Enterprise HRMS...');
 
-  // 1. Read parsed employee master JSON
-  const dataPath = path.resolve(__dirname, '../data/employees.json');
-  if (!fs.existsSync(dataPath)) {
-    throw new Error(`Data file not found at ${dataPath}`);
+  // 1. Read genuine employee master data (with CTC and leave if available)
+  const ctcDataPath = path.resolve(__dirname, './data/employees_master_ctc.json');
+  const baseDataPath = path.resolve(__dirname, './data/employees.json');
+
+  let employeesList: any[] = [];
+  if (fs.existsSync(ctcDataPath)) {
+    employeesList = JSON.parse(fs.readFileSync(ctcDataPath, 'utf-8'));
+    console.log(`📋 Loaded ${employeesList.length} genuine employee records with full CTC from master.`);
+  } else if (fs.existsSync(baseDataPath)) {
+    employeesList = JSON.parse(fs.readFileSync(baseDataPath, 'utf-8'));
+    console.log(`📋 Loaded ${employeesList.length} genuine employee records from base master.`);
+  } else {
+    throw new Error('Master employee data file not found');
   }
-  const rawData = fs.readFileSync(dataPath, 'utf-8');
-  const employeesList = JSON.parse(rawData);
-  console.log(`📋 Loaded ${employeesList.length} genuine employee records from master data.`);
 
-  // 2. Ensure Company exists
+  // 2. Upsert Company
   const company = await prisma.company.upsert({
     where: { slug: 'cmk-enterprise' },
     update: {
@@ -35,9 +41,8 @@ async function run() {
       status: 'active',
     },
   });
-  console.log(`🏢 Company verified: ${company.name} (${company.id})`);
 
-  // 3. Ensure Roles exist
+  // 3. Create Roles
   const roles = [
     { id: 1, name: 'super_admin', displayName: 'Super Admin', description: 'Enterprise Director, system administration and full access' },
     { id: 2, name: 'hr_manager', displayName: 'HR Manager', description: 'People operations, recruitment, and workforce administration' },
@@ -52,16 +57,13 @@ async function run() {
       create: r,
     });
   }
-  console.log('🛡️ Roles verified (super_admin, hr_manager, department_manager, employee)');
 
-  // 4. Remove previous dummy accounts and their dependent records
-  console.log('🧹 Purging dummy accounts and previous mock records...');
-  
-  // Clean all previous dependent tables safely
+  // 4. Purge any previous records for clean seeding
   await prisma.attendance.deleteMany({ where: { companyId: company.id } });
   await prisma.leaveRequest.deleteMany({ where: { companyId: company.id } });
   await prisma.leaveBalance.deleteMany({ where: { companyId: company.id } });
   await prisma.payslip.deleteMany({ where: { companyId: company.id } });
+  await prisma.salaryStructure.deleteMany({ where: { companyId: company.id } });
   await prisma.expenseClaim.deleteMany({ where: { companyId: company.id } });
   await prisma.asset.deleteMany({ where: { companyId: company.id } });
   await prisma.subtask.deleteMany({});
@@ -69,20 +71,17 @@ async function run() {
   await prisma.candidate.deleteMany({ where: { companyId: company.id } });
   await prisma.jobOpening.deleteMany({ where: { companyId: company.id } });
   await prisma.auditLog.deleteMany({ where: { companyId: company.id } });
-  
-  // Delete previous employees and users
   await prisma.employee.deleteMany({ where: { companyId: company.id } });
   await prisma.user.deleteMany({ where: { companyId: company.id } });
   await prisma.department.deleteMany({ where: { companyId: company.id } });
-  console.log('✅ Previous dummy records purged cleanly.');
 
   // 5. Create 11 Company Departments
   const departmentDefinitions = [
     { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hodName: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52, budget: '₹1.80 Cr / Q3' },
-    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hodName: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 25, budget: '₹95.0 Lakhs / Q3' },
+    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hodName: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 26, budget: '₹95.0 Lakhs / Q3' },
     { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hodName: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9, budget: '₹35.0 Lakhs / Q3' },
-    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hodName: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 4, budget: '₹30.0 Lakhs / Q3' },
-    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hodName: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 4, budget: '₹60.0 Lakhs / Q3' },
+    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hodName: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹30.0 Lakhs / Q3' },
+    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hodName: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 7, budget: '₹60.0 Lakhs / Q3' },
     { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hodName: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹25.0 Lakhs / Q3' },
     { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hodName: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3, budget: '₹22.0 Lakhs / Q3' },
     { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hodName: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹40.0 Lakhs / Q3' },
@@ -108,10 +107,10 @@ async function run() {
     });
     deptMap[d.name] = dept.id;
   }
-  console.log(`🏢 Created ${departmentDefinitions.length} enterprise departments.`);
 
-  // 6. Hash standard default password
-  const defaultPassword = await bcrypt.hash('Admin@123456', 10);
+  // 6. Hash default passwords
+  const defaultPassword = await bcrypt.hash('Employee@2026', 10);
+  const superAdminPassword = await bcrypt.hash('SuperAdmin@2026', 10);
 
   // 7. Seed primary Super Admin Account (admin@cmkindia.com)
   const masterAdminUser = await prisma.user.create({
@@ -121,7 +120,7 @@ async function run() {
       roleId: 1, // super_admin
       name: 'Ghanshyambhai Chovatiya',
       email: 'admin@cmkindia.com',
-      password: defaultPassword,
+      password: superAdminPassword,
       phone: '+91 98765 43210',
       status: 'active',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
@@ -139,31 +138,24 @@ async function run() {
       designation: 'Director & Super Administrator',
       branch: 'Head Office',
       reportingManagerName: 'Board of Directors',
-      joiningDate: new Date('2020-01-01'),
+      joiningDate: new Date('2019-01-01'),
       phone: '+91 98765 43210',
       shift: 'General Shift (09:30 AM - 06:30 PM)',
       status: 'active',
     },
   });
-  console.log('👑 Primary Super Admin created: admin@cmkindia.com (Password: Admin@123456)');
 
-  // 8. Insert all 106 genuine employees from Excel master
-  console.log(`⏳ Inserting ${employeesList.length} genuine employees...`);
-
-  let count = 0;
+  // 8. Insert genuine employees
   for (const empData of employeesList) {
-    count++;
     const deptId = deptMap[empData.department] || null;
     const deptInfo = departmentDefinitions.find((d) => d.name === empData.department);
     const reportingManager = deptInfo?.hodName || 'Ghanshyambhai Chovatiya';
 
-    // Assign avatar placeholder
     const avatarUrl =
       empData.gender === 'Female'
         ? `https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80`
         : `https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80`;
 
-    // Avoid collision with master admin email
     let userEmail = empData.email.toLowerCase().trim();
     if (userEmail === 'admin@cmkindia.com') {
       userEmail = `emp${empData.code}@cmkindia.com`;
@@ -171,11 +163,12 @@ async function run() {
 
     const createdUser = await prisma.user.create({
       data: {
+        id: `usr-cmk-${empData.code}`,
         companyId: company.id,
         roleId: empData.role_id,
         name: empData.name,
         email: userEmail,
-        password: defaultPassword,
+        password: empData.role_id === 1 ? superAdminPassword : defaultPassword,
         phone: empData.phone,
         status: 'active',
         avatar: avatarUrl,
@@ -184,6 +177,7 @@ async function run() {
 
     const createdEmp = await prisma.employee.create({
       data: {
+        id: `emp-cmk-${empData.code}`,
         companyId: company.id,
         userId: createdUser.id,
         employeeCode: empData.code,
@@ -191,36 +185,78 @@ async function run() {
         department: empData.department,
         designation: empData.designation,
         branch: empData.branch,
+        workingSite: empData.department === 'PRODUCTION' ? 'Plant' : 'Office',
         reportingManagerName: reportingManager,
-        joiningDate: new Date(empData.joiningDate),
+        joiningDate: new Date(empData.joiningDate || '2024-01-01'),
         phone: empData.phone,
         shift: 'General Shift (09:30 AM - 06:30 PM)',
         status: 'active',
       },
     });
 
-    // Seed baseline leave balance for each employee (1.5 days/month accrual)
-    await prisma.leaveBalance.create({
+    // Seed salary structure if present in record
+    const ctcPA = Number(empData.ctcPA || 0);
+    const grossSalary = Number(empData.grossSalary || 0);
+    const basicSalary = empData.basic !== undefined ? Number(empData.basic) : Math.round(grossSalary * 0.5);
+    const hra = empData.hra !== undefined ? Number(empData.hra) : Math.round(grossSalary * 0.25);
+    const specialAllowance = empData.otherAllowance !== undefined ? Number(empData.otherAllowance) : Math.round(grossSalary * 0.25);
+
+    await prisma.salaryStructure.create({
       data: {
+        id: `sal-cmk-${empData.code}`,
         companyId: company.id,
         employeeId: createdEmp.id,
-        type: 'LEAVE',
-        name: 'Monthly Accrued Leave (1.5 Days/Mo)',
-        allocated: 18,
+        ctc: ctcPA,
+        grossSalary,
+        basicSalary,
+        hra,
+        conveyance: 0,
+        specialAllowance,
+        pfApplicable: (empData.provFund || 0) > 0 || (empData.pfContribution || 0) > 0,
+        pfType: 'amount',
+        pfValue: Number(empData.provFund || 1800),
+        esicApplicable: (empData.esic || 0) > 0,
+        ptApplicable: (empData.pTax || 0) > 0,
+        tdsMonthly: Number(empData.tds || 0),
+        diwaliBonusApplicable: true,
+        diwaliBonusType: 'percentage',
+        diwaliBonusValue: 8.33,
+        diwaliBonusMonthlyDeduction: 0,
+        bankName: empData.bankName || null,
+        accountNumber: empData.accountNumber || null,
+        ifscCode: empData.bankIfsc || null,
+      },
+    });
+
+    // Seed Leave Balance
+    const openBal = Number(empData.leaveOpening !== undefined ? empData.leaveOpening : 1.5);
+    const credBal = Number(empData.leaveCredited !== undefined ? empData.leaveCredited : 7.5);
+    const usedBal = Number(empData.leaveConsumed !== undefined ? empData.leaveConsumed : 0);
+    const availBal = Number(empData.leaveAvailable !== undefined ? empData.leaveAvailable : openBal + credBal - usedBal);
+
+    await prisma.leaveBalance.create({
+      data: {
+        id: `leave-cmk-${empData.code}`,
+        companyId: company.id,
+        employeeId: createdEmp.id,
+        type: 'PL',
+        name: 'Privilege Leave (Earned Leave)',
+        allocated: openBal + credBal,
         monthlyAccrual: 1.5,
-        used: 2,
+        used: usedBal,
         pending: 0,
-        remaining: 11.5,
+        remaining: availBal,
         year: 2026,
       },
     });
 
-    // Seed sample attendance for the current week
+    // Seed sample attendance record
     await prisma.attendance.create({
       data: {
+        id: `att-cmk-${empData.code}-20260923`,
         companyId: company.id,
         employeeId: createdEmp.id,
-        date: new Date('2026-09-14'),
+        date: new Date('2026-09-23'),
         punchIn: '09:28 AM',
         punchOut: '06:32 PM',
         workingHours: '09h 04m',
@@ -231,28 +267,27 @@ async function run() {
     });
   }
 
-  // 9. Log Audit Entry
+  // 9. Audit Log
   await prisma.auditLog.create({
     data: {
       companyId: company.id,
       userId: masterAdminUser.id,
-      event: 'workforce.master_import_completed',
+      event: 'system.seeded_genuine_workforce',
       ipAddress: '127.0.0.1',
-      userAgent: 'HRMS Import Script',
+      userAgent: 'HRMS Seeder 3.0',
       payload: {
-        total_employees_imported: employeesList.length,
-        departments_count: departmentDefinitions.length,
+        total_employees: employeesList.length,
         status: 'success',
       },
     },
   });
 
-  console.log(`🎉 SUCCESS! Successfully imported ${count} genuine employees across ${departmentDefinitions.length} departments.`);
+  console.log(`✅ Database seeded successfully with ${employeesList.length} genuine employees!`);
 }
 
-run()
-  .catch((err) => {
-    console.error('❌ Import failed:', err);
+main()
+  .catch((e) => {
+    console.error('❌ Seeding failed:', e);
     process.exit(1);
   })
   .finally(async () => {

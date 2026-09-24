@@ -92,6 +92,16 @@ export class EmployeeService {
             shift: emp.shift,
             status: emp.status,
             role: emp.user.role.name,
+            panNumber: emp.panNumber,
+            aadharNumber: emp.aadharNumber,
+            uanNumber: emp.uanNumber,
+            esicNumber: emp.esicNumber,
+            drivingLicense: emp.drivingLicense,
+            passportNumber: emp.passportNumber,
+            voterId: emp.voterId,
+            kycStatus: emp.kycStatus,
+            kycVerifiedAt: emp.kycVerifiedAt,
+            kycVerifiedBy: emp.kycVerifiedBy,
             salaryStructure: canViewFinancials && emp.salaryStructure ? {
                 ...emp.salaryStructure,
                 accountNumber: isElevated || isSelf ? emp.salaryStructure.accountNumber : '••••••••' + (emp.salaryStructure.accountNumber?.slice(-4) || 'XXXX'),
@@ -121,6 +131,7 @@ export class EmployeeService {
                 },
             });
         }
+        const newManager = data.reporting_manager || data.reportingManagerName;
         const updated = await prisma.employee.update({
             where: { id },
             data: {
@@ -128,8 +139,22 @@ export class EmployeeService {
                 designation: data.designation || undefined,
                 branch: data.branch || undefined,
                 shift: data.shift || undefined,
+                shiftId: data.shiftId || undefined,
                 status: data.status || undefined,
-                reportingManagerName: data.reporting_manager || data.reportingManagerName || undefined,
+                reportingManagerName: newManager || undefined,
+                reportingManagerId: data.reportingManagerId || undefined,
+                workingSite: data.workingSite || undefined,
+                workingSiteId: data.workingSiteId || undefined,
+                panNumber: data.panNumber !== undefined ? data.panNumber : undefined,
+                aadharNumber: data.aadharNumber !== undefined ? data.aadharNumber : undefined,
+                uanNumber: data.uanNumber !== undefined ? data.uanNumber : undefined,
+                esicNumber: data.esicNumber !== undefined ? data.esicNumber : undefined,
+                drivingLicense: data.drivingLicense !== undefined ? data.drivingLicense : undefined,
+                passportNumber: data.passportNumber !== undefined ? data.passportNumber : undefined,
+                voterId: data.voterId !== undefined ? data.voterId : undefined,
+                kycStatus: data.kycStatus !== undefined ? data.kycStatus : undefined,
+                kycVerifiedAt: data.kycStatus === 'verified' ? new Date() : (data.kycVerifiedAt !== undefined ? data.kycVerifiedAt : undefined),
+                kycVerifiedBy: data.kycVerifiedBy !== undefined ? data.kycVerifiedBy : undefined,
             },
         });
         // Detect structural changes and log an immutable lifecycle event
@@ -146,10 +171,18 @@ export class EmployeeService {
         if (data.status && data.status !== emp.status) {
             changes.status = { from: emp.status, to: data.status };
         }
+        if (newManager && newManager !== emp.reportingManagerName) {
+            changes.reportingManager = { from: emp.reportingManagerName || 'None', to: newManager };
+        }
+        if (data.shift && data.shift !== emp.shift) {
+            changes.shift = { from: emp.shift, to: data.shift };
+        }
         if (Object.keys(changes).length > 0) {
             const eventType = changes.status
                 ? changes.status.to === 'terminated' ? 'exit_clearance' : 'status_change'
-                : changes.designation ? 'promotion' : 'transfer';
+                : changes.designation ? 'promotion'
+                    : changes.reportingManager ? 'manager_change'
+                        : changes.shift ? 'shift_change' : 'transfer';
             await prisma.employeeLifecycleEvent.create({
                 data: {
                     companyId,

@@ -189,7 +189,18 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   joiningDate: 'joiningDate',
   phone: 'phone',
   shift: 'shift',
+  shiftId: 'shiftId',
   status: 'status',
+  panNumber: 'panNumber',
+  aadharNumber: 'aadharNumber',
+  uanNumber: 'uanNumber',
+  esicNumber: 'esicNumber',
+  drivingLicense: 'drivingLicense',
+  passportNumber: 'passportNumber',
+  voterId: 'voterId',
+  kycStatus: 'kycStatus',
+  kycVerifiedAt: 'kycVerifiedAt',
+  kycVerifiedBy: 'kycVerifiedBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -487,12 +498,16 @@ exports.Prisma.DocumentScalarFieldEnum = {
   employeeId: 'employeeId',
   title: 'title',
   category: 'category',
+  subCategory: 'subCategory',
   filePath: 'filePath',
   fileName: 'fileName',
   fileType: 'fileType',
   fileSize: 'fileSize',
   uploadedById: 'uploadedById',
   expiryDate: 'expiryDate',
+  verificationStatus: 'verificationStatus',
+  verifiedAt: 'verifiedAt',
+  verifiedBy: 'verifiedBy',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -516,6 +531,20 @@ exports.Prisma.UserPreferenceScalarFieldEnum = {
   userId: 'userId',
   themeMode: 'themeMode',
   accentColor: 'accentColor',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ShiftScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  code: 'code',
+  name: 'name',
+  inTime: 'inTime',
+  outTime: 'outTime',
+  cutoffTime: 'cutoffTime',
+  workingHours: 'workingHours',
+  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -567,7 +596,8 @@ exports.Prisma.ModelName = {
   Designation: 'Designation',
   Document: 'Document',
   EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
-  UserPreference: 'UserPreference'
+  UserPreference: 'UserPreference',
+  Shift: 'Shift'
 };
 
 /**

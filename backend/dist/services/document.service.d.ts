@@ -2,7 +2,9 @@ export interface UploadDocumentParams {
     employeeId?: string;
     title: string;
     category: string;
+    subCategory?: string;
     expiryDate?: string;
+    verificationStatus?: string;
 }
 export declare class DocumentService {
     /**
@@ -17,12 +19,16 @@ export declare class DocumentService {
         employeeId: string | null;
         category: string;
         title: string;
+        subCategory: string | null;
         filePath: string;
         fileName: string;
         fileType: string;
         fileSize: number;
         uploadedById: string | null;
         expiryDate: Date | null;
+        verificationStatus: string;
+        verifiedAt: Date | null;
+        verifiedBy: string | null;
     }>;
     /**
      * Get documents filtered by company, employee, or category
@@ -31,15 +37,50 @@ export declare class DocumentService {
         id: string;
         title: string;
         category: string;
+        subCategory: string | null;
         fileName: string;
+        filePath: string;
+        fileUrl: string;
         fileType: string;
         fileSizeFormatted: string;
         employeeId: string | null;
         employeeName: string;
         employeeCode: string;
+        verificationStatus: string;
+        verifiedAt: string | null;
+        verifiedBy: string | null;
         expiryDate: string | null;
         createdAt: string;
     }[]>;
+    /**
+     * Delete a document and its physical file
+     */
+    static deleteDocument(companyId: string, id: string): Promise<{
+        success: boolean;
+    }>;
+    /**
+     * Verify or reject a compliance document
+     */
+    static verifyDocument(companyId: string, id: string, status: 'verified' | 'rejected' | 'pending', verifierName?: string): Promise<{
+        status: string;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string | null;
+        category: string;
+        title: string;
+        subCategory: string | null;
+        filePath: string;
+        fileName: string;
+        fileType: string;
+        fileSize: number;
+        uploadedById: string | null;
+        expiryDate: Date | null;
+        verificationStatus: string;
+        verifiedAt: Date | null;
+        verifiedBy: string | null;
+    }>;
     /**
      * Get document for download
      */
@@ -53,12 +94,16 @@ export declare class DocumentService {
             employeeId: string | null;
             category: string;
             title: string;
+            subCategory: string | null;
             filePath: string;
             fileName: string;
             fileType: string;
             fileSize: number;
             uploadedById: string | null;
             expiryDate: Date | null;
+            verificationStatus: string;
+            verifiedAt: Date | null;
+            verifiedBy: string | null;
         };
         fullPath: string;
     }>;

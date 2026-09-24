@@ -1,5 +1,5 @@
 import { BackendEmployee } from '../services/api';
-import { User, AttendanceRecord, LeaveRequest } from '../types';
+import { User, AttendanceRecord, LeaveRequest } from '../types/hrms';
 import { getExtendedEmployeeDetails } from './employeeExtendedData';
 
 export interface EmployeeSalaryBreakdown {

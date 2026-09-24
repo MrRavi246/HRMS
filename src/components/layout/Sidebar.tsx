@@ -19,6 +19,7 @@ import {
   X,
   Sparkles,
   Shield,
+  Timer,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -61,6 +62,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'employees', label: 'All Employees Directory', icon: Users, badge: totalHeadcount },
     { id: 'hierarchy', label: 'Org Hierarchy Tree', icon: GitFork },
     { id: 'attendance', label: 'Attendance & Logs', icon: Clock },
+    { id: 'shifts', label: 'Shift Timings', icon: Timer },
     { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'payroll', label: 'Payroll & Compensation', icon: CreditCard, badge: '₹58.8L' },
     { id: 'recruitment', label: 'Recruitment & ATS', icon: UserCheck },
@@ -73,6 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'overview', label: 'HR Operations Hub', icon: LayoutDashboard },
     { id: 'employees', label: 'Staff Directory', icon: Users, badge: totalHeadcount },
     { id: 'hierarchy', label: 'Company Hierarchy', icon: GitFork },
+    { id: 'shifts', label: 'Shift Timings', icon: Timer, badge: '7 Shifts' },
     { id: 'attendance', label: 'Biometric Attendance', icon: Clock, badge: 'Live' },
     { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },

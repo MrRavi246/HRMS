@@ -71,6 +71,12 @@ app.use((req, res, next) => {
 });
 // API Routes
 app.use('/api/v1', apiRoutes);
+// Static Uploads Serving for Proofs and Attachments
+const uploadsDir = path.resolve(env.STORAGE_PATH || 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
 // Static Client Asset Serving & SPA Routing (Production & Unified Server Mode)
 const candidateStaticPaths = [
     process.env.CLIENT_DIST_PATH,

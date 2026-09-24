@@ -15,6 +15,7 @@ import {
   TaskItem,
   AIInsight,
   WorkingSite,
+  ShiftItem,
 } from '../types/hrms';
 
 import {
@@ -26,6 +27,7 @@ import {
   payrollService,
   employeeService,
   workingSiteService,
+  shiftService,
   recruitmentService,
   BackendEmployee,
   ApiResponse,
@@ -85,6 +87,13 @@ interface HRMSContextType {
   addWorkingSite: (site: { name: string; code?: string; type?: string; address?: string }) => Promise<any>;
   updateEmployeeCompensation: (employeeId: string, data: any) => Promise<any>;
   updateEmployeeWorkingSite: (employeeId: string, siteName: string, siteId?: string) => Promise<any>;
+
+  shifts: ShiftItem[];
+  addShift: (shift: Omit<ShiftItem, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>) => Promise<any>;
+  updateShift: (id: string, shift: Partial<ShiftItem>) => Promise<any>;
+  deleteShift: (id: string) => Promise<any>;
+  updateEmployeeShift: (employeeId: string, shift: string, shiftId?: string) => Promise<any>;
+  updateEmployeeManager: (employeeId: string, managerName: string, managerId?: string) => Promise<any>;
 
   // Modals
   modalState: {
@@ -782,6 +791,134 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       showToast(err.message || 'Failed to update working site');
     }
   };
+
+  const [shifts, setShifts] = useState<ShiftItem[]>([
+    { id: 'shift-a', code: 'A', name: 'Shift A (08:30 AM - 07:00 PM)', inTime: '08:30 AM', outTime: '07:00 PM', cutoffTime: '07:30 AM', workingHours: 10.5, status: 'active' },
+    { id: 'shift-b', code: 'B', name: 'Shift B (10:00 AM - 07:30 PM)', inTime: '10:00 AM', outTime: '07:30 PM', cutoffTime: '09:00 AM', workingHours: 9.5, status: 'active' },
+    { id: 'shift-c', code: 'C', name: 'Shift C (10:00 AM - 07:00 PM)', inTime: '10:00 AM', outTime: '07:00 PM', cutoffTime: '09:00 AM', workingHours: 9.0, status: 'active' },
+    { id: 'shift-d', code: 'D', name: 'Shift D (08:30 AM - 06:00 PM)', inTime: '08:30 AM', outTime: '06:00 PM', cutoffTime: '07:30 AM', workingHours: 9.5, status: 'active' },
+    { id: 'shift-f', code: 'F', name: 'Shift F (09:00 AM - 06:00 PM)', inTime: '09:00 AM', outTime: '06:00 PM', cutoffTime: '06:00 AM', workingHours: 9.0, status: 'active' },
+    { id: 'shift-o', code: 'O', name: 'Shift O (09:00 AM - 06:30 PM)', inTime: '09:00 AM', outTime: '06:30 PM', cutoffTime: '07:00 AM', workingHours: 9.5, status: 'active' },
+    { id: 'shift-sp', code: 'SP', name: 'Shift SP (08:30 AM - 05:30 PM)', inTime: '08:30 AM', outTime: '05:30 PM', cutoffTime: '07:30 AM', workingHours: 9.0, status: 'active' },
+  ]);
+
+  // Load shifts from backend on mount
+  useEffect(() => {
+    shiftService.getShifts()
+      .then((res) => {
+        if (res.success && res.data && res.data.length > 0) {
+          setShifts(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const addShift = async (shiftData: Omit<ShiftItem, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>) => {
+    try {
+      const res = await shiftService.createShift(shiftData);
+      if (res.success && res.data) {
+        setShifts((prev) => [...prev, res.data]);
+        showToast(`Shift ${res.data.code} added successfully!`);
+        return res.data;
+      }
+    } catch (err: any) {
+      const newShift: ShiftItem = {
+        id: `shift-${Date.now()}`,
+        ...shiftData,
+      };
+      setShifts((prev) => [...prev, newShift]);
+      showToast(`Shift ${newShift.code} added!`);
+      return newShift;
+    }
+  };
+
+  const updateShift = async (id: string, shiftData: Partial<ShiftItem>) => {
+    try {
+      const res = await shiftService.updateShift(id, shiftData);
+      if (res.success && res.data) {
+        setShifts((prev) => prev.map((s) => (s.id === id ? res.data : s)));
+        showToast(`Shift ${res.data.code} updated successfully!`);
+        return res.data;
+      }
+    } catch (err: any) {
+      setShifts((prev) => prev.map((s) => (s.id === id ? { ...s, ...shiftData } : s)));
+      showToast('Shift updated!');
+    }
+  };
+
+  const deleteShift = async (id: string) => {
+    try {
+      await shiftService.deleteShift(id);
+      setShifts((prev) => prev.filter((s) => s.id !== id));
+      showToast('Shift deleted successfully!');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to delete shift');
+      throw err;
+    }
+  };
+
+  const updateEmployeeShift = async (employeeId: string, shift: string, shiftId?: string) => {
+    try {
+      const res = await employeeService.updateEmployee(employeeId, { shift, shiftId });
+      showToast(`Work shift updated to '${shift}'!`);
+      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
+        setSelectedEmployee((prev: any) =>
+          prev
+            ? {
+                ...prev,
+                shift,
+                shiftId,
+              }
+            : null
+        );
+      }
+      if (currentUser && (currentUser.id === employeeId || currentUser.employeeCode === employeeId)) {
+        setCurrentUser((prev) => ({
+          ...prev,
+          shift,
+          shiftId,
+        }));
+      }
+      return res.data;
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update employee shift');
+      throw err;
+    }
+  };
+
+  const updateEmployeeManager = async (employeeId: string, managerName: string, managerId?: string) => {
+    try {
+      const res = await employeeService.updateEmployee(employeeId, {
+        reportingManager: managerName,
+        reportingManagerId: managerId,
+      });
+      showToast(`Reporting manager updated to '${managerName}'!`);
+      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
+        setSelectedEmployee((prev: any) =>
+          prev
+            ? {
+                ...prev,
+                reporting_manager: managerName,
+                reporting_manager_id: managerId,
+                reportingManagerId: managerId,
+              }
+            : null
+        );
+      }
+      if (currentUser && (currentUser.id === employeeId || currentUser.employeeCode === employeeId)) {
+        setCurrentUser((prev) => ({
+          ...prev,
+          reportingManager: managerName,
+          reportingManagerId: managerId,
+        }));
+      }
+      return res.data;
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update reporting manager');
+      throw err;
+    }
+  };
+
 
   // Working timer effect
   useEffect(() => {
@@ -1566,6 +1703,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addWorkingSite,
         updateEmployeeCompensation,
         updateEmployeeWorkingSite,
+        shifts,
+        addShift,
+        updateShift,
+        deleteShift,
+        updateEmployeeShift,
+        updateEmployeeManager,
         updateCurrentUserData,
         refreshEmployees,
       }}

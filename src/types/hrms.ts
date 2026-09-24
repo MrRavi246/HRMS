@@ -13,12 +13,24 @@ export interface User {
   workingSite?: string;
   workingSiteId?: string;
   reportingManager: string;
+  reportingManagerId?: string;
   joiningDate: string;
   phone: string;
   shift: string;
+  shiftId?: string;
   address?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
+  panNumber?: string;
+  aadharNumber?: string;
+  uanNumber?: string;
+  esicNumber?: string;
+  drivingLicense?: string;
+  passportNumber?: string;
+  voterId?: string;
+  kycStatus?: 'pending' | 'verified' | 'rejected';
+  kycVerifiedAt?: string;
+  kycVerifiedBy?: string;
 }
 
 export interface WorkingSite {
@@ -215,3 +227,39 @@ export interface AIInsight {
   score?: number;
   actionLabel?: string;
 }
+
+export interface ShiftItem {
+  id: string;
+  companyId?: string;
+  code: string;
+  name: string;
+  inTime: string;
+  outTime: string;
+  cutoffTime: string;
+  workingHours: number;
+  status: 'active' | 'inactive';
+  assignedCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface KycDocumentItem {
+  id: string;
+  title: string;
+  category: string;
+  subCategory?: string; // pan_proof, aadhar_proof, uan_proof, esic_proof, bank_proof, other
+  fileName: string;
+  filePath?: string;
+  fileUrl?: string;
+  fileType: string;
+  fileSizeFormatted?: string;
+  employeeId?: string;
+  employeeName?: string;
+  employeeCode?: string;
+  verificationStatus: 'verified' | 'rejected' | 'pending';
+  verifiedAt?: string | null;
+  verifiedBy?: string | null;
+  expiryDate?: string | null;
+  createdAt: string;
+}
+

@@ -10,13 +10,20 @@ const __dirname = path.dirname(__filename);
 async function main() {
   console.log('🌱 Starting database seeding for CMK Enterprise HRMS...');
 
-  // 1. Read genuine employee master data
-  const dataPath = path.resolve(__dirname, './data/employees.json');
-  if (!fs.existsSync(dataPath)) {
-    throw new Error(`Master employee data file not found at ${dataPath}`);
+  // 1. Read genuine employee master data (with CTC and leave if available)
+  const ctcDataPath = path.resolve(__dirname, './data/employees_master_ctc.json');
+  const baseDataPath = path.resolve(__dirname, './data/employees.json');
+
+  let employeesList: any[] = [];
+  if (fs.existsSync(ctcDataPath)) {
+    employeesList = JSON.parse(fs.readFileSync(ctcDataPath, 'utf-8'));
+    console.log(`📋 Loaded ${employeesList.length} genuine employee records with full CTC from master.`);
+  } else if (fs.existsSync(baseDataPath)) {
+    employeesList = JSON.parse(fs.readFileSync(baseDataPath, 'utf-8'));
+    console.log(`📋 Loaded ${employeesList.length} genuine employee records from base master.`);
+  } else {
+    throw new Error('Master employee data file not found');
   }
-  const employeesList = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
-  console.log(`📋 Loaded ${employeesList.length} genuine employee records.`);
 
   // 2. Upsert Company
   const company = await prisma.company.upsert({
@@ -51,11 +58,12 @@ async function main() {
     });
   }
 
-  // 4. Purge any previous dummy accounts and related records
+  // 4. Purge any previous records for clean seeding
   await prisma.attendance.deleteMany({ where: { companyId: company.id } });
   await prisma.leaveRequest.deleteMany({ where: { companyId: company.id } });
   await prisma.leaveBalance.deleteMany({ where: { companyId: company.id } });
   await prisma.payslip.deleteMany({ where: { companyId: company.id } });
+  await prisma.salaryStructure.deleteMany({ where: { companyId: company.id } });
   await prisma.expenseClaim.deleteMany({ where: { companyId: company.id } });
   await prisma.asset.deleteMany({ where: { companyId: company.id } });
   await prisma.subtask.deleteMany({});
@@ -70,10 +78,10 @@ async function main() {
   // 5. Create 11 Company Departments
   const departmentDefinitions = [
     { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hodName: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52, budget: '₹1.80 Cr / Q3' },
-    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hodName: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 25, budget: '₹95.0 Lakhs / Q3' },
+    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hodName: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 26, budget: '₹95.0 Lakhs / Q3' },
     { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hodName: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9, budget: '₹35.0 Lakhs / Q3' },
-    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hodName: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 4, budget: '₹30.0 Lakhs / Q3' },
-    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hodName: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 4, budget: '₹60.0 Lakhs / Q3' },
+    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hodName: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹30.0 Lakhs / Q3' },
+    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hodName: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 7, budget: '₹60.0 Lakhs / Q3' },
     { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hodName: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹25.0 Lakhs / Q3' },
     { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hodName: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3, budget: '₹22.0 Lakhs / Q3' },
     { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hodName: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹40.0 Lakhs / Q3' },
@@ -100,8 +108,9 @@ async function main() {
     deptMap[d.name] = dept.id;
   }
 
-  // 6. Hash default password
-  const defaultPassword = await bcrypt.hash('Admin@123456', 10);
+  // 6. Hash default passwords
+  const defaultPassword = await bcrypt.hash('Employee@2026', 10);
+  const superAdminPassword = await bcrypt.hash('SuperAdmin@2026', 10);
 
   // 7. Seed primary Super Admin Account (admin@cmkindia.com)
   const masterAdminUser = await prisma.user.create({
@@ -111,7 +120,7 @@ async function main() {
       roleId: 1, // super_admin
       name: 'Ghanshyambhai Chovatiya',
       email: 'admin@cmkindia.com',
-      password: defaultPassword,
+      password: superAdminPassword,
       phone: '+91 98765 43210',
       status: 'active',
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
@@ -129,7 +138,7 @@ async function main() {
       designation: 'Director & Super Administrator',
       branch: 'Head Office',
       reportingManagerName: 'Board of Directors',
-      joiningDate: new Date('2020-01-01'),
+      joiningDate: new Date('2019-01-01'),
       phone: '+91 98765 43210',
       shift: 'General Shift (09:30 AM - 06:30 PM)',
       status: 'active',
@@ -154,11 +163,12 @@ async function main() {
 
     const createdUser = await prisma.user.create({
       data: {
+        id: `usr-cmk-${empData.code}`,
         companyId: company.id,
         roleId: empData.role_id,
         name: empData.name,
         email: userEmail,
-        password: defaultPassword,
+        password: empData.role_id === 1 ? superAdminPassword : defaultPassword,
         phone: empData.phone,
         status: 'active',
         avatar: avatarUrl,
@@ -167,6 +177,7 @@ async function main() {
 
     const createdEmp = await prisma.employee.create({
       data: {
+        id: `emp-cmk-${empData.code}`,
         companyId: company.id,
         userId: createdUser.id,
         employeeCode: empData.code,
@@ -174,26 +185,67 @@ async function main() {
         department: empData.department,
         designation: empData.designation,
         branch: empData.branch,
+        workingSite: empData.department === 'PRODUCTION' ? 'Plant' : 'Office',
         reportingManagerName: reportingManager,
-        joiningDate: new Date(empData.joiningDate),
+        joiningDate: new Date(empData.joiningDate || '2024-01-01'),
         phone: empData.phone,
         shift: 'General Shift (09:30 AM - 06:30 PM)',
         status: 'active',
       },
     });
 
-    // Seed baseline leave balance (1.5 days/month accrual)
-    await prisma.leaveBalance.create({
+    // Seed salary structure if present in record
+    const ctcPA = Number(empData.ctcPA || 0);
+    const grossSalary = Number(empData.grossSalary || 0);
+    const basicSalary = empData.basic !== undefined ? Number(empData.basic) : Math.round(grossSalary * 0.5);
+    const hra = empData.hra !== undefined ? Number(empData.hra) : Math.round(grossSalary * 0.25);
+    const specialAllowance = empData.otherAllowance !== undefined ? Number(empData.otherAllowance) : Math.round(grossSalary * 0.25);
+
+    await prisma.salaryStructure.create({
       data: {
+        id: `sal-cmk-${empData.code}`,
         companyId: company.id,
         employeeId: createdEmp.id,
-        type: 'LEAVE',
-        name: 'Monthly Accrued Leave (1.5 Days/Mo)',
-        allocated: 18,
+        ctc: ctcPA,
+        grossSalary,
+        basicSalary,
+        hra,
+        conveyance: 0,
+        specialAllowance,
+        pfApplicable: (empData.provFund || 0) > 0 || (empData.pfContribution || 0) > 0,
+        pfType: 'amount',
+        pfValue: Number(empData.provFund || 1800),
+        esicApplicable: (empData.esic || 0) > 0,
+        ptApplicable: (empData.pTax || 0) > 0,
+        tdsMonthly: Number(empData.tds || 0),
+        diwaliBonusApplicable: true,
+        diwaliBonusType: 'percentage',
+        diwaliBonusValue: 8.33,
+        diwaliBonusMonthlyDeduction: 0,
+        bankName: empData.bankName || null,
+        accountNumber: empData.accountNumber || null,
+        ifscCode: empData.bankIfsc || null,
+      },
+    });
+
+    // Seed Leave Balance
+    const openBal = Number(empData.leaveOpening !== undefined ? empData.leaveOpening : 1.5);
+    const credBal = Number(empData.leaveCredited !== undefined ? empData.leaveCredited : 7.5);
+    const usedBal = Number(empData.leaveConsumed !== undefined ? empData.leaveConsumed : 0);
+    const availBal = Number(empData.leaveAvailable !== undefined ? empData.leaveAvailable : openBal + credBal - usedBal);
+
+    await prisma.leaveBalance.create({
+      data: {
+        id: `leave-cmk-${empData.code}`,
+        companyId: company.id,
+        employeeId: createdEmp.id,
+        type: 'PL',
+        name: 'Privilege Leave (Earned Leave)',
+        allocated: openBal + credBal,
         monthlyAccrual: 1.5,
-        used: 2,
+        used: usedBal,
         pending: 0,
-        remaining: 11.5,
+        remaining: availBal,
         year: 2026,
       },
     });
@@ -201,9 +253,10 @@ async function main() {
     // Seed sample attendance record
     await prisma.attendance.create({
       data: {
+        id: `att-cmk-${empData.code}-20260923`,
         companyId: company.id,
         employeeId: createdEmp.id,
-        date: new Date('2026-09-14'),
+        date: new Date('2026-09-23'),
         punchIn: '09:28 AM',
         punchOut: '06:32 PM',
         workingHours: '09h 04m',
@@ -221,7 +274,7 @@ async function main() {
       userId: masterAdminUser.id,
       event: 'system.seeded_genuine_workforce',
       ipAddress: '127.0.0.1',
-      userAgent: 'HRMS Seeder 2.0',
+      userAgent: 'HRMS Seeder 3.0',
       payload: {
         total_employees: employeesList.length,
         status: 'success',

@@ -34,6 +34,20 @@ import {
   Factory,
   Building2,
   Lock,
+  Timer,
+  Edit2,
+  X,
+  Eye,
+  Upload,
+  Trash2,
+  ZoomIn,
+  ZoomOut,
+  RotateCw,
+  ExternalLink,
+  FileCheck,
+  FileX,
+  Plus,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -41,9 +55,22 @@ import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { getExtendedEmployeeDetails, ExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
-import { BackendEmployee, employeeService, assetService } from '../../services/api';
+import { BackendEmployee, employeeService, assetService, documentService } from '../../services/api';
 import { IdCardStudio } from '../idcard/IdCardStudio';
 import { canViewEmployeeProfile } from '../../utils/employeeScoping';
+import { ShiftItem, KycDocumentItem } from '../../types/hrms';
+
+const SUB_CATEGORY_LABELS: Record<string, string> = {
+  pan_proof: 'Income Tax PAN Card',
+  aadhar_proof: 'Aadhaar Identity Card',
+  uan_proof: 'EPFO UAN Passbook / Card',
+  esic_proof: 'ESIC Pehchan Card',
+  driving_license: 'Driving License',
+  passport: 'Passport Document',
+  voter_id: 'Voter ID Card',
+  bank_cheque: 'Cancelled Cheque / Bank Passbook',
+  other_compliance: 'Statutory Compliance Record',
+};
 
 interface EmployeeDetailViewProps {
   initialEmployeeId?: string;
@@ -60,7 +87,16 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     setModalState,
     currentUser,
     activeRole,
+    shifts,
+    updateEmployeeShift,
+    updateEmployeeManager,
   } = useHRMS();
+
+  const canManage =
+    activeRole === 'super_admin' ||
+    activeRole === 'hr_manager' ||
+    currentUser.role === 'super_admin' ||
+    currentUser.role === 'hr_manager';
 
   // Active employee resolution with authorization fallback
   const allEmployees = contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
@@ -80,6 +116,81 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
   const [activeTab, setActiveDetailTab] = useState<'salary' | 'personal' | 'statutory' | 'job' | 'timeline' | 'assets' | 'idcard'>('salary');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Change Manager Modal State
+  const [isManagerModalOpen, setIsManagerModalOpen] = useState(false);
+  const [managerSearchQuery, setManagerSearchQuery] = useState('');
+  const [selectedManager, setSelectedManager] = useState<BackendEmployee | null>(null);
+  const [isUpdatingManager, setIsUpdatingManager] = useState(false);
+
+  // Change Shift Modal State
+  const [isShiftModalOpen, setIsShiftModalOpen] = useState(false);
+  const [selectedShiftItem, setSelectedShiftItem] = useState<ShiftItem | null>(null);
+  const [isUpdatingShift, setIsUpdatingShift] = useState(false);
+
+  const handleOpenManagerModal = () => {
+    const curMgrName = (employee.reporting_manager || '').trim().toLowerCase();
+    const curMgrId = (employee as any).reportingManagerId || (employee as any).reporting_manager_id;
+    const foundMgr = allEmployees.find(
+      (m) =>
+        (curMgrId && m.id === curMgrId) ||
+        (curMgrName && m.name.toLowerCase() === curMgrName)
+    );
+    setSelectedManager(foundMgr || null);
+    setManagerSearchQuery('');
+    setIsManagerModalOpen(true);
+  };
+
+  const handleSaveManager = async () => {
+    if (!selectedManager || !employee?.id) return;
+    setIsUpdatingManager(true);
+    try {
+      await updateEmployeeManager(employee.id, selectedManager.name, selectedManager.id);
+      setEmployee((prev) => ({
+        ...prev,
+        reporting_manager: selectedManager.name,
+        reporting_manager_id: selectedManager.id,
+        reportingManagerId: selectedManager.id,
+      }));
+      setIsManagerModalOpen(false);
+    } catch {
+      // Toast handled in context
+    } finally {
+      setIsUpdatingManager(false);
+    }
+  };
+
+  const handleOpenShiftModal = () => {
+    const curShiftId = (employee as any).shiftId;
+    const curShiftText = employee.shift || '';
+    const foundShift = shifts.find(
+      (s) =>
+        (curShiftId && s.id === curShiftId) ||
+        curShiftText.includes(`Shift ${s.code}`) ||
+        curShiftText.includes(s.name)
+    );
+    setSelectedShiftItem(foundShift || shifts[0] || null);
+    setIsShiftModalOpen(true);
+  };
+
+  const handleSaveShift = async () => {
+    if (!selectedShiftItem || !employee?.id) return;
+    setIsUpdatingShift(true);
+    try {
+      const shiftString = `Shift ${selectedShiftItem.code} (${selectedShiftItem.inTime} - ${selectedShiftItem.outTime})`;
+      await updateEmployeeShift(employee.id, shiftString, selectedShiftItem.id);
+      setEmployee((prev) => ({
+        ...prev,
+        shift: shiftString,
+        shiftId: selectedShiftItem.id,
+      }));
+      setIsShiftModalOpen(false);
+    } catch {
+      // Toast handled in context
+    } finally {
+      setIsUpdatingShift(false);
+    }
+  };
 
   // Sync when selectedEmployee updates
   useEffect(() => {
@@ -125,6 +236,196 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
         .finally(() => setIsLoadingAssets(false));
     }
   }, [employee?.id]);
+
+  // Statutory Compliance & KYC Documents State
+  const [complianceDocs, setComplianceDocs] = useState<KycDocumentItem[]>([]);
+  const [isLoadingDocs, setIsLoadingDocs] = useState(false);
+
+  // Edit KYC Modal State
+  const [isEditKycModalOpen, setIsEditKycModalOpen] = useState(false);
+  const [isUpdatingKyc, setIsUpdatingKyc] = useState(false);
+  const [kycFormData, setKycFormData] = useState({
+    panNumber: '',
+    aadharNumber: '',
+    uanNumber: '',
+    esicNumber: '',
+    drivingLicense: '',
+    passportNumber: '',
+    voterId: '',
+    kycStatus: 'pending',
+  });
+
+  // Upload Proof Modal State
+  const [isUploadProofModalOpen, setIsUploadProofModalOpen] = useState(false);
+  const [isUploadingProof, setIsUploadingProof] = useState(false);
+  const [uploadSubCategory, setUploadSubCategory] = useState<string>('pan_proof');
+  const [uploadDocTitle, setUploadDocTitle] = useState<string>('');
+  const [selectedProofFile, setSelectedProofFile] = useState<File | null>(null);
+  const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
+
+  // Interactive Lightbox / Viewer State
+  const [viewingDoc, setViewingDoc] = useState<KycDocumentItem | null>(null);
+  const [viewerZoom, setViewerZoom] = useState<number>(1);
+  const [viewerRotation, setViewerRotation] = useState<number>(0);
+  const [isVerifyingDoc, setIsVerifyingDoc] = useState(false);
+
+  // Fetch compliance documents
+  const fetchComplianceDocs = async () => {
+    if (!employee?.id) return;
+    setIsLoadingDocs(true);
+    try {
+      const res = await documentService.getDocuments({ employeeId: employee.id });
+      if (res.success && Array.isArray(res.data)) {
+        setComplianceDocs(res.data);
+      }
+    } catch (err) {
+      console.error('Failed to load compliance documents:', err);
+    } finally {
+      setIsLoadingDocs(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchComplianceDocs();
+  }, [employee?.id]);
+
+  const handleOpenEditKycModal = () => {
+    setKycFormData({
+      panNumber: (employee as any).panNumber || details.panNumber || '',
+      aadharNumber: (employee as any).aadharNumber || details.aadharNumber || '',
+      uanNumber: (employee as any).uanNumber || details.uanNumber || '',
+      esicNumber: (employee as any).esicNumber || details.esicNumber || '',
+      drivingLicense: (employee as any).drivingLicense || details.drivingLicense || '',
+      passportNumber: (employee as any).passportNumber || details.passportNumber || '',
+      voterId: (employee as any).voterId || details.voterId || '',
+      kycStatus: (employee as any).kycStatus || details.kycStatus || 'pending',
+    });
+    setIsEditKycModalOpen(true);
+  };
+
+  const handleSaveKyc = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!employee?.id) return;
+    setIsUpdatingKyc(true);
+    try {
+      const res = await employeeService.updateEmployee(employee.id, kycFormData);
+      if (res.success) {
+        setEmployee((prev) => ({
+          ...prev,
+          ...kycFormData,
+        }));
+        showToast('Government KYC & statutory IDs successfully updated.', 'success');
+        setIsEditKycModalOpen(false);
+      } else {
+        showToast(res.error?.message || 'Failed to update KYC details', 'error');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update KYC details', 'error');
+    } finally {
+      setIsUpdatingKyc(false);
+    }
+  };
+
+  const handleOpenUploadProofModal = (subCat: string = 'pan_proof', defaultTitle?: string) => {
+    setUploadSubCategory(subCat);
+    setUploadDocTitle(defaultTitle || SUB_CATEGORY_LABELS[subCat] || '');
+    setSelectedProofFile(null);
+    setProofPreviewUrl(null);
+    setIsUploadProofModalOpen(true);
+  };
+
+  const handleProofFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setSelectedProofFile(file);
+      if (file.type.startsWith('image/')) {
+        setProofPreviewUrl(URL.createObjectURL(file));
+      } else {
+        setProofPreviewUrl(null);
+      }
+      if (!uploadDocTitle) {
+        setUploadDocTitle(SUB_CATEGORY_LABELS[uploadSubCategory] || file.name);
+      }
+    }
+  };
+
+  const handleUploadProofSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedProofFile || !employee?.id) {
+      showToast('Please select a photo or document file to upload.', 'error');
+      return;
+    }
+    setIsUploadingProof(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedProofFile);
+      formData.append('employeeId', employee.id);
+      formData.append('category', 'compliance');
+      formData.append('subCategory', uploadSubCategory);
+      formData.append('name', uploadDocTitle.trim() || SUB_CATEGORY_LABELS[uploadSubCategory] || selectedProofFile.name);
+
+      const res = await documentService.upload(formData);
+      if (res.success) {
+        showToast('Proof document uploaded successfully under statutory compliance.', 'success');
+        setIsUploadProofModalOpen(false);
+        setSelectedProofFile(null);
+        setProofPreviewUrl(null);
+        await fetchComplianceDocs();
+      } else {
+        showToast(res.error?.message || 'Failed to upload proof document', 'error');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to upload proof document', 'error');
+    } finally {
+      setIsUploadingProof(false);
+    }
+  };
+
+  const handleVerifyDocument = async (docId: string, status: 'verified' | 'rejected') => {
+    setIsVerifyingDoc(true);
+    try {
+      const res = await documentService.verifyDocument(docId, status);
+      if (res.success) {
+        showToast(`Document marked as ${status}.`, 'success');
+        setComplianceDocs((prev) =>
+          prev.map((d) => (d.id === docId ? { ...d, verificationStatus: status } : d))
+        );
+        if (viewingDoc && viewingDoc.id === docId) {
+          setViewingDoc((prev) => (prev ? { ...prev, verificationStatus: status } : null));
+        }
+      } else {
+        showToast('Failed to update verification status', 'error');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Error updating verification status', 'error');
+    } finally {
+      setIsVerifyingDoc(false);
+    }
+  };
+
+  const handleDeleteDocument = async (docId: string) => {
+    if (!window.confirm('Are you sure you want to permanently delete this compliance proof document?')) return;
+    try {
+      const res = await documentService.deleteDocument(docId);
+      if (res.success) {
+        showToast('Compliance proof document deleted.', 'success');
+        setComplianceDocs((prev) => prev.filter((d) => d.id !== docId));
+        if (viewingDoc?.id === docId) {
+          setViewingDoc(null);
+        }
+      } else {
+        showToast('Failed to delete document', 'error');
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Error deleting document', 'error');
+    }
+  };
+
+  const openProofViewer = (doc: KycDocumentItem) => {
+    setViewingDoc(doc);
+    setViewerZoom(1);
+    setViewerRotation(0);
+  };
 
   const details: ExtendedEmployeeDetails = getExtendedEmployeeDetails(employee);
 
@@ -340,19 +641,57 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 <Phone className="w-3.5 h-3.5 text-[#A3E635]/80 shrink-0" />
                 <span className="text-slate-200">{details.phone}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div
+                onClick={canManage ? handleOpenShiftModal : undefined}
+                className={`flex items-center gap-1.5 ${
+                  canManage
+                    ? 'cursor-pointer hover:bg-white/10 px-2 py-0.5 rounded-lg transition-colors'
+                    : ''
+                }`}
+                title={canManage ? 'Click to change shift schedule' : undefined}
+              >
                 <Clock className="w-3.5 h-3.5 text-[#A3E635]/80 shrink-0" />
-                <span className="text-slate-200">{details.shift}</span>
+                <span className="text-slate-200">{employee.shift || details.shift}</span>
+                {canManage && <Edit2 className="w-2.5 h-2.5 text-slate-400" />}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div
+                onClick={canManage ? handleOpenManagerModal : undefined}
+                className={`flex items-center gap-1.5 ${
+                  canManage
+                    ? 'cursor-pointer hover:bg-white/10 px-2 py-0.5 rounded-lg transition-colors'
+                    : ''
+                }`}
+                title={canManage ? 'Click to change reporting manager' : undefined}
+              >
                 <Users className="w-3.5 h-3.5 text-[#A3E635]/80 shrink-0" />
-                <span className="text-slate-200">Reports to: {details.reportingManager}</span>
+                <span className="text-slate-200">
+                  Reports to: {employee.reporting_manager || details.reportingManager}
+                </span>
+                {canManage && <Edit2 className="w-2.5 h-2.5 text-slate-400" />}
               </div>
             </div>
           </div>
 
           {/* Quick Action Buttons */}
           <div className="flex sm:flex-col gap-2.5 shrink-0 self-center sm:self-start">
+            {canManage && (
+              <button
+                onClick={handleOpenShiftModal}
+                className="px-4 py-2 rounded-2xl bg-slate-800 text-slate-100 font-black text-xs hover:bg-slate-700 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border border-slate-700"
+              >
+                <Timer className="w-3.5 h-3.5 text-amber-400" />
+                <span>Assign Shift Timing</span>
+              </button>
+            )}
+            {canManage && (
+              <button
+                onClick={handleOpenManagerModal}
+                className="px-4 py-2 rounded-2xl bg-slate-800 text-slate-100 font-black text-xs hover:bg-slate-700 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border border-slate-700"
+              >
+                <Users className="w-3.5 h-3.5 text-purple-400" />
+                <span>Change Manager</span>
+              </button>
+            )}
             <button
               onClick={() => {
                 setModalState((prev) => ({
@@ -753,102 +1092,556 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
       {/* TAB 3: STATUTORY & GOVERNMENT COMPLIANCE */}
       {activeTab === 'statutory' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-base font-black text-primaryText">Government KYC & Tax Identification</h3>
+                  <p className="text-xs text-secondaryText">Statutory registrations for Indian Tax, EPFO & ESIC departments</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge
+                    variant={details.kycStatus === 'verified' ? 'success' : details.kycStatus === 'rejected' ? 'danger' : 'warning'}
+                    dot
+                  >
+                    {details.kycStatus === 'verified' ? 'KYC Verified' : details.kycStatus === 'rejected' ? 'KYC Rejected' : 'KYC Pending'}
+                  </Badge>
+                  {canManage && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleOpenEditKycModal}
+                      className="border-brand-200 text-xs py-1 h-auto text-brand-700 bg-brand-50/50 hover:bg-brand-100 cursor-pointer shadow-2xs font-semibold"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 mr-1" />
+                      Edit IDs
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                {/* 1. PAN */}
+                {(() => {
+                  const panDoc = complianceDocs.find((d) => d.subCategory === 'pan_proof');
+                  return (
+                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-secondaryText text-[11px] block">Income Tax PAN Number</span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            Income Tax Dept
+                          </span>
+                        </div>
+                        <strong className="text-base font-mono font-black text-primaryText tracking-wide">{details.panNumber}</strong>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {panDoc ? (
+                          <button
+                            type="button"
+                            onClick={() => openProofViewer(panDoc)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            View Proof
+                          </button>
+                        ) : canManage ? (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenUploadProofModal('pan_proof', 'Income Tax PAN Card')}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/80 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Upload className="w-3 h-3" />
+                            Upload Proof
+                          </button>
+                        ) : (
+                          <span className="text-[10px] font-medium text-slate-400">No Proof</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 2. Aadhaar */}
+                {(() => {
+                  const aadharDoc = complianceDocs.find((d) => d.subCategory === 'aadhar_proof');
+                  return (
+                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-secondaryText text-[11px] block">Aadhaar Identity Number (UIDAI)</span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            UIDAI Portal
+                          </span>
+                        </div>
+                        <strong className="text-base font-mono font-black text-primaryText tracking-wide">{details.aadharNumber}</strong>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {aadharDoc ? (
+                          <button
+                            type="button"
+                            onClick={() => openProofViewer(aadharDoc)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            View Proof
+                          </button>
+                        ) : canManage ? (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenUploadProofModal('aadhar_proof', 'Aadhaar Identity Card')}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/80 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Upload className="w-3 h-3" />
+                            Upload Proof
+                          </button>
+                        ) : (
+                          <span className="text-[10px] font-medium text-slate-400">No Proof</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 3. EPFO UAN */}
+                {(() => {
+                  const uanDoc = complianceDocs.find((d) => d.subCategory === 'uan_proof');
+                  return (
+                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-secondaryText text-[11px] block">EPFO Universal Account Number (PF UAN)</span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                            EPFO Active
+                          </span>
+                        </div>
+                        <strong className="text-base font-mono font-black text-primaryText tracking-wide">{details.uanNumber}</strong>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {uanDoc ? (
+                          <button
+                            type="button"
+                            onClick={() => openProofViewer(uanDoc)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            View Proof
+                          </button>
+                        ) : canManage ? (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenUploadProofModal('uan_proof', 'EPFO UAN Card / Passbook')}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/80 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Upload className="w-3 h-3" />
+                            Upload Proof
+                          </button>
+                        ) : (
+                          <span className="text-[10px] font-medium text-slate-400">No Proof</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 4. ESIC */}
+                {(() => {
+                  const esicDoc = complianceDocs.find((d) => d.subCategory === 'esic_proof');
+                  return (
+                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-secondaryText text-[11px] block">ESIC Insurance IP Number</span>
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                            ESIC Portal
+                          </span>
+                        </div>
+                        <strong className="text-base font-mono font-black text-primaryText tracking-wide">{details.esicNumber}</strong>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {esicDoc ? (
+                          <button
+                            type="button"
+                            onClick={() => openProofViewer(esicDoc)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            View Proof
+                          </button>
+                        ) : canManage ? (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenUploadProofModal('esic_proof', 'ESIC Pehchan Card')}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/80 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Upload className="w-3 h-3" />
+                            Upload Proof
+                          </button>
+                        ) : (
+                          <span className="text-[10px] font-medium text-slate-400">No Proof</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* 5. Additional KYC Identifications: Driving License, Passport, Voter ID */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                  {/* Driving License */}
+                  {(() => {
+                    const dlDoc = complianceDocs.find((d) => d.subCategory === 'driving_license');
+                    return (
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+                        <div>
+                          <span className="text-secondaryText text-[10px] block font-semibold">Driving License</span>
+                          <span className="text-xs font-mono font-bold text-primaryText truncate block">
+                            {details.drivingLicense || 'Not Added'}
+                          </span>
+                        </div>
+                        <div className="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-between">
+                          {dlDoc ? (
+                            <button
+                              type="button"
+                              onClick={() => openProofViewer(dlDoc)}
+                              className="text-[10px] font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" /> Proof
+                            </button>
+                          ) : canManage ? (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenUploadProofModal('driving_license', 'Driving License')}
+                              className="text-[10px] font-medium text-brand-700 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Upload className="w-2.5 h-2.5" /> Upload
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">—</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Passport */}
+                  {(() => {
+                    const passDoc = complianceDocs.find((d) => d.subCategory === 'passport');
+                    return (
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+                        <div>
+                          <span className="text-secondaryText text-[10px] block font-semibold">Passport Document</span>
+                          <span className="text-xs font-mono font-bold text-primaryText truncate block">
+                            {details.passportNumber || 'Not Added'}
+                          </span>
+                        </div>
+                        <div className="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-between">
+                          {passDoc ? (
+                            <button
+                              type="button"
+                              onClick={() => openProofViewer(passDoc)}
+                              className="text-[10px] font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" /> Proof
+                            </button>
+                          ) : canManage ? (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenUploadProofModal('passport', 'Passport Document')}
+                              className="text-[10px] font-medium text-brand-700 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Upload className="w-2.5 h-2.5" /> Upload
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">—</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Voter ID */}
+                  {(() => {
+                    const voterDoc = complianceDocs.find((d) => d.subCategory === 'voter_id');
+                    return (
+                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+                        <div>
+                          <span className="text-secondaryText text-[10px] block font-semibold">Voter ID Card</span>
+                          <span className="text-xs font-mono font-bold text-primaryText truncate block">
+                            {details.voterId || 'Not Added'}
+                          </span>
+                        </div>
+                        <div className="mt-2 pt-1.5 border-t border-slate-200/60 flex items-center justify-between">
+                          {voterDoc ? (
+                            <button
+                              type="button"
+                              onClick={() => openProofViewer(voterDoc)}
+                              className="text-[10px] font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" /> Proof
+                            </button>
+                          ) : canManage ? (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenUploadProofModal('voter_id', 'Voter ID Card')}
+                              className="text-[10px] font-medium text-brand-700 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <Upload className="w-2.5 h-2.5" /> Upload
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">—</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+            </Card>
+
+            <Card>
+              <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                <div>
+                  <h3 className="text-base font-black text-primaryText">Compliance Applicability Matrix</h3>
+                  <p className="text-xs text-secondaryText">Statutory obligations mapped under Indian labor laws</p>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div>
+                    <strong className="text-primaryText block font-bold">Employees' Provident Fund (EPF Act)</strong>
+                    <span className="text-secondaryText text-[11px]">12% Employee + 12% Employer Contribution</span>
+                  </div>
+                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                    APPLICABLE
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div>
+                    <strong className="text-primaryText block font-bold">Employee State Insurance (ESIC Act)</strong>
+                    <span className="text-secondaryText text-[11px]">0.75% Employee + 3.25% Employer</span>
+                  </div>
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
+                    details.esicApplicable
+                      ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
+                      : 'text-slate-500 bg-slate-100 border-slate-200'
+                  }`}>
+                    {details.esicApplicable ? 'APPLICABLE' : 'EXEMPT (>₹21K)'}
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div>
+                    <strong className="text-primaryText block font-bold">State Professional Tax (PT Act)</strong>
+                    <span className="text-secondaryText text-[11px]">Flat ₹200 / Month Gujarat / State Slab</span>
+                  </div>
+                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                    APPLICABLE
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div>
+                    <strong className="text-primaryText block font-bold">Corporate Diwali Bonus Fund Reserve</strong>
+                    <span className="text-secondaryText text-[11px]">₹2,499 / Month Cumulative Savings Plan</span>
+                  </div>
+                  <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+                    ACTIVE ACCUMULATION
+                  </span>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* UPLOADED COMPLIANCE PROOFS & PHOTO GALLERY */}
           <Card>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-base font-black text-primaryText">Government KYC & Tax Identification</h3>
-                <p className="text-xs text-secondaryText">Statutory registrations for Indian Tax, EPFO & ESIC departments</p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shadow-2xs">
+                  <FileCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-primaryText">Uploaded Statutory & Compliance Proofs</h3>
+                  <p className="text-xs text-secondaryText">
+                    Photocopies, scanned documents, and official proofs uploaded for {employee.name}
+                  </p>
+                </div>
               </div>
-              <Badge variant="success" dot>All Verified</Badge>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                  {complianceDocs.length} Documents ({complianceDocs.filter((d) => d.verificationStatus === 'verified').length} Verified)
+                </span>
+                {canManage && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleOpenUploadProofModal('pan_proof')}
+                    className="bg-brand-600 hover:bg-brand-700 text-white shadow-2xs cursor-pointer font-bold text-xs"
+                  >
+                    <Upload className="w-3.5 h-3.5 mr-1.5" />
+                    Upload Compliance Proof
+                  </Button>
+                )}
+              </div>
             </div>
 
-            <div className="space-y-3.5 text-xs">
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <span className="text-secondaryText text-[11px] block">Income Tax PAN Number</span>
-                  <strong className="text-base font-mono font-black text-primaryText">{details.panNumber}</strong>
-                </div>
-                <Badge variant="brand">Income Tax Dept</Badge>
+            {/* Document Cards Grid */}
+            {isLoadingDocs ? (
+              <div className="p-8 text-center text-xs text-slate-500">
+                <div className="inline-block animate-spin rounded-full h-5 w-5 border-2 border-brand-500 border-t-transparent mb-2" />
+                <p>Loading statutory compliance documents...</p>
               </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <span className="text-secondaryText text-[11px] block">Aadhaar Identity Number (UIDAI)</span>
-                  <strong className="text-base font-mono font-black text-primaryText">{details.aadharNumber}</strong>
-                </div>
-                <Badge variant="success">UIDAI Verified</Badge>
+            ) : complianceDocs.length === 0 ? (
+              <div className="p-10 rounded-2xl border-2 border-dashed border-slate-200 text-center bg-slate-50/50">
+                <FileText className="w-10 h-10 text-slate-300 mx-auto mb-2" />
+                <h4 className="text-sm font-bold text-slate-700">No compliance proof documents uploaded yet</h4>
+                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                  Upload official copies of PAN card, Aadhaar, EPFO passbook, cancelled cheques, or other government identity records.
+                </p>
+                {canManage && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleOpenUploadProofModal('pan_proof')}
+                    className="mt-4 text-xs bg-white text-brand-700 border-brand-200 hover:bg-brand-50 cursor-pointer shadow-2xs font-semibold"
+                  >
+                    <Plus className="w-3.5 h-3.5 mr-1" />
+                    Upload First Proof Document
+                  </Button>
+                )}
               </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {complianceDocs.map((doc) => {
+                  const isImg = doc.mimeType?.startsWith('image/') || doc.filePath?.match(/\.(jpg|jpeg|png|webp|gif)$/i);
+                  const isPdf = doc.mimeType?.includes('pdf') || doc.filePath?.endsWith('.pdf');
+                  const label = SUB_CATEGORY_LABELS[doc.subCategory || ''] || doc.category || 'Compliance Proof';
+                  const viewUrl = documentService.getViewUrl(doc.id);
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <span className="text-secondaryText text-[11px] block">EPFO Universal Account Number (PF UAN)</span>
-                  <strong className="text-base font-mono font-black text-primaryText">{details.uanNumber}</strong>
-                </div>
-                <Badge variant="warning">EPFO Active</Badge>
+                  return (
+                    <div
+                      key={doc.id}
+                      className="group relative rounded-2xl border border-slate-200 bg-white hover:border-brand-400 hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
+                    >
+                      {/* Thumbnail / Preview Area */}
+                      <div
+                        onClick={() => openProofViewer(doc)}
+                        className="relative h-36 bg-slate-100 flex items-center justify-center cursor-pointer overflow-hidden border-b border-slate-100"
+                      >
+                        {isImg ? (
+                          <img
+                            src={viewUrl}
+                            alt={doc.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            loading="lazy"
+                          />
+                        ) : isPdf ? (
+                          <div className="flex flex-col items-center justify-center p-4 text-rose-600">
+                            <FileText className="w-10 h-10 mb-1" />
+                            <span className="text-[10px] font-bold text-slate-600 tracking-wider">PDF DOCUMENT</span>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center p-4 text-slate-500">
+                            <FileCheck className="w-10 h-10 mb-1" />
+                            <span className="text-[10px] font-bold tracking-wider">FILE PROOF</span>
+                          </div>
+                        )}
+
+                        {/* Hover Overlay */}
+                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                          <span className="px-3 py-1.5 rounded-full bg-white text-slate-900 text-xs font-bold shadow-lg flex items-center gap-1.5">
+                            <Eye className="w-3.5 h-3.5 text-brand-600" />
+                            View Proof
+                          </span>
+                        </div>
+
+                        {/* Top Category Badge */}
+                        <div className="absolute top-2 left-2">
+                          <span className="px-2 py-0.5 rounded-md bg-slate-900/80 backdrop-blur-xs text-white text-[10px] font-bold tracking-wide shadow-2xs">
+                            {label}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="p-3.5 flex flex-col justify-between grow">
+                        <div>
+                          <h4
+                            className="text-xs font-black text-primaryText line-clamp-1 group-hover:text-brand-600 transition-colors mb-1"
+                            title={doc.name}
+                          >
+                            {doc.name}
+                          </h4>
+
+                          <div className="flex items-center gap-2 text-[10px] text-slate-500 mb-2">
+                            <span>{(doc.fileSize / 1024).toFixed(0)} KB</span>
+                            <span>•</span>
+                            <span>
+                              {new Date(doc.createdAt || Date.now()).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                              doc.verificationStatus === 'verified'
+                                ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                                : doc.verificationStatus === 'rejected'
+                                ? 'text-rose-700 bg-rose-50 border-rose-200'
+                                : 'text-amber-700 bg-amber-50 border-amber-200'
+                            }`}
+                          >
+                            {doc.verificationStatus === 'verified'
+                              ? '✓ Verified'
+                              : doc.verificationStatus === 'rejected'
+                              ? '✕ Rejected'
+                              : '⧗ Pending'}
+                          </span>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openProofViewer(doc)}
+                              title="Inspect Full Screen"
+                              className="p-1 rounded-md text-slate-500 hover:text-brand-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                            </button>
+                            <a
+                              href={documentService.getDownloadUrl(doc.id)}
+                              download
+                              title="Download Document"
+                              className="p-1 rounded-md text-slate-500 hover:text-emerald-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                            </a>
+                            {canManage && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteDocument(doc.id)}
+                                title="Delete Document"
+                                className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <span className="text-secondaryText text-[11px] block">ESIC Insurance IP Number</span>
-                  <strong className="text-base font-mono font-black text-primaryText">{details.esicNumber}</strong>
-                </div>
-                <Badge variant="brand">ESIC Portal</Badge>
-              </div>
-            </div>
-          </Card>
-
-          <Card>
-            <div className="flex items-center gap-2 mb-4">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <h3 className="text-base font-black text-primaryText">Compliance Applicability Matrix</h3>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <strong className="text-primaryText block font-bold">Employees' Provident Fund (EPF Act)</strong>
-                  <span className="text-secondaryText text-[11px]">12% Employee + 12% Employer Contribution</span>
-                </div>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                  APPLICABLE
-                </span>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <strong className="text-primaryText block font-bold">Employee State Insurance (ESIC Act)</strong>
-                  <span className="text-secondaryText text-[11px]">0.75% Employee + 3.25% Employer</span>
-                </div>
-                <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
-                  details.esicApplicable
-                    ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
-                    : 'text-slate-500 bg-slate-100 border-slate-200'
-                }`}>
-                  {details.esicApplicable ? 'APPLICABLE' : 'EXEMPT (>₹21K)'}
-                </span>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <strong className="text-primaryText block font-bold">State Professional Tax (PT Act)</strong>
-                  <span className="text-secondaryText text-[11px]">Flat ₹200 / Month Gujarat / State Slab</span>
-                </div>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                  APPLICABLE
-                </span>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                <div>
-                  <strong className="text-primaryText block font-bold">Corporate Diwali Bonus Fund Reserve</strong>
-                  <span className="text-secondaryText text-[11px]">₹2,499 / Month Cumulative Savings Plan</span>
-                </div>
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-                  ACTIVE ACCUMULATION
-                </span>
-              </div>
-            </div>
+            )}
           </Card>
         </div>
       )}
@@ -875,9 +1668,23 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               <strong className="text-primaryText font-bold text-sm">{details.designation}</strong>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">Reporting Manager</span>
-              <strong className="text-primaryText font-bold text-sm">{details.reportingManager}</strong>
+            <div className="p-3.5 rounded-2xl bg-white border border-purple-200 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">Reporting Manager</span>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <Users className="w-4 h-4 text-purple-600 shrink-0" />
+                  <span>{employee.reporting_manager || details.reportingManager}</span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={handleOpenManagerModal}
+                  className="mt-2 text-[10px] font-extrabold text-purple-600 hover:underline cursor-pointer text-left"
+                >
+                  Change Reporting Manager →
+                </button>
+              )}
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
@@ -906,9 +1713,23 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               </button>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">Work Shift Schedule</span>
-              <strong className="text-primaryText font-bold text-sm">{details.shift}</strong>
+            <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">Work Shift Schedule</span>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <Clock className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{employee.shift || details.shift}</span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={handleOpenShiftModal}
+                  className="mt-2 text-[10px] font-extrabold text-emerald-600 hover:underline cursor-pointer text-left"
+                >
+                  Assign Shift Timing →
+                </button>
+              )}
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
@@ -1043,6 +1864,777 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           employee={employee}
           onClose={() => setActiveDetailTab('salary')}
         />
+      )}
+
+      {/* CHANGE REPORTING MANAGER MODAL */}
+      {isManagerModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn">
+          <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="p-5 bg-gradient-to-r from-slate-900 to-purple-950 text-white shrink-0 flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1 rounded-lg bg-purple-500/20 text-purple-300">
+                    <Users className="w-4 h-4" />
+                  </span>
+                  <h3 className="text-base font-black tracking-tight">Change Reporting Manager</h3>
+                </div>
+                <p className="text-xs text-purple-200 mt-0.5">
+                  Update direct supervisor line for {employee.name} ({employee.employee_code})
+                </p>
+              </div>
+              <button
+                onClick={() => setIsManagerModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 border-b border-slate-100 bg-slate-50 shrink-0 space-y-2.5">
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search managers by name, code, department..."
+                  value={managerSearchQuery}
+                  onChange={(e) => setManagerSearchQuery(e.target.value)}
+                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                />
+              </div>
+
+              {selectedManager && (
+                <div className="flex items-center justify-between px-3 py-2 bg-purple-50 rounded-xl border border-purple-200/70 text-xs">
+                  <span className="text-purple-700 font-semibold">
+                    Selected Manager: <strong>{selectedManager.name}</strong> ({selectedManager.designation})
+                  </span>
+                  <Badge variant="purple">Selected</Badge>
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-2 divide-y divide-slate-100 grow">
+              {allEmployees
+                .filter((m) => m.id !== employee.id && m.employee_code !== employee.employee_code)
+                .filter((m) => {
+                  const q = managerSearchQuery.toLowerCase();
+                  return (
+                    m.name.toLowerCase().includes(q) ||
+                    m.employee_code.toLowerCase().includes(q) ||
+                    m.department.toLowerCase().includes(q) ||
+                    m.designation.toLowerCase().includes(q)
+                  );
+                })
+                .map((m) => {
+                  const isSelected = selectedManager?.id === m.id || selectedManager?.employee_code === m.employee_code;
+                  return (
+                    <label
+                      key={m.id}
+                      onClick={() => setSelectedManager(m)}
+                      className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${
+                        isSelected
+                          ? 'bg-purple-50 border border-purple-300 shadow-2xs'
+                          : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="managerSelect"
+                          checked={isSelected}
+                          onChange={() => setSelectedManager(m)}
+                          className="text-purple-600 focus:ring-purple-500 cursor-pointer"
+                        />
+                        <img
+                          src={m.avatar}
+                          alt={m.name}
+                          className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
+                        />
+                        <div>
+                          <div className="font-bold text-primaryText text-xs leading-tight">
+                            {m.name}
+                          </div>
+                          <div className="text-[10px] text-secondaryText">
+                            {m.employee_code} • {m.department}
+                          </div>
+                          <div className="text-[10px] text-purple-700 font-medium">
+                            {m.designation}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <span className="text-[10px] font-mono text-slate-500 block">
+                          {m.branch}
+                        </span>
+                        <Badge variant="neutral" className="text-[9px]">
+                          {m.role ? m.role.replace('_', ' ') : 'Employee'}
+                        </Badge>
+                      </div>
+                    </label>
+                  );
+                })}
+            </div>
+
+            <div className="p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex items-center justify-between">
+              <span className="text-xs text-secondaryText">
+                Workflow approvals will route to the selected manager.
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => setIsManagerModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  disabled={!selectedManager || isUpdatingManager}
+                  onClick={handleSaveManager}
+                  className="bg-purple-700 hover:bg-purple-800 text-white"
+                >
+                  {isUpdatingManager ? 'Saving...' : 'Update Reporting Manager'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ASSIGN SHIFT TIMING MODAL */}
+      {isShiftModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn">
+          <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="p-5 bg-gradient-to-r from-slate-900 to-emerald-950 text-white shrink-0 flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1 rounded-lg bg-emerald-500/20 text-emerald-300">
+                    <Clock className="w-4 h-4" />
+                  </span>
+                  <h3 className="text-base font-black tracking-tight">Assign Shift Timing</h3>
+                </div>
+                <p className="text-xs text-emerald-200 mt-0.5">
+                  Select official shift roster schedule for {employee.name}
+                </p>
+              </div>
+              <button
+                onClick={() => setIsShiftModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 border-b border-slate-100 bg-slate-50 shrink-0 flex items-center justify-between text-xs">
+              <span className="text-slate-600">
+                Current Shift: <strong>{employee.shift || 'Not Assigned'}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsShiftModalOpen(false);
+                  setActiveTab('shifts');
+                }}
+                className="text-[11px] font-bold text-brand-600 hover:underline cursor-pointer"
+              >
+                Manage All Shifts →
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-2.5 grow">
+              {shifts.map((s) => {
+                const isSelected = selectedShiftItem?.id === s.id || selectedShiftItem?.code === s.code;
+                return (
+                  <div
+                    key={s.id}
+                    onClick={() => setSelectedShiftItem(s)}
+                    className={`p-3 rounded-2xl border cursor-pointer transition-all ${
+                      isSelected
+                        ? 'bg-emerald-50/70 border-emerald-400 shadow-2xs'
+                        : 'bg-white hover:bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="shiftOption"
+                          checked={isSelected}
+                          onChange={() => setSelectedShiftItem(s)}
+                          className="text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                        />
+                        <span className="inline-flex items-center justify-center font-black px-2.5 py-1 rounded-lg border text-xs tracking-wider bg-slate-900 text-white border-slate-700 shadow-2xs">
+                          {s.code}
+                        </span>
+                        <div>
+                          <h4 className="text-xs font-black text-primaryText">
+                            {s.name}
+                          </h4>
+                          <span className="text-[10px] text-secondaryText">
+                            Biometric duration: <strong>{s.workingHours} hrs</strong>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <span className="text-[10px] text-slate-500 font-medium block">
+                          Cutoff limit
+                        </span>
+                        <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60">
+                          {s.cutoffTime}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
+                      <div className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                        <Clock className="w-3 h-3" />
+                        <span>In: {s.inTime}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-blue-700 font-semibold">
+                        <Clock className="w-3 h-3" />
+                        <span>Out: {s.outTime}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex items-center justify-between">
+              <span className="text-xs text-secondaryText">
+                Shift assignment directly regulates biometric punch rules.
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={() => setIsShiftModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  disabled={!selectedShiftItem || isUpdatingShift}
+                  onClick={handleSaveShift}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {isUpdatingShift ? 'Saving...' : 'Confirm & Assign Shift'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT KYC & TAX IDENTIFICATION MODAL */}
+      {isEditKycModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-emerald-400 border border-white/10 shadow-2xs">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black tracking-tight">Edit Government KYC & Tax IDs</h3>
+                  <p className="text-xs text-slate-300 mt-0.5">
+                    Statutory registrations for {employee.name} ({employee.employee_code})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditKycModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSaveKyc} className="flex flex-col grow overflow-hidden">
+              <div className="p-6 overflow-y-auto space-y-4 grow">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* PAN */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Income Tax PAN Number <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={kycFormData.panNumber}
+                      onChange={(e) => setKycFormData({ ...kycFormData, panNumber: e.target.value.toUpperCase() })}
+                      placeholder="e.g. ABCDE1234F"
+                      maxLength={10}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold tracking-wider uppercase focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                    />
+                    <span className="text-[10px] text-slate-400 mt-1 block">10-character alphanumeric PAN</span>
+                  </div>
+
+                  {/* Aadhaar */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Aadhaar Identity Number (UIDAI) <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={kycFormData.aadharNumber}
+                      onChange={(e) => setKycFormData({ ...kycFormData, aadharNumber: e.target.value })}
+                      placeholder="e.g. 1234 5678 9012"
+                      maxLength={14}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold tracking-wider focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                    />
+                    <span className="text-[10px] text-slate-400 mt-1 block">12-digit Indian National Aadhaar Number</span>
+                  </div>
+
+                  {/* EPFO UAN */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      EPFO Universal Account Number (PF UAN)
+                    </label>
+                    <input
+                      type="text"
+                      value={kycFormData.uanNumber}
+                      onChange={(e) => setKycFormData({ ...kycFormData, uanNumber: e.target.value })}
+                      placeholder="e.g. 101294829100"
+                      maxLength={12}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold tracking-wider focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                    />
+                    <span className="text-[10px] text-slate-400 mt-1 block">12-digit EPFO Provident Fund UAN</span>
+                  </div>
+
+                  {/* ESIC */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      ESIC Insurance IP Number
+                    </label>
+                    <input
+                      type="text"
+                      value={kycFormData.esicNumber}
+                      onChange={(e) => setKycFormData({ ...kycFormData, esicNumber: e.target.value })}
+                      placeholder="e.g. 31298492019001"
+                      maxLength={17}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-bold tracking-wider focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                    />
+                    <span className="text-[10px] text-slate-400 mt-1 block">17 or 10-digit ESIC insured person number</span>
+                  </div>
+
+                  {/* Driving License */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Driving License Number
+                    </label>
+                    <input
+                      type="text"
+                      value={kycFormData.drivingLicense}
+                      onChange={(e) => setKycFormData({ ...kycFormData, drivingLicense: e.target.value.toUpperCase() })}
+                      placeholder="e.g. GJ05 20180012345"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold uppercase focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                    />
+                  </div>
+
+                  {/* Passport */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Passport Number
+                    </label>
+                    <input
+                      type="text"
+                      value={kycFormData.passportNumber}
+                      onChange={(e) => setKycFormData({ ...kycFormData, passportNumber: e.target.value.toUpperCase() })}
+                      placeholder="e.g. Z1234567"
+                      maxLength={10}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold uppercase focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                    />
+                  </div>
+
+                  {/* Voter ID */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Election Voter ID Card (EPIC)
+                    </label>
+                    <input
+                      type="text"
+                      value={kycFormData.voterId}
+                      onChange={(e) => setKycFormData({ ...kycFormData, voterId: e.target.value.toUpperCase() })}
+                      placeholder="e.g. ABC1234567"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold uppercase focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                    />
+                  </div>
+
+                  {/* Overall KYC Verification Status */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      KYC Verification Status
+                    </label>
+                    <select
+                      value={kycFormData.kycStatus}
+                      onChange={(e) => setKycFormData({ ...kycFormData, kycStatus: e.target.value as any })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all cursor-pointer"
+                    >
+                      <option value="pending">Pending Verification (Under Review)</option>
+                      <option value="verified">Verified (All Compliances Cleared)</option>
+                      <option value="rejected">Rejected (Requires Correction)</option>
+                    </select>
+                    <span className="text-[10px] text-slate-400 mt-1 block">Audit verification status for this personnel</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex items-center justify-between">
+                <span className="text-xs text-secondaryText">
+                  Updates will immediately reflect in payroll calculation & statutory reports.
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    onClick={() => setIsEditKycModalOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    disabled={isUpdatingKyc}
+                    className="bg-brand-600 hover:bg-brand-700 text-white font-bold"
+                  >
+                    {isUpdatingKyc ? 'Saving...' : 'Save & Update KYC IDs'}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* UPLOAD COMPLIANCE PROOF MODAL */}
+      {isUploadProofModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-brand-400 border border-white/10 shadow-2xs">
+                  <Upload className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black tracking-tight">Upload Compliance Proof</h3>
+                  <p className="text-xs text-slate-300 mt-0.5">
+                    Statutory & proof document for {employee.name}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsUploadProofModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleUploadProofSubmit} className="flex flex-col grow overflow-hidden">
+              <div className="p-6 overflow-y-auto space-y-4 grow">
+                {/* Proof Type Selector */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Document Category / Proof Type <span className="text-rose-500">*</span>
+                  </label>
+                  <select
+                    value={uploadSubCategory}
+                    onChange={(e) => {
+                      setUploadSubCategory(e.target.value);
+                      setUploadDocTitle(SUB_CATEGORY_LABELS[e.target.value] || '');
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all cursor-pointer"
+                  >
+                    <option value="pan_proof">Income Tax PAN Card Photocopy / e-PAN</option>
+                    <option value="aadhar_proof">Aadhaar Identity Card (Front & Back)</option>
+                    <option value="uan_proof">EPFO UAN Card / PF Passbook</option>
+                    <option value="esic_proof">ESIC Pehchan Card / e-Pehchan</option>
+                    <option value="driving_license">Driving License</option>
+                    <option value="passport">Passport Document</option>
+                    <option value="voter_id">Election Voter ID Card</option>
+                    <option value="bank_cheque">Cancelled Cheque / Bank Passbook Copy</option>
+                    <option value="other_compliance">Other Statutory Compliance Document</option>
+                  </select>
+                </div>
+
+                {/* Document Title */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Document Title / Label <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={uploadDocTitle}
+                    onChange={(e) => setUploadDocTitle(e.target.value)}
+                    placeholder="e.g. PAN Card Copy"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-hidden transition-all"
+                  />
+                </div>
+
+                {/* File Dropzone */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Select File (JPG, PNG, WEBP, PDF) <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative border-2 border-dashed border-slate-200 hover:border-brand-400 rounded-2xl p-5 text-center bg-slate-50/50 hover:bg-slate-50 transition-all cursor-pointer">
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,application/pdf"
+                      onChange={handleProofFileChange}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    {selectedProofFile ? (
+                      <div className="flex flex-col items-center">
+                        {proofPreviewUrl ? (
+                          <div className="relative mb-3">
+                            <img
+                              src={proofPreviewUrl}
+                              alt="Selected Preview"
+                              className="w-24 h-24 object-cover rounded-xl border border-slate-200 shadow-xs"
+                            />
+                            <span className="absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold">
+                              Photo
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2 border border-rose-100">
+                            <FileText className="w-8 h-8" />
+                          </div>
+                        )}
+                        <p className="text-xs font-bold text-primaryText truncate max-w-xs">{selectedProofFile.name}</p>
+                        <p className="text-[11px] text-slate-500">{(selectedProofFile.size / 1024).toFixed(1)} KB • Click or drop to replace</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center py-2">
+                        <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-2 border border-brand-100">
+                          <Upload className="w-6 h-6" />
+                        </div>
+                        <p className="text-xs font-bold text-slate-700">Click to choose or drag & drop proof file</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">High-resolution image (JPG, PNG, WEBP) or PDF up to 10MB</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex items-center justify-between">
+                <span className="text-xs text-secondaryText">
+                  Document will be securely encrypted & linked to employee record.
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="md"
+                    onClick={() => setIsUploadProofModalOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    disabled={!selectedProofFile || isUploadingProof}
+                    className="bg-brand-600 hover:bg-brand-700 text-white font-bold"
+                  >
+                    {isUploadingProof ? 'Uploading...' : 'Confirm & Upload Proof'}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* HIGH-RESOLUTION INTERACTIVE PROOF VIEWER / LIGHTBOX */}
+      {viewingDoc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 w-full max-w-4xl h-[92vh] flex flex-col overflow-hidden text-white animate-in zoom-in-95 duration-200">
+            {/* Top Toolbar */}
+            <div className="px-5 py-3.5 bg-slate-800/90 border-b border-slate-700 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-slate-700/60 flex items-center justify-center text-brand-400 border border-slate-600/50">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold truncate tracking-tight" title={viewingDoc.name}>
+                    {viewingDoc.name}
+                  </h3>
+                  <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                    <span className="px-1.5 py-0.2 rounded bg-slate-700 text-slate-300 font-semibold text-[10px]">
+                      {SUB_CATEGORY_LABELS[viewingDoc.subCategory || ''] || 'Compliance Proof'}
+                    </span>
+                    <span>•</span>
+                    <span>{(viewingDoc.fileSize / 1024).toFixed(0)} KB</span>
+                    <span>•</span>
+                    <span
+                      className={`font-bold ${
+                        viewingDoc.verificationStatus === 'verified'
+                          ? 'text-emerald-400'
+                          : viewingDoc.verificationStatus === 'rejected'
+                          ? 'text-rose-400'
+                          : 'text-amber-400'
+                      }`}
+                    >
+                      {viewingDoc.verificationStatus === 'verified'
+                        ? '✓ Verified'
+                        : viewingDoc.verificationStatus === 'rejected'
+                        ? '✕ Rejected'
+                        : '⧗ Pending Review'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* View / Zoom Controls & Actions */}
+              <div className="flex items-center gap-2">
+                {/* Zoom Controls */}
+                <div className="flex items-center bg-slate-700/70 rounded-xl p-1 border border-slate-600/60 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setViewerZoom((z) => Math.max(0.5, z - 0.25))}
+                    title="Zoom Out"
+                    className="p-1.5 rounded-lg hover:bg-slate-600 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ZoomOut className="w-4 h-4" />
+                  </button>
+                  <span className="px-2 font-mono text-[11px] font-bold text-slate-300 select-none">
+                    {Math.round(viewerZoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setViewerZoom((z) => Math.min(3, z + 0.25))}
+                    title="Zoom In"
+                    className="p-1.5 rounded-lg hover:bg-slate-600 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ZoomIn className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewerRotation((r) => (r + 90) % 360)}
+                    title="Rotate 90°"
+                    className="p-1.5 rounded-lg hover:bg-slate-600 text-slate-300 hover:text-white transition-colors cursor-pointer ml-0.5 border-l border-slate-600"
+                  >
+                    <RotateCw className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Download */}
+                <a
+                  href={documentService.getDownloadUrl(viewingDoc.id)}
+                  download
+                  className="p-2 rounded-xl bg-slate-700/70 hover:bg-slate-600 border border-slate-600/60 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  title="Download File"
+                >
+                  <Download className="w-4 h-4" />
+                </a>
+
+                {/* Close */}
+                <button
+                  type="button"
+                  onClick={() => setViewingDoc(null)}
+                  className="p-2 rounded-xl bg-slate-700/70 hover:bg-rose-600/80 border border-slate-600/60 text-slate-300 hover:text-white transition-colors cursor-pointer ml-1"
+                  title="Close Viewer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Viewer Canvas Area */}
+            <div className="grow bg-slate-950 p-4 overflow-auto flex items-center justify-center relative select-none">
+              {viewingDoc.mimeType?.startsWith('image/') || viewingDoc.filePath?.match(/\.(jpg|jpeg|png|webp|gif)$/i) ? (
+                <div
+                  className="transition-transform duration-200 ease-out origin-center"
+                  style={{
+                    transform: `scale(${viewerZoom}) rotate(${viewerRotation}deg)`,
+                  }}
+                >
+                  <img
+                    src={documentService.getViewUrl(viewingDoc.id)}
+                    alt={viewingDoc.name}
+                    className="max-w-[75vw] max-h-[65vh] object-contain rounded-lg shadow-2xl pointer-events-none"
+                  />
+                </div>
+              ) : viewingDoc.mimeType?.includes('pdf') || viewingDoc.filePath?.endsWith('.pdf') ? (
+                <div className="w-full h-full flex flex-col items-center">
+                  <iframe
+                    src={documentService.getViewUrl(viewingDoc.id)}
+                    title={viewingDoc.name}
+                    className="w-full h-full rounded-xl border border-slate-800 bg-white"
+                  />
+                </div>
+              ) : (
+                <div className="text-center p-8">
+                  <FileText className="w-16 h-16 text-slate-500 mx-auto mb-3" />
+                  <p className="text-sm font-semibold text-slate-300">Preview not directly available in viewer</p>
+                  <a
+                    href={documentService.getDownloadUrl(viewingDoc.id)}
+                    download
+                    className="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download to View Document
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Actions Bar (HR Verification Controls) */}
+            <div className="px-5 py-3.5 bg-slate-800/90 border-t border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+              <div className="text-xs text-slate-400">
+                Uploaded for employee <strong className="text-white">{employee.name}</strong> • Document ID:{' '}
+                <span className="font-mono text-slate-300">{viewingDoc.id.slice(0, 8)}...</span>
+              </div>
+
+              {canManage && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isVerifyingDoc || viewingDoc.verificationStatus === 'rejected'}
+                    onClick={() => handleVerifyDocument(viewingDoc.id, 'rejected')}
+                    className="px-3 py-1.5 rounded-xl border border-rose-500/50 text-rose-400 hover:bg-rose-500/10 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                  >
+                    <FileX className="w-3.5 h-3.5" />
+                    Reject Proof
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isVerifyingDoc || viewingDoc.verificationStatus === 'verified'}
+                    onClick={() => handleVerifyDocument(viewingDoc.id, 'verified')}
+                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-sm"
+                  >
+                    <FileCheck className="w-3.5 h-3.5" />
+                    Verify & Approve Proof
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteDocument(viewingDoc.id)}
+                    className="p-1.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer ml-1"
+                    title="Delete Proof"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

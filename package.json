@@ -65,7 +65,8 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "concurrently": "^10.0.5"
+    "concurrently": "^10.0.5",
+    "xlsx": "^0.18.5"
   },
   "allowScripts": {
     "@prisma/client@5.22.0": true,

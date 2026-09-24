@@ -39,6 +39,16 @@ export declare class EmployeeService {
         shift: string;
         status: string;
         role: string;
+        panNumber: string | null;
+        aadharNumber: string | null;
+        uanNumber: string | null;
+        esicNumber: string | null;
+        drivingLicense: string | null;
+        passportNumber: string | null;
+        voterId: string | null;
+        kycStatus: string;
+        kycVerifiedAt: Date | null;
+        kycVerifiedBy: string | null;
         salaryStructure: {
             accountNumber: string | null;
             id: string;
@@ -150,12 +160,16 @@ export declare class EmployeeService {
             employeeId: string | null;
             category: string;
             title: string;
+            subCategory: string | null;
             filePath: string;
             fileName: string;
             fileType: string;
             fileSize: number;
             uploadedById: string | null;
             expiryDate: Date | null;
+            verificationStatus: string;
+            verifiedAt: Date | null;
+            verifiedBy: string | null;
         }[];
         lifecycleEvents: {
             id: string;
@@ -191,6 +205,17 @@ export declare class EmployeeService {
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
+        shiftId: string | null;
+        panNumber: string | null;
+        aadharNumber: string | null;
+        uanNumber: string | null;
+        esicNumber: string | null;
+        drivingLicense: string | null;
+        passportNumber: string | null;
+        voterId: string | null;
+        kycStatus: string;
+        kycVerifiedAt: Date | null;
+        kycVerifiedBy: string | null;
     }>;
     static deleteEmployee(companyId: string, id: string, updaterId?: string): Promise<{
         shift: string;
@@ -213,6 +238,17 @@ export declare class EmployeeService {
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
+        shiftId: string | null;
+        panNumber: string | null;
+        aadharNumber: string | null;
+        uanNumber: string | null;
+        esicNumber: string | null;
+        drivingLicense: string | null;
+        passportNumber: string | null;
+        voterId: string | null;
+        kycStatus: string;
+        kycVerifiedAt: Date | null;
+        kycVerifiedBy: string | null;
     }>;
     static updateCompensation(companyId: string, id: string, data: {
         grossSalary: number;
@@ -279,5 +315,16 @@ export declare class EmployeeService {
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
+        shiftId: string | null;
+        panNumber: string | null;
+        aadharNumber: string | null;
+        uanNumber: string | null;
+        esicNumber: string | null;
+        drivingLicense: string | null;
+        passportNumber: string | null;
+        voterId: string | null;
+        kycStatus: string;
+        kycVerifiedAt: Date | null;
+        kycVerifiedBy: string | null;
     }>;
 }

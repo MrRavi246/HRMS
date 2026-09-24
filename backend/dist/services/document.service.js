@@ -13,12 +13,14 @@ export class DocumentService {
                 employeeId: params.employeeId || null,
                 title: params.title.trim(),
                 category: params.category || 'general',
+                subCategory: params.subCategory || null,
                 filePath: file.filename, // Store safe generated filename
                 fileName: file.originalname, // Store human-readable display name
                 fileType: file.mimetype,
                 fileSize: file.size,
                 uploadedById: uploaderId || null,
                 expiryDate: params.expiryDate ? new Date(params.expiryDate) : null,
+                verificationStatus: params.verificationStatus || 'verified',
                 status: 'active',
             },
         });
@@ -50,15 +52,62 @@ export class DocumentService {
             id: d.id,
             title: d.title,
             category: d.category,
+            subCategory: d.subCategory,
             fileName: d.fileName,
+            filePath: d.filePath,
+            fileUrl: `/uploads/${d.filePath}`,
             fileType: d.fileType,
             fileSizeFormatted: `${(d.fileSize / 1024).toFixed(1)} KB`,
             employeeId: d.employeeId,
             employeeName: d.employee?.user?.name || 'Company Wide',
             employeeCode: d.employee?.employeeCode || 'N/A',
+            verificationStatus: d.verificationStatus || 'pending',
+            verifiedAt: d.verifiedAt ? d.verifiedAt.toISOString().split('T')[0] : null,
+            verifiedBy: d.verifiedBy,
             expiryDate: d.expiryDate ? d.expiryDate.toISOString().split('T')[0] : null,
             createdAt: d.createdAt.toISOString().split('T')[0],
         }));
+    }
+    /**
+     * Delete a document and its physical file
+     */
+    static async deleteDocument(companyId, id) {
+        const doc = await prisma.document.findFirst({
+            where: { id, companyId },
+        });
+        if (!doc) {
+            throw new Error('DOCUMENT_NOT_FOUND');
+        }
+        const fullPath = path.resolve(env.STORAGE_PATH || 'uploads', doc.filePath);
+        if (fs.existsSync(fullPath)) {
+            try {
+                fs.unlinkSync(fullPath);
+            }
+            catch { }
+        }
+        await prisma.document.delete({
+            where: { id },
+        });
+        return { success: true };
+    }
+    /**
+     * Verify or reject a compliance document
+     */
+    static async verifyDocument(companyId, id, status, verifierName) {
+        const doc = await prisma.document.findFirst({
+            where: { id, companyId },
+        });
+        if (!doc) {
+            throw new Error('DOCUMENT_NOT_FOUND');
+        }
+        return await prisma.document.update({
+            where: { id },
+            data: {
+                verificationStatus: status,
+                verifiedAt: status === 'verified' ? new Date() : null,
+                verifiedBy: status === 'verified' ? (verifierName || 'HR Compliance') : null,
+            },
+        });
     }
     /**
      * Get document for download

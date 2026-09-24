@@ -43,6 +43,10 @@ export interface ExtendedEmployeeDetails {
   aadharNumber: string;
   uanNumber: string;
   esicNumber: string;
+  drivingLicense?: string;
+  passportNumber?: string;
+  voterId?: string;
+  kycStatus?: string;
   pfApplicable: boolean;
   esicApplicable: boolean;
   ptApplicable: boolean;
@@ -251,10 +255,14 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   };
 
   // Statutory IDs
-  const panNumber = raw.pan || `ABCPS${1200 + seed}K`;
-  const aadharNumber = raw.aadhar || `4135 6749 ${String(1000 + seed * 12).padStart(4, '0')}`;
-  const uanNumber = `10129${String(482910 + seed * 33).padStart(7, '0')}`;
-  const esicNumber = `31298${String(492019 + seed * 21).padStart(7, '0')}`;
+  const panNumber = (emp as any)?.panNumber || raw.pan || `ABCPS${1200 + seed}K`;
+  const aadharNumber = (emp as any)?.aadharNumber || raw.aadhar || `4135 6749 ${String(1000 + seed * 12).padStart(4, '0')}`;
+  const uanNumber = (emp as any)?.uanNumber || `10129${String(482910 + seed * 33).padStart(7, '0')}`;
+  const esicNumber = (emp as any)?.esicNumber || `31298${String(492019 + seed * 21).padStart(7, '0')}`;
+  const drivingLicense = (emp as any)?.drivingLicense || '';
+  const passportNumber = (emp as any)?.passportNumber || '';
+  const voterId = (emp as any)?.voterId || '';
+  const kycStatus = (emp as any)?.kycStatus || 'pending';
 
   // Banking
   const bankName = raw.bankName || 'HDFC Bank Ltd';
@@ -300,6 +308,10 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     aadharNumber,
     uanNumber,
     esicNumber,
+    drivingLicense,
+    passportNumber,
+    voterId,
+    kycStatus,
     pfApplicable,
     esicApplicable,
     ptApplicable,

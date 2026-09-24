@@ -6,7 +6,7 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   subtitle?: string;
-  icon: LucideIcon;
+  icon: LucideIcon | React.ReactNode;
   trend?: {
     value: string;
     isPositive: boolean;
@@ -20,7 +20,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   title,
   value,
   subtitle,
-  icon: Icon,
+  icon,
   trend,
   badge,
   accentColor = 'brand',
@@ -31,6 +31,15 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     purple: 'bg-purple-50 text-purple-700 border-purple-200/60 shadow-2xs',
     amber: 'bg-amber-50 text-amber-700 border-amber-200/60 shadow-2xs',
     blue: 'bg-blue-50 text-blue-700 border-blue-200/60 shadow-2xs',
+  };
+
+  const renderIcon = () => {
+    if (!icon) return null;
+    if (React.isValidElement(icon)) {
+      return icon;
+    }
+    const IconComponent = icon as LucideIcon;
+    return <IconComponent className="w-5 h-5 stroke-[2.2]" />;
   };
 
   return (
@@ -45,7 +54,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           <h3 className="text-2xl lg:text-3xl font-black text-[#111318] tracking-tight">{value}</h3>
         </div>
         <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${iconColors[accentColor]} shrink-0 specular-top`}>
-          <Icon className="w-5 h-5 stroke-[2.2]" />
+          {renderIcon()}
         </div>
       </div>
 

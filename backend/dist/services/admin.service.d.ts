@@ -66,6 +66,17 @@ export declare class AdminService {
             reportingManagerId: string | null;
             reportingManagerName: string | null;
             joiningDate: Date;
+            shiftId: string | null;
+            panNumber: string | null;
+            aadharNumber: string | null;
+            uanNumber: string | null;
+            esicNumber: string | null;
+            drivingLicense: string | null;
+            passportNumber: string | null;
+            voterId: string | null;
+            kycStatus: string;
+            kycVerifiedAt: Date | null;
+            kycVerifiedBy: string | null;
         };
         roleName: string;
     }>;

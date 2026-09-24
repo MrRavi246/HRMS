@@ -54,6 +54,7 @@ import documentRoutes from './document.routes.js';
 import exportRoutes from './export.routes.js';
 import workingSiteRoutes from './workingSite.routes.js';
 import preferenceRoutes from './preference.routes.js';
+import shiftRoutes from './shift.routes.js';
 
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
@@ -70,5 +71,6 @@ router.use('/documents', documentRoutes);
 router.use('/export', exportRoutes);
 router.use('/working-sites', workingSiteRoutes);
 router.use('/preferences', preferenceRoutes);
+router.use('/shifts', shiftRoutes);
 
 export default router;

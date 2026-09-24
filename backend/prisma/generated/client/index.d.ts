@@ -138,6 +138,11 @@ export type EmployeeLifecycleEvent = $Result.DefaultSelection<Prisma.$EmployeeLi
  * 
  */
 export type UserPreference = $Result.DefaultSelection<Prisma.$UserPreferencePayload>
+/**
+ * Model Shift
+ * 
+ */
+export type Shift = $Result.DefaultSelection<Prisma.$ShiftPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -511,6 +516,16 @@ export class PrismaClient<
     * ```
     */
   get userPreference(): Prisma.UserPreferenceDelegate<ExtArgs>;
+
+  /**
+   * `prisma.shift`: Exposes CRUD operations for the **Shift** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Shifts
+    * const shifts = await prisma.shift.findMany()
+    * ```
+    */
+  get shift(): Prisma.ShiftDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -976,7 +991,8 @@ export namespace Prisma {
     Designation: 'Designation',
     Document: 'Document',
     EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
-    UserPreference: 'UserPreference'
+    UserPreference: 'UserPreference',
+    Shift: 'Shift'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -992,7 +1008,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2646,6 +2662,72 @@ export namespace Prisma {
           }
         }
       }
+      Shift: {
+        payload: Prisma.$ShiftPayload<ExtArgs>
+        fields: Prisma.ShiftFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ShiftFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ShiftFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload>
+          }
+          findFirst: {
+            args: Prisma.ShiftFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ShiftFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload>
+          }
+          findMany: {
+            args: Prisma.ShiftFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload>[]
+          }
+          create: {
+            args: Prisma.ShiftCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload>
+          }
+          createMany: {
+            args: Prisma.ShiftCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ShiftDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload>
+          }
+          update: {
+            args: Prisma.ShiftUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload>
+          }
+          deleteMany: {
+            args: Prisma.ShiftDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ShiftUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ShiftUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ShiftPayload>
+          }
+          aggregate: {
+            args: Prisma.ShiftAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateShift>
+          }
+          groupBy: {
+            args: Prisma.ShiftGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ShiftGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ShiftCountArgs<ExtArgs>
+            result: $Utils.Optional<ShiftCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2827,6 +2909,7 @@ export namespace Prisma {
     designations: number
     documents: number
     lifecycleEvents: number
+    shifts: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2850,6 +2933,7 @@ export namespace Prisma {
     designations?: boolean | CompanyCountOutputTypeCountDesignationsArgs
     documents?: boolean | CompanyCountOutputTypeCountDocumentsArgs
     lifecycleEvents?: boolean | CompanyCountOutputTypeCountLifecycleEventsArgs
+    shifts?: boolean | CompanyCountOutputTypeCountShiftsArgs
   }
 
   // Custom InputTypes
@@ -3001,6 +3085,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountLifecycleEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmployeeLifecycleEventWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountShiftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ShiftWhereInput
   }
 
 
@@ -3436,6 +3527,37 @@ export namespace Prisma {
 
 
   /**
+   * Count Type ShiftCountOutputType
+   */
+
+  export type ShiftCountOutputType = {
+    employees: number
+  }
+
+  export type ShiftCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employees?: boolean | ShiftCountOutputTypeCountEmployeesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ShiftCountOutputType without action
+   */
+  export type ShiftCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ShiftCountOutputType
+     */
+    select?: ShiftCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ShiftCountOutputType without action
+   */
+  export type ShiftCountOutputTypeCountEmployeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -3639,6 +3761,7 @@ export namespace Prisma {
     designations?: boolean | Company$designationsArgs<ExtArgs>
     documents?: boolean | Company$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Company$lifecycleEventsArgs<ExtArgs>
+    shifts?: boolean | Company$shiftsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -3674,6 +3797,7 @@ export namespace Prisma {
     designations?: boolean | Company$designationsArgs<ExtArgs>
     documents?: boolean | Company$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Company$lifecycleEventsArgs<ExtArgs>
+    shifts?: boolean | Company$shiftsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -3700,6 +3824,7 @@ export namespace Prisma {
       designations: Prisma.$DesignationPayload<ExtArgs>[]
       documents: Prisma.$DocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
+      shifts: Prisma.$ShiftPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4069,6 +4194,7 @@ export namespace Prisma {
     designations<T extends Company$designationsArgs<ExtArgs> = {}>(args?: Subset<T, Company$designationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DesignationPayload<ExtArgs>, T, "findMany"> | Null>
     documents<T extends Company$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Company$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Company$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
+    shifts<T extends Company$shiftsArgs<ExtArgs> = {}>(args?: Subset<T, Company$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4801,6 +4927,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EmployeeLifecycleEventScalarFieldEnum | EmployeeLifecycleEventScalarFieldEnum[]
+  }
+
+  /**
+   * Company.shifts
+   */
+  export type Company$shiftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    where?: ShiftWhereInput
+    orderBy?: ShiftOrderByWithRelationInput | ShiftOrderByWithRelationInput[]
+    cursor?: ShiftWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ShiftScalarFieldEnum | ShiftScalarFieldEnum[]
   }
 
   /**
@@ -7886,7 +8032,18 @@ export namespace Prisma {
     joiningDate: Date | null
     phone: string | null
     shift: string | null
+    shiftId: string | null
     status: string | null
+    panNumber: string | null
+    aadharNumber: string | null
+    uanNumber: string | null
+    esicNumber: string | null
+    drivingLicense: string | null
+    passportNumber: string | null
+    voterId: string | null
+    kycStatus: string | null
+    kycVerifiedAt: Date | null
+    kycVerifiedBy: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -7909,7 +8066,18 @@ export namespace Prisma {
     joiningDate: Date | null
     phone: string | null
     shift: string | null
+    shiftId: string | null
     status: string | null
+    panNumber: string | null
+    aadharNumber: string | null
+    uanNumber: string | null
+    esicNumber: string | null
+    drivingLicense: string | null
+    passportNumber: string | null
+    voterId: string | null
+    kycStatus: string | null
+    kycVerifiedAt: Date | null
+    kycVerifiedBy: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -7932,7 +8100,18 @@ export namespace Prisma {
     joiningDate: number
     phone: number
     shift: number
+    shiftId: number
     status: number
+    panNumber: number
+    aadharNumber: number
+    uanNumber: number
+    esicNumber: number
+    drivingLicense: number
+    passportNumber: number
+    voterId: number
+    kycStatus: number
+    kycVerifiedAt: number
+    kycVerifiedBy: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -7957,7 +8136,18 @@ export namespace Prisma {
     joiningDate?: true
     phone?: true
     shift?: true
+    shiftId?: true
     status?: true
+    panNumber?: true
+    aadharNumber?: true
+    uanNumber?: true
+    esicNumber?: true
+    drivingLicense?: true
+    passportNumber?: true
+    voterId?: true
+    kycStatus?: true
+    kycVerifiedAt?: true
+    kycVerifiedBy?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -7980,7 +8170,18 @@ export namespace Prisma {
     joiningDate?: true
     phone?: true
     shift?: true
+    shiftId?: true
     status?: true
+    panNumber?: true
+    aadharNumber?: true
+    uanNumber?: true
+    esicNumber?: true
+    drivingLicense?: true
+    passportNumber?: true
+    voterId?: true
+    kycStatus?: true
+    kycVerifiedAt?: true
+    kycVerifiedBy?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -8003,7 +8204,18 @@ export namespace Prisma {
     joiningDate?: true
     phone?: true
     shift?: true
+    shiftId?: true
     status?: true
+    panNumber?: true
+    aadharNumber?: true
+    uanNumber?: true
+    esicNumber?: true
+    drivingLicense?: true
+    passportNumber?: true
+    voterId?: true
+    kycStatus?: true
+    kycVerifiedAt?: true
+    kycVerifiedBy?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -8099,7 +8311,18 @@ export namespace Prisma {
     joiningDate: Date
     phone: string | null
     shift: string
+    shiftId: string | null
     status: string
+    panNumber: string | null
+    aadharNumber: string | null
+    uanNumber: string | null
+    esicNumber: string | null
+    drivingLicense: string | null
+    passportNumber: string | null
+    voterId: string | null
+    kycStatus: string
+    kycVerifiedAt: Date | null
+    kycVerifiedBy: string | null
     createdAt: Date
     updatedAt: Date
     _count: EmployeeCountAggregateOutputType | null
@@ -8139,7 +8362,18 @@ export namespace Prisma {
     joiningDate?: boolean
     phone?: boolean
     shift?: boolean
+    shiftId?: boolean
     status?: boolean
+    panNumber?: boolean
+    aadharNumber?: boolean
+    uanNumber?: boolean
+    esicNumber?: boolean
+    drivingLicense?: boolean
+    passportNumber?: boolean
+    voterId?: boolean
+    kycStatus?: boolean
+    kycVerifiedAt?: boolean
+    kycVerifiedBy?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -8148,6 +8382,7 @@ export namespace Prisma {
     branchRel?: boolean | Employee$branchRelArgs<ExtArgs>
     workingSiteRel?: boolean | Employee$workingSiteRelArgs<ExtArgs>
     designationRel?: boolean | Employee$designationRelArgs<ExtArgs>
+    shiftRel?: boolean | Employee$shiftRelArgs<ExtArgs>
     attendances?: boolean | Employee$attendancesArgs<ExtArgs>
     leaveRequests?: boolean | Employee$leaveRequestsArgs<ExtArgs>
     leaveBalances?: boolean | Employee$leaveBalancesArgs<ExtArgs>
@@ -8181,7 +8416,18 @@ export namespace Prisma {
     joiningDate?: boolean
     phone?: boolean
     shift?: boolean
+    shiftId?: boolean
     status?: boolean
+    panNumber?: boolean
+    aadharNumber?: boolean
+    uanNumber?: boolean
+    esicNumber?: boolean
+    drivingLicense?: boolean
+    passportNumber?: boolean
+    voterId?: boolean
+    kycStatus?: boolean
+    kycVerifiedAt?: boolean
+    kycVerifiedBy?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -8193,6 +8439,7 @@ export namespace Prisma {
     branchRel?: boolean | Employee$branchRelArgs<ExtArgs>
     workingSiteRel?: boolean | Employee$workingSiteRelArgs<ExtArgs>
     designationRel?: boolean | Employee$designationRelArgs<ExtArgs>
+    shiftRel?: boolean | Employee$shiftRelArgs<ExtArgs>
     attendances?: boolean | Employee$attendancesArgs<ExtArgs>
     leaveRequests?: boolean | Employee$leaveRequestsArgs<ExtArgs>
     leaveBalances?: boolean | Employee$leaveBalancesArgs<ExtArgs>
@@ -8216,6 +8463,7 @@ export namespace Prisma {
       branchRel: Prisma.$BranchPayload<ExtArgs> | null
       workingSiteRel: Prisma.$WorkingSitePayload<ExtArgs> | null
       designationRel: Prisma.$DesignationPayload<ExtArgs> | null
+      shiftRel: Prisma.$ShiftPayload<ExtArgs> | null
       attendances: Prisma.$AttendancePayload<ExtArgs>[]
       leaveRequests: Prisma.$LeaveRequestPayload<ExtArgs>[]
       leaveBalances: Prisma.$LeaveBalancePayload<ExtArgs>[]
@@ -8246,7 +8494,18 @@ export namespace Prisma {
       joiningDate: Date
       phone: string | null
       shift: string
+      shiftId: string | null
       status: string
+      panNumber: string | null
+      aadharNumber: string | null
+      uanNumber: string | null
+      esicNumber: string | null
+      drivingLicense: string | null
+      passportNumber: string | null
+      voterId: string | null
+      kycStatus: string
+      kycVerifiedAt: Date | null
+      kycVerifiedBy: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["employee"]>
@@ -8595,6 +8854,7 @@ export namespace Prisma {
     branchRel<T extends Employee$branchRelArgs<ExtArgs> = {}>(args?: Subset<T, Employee$branchRelArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     workingSiteRel<T extends Employee$workingSiteRelArgs<ExtArgs> = {}>(args?: Subset<T, Employee$workingSiteRelArgs<ExtArgs>>): Prisma__WorkingSiteClient<$Result.GetResult<Prisma.$WorkingSitePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     designationRel<T extends Employee$designationRelArgs<ExtArgs> = {}>(args?: Subset<T, Employee$designationRelArgs<ExtArgs>>): Prisma__DesignationClient<$Result.GetResult<Prisma.$DesignationPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    shiftRel<T extends Employee$shiftRelArgs<ExtArgs> = {}>(args?: Subset<T, Employee$shiftRelArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     attendances<T extends Employee$attendancesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany"> | Null>
     leaveRequests<T extends Employee$leaveRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveRequestPayload<ExtArgs>, T, "findMany"> | Null>
     leaveBalances<T extends Employee$leaveBalancesArgs<ExtArgs> = {}>(args?: Subset<T, Employee$leaveBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeaveBalancePayload<ExtArgs>, T, "findMany"> | Null>
@@ -8652,7 +8912,18 @@ export namespace Prisma {
     readonly joiningDate: FieldRef<"Employee", 'DateTime'>
     readonly phone: FieldRef<"Employee", 'String'>
     readonly shift: FieldRef<"Employee", 'String'>
+    readonly shiftId: FieldRef<"Employee", 'String'>
     readonly status: FieldRef<"Employee", 'String'>
+    readonly panNumber: FieldRef<"Employee", 'String'>
+    readonly aadharNumber: FieldRef<"Employee", 'String'>
+    readonly uanNumber: FieldRef<"Employee", 'String'>
+    readonly esicNumber: FieldRef<"Employee", 'String'>
+    readonly drivingLicense: FieldRef<"Employee", 'String'>
+    readonly passportNumber: FieldRef<"Employee", 'String'>
+    readonly voterId: FieldRef<"Employee", 'String'>
+    readonly kycStatus: FieldRef<"Employee", 'String'>
+    readonly kycVerifiedAt: FieldRef<"Employee", 'DateTime'>
+    readonly kycVerifiedBy: FieldRef<"Employee", 'String'>
     readonly createdAt: FieldRef<"Employee", 'DateTime'>
     readonly updatedAt: FieldRef<"Employee", 'DateTime'>
   }
@@ -9011,6 +9282,21 @@ export namespace Prisma {
      */
     include?: DesignationInclude<ExtArgs> | null
     where?: DesignationWhereInput
+  }
+
+  /**
+   * Employee.shiftRel
+   */
+  export type Employee$shiftRelArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    where?: ShiftWhereInput
   }
 
   /**
@@ -26746,12 +27032,16 @@ export namespace Prisma {
     employeeId: string | null
     title: string | null
     category: string | null
+    subCategory: string | null
     filePath: string | null
     fileName: string | null
     fileType: string | null
     fileSize: number | null
     uploadedById: string | null
     expiryDate: Date | null
+    verificationStatus: string | null
+    verifiedAt: Date | null
+    verifiedBy: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -26763,12 +27053,16 @@ export namespace Prisma {
     employeeId: string | null
     title: string | null
     category: string | null
+    subCategory: string | null
     filePath: string | null
     fileName: string | null
     fileType: string | null
     fileSize: number | null
     uploadedById: string | null
     expiryDate: Date | null
+    verificationStatus: string | null
+    verifiedAt: Date | null
+    verifiedBy: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -26780,12 +27074,16 @@ export namespace Prisma {
     employeeId: number
     title: number
     category: number
+    subCategory: number
     filePath: number
     fileName: number
     fileType: number
     fileSize: number
     uploadedById: number
     expiryDate: number
+    verificationStatus: number
+    verifiedAt: number
+    verifiedBy: number
     status: number
     createdAt: number
     updatedAt: number
@@ -26807,12 +27105,16 @@ export namespace Prisma {
     employeeId?: true
     title?: true
     category?: true
+    subCategory?: true
     filePath?: true
     fileName?: true
     fileType?: true
     fileSize?: true
     uploadedById?: true
     expiryDate?: true
+    verificationStatus?: true
+    verifiedAt?: true
+    verifiedBy?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -26824,12 +27126,16 @@ export namespace Prisma {
     employeeId?: true
     title?: true
     category?: true
+    subCategory?: true
     filePath?: true
     fileName?: true
     fileType?: true
     fileSize?: true
     uploadedById?: true
     expiryDate?: true
+    verificationStatus?: true
+    verifiedAt?: true
+    verifiedBy?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -26841,12 +27147,16 @@ export namespace Prisma {
     employeeId?: true
     title?: true
     category?: true
+    subCategory?: true
     filePath?: true
     fileName?: true
     fileType?: true
     fileSize?: true
     uploadedById?: true
     expiryDate?: true
+    verificationStatus?: true
+    verifiedAt?: true
+    verifiedBy?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -26945,12 +27255,16 @@ export namespace Prisma {
     employeeId: string | null
     title: string
     category: string
+    subCategory: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize: number
     uploadedById: string | null
     expiryDate: Date | null
+    verificationStatus: string
+    verifiedAt: Date | null
+    verifiedBy: string | null
     status: string
     createdAt: Date
     updatedAt: Date
@@ -26981,12 +27295,16 @@ export namespace Prisma {
     employeeId?: boolean
     title?: boolean
     category?: boolean
+    subCategory?: boolean
     filePath?: boolean
     fileName?: boolean
     fileType?: boolean
     fileSize?: boolean
     uploadedById?: boolean
     expiryDate?: boolean
+    verificationStatus?: boolean
+    verifiedAt?: boolean
+    verifiedBy?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -27001,12 +27319,16 @@ export namespace Prisma {
     employeeId?: boolean
     title?: boolean
     category?: boolean
+    subCategory?: boolean
     filePath?: boolean
     fileName?: boolean
     fileType?: boolean
     fileSize?: boolean
     uploadedById?: boolean
     expiryDate?: boolean
+    verificationStatus?: boolean
+    verifiedAt?: boolean
+    verifiedBy?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -27029,12 +27351,16 @@ export namespace Prisma {
       employeeId: string | null
       title: string
       category: string
+      subCategory: string | null
       filePath: string
       fileName: string
       fileType: string
       fileSize: number
       uploadedById: string | null
       expiryDate: Date | null
+      verificationStatus: string
+      verifiedAt: Date | null
+      verifiedBy: string | null
       status: string
       createdAt: Date
       updatedAt: Date
@@ -27414,12 +27740,16 @@ export namespace Prisma {
     readonly employeeId: FieldRef<"Document", 'String'>
     readonly title: FieldRef<"Document", 'String'>
     readonly category: FieldRef<"Document", 'String'>
+    readonly subCategory: FieldRef<"Document", 'String'>
     readonly filePath: FieldRef<"Document", 'String'>
     readonly fileName: FieldRef<"Document", 'String'>
     readonly fileType: FieldRef<"Document", 'String'>
     readonly fileSize: FieldRef<"Document", 'Int'>
     readonly uploadedById: FieldRef<"Document", 'String'>
     readonly expiryDate: FieldRef<"Document", 'DateTime'>
+    readonly verificationStatus: FieldRef<"Document", 'String'>
+    readonly verifiedAt: FieldRef<"Document", 'DateTime'>
+    readonly verifiedBy: FieldRef<"Document", 'String'>
     readonly status: FieldRef<"Document", 'String'>
     readonly createdAt: FieldRef<"Document", 'DateTime'>
     readonly updatedAt: FieldRef<"Document", 'DateTime'>
@@ -29572,6 +29902,977 @@ export namespace Prisma {
 
 
   /**
+   * Model Shift
+   */
+
+  export type AggregateShift = {
+    _count: ShiftCountAggregateOutputType | null
+    _min: ShiftMinAggregateOutputType | null
+    _max: ShiftMaxAggregateOutputType | null
+  }
+
+  export type ShiftMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    code: string | null
+    name: string | null
+    inTime: string | null
+    outTime: string | null
+    cutoffTime: string | null
+    workingHours: string | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ShiftMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    code: string | null
+    name: string | null
+    inTime: string | null
+    outTime: string | null
+    cutoffTime: string | null
+    workingHours: string | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ShiftCountAggregateOutputType = {
+    id: number
+    companyId: number
+    code: number
+    name: number
+    inTime: number
+    outTime: number
+    cutoffTime: number
+    workingHours: number
+    status: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ShiftMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    code?: true
+    name?: true
+    inTime?: true
+    outTime?: true
+    cutoffTime?: true
+    workingHours?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ShiftMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    code?: true
+    name?: true
+    inTime?: true
+    outTime?: true
+    cutoffTime?: true
+    workingHours?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ShiftCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    code?: true
+    name?: true
+    inTime?: true
+    outTime?: true
+    cutoffTime?: true
+    workingHours?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ShiftAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Shift to aggregate.
+     */
+    where?: ShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Shifts to fetch.
+     */
+    orderBy?: ShiftOrderByWithRelationInput | ShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Shifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Shifts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Shifts
+    **/
+    _count?: true | ShiftCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ShiftMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ShiftMaxAggregateInputType
+  }
+
+  export type GetShiftAggregateType<T extends ShiftAggregateArgs> = {
+        [P in keyof T & keyof AggregateShift]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateShift[P]>
+      : GetScalarType<T[P], AggregateShift[P]>
+  }
+
+
+
+
+  export type ShiftGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ShiftWhereInput
+    orderBy?: ShiftOrderByWithAggregationInput | ShiftOrderByWithAggregationInput[]
+    by: ShiftScalarFieldEnum[] | ShiftScalarFieldEnum
+    having?: ShiftScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ShiftCountAggregateInputType | true
+    _min?: ShiftMinAggregateInputType
+    _max?: ShiftMaxAggregateInputType
+  }
+
+  export type ShiftGroupByOutputType = {
+    id: string
+    companyId: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime: string | null
+    workingHours: string | null
+    status: string
+    createdAt: Date
+    updatedAt: Date
+    _count: ShiftCountAggregateOutputType | null
+    _min: ShiftMinAggregateOutputType | null
+    _max: ShiftMaxAggregateOutputType | null
+  }
+
+  type GetShiftGroupByPayload<T extends ShiftGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ShiftGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ShiftGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ShiftGroupByOutputType[P]>
+            : GetScalarType<T[P], ShiftGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ShiftSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    code?: boolean
+    name?: boolean
+    inTime?: boolean
+    outTime?: boolean
+    cutoffTime?: boolean
+    workingHours?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employees?: boolean | Shift$employeesArgs<ExtArgs>
+    _count?: boolean | ShiftCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["shift"]>
+
+
+  export type ShiftSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    code?: boolean
+    name?: boolean
+    inTime?: boolean
+    outTime?: boolean
+    cutoffTime?: boolean
+    workingHours?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ShiftInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employees?: boolean | Shift$employeesArgs<ExtArgs>
+    _count?: boolean | ShiftCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $ShiftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Shift"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employees: Prisma.$EmployeePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      code: string
+      name: string
+      inTime: string
+      outTime: string
+      cutoffTime: string | null
+      workingHours: string | null
+      status: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["shift"]>
+    composites: {}
+  }
+
+  type ShiftGetPayload<S extends boolean | null | undefined | ShiftDefaultArgs> = $Result.GetResult<Prisma.$ShiftPayload, S>
+
+  type ShiftCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<ShiftFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: ShiftCountAggregateInputType | true
+    }
+
+  export interface ShiftDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Shift'], meta: { name: 'Shift' } }
+    /**
+     * Find zero or one Shift that matches the filter.
+     * @param {ShiftFindUniqueArgs} args - Arguments to find a Shift
+     * @example
+     * // Get one Shift
+     * const shift = await prisma.shift.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ShiftFindUniqueArgs>(args: SelectSubset<T, ShiftFindUniqueArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one Shift that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {ShiftFindUniqueOrThrowArgs} args - Arguments to find a Shift
+     * @example
+     * // Get one Shift
+     * const shift = await prisma.shift.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ShiftFindUniqueOrThrowArgs>(args: SelectSubset<T, ShiftFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first Shift that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShiftFindFirstArgs} args - Arguments to find a Shift
+     * @example
+     * // Get one Shift
+     * const shift = await prisma.shift.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ShiftFindFirstArgs>(args?: SelectSubset<T, ShiftFindFirstArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first Shift that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShiftFindFirstOrThrowArgs} args - Arguments to find a Shift
+     * @example
+     * // Get one Shift
+     * const shift = await prisma.shift.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ShiftFindFirstOrThrowArgs>(args?: SelectSubset<T, ShiftFindFirstOrThrowArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more Shifts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShiftFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Shifts
+     * const shifts = await prisma.shift.findMany()
+     * 
+     * // Get first 10 Shifts
+     * const shifts = await prisma.shift.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const shiftWithIdOnly = await prisma.shift.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ShiftFindManyArgs>(args?: SelectSubset<T, ShiftFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a Shift.
+     * @param {ShiftCreateArgs} args - Arguments to create a Shift.
+     * @example
+     * // Create one Shift
+     * const Shift = await prisma.shift.create({
+     *   data: {
+     *     // ... data to create a Shift
+     *   }
+     * })
+     * 
+     */
+    create<T extends ShiftCreateArgs>(args: SelectSubset<T, ShiftCreateArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many Shifts.
+     * @param {ShiftCreateManyArgs} args - Arguments to create many Shifts.
+     * @example
+     * // Create many Shifts
+     * const shift = await prisma.shift.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ShiftCreateManyArgs>(args?: SelectSubset<T, ShiftCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a Shift.
+     * @param {ShiftDeleteArgs} args - Arguments to delete one Shift.
+     * @example
+     * // Delete one Shift
+     * const Shift = await prisma.shift.delete({
+     *   where: {
+     *     // ... filter to delete one Shift
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ShiftDeleteArgs>(args: SelectSubset<T, ShiftDeleteArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one Shift.
+     * @param {ShiftUpdateArgs} args - Arguments to update one Shift.
+     * @example
+     * // Update one Shift
+     * const shift = await prisma.shift.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ShiftUpdateArgs>(args: SelectSubset<T, ShiftUpdateArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more Shifts.
+     * @param {ShiftDeleteManyArgs} args - Arguments to filter Shifts to delete.
+     * @example
+     * // Delete a few Shifts
+     * const { count } = await prisma.shift.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ShiftDeleteManyArgs>(args?: SelectSubset<T, ShiftDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Shifts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShiftUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Shifts
+     * const shift = await prisma.shift.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ShiftUpdateManyArgs>(args: SelectSubset<T, ShiftUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one Shift.
+     * @param {ShiftUpsertArgs} args - Arguments to update or create a Shift.
+     * @example
+     * // Update or create a Shift
+     * const shift = await prisma.shift.upsert({
+     *   create: {
+     *     // ... data to create a Shift
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Shift we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ShiftUpsertArgs>(args: SelectSubset<T, ShiftUpsertArgs<ExtArgs>>): Prisma__ShiftClient<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of Shifts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShiftCountArgs} args - Arguments to filter Shifts to count.
+     * @example
+     * // Count the number of Shifts
+     * const count = await prisma.shift.count({
+     *   where: {
+     *     // ... the filter for the Shifts we want to count
+     *   }
+     * })
+    **/
+    count<T extends ShiftCountArgs>(
+      args?: Subset<T, ShiftCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ShiftCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Shift.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShiftAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ShiftAggregateArgs>(args: Subset<T, ShiftAggregateArgs>): Prisma.PrismaPromise<GetShiftAggregateType<T>>
+
+    /**
+     * Group by Shift.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ShiftGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ShiftGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ShiftGroupByArgs['orderBy'] }
+        : { orderBy?: ShiftGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ShiftGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetShiftGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Shift model
+   */
+  readonly fields: ShiftFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Shift.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ShiftClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employees<T extends Shift$employeesArgs<ExtArgs> = {}>(args?: Subset<T, Shift$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Shift model
+   */ 
+  interface ShiftFieldRefs {
+    readonly id: FieldRef<"Shift", 'String'>
+    readonly companyId: FieldRef<"Shift", 'String'>
+    readonly code: FieldRef<"Shift", 'String'>
+    readonly name: FieldRef<"Shift", 'String'>
+    readonly inTime: FieldRef<"Shift", 'String'>
+    readonly outTime: FieldRef<"Shift", 'String'>
+    readonly cutoffTime: FieldRef<"Shift", 'String'>
+    readonly workingHours: FieldRef<"Shift", 'String'>
+    readonly status: FieldRef<"Shift", 'String'>
+    readonly createdAt: FieldRef<"Shift", 'DateTime'>
+    readonly updatedAt: FieldRef<"Shift", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Shift findUnique
+   */
+  export type ShiftFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * Filter, which Shift to fetch.
+     */
+    where: ShiftWhereUniqueInput
+  }
+
+  /**
+   * Shift findUniqueOrThrow
+   */
+  export type ShiftFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * Filter, which Shift to fetch.
+     */
+    where: ShiftWhereUniqueInput
+  }
+
+  /**
+   * Shift findFirst
+   */
+  export type ShiftFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * Filter, which Shift to fetch.
+     */
+    where?: ShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Shifts to fetch.
+     */
+    orderBy?: ShiftOrderByWithRelationInput | ShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Shifts.
+     */
+    cursor?: ShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Shifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Shifts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Shifts.
+     */
+    distinct?: ShiftScalarFieldEnum | ShiftScalarFieldEnum[]
+  }
+
+  /**
+   * Shift findFirstOrThrow
+   */
+  export type ShiftFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * Filter, which Shift to fetch.
+     */
+    where?: ShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Shifts to fetch.
+     */
+    orderBy?: ShiftOrderByWithRelationInput | ShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Shifts.
+     */
+    cursor?: ShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Shifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Shifts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Shifts.
+     */
+    distinct?: ShiftScalarFieldEnum | ShiftScalarFieldEnum[]
+  }
+
+  /**
+   * Shift findMany
+   */
+  export type ShiftFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * Filter, which Shifts to fetch.
+     */
+    where?: ShiftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Shifts to fetch.
+     */
+    orderBy?: ShiftOrderByWithRelationInput | ShiftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Shifts.
+     */
+    cursor?: ShiftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Shifts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Shifts.
+     */
+    skip?: number
+    distinct?: ShiftScalarFieldEnum | ShiftScalarFieldEnum[]
+  }
+
+  /**
+   * Shift create
+   */
+  export type ShiftCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Shift.
+     */
+    data: XOR<ShiftCreateInput, ShiftUncheckedCreateInput>
+  }
+
+  /**
+   * Shift createMany
+   */
+  export type ShiftCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Shifts.
+     */
+    data: ShiftCreateManyInput | ShiftCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Shift update
+   */
+  export type ShiftUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Shift.
+     */
+    data: XOR<ShiftUpdateInput, ShiftUncheckedUpdateInput>
+    /**
+     * Choose, which Shift to update.
+     */
+    where: ShiftWhereUniqueInput
+  }
+
+  /**
+   * Shift updateMany
+   */
+  export type ShiftUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Shifts.
+     */
+    data: XOR<ShiftUpdateManyMutationInput, ShiftUncheckedUpdateManyInput>
+    /**
+     * Filter which Shifts to update
+     */
+    where?: ShiftWhereInput
+  }
+
+  /**
+   * Shift upsert
+   */
+  export type ShiftUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Shift to update in case it exists.
+     */
+    where: ShiftWhereUniqueInput
+    /**
+     * In case the Shift found by the `where` argument doesn't exist, create a new Shift with this data.
+     */
+    create: XOR<ShiftCreateInput, ShiftUncheckedCreateInput>
+    /**
+     * In case the Shift was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ShiftUpdateInput, ShiftUncheckedUpdateInput>
+  }
+
+  /**
+   * Shift delete
+   */
+  export type ShiftDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+    /**
+     * Filter which Shift to delete.
+     */
+    where: ShiftWhereUniqueInput
+  }
+
+  /**
+   * Shift deleteMany
+   */
+  export type ShiftDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Shifts to delete
+     */
+    where?: ShiftWhereInput
+  }
+
+  /**
+   * Shift.employees
+   */
+  export type Shift$employeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
+    orderBy?: EmployeeOrderByWithRelationInput | EmployeeOrderByWithRelationInput[]
+    cursor?: EmployeeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Shift without action
+   */
+  export type ShiftDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Shift
+     */
+    select?: ShiftSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ShiftInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -29664,7 +30965,18 @@ export namespace Prisma {
     joiningDate: 'joiningDate',
     phone: 'phone',
     shift: 'shift',
+    shiftId: 'shiftId',
     status: 'status',
+    panNumber: 'panNumber',
+    aadharNumber: 'aadharNumber',
+    uanNumber: 'uanNumber',
+    esicNumber: 'esicNumber',
+    drivingLicense: 'drivingLicense',
+    passportNumber: 'passportNumber',
+    voterId: 'voterId',
+    kycStatus: 'kycStatus',
+    kycVerifiedAt: 'kycVerifiedAt',
+    kycVerifiedBy: 'kycVerifiedBy',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -30016,12 +31328,16 @@ export namespace Prisma {
     employeeId: 'employeeId',
     title: 'title',
     category: 'category',
+    subCategory: 'subCategory',
     filePath: 'filePath',
     fileName: 'fileName',
     fileType: 'fileType',
     fileSize: 'fileSize',
     uploadedById: 'uploadedById',
     expiryDate: 'expiryDate',
+    verificationStatus: 'verificationStatus',
+    verifiedAt: 'verifiedAt',
+    verifiedBy: 'verifiedBy',
     status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -30056,6 +31372,23 @@ export namespace Prisma {
   };
 
   export type UserPreferenceScalarFieldEnum = (typeof UserPreferenceScalarFieldEnum)[keyof typeof UserPreferenceScalarFieldEnum]
+
+
+  export const ShiftScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    code: 'code',
+    name: 'name',
+    inTime: 'inTime',
+    outTime: 'outTime',
+    cutoffTime: 'cutoffTime',
+    workingHours: 'workingHours',
+    status: 'status',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ShiftScalarFieldEnum = (typeof ShiftScalarFieldEnum)[keyof typeof ShiftScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -30172,6 +31505,7 @@ export namespace Prisma {
     designations?: DesignationListRelationFilter
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
+    shifts?: ShiftListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -30202,6 +31536,7 @@ export namespace Prisma {
     designations?: DesignationOrderByRelationAggregateInput
     documents?: DocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
+    shifts?: ShiftOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -30235,6 +31570,7 @@ export namespace Prisma {
     designations?: DesignationListRelationFilter
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
+    shifts?: ShiftListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -30548,7 +31884,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFilter<"Employee"> | Date | string
     phone?: StringNullableFilter<"Employee"> | string | null
     shift?: StringFilter<"Employee"> | string
+    shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
+    panNumber?: StringNullableFilter<"Employee"> | string | null
+    aadharNumber?: StringNullableFilter<"Employee"> | string | null
+    uanNumber?: StringNullableFilter<"Employee"> | string | null
+    esicNumber?: StringNullableFilter<"Employee"> | string | null
+    drivingLicense?: StringNullableFilter<"Employee"> | string | null
+    passportNumber?: StringNullableFilter<"Employee"> | string | null
+    voterId?: StringNullableFilter<"Employee"> | string | null
+    kycStatus?: StringFilter<"Employee"> | string
+    kycVerifiedAt?: DateTimeNullableFilter<"Employee"> | Date | string | null
+    kycVerifiedBy?: StringNullableFilter<"Employee"> | string | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -30557,6 +31904,7 @@ export namespace Prisma {
     branchRel?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     workingSiteRel?: XOR<WorkingSiteNullableRelationFilter, WorkingSiteWhereInput> | null
     designationRel?: XOR<DesignationNullableRelationFilter, DesignationWhereInput> | null
+    shiftRel?: XOR<ShiftNullableRelationFilter, ShiftWhereInput> | null
     attendances?: AttendanceListRelationFilter
     leaveRequests?: LeaveRequestListRelationFilter
     leaveBalances?: LeaveBalanceListRelationFilter
@@ -30588,7 +31936,18 @@ export namespace Prisma {
     joiningDate?: SortOrder
     phone?: SortOrderInput | SortOrder
     shift?: SortOrder
+    shiftId?: SortOrderInput | SortOrder
     status?: SortOrder
+    panNumber?: SortOrderInput | SortOrder
+    aadharNumber?: SortOrderInput | SortOrder
+    uanNumber?: SortOrderInput | SortOrder
+    esicNumber?: SortOrderInput | SortOrder
+    drivingLicense?: SortOrderInput | SortOrder
+    passportNumber?: SortOrderInput | SortOrder
+    voterId?: SortOrderInput | SortOrder
+    kycStatus?: SortOrder
+    kycVerifiedAt?: SortOrderInput | SortOrder
+    kycVerifiedBy?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
@@ -30597,6 +31956,7 @@ export namespace Prisma {
     branchRel?: BranchOrderByWithRelationInput
     workingSiteRel?: WorkingSiteOrderByWithRelationInput
     designationRel?: DesignationOrderByWithRelationInput
+    shiftRel?: ShiftOrderByWithRelationInput
     attendances?: AttendanceOrderByRelationAggregateInput
     leaveRequests?: LeaveRequestOrderByRelationAggregateInput
     leaveBalances?: LeaveBalanceOrderByRelationAggregateInput
@@ -30631,7 +31991,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFilter<"Employee"> | Date | string
     phone?: StringNullableFilter<"Employee"> | string | null
     shift?: StringFilter<"Employee"> | string
+    shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
+    panNumber?: StringNullableFilter<"Employee"> | string | null
+    aadharNumber?: StringNullableFilter<"Employee"> | string | null
+    uanNumber?: StringNullableFilter<"Employee"> | string | null
+    esicNumber?: StringNullableFilter<"Employee"> | string | null
+    drivingLicense?: StringNullableFilter<"Employee"> | string | null
+    passportNumber?: StringNullableFilter<"Employee"> | string | null
+    voterId?: StringNullableFilter<"Employee"> | string | null
+    kycStatus?: StringFilter<"Employee"> | string
+    kycVerifiedAt?: DateTimeNullableFilter<"Employee"> | Date | string | null
+    kycVerifiedBy?: StringNullableFilter<"Employee"> | string | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -30640,6 +32011,7 @@ export namespace Prisma {
     branchRel?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
     workingSiteRel?: XOR<WorkingSiteNullableRelationFilter, WorkingSiteWhereInput> | null
     designationRel?: XOR<DesignationNullableRelationFilter, DesignationWhereInput> | null
+    shiftRel?: XOR<ShiftNullableRelationFilter, ShiftWhereInput> | null
     attendances?: AttendanceListRelationFilter
     leaveRequests?: LeaveRequestListRelationFilter
     leaveBalances?: LeaveBalanceListRelationFilter
@@ -30671,7 +32043,18 @@ export namespace Prisma {
     joiningDate?: SortOrder
     phone?: SortOrderInput | SortOrder
     shift?: SortOrder
+    shiftId?: SortOrderInput | SortOrder
     status?: SortOrder
+    panNumber?: SortOrderInput | SortOrder
+    aadharNumber?: SortOrderInput | SortOrder
+    uanNumber?: SortOrderInput | SortOrder
+    esicNumber?: SortOrderInput | SortOrder
+    drivingLicense?: SortOrderInput | SortOrder
+    passportNumber?: SortOrderInput | SortOrder
+    voterId?: SortOrderInput | SortOrder
+    kycStatus?: SortOrder
+    kycVerifiedAt?: SortOrderInput | SortOrder
+    kycVerifiedBy?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: EmployeeCountOrderByAggregateInput
@@ -30700,7 +32083,18 @@ export namespace Prisma {
     joiningDate?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
     phone?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     shift?: StringWithAggregatesFilter<"Employee"> | string
+    shiftId?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     status?: StringWithAggregatesFilter<"Employee"> | string
+    panNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    aadharNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    uanNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    esicNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    drivingLicense?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    passportNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    voterId?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    kycStatus?: StringWithAggregatesFilter<"Employee"> | string
+    kycVerifiedAt?: DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
+    kycVerifiedBy?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
   }
@@ -32493,12 +33887,16 @@ export namespace Prisma {
     employeeId?: StringNullableFilter<"Document"> | string | null
     title?: StringFilter<"Document"> | string
     category?: StringFilter<"Document"> | string
+    subCategory?: StringNullableFilter<"Document"> | string | null
     filePath?: StringFilter<"Document"> | string
     fileName?: StringFilter<"Document"> | string
     fileType?: StringFilter<"Document"> | string
     fileSize?: IntFilter<"Document"> | number
     uploadedById?: StringNullableFilter<"Document"> | string | null
     expiryDate?: DateTimeNullableFilter<"Document"> | Date | string | null
+    verificationStatus?: StringFilter<"Document"> | string
+    verifiedAt?: DateTimeNullableFilter<"Document"> | Date | string | null
+    verifiedBy?: StringNullableFilter<"Document"> | string | null
     status?: StringFilter<"Document"> | string
     createdAt?: DateTimeFilter<"Document"> | Date | string
     updatedAt?: DateTimeFilter<"Document"> | Date | string
@@ -32512,12 +33910,16 @@ export namespace Prisma {
     employeeId?: SortOrderInput | SortOrder
     title?: SortOrder
     category?: SortOrder
+    subCategory?: SortOrderInput | SortOrder
     filePath?: SortOrder
     fileName?: SortOrder
     fileType?: SortOrder
     fileSize?: SortOrder
     uploadedById?: SortOrderInput | SortOrder
     expiryDate?: SortOrderInput | SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
+    verifiedBy?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -32534,12 +33936,16 @@ export namespace Prisma {
     employeeId?: StringNullableFilter<"Document"> | string | null
     title?: StringFilter<"Document"> | string
     category?: StringFilter<"Document"> | string
+    subCategory?: StringNullableFilter<"Document"> | string | null
     filePath?: StringFilter<"Document"> | string
     fileName?: StringFilter<"Document"> | string
     fileType?: StringFilter<"Document"> | string
     fileSize?: IntFilter<"Document"> | number
     uploadedById?: StringNullableFilter<"Document"> | string | null
     expiryDate?: DateTimeNullableFilter<"Document"> | Date | string | null
+    verificationStatus?: StringFilter<"Document"> | string
+    verifiedAt?: DateTimeNullableFilter<"Document"> | Date | string | null
+    verifiedBy?: StringNullableFilter<"Document"> | string | null
     status?: StringFilter<"Document"> | string
     createdAt?: DateTimeFilter<"Document"> | Date | string
     updatedAt?: DateTimeFilter<"Document"> | Date | string
@@ -32553,12 +33959,16 @@ export namespace Prisma {
     employeeId?: SortOrderInput | SortOrder
     title?: SortOrder
     category?: SortOrder
+    subCategory?: SortOrderInput | SortOrder
     filePath?: SortOrder
     fileName?: SortOrder
     fileType?: SortOrder
     fileSize?: SortOrder
     uploadedById?: SortOrderInput | SortOrder
     expiryDate?: SortOrderInput | SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
+    verifiedBy?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -32578,12 +33988,16 @@ export namespace Prisma {
     employeeId?: StringNullableWithAggregatesFilter<"Document"> | string | null
     title?: StringWithAggregatesFilter<"Document"> | string
     category?: StringWithAggregatesFilter<"Document"> | string
+    subCategory?: StringNullableWithAggregatesFilter<"Document"> | string | null
     filePath?: StringWithAggregatesFilter<"Document"> | string
     fileName?: StringWithAggregatesFilter<"Document"> | string
     fileType?: StringWithAggregatesFilter<"Document"> | string
     fileSize?: IntWithAggregatesFilter<"Document"> | number
     uploadedById?: StringNullableWithAggregatesFilter<"Document"> | string | null
     expiryDate?: DateTimeNullableWithAggregatesFilter<"Document"> | Date | string | null
+    verificationStatus?: StringWithAggregatesFilter<"Document"> | string
+    verifiedAt?: DateTimeNullableWithAggregatesFilter<"Document"> | Date | string | null
+    verifiedBy?: StringNullableWithAggregatesFilter<"Document"> | string | null
     status?: StringWithAggregatesFilter<"Document"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Document"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Document"> | Date | string
@@ -32732,6 +34146,95 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"UserPreference"> | Date | string
   }
 
+  export type ShiftWhereInput = {
+    AND?: ShiftWhereInput | ShiftWhereInput[]
+    OR?: ShiftWhereInput[]
+    NOT?: ShiftWhereInput | ShiftWhereInput[]
+    id?: StringFilter<"Shift"> | string
+    companyId?: StringFilter<"Shift"> | string
+    code?: StringFilter<"Shift"> | string
+    name?: StringFilter<"Shift"> | string
+    inTime?: StringFilter<"Shift"> | string
+    outTime?: StringFilter<"Shift"> | string
+    cutoffTime?: StringNullableFilter<"Shift"> | string | null
+    workingHours?: StringNullableFilter<"Shift"> | string | null
+    status?: StringFilter<"Shift"> | string
+    createdAt?: DateTimeFilter<"Shift"> | Date | string
+    updatedAt?: DateTimeFilter<"Shift"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employees?: EmployeeListRelationFilter
+  }
+
+  export type ShiftOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    inTime?: SortOrder
+    outTime?: SortOrder
+    cutoffTime?: SortOrderInput | SortOrder
+    workingHours?: SortOrderInput | SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employees?: EmployeeOrderByRelationAggregateInput
+  }
+
+  export type ShiftWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId_code?: ShiftCompanyIdCodeCompoundUniqueInput
+    AND?: ShiftWhereInput | ShiftWhereInput[]
+    OR?: ShiftWhereInput[]
+    NOT?: ShiftWhereInput | ShiftWhereInput[]
+    companyId?: StringFilter<"Shift"> | string
+    code?: StringFilter<"Shift"> | string
+    name?: StringFilter<"Shift"> | string
+    inTime?: StringFilter<"Shift"> | string
+    outTime?: StringFilter<"Shift"> | string
+    cutoffTime?: StringNullableFilter<"Shift"> | string | null
+    workingHours?: StringNullableFilter<"Shift"> | string | null
+    status?: StringFilter<"Shift"> | string
+    createdAt?: DateTimeFilter<"Shift"> | Date | string
+    updatedAt?: DateTimeFilter<"Shift"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employees?: EmployeeListRelationFilter
+  }, "id" | "companyId_code">
+
+  export type ShiftOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    inTime?: SortOrder
+    outTime?: SortOrder
+    cutoffTime?: SortOrderInput | SortOrder
+    workingHours?: SortOrderInput | SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ShiftCountOrderByAggregateInput
+    _max?: ShiftMaxOrderByAggregateInput
+    _min?: ShiftMinOrderByAggregateInput
+  }
+
+  export type ShiftScalarWhereWithAggregatesInput = {
+    AND?: ShiftScalarWhereWithAggregatesInput | ShiftScalarWhereWithAggregatesInput[]
+    OR?: ShiftScalarWhereWithAggregatesInput[]
+    NOT?: ShiftScalarWhereWithAggregatesInput | ShiftScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Shift"> | string
+    companyId?: StringWithAggregatesFilter<"Shift"> | string
+    code?: StringWithAggregatesFilter<"Shift"> | string
+    name?: StringWithAggregatesFilter<"Shift"> | string
+    inTime?: StringWithAggregatesFilter<"Shift"> | string
+    outTime?: StringWithAggregatesFilter<"Shift"> | string
+    cutoffTime?: StringNullableWithAggregatesFilter<"Shift"> | string | null
+    workingHours?: StringNullableWithAggregatesFilter<"Shift"> | string | null
+    status?: StringWithAggregatesFilter<"Shift"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Shift"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Shift"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -32760,6 +34263,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -32790,6 +34294,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -32820,6 +34325,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -32850,6 +34356,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -33186,6 +34693,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -33194,6 +34711,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -33225,7 +34743,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -33254,6 +34783,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -33262,6 +34801,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -33293,7 +34833,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -33327,7 +34878,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33345,6 +34907,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33367,7 +34939,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35383,12 +36966,16 @@ export namespace Prisma {
     id?: string
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35402,12 +36989,16 @@ export namespace Prisma {
     employeeId?: string | null
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35417,12 +37008,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35436,12 +37031,16 @@ export namespace Prisma {
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35453,12 +37052,16 @@ export namespace Prisma {
     employeeId?: string | null
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35468,12 +37071,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35485,12 +37092,16 @@ export namespace Prisma {
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35643,6 +37254,107 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     themeMode?: StringFieldUpdateOperationsInput | string
     accentColor?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShiftCreateInput = {
+    id?: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutShiftsInput
+    employees?: EmployeeCreateNestedManyWithoutShiftRelInput
+  }
+
+  export type ShiftUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employees?: EmployeeUncheckedCreateNestedManyWithoutShiftRelInput
+  }
+
+  export type ShiftUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutShiftsNestedInput
+    employees?: EmployeeUpdateManyWithoutShiftRelNestedInput
+  }
+
+  export type ShiftUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employees?: EmployeeUncheckedUpdateManyWithoutShiftRelNestedInput
+  }
+
+  export type ShiftCreateManyInput = {
+    id?: string
+    companyId: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShiftUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShiftUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35806,6 +37518,12 @@ export namespace Prisma {
     none?: EmployeeLifecycleEventWhereInput
   }
 
+  export type ShiftListRelationFilter = {
+    every?: ShiftWhereInput
+    some?: ShiftWhereInput
+    none?: ShiftWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -35888,6 +37606,10 @@ export namespace Prisma {
   }
 
   export type EmployeeLifecycleEventOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ShiftOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -36252,6 +37974,11 @@ export namespace Prisma {
     isNot?: DesignationWhereInput | null
   }
 
+  export type ShiftNullableRelationFilter = {
+    is?: ShiftWhereInput | null
+    isNot?: ShiftWhereInput | null
+  }
+
   export type SalaryStructureNullableRelationFilter = {
     is?: SalaryStructureWhereInput | null
     isNot?: SalaryStructureWhereInput | null
@@ -36275,7 +38002,18 @@ export namespace Prisma {
     joiningDate?: SortOrder
     phone?: SortOrder
     shift?: SortOrder
+    shiftId?: SortOrder
     status?: SortOrder
+    panNumber?: SortOrder
+    aadharNumber?: SortOrder
+    uanNumber?: SortOrder
+    esicNumber?: SortOrder
+    drivingLicense?: SortOrder
+    passportNumber?: SortOrder
+    voterId?: SortOrder
+    kycStatus?: SortOrder
+    kycVerifiedAt?: SortOrder
+    kycVerifiedBy?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -36298,7 +38036,18 @@ export namespace Prisma {
     joiningDate?: SortOrder
     phone?: SortOrder
     shift?: SortOrder
+    shiftId?: SortOrder
     status?: SortOrder
+    panNumber?: SortOrder
+    aadharNumber?: SortOrder
+    uanNumber?: SortOrder
+    esicNumber?: SortOrder
+    drivingLicense?: SortOrder
+    passportNumber?: SortOrder
+    voterId?: SortOrder
+    kycStatus?: SortOrder
+    kycVerifiedAt?: SortOrder
+    kycVerifiedBy?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -36321,7 +38070,18 @@ export namespace Prisma {
     joiningDate?: SortOrder
     phone?: SortOrder
     shift?: SortOrder
+    shiftId?: SortOrder
     status?: SortOrder
+    panNumber?: SortOrder
+    aadharNumber?: SortOrder
+    uanNumber?: SortOrder
+    esicNumber?: SortOrder
+    drivingLicense?: SortOrder
+    passportNumber?: SortOrder
+    voterId?: SortOrder
+    kycStatus?: SortOrder
+    kycVerifiedAt?: SortOrder
+    kycVerifiedBy?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -37510,12 +39270,16 @@ export namespace Prisma {
     employeeId?: SortOrder
     title?: SortOrder
     category?: SortOrder
+    subCategory?: SortOrder
     filePath?: SortOrder
     fileName?: SortOrder
     fileType?: SortOrder
     fileSize?: SortOrder
     uploadedById?: SortOrder
     expiryDate?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrder
+    verifiedBy?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -37531,12 +39295,16 @@ export namespace Prisma {
     employeeId?: SortOrder
     title?: SortOrder
     category?: SortOrder
+    subCategory?: SortOrder
     filePath?: SortOrder
     fileName?: SortOrder
     fileType?: SortOrder
     fileSize?: SortOrder
     uploadedById?: SortOrder
     expiryDate?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrder
+    verifiedBy?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -37548,12 +39316,16 @@ export namespace Prisma {
     employeeId?: SortOrder
     title?: SortOrder
     category?: SortOrder
+    subCategory?: SortOrder
     filePath?: SortOrder
     fileName?: SortOrder
     fileType?: SortOrder
     fileSize?: SortOrder
     uploadedById?: SortOrder
     expiryDate?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrder
+    verifiedBy?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -37621,6 +39393,53 @@ export namespace Prisma {
     userId?: SortOrder
     themeMode?: SortOrder
     accentColor?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShiftCompanyIdCodeCompoundUniqueInput = {
+    companyId: string
+    code: string
+  }
+
+  export type ShiftCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    inTime?: SortOrder
+    outTime?: SortOrder
+    cutoffTime?: SortOrder
+    workingHours?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShiftMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    inTime?: SortOrder
+    outTime?: SortOrder
+    cutoffTime?: SortOrder
+    workingHours?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ShiftMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    code?: SortOrder
+    name?: SortOrder
+    inTime?: SortOrder
+    outTime?: SortOrder
+    cutoffTime?: SortOrder
+    workingHours?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -37765,6 +39584,13 @@ export namespace Prisma {
     connect?: EmployeeLifecycleEventWhereUniqueInput | EmployeeLifecycleEventWhereUniqueInput[]
   }
 
+  export type ShiftCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<ShiftCreateWithoutCompanyInput, ShiftUncheckedCreateWithoutCompanyInput> | ShiftCreateWithoutCompanyInput[] | ShiftUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ShiftCreateOrConnectWithoutCompanyInput | ShiftCreateOrConnectWithoutCompanyInput[]
+    createMany?: ShiftCreateManyCompanyInputEnvelope
+    connect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -37903,6 +39729,13 @@ export namespace Prisma {
     connectOrCreate?: EmployeeLifecycleEventCreateOrConnectWithoutCompanyInput | EmployeeLifecycleEventCreateOrConnectWithoutCompanyInput[]
     createMany?: EmployeeLifecycleEventCreateManyCompanyInputEnvelope
     connect?: EmployeeLifecycleEventWhereUniqueInput | EmployeeLifecycleEventWhereUniqueInput[]
+  }
+
+  export type ShiftUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<ShiftCreateWithoutCompanyInput, ShiftUncheckedCreateWithoutCompanyInput> | ShiftCreateWithoutCompanyInput[] | ShiftUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ShiftCreateOrConnectWithoutCompanyInput | ShiftCreateOrConnectWithoutCompanyInput[]
+    createMany?: ShiftCreateManyCompanyInputEnvelope
+    connect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -38197,6 +40030,20 @@ export namespace Prisma {
     deleteMany?: EmployeeLifecycleEventScalarWhereInput | EmployeeLifecycleEventScalarWhereInput[]
   }
 
+  export type ShiftUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<ShiftCreateWithoutCompanyInput, ShiftUncheckedCreateWithoutCompanyInput> | ShiftCreateWithoutCompanyInput[] | ShiftUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ShiftCreateOrConnectWithoutCompanyInput | ShiftCreateOrConnectWithoutCompanyInput[]
+    upsert?: ShiftUpsertWithWhereUniqueWithoutCompanyInput | ShiftUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: ShiftCreateManyCompanyInputEnvelope
+    set?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    disconnect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    delete?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    connect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    update?: ShiftUpdateWithWhereUniqueWithoutCompanyInput | ShiftUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: ShiftUpdateManyWithWhereWithoutCompanyInput | ShiftUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: ShiftScalarWhereInput | ShiftScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -38475,6 +40322,20 @@ export namespace Prisma {
     update?: EmployeeLifecycleEventUpdateWithWhereUniqueWithoutCompanyInput | EmployeeLifecycleEventUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: EmployeeLifecycleEventUpdateManyWithWhereWithoutCompanyInput | EmployeeLifecycleEventUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: EmployeeLifecycleEventScalarWhereInput | EmployeeLifecycleEventScalarWhereInput[]
+  }
+
+  export type ShiftUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<ShiftCreateWithoutCompanyInput, ShiftUncheckedCreateWithoutCompanyInput> | ShiftCreateWithoutCompanyInput[] | ShiftUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: ShiftCreateOrConnectWithoutCompanyInput | ShiftCreateOrConnectWithoutCompanyInput[]
+    upsert?: ShiftUpsertWithWhereUniqueWithoutCompanyInput | ShiftUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: ShiftCreateManyCompanyInputEnvelope
+    set?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    disconnect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    delete?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    connect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+    update?: ShiftUpdateWithWhereUniqueWithoutCompanyInput | ShiftUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: ShiftUpdateManyWithWhereWithoutCompanyInput | ShiftUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: ShiftScalarWhereInput | ShiftScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutRoleInput = {
@@ -38799,6 +40660,12 @@ export namespace Prisma {
     connect?: DesignationWhereUniqueInput
   }
 
+  export type ShiftCreateNestedOneWithoutEmployeesInput = {
+    create?: XOR<ShiftCreateWithoutEmployeesInput, ShiftUncheckedCreateWithoutEmployeesInput>
+    connectOrCreate?: ShiftCreateOrConnectWithoutEmployeesInput
+    connect?: ShiftWhereUniqueInput
+  }
+
   export type AttendanceCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -39005,6 +40872,16 @@ export namespace Prisma {
     delete?: DesignationWhereInput | boolean
     connect?: DesignationWhereUniqueInput
     update?: XOR<XOR<DesignationUpdateToOneWithWhereWithoutEmployeesInput, DesignationUpdateWithoutEmployeesInput>, DesignationUncheckedUpdateWithoutEmployeesInput>
+  }
+
+  export type ShiftUpdateOneWithoutEmployeesNestedInput = {
+    create?: XOR<ShiftCreateWithoutEmployeesInput, ShiftUncheckedCreateWithoutEmployeesInput>
+    connectOrCreate?: ShiftCreateOrConnectWithoutEmployeesInput
+    upsert?: ShiftUpsertWithoutEmployeesInput
+    disconnect?: ShiftWhereInput | boolean
+    delete?: ShiftWhereInput | boolean
+    connect?: ShiftWhereUniqueInput
+    update?: XOR<XOR<ShiftUpdateToOneWithWhereWithoutEmployeesInput, ShiftUpdateWithoutEmployeesInput>, ShiftUncheckedUpdateWithoutEmployeesInput>
   }
 
   export type AttendanceUpdateManyWithoutEmployeeNestedInput = {
@@ -40123,6 +42000,62 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPreferenceInput, UserUpdateWithoutPreferenceInput>, UserUncheckedUpdateWithoutPreferenceInput>
   }
 
+  export type CompanyCreateNestedOneWithoutShiftsInput = {
+    create?: XOR<CompanyCreateWithoutShiftsInput, CompanyUncheckedCreateWithoutShiftsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutShiftsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedManyWithoutShiftRelInput = {
+    create?: XOR<EmployeeCreateWithoutShiftRelInput, EmployeeUncheckedCreateWithoutShiftRelInput> | EmployeeCreateWithoutShiftRelInput[] | EmployeeUncheckedCreateWithoutShiftRelInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutShiftRelInput | EmployeeCreateOrConnectWithoutShiftRelInput[]
+    createMany?: EmployeeCreateManyShiftRelInputEnvelope
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+  }
+
+  export type EmployeeUncheckedCreateNestedManyWithoutShiftRelInput = {
+    create?: XOR<EmployeeCreateWithoutShiftRelInput, EmployeeUncheckedCreateWithoutShiftRelInput> | EmployeeCreateWithoutShiftRelInput[] | EmployeeUncheckedCreateWithoutShiftRelInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutShiftRelInput | EmployeeCreateOrConnectWithoutShiftRelInput[]
+    createMany?: EmployeeCreateManyShiftRelInputEnvelope
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+  }
+
+  export type CompanyUpdateOneRequiredWithoutShiftsNestedInput = {
+    create?: XOR<CompanyCreateWithoutShiftsInput, CompanyUncheckedCreateWithoutShiftsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutShiftsInput
+    upsert?: CompanyUpsertWithoutShiftsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutShiftsInput, CompanyUpdateWithoutShiftsInput>, CompanyUncheckedUpdateWithoutShiftsInput>
+  }
+
+  export type EmployeeUpdateManyWithoutShiftRelNestedInput = {
+    create?: XOR<EmployeeCreateWithoutShiftRelInput, EmployeeUncheckedCreateWithoutShiftRelInput> | EmployeeCreateWithoutShiftRelInput[] | EmployeeUncheckedCreateWithoutShiftRelInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutShiftRelInput | EmployeeCreateOrConnectWithoutShiftRelInput[]
+    upsert?: EmployeeUpsertWithWhereUniqueWithoutShiftRelInput | EmployeeUpsertWithWhereUniqueWithoutShiftRelInput[]
+    createMany?: EmployeeCreateManyShiftRelInputEnvelope
+    set?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    disconnect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    delete?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    update?: EmployeeUpdateWithWhereUniqueWithoutShiftRelInput | EmployeeUpdateWithWhereUniqueWithoutShiftRelInput[]
+    updateMany?: EmployeeUpdateManyWithWhereWithoutShiftRelInput | EmployeeUpdateManyWithWhereWithoutShiftRelInput[]
+    deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+  }
+
+  export type EmployeeUncheckedUpdateManyWithoutShiftRelNestedInput = {
+    create?: XOR<EmployeeCreateWithoutShiftRelInput, EmployeeUncheckedCreateWithoutShiftRelInput> | EmployeeCreateWithoutShiftRelInput[] | EmployeeUncheckedCreateWithoutShiftRelInput[]
+    connectOrCreate?: EmployeeCreateOrConnectWithoutShiftRelInput | EmployeeCreateOrConnectWithoutShiftRelInput[]
+    upsert?: EmployeeUpsertWithWhereUniqueWithoutShiftRelInput | EmployeeUpsertWithWhereUniqueWithoutShiftRelInput[]
+    createMany?: EmployeeCreateManyShiftRelInputEnvelope
+    set?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    disconnect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    delete?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+    update?: EmployeeUpdateWithWhereUniqueWithoutShiftRelInput | EmployeeUpdateWithWhereUniqueWithoutShiftRelInput[]
+    updateMany?: EmployeeUpdateManyWithWhereWithoutShiftRelInput | EmployeeUpdateManyWithWhereWithoutShiftRelInput[]
+    deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -40419,6 +42352,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutEmployeeInput
@@ -40426,6 +42369,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -40456,7 +42400,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -41198,12 +43153,16 @@ export namespace Prisma {
     id?: string
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41215,12 +43174,16 @@ export namespace Prisma {
     employeeId?: string | null
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41267,6 +43230,44 @@ export namespace Prisma {
 
   export type EmployeeLifecycleEventCreateManyCompanyInputEnvelope = {
     data: EmployeeLifecycleEventCreateManyCompanyInput | EmployeeLifecycleEventCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ShiftCreateWithoutCompanyInput = {
+    id?: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employees?: EmployeeCreateNestedManyWithoutShiftRelInput
+  }
+
+  export type ShiftUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employees?: EmployeeUncheckedCreateNestedManyWithoutShiftRelInput
+  }
+
+  export type ShiftCreateOrConnectWithoutCompanyInput = {
+    where: ShiftWhereUniqueInput
+    create: XOR<ShiftCreateWithoutCompanyInput, ShiftUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type ShiftCreateManyCompanyInputEnvelope = {
+    data: ShiftCreateManyCompanyInput | ShiftCreateManyCompanyInput[]
     skipDuplicates?: boolean
   }
 
@@ -41341,7 +43342,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFilter<"Employee"> | Date | string
     phone?: StringNullableFilter<"Employee"> | string | null
     shift?: StringFilter<"Employee"> | string
+    shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
+    panNumber?: StringNullableFilter<"Employee"> | string | null
+    aadharNumber?: StringNullableFilter<"Employee"> | string | null
+    uanNumber?: StringNullableFilter<"Employee"> | string | null
+    esicNumber?: StringNullableFilter<"Employee"> | string | null
+    drivingLicense?: StringNullableFilter<"Employee"> | string | null
+    passportNumber?: StringNullableFilter<"Employee"> | string | null
+    voterId?: StringNullableFilter<"Employee"> | string | null
+    kycStatus?: StringFilter<"Employee"> | string
+    kycVerifiedAt?: DateTimeNullableFilter<"Employee"> | Date | string | null
+    kycVerifiedBy?: StringNullableFilter<"Employee"> | string | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
   }
@@ -41958,12 +43970,16 @@ export namespace Prisma {
     employeeId?: StringNullableFilter<"Document"> | string | null
     title?: StringFilter<"Document"> | string
     category?: StringFilter<"Document"> | string
+    subCategory?: StringNullableFilter<"Document"> | string | null
     filePath?: StringFilter<"Document"> | string
     fileName?: StringFilter<"Document"> | string
     fileType?: StringFilter<"Document"> | string
     fileSize?: IntFilter<"Document"> | number
     uploadedById?: StringNullableFilter<"Document"> | string | null
     expiryDate?: DateTimeNullableFilter<"Document"> | Date | string | null
+    verificationStatus?: StringFilter<"Document"> | string
+    verifiedAt?: DateTimeNullableFilter<"Document"> | Date | string | null
+    verifiedBy?: StringNullableFilter<"Document"> | string | null
     status?: StringFilter<"Document"> | string
     createdAt?: DateTimeFilter<"Document"> | Date | string
     updatedAt?: DateTimeFilter<"Document"> | Date | string
@@ -41999,6 +44015,39 @@ export namespace Prisma {
     reason?: StringNullableFilter<"EmployeeLifecycleEvent"> | string | null
     approvedById?: StringNullableFilter<"EmployeeLifecycleEvent"> | string | null
     createdAt?: DateTimeFilter<"EmployeeLifecycleEvent"> | Date | string
+  }
+
+  export type ShiftUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: ShiftWhereUniqueInput
+    update: XOR<ShiftUpdateWithoutCompanyInput, ShiftUncheckedUpdateWithoutCompanyInput>
+    create: XOR<ShiftCreateWithoutCompanyInput, ShiftUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type ShiftUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: ShiftWhereUniqueInput
+    data: XOR<ShiftUpdateWithoutCompanyInput, ShiftUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type ShiftUpdateManyWithWhereWithoutCompanyInput = {
+    where: ShiftScalarWhereInput
+    data: XOR<ShiftUpdateManyMutationInput, ShiftUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type ShiftScalarWhereInput = {
+    AND?: ShiftScalarWhereInput | ShiftScalarWhereInput[]
+    OR?: ShiftScalarWhereInput[]
+    NOT?: ShiftScalarWhereInput | ShiftScalarWhereInput[]
+    id?: StringFilter<"Shift"> | string
+    companyId?: StringFilter<"Shift"> | string
+    code?: StringFilter<"Shift"> | string
+    name?: StringFilter<"Shift"> | string
+    inTime?: StringFilter<"Shift"> | string
+    outTime?: StringFilter<"Shift"> | string
+    cutoffTime?: StringNullableFilter<"Shift"> | string | null
+    workingHours?: StringNullableFilter<"Shift"> | string | null
+    status?: StringFilter<"Shift"> | string
+    createdAt?: DateTimeFilter<"Shift"> | Date | string
+    updatedAt?: DateTimeFilter<"Shift"> | Date | string
   }
 
   export type UserCreateWithoutRoleInput = {
@@ -42088,6 +44137,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -42117,6 +44167,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -42161,6 +44212,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -42168,6 +44229,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -42198,7 +44260,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -42308,6 +44381,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -42337,6 +44411,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -42393,6 +44468,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -42400,6 +44485,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -42430,7 +44516,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -42516,6 +44613,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDepartmentsInput = {
@@ -42545,6 +44643,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDepartmentsInput = {
@@ -42565,6 +44664,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -42572,6 +44681,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -42602,7 +44712,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -42702,6 +44823,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDepartmentsInput = {
@@ -42731,6 +44853,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutDepartmentRelInput = {
@@ -42792,6 +44915,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeesInput = {
@@ -42821,6 +44945,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeesInput = {
@@ -43001,6 +45126,39 @@ export namespace Prisma {
   export type DesignationCreateOrConnectWithoutEmployeesInput = {
     where: DesignationWhereUniqueInput
     create: XOR<DesignationCreateWithoutEmployeesInput, DesignationUncheckedCreateWithoutEmployeesInput>
+  }
+
+  export type ShiftCreateWithoutEmployeesInput = {
+    id?: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutShiftsInput
+  }
+
+  export type ShiftUncheckedCreateWithoutEmployeesInput = {
+    id?: string
+    companyId: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ShiftCreateOrConnectWithoutEmployeesInput = {
+    where: ShiftWhereUniqueInput
+    create: XOR<ShiftCreateWithoutEmployeesInput, ShiftUncheckedCreateWithoutEmployeesInput>
   }
 
   export type AttendanceCreateWithoutEmployeeInput = {
@@ -43442,12 +45600,16 @@ export namespace Prisma {
     id?: string
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -43459,12 +45621,16 @@ export namespace Prisma {
     companyId: string
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -43552,6 +45718,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeesInput = {
@@ -43581,6 +45748,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -43783,6 +45951,45 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     level?: IntFieldUpdateOperationsInput | number
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShiftUpsertWithoutEmployeesInput = {
+    update: XOR<ShiftUpdateWithoutEmployeesInput, ShiftUncheckedUpdateWithoutEmployeesInput>
+    create: XOR<ShiftCreateWithoutEmployeesInput, ShiftUncheckedCreateWithoutEmployeesInput>
+    where?: ShiftWhereInput
+  }
+
+  export type ShiftUpdateToOneWithWhereWithoutEmployeesInput = {
+    where?: ShiftWhereInput
+    data: XOR<ShiftUpdateWithoutEmployeesInput, ShiftUncheckedUpdateWithoutEmployeesInput>
+  }
+
+  export type ShiftUpdateWithoutEmployeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutShiftsNestedInput
+  }
+
+  export type ShiftUncheckedUpdateWithoutEmployeesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44038,6 +46245,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancesInput = {
@@ -44067,6 +46275,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancesInput = {
@@ -44087,6 +46296,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -44095,6 +46314,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
@@ -44125,7 +46345,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
@@ -44183,6 +46414,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancesInput = {
@@ -44212,6 +46444,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancesInput = {
@@ -44238,6 +46471,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -44246,6 +46489,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
@@ -44276,7 +46520,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -44318,6 +46573,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveBalancesInput = {
@@ -44347,6 +46603,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveBalancesInput = {
@@ -44367,6 +46624,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -44375,6 +46642,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
@@ -44405,7 +46673,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -44463,6 +46742,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -44492,6 +46772,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveBalancesInput = {
@@ -44518,6 +46799,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -44526,6 +46817,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
@@ -44556,7 +46848,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -44598,6 +46901,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeavesInput = {
@@ -44627,6 +46931,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeavesInput = {
@@ -44647,6 +46952,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -44655,6 +46970,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
     payslips?: PayslipCreateNestedManyWithoutEmployeeInput
@@ -44685,7 +47001,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -44743,6 +47070,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeavesInput = {
@@ -44772,6 +47100,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveRequestsInput = {
@@ -44798,6 +47127,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -44806,6 +47145,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
     payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
@@ -44836,7 +47176,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -44878,6 +47229,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPayslipsInput = {
@@ -44907,6 +47259,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPayslipsInput = {
@@ -44927,6 +47280,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -44935,6 +47298,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -44965,7 +47329,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -45049,6 +47424,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPayslipsInput = {
@@ -45078,6 +47454,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPayslipsInput = {
@@ -45104,6 +47481,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -45112,6 +47499,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -45142,7 +47530,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -45212,6 +47611,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructuresInput = {
@@ -45241,6 +47641,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructuresInput = {
@@ -45261,6 +47662,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -45269,6 +47680,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -45299,7 +47711,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -45357,6 +47780,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructuresInput = {
@@ -45386,6 +47810,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureInput = {
@@ -45412,6 +47837,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -45420,6 +47855,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -45450,7 +47886,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -45492,6 +47939,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLoansInput = {
@@ -45521,6 +47969,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLoansInput = {
@@ -45541,6 +47990,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -45549,6 +48008,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -45579,7 +48039,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -45663,6 +48134,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLoansInput = {
@@ -45692,6 +48164,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLoansInput = {
@@ -45718,6 +48191,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -45726,6 +48209,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -45756,7 +48240,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -46046,6 +48541,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobsInput = {
@@ -46075,6 +48571,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobsInput = {
@@ -46166,6 +48663,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobsInput = {
@@ -46195,6 +48693,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithWhereUniqueWithoutJobOpeningInput = {
@@ -46240,6 +48739,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidatesInput = {
@@ -46269,6 +48769,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidatesInput = {
@@ -46349,6 +48850,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidatesInput = {
@@ -46378,6 +48880,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobOpeningUpsertWithoutCandidatesInput = {
@@ -46448,6 +48951,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutExpensesInput = {
@@ -46477,6 +48981,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutExpensesInput = {
@@ -46497,6 +49002,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -46505,6 +49020,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -46535,7 +49051,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -46593,6 +49120,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutExpensesInput = {
@@ -46622,6 +49150,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutExpensesInput = {
@@ -46648,6 +49177,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -46656,6 +49195,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -46686,7 +49226,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -46728,6 +49279,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAssetsInput = {
@@ -46757,6 +49309,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAssetsInput = {
@@ -46777,6 +49330,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -46785,6 +49348,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -46815,7 +49379,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -46873,6 +49448,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAssetsInput = {
@@ -46902,6 +49478,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssetsInput = {
@@ -46928,6 +49505,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -46936,6 +49523,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -46966,7 +49554,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -47008,6 +49607,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutTasksInput = {
@@ -47037,6 +49637,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutTasksInput = {
@@ -47057,6 +49658,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -47065,6 +49676,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -47095,7 +49707,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -47179,6 +49802,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutTasksInput = {
@@ -47208,6 +49832,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssignedTasksInput = {
@@ -47234,6 +49859,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -47242,6 +49877,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -47272,7 +49908,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -47430,6 +50077,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAuditLogsInput = {
@@ -47459,6 +50107,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAuditLogsInput = {
@@ -47543,6 +50192,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAuditLogsInput = {
@@ -47572,6 +50222,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutAuditLogsInput = {
@@ -47646,6 +50297,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBranchesInput = {
@@ -47675,6 +50327,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBranchesInput = {
@@ -47695,6 +50348,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -47702,6 +50365,7 @@ export namespace Prisma {
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -47732,7 +50396,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -47796,6 +50471,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBranchesInput = {
@@ -47825,6 +50501,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutBranchRelInput = {
@@ -47870,6 +50547,7 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutWorkingSitesInput = {
@@ -47899,6 +50577,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutWorkingSitesInput = {
@@ -47919,6 +50598,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -47926,6 +50615,7 @@ export namespace Prisma {
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -47956,7 +50646,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -48020,6 +50721,7 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutWorkingSitesInput = {
@@ -48049,6 +50751,7 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutWorkingSiteRelInput = {
@@ -48094,6 +50797,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDesignationsInput = {
@@ -48123,6 +50827,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDesignationsInput = {
@@ -48178,6 +50883,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -48185,6 +50900,7 @@ export namespace Prisma {
     departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -48215,7 +50931,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -48279,6 +51006,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDesignationsInput = {
@@ -48308,6 +51036,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type DepartmentUpsertWithoutDesignationsInput = {
@@ -48394,6 +51123,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -48423,6 +51153,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -48443,6 +51174,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -48451,6 +51192,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -48481,7 +51223,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -48539,6 +51292,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -48568,6 +51322,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDocumentsInput = {
@@ -48594,6 +51349,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -48602,6 +51367,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -48632,7 +51398,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -48674,6 +51451,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLifecycleEventsInput = {
@@ -48703,6 +51481,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLifecycleEventsInput = {
@@ -48723,6 +51502,16 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutEmployeesInput
@@ -48731,6 +51520,7 @@ export namespace Prisma {
     branchRel?: BranchCreateNestedOneWithoutEmployeesInput
     workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
     designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
     attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
     leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
     leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
@@ -48761,7 +51551,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
@@ -48819,6 +51620,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -48848,6 +51650,7 @@ export namespace Prisma {
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLifecycleEventsInput = {
@@ -48874,6 +51677,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -48882,6 +51695,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -48912,7 +51726,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -49011,6 +51836,256 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
   }
 
+  export type CompanyCreateWithoutShiftsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutShiftsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutShiftsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutShiftsInput, CompanyUncheckedCreateWithoutShiftsInput>
+  }
+
+  export type EmployeeCreateWithoutShiftRelInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutShiftRelInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutShiftRelInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutShiftRelInput, EmployeeUncheckedCreateWithoutShiftRelInput>
+  }
+
+  export type EmployeeCreateManyShiftRelInputEnvelope = {
+    data: EmployeeCreateManyShiftRelInput | EmployeeCreateManyShiftRelInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompanyUpsertWithoutShiftsInput = {
+    update: XOR<CompanyUpdateWithoutShiftsInput, CompanyUncheckedUpdateWithoutShiftsInput>
+    create: XOR<CompanyCreateWithoutShiftsInput, CompanyUncheckedCreateWithoutShiftsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutShiftsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutShiftsInput, CompanyUncheckedUpdateWithoutShiftsInput>
+  }
+
+  export type CompanyUpdateWithoutShiftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutShiftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithWhereUniqueWithoutShiftRelInput = {
+    where: EmployeeWhereUniqueInput
+    update: XOR<EmployeeUpdateWithoutShiftRelInput, EmployeeUncheckedUpdateWithoutShiftRelInput>
+    create: XOR<EmployeeCreateWithoutShiftRelInput, EmployeeUncheckedCreateWithoutShiftRelInput>
+  }
+
+  export type EmployeeUpdateWithWhereUniqueWithoutShiftRelInput = {
+    where: EmployeeWhereUniqueInput
+    data: XOR<EmployeeUpdateWithoutShiftRelInput, EmployeeUncheckedUpdateWithoutShiftRelInput>
+  }
+
+  export type EmployeeUpdateManyWithWhereWithoutShiftRelInput = {
+    where: EmployeeScalarWhereInput
+    data: XOR<EmployeeUpdateManyMutationInput, EmployeeUncheckedUpdateManyWithoutShiftRelInput>
+  }
+
   export type UserCreateManyCompanyInput = {
     id?: string
     roleId: number
@@ -49042,7 +52117,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -49319,12 +52405,16 @@ export namespace Prisma {
     employeeId?: string | null
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49340,6 +52430,19 @@ export namespace Prisma {
     reason?: string | null
     approvedById?: string | null
     createdAt?: Date | string
+  }
+
+  export type ShiftCreateManyCompanyInput = {
+    id?: string
+    code: string
+    name: string
+    inTime: string
+    outTime: string
+    cutoffTime?: string | null
+    workingHours?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type UserUpdateWithoutCompanyInput = {
@@ -49403,6 +52506,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
@@ -49410,6 +52523,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -49440,7 +52554,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -49473,7 +52598,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -50301,12 +53437,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50318,12 +53458,16 @@ export namespace Prisma {
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50334,12 +53478,16 @@ export namespace Prisma {
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50379,6 +53527,47 @@ export namespace Prisma {
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ShiftUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employees?: EmployeeUpdateManyWithoutShiftRelNestedInput
+  }
+
+  export type ShiftUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employees?: EmployeeUncheckedUpdateManyWithoutShiftRelNestedInput
+  }
+
+  export type ShiftUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    inTime?: StringFieldUpdateOperationsInput | string
+    outTime?: StringFieldUpdateOperationsInput | string
+    cutoffTime?: NullableStringFieldUpdateOperationsInput | string | null
+    workingHours?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserCreateManyRoleInput = {
@@ -50500,7 +53689,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -50530,6 +53730,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -50537,6 +53747,7 @@ export namespace Prisma {
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -50567,7 +53778,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -50600,7 +53822,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -50794,12 +54027,16 @@ export namespace Prisma {
     companyId: string
     title: string
     category: string
+    subCategory?: string | null
     filePath: string
     fileName: string
     fileType: string
     fileSize?: number
     uploadedById?: string | null
     expiryDate?: Date | string | null
+    verificationStatus?: string
+    verifiedAt?: Date | string | null
+    verifiedBy?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -51265,12 +54502,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -51282,12 +54523,16 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -51298,12 +54543,16 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     category?: StringFieldUpdateOperationsInput | string
+    subCategory?: NullableStringFieldUpdateOperationsInput | string | null
     filePath?: StringFieldUpdateOperationsInput | string
     fileName?: StringFieldUpdateOperationsInput | string
     fileType?: StringFieldUpdateOperationsInput | string
     fileSize?: IntFieldUpdateOperationsInput | number
     uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
     expiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -51530,7 +54779,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -51548,6 +54808,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -51555,6 +54825,7 @@ export namespace Prisma {
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -51585,7 +54856,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -51618,7 +54900,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -51640,7 +54933,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -51658,6 +54962,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -51665,6 +54979,7 @@ export namespace Prisma {
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -51695,7 +55010,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -51728,7 +55054,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -51750,7 +55087,18 @@ export namespace Prisma {
     joiningDate?: Date | string
     phone?: string | null
     shift?: string
+    shiftId?: string | null
     status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -51768,6 +55116,16 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
@@ -51775,6 +55133,7 @@ export namespace Prisma {
     departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
     branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
     workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
     attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
     leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
     leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
@@ -51805,7 +55164,18 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -51838,7 +55208,172 @@ export namespace Prisma {
     joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeCreateManyShiftRelInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeUpdateWithoutShiftRelInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutShiftRelInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateManyWithoutShiftRelInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -51896,6 +55431,10 @@ export namespace Prisma {
      * @deprecated Use DesignationCountOutputTypeDefaultArgs instead
      */
     export type DesignationCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = DesignationCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ShiftCountOutputTypeDefaultArgs instead
+     */
+    export type ShiftCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShiftCountOutputTypeDefaultArgs<ExtArgs>
     /**
      * @deprecated Use CompanyDefaultArgs instead
      */
@@ -51996,6 +55535,10 @@ export namespace Prisma {
      * @deprecated Use UserPreferenceDefaultArgs instead
      */
     export type UserPreferenceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = UserPreferenceDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use ShiftDefaultArgs instead
+     */
+    export type ShiftArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShiftDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

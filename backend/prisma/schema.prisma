@@ -38,6 +38,7 @@ model Company {
   designations Designation[]
   documents   Document[]
   lifecycleEvents EmployeeLifecycleEvent[]
+  shifts      Shift[]
 
   @@map("companies")
 }
@@ -121,7 +122,18 @@ model Employee {
   joiningDate         DateTime       @default(now())
   phone               String?        @db.VarChar(30)
   shift               String         @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
+  shiftId             String?
   status              String         @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
+  panNumber           String?        @db.VarChar(30)
+  aadharNumber        String?        @db.VarChar(30)
+  uanNumber           String?        @db.VarChar(30)
+  esicNumber          String?        @db.VarChar(30)
+  drivingLicense      String?        @db.VarChar(30)
+  passportNumber      String?        @db.VarChar(30)
+  voterId             String?        @db.VarChar(30)
+  kycStatus           String         @default("pending") @db.VarChar(30) // pending, verified, rejected
+  kycVerifiedAt       DateTime?
+  kycVerifiedBy       String?        @db.VarChar(100)
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
@@ -131,6 +143,7 @@ model Employee {
   branchRel           Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull)
   workingSiteRel      WorkingSite?   @relation(fields: [workingSiteId], references: [id], onDelete: SetNull)
   designationRel      Designation?   @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  shiftRel            Shift?         @relation(fields: [shiftId], references: [id], onDelete: SetNull)
   attendances         Attendance[]
   leaveRequests       LeaveRequest[]
   leaveBalances       LeaveBalance[]
@@ -568,14 +581,18 @@ model Document {
   companyId    String
   employeeId   String?
   title        String    @db.VarChar(150)
-  category     String    @db.VarChar(50) // offer_letter, appointment_letter, relieving_letter, experience_letter, kyc, policy, tax
-  filePath     String    @db.Text
-  fileName     String    @db.VarChar(255)
-  fileType     String    @db.VarChar(50) // application/pdf, image/png, image/jpeg
-  fileSize     Int       @default(0) // bytes
-  uploadedById String?   @db.VarChar(100)
-  expiryDate   DateTime? @db.Date
-  status       String    @default("active") @db.VarChar(50)
+  category            String    @db.VarChar(50) // offer_letter, appointment_letter, relieving_letter, experience_letter, kyc, policy, tax
+  subCategory         String?   @db.VarChar(50) // pan_proof, aadhar_proof, uan_proof, esic_proof, bank_proof, other
+  filePath            String    @db.Text
+  fileName            String    @db.VarChar(255)
+  fileType            String    @db.VarChar(50) // application/pdf, image/png, image/jpeg
+  fileSize            Int       @default(0) // bytes
+  uploadedById        String?   @db.VarChar(100)
+  expiryDate          DateTime? @db.Date
+  verificationStatus  String    @default("pending") @db.VarChar(30) // pending, verified, rejected
+  verifiedAt          DateTime?
+  verifiedBy          String?   @db.VarChar(100)
+  status              String    @default("active") @db.VarChar(50)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -623,4 +640,25 @@ model UserPreference {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_preferences")
+}
+
+model Shift {
+  id           String     @id @default(uuid())
+  companyId    String
+  code         String     @db.VarChar(50)
+  name         String     @db.VarChar(100)
+  inTime       String     @db.VarChar(30)
+  outTime      String     @db.VarChar(30)
+  cutoffTime   String?    @db.VarChar(30)
+  workingHours String?    @db.VarChar(30)
+  status       String     @default("active") @db.VarChar(50)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  company      Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees    Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("shifts")
 }

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ShiftItem } from '../types/hrms';
 
 // In production, default to relative '/api/v1' to work seamlessly across domains (e.g. https://cmkhr.com)
 export const API_BASE_URL =
@@ -63,14 +64,28 @@ export interface BackendEmployee {
   designation: string;
   branch: string;
   reporting_manager: string;
+  reporting_manager_id?: string;
+  reportingManagerId?: string;
   joining_date: string;
   phone: string;
   shift: string;
+  shiftId?: string;
   status: string;
   role: string;
   workingSite?: string;
   workingSiteId?: string;
   salaryStructure?: any;
+  panNumber?: string;
+  aadharNumber?: string;
+  uanNumber?: string;
+  esicNumber?: string;
+  drivingLicense?: string;
+  passportNumber?: string;
+  voterId?: string;
+  kycStatus?: 'pending' | 'verified' | 'rejected';
+  kycVerifiedAt?: string;
+  kycVerifiedBy?: string;
+  documents?: any[];
 }
 
 export const authService = {
@@ -155,6 +170,36 @@ export const workingSiteService = {
 
   async createWorkingSite(payload: { name: string; code?: string; type?: string; address?: string }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/working-sites', payload);
+    return response.data;
+  },
+};
+
+export const shiftService = {
+  async getShifts(): Promise<ApiResponse<ShiftItem[]>> {
+    const response = await api.get<ApiResponse<ShiftItem[]>>('/shifts');
+    return response.data;
+  },
+
+  async createShift(payload: {
+    code: string;
+    name: string;
+    inTime: string;
+    outTime: string;
+    cutoffTime?: string;
+    workingHours?: number;
+    status?: 'active' | 'inactive';
+  }): Promise<ApiResponse<ShiftItem>> {
+    const response = await api.post<ApiResponse<ShiftItem>>('/shifts', payload);
+    return response.data;
+  },
+
+  async updateShift(id: string, payload: Partial<ShiftItem>): Promise<ApiResponse<ShiftItem>> {
+    const response = await api.put<ApiResponse<ShiftItem>>(`/shifts/${id}`, payload);
+    return response.data;
+  },
+
+  async deleteShift(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/shifts/${id}`);
     return response.data;
   },
 };
@@ -491,6 +536,10 @@ export const documentService = {
     return response.data;
   },
 
+  async uploadDocument(formData: FormData): Promise<ApiResponse<any>> {
+    return this.upload(formData);
+  },
+
   async getDocuments(params?: { category?: string; employeeId?: string }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/documents', { params });
     return response.data;
@@ -511,8 +560,22 @@ export const documentService = {
     return response.data;
   },
 
+  async verifyDocument(id: string, status: 'verified' | 'rejected' | 'pending'): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/documents/${id}/verify`, { status });
+    return response.data;
+  },
+
+  async deleteDocument(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/documents/${id}`);
+    return response.data;
+  },
+
   getDownloadUrl(id: string): string {
     return `${API_BASE_URL}/documents/${id}/download`;
+  },
+
+  getViewUrl(id: string): string {
+    return `${API_BASE_URL}/documents/${id}/view`;
   },
 };
 
