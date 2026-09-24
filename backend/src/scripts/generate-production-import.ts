@@ -71,7 +71,7 @@ export async function generateAll() {
   const wbEmp = XLSX.readFile(empFile);
   const wsEmp = wbEmp.Sheets[wbEmp.SheetNames[0]];
   const empRows = XLSX.utils.sheet_to_json<any[]>(wsEmp, { header: 1 });
-  const empHeader = empRows[1].map((h) => cleanStr(h));
+  const empHeader = ((empRows[1] as any[]) || []).map((h: any) => cleanStr(h));
 
   const empMap = new Map<string, any>();
   for (let i = 2; i < empRows.length; i++) {
@@ -79,7 +79,7 @@ export async function generateAll() {
     if (!row || !row[1]) continue;
     const code = cleanStr(row[1]);
     const obj: Record<string, any> = {};
-    empHeader.forEach((h, idx) => {
+    empHeader.forEach((h: any, idx: number) => {
       if (h) obj[h] = row[idx] !== undefined ? row[idx] : null;
     });
 

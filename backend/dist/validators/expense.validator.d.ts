@@ -33,7 +33,7 @@ export declare const createTaskSchema: z.ZodObject<{
     assignedToId: string;
     description?: string | undefined;
     dueDate?: string | undefined;
-    taskType?: "task" | "approval_request" | "review_request" | "delegation" | undefined;
+    taskType?: "task" | "review_request" | "approval_request" | "delegation" | undefined;
     reviewerId?: string | undefined;
     subtasks?: string[] | undefined;
 }, {
@@ -42,7 +42,7 @@ export declare const createTaskSchema: z.ZodObject<{
     assignedToId: string;
     description?: string | undefined;
     dueDate?: string | undefined;
-    taskType?: "task" | "approval_request" | "review_request" | "delegation" | undefined;
+    taskType?: "task" | "review_request" | "approval_request" | "delegation" | undefined;
     reviewerId?: string | undefined;
     subtasks?: string[] | undefined;
 }>;
