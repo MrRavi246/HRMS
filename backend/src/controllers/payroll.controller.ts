@@ -1,12 +1,14 @@
 import { Request, Response } from 'express';
 import { PayrollService } from '../services/payroll.service.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 
 export class PayrollController {
   static async getPayslips(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.role === 'employee' ? req.user!.employee?.id : (req.query.employeeId as string);
+      const target = (req.query.employeeId as string) || (req.user!.role === 'employee' ? req.user!.employee?.id || req.user!.id : undefined);
+      const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
       const month = req.query.month as string;
       const year = req.query.year ? Number(req.query.year) : undefined;
       const status = req.query.status as string;

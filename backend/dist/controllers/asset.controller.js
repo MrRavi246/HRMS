@@ -1,10 +1,12 @@
 import { AssetService } from '../services/asset.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 export class AssetController {
     static async getAssets(req, res) {
         try {
             const companyId = req.user.companyId;
-            const employeeId = req.user.role === 'employee' ? req.user.employee?.id : req.query.employeeId;
+            const target = req.query.employeeId || (req.user.role === 'employee' ? req.user.employee?.id || req.user.id : undefined);
+            const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
             const category = req.query.category;
             const status = req.query.status;
             const assets = await AssetService.getAssets(companyId, { employeeId, category, status });
@@ -17,6 +19,11 @@ export class AssetController {
     static async create(req, res) {
         try {
             const companyId = req.user.companyId;
+            if (req.body.employeeId) {
+                const resolved = await resolveEmployeeId(companyId, req.body.employeeId);
+                if (resolved)
+                    req.body.employeeId = resolved;
+            }
             const asset = await AssetService.createAsset(companyId, req.body);
             return sendSuccess(res, asset, 'Asset registered successfully in inventory', 201);
         }
@@ -28,7 +35,12 @@ export class AssetController {
         try {
             const companyId = req.user.companyId;
             const assetId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-            const { employeeId } = req.body;
+            let employeeId = req.body.employeeId;
+            if (employeeId) {
+                const resolved = await resolveEmployeeId(companyId, employeeId);
+                if (resolved)
+                    employeeId = resolved;
+            }
             const updated = await AssetService.assignAsset(companyId, assetId, employeeId);
             return sendSuccess(res, updated, 'Asset allocation updated successfully');
         }

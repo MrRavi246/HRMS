@@ -1,12 +1,14 @@
 import { Request, Response } from 'express';
 import { ExpenseService } from '../services/expense.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 
 export class ExpenseController {
   static async getClaims(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.role === 'employee' ? req.user!.employee?.id : undefined;
+      const target = (req.query.employeeId as string) || (req.user!.role === 'employee' ? req.user!.employee?.id || req.user!.id : undefined);
+      const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
 
       const claims = await ExpenseService.getClaims(companyId, employeeId);
       return sendSuccess(res, claims, 'Expense claims retrieved successfully');
@@ -18,7 +20,8 @@ export class ExpenseController {
   static async submit(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.employee?.id;
+      const target = (req.body.employeeId as string) || req.user!.employee?.id || req.user!.id;
+      const employeeId = await resolveEmployeeId(companyId, target);
 
       if (!employeeId) {
         return sendError(res, 'No employee record linked to account', 400);

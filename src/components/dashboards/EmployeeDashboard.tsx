@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   Clock,
@@ -33,16 +33,28 @@ import {
   Calculator,
   Info,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Wallet,
   X,
   IndianRupee,
+  RefreshCw,
+  TrendingUp,
+  CalendarDays,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { normalizeDeptName } from '../../utils/employeeScoping';
-import { attendanceService } from '../../services/api';
+import {
+  attendanceService,
+  leaveService,
+  taskService,
+  assetService,
+  expenseService,
+  payrollService,
+} from '../../services/api';
 import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
 
 export const EmployeeDashboard: React.FC = () => {
@@ -69,36 +81,205 @@ export const EmployeeDashboard: React.FC = () => {
   const [dirDept, setDirDept] = useState('all');
   const [colleagueScope, setColleagueScope] = useState<'my_department' | 'all'>('my_department');
   const [myStats, setMyStats] = useState<any>(null);
+  const [statsLoading, setStatsLoading] = useState(false);
   const [showSalaryBreakdownModal, setShowSalaryBreakdownModal] = useState(false);
+  const [showAttendanceSheet, setShowAttendanceSheet] = useState(false);
+  const [salaryViewMode, setSalaryViewMode] = useState<'accrued' | 'projected'>('accrued');
 
-  // Fetch authoritative personal attendance & salary stats from backend
-  useEffect(() => {
-    let isMounted = true;
-    attendanceService
-      .getMyStats()
-      .then((res) => {
-        if (isMounted && res?.data) {
-          setMyStats(res.data);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      isMounted = false;
-    };
+  // Backend dynamic data stores for current employee
+  const [customTasks, setCustomTasks] = useState<any[] | null>(null);
+  const [customAssets, setCustomAssets] = useState<any[] | null>(null);
+  const [customExpenses, setCustomExpenses] = useState<any[] | null>(null);
+  const [customLeaves, setCustomLeaves] = useState<any[] | null>(null);
+  const [customBalances, setCustomBalances] = useState<any[] | null>(null);
+  const [customPayslips, setCustomPayslips] = useState<any[] | null>(null);
+
+  // Fetch authoritative personal attendance, salary stats, leaves, tasks, assets, expenses & payslips from backend
+  const fetchDashboardData = useCallback(async () => {
+    setStatsLoading(true);
+    const empTarget = currentUser.employeeCode || currentUser.id;
+    try {
+      const [statsRes, leaveBalRes, leaveReqRes, tasksRes, assetsRes, expensesRes, payslipsRes] =
+        await Promise.allSettled([
+          attendanceService.getMyStats({ employeeId: empTarget }),
+          leaveService.getBalances({ employeeId: empTarget }),
+          leaveService.getRequests({ employeeId: empTarget }),
+          taskService.getTasks({ employeeId: empTarget }),
+          assetService.getAssets({ employeeId: empTarget }),
+          expenseService.getClaims({ employeeId: empTarget }),
+          payrollService.getPayslips({ employeeId: empTarget }),
+        ]);
+
+      if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
+        setMyStats(statsRes.value.data);
+      }
+      if (leaveBalRes.status === 'fulfilled' && leaveBalRes.value?.data && leaveBalRes.value.data.length > 0) {
+        setCustomBalances(leaveBalRes.value.data);
+      }
+      if (leaveReqRes.status === 'fulfilled' && leaveReqRes.value?.data && leaveReqRes.value.data.length > 0) {
+        setCustomLeaves(leaveReqRes.value.data);
+      }
+      if (tasksRes.status === 'fulfilled' && tasksRes.value?.data && tasksRes.value.data.length > 0) {
+        setCustomTasks(tasksRes.value.data);
+      }
+      if (assetsRes.status === 'fulfilled' && assetsRes.value?.data && assetsRes.value.data.length > 0) {
+        setCustomAssets(assetsRes.value.data);
+      }
+      if (expensesRes.status === 'fulfilled' && expensesRes.value?.data && expensesRes.value.data.length > 0) {
+        setCustomExpenses(expensesRes.value.data);
+      }
+      if (payslipsRes.status === 'fulfilled' && payslipsRes.value?.data && payslipsRes.value.data.length > 0) {
+        setCustomPayslips(payslipsRes.value.data);
+      }
+    } catch (err) {
+      console.warn('Dashboard data fetch error:', err);
+    } finally {
+      setStatsLoading(false);
+    }
   }, [currentUser.employeeCode, currentUser.id]);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [fetchDashboardData, isCheckedIn]);
+
+  const effectiveTasks = customTasks || tasks;
+  const effectiveAssets = customAssets || assets;
+  const effectiveExpenses = customExpenses || expenseClaims;
+  const effectiveLeaves = customLeaves || leaveRequests;
+  const effectiveBalances = customBalances || leaveBalances;
+  const effectivePayslips = customPayslips || payslips;
 
   // Compute live current month attendance metrics and salary according to attendance
   const attMetrics = useMemo(() => {
-    return calculateEmployeeAttendanceSalary(currentUser, attendanceRecords, leaveRequests, myStats);
-  }, [currentUser, attendanceRecords, leaveRequests, myStats]);
+    return calculateEmployeeAttendanceSalary(
+      currentUser,
+      attendanceRecords,
+      effectiveLeaves,
+      myStats,
+      isCheckedIn
+    );
+  }, [currentUser, attendanceRecords, effectiveLeaves, myStats, isCheckedIn]);
 
-  const myLeaves = leaveRequests.filter(
-    (r) => r.employeeId === currentUser.employeeCode || r.employeeName === currentUser.name
-  );
-  const totalAvailableLeaves = leaveBalances.reduce((sum, b) => sum + b.remaining, 0);
-  const myExpenses = expenseClaims.filter((e) => e.submittedBy === currentUser.name);
-  const myTasks = tasks.filter((t) => t.assignedTo === currentUser.name);
-  const latestPayslip = payslips[0];
+  const myLeaves = useMemo(() => {
+    const name = (currentUser.name || '').toLowerCase();
+    const code = (currentUser.employeeCode || '').toLowerCase();
+    const id = (currentUser.id || '').toLowerCase();
+    return effectiveLeaves.filter((r) => {
+      const empName = (r.employeeName || '').toLowerCase();
+      const empId = (r.employeeId || '').toLowerCase();
+      return (
+        empName === name ||
+        (code && (empId === code || empId === `emp-cmk-${code}`)) ||
+        empId === id
+      );
+    });
+  }, [effectiveLeaves, currentUser]);
+
+  const primaryLeaveBalance = useMemo(() => {
+    return (
+      effectiveBalances[0] || {
+        type: 'LEAVE',
+        name: 'Monthly Leave (1.5 Days/Mo)',
+        allocated: 18,
+        accruedYTD: Math.round((new Date().getMonth() + 1) * 1.5 * 10) / 10,
+        monthlyAccrual: 1.5,
+        used: 0,
+        pending: 0,
+        remaining: Math.round((new Date().getMonth() + 1) * 1.5 * 10) / 10,
+      }
+    );
+  }, [effectiveBalances]);
+
+  const totalAvailableLeaves = useMemo(() => {
+    return effectiveBalances.length > 0
+      ? effectiveBalances.reduce((sum, b) => sum + (Number(b.remaining) || 0), 0)
+      : primaryLeaveBalance.remaining;
+  }, [effectiveBalances, primaryLeaveBalance]);
+
+  const myExpenses = useMemo(() => {
+    const name = (currentUser.name || '').toLowerCase();
+    const code = (currentUser.employeeCode || '').toLowerCase();
+    const id = (currentUser.id || '').toLowerCase();
+    return effectiveExpenses.filter((e) => {
+      const subBy = (e.submittedBy || '').toLowerCase();
+      const empId = ((e as any).employeeId || '').toLowerCase();
+      return (
+        subBy === name ||
+        (code && (empId === code || empId === `emp-cmk-${code}`)) ||
+        empId === id
+      );
+    });
+  }, [effectiveExpenses, currentUser]);
+
+  const totalExpensesClaimed = useMemo(() => {
+    return myExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  }, [myExpenses]);
+
+  const myTasks = useMemo(() => {
+    const name = (currentUser.name || '').toLowerCase();
+    const code = (currentUser.employeeCode || '').toLowerCase();
+    const id = (currentUser.id || '').toLowerCase();
+    return effectiveTasks.filter((t) => {
+      const assigned = (t.assignedTo || '').toLowerCase();
+      const assignedId = ((t as any).assignedToId || '').toLowerCase();
+      const created = (t.createdBy || '').toLowerCase();
+      return (
+        assigned === name ||
+        (code && (assigned.includes(code) || assignedId === code || assignedId === `emp-cmk-${code}`)) ||
+        assignedId === id ||
+        created === name
+      );
+    });
+  }, [effectiveTasks, currentUser]);
+
+  const myAssets = useMemo(() => {
+    const name = (currentUser.name || '').toLowerCase();
+    const code = (currentUser.employeeCode || '').toLowerCase();
+    const id = (currentUser.id || '').toLowerCase();
+    return effectiveAssets.filter((asset) => {
+      const assigned = (asset.assignedTo || '').toLowerCase();
+      const assignedId = ((asset as any).assignedToId || (asset as any).employeeId || '').toLowerCase();
+      const assetCode = ((asset as any).employeeCode || '').toLowerCase();
+      return (
+        assigned === name ||
+        (code && (assigned.includes(code) || assetCode === code || assignedId === code || assignedId === `emp-cmk-${code}`)) ||
+        assignedId === id
+      );
+    });
+  }, [effectiveAssets, currentUser]);
+
+  const myPayslips = useMemo(() => {
+    const code = (currentUser.employeeCode || '').toLowerCase();
+    const id = (currentUser.id || '').toLowerCase();
+    const name = (currentUser.name || '').toLowerCase();
+    return effectivePayslips.filter((p) => {
+      const empCode = ((p as any).employeeCode || '').toLowerCase();
+      const empId = ((p as any).employeeId || '').toLowerCase();
+      const empName = ((p as any).employeeName || '').toLowerCase();
+      return (
+        empName === name ||
+        (code && (empCode === code || empId === code || empId === `emp-cmk-${code}`)) ||
+        empId === id
+      );
+    });
+  }, [effectivePayslips, currentUser]);
+
+  const personalRecentPunchLogs = useMemo(() => {
+    if (attMetrics.attendanceLogs && attMetrics.attendanceLogs.length > 0) {
+      return attMetrics.attendanceLogs.slice(0, 5);
+    }
+    const code = (currentUser.employeeCode || '').toLowerCase();
+    const name = (currentUser.name || '').toLowerCase();
+    return attendanceRecords
+      .filter((r) => {
+        return (
+          (r.employeeCode && r.employeeCode.toLowerCase() === code) ||
+          (r.employeeId && r.employeeId.toLowerCase() === code) ||
+          (r.employeeName && r.employeeName.toLowerCase() === name)
+        );
+      })
+      .slice(0, 5);
+  }, [attMetrics.attendanceLogs, attendanceRecords, currentUser]);
 
   // Dynamic Colleagues Directory for Employee ESS View
   const todayStr = new Date().toISOString().split('T')[0];
@@ -179,10 +360,12 @@ export const EmployeeDashboard: React.FC = () => {
             <p className="text-xs text-secondaryText font-medium mt-0.5">
               {currentUser.designation} • {currentUser.department}
             </p>
-            <div className="flex items-center gap-3 text-xs text-slate-500 mt-2">
-              <span>Manager: <strong className="text-primaryText">{currentUser.reportingManager}</strong></span>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">
+              <span>Manager: <strong className="text-primaryText">{currentUser.reportingManager || 'Management'}</strong></span>
               <span>•</span>
-              <span>Shift: <strong className="text-primaryText">09:30 AM - 06:30 PM</strong></span>
+              <span>Shift: <strong className="text-primaryText">{currentUser.shift || attMetrics.shift || '09:30 AM - 06:30 PM'}</strong></span>
+              <span>•</span>
+              <span>Branch: <strong className="text-primaryText">{currentUser.branch || 'Head Office'}</strong></span>
             </div>
           </div>
         </div>
@@ -190,28 +373,43 @@ export const EmployeeDashboard: React.FC = () => {
         {/* Live Attendance Action Box */}
         <div className="bg-slate-50 border border-slate-100 p-4 rounded-2xl flex items-center gap-4 z-10">
           <div>
-            <p className="text-[11px] font-bold text-secondaryText uppercase tracking-wider">
-              Today's Working Session
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-[11px] font-bold text-secondaryText uppercase tracking-wider">
+                Today's Working Session
+              </p>
+              {statsLoading && (
+                <RefreshCw className="w-3 h-3 animate-spin text-[var(--accent)]" />
+              )}
+            </div>
             <p className="text-xl font-bold text-primaryText font-mono mt-0.5">
               {isCheckedIn ? formatTimer(workingSeconds) : 'Clocked Out'}
             </p>
             <p className="text-[11px] text-brandGreen-600 font-medium">
-              {isCheckedIn ? '● Geofence Verified: Bangalore HQ' : 'Ready to begin shift'}
+              {isCheckedIn ? `● Geofence Verified: ${currentUser.branch || 'Corporate Office'}` : 'Ready to begin shift'}
             </p>
           </div>
 
-          <button
-            onClick={handleToggleCheckIn}
-            className="px-4 py-2 rounded-full font-black text-xs transition-all shadow-xs"
-            style={
-              isCheckedIn
-                ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
-                : { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
-            }
-          >
-            {isCheckedIn ? 'Clock Out' : 'Clock In'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => fetchDashboardData()}
+              disabled={statsLoading}
+              title="Refresh all dynamic employee metrics"
+              className="p-2 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${statsLoading ? 'animate-spin text-[var(--accent)]' : ''}`} />
+            </button>
+            <button
+              onClick={handleToggleCheckIn}
+              className="px-4 py-2 rounded-full font-black text-xs transition-all shadow-xs cursor-pointer"
+              style={
+                isCheckedIn
+                  ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
+                  : { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }
+              }
+            >
+              {isCheckedIn ? 'Clock Out' : 'Clock In'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -227,7 +425,7 @@ export const EmployeeDashboard: React.FC = () => {
         <MetricCard
           title="Late Arrivals"
           value={`${attMetrics.lateDays} Days`}
-          subtitle="Shift: 09:30 AM • Clocked in after grace period"
+          subtitle={`Shift: ${attMetrics.shiftStartTime} • Clocked in after grace period`}
           icon={Clock}
           accentColor="amber"
         />
@@ -265,15 +463,56 @@ export const EmployeeDashboard: React.FC = () => {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Live Accrual Active
                   </span>
+                  {statsLoading && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400">
+                      <RefreshCw className="w-3 h-3 animate-spin text-[var(--accent)]" />
+                      Syncing...
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs text-secondaryText mt-0.5">
-                  {attMetrics.currentMonthName} • Indian Statutory 30-Day Payroll Billing Cycle
+                  {attMetrics.currentMonthName} • Day {attMetrics.daysElapsed} of {attMetrics.daysInMonth} • Indian Statutory 30-Day Billing Cycle
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* View Mode Toggle Pill */}
+            <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
+              <button
+                onClick={() => setSalaryViewMode('accrued')}
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all text-[11px] ${
+                  salaryViewMode === 'accrued'
+                    ? 'bg-white text-primaryText shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Live Accrued
+              </button>
+              <button
+                onClick={() => setSalaryViewMode('projected')}
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all text-[11px] ${
+                  salaryViewMode === 'projected'
+                    ? 'bg-white text-primaryText shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Month Projected
+              </button>
+            </div>
+
+            {/* Quick Refresh Button */}
+            <button
+              onClick={() => fetchPersonalStats()}
+              disabled={statsLoading}
+              title="Refresh Live Attendance & Salary Calculations"
+              className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`w-4 h-4 ${statsLoading ? 'animate-spin text-[var(--accent)]' : ''}`} />
+            </button>
+
+            {/* Inspect Modal Trigger */}
             <button
               onClick={() => setShowSalaryBreakdownModal(true)}
               className="px-3.5 py-1.5 rounded-full bg-[#111214] hover:bg-slate-800 text-[var(--accent)] font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
@@ -299,7 +538,15 @@ export const EmployeeDashboard: React.FC = () => {
                 <span className="text-2xl font-black text-emerald-700 font-mono">{attMetrics.daysPresent}</span>
                 <span className="text-xs font-bold text-slate-400">/ 30 Days</span>
               </div>
-              <p className="text-[10px] text-emerald-600 font-medium mt-1">● On-time punch within shift</p>
+              <p className="text-[10px] text-emerald-600 font-medium mt-1">
+                ● On-time punch within shift ({attMetrics.shiftStartTime})
+              </p>
+              {isCheckedIn && (
+                <div className="mt-2 flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/50 w-fit">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Clocked In Now
+                </div>
+              )}
             </div>
           </div>
 
@@ -316,7 +563,12 @@ export const EmployeeDashboard: React.FC = () => {
                 <span className="text-2xl font-black text-amber-700 font-mono">{attMetrics.lateDays}</span>
                 <span className="text-xs font-bold text-slate-400">Days</span>
               </div>
-              <p className="text-[10px] text-amber-600 font-medium mt-1">● Clocked in after 09:30 AM</p>
+              <p className="text-[10px] text-amber-600 font-medium mt-1">
+                ● Clocked in after {attMetrics.shiftStartTime}
+              </p>
+              <div className="mt-2 text-[10px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/50 w-fit">
+                {attMetrics.lateDays > 0 ? `${attMetrics.lateDays} Late punch logged` : 'Zero late arrivals'}
+              </div>
             </div>
           </div>
 
@@ -336,6 +588,9 @@ export const EmployeeDashboard: React.FC = () => {
               <p className="text-[10px] text-blue-600 font-medium mt-1">
                 ● {attMetrics.weeklyOffDays} Sundays + {attMetrics.leaveDays} Leaves
               </p>
+              <div className="mt-2 text-[10px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/50 w-fit">
+                100% Paid statutory entitlement
+              </div>
             </div>
           </div>
 
@@ -357,6 +612,9 @@ export const EmployeeDashboard: React.FC = () => {
                   ? `● -${attMetrics.salary.lopDeductionFormatted} deducted`
                   : '● 0 Loss of Pay days'}
               </p>
+              <div className="mt-2 text-[10px] font-medium text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200/50 w-fit">
+                {attMetrics.absentDays > 0 ? `${attMetrics.absentDays} Unpaid LOP Day(s)` : 'Full Attendance Record'}
+              </div>
             </div>
           </div>
         </div>
@@ -372,17 +630,42 @@ export const EmployeeDashboard: React.FC = () => {
                 <span className="text-[10px] bg-white/10 text-slate-300 px-2 py-0.5 rounded-full font-mono">
                   Payable = {attMetrics.payableDays} / 30 Days
                 </span>
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono">
+                  {attMetrics.attendanceRatePercent}% Eligible
+                </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Net Salary = (Gross Salary − LOP Deduction) − Statutory Deductions (PF + ESIC + PT + Diwali Bonus)
+              <p className="text-xs text-slate-400 mt-1">
+                Net Salary = (Gross Salary − LOP Deduction) − Statutory Deductions (PF + ESIC + PT + Bonus + TDS)
               </p>
             </div>
 
-            <div className="text-left lg:text-right">
-              <span className="text-[11px] text-slate-400 uppercase tracking-wider font-bold">Estimated Take-Home (Net Pay)</span>
-              <h4 className="text-2xl sm:text-3xl font-black text-sky-400 font-mono tracking-tight">
-                {attMetrics.salary.netSalaryFormatted}
-              </h4>
+            {/* Dual Hero Stats: Live Accrued (To Date) and Estimated Month-End Take-Home */}
+            <div className="flex flex-wrap items-center gap-4 lg:gap-6 bg-white/5 border border-white/10 p-3 rounded-2xl">
+              <div>
+                <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold block">
+                  Live Accrued Net (Day 1-{attMetrics.daysElapsed})
+                </span>
+                <h4 className="text-xl sm:text-2xl font-black text-emerald-400 font-mono tracking-tight">
+                  {attMetrics.salary.liveAccruedNetFormatted}
+                </h4>
+                <span className="text-[10px] text-emerald-500/90 font-medium">
+                  Earned for {attMetrics.salary.liveAccruedDays} active days
+                </span>
+              </div>
+
+              <div className="w-px h-8 bg-slate-700 hidden sm:block" />
+
+              <div>
+                <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold block">
+                  Projected Month-End (Net)
+                </span>
+                <h4 className="text-xl sm:text-2xl font-black text-sky-400 font-mono tracking-tight">
+                  {attMetrics.salary.netSalaryFormatted}
+                </h4>
+                <span className="text-[10px] text-slate-400 font-medium">
+                  Estimated credit on 30th
+                </span>
+              </div>
             </div>
           </div>
 
@@ -406,20 +689,110 @@ export const EmployeeDashboard: React.FC = () => {
             </div>
             <div>
               <span className="text-slate-400 text-[10px] uppercase font-bold">Earned Gross</span>
-              <p className="font-bold text-white font-mono mt-0.5">{attMetrics.salary.earnedGrossFormatted}</p>
-              <span className="text-[10px] text-slate-400">Before deductions</span>
+              <p className="font-bold text-white font-mono mt-0.5">
+                {salaryViewMode === 'accrued'
+                  ? attMetrics.salary.liveAccruedGrossFormatted
+                  : attMetrics.salary.earnedGrossFormatted}
+              </p>
+              <span className="text-[10px] text-slate-400">
+                {salaryViewMode === 'accrued' ? 'Earned to date' : 'Full month gross'}
+              </span>
             </div>
             <div>
               <span className="text-slate-400 text-[10px] uppercase font-bold">Total Deductions</span>
               <p className="font-bold text-amber-400 font-mono mt-0.5">-{attMetrics.salary.totalDeductionsFormatted}</p>
-              <span className="text-[10px] text-slate-400">PF, PT, ESIC, Bonus</span>
+              <span className="text-[10px] text-slate-400">PF, PT, ESIC, Bonus, TDS</span>
             </div>
             <div>
               <span className="text-slate-400 text-[10px] uppercase font-bold">In-Hand Salary</span>
-              <p className="font-black text-sky-400 font-mono mt-0.5">{attMetrics.salary.netSalaryFormatted}</p>
-              <span className="text-[10px] text-emerald-400">Accrued to Bank</span>
+              <p className="font-black text-sky-400 font-mono mt-0.5">
+                {salaryViewMode === 'accrued'
+                  ? attMetrics.salary.liveAccruedNetFormatted
+                  : attMetrics.salary.netSalaryFormatted}
+              </p>
+              <span className="text-[10px] text-emerald-400 truncate block">
+                {attMetrics.salary.bankName ? `${attMetrics.salary.bankName}` : 'Accrued to Bank'}
+              </span>
             </div>
           </div>
+        </div>
+
+        {/* Expandable Current Month Daily Attendance Sheet Accordion */}
+        <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => setShowAttendanceSheet((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-primaryText transition-colors cursor-pointer"
+            >
+              <CalendarDays className="w-4 h-4 text-[var(--accent)]" />
+              <span>
+                {showAttendanceSheet ? 'Hide' : 'View'} Current Month Daily Attendance Sheet ({attMetrics.attendanceLogs.length} Records)
+              </span>
+              {showAttendanceSheet ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+            <span className="text-[11px] text-slate-400 font-medium">
+              Shift: <strong className="text-slate-700">{attMetrics.shift}</strong>
+            </span>
+          </div>
+
+          {showAttendanceSheet && (
+            <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-3 overflow-x-auto animate-fade-in">
+              {attMetrics.attendanceLogs.length === 0 ? (
+                <div className="text-center py-6 text-slate-400 text-xs">
+                  No punch records logged yet for {attMetrics.currentMonthName}. Use the "Clock In" button above to start your shift session.
+                </div>
+              ) : (
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
+                      <th className="py-2 px-3">Date</th>
+                      <th className="py-2 px-3">Punch In</th>
+                      <th className="py-2 px-3">Punch Out</th>
+                      <th className="py-2 px-3">Working Hours</th>
+                      <th className="py-2 px-3">Status</th>
+                      <th className="py-2 px-3">Location / Geofence</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {attMetrics.attendanceLogs.map((log: any, idx: number) => {
+                      const isPresent = log.status === 'present';
+                      const isLate = log.status === 'late';
+                      const isAbsent = log.status === 'absent';
+                      return (
+                        <tr key={log.id || idx} className="hover:bg-white/60 transition-colors">
+                          <td className="py-2 px-3 font-mono font-bold text-slate-700">{log.date}</td>
+                          <td className="py-2 px-3 font-mono text-slate-600">{log.punchIn || '--:--'}</td>
+                          <td className="py-2 px-3 font-mono text-slate-600">{log.punchOut || '--:--'}</td>
+                          <td className="py-2 px-3 font-mono font-medium text-slate-700">{log.workingHours || '--'}</td>
+                          <td className="py-2 px-3">
+                            <span
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full capitalize ${
+                                isPresent
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : isLate
+                                  ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                  : isAbsent
+                                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  : 'bg-blue-50 text-blue-700 border border-blue-200'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  isPresent ? 'bg-emerald-500' : isLate ? 'bg-amber-500' : isAbsent ? 'bg-rose-500' : 'bg-blue-500'
+                                }`}
+                              />
+                              {log.status}
+                            </span>
+                          </td>
+                          <td className="py-2 px-3 text-slate-500 text-[11px]">{log.location || 'Head Office'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
         </div>
       </Card>
 
@@ -441,8 +814,13 @@ export const EmployeeDashboard: React.FC = () => {
               <div>
                 <h3 className="text-lg font-black text-primaryText">Attendance-Based Salary Breakdown</h3>
                 <p className="text-xs text-secondaryText">
-                  {currentUser.name} ({currentUser.employeeCode}) • {attMetrics.currentMonthName}
+                  {currentUser.name} ({currentUser.employeeCode}) • {attMetrics.currentMonthName} • {attMetrics.shift}
                 </p>
+                {attMetrics.salary.bankName && (
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Salary Credit: {attMetrics.salary.bankName} {attMetrics.salary.accountNumber ? `(${attMetrics.salary.accountNumber})` : ''}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -487,10 +865,12 @@ export const EmployeeDashboard: React.FC = () => {
                       <span className="font-mono font-bold text-primaryText">₹{attMetrics.salary.conveyance.toLocaleString('en-IN')}</span>
                     </div>
                   )}
-                  <div className="flex justify-between py-1.5 px-2">
-                    <span className="text-slate-600">Special Allowance</span>
-                    <span className="font-mono font-bold text-primaryText">₹{attMetrics.salary.specialAllowance.toLocaleString('en-IN')}</span>
-                  </div>
+                  {attMetrics.salary.specialAllowance > 0 && (
+                    <div className="flex justify-between py-1.5 px-2">
+                      <span className="text-slate-600">Special Allowance</span>
+                      <span className="font-mono font-bold text-primaryText">₹{attMetrics.salary.specialAllowance.toLocaleString('en-IN')}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between py-2 px-2 bg-slate-50 rounded-xl font-bold">
                     <span>Base Monthly Gross Total</span>
                     <span className="font-mono text-primaryText">{attMetrics.salary.grossSalaryFormatted}</span>
@@ -562,22 +942,35 @@ export const EmployeeDashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Net Take-Home Highlight */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between shadow-md">
-                <div>
-                  <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider">
-                    Net In-Hand Accrued Salary
-                  </span>
-                  <p className="text-2xl font-black text-sky-400 font-mono tracking-tight mt-0.5">
-                    {attMetrics.salary.netSalaryFormatted}
-                  </p>
-                  <p className="text-[11px] text-slate-300 mt-1">
-                    Direct Credit to {currentUser.name}'s Salary Account
+              {/* Dual Net Take-Home Highlight */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                <div className="space-y-1 w-full sm:w-auto">
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">
+                        Live Accrued (To Date)
+                      </span>
+                      <p className="text-xl font-black text-emerald-400 font-mono tracking-tight mt-0.5">
+                        {attMetrics.salary.liveAccruedNetFormatted}
+                      </p>
+                    </div>
+                    <div className="w-px h-8 bg-slate-700" />
+                    <div>
+                      <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">
+                        Month-End Projected
+                      </span>
+                      <p className="text-xl font-black text-sky-400 font-mono tracking-tight mt-0.5">
+                        {attMetrics.salary.netSalaryFormatted}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    Direct Credit to {currentUser.name}'s {attMetrics.salary.bankName || 'Salary'} Account {attMetrics.salary.accountNumber ? `(${attMetrics.salary.accountNumber})` : ''}
                   </p>
                 </div>
                 <button
                   onClick={() => setShowSalaryBreakdownModal(false)}
-                  className="px-4 py-2 rounded-full font-black text-xs transition-colors hover:opacity-90"
+                  className="px-5 py-2 rounded-full font-black text-xs transition-colors hover:opacity-90 w-full sm:w-auto cursor-pointer"
                   style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                 >
                   Done
@@ -776,58 +1169,68 @@ export const EmployeeDashboard: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            {myTasks.map((task) => (
-              <div
-                key={task.id}
-                className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3 hover:bg-slate-100/50 transition-colors"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-bold text-primaryText">{task.title}</h4>
-                      <Badge
-                        variant={
-                          task.priority === 'urgent'
-                            ? 'error'
-                            : task.priority === 'high'
-                            ? 'warning'
-                            : 'neutral'
-                        }
-                        className="text-[10px] py-0 uppercase"
-                      >
-                        {task.priority}
-                      </Badge>
+            {myTasks.length > 0 ? (
+              myTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3 hover:bg-slate-100/50 transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-xs font-bold text-primaryText">{task.title}</h4>
+                        <Badge
+                          variant={
+                            task.priority === 'urgent'
+                              ? 'error'
+                              : task.priority === 'high'
+                              ? 'warning'
+                              : 'neutral'
+                          }
+                          className="text-[10px] py-0 uppercase"
+                        >
+                          {task.priority}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-secondaryText mt-1 leading-relaxed">
+                        {task.description}
+                      </p>
                     </div>
-                    <p className="text-xs text-secondaryText mt-1 leading-relaxed">
-                      {task.description}
-                    </p>
+                    <span className="text-[11px] font-mono text-secondaryText shrink-0 bg-white px-2 py-0.5 rounded border border-slate-200">
+                      Due: {task.dueDate}
+                    </span>
                   </div>
-                  <span className="text-[11px] font-mono text-secondaryText shrink-0 bg-white px-2 py-0.5 rounded border border-slate-200">
-                    Due: {task.dueDate}
-                  </span>
-                </div>
 
-                {/* Subtask Checkboxes */}
-                <div className="space-y-1.5 pt-2 border-t border-slate-200/60">
-                  {task.subtasks.map((st) => (
-                    <label
-                      key={st.id}
-                      className="flex items-center gap-2 text-xs text-primaryText cursor-pointer"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={st.done}
-                        onChange={() => toggleSubtask(task.id, st.id)}
-                        className="w-4 h-4 rounded-md border-slate-300 text-[#111214] focus:ring-[#111214] cursor-pointer"
-                      />
-                      <span className={st.done ? 'line-through text-slate-400' : ''}>
-                        {st.title}
-                      </span>
-                    </label>
-                  ))}
+                  {/* Subtask Checkboxes */}
+                  {task.subtasks && task.subtasks.length > 0 && (
+                    <div className="space-y-1.5 pt-2 border-t border-slate-200/60">
+                      {task.subtasks.map((st) => (
+                        <label
+                          key={st.id}
+                          className="flex items-center gap-2 text-xs text-primaryText cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={st.done}
+                            onChange={() => toggleSubtask(task.id, st.id)}
+                            className="w-4 h-4 rounded-md border-slate-300 text-[#111214] focus:ring-[#111214] cursor-pointer"
+                          />
+                          <span className={st.done ? 'line-through text-slate-400' : ''}>
+                            {st.title}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
                 </div>
+              ))
+            ) : (
+              <div className="text-center py-8 text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                <CheckSquare className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                <p className="font-bold text-slate-600 text-xs">No active sprint deliverables assigned</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Click "+ New Task" above to log deliverables or create a task checklist.</p>
               </div>
-            ))}
+            )}
           </div>
         </Card>
 
@@ -839,30 +1242,38 @@ export const EmployeeDashboard: React.FC = () => {
                 <Laptop className="w-5 h-5 text-[#65A30D]" />
                 <h3 className="text-base font-extrabold text-primaryText">My Allocated Hardware</h3>
               </div>
-              <Badge variant="neutral">{assets.length} Devices</Badge>
+              <Badge variant="neutral">{myAssets.length} Devices</Badge>
             </div>
             <p className="text-xs text-secondaryText mb-4">
               Corporate equipment currently in your custody
             </p>
 
             <div className="space-y-3">
-              {assets.map((asset) => (
-                <div
-                  key={asset.id}
-                  className="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-1 text-xs"
-                >
-                  <div className="flex justify-between items-center">
-                    <p className="font-bold text-primaryText truncate">{asset.name}</p>
-                    <Badge variant="success" className="text-[10px] py-0">Active</Badge>
+              {myAssets.length > 0 ? (
+                myAssets.map((asset) => (
+                  <div
+                    key={asset.id}
+                    className="p-3 rounded-2xl bg-slate-50 border border-slate-100 space-y-1 text-xs"
+                  >
+                    <div className="flex justify-between items-center">
+                      <p className="font-bold text-primaryText truncate">{asset.name}</p>
+                      <Badge variant="success" className="text-[10px] py-0">Active</Badge>
+                    </div>
+                    <p className="text-[11px] font-mono text-secondaryText">
+                      Tag: {asset.assetCode} • S/N: {asset.serialNumber}
+                    </p>
+                    <p className="text-[10px] text-slate-400">
+                      Handover: {asset.assignedDate || 'Issued'} • Warranty: {asset.warrantyExpiry || 'Corporate Lifetime'}
+                    </p>
                   </div>
-                  <p className="text-[11px] font-mono text-secondaryText">
-                    Tag: {asset.assetCode} • S/N: {asset.serialNumber}
-                  </p>
-                  <p className="text-[10px] text-slate-400">
-                    Handover: {asset.assignedDate} • Warranty: {asset.warrantyExpiry}
-                  </p>
+                ))
+              ) : (
+                <div className="text-center py-8 text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                  <Laptop className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                  <p className="font-bold text-slate-600 text-xs">No corporate hardware allocated</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">IT equipment (laptops, monitors, SIMs) allocated to you will appear here.</p>
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
@@ -884,7 +1295,7 @@ export const EmployeeDashboard: React.FC = () => {
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-extrabold text-primaryText">My Leave Applications & Accrual</h3>
                 <span className="text-[10px] font-black uppercase tracking-wider bg-[var(--accent-light)] text-[var(--accent)] px-2 py-0.5 rounded-full">
-                  +1.5 Days/Mo Accrual
+                  +{primaryLeaveBalance.monthlyAccrual || 1.5} Days/Mo Accrual
                 </span>
               </div>
               <p className="text-xs text-secondaryText">
@@ -906,6 +1317,40 @@ export const EmployeeDashboard: React.FC = () => {
               <Calendar className="w-3.5 h-3.5" />
               <span>+ Apply Leave</span>
             </button>
+          </div>
+        </div>
+
+        {/* Dynamic Leave Balance KPI Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Annual Quota</span>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-base font-black text-primaryText font-mono">{primaryLeaveBalance.allocated || 18}</span>
+              <span className="text-[10px] text-slate-400">Days / Yr</span>
+            </div>
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Accrued YTD</span>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-base font-black text-sky-700 font-mono">
+                {primaryLeaveBalance.accruedYTD || Math.round((new Date().getMonth() + 1) * 1.5 * 10) / 10}
+              </span>
+              <span className="text-[10px] text-sky-600">Days</span>
+            </div>
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Approved Used</span>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-base font-black text-amber-700 font-mono">{primaryLeaveBalance.used || 0}</span>
+              <span className="text-[10px] text-amber-600">Days</span>
+            </div>
+          </div>
+          <div>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Available Balance</span>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-base font-black text-emerald-700 font-mono">{totalAvailableLeaves}</span>
+              <span className="text-[10px] text-emerald-600">Days Available</span>
+            </div>
           </div>
         </div>
 
@@ -1016,67 +1461,82 @@ export const EmployeeDashboard: React.FC = () => {
               <h3 className="text-base font-extrabold text-primaryText">My Recent Punch History</h3>
               <p className="text-xs text-secondaryText">Last 5 recorded check-ins and regularization status</p>
             </div>
-            <button
-              onClick={() => setModalState((prev) => ({ ...prev, regularize: attendanceRecords[4] }))}
-              className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs transition-colors"
-            >
-              Request Regularization
-            </button>
+            {personalRecentPunchLogs.length > 0 && (
+              <button
+                onClick={() => {
+                  const irregularRecord = personalRecentPunchLogs.find(
+                    (r: any) => r.status === 'late' || r.status === 'absent'
+                  ) || personalRecentPunchLogs[0];
+                  setModalState((prev) => ({ ...prev, regularize: irregularRecord as any }));
+                }}
+                className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs transition-colors cursor-pointer"
+              >
+                Request Regularization
+              </button>
+            )}
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
-                  <th className="pb-2.5">Date</th>
-                  <th className="pb-2.5">Clock In</th>
-                  <th className="pb-2.5">Clock Out</th>
-                  <th className="pb-2.5">Hours</th>
-                  <th className="pb-2.5">Status</th>
-                  <th className="pb-2.5 text-right">Regularization</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {attendanceRecords.slice(0, 5).map((rec) => (
-                  <tr key={rec.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-3 font-semibold text-primaryText">{rec.date}</td>
-                    <td className="py-3 font-mono font-bold text-primaryText">{rec.punchIn}</td>
-                    <td className="py-3 font-mono text-secondaryText">{rec.punchOut}</td>
-                    <td className="py-3 font-bold text-primaryText">{rec.workingHours}</td>
-                    <td className="py-3">
-                      <Badge
-                        variant={
-                          rec.status === 'present'
-                            ? 'success'
-                            : rec.status === 'late'
-                            ? 'warning'
-                            : 'error'
-                        }
-                        dot
-                      >
-                        {rec.status.toUpperCase()}
-                      </Badge>
-                    </td>
-                    <td className="py-3 text-right">
-                      {rec.regularizationStatus === 'pending' ? (
-                        <Badge variant="pending">Pending Review</Badge>
-                      ) : rec.regularizationStatus === 'approved' ? (
-                        <Badge variant="success">Regularized</Badge>
-                      ) : rec.status === 'absent' || rec.status === 'late' ? (
-                        <button
-                          onClick={() => setModalState((prev) => ({ ...prev, regularize: rec }))}
-                          className="text-[#65A30D] hover:underline font-bold text-[11px]"
-                        >
-                          Fix Punch
-                        </button>
-                      ) : (
-                        <span className="text-slate-400 text-[11px]">Valid</span>
-                      )}
-                    </td>
+            {personalRecentPunchLogs.length > 0 ? (
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+                    <th className="pb-2.5">Date</th>
+                    <th className="pb-2.5">Clock In</th>
+                    <th className="pb-2.5">Clock Out</th>
+                    <th className="pb-2.5">Hours</th>
+                    <th className="pb-2.5">Status</th>
+                    <th className="pb-2.5 text-right">Regularization</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {personalRecentPunchLogs.map((rec: any, idx: number) => (
+                    <tr key={rec.id || idx} className="hover:bg-slate-50/60 transition-colors">
+                      <td className="py-3 font-semibold text-primaryText">{rec.date}</td>
+                      <td className="py-3 font-mono font-bold text-primaryText">{rec.punchIn || '--:--'}</td>
+                      <td className="py-3 font-mono text-secondaryText">{rec.punchOut || '--:--'}</td>
+                      <td className="py-3 font-bold text-primaryText">{rec.workingHours || '--'}</td>
+                      <td className="py-3">
+                        <Badge
+                          variant={
+                            rec.status === 'present'
+                              ? 'success'
+                              : rec.status === 'late'
+                              ? 'warning'
+                              : 'error'
+                          }
+                          dot
+                        >
+                          {String(rec.status).toUpperCase()}
+                        </Badge>
+                      </td>
+                      <td className="py-3 text-right">
+                        {rec.regularizationStatus === 'pending' ? (
+                          <Badge variant="pending">Pending Review</Badge>
+                        ) : rec.regularizationStatus === 'approved' ? (
+                          <Badge variant="success">Regularized</Badge>
+                        ) : rec.status === 'absent' || rec.status === 'late' ? (
+                          <button
+                            onClick={() => setModalState((prev) => ({ ...prev, regularize: rec }))}
+                            className="text-[#65A30D] hover:underline font-bold text-[11px] cursor-pointer"
+                          >
+                            Fix Punch
+                          </button>
+                        ) : (
+                          <span className="text-slate-400 text-[11px]">Valid</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="text-center py-8 text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                <Clock className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                <p className="font-bold text-slate-600 text-xs">No check-in logs recorded yet this month</p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Use the "Clock In" button above to start your daily working session.</p>
+              </div>
+            )}
           </div>
         </Card>
 
@@ -1090,7 +1550,7 @@ export const EmployeeDashboard: React.FC = () => {
               </div>
               <button
                 onClick={() => setModalState((prev) => ({ ...prev, claimExpense: true }))}
-                className="px-3 py-1 rounded-full text-white font-bold text-xs hover:bg-slate-800"
+                className="px-3 py-1 rounded-full text-white font-bold text-xs hover:bg-slate-800 cursor-pointer"
                 style={{ backgroundColor: '#111214' }}
               >
                 + Claim
@@ -1101,41 +1561,146 @@ export const EmployeeDashboard: React.FC = () => {
             </p>
 
             <div className="space-y-3">
-              {myExpenses.map((exp) => (
-                <div
-                  key={exp.id}
-                  className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs"
-                >
-                  <div>
-                    <p className="font-bold text-primaryText">{exp.title}</p>
-                    <p className="text-[11px] text-secondaryText">{exp.category} • {exp.date}</p>
+              {myExpenses.length > 0 ? (
+                myExpenses.map((exp) => (
+                  <div
+                    key={exp.id}
+                    className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-primaryText">{exp.title}</p>
+                      <p className="text-[11px] text-secondaryText">{exp.category} • {exp.date}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-primaryText font-mono">₹{Number(exp.amount).toLocaleString('en-IN')}</p>
+                      <Badge
+                        variant={
+                          exp.status === 'paid'
+                            ? 'success'
+                            : exp.status === 'approved'
+                            ? 'info'
+                            : 'pending'
+                        }
+                        className="text-[10px] mt-0.5"
+                      >
+                        {String(exp.status).toUpperCase()}
+                      </Badge>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold text-primaryText">₹{exp.amount.toLocaleString()}</p>
-                    <Badge
-                      variant={
-                        exp.status === 'paid'
-                          ? 'success'
-                          : exp.status === 'approved'
-                          ? 'info'
-                          : 'pending'
-                      }
-                      className="text-[10px] mt-0.5"
-                    >
-                      {exp.status.toUpperCase()}
-                    </Badge>
-                  </div>
+                ))
+              ) : (
+                <div className="text-center py-6 text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                  <Receipt className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                  <p className="font-bold text-slate-600 text-xs">No expense claims submitted</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Click "+ Claim" above to submit travel, food or utility vouchers.</p>
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-100 text-xs text-secondaryText flex justify-between items-center">
             <span>Total Claimed This Month:</span>
-            <span className="font-bold text-primaryText">₹7,589</span>
+            <span className="font-bold text-primaryText font-mono">₹{totalExpensesClaimed.toLocaleString('en-IN')}</span>
           </div>
         </Card>
       </div>
+
+      {/* 7. Recent Certified Payslips & Salary Statements */}
+      <Card>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[var(--accent-light)] text-[var(--accent)] flex items-center justify-center">
+              <FileText className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-extrabold text-primaryText">My Certified Payslips & Salary Slips</h3>
+                <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+                  Digitally Verified
+                </span>
+              </div>
+              <p className="text-xs text-secondaryText">
+                Official monthly salary slips with statutory PF, ESIC & tax breakdowns
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowSalaryBreakdownModal(true)}
+              className="px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              View Current Month Accrual Formula →
+            </button>
+          </div>
+        </div>
+
+        {myPayslips.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {myPayslips.map((slip: any) => (
+              <div
+                key={slip.id}
+                className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:bg-slate-100/70 transition-all flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-extrabold text-primaryText">{slip.month} {slip.year}</span>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      ● Disbursed
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2 mb-2">
+                    <span className="text-lg font-black text-primaryText font-mono">
+                      ₹{Number(slip.netSalary).toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[11px] text-secondaryText">Net Pay</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 space-y-0.5 pt-2 border-t border-slate-200/60">
+                    <div className="flex justify-between">
+                      <span>Gross Earnings:</span>
+                      <span className="font-mono text-slate-700">₹{Number(slip.grossSalary).toLocaleString('en-IN')}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Total Deductions:</span>
+                      <span className="font-mono text-amber-700">-₹{Number(slip.totalDeductions || (slip.grossSalary - slip.netSalary)).toLocaleString('en-IN')}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Payable Days:</span>
+                      <span className="font-mono text-slate-700">{slip.payableDays || slip.workingDays || 30} Days</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-2">
+                  <button
+                    onClick={() => setModalState((prev) => ({ ...prev, viewPayslip: slip }))}
+                    className="flex-1 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-200 text-primaryText font-bold text-xs border border-slate-200 text-center transition-colors flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-slate-500" />
+                    <span>View Slip</span>
+                  </button>
+                  <button
+                    onClick={() => setModalState((prev) => ({ ...prev, viewPayslip: slip }))}
+                    className="py-1.5 px-3 rounded-xl bg-[#111214] hover:bg-slate-800 text-[var(--accent)] font-bold text-xs text-center transition-colors flex items-center gap-1 cursor-pointer"
+                    title="Download Payslip PDF"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs text-secondaryText">
+            <span>Current month ({attMetrics.currentMonthName}) certified payslip will be generated and credited on the 30th.</span>
+            <button
+              onClick={() => setShowSalaryBreakdownModal(true)}
+              className="font-bold text-[#65A30D] hover:underline cursor-pointer"
+            >
+              Inspect Live Accrual →
+            </button>
+          </div>
+        )}
+      </Card>
     </div>
   );
 };

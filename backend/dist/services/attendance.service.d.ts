@@ -127,9 +127,11 @@ export declare class AttendanceService {
      * Personal attendance statistics & live salary accrual for self-service employee portal
      * Returns current month present days, late days, off days, and attendance-calculated salary
      */
-    static getMyStats(companyId: string, employeeId: string): Promise<{
+    static getMyStats(companyId: string, employeeId: string, customYear?: number, customMonth?: number): Promise<{
         currentMonthName: string;
         totalMonthDays: number;
+        daysInMonth: number;
+        daysElapsed: number;
         daysPresent: number;
         lateDays: number;
         halfDays: number;
@@ -141,10 +143,27 @@ export declare class AttendanceService {
         payableDays: number;
         workingHoursThisMonth: number;
         pendingRegularizations: number;
+        liveAccruedDays: number;
+        liveAccruedGross: number;
+        liveAccruedNet: number;
+        shift: string;
+        attendanceLogs: {
+            id: string;
+            date: string;
+            punchIn: string;
+            punchOut: string;
+            workingHours: string;
+            status: string;
+            location: string;
+            regularizationStatus: string;
+            regularizationReason: string | null;
+        }[];
         salary: {
             grossSalary: number;
             basicSalary: number;
             hra: number;
+            conveyance: number;
+            specialAllowance: number;
             dailyWage: number;
             payableDays: number;
             unpaidDays: number;
@@ -157,6 +176,12 @@ export declare class AttendanceService {
             diwaliBonusDeduction: number;
             totalDeductions: number;
             netSalary: number;
+            liveAccruedDays: number;
+            liveAccruedGross: number;
+            liveAccruedNet: number;
+            bankName: string | null;
+            accountNumber: string | null;
+            ifscCode: string | null;
             currency: string;
             currencySymbol: string;
         };

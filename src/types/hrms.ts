@@ -55,6 +55,10 @@ export interface AttendanceRecord {
   geofenceValid: boolean;
   regularizationStatus?: 'none' | 'pending' | 'approved' | 'rejected';
   regularizationReason?: string;
+  employeeCode?: string;
+  employeeName?: string;
+  employeeId?: string;
+  department?: string;
 }
 
 export interface LeaveBalance {

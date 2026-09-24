@@ -290,10 +290,10 @@ export class AttendanceService {
      * Personal attendance statistics & live salary accrual for self-service employee portal
      * Returns current month present days, late days, off days, and attendance-calculated salary
      */
-    static async getMyStats(companyId, employeeId) {
+    static async getMyStats(companyId, employeeId, customYear, customMonth) {
         const today = this.getISTDate();
-        const currentYear = today.getUTCFullYear();
-        const currentMonth = today.getUTCMonth();
+        const currentYear = customYear ?? today.getUTCFullYear();
+        const currentMonth = customMonth !== undefined ? customMonth : today.getUTCMonth();
         const startOfMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
         const endOfMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0, 23, 59, 59, 999));
         const monthNames = [
@@ -302,13 +302,25 @@ export class AttendanceService {
         ];
         const currentMonthName = `${monthNames[currentMonth]} ${currentYear}`;
         const totalMonthDays = 30; // Statutory Indian payroll calculation basis
-        // 1. Calculate weekly offs (Sundays) in the current month
         const daysInMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0)).getUTCDate();
+        // Elapsed days in month (capped at today if current month)
+        let daysElapsed = daysInMonth;
+        if (currentYear === today.getUTCFullYear() && currentMonth === today.getUTCMonth()) {
+            daysElapsed = Math.min(daysInMonth, today.getUTCDate());
+        }
+        else if (currentYear > today.getUTCFullYear() || (currentYear === today.getUTCFullYear() && currentMonth > today.getUTCMonth())) {
+            daysElapsed = 0;
+        }
+        // 1. Calculate weekly offs (Sundays) in the current month & to-date
         let weeklyOffDays = 0;
+        let weeklyOffDaysToDate = 0;
         for (let d = 1; d <= daysInMonth; d++) {
             const dt = new Date(Date.UTC(currentYear, currentMonth, d));
             if (dt.getUTCDay() === 0) {
                 weeklyOffDays++;
+                if (d <= daysElapsed) {
+                    weeklyOffDaysToDate++;
+                }
             }
         }
         // 2. Fetch approved leaves for the employee in the current month
@@ -324,8 +336,14 @@ export class AttendanceService {
             },
         });
         let leaveDays = 0;
+        let leaveDaysToDate = 0;
         for (const l of approvedLeaves) {
-            leaveDays += Number(l.days) || 1;
+            const daysCount = Number(l.days) || 1;
+            leaveDays += daysCount;
+            const lStart = new Date(l.startDate).getUTCDate();
+            if (lStart <= daysElapsed) {
+                leaveDaysToDate += Math.min(daysCount, Math.max(1, daysElapsed - lStart + 1));
+            }
         }
         // 3. Fetch attendance records for this employee in the current month
         const records = await prisma.attendance.findMany({
@@ -337,6 +355,7 @@ export class AttendanceService {
                     lte: endOfMonth,
                 },
             },
+            orderBy: { date: 'desc' },
         });
         let daysPresent = 0; // On-time present
         let lateDays = 0;
@@ -386,7 +405,10 @@ export class AttendanceService {
         // 4. Fetch or build salary structure for this employee
         const employee = await prisma.employee.findUnique({
             where: { id: employeeId },
-            include: { salaryStructure: true },
+            include: {
+                salaryStructure: true,
+                user: { select: { name: true, email: true, avatar: true } },
+            },
         });
         let struct = employee?.salaryStructure;
         if (!struct) {
@@ -407,6 +429,8 @@ export class AttendanceService {
         const grossSalary = struct?.grossSalary || 35000;
         const basicSalary = struct?.basicSalary || Math.round(grossSalary * 0.5);
         const hra = struct?.hra || Math.round(basicSalary * 0.4);
+        const conveyance = struct?.conveyance || 0;
+        const specialAllowance = struct?.specialAllowance || Math.max(0, grossSalary - basicSalary - hra - conveyance);
         const dailyWage = Math.round(grossSalary / totalMonthDays);
         const lopDeduction = Math.round(absentDays * dailyWage);
         const earnedGross = Math.max(0, grossSalary - lopDeduction);
@@ -436,9 +460,30 @@ export class AttendanceService {
         }
         const totalDeductions = pfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
         const netSalary = Math.max(0, earnedGross - totalDeductions);
+        // Live Accrual: calculate payable days earned up to current day
+        const liveAccruedDays = Math.min(daysElapsed, daysPresent + lateDays + (halfDays * 0.5) + weeklyOffDaysToDate + leaveDaysToDate);
+        const liveAccruedGross = Math.round(dailyWage * liveAccruedDays);
+        const liveAccruedDeductions = Math.round((totalDeductions / totalMonthDays) * liveAccruedDays);
+        const liveAccruedNet = Math.max(0, liveAccruedGross - liveAccruedDeductions);
+        const attendanceLogs = records.map((r) => {
+            const dateStr = r.date instanceof Date ? r.date.toISOString().split('T')[0] : String(r.date).split('T')[0];
+            return {
+                id: r.id,
+                date: dateStr,
+                punchIn: r.punchIn || '--:--',
+                punchOut: r.punchOut || '--:--',
+                workingHours: r.workingHours || '0 hrs',
+                status: r.status,
+                location: r.location,
+                regularizationStatus: r.regularizationStatus,
+                regularizationReason: r.regularizationReason,
+            };
+        });
         return {
             currentMonthName,
             totalMonthDays,
+            daysInMonth,
+            daysElapsed,
             daysPresent,
             lateDays,
             halfDays,
@@ -450,10 +495,17 @@ export class AttendanceService {
             payableDays,
             workingHoursThisMonth,
             pendingRegularizations,
+            liveAccruedDays,
+            liveAccruedGross,
+            liveAccruedNet,
+            shift: employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            attendanceLogs,
             salary: {
                 grossSalary,
                 basicSalary,
                 hra,
+                conveyance,
+                specialAllowance,
                 dailyWage,
                 payableDays,
                 unpaidDays: absentDays,
@@ -466,6 +518,12 @@ export class AttendanceService {
                 diwaliBonusDeduction,
                 totalDeductions,
                 netSalary,
+                liveAccruedDays,
+                liveAccruedGross,
+                liveAccruedNet,
+                bankName: struct?.bankName || null,
+                accountNumber: struct?.accountNumber ? `••••${struct.accountNumber.slice(-4)}` : null,
+                ifscCode: struct?.ifscCode || null,
                 currency: 'INR',
                 currencySymbol: '₹',
             },

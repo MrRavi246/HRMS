@@ -25,6 +25,7 @@ import {
   expenseService,
   taskService,
   payrollService,
+  assetService,
   employeeService,
   workingSiteService,
   shiftService,
@@ -158,41 +159,47 @@ const defaultUser: User = {
 const initialAttendance: AttendanceRecord[] = [
   {
     id: 'att-1',
-    date: '2026-08-30 (Today)',
+    date: '2026-09-25 (Today)',
     punchIn: '09:28 AM',
     punchOut: '--:--',
-    workingHours: '05h 42m',
+    workingHours: 'Active',
     status: 'present',
     location: 'Bangalore Office (Geofence Verified)',
     geofenceValid: true,
     regularizationStatus: 'none',
+    employeeCode: '12',
+    employeeName: 'Ronak Rajeshbhai Chavda',
   },
   {
     id: 'att-2',
-    date: '2026-08-29 (Yesterday)',
-    punchIn: '09:35 AM',
-    punchOut: '06:45 PM',
-    workingHours: '09h 10m',
-    status: 'present',
+    date: '2026-09-24',
+    punchIn: '09:49 AM',
+    punchOut: '06:35 PM',
+    workingHours: '08h 50m',
+    status: 'late',
     location: 'Bangalore Office',
     geofenceValid: true,
     regularizationStatus: 'none',
+    employeeCode: '12',
+    employeeName: 'Ronak Rajeshbhai Chavda',
   },
   {
     id: 'att-3',
-    date: '2026-08-28',
-    punchIn: '10:15 AM',
-    punchOut: '06:30 PM',
-    workingHours: '08h 15m',
-    status: 'late',
+    date: '2026-09-23',
+    punchIn: '09:28 AM',
+    punchOut: '06:32 PM',
+    workingHours: '09h 04m',
+    status: 'present',
     location: 'Bangalore Office',
     geofenceValid: true,
     regularizationStatus: 'approved',
     regularizationReason: 'Client site visit in morning',
+    employeeCode: '12',
+    employeeName: 'Ronak Rajeshbhai Chavda',
   },
   {
     id: 'att-4',
-    date: '2026-08-27',
+    date: '2026-09-22',
     punchIn: '09:20 AM',
     punchOut: '06:35 PM',
     workingHours: '09h 15m',
@@ -200,22 +207,25 @@ const initialAttendance: AttendanceRecord[] = [
     location: 'Bangalore Office',
     geofenceValid: true,
     regularizationStatus: 'none',
+    employeeCode: '12',
+    employeeName: 'Ronak Rajeshbhai Chavda',
   },
   {
     id: 'att-5',
-    date: '2026-08-26',
-    punchIn: '--:--',
-    punchOut: '--:--',
-    workingHours: '00h 00m',
-    status: 'absent',
-    location: 'Not Recorded',
-    geofenceValid: false,
-    regularizationStatus: 'pending',
-    regularizationReason: 'Biometric server sync glitch',
+    date: '2026-09-21',
+    punchIn: '09:25 AM',
+    punchOut: '06:30 PM',
+    workingHours: '09h 05m',
+    status: 'present',
+    location: 'Bangalore Office',
+    geofenceValid: true,
+    regularizationStatus: 'none',
+    employeeCode: '12',
+    employeeName: 'Ronak Rajeshbhai Chavda',
   },
   {
     id: 'att-6',
-    date: '2026-08-25',
+    date: '2026-09-18',
     punchIn: '09:30 AM',
     punchOut: '06:30 PM',
     workingHours: '09h 00m',
@@ -223,6 +233,8 @@ const initialAttendance: AttendanceRecord[] = [
     location: 'Remote Work (Approved)',
     geofenceValid: true,
     regularizationStatus: 'none',
+    employeeCode: 'DIR-111',
+    employeeName: 'Ghanshyambhai Chovatiya',
   },
 ];
 
@@ -1038,15 +1050,69 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const handleToggleCheckIn = () => {
     const now = new Date();
     const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const empTarget = currentUser.employeeCode || currentUser.id;
+
     if (isCheckedIn) {
       setIsCheckedIn(false);
       showToast(`Clocked Out successfully at ${timeStr}. Total working hours recorded.`);
-      attendanceService.punch('out', 'Bangalore HQ (Geofence Verified)').catch(() => {});
+
+      const hours = Math.floor(workingSeconds / 3600);
+      const mins = Math.floor((workingSeconds % 3600) / 60);
+      const dur = `${hours.toString().padStart(2, '0')}h ${mins.toString().padStart(2, '0')}m`;
+
+      setAttendanceRecords((prev) => {
+        const idx = prev.findIndex(
+          (r) =>
+            (r.date.startsWith(todayStr) || r.date.includes('Today')) &&
+            (!r.employeeCode || r.employeeCode === currentUser.employeeCode || (r as any).employeeId === empTarget)
+        );
+        if (idx >= 0) {
+          const updated = [...prev];
+          updated[idx] = {
+            ...updated[idx],
+            punchOut: timeStr,
+            workingHours: dur,
+          };
+          return updated;
+        }
+        return prev;
+      });
+
+      attendanceService.punch('out', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget).catch(() => {});
     } else {
       setIsCheckedIn(true);
       setCheckInTime(timeStr);
-      showToast(`Clocked In successfully at ${timeStr} (Geofence verified: Bangalore HQ)`);
-      attendanceService.punch('in', 'Bangalore HQ (Geofence Verified)').catch(() => {});
+      showToast(`Clocked In successfully at ${timeStr} (Geofence verified: ${currentUser.branch || 'Head Office'})`);
+
+      const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
+      const newRec: AttendanceRecord = {
+        id: `att-live-${Date.now()}`,
+        date: `${todayStr} (Today)`,
+        punchIn: timeStr,
+        punchOut: '--:--',
+        workingHours: 'Active',
+        status: isLate ? 'late' : 'present',
+        location: `${currentUser.branch || 'Head Office'} (Geofence Verified)`,
+        geofenceValid: true,
+        regularizationStatus: 'none',
+        employeeCode: currentUser.employeeCode,
+        employeeName: currentUser.name,
+        department: currentUser.department,
+      };
+
+      setAttendanceRecords((prev) => {
+        const filtered = prev.filter(
+          (r) =>
+            !(
+              (r.date.startsWith(todayStr) || r.date.includes('Today')) &&
+              (r.employeeCode === currentUser.employeeCode || (r as any).employeeId === empTarget)
+            )
+        );
+        return [newRec, ...filtered];
+      });
+
+      attendanceService.punch('in', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget).catch(() => {});
     }
   };
 
@@ -1516,6 +1582,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     payrollService.getPayslips().then((res) => {
       if (res?.data && res.data.length > 0) {
         setPayslips(res.data as any);
+      }
+    }).catch(() => {});
+
+    assetService.getAssets().then((res) => {
+      if (res?.data && res.data.length > 0) {
+        setAssets(res.data as any);
       }
     }).catch(() => {});
 

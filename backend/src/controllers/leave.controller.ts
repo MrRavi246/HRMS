@@ -1,12 +1,14 @@
 import { Request, Response } from 'express';
 import { LeaveService } from '../services/leave.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 
 export class LeaveController {
   static async getBalances(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.employee?.id || '';
+      const target = (req.query.employeeId as string) || req.user!.employee?.id || req.user!.id;
+      const employeeId = (await resolveEmployeeId(companyId, target)) || req.user!.employee?.id || '';
 
       const balances = await LeaveService.getBalances(companyId, employeeId);
       return sendSuccess(res, balances, 'Leave balances retrieved successfully');
@@ -19,9 +21,10 @@ export class LeaveController {
     try {
       const companyId = req.user!.companyId;
       const isManager = ['super_admin', 'hr_manager', 'department_manager'].includes(req.user!.role);
-      const employeeId = req.user!.employee?.id;
+      const target = (req.query.employeeId as string) || (isManager ? undefined : req.user!.employee?.id || req.user!.id);
+      const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
 
-      const requests = await LeaveService.getRequests(companyId, employeeId, isManager);
+      const requests = await LeaveService.getRequests(companyId, employeeId, isManager && !req.query.employeeId);
       return sendSuccess(res, requests, 'Leave requests retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch leave requests', 500, error.message);
@@ -31,7 +34,8 @@ export class LeaveController {
   static async apply(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.employee?.id;
+      const target = (req.body.employeeId as string) || req.user!.employee?.id || req.user!.id;
+      const employeeId = await resolveEmployeeId(companyId, target);
 
       if (!employeeId) {
         return sendError(res, 'No employee record linked to account', 400);

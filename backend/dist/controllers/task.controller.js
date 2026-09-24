@@ -1,10 +1,12 @@
 import { TaskService } from '../services/task.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 export class TaskController {
     static async index(req, res) {
         try {
             const companyId = req.user.companyId;
-            const employeeId = req.user.role === 'employee' ? req.user.employee?.id : undefined;
+            const target = req.query.employeeId || (req.user.role === 'employee' ? req.user.employee?.id || req.user.id : undefined);
+            const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
             const tasks = await TaskService.getTasks(companyId, employeeId);
             return sendSuccess(res, tasks, 'Tasks retrieved successfully');
         }
@@ -16,6 +18,11 @@ export class TaskController {
         try {
             const companyId = req.user.companyId;
             const creatorId = req.user.id;
+            if (req.body.assignedToId) {
+                const resolved = await resolveEmployeeId(companyId, req.body.assignedToId);
+                if (resolved)
+                    req.body.assignedToId = resolved;
+            }
             const task = await TaskService.createTask(companyId, creatorId, req.body);
             return sendSuccess(res, task, 'Task created and delegated successfully', 201);
         }

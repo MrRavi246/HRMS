@@ -20,7 +20,38 @@ export class AttendanceController {
   static async punch(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.employee?.id;
+      const targetEmpId = (req.body.employeeId as string)?.trim();
+      let employeeId: string | null = null;
+
+      if (targetEmpId) {
+        const emp = await prisma.employee.findFirst({
+          where: {
+            companyId,
+            OR: [
+              { id: targetEmpId },
+              { employeeCode: targetEmpId },
+              { id: `emp-cmk-${targetEmpId}` },
+              { userId: targetEmpId },
+              { user: { email: targetEmpId } },
+              { user: { name: targetEmpId } },
+            ],
+          },
+          select: { id: true },
+        });
+        if (emp) employeeId = emp.id;
+      }
+
+      if (!employeeId) {
+        employeeId = req.user!.employee?.id || null;
+      }
+
+      if (!employeeId && req.user?.id) {
+        const emp = await prisma.employee.findFirst({
+          where: { companyId, userId: req.user.id },
+          select: { id: true },
+        });
+        if (emp) employeeId = emp.id;
+      }
 
       if (!employeeId) {
         return sendError(res, 'No associated employee record found for user', 400);
@@ -68,7 +99,38 @@ export class AttendanceController {
   static async getToday(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.employee?.id;
+      const targetEmpId = (req.query.employeeId as string)?.trim();
+      let employeeId: string | null = null;
+
+      if (targetEmpId) {
+        const emp = await prisma.employee.findFirst({
+          where: {
+            companyId,
+            OR: [
+              { id: targetEmpId },
+              { employeeCode: targetEmpId },
+              { id: `emp-cmk-${targetEmpId}` },
+              { userId: targetEmpId },
+              { user: { email: targetEmpId } },
+              { user: { name: targetEmpId } },
+            ],
+          },
+          select: { id: true },
+        });
+        if (emp) employeeId = emp.id;
+      }
+
+      if (!employeeId) {
+        employeeId = req.user!.employee?.id || null;
+      }
+
+      if (!employeeId && req.user?.id) {
+        const emp = await prisma.employee.findFirst({
+          where: { companyId, userId: req.user.id },
+          select: { id: true },
+        });
+        if (emp) employeeId = emp.id;
+      }
 
       if (!employeeId) {
         return sendSuccess(res, { isCheckedIn: false, punchIn: null, punchOut: null, status: 'not_punched' });
@@ -94,25 +156,55 @@ export class AttendanceController {
   static async getMyStats(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      let employeeId = (req.query.employeeId as string) || req.user!.employee?.id;
+      const rawEmployeeQuery = (req.query.employeeId as string)?.trim();
+      let employeeRecord = null;
 
-      if (!employeeId && req.user?.id) {
-        const emp = await prisma.employee.findFirst({
-          where: { companyId, userId: req.user.id },
+      if (rawEmployeeQuery) {
+        employeeRecord = await prisma.employee.findFirst({
+          where: {
+            companyId,
+            OR: [
+              { id: rawEmployeeQuery },
+              { employeeCode: rawEmployeeQuery },
+              { id: `emp-cmk-${rawEmployeeQuery}` },
+              { userId: rawEmployeeQuery },
+              { user: { email: rawEmployeeQuery } },
+              { user: { name: rawEmployeeQuery } },
+            ],
+          },
           select: { id: true },
         });
-        if (emp) {
-          employeeId = emp.id;
-        }
       }
 
-      if (!employeeId) {
-        const firstEmp = await prisma.employee.findFirst({
+      if (!employeeRecord && req.user?.employee?.id) {
+        employeeRecord = await prisma.employee.findFirst({
+          where: { companyId, id: req.user.employee.id },
+          select: { id: true },
+        });
+      }
+
+      if (!employeeRecord && req.user?.id) {
+        employeeRecord = await prisma.employee.findFirst({
+          where: {
+            companyId,
+            OR: [
+              { userId: req.user.id },
+              { user: { id: req.user.id } },
+              { user: { email: req.user.email } },
+            ],
+          },
+          select: { id: true },
+        });
+      }
+
+      if (!employeeRecord) {
+        employeeRecord = await prisma.employee.findFirst({
           where: { companyId },
           select: { id: true },
         });
-        employeeId = firstEmp?.id;
       }
+
+      const employeeId = employeeRecord?.id;
 
       if (!employeeId) {
         return sendSuccess(
@@ -130,7 +222,10 @@ export class AttendanceController {
         );
       }
 
-      const stats = await AttendanceService.getMyStats(companyId, employeeId);
+      const month = req.query.month !== undefined ? Number(req.query.month) : undefined;
+      const year = req.query.year !== undefined ? Number(req.query.year) : undefined;
+
+      const stats = await AttendanceService.getMyStats(companyId, employeeId, year, month);
       return sendSuccess(res, stats, 'Personal attendance statistics retrieved');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch personal attendance stats', 500, error.message);

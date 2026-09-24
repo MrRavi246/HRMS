@@ -20,6 +20,15 @@ export interface EmployeeSalaryBreakdown {
   diwaliBonusDeduction: number;
   totalDeductions: number;
   netSalary: number;
+  // Live accrual fields (earned up to current elapsed days)
+  liveAccruedDays: number;
+  liveAccruedGross: number;
+  liveAccruedNet: number;
+  liveAccruedGrossFormatted: string;
+  liveAccruedNetFormatted: string;
+  bankName?: string | null;
+  accountNumber?: string | null;
+  ifscCode?: string | null;
   // Formatted display strings
   grossSalaryFormatted: string;
   dailyWageFormatted: string;
@@ -32,26 +41,33 @@ export interface EmployeeSalaryBreakdown {
 export interface EmployeeMonthAttendanceSalaryMetrics {
   currentMonthName: string;
   totalMonthDays: number;
+  daysInMonth: number;
+  daysElapsed: number;
   daysPresent: number; // On-time present
   lateDays: number;    // Late arrivals
-  totalWorkingDays: number; // Present + Late
+  halfDays: number;
+  totalWorkingDays: number; // Present + Late + halfDays*0.5
   weeklyOffDays: number;
   leaveDays: number;
   offDays: number;     // Weekly offs + approved leaves
   absentDays: number;  // Loss of pay / unpunched
   payableDays: number; // 30 - absentDays
   attendanceRatePercent: number;
+  shift: string;
+  shiftStartTime: string;
+  attendanceLogs: any[];
   salary: EmployeeSalaryBreakdown;
 }
 
 /**
- * Calculates current month Present Days, Late Days, Off Days, and Attendance-Calculated Salary for an employee.
+ * Calculates dynamic current month Present Days, Late Days, Off Days, and Live Salary Accrual for an employee.
  */
 export function calculateEmployeeAttendanceSalary(
   employee: BackendEmployee | User | null | undefined,
   attendanceRecords: AttendanceRecord[] = [],
   leaveRequests: LeaveRequest[] = [],
-  apiStats?: any
+  apiStats?: any,
+  isCheckedIn?: boolean
 ): EmployeeMonthAttendanceSalaryMetrics {
   const now = new Date();
   const currentYear = now.getFullYear();
@@ -62,118 +78,191 @@ export function calculateEmployeeAttendanceSalary(
   ];
   const currentMonthName = `${monthNames[currentMonth]} ${currentYear}`;
   const totalMonthDays = 30; // Statutory Indian payroll billing cycle
-
-  // 1. Calculate Sundays in current month as standard weekly off
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const daysElapsed = Math.min(daysInMonth, now.getDate());
+
+  // 1. Shift & Start Time Extraction
+  const shift = (employee as any)?.shift || 'General Shift (09:30 AM - 06:30 PM)';
+  let shiftStartTime = '09:30 AM';
+  const shiftTimeMatch = shift.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i);
+  if (shiftTimeMatch) {
+    shiftStartTime = shiftTimeMatch[1].toUpperCase();
+  }
+
+  // 2. Identify employee codes/identifiers
+  const empCode = String((employee as any)?.employee_code || (employee as any)?.employeeCode || '').trim();
+  const empId = String(employee?.id || '').trim();
+  const empName = (employee?.name || '').toLowerCase().trim();
+  const empEmail = (employee?.email || '').toLowerCase().trim();
+
+  // 3. Calculate weekly offs (Sundays) in the current month & to-date
   let weeklyOffDays = 0;
+  let weeklyOffDaysToDate = 0;
   for (let d = 1; d <= daysInMonth; d++) {
     const dt = new Date(currentYear, currentMonth, d);
     if (dt.getDay() === 0) {
       weeklyOffDays++;
+      if (d <= daysElapsed) {
+        weeklyOffDaysToDate++;
+      }
     }
   }
 
-  // 2. Identify employee codes/identifiers
-  const empCode = (employee as any)?.employee_code || (employee as any)?.employeeCode || '';
-  const empName = (employee?.name || '').toLowerCase().trim();
-
-  // 3. Count approved leaves in current month
+  // 4. Count approved leaves in current month & to-date
   let leaveDays = 0;
+  let leaveDaysToDate = 0;
   for (const req of leaveRequests) {
+    const rEmpId = String(req.employeeId || '').toLowerCase().trim();
+    const rEmpName = String(req.employeeName || '').toLowerCase().trim();
+
     const isSelf =
-      (empCode && req.employeeId === empCode) ||
-      (empName && (req.employeeName || '').toLowerCase().trim() === empName);
+      (empCode && (rEmpId === empCode.toLowerCase() || rEmpId.includes(empCode.toLowerCase()))) ||
+      (empId && (rEmpId === empId.toLowerCase() || rEmpId.includes(empId.toLowerCase()))) ||
+      (empName && rEmpName === empName);
 
     if (isSelf && req.status === 'approved') {
-      leaveDays += Number(req.days) || 1;
-    }
-  }
-
-  // 4. Count attendance records in current month
-  let daysPresent = 0;
-  let lateDays = 0;
-  let absentDays = 0;
-
-  // Filter records belonging to this employee if records array contains multiple employees
-  const myRecords = attendanceRecords.filter((rec: any) => {
-    if (!rec) return false;
-    const rCode = rec.employeeCode || rec.employee_code || rec.employeeId;
-    const rName = (rec.employeeName || rec.name || '').toLowerCase().trim();
-    if (empCode && rCode) {
-      return String(rCode).toLowerCase() === String(empCode).toLowerCase();
-    }
-    if (empName && rName) {
-      return rName === empName;
-    }
-    // If records are already user-scoped (personal attendance records list)
-    return true;
-  });
-
-  if (myRecords.length > 0) {
-    for (const rec of myRecords) {
-      const st = (rec.status || '').toLowerCase();
-      if (st === 'present') {
-        daysPresent++;
-      } else if (st === 'late') {
-        lateDays++;
-      } else if (st === 'absent') {
-        if (rec.regularizationStatus === 'approved') {
-          daysPresent++;
-        } else {
-          absentDays++;
+      const daysCount = Number(req.days) || 1;
+      leaveDays += daysCount;
+      if (req.startDate) {
+        const sDate = new Date(req.startDate);
+        if (!isNaN(sDate.getTime()) && sDate.getMonth() === currentMonth) {
+          if (sDate.getDate() <= daysElapsed) {
+            leaveDaysToDate += Math.min(daysCount, Math.max(1, daysElapsed - sDate.getDate() + 1));
+          }
         }
       }
     }
   }
 
-  // Fallback defaults if no records have been populated yet
-  if (myRecords.length === 0 && !apiStats) {
-    // Standard healthy default baseline for demo/active employees:
-    // e.g. 20 days present, 2 days late, 4 weekly offs + 1 leave = 5 off days, 1 absent day
-    daysPresent = 20;
-    lateDays = 2;
-    leaveDays = leaveDays > 0 ? leaveDays : 1;
-    absentDays = 1;
+  // 5. Count local attendance records for this employee in current month
+  let localDaysPresent = 0;
+  let localLateDays = 0;
+  let localAbsentDays = 0;
+  let localHalfDays = 0;
+  const todayStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  let todayLogged = false;
+
+  const matchedRecords = attendanceRecords.filter((rec: any) => {
+    if (!rec) return false;
+    const rCode = String(rec.employeeCode || rec.employee_code || '').trim().toLowerCase();
+    const rId = String(rec.employeeId || (rec as any).id || '').trim().toLowerCase();
+    const rName = String(rec.employeeName || rec.name || '').trim().toLowerCase();
+
+    const codeMatch = empCode && (rCode === empCode.toLowerCase() || rId === empCode.toLowerCase() || rId.includes(empCode.toLowerCase()));
+    const idMatch = empId && (rId === empId.toLowerCase() || rId.includes(empId.toLowerCase()));
+    const nameMatch = empName && (rName === empName || rName.includes(empName));
+
+    if (empCode || empName) {
+      if (!codeMatch && !idMatch && !nameMatch) return false;
+    }
+
+    // Filter by current month
+    if (rec.date) {
+      const rawDateStr = String(rec.date).split(' ')[0].split('T')[0];
+      const d = new Date(rawDateStr);
+      if (!isNaN(d.getTime())) {
+        if (d.getFullYear() !== currentYear || d.getMonth() !== currentMonth) {
+          return false;
+        }
+        if (rawDateStr === todayStr) {
+          todayLogged = true;
+        }
+      }
+    }
+    return true;
+  });
+
+  for (const rec of matchedRecords) {
+    const st = (rec.status || '').toLowerCase();
+    if (st === 'present') {
+      localDaysPresent++;
+    } else if (st === 'late') {
+      localLateDays++;
+    } else if (st === 'half_day') {
+      localHalfDays++;
+    } else if (st === 'absent') {
+      if (rec.regularizationStatus === 'approved') {
+        localDaysPresent++;
+      } else {
+        localAbsentDays++;
+      }
+    }
   }
 
-  // If backend API stats are provided, use authoritative backend counts
+  // If currently clocked in and today's session is not yet counted in matched records
+  if (isCheckedIn && !todayLogged) {
+    const isLateNow = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
+    if (isLateNow) {
+      localLateDays++;
+    } else {
+      localDaysPresent++;
+    }
+  }
+
+  // 6. Base statistics: prioritize authoritative backend API stats if available
+  let daysPresent = localDaysPresent;
+  let lateDays = localLateDays;
+  let halfDays = localHalfDays;
+  let absentDays = localAbsentDays;
+  let attendanceLogs: any[] = matchedRecords;
+
   if (apiStats) {
     if (typeof apiStats.daysPresent === 'number') daysPresent = apiStats.daysPresent;
     if (typeof apiStats.lateDays === 'number') lateDays = apiStats.lateDays;
+    if (typeof apiStats.halfDays === 'number') halfDays = apiStats.halfDays;
     if (typeof apiStats.absentDays === 'number') absentDays = apiStats.absentDays;
     if (typeof apiStats.leaveDays === 'number') leaveDays = apiStats.leaveDays;
     if (typeof apiStats.weeklyOffDays === 'number') weeklyOffDays = apiStats.weeklyOffDays;
+    if (Array.isArray(apiStats.attendanceLogs) && apiStats.attendanceLogs.length > 0) {
+      attendanceLogs = apiStats.attendanceLogs;
+    }
+    // If currently checked in and not yet recorded on server, add dynamically
+    if (isCheckedIn) {
+      const hasTodayOnServer = attendanceLogs.some((l) => String(l.date).startsWith(todayStr));
+      if (!hasTodayOnServer) {
+        const isLateNow = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
+        if (isLateNow) lateDays++;
+        else daysPresent++;
+      }
+    }
   }
 
-  const totalWorkingDays = daysPresent + lateDays;
+  const totalWorkingDays = daysPresent + lateDays + (halfDays * 0.5);
   const offDays = weeklyOffDays + leaveDays;
 
-  // 5. Calculate payable days (out of standard 30-day payroll)
-  // Unapproved absence / LOP reduces payable days
+  // 7. Calculate payable days (out of standard 30-day payroll)
   const payableDays = Math.max(0, Math.min(totalMonthDays, totalMonthDays - absentDays));
   const attendanceRatePercent = Math.round((payableDays / totalMonthDays) * 100);
 
-  // 6. Fetch employee salary structure
+  // 8. Fetch employee salary structure
   const ext = getExtendedEmployeeDetails(employee as any);
   let grossSalary = ext.grossSalary || 35000;
   let basicSalary = ext.basicSalary || Math.round(grossSalary * 0.5);
   let hra = ext.hra || Math.round(basicSalary * 0.4);
   let conveyance = ext.conveyance || 0;
   let specialAllowance = ext.specialAllowance || Math.max(0, grossSalary - basicSalary - hra - conveyance);
+  let bankName = ext.bankName || (employee as any)?.salaryStructure?.bankName || null;
+  let accountNumber = (employee as any)?.salaryStructure?.accountNumber || null;
+  let ifscCode = (employee as any)?.salaryStructure?.ifscCode || null;
 
-  // If backend API provided salary, align with backend
+  // If backend API provided salary, align with authoritative backend
   if (apiStats?.salary) {
-    grossSalary = apiStats.salary.grossSalary || grossSalary;
-    basicSalary = apiStats.salary.basicSalary || basicSalary;
-    hra = apiStats.salary.hra || hra;
+    if (typeof apiStats.salary.grossSalary === 'number') grossSalary = apiStats.salary.grossSalary;
+    if (typeof apiStats.salary.basicSalary === 'number') basicSalary = apiStats.salary.basicSalary;
+    if (typeof apiStats.salary.hra === 'number') hra = apiStats.salary.hra;
+    if (typeof apiStats.salary.conveyance === 'number') conveyance = apiStats.salary.conveyance;
+    if (typeof apiStats.salary.specialAllowance === 'number') specialAllowance = apiStats.salary.specialAllowance;
+    if (apiStats.salary.bankName) bankName = apiStats.salary.bankName;
+    if (apiStats.salary.accountNumber) accountNumber = apiStats.salary.accountNumber;
+    if (apiStats.salary.ifscCode) ifscCode = apiStats.salary.ifscCode;
   }
 
-  // 7. Calculate Per-Day Wage & Attendance-based earnings
+  // 9. Calculate Per-Day Wage & Attendance-based earnings
   const dailyWage = Math.round(grossSalary / totalMonthDays);
   const lopDeduction = Math.round(absentDays * dailyWage);
   const earnedGross = Math.max(0, grossSalary - lopDeduction);
 
-  // 8. Deductions
+  // 10. Deductions
   let pfDeduction = ext.pfDeduction;
   let esicDeduction = ext.esicDeduction;
   let ptDeduction = ext.ptDeduction;
@@ -191,11 +280,29 @@ export function calculateEmployeeAttendanceSalary(
   const totalDeductions = pfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
   const netSalary = Math.max(0, earnedGross - totalDeductions);
 
+  // 11. Live Accrual: Earned so far to date (Day 1 to daysElapsed)
+  let liveAccruedDays = Math.min(
+    daysElapsed,
+    daysPresent + lateDays + (halfDays * 0.5) + weeklyOffDaysToDate + leaveDaysToDate
+  );
+  let liveAccruedGross = Math.round(dailyWage * liveAccruedDays);
+  let liveAccruedDeductions = Math.round((totalDeductions / totalMonthDays) * liveAccruedDays);
+  let liveAccruedNet = Math.max(0, liveAccruedGross - liveAccruedDeductions);
+
+  if (apiStats?.salary?.liveAccruedGross && typeof apiStats.salary.liveAccruedGross === 'number') {
+    liveAccruedDays = apiStats.salary.liveAccruedDays || liveAccruedDays;
+    liveAccruedGross = apiStats.salary.liveAccruedGross;
+    liveAccruedNet = apiStats.salary.liveAccruedNet ?? liveAccruedNet;
+  }
+
   return {
     currentMonthName,
     totalMonthDays,
+    daysInMonth,
+    daysElapsed,
     daysPresent,
     lateDays,
+    halfDays,
     totalWorkingDays,
     weeklyOffDays,
     leaveDays,
@@ -203,6 +310,9 @@ export function calculateEmployeeAttendanceSalary(
     absentDays,
     payableDays,
     attendanceRatePercent,
+    shift,
+    shiftStartTime,
+    attendanceLogs,
     salary: {
       grossSalary,
       basicSalary,
@@ -221,6 +331,14 @@ export function calculateEmployeeAttendanceSalary(
       diwaliBonusDeduction,
       totalDeductions,
       netSalary,
+      liveAccruedDays,
+      liveAccruedGross,
+      liveAccruedNet,
+      liveAccruedGrossFormatted: `₹${liveAccruedGross.toLocaleString('en-IN')}`,
+      liveAccruedNetFormatted: `₹${liveAccruedNet.toLocaleString('en-IN')}`,
+      bankName,
+      accountNumber,
+      ifscCode,
       grossSalaryFormatted: `₹${grossSalary.toLocaleString('en-IN')}`,
       dailyWageFormatted: `₹${dailyWage.toLocaleString('en-IN')}`,
       lopDeductionFormatted: `₹${lopDeduction.toLocaleString('en-IN')}`,

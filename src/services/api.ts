@@ -279,8 +279,8 @@ export const attendanceService = {
     return response.data;
   },
 
-  async punch(type: 'in' | 'out', location?: string): Promise<ApiResponse<any>> {
-    const response = await api.post<ApiResponse<any>>('/attendance/punch', { type, location });
+  async punch(type: 'in' | 'out', location?: string, employeeId?: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/attendance/punch', { type, location, employeeId });
     return response.data;
   },
 
@@ -294,8 +294,10 @@ export const attendanceService = {
     return response.data;
   },
 
-  async getToday(): Promise<ApiResponse<any>> {
-    const response = await api.get<ApiResponse<any>>('/attendance/today');
+  async getToday(employeeId?: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/attendance/today', {
+      params: employeeId ? { employeeId } : undefined,
+    });
     return response.data;
   },
 
@@ -304,22 +306,25 @@ export const attendanceService = {
     return response.data;
   },
 
-  async getMyStats(employeeId?: string): Promise<ApiResponse<any>> {
+  async getMyStats(
+    params?: string | { employeeId?: string; month?: number; year?: number }
+  ): Promise<ApiResponse<any>> {
+    const queryParams = typeof params === 'string' ? { employeeId: params } : params;
     const response = await api.get<ApiResponse<any>>('/attendance/my-stats', {
-      params: employeeId ? { employeeId } : undefined,
+      params: queryParams,
     });
     return response.data;
   },
 };
 
 export const leaveService = {
-  async getBalances(): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/leaves/balances');
+  async getBalances(params?: { employeeId?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/leaves/balances', { params });
     return response.data;
   },
 
-  async getRequests(): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/leaves/requests');
+  async getRequests(params?: { employeeId?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/leaves/requests', { params });
     return response.data;
   },
 
@@ -477,8 +482,8 @@ export const recruitmentService = {
 };
 
 export const expenseService = {
-  async getClaims(): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/expenses');
+  async getClaims(params?: { employeeId?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/expenses', { params });
     return response.data;
   },
 
@@ -494,8 +499,8 @@ export const expenseService = {
 };
 
 export const taskService = {
-  async getTasks(): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/tasks');
+  async getTasks(params?: { employeeId?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/tasks', { params });
     return response.data;
   },
 
