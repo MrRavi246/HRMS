@@ -101,6 +101,15 @@ export const PayslipModal: React.FC = () => {
     </div>
   </div>
 
+  ${(payslip.employerPf || payslip.gratuity) ? `
+  <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 11px;">
+    <div style="font-weight: 700; color: #475569; margin-bottom: 6px; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em;">Employer Statutory Contributions (Cost to Company)</div>
+    <div style="display: flex; gap: 24px;">
+      ${payslip.employerPf ? `<div><span style="color: #64748b;">Employer PF (12%): </span><strong style="color: #0f172a;">₹${payslip.employerPf.toLocaleString()}</strong> <span style="color: #94a3b8; font-size: 10px;">(EPF 3.67% + EPS 8.33%)</span></div>` : ''}
+      ${payslip.gratuity ? `<div><span style="color: #64748b;">Gratuity Provision: </span><strong style="color: #0f172a;">₹${payslip.gratuity.toLocaleString()}</strong></div>` : ''}
+    </div>
+  </div>` : ''}
+
   <div class="net-box">
     <div>
       <div style="font-size: 12px; font-weight: 600; color: #075985;">NET PAYABLE SALARY</div>
@@ -310,6 +319,34 @@ export const PayslipModal: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Employer Statutory Benefits Info (CTC Component) */}
+        {(Boolean(payslip.employerPf) || Boolean(payslip.gratuity)) && (
+          <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <span className="font-bold text-slate-800 block text-xs">
+                Employer Statutory Contributions & Accruals
+              </span>
+              <span className="text-[11px] text-slate-500">
+                Company-funded benefits (part of Annual CTC, does not reduce monthly take-home)
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              {Boolean(payslip.employerPf) && (
+                <div className="px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-xl">
+                  <span className="text-[10px] text-blue-700 font-bold block">Employer PF (12%)</span>
+                  <span className="font-bold font-mono text-blue-900">₹{(payslip.employerPf || 0).toLocaleString()}</span>
+                </div>
+              )}
+              {Boolean(payslip.gratuity) && (
+                <div className="px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-xl">
+                  <span className="text-[10px] text-emerald-700 font-bold block">Gratuity Provision</span>
+                  <span className="font-bold font-mono text-emerald-900">₹{(payslip.gratuity || 0).toLocaleString()}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Net Take-Home Highlight */}
         <div className="p-4 rounded-2xl bg-brand-50/70 border border-brand-200/60 flex items-center justify-between">

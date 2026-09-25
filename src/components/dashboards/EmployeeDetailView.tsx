@@ -922,10 +922,28 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                       <span className="font-bold text-rose-600">₹{details.esicDeduction.toLocaleString('en-IN')}</span>
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <span className="text-secondaryText">Professional Tax (PT):</span>
-                    <span className="font-bold text-rose-600">₹{details.ptDeduction.toLocaleString('en-IN')}</span>
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <span className="text-secondaryText block">Professional Tax (PT):</span>
+                      <span className="text-[10px] font-bold text-slate-500">
+                        {details.ptApplicable ? `State Schedule (Default ₹${details.ptAmount || 200}/mo)` : 'Exempted (₹0)'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-bold text-rose-600">₹{details.ptDeduction.toLocaleString('en-IN')}</span>
+                      {canManage && (
+                        <button
+                          type="button"
+                          onClick={() => setModalState((prev) => ({ ...prev, editCompensation: employee }))}
+                          className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors cursor-pointer"
+                          title="Edit Professional Tax (Default ₹200)"
+                        >
+                          Edit PT
+                        </button>
+                      )}
+                    </div>
                   </div>
+
                   <div className="flex justify-between items-center">
                     <div>
                       <span className="text-secondaryText block">Diwali Bonus Reserve:</span>
@@ -937,10 +955,94 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                     </div>
                     <span className="font-bold text-amber-600">₹{details.diwaliBonusSavings.toLocaleString('en-IN')}</span>
                   </div>
+
+                  {/* Active Company Loan EMI Deduction */}
+                  {((employee as any)?.activeLoan || (employee as any)?.loans?.some((l: any) => l.status === 'active' && l.balanceAmount > 0)) && (() => {
+                    const activeLoanItem = (employee as any)?.activeLoan || (employee as any)?.loans?.find((l: any) => l.status === 'active' && l.balanceAmount > 0);
+                    return (
+                      <div className="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200 flex items-center justify-between">
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-bold text-purple-950">Active Loan Recovery</span>
+                            <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-purple-200 text-purple-800">
+                              {activeLoanItem?.loanType?.replace('_', ' ') || 'Personal'}
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-purple-700 font-mono">
+                            Bal: ₹{Number(activeLoanItem?.balanceAmount || 0).toLocaleString('en-IN')} • {activeLoanItem?.paidMonths || 0}/{activeLoanItem?.tenureMonths || 12} mos
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono font-bold text-rose-600">
+                            -₹{Number(activeLoanItem?.monthlyEmi || 0).toLocaleString('en-IN')}
+                          </span>
+                          {canManage && (
+                            <button
+                              type="button"
+                              onClick={() => setModalState((prev) => ({ ...prev, editCompensation: employee }))}
+                              className="text-[9px] font-bold px-2 py-0.5 rounded bg-purple-600 text-white hover:bg-purple-700 transition-colors cursor-pointer"
+                              title="Edit Monthly Loan Deduction"
+                            >
+                              Edit EMI
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   <div className="pt-3 border-t border-slate-100 flex justify-between font-black text-primaryText text-sm">
                     <span>Total Monthly Deductions:</span>
                     <span className="text-rose-600">₹{details.totalDeductions.toLocaleString('en-IN')}</span>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Employer Side Benefits & Provisions (Employer PF & Gratuity / Gechuvity) */}
+            <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                    <Building className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-primaryText text-xs">Employer Side Statutory Contributions</h4>
+                    <p className="text-[10px] text-secondaryText">Company contributions outside gross deduction pool</p>
+                  </div>
+                </div>
+                {canManage && (
+                  <button
+                    type="button"
+                    onClick={() => setModalState((prev) => ({ ...prev, editCompensation: employee }))}
+                    className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-black hover:border-slate-300 shadow-2xs transition-colors"
+                  >
+                    Configure
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <span className="text-secondaryText text-[11px] block">Employer PF (12%):</span>
+                    <span className="text-[10px] text-slate-500 font-medium">EPF (3.67%) + EPS (8.33%)</span>
+                  </div>
+                  <strong className="text-emerald-700 font-mono font-bold">
+                    ₹{details.employerPfContribution.toLocaleString('en-IN')}
+                  </strong>
+                </div>
+
+                <div className="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between">
+                  <div>
+                    <span className="text-secondaryText text-[11px] block">Gratuity Provision (Gechuvity):</span>
+                    <span className="text-[10px] text-slate-500 font-medium">
+                      {details.gratuityApplicable ? (details.gratuityType === 'amount' ? `Fixed ₹${details.gratuityValue}/mo` : `${details.gratuityValue || 4.81}% of Basic`) : 'Exempted (₹0)'}
+                    </span>
+                  </div>
+                  <strong className="text-purple-700 font-mono font-bold">
+                    ₹{details.gratuityAccrual.toLocaleString('en-IN')}
+                  </strong>
                 </div>
               </div>
             </div>

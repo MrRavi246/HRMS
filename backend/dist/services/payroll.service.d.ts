@@ -18,8 +18,17 @@ export declare class PayrollService {
         specialAllowance: number;
         diwaliBonusMonthlyDeduction: number;
         pfApplicable: boolean;
+        pfType: string;
+        pfValue: number;
+        employerPfApplicable: boolean;
+        employerPfType: string;
+        employerPfValue: number;
         esicApplicable: boolean;
         ptApplicable: boolean;
+        ptAmount: number;
+        gratuityApplicable: boolean;
+        gratuityType: string;
+        gratuityValue: number;
         tdsMonthly: number;
         bankName: string;
         accountNumber: string;
@@ -43,9 +52,16 @@ export declare class PayrollService {
         pfApplicable: boolean;
         pfType: string;
         pfValue: number;
+        employerPfApplicable: boolean;
+        employerPfType: string;
+        employerPfValue: number;
         esicApplicable: boolean;
         ptApplicable: boolean;
+        ptAmount: number;
         tdsMonthly: number;
+        gratuityApplicable: boolean;
+        gratuityType: string;
+        gratuityValue: number;
         diwaliBonusApplicable: boolean;
         diwaliBonusType: string;
         diwaliBonusValue: number;
@@ -72,9 +88,16 @@ export declare class PayrollService {
         pfApplicable: boolean;
         pfType: string;
         pfValue: number;
+        employerPfApplicable: boolean;
+        employerPfType: string;
+        employerPfValue: number;
         esicApplicable: boolean;
         ptApplicable: boolean;
+        ptAmount: number;
         tdsMonthly: number;
+        gratuityApplicable: boolean;
+        gratuityType: string;
+        gratuityValue: number;
         diwaliBonusApplicable: boolean;
         diwaliBonusType: string;
         diwaliBonusValue: number;
@@ -85,7 +108,7 @@ export declare class PayrollService {
     }>;
     /**
      * Automated, Atomic, and Batch-Optimized Salary Calculation Engine
-     * Calculates Gross, PF, ESIC, PT, TDS, Active Loan EMI, and Diwali Bonus Monthly Deduction
+     * Calculates Gross, PF, Employer PF, ESIC, PT, Gratuity, TDS, Active Loan EMI, and Diwali Bonus Monthly Deduction
      * Guarantees atomic transaction boundaries to prevent partial execution.
      */
     static generateMonthlyPayroll(companyId: string, params: GeneratePayrollParams): Promise<{
@@ -194,9 +217,16 @@ export declare class PayrollService {
                 pfApplicable: boolean;
                 pfType: string;
                 pfValue: number;
+                employerPfApplicable: boolean;
+                employerPfType: string;
+                employerPfValue: number;
                 esicApplicable: boolean;
                 ptApplicable: boolean;
+                ptAmount: number;
                 tdsMonthly: number;
+                gratuityApplicable: boolean;
+                gratuityType: string;
+                gratuityValue: number;
                 diwaliBonusApplicable: boolean;
                 diwaliBonusType: string;
                 diwaliBonusValue: number;
@@ -264,12 +294,14 @@ export declare class PayrollService {
         diwaliBonusPayout: number;
         totalEarnings: number;
         pf: number;
+        employerPf: number;
         esic: number;
         pt: number;
         tds: number;
         loanEmi: number;
         diwaliBonusDeduction: number;
         lopDeduction: number;
+        gratuity: number;
         totalDeductions: number;
         netSalary: number;
         workingDays: number;

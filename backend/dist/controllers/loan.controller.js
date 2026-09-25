@@ -16,24 +16,45 @@ export class LoanController {
     static async apply(req, res) {
         try {
             const companyId = req.user.companyId;
-            const employeeId = req.user.employee?.id || req.body.employeeId;
+            // Requirement: Employee cannot apply for loan directly, only HR/Admin can issue loans to employees
+            if (req.user.role === 'employee') {
+                return sendError(res, 'Employees are not authorized to apply for loans. Loans can only be sanctioned and issued by HR / Administrators.', 403);
+            }
+            const employeeId = req.body.employeeId || req.user.employee?.id;
             if (!employeeId) {
-                return sendError(res, 'Employee ID is required to apply for a loan', 400);
+                return sendError(res, 'Employee ID is required to issue a loan', 400);
             }
             const loan = await LoanService.applyLoan(companyId, {
                 employeeId,
-                loanType: req.body.loanType,
+                loanType: req.body.loanType || 'personal',
                 amount: Number(req.body.amount),
-                tenureMonths: Number(req.body.tenureMonths),
+                tenureMonths: Number(req.body.tenureMonths || 12),
+                monthlyEmi: req.body.monthlyEmi !== undefined ? Number(req.body.monthlyEmi) : undefined,
+                status: req.body.status || 'active',
                 reason: req.body.reason,
             });
-            return sendSuccess(res, loan, 'Loan application submitted successfully for review', 201);
+            return sendSuccess(res, loan, 'Loan issued and activated successfully for employee', 201);
         }
         catch (error) {
             if (error.message === 'ACTIVE_LOAN_EXISTS') {
                 return sendError(res, 'Employee already has an active running loan with outstanding balance', 400);
             }
-            return sendError(res, 'Failed to submit loan application', 500, error.message);
+            return sendError(res, 'Failed to issue loan', 500, error.message);
+        }
+    }
+    static async updateEmi(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const loanId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const { monthlyEmi } = req.body;
+            if (monthlyEmi === undefined || Number(monthlyEmi) < 0) {
+                return sendError(res, 'Valid monthly EMI deduction amount is required', 400);
+            }
+            const loan = await LoanService.updateLoanEmi(companyId, loanId, Number(monthlyEmi));
+            return sendSuccess(res, loan, 'Monthly loan EMI deduction updated successfully');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to update loan deduction', 500, error.message);
         }
     }
     static async updateStatus(req, res) {

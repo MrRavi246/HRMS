@@ -51,10 +51,10 @@ export class LoanService {
         }));
     }
     /**
-     * Apply for a new loan or salary advance
+     * Apply for a new loan or salary advance (Issued by HR)
      */
     static async applyLoan(companyId, input) {
-        const { employeeId, loanType = 'personal', amount, tenureMonths, reason } = input;
+        const { employeeId, loanType = 'personal', amount, tenureMonths, monthlyEmi: customEmi, status: requestedStatus = 'active', reason } = input;
         if (amount <= 0 || tenureMonths <= 0) {
             throw new Error('INVALID_LOAN_TERMS');
         }
@@ -70,7 +70,8 @@ export class LoanService {
         if (existingActive) {
             throw new Error('ACTIVE_LOAN_EXISTS');
         }
-        const monthlyEmi = Math.round((amount / tenureMonths) * 100) / 100;
+        const monthlyEmi = customEmi && customEmi > 0 ? customEmi : Math.round((amount / tenureMonths) * 100) / 100;
+        const finalStatus = requestedStatus === 'pending' ? 'pending' : 'active';
         const loan = await prisma.loan.create({
             data: {
                 companyId,
@@ -82,7 +83,8 @@ export class LoanService {
                 paidMonths: 0,
                 totalPaid: 0,
                 balanceAmount: amount,
-                status: 'pending',
+                status: finalStatus,
+                disbursedDate: finalStatus === 'active' ? new Date() : null,
                 reason,
             },
             include: {
@@ -96,6 +98,22 @@ export class LoanService {
             },
         });
         return loan;
+    }
+    /**
+     * Update monthly EMI deduction for an active loan
+     */
+    static async updateLoanEmi(companyId, loanId, monthlyEmi) {
+        const loan = await prisma.loan.findFirst({
+            where: { id: loanId, companyId },
+        });
+        if (!loan) {
+            throw new Error('LOAN_NOT_FOUND');
+        }
+        const updated = await prisma.loan.update({
+            where: { id: loanId },
+            data: { monthlyEmi },
+        });
+        return updated;
     }
     /**
      * Approve or reject a loan application (HR / Admin)

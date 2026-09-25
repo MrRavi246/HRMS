@@ -12641,12 +12641,14 @@ export namespace Prisma {
     diwaliBonusPayout: number | null
     totalEarnings: number | null
     pf: number | null
+    employerPf: number | null
     esic: number | null
     pt: number | null
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
     lopDeduction: number | null
+    gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
     workingDays: number | null
@@ -12664,12 +12666,14 @@ export namespace Prisma {
     diwaliBonusPayout: number | null
     totalEarnings: number | null
     pf: number | null
+    employerPf: number | null
     esic: number | null
     pt: number | null
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
     lopDeduction: number | null
+    gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
     workingDays: number | null
@@ -12691,12 +12695,14 @@ export namespace Prisma {
     diwaliBonusPayout: number | null
     totalEarnings: number | null
     pf: number | null
+    employerPf: number | null
     esic: number | null
     pt: number | null
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
     lopDeduction: number | null
+    gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
     workingDays: number | null
@@ -12723,12 +12729,14 @@ export namespace Prisma {
     diwaliBonusPayout: number | null
     totalEarnings: number | null
     pf: number | null
+    employerPf: number | null
     esic: number | null
     pt: number | null
     tds: number | null
     loanEmi: number | null
     diwaliBonusDeduction: number | null
     lopDeduction: number | null
+    gratuity: number | null
     totalDeductions: number | null
     netSalary: number | null
     workingDays: number | null
@@ -12755,12 +12763,14 @@ export namespace Prisma {
     diwaliBonusPayout: number
     totalEarnings: number
     pf: number
+    employerPf: number
     esic: number
     pt: number
     tds: number
     loanEmi: number
     diwaliBonusDeduction: number
     lopDeduction: number
+    gratuity: number
     totalDeductions: number
     netSalary: number
     workingDays: number
@@ -12785,12 +12795,14 @@ export namespace Prisma {
     diwaliBonusPayout?: true
     totalEarnings?: true
     pf?: true
+    employerPf?: true
     esic?: true
     pt?: true
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
     lopDeduction?: true
+    gratuity?: true
     totalDeductions?: true
     netSalary?: true
     workingDays?: true
@@ -12808,12 +12820,14 @@ export namespace Prisma {
     diwaliBonusPayout?: true
     totalEarnings?: true
     pf?: true
+    employerPf?: true
     esic?: true
     pt?: true
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
     lopDeduction?: true
+    gratuity?: true
     totalDeductions?: true
     netSalary?: true
     workingDays?: true
@@ -12835,12 +12849,14 @@ export namespace Prisma {
     diwaliBonusPayout?: true
     totalEarnings?: true
     pf?: true
+    employerPf?: true
     esic?: true
     pt?: true
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
     lopDeduction?: true
+    gratuity?: true
     totalDeductions?: true
     netSalary?: true
     workingDays?: true
@@ -12867,12 +12883,14 @@ export namespace Prisma {
     diwaliBonusPayout?: true
     totalEarnings?: true
     pf?: true
+    employerPf?: true
     esic?: true
     pt?: true
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
     lopDeduction?: true
+    gratuity?: true
     totalDeductions?: true
     netSalary?: true
     workingDays?: true
@@ -12899,12 +12917,14 @@ export namespace Prisma {
     diwaliBonusPayout?: true
     totalEarnings?: true
     pf?: true
+    employerPf?: true
     esic?: true
     pt?: true
     tds?: true
     loanEmi?: true
     diwaliBonusDeduction?: true
     lopDeduction?: true
+    gratuity?: true
     totalDeductions?: true
     netSalary?: true
     workingDays?: true
@@ -13018,12 +13038,14 @@ export namespace Prisma {
     diwaliBonusPayout: number
     totalEarnings: number
     pf: number
+    employerPf: number
     esic: number
     pt: number
     tds: number
     loanEmi: number
     diwaliBonusDeduction: number
     lopDeduction: number
+    gratuity: number
     totalDeductions: number
     netSalary: number
     workingDays: number
@@ -13069,12 +13091,14 @@ export namespace Prisma {
     diwaliBonusPayout?: boolean
     totalEarnings?: boolean
     pf?: boolean
+    employerPf?: boolean
     esic?: boolean
     pt?: boolean
     tds?: boolean
     loanEmi?: boolean
     diwaliBonusDeduction?: boolean
     lopDeduction?: boolean
+    gratuity?: boolean
     totalDeductions?: boolean
     netSalary?: boolean
     workingDays?: boolean
@@ -13106,12 +13130,14 @@ export namespace Prisma {
     diwaliBonusPayout?: boolean
     totalEarnings?: boolean
     pf?: boolean
+    employerPf?: boolean
     esic?: boolean
     pt?: boolean
     tds?: boolean
     loanEmi?: boolean
     diwaliBonusDeduction?: boolean
     lopDeduction?: boolean
+    gratuity?: boolean
     totalDeductions?: boolean
     netSalary?: boolean
     workingDays?: boolean
@@ -13152,12 +13178,14 @@ export namespace Prisma {
       diwaliBonusPayout: number
       totalEarnings: number
       pf: number
+      employerPf: number
       esic: number
       pt: number
       tds: number
       loanEmi: number
       diwaliBonusDeduction: number
       lopDeduction: number
+      gratuity: number
       totalDeductions: number
       netSalary: number
       workingDays: number
@@ -13553,12 +13581,14 @@ export namespace Prisma {
     readonly diwaliBonusPayout: FieldRef<"Payslip", 'Float'>
     readonly totalEarnings: FieldRef<"Payslip", 'Float'>
     readonly pf: FieldRef<"Payslip", 'Float'>
+    readonly employerPf: FieldRef<"Payslip", 'Float'>
     readonly esic: FieldRef<"Payslip", 'Float'>
     readonly pt: FieldRef<"Payslip", 'Float'>
     readonly tds: FieldRef<"Payslip", 'Float'>
     readonly loanEmi: FieldRef<"Payslip", 'Float'>
     readonly diwaliBonusDeduction: FieldRef<"Payslip", 'Float'>
     readonly lopDeduction: FieldRef<"Payslip", 'Float'>
+    readonly gratuity: FieldRef<"Payslip", 'Float'>
     readonly totalDeductions: FieldRef<"Payslip", 'Float'>
     readonly netSalary: FieldRef<"Payslip", 'Float'>
     readonly workingDays: FieldRef<"Payslip", 'Int'>
@@ -13921,7 +13951,10 @@ export namespace Prisma {
     conveyance: number | null
     specialAllowance: number | null
     pfValue: number | null
+    employerPfValue: number | null
+    ptAmount: number | null
     tdsMonthly: number | null
+    gratuityValue: number | null
     diwaliBonusValue: number | null
     diwaliBonusMonthlyDeduction: number | null
   }
@@ -13934,7 +13967,10 @@ export namespace Prisma {
     conveyance: number | null
     specialAllowance: number | null
     pfValue: number | null
+    employerPfValue: number | null
+    ptAmount: number | null
     tdsMonthly: number | null
+    gratuityValue: number | null
     diwaliBonusValue: number | null
     diwaliBonusMonthlyDeduction: number | null
   }
@@ -13952,9 +13988,16 @@ export namespace Prisma {
     pfApplicable: boolean | null
     pfType: string | null
     pfValue: number | null
+    employerPfApplicable: boolean | null
+    employerPfType: string | null
+    employerPfValue: number | null
     esicApplicable: boolean | null
     ptApplicable: boolean | null
+    ptAmount: number | null
     tdsMonthly: number | null
+    gratuityApplicable: boolean | null
+    gratuityType: string | null
+    gratuityValue: number | null
     diwaliBonusApplicable: boolean | null
     diwaliBonusType: string | null
     diwaliBonusValue: number | null
@@ -13979,9 +14022,16 @@ export namespace Prisma {
     pfApplicable: boolean | null
     pfType: string | null
     pfValue: number | null
+    employerPfApplicable: boolean | null
+    employerPfType: string | null
+    employerPfValue: number | null
     esicApplicable: boolean | null
     ptApplicable: boolean | null
+    ptAmount: number | null
     tdsMonthly: number | null
+    gratuityApplicable: boolean | null
+    gratuityType: string | null
+    gratuityValue: number | null
     diwaliBonusApplicable: boolean | null
     diwaliBonusType: string | null
     diwaliBonusValue: number | null
@@ -14006,9 +14056,16 @@ export namespace Prisma {
     pfApplicable: number
     pfType: number
     pfValue: number
+    employerPfApplicable: number
+    employerPfType: number
+    employerPfValue: number
     esicApplicable: number
     ptApplicable: number
+    ptAmount: number
     tdsMonthly: number
+    gratuityApplicable: number
+    gratuityType: number
+    gratuityValue: number
     diwaliBonusApplicable: number
     diwaliBonusType: number
     diwaliBonusValue: number
@@ -14030,7 +14087,10 @@ export namespace Prisma {
     conveyance?: true
     specialAllowance?: true
     pfValue?: true
+    employerPfValue?: true
+    ptAmount?: true
     tdsMonthly?: true
+    gratuityValue?: true
     diwaliBonusValue?: true
     diwaliBonusMonthlyDeduction?: true
   }
@@ -14043,7 +14103,10 @@ export namespace Prisma {
     conveyance?: true
     specialAllowance?: true
     pfValue?: true
+    employerPfValue?: true
+    ptAmount?: true
     tdsMonthly?: true
+    gratuityValue?: true
     diwaliBonusValue?: true
     diwaliBonusMonthlyDeduction?: true
   }
@@ -14061,9 +14124,16 @@ export namespace Prisma {
     pfApplicable?: true
     pfType?: true
     pfValue?: true
+    employerPfApplicable?: true
+    employerPfType?: true
+    employerPfValue?: true
     esicApplicable?: true
     ptApplicable?: true
+    ptAmount?: true
     tdsMonthly?: true
+    gratuityApplicable?: true
+    gratuityType?: true
+    gratuityValue?: true
     diwaliBonusApplicable?: true
     diwaliBonusType?: true
     diwaliBonusValue?: true
@@ -14088,9 +14158,16 @@ export namespace Prisma {
     pfApplicable?: true
     pfType?: true
     pfValue?: true
+    employerPfApplicable?: true
+    employerPfType?: true
+    employerPfValue?: true
     esicApplicable?: true
     ptApplicable?: true
+    ptAmount?: true
     tdsMonthly?: true
+    gratuityApplicable?: true
+    gratuityType?: true
+    gratuityValue?: true
     diwaliBonusApplicable?: true
     diwaliBonusType?: true
     diwaliBonusValue?: true
@@ -14115,9 +14192,16 @@ export namespace Prisma {
     pfApplicable?: true
     pfType?: true
     pfValue?: true
+    employerPfApplicable?: true
+    employerPfType?: true
+    employerPfValue?: true
     esicApplicable?: true
     ptApplicable?: true
+    ptAmount?: true
     tdsMonthly?: true
+    gratuityApplicable?: true
+    gratuityType?: true
+    gratuityValue?: true
     diwaliBonusApplicable?: true
     diwaliBonusType?: true
     diwaliBonusValue?: true
@@ -14229,9 +14313,16 @@ export namespace Prisma {
     pfApplicable: boolean
     pfType: string
     pfValue: number
+    employerPfApplicable: boolean
+    employerPfType: string
+    employerPfValue: number
     esicApplicable: boolean
     ptApplicable: boolean
+    ptAmount: number
     tdsMonthly: number
+    gratuityApplicable: boolean
+    gratuityType: string
+    gratuityValue: number
     diwaliBonusApplicable: boolean
     diwaliBonusType: string
     diwaliBonusValue: number
@@ -14275,9 +14366,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: boolean
     pfValue?: boolean
+    employerPfApplicable?: boolean
+    employerPfType?: boolean
+    employerPfValue?: boolean
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: boolean
     tdsMonthly?: boolean
+    gratuityApplicable?: boolean
+    gratuityType?: boolean
+    gratuityValue?: boolean
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: boolean
     diwaliBonusValue?: boolean
@@ -14305,9 +14403,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: boolean
     pfValue?: boolean
+    employerPfApplicable?: boolean
+    employerPfType?: boolean
+    employerPfValue?: boolean
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: boolean
     tdsMonthly?: boolean
+    gratuityApplicable?: boolean
+    gratuityType?: boolean
+    gratuityValue?: boolean
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: boolean
     diwaliBonusValue?: boolean
@@ -14343,9 +14448,16 @@ export namespace Prisma {
       pfApplicable: boolean
       pfType: string
       pfValue: number
+      employerPfApplicable: boolean
+      employerPfType: string
+      employerPfValue: number
       esicApplicable: boolean
       ptApplicable: boolean
+      ptAmount: number
       tdsMonthly: number
+      gratuityApplicable: boolean
+      gratuityType: string
+      gratuityValue: number
       diwaliBonusApplicable: boolean
       diwaliBonusType: string
       diwaliBonusValue: number
@@ -14738,9 +14850,16 @@ export namespace Prisma {
     readonly pfApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly pfType: FieldRef<"SalaryStructure", 'String'>
     readonly pfValue: FieldRef<"SalaryStructure", 'Float'>
+    readonly employerPfApplicable: FieldRef<"SalaryStructure", 'Boolean'>
+    readonly employerPfType: FieldRef<"SalaryStructure", 'String'>
+    readonly employerPfValue: FieldRef<"SalaryStructure", 'Float'>
     readonly esicApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly ptApplicable: FieldRef<"SalaryStructure", 'Boolean'>
+    readonly ptAmount: FieldRef<"SalaryStructure", 'Float'>
     readonly tdsMonthly: FieldRef<"SalaryStructure", 'Float'>
+    readonly gratuityApplicable: FieldRef<"SalaryStructure", 'Boolean'>
+    readonly gratuityType: FieldRef<"SalaryStructure", 'String'>
+    readonly gratuityValue: FieldRef<"SalaryStructure", 'Float'>
     readonly diwaliBonusApplicable: FieldRef<"SalaryStructure", 'Boolean'>
     readonly diwaliBonusType: FieldRef<"SalaryStructure", 'String'>
     readonly diwaliBonusValue: FieldRef<"SalaryStructure", 'Float'>
@@ -31064,12 +31183,14 @@ export namespace Prisma {
     diwaliBonusPayout: 'diwaliBonusPayout',
     totalEarnings: 'totalEarnings',
     pf: 'pf',
+    employerPf: 'employerPf',
     esic: 'esic',
     pt: 'pt',
     tds: 'tds',
     loanEmi: 'loanEmi',
     diwaliBonusDeduction: 'diwaliBonusDeduction',
     lopDeduction: 'lopDeduction',
+    gratuity: 'gratuity',
     totalDeductions: 'totalDeductions',
     netSalary: 'netSalary',
     workingDays: 'workingDays',
@@ -31097,9 +31218,16 @@ export namespace Prisma {
     pfApplicable: 'pfApplicable',
     pfType: 'pfType',
     pfValue: 'pfValue',
+    employerPfApplicable: 'employerPfApplicable',
+    employerPfType: 'employerPfType',
+    employerPfValue: 'employerPfValue',
     esicApplicable: 'esicApplicable',
     ptApplicable: 'ptApplicable',
+    ptAmount: 'ptAmount',
     tdsMonthly: 'tdsMonthly',
+    gratuityApplicable: 'gratuityApplicable',
+    gratuityType: 'gratuityType',
+    gratuityValue: 'gratuityValue',
     diwaliBonusApplicable: 'diwaliBonusApplicable',
     diwaliBonusType: 'diwaliBonusType',
     diwaliBonusValue: 'diwaliBonusValue',
@@ -32457,12 +32585,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFilter<"Payslip"> | number
     totalEarnings?: FloatFilter<"Payslip"> | number
     pf?: FloatFilter<"Payslip"> | number
+    employerPf?: FloatFilter<"Payslip"> | number
     esic?: FloatFilter<"Payslip"> | number
     pt?: FloatFilter<"Payslip"> | number
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
     lopDeduction?: FloatFilter<"Payslip"> | number
+    gratuity?: FloatFilter<"Payslip"> | number
     totalDeductions?: FloatFilter<"Payslip"> | number
     netSalary?: FloatFilter<"Payslip"> | number
     workingDays?: IntFilter<"Payslip"> | number
@@ -32492,12 +32622,14 @@ export namespace Prisma {
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
     pf?: SortOrder
+    employerPf?: SortOrder
     esic?: SortOrder
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
     lopDeduction?: SortOrder
+    gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
     workingDays?: SortOrder
@@ -32530,12 +32662,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFilter<"Payslip"> | number
     totalEarnings?: FloatFilter<"Payslip"> | number
     pf?: FloatFilter<"Payslip"> | number
+    employerPf?: FloatFilter<"Payslip"> | number
     esic?: FloatFilter<"Payslip"> | number
     pt?: FloatFilter<"Payslip"> | number
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
     lopDeduction?: FloatFilter<"Payslip"> | number
+    gratuity?: FloatFilter<"Payslip"> | number
     totalDeductions?: FloatFilter<"Payslip"> | number
     netSalary?: FloatFilter<"Payslip"> | number
     workingDays?: IntFilter<"Payslip"> | number
@@ -32565,12 +32699,14 @@ export namespace Prisma {
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
     pf?: SortOrder
+    employerPf?: SortOrder
     esic?: SortOrder
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
     lopDeduction?: SortOrder
+    gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
     workingDays?: SortOrder
@@ -32605,12 +32741,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatWithAggregatesFilter<"Payslip"> | number
     totalEarnings?: FloatWithAggregatesFilter<"Payslip"> | number
     pf?: FloatWithAggregatesFilter<"Payslip"> | number
+    employerPf?: FloatWithAggregatesFilter<"Payslip"> | number
     esic?: FloatWithAggregatesFilter<"Payslip"> | number
     pt?: FloatWithAggregatesFilter<"Payslip"> | number
     tds?: FloatWithAggregatesFilter<"Payslip"> | number
     loanEmi?: FloatWithAggregatesFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatWithAggregatesFilter<"Payslip"> | number
     lopDeduction?: FloatWithAggregatesFilter<"Payslip"> | number
+    gratuity?: FloatWithAggregatesFilter<"Payslip"> | number
     totalDeductions?: FloatWithAggregatesFilter<"Payslip"> | number
     netSalary?: FloatWithAggregatesFilter<"Payslip"> | number
     workingDays?: IntWithAggregatesFilter<"Payslip"> | number
@@ -32638,9 +32776,16 @@ export namespace Prisma {
     pfApplicable?: BoolFilter<"SalaryStructure"> | boolean
     pfType?: StringFilter<"SalaryStructure"> | string
     pfValue?: FloatFilter<"SalaryStructure"> | number
+    employerPfApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    employerPfType?: StringFilter<"SalaryStructure"> | string
+    employerPfValue?: FloatFilter<"SalaryStructure"> | number
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
+    gratuityApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    gratuityType?: StringFilter<"SalaryStructure"> | string
+    gratuityValue?: FloatFilter<"SalaryStructure"> | number
     diwaliBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
     diwaliBonusType?: StringFilter<"SalaryStructure"> | string
     diwaliBonusValue?: FloatFilter<"SalaryStructure"> | number
@@ -32667,9 +32812,16 @@ export namespace Prisma {
     pfApplicable?: SortOrder
     pfType?: SortOrder
     pfValue?: SortOrder
+    employerPfApplicable?: SortOrder
+    employerPfType?: SortOrder
+    employerPfValue?: SortOrder
     esicApplicable?: SortOrder
     ptApplicable?: SortOrder
+    ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    gratuityApplicable?: SortOrder
+    gratuityType?: SortOrder
+    gratuityValue?: SortOrder
     diwaliBonusApplicable?: SortOrder
     diwaliBonusType?: SortOrder
     diwaliBonusValue?: SortOrder
@@ -32699,9 +32851,16 @@ export namespace Prisma {
     pfApplicable?: BoolFilter<"SalaryStructure"> | boolean
     pfType?: StringFilter<"SalaryStructure"> | string
     pfValue?: FloatFilter<"SalaryStructure"> | number
+    employerPfApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    employerPfType?: StringFilter<"SalaryStructure"> | string
+    employerPfValue?: FloatFilter<"SalaryStructure"> | number
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
+    gratuityApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    gratuityType?: StringFilter<"SalaryStructure"> | string
+    gratuityValue?: FloatFilter<"SalaryStructure"> | number
     diwaliBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
     diwaliBonusType?: StringFilter<"SalaryStructure"> | string
     diwaliBonusValue?: FloatFilter<"SalaryStructure"> | number
@@ -32728,9 +32887,16 @@ export namespace Prisma {
     pfApplicable?: SortOrder
     pfType?: SortOrder
     pfValue?: SortOrder
+    employerPfApplicable?: SortOrder
+    employerPfType?: SortOrder
+    employerPfValue?: SortOrder
     esicApplicable?: SortOrder
     ptApplicable?: SortOrder
+    ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    gratuityApplicable?: SortOrder
+    gratuityType?: SortOrder
+    gratuityValue?: SortOrder
     diwaliBonusApplicable?: SortOrder
     diwaliBonusType?: SortOrder
     diwaliBonusValue?: SortOrder
@@ -32763,9 +32929,16 @@ export namespace Prisma {
     pfApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     pfType?: StringWithAggregatesFilter<"SalaryStructure"> | string
     pfValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
+    employerPfApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
+    employerPfType?: StringWithAggregatesFilter<"SalaryStructure"> | string
+    employerPfValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     esicApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     ptApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
+    ptAmount?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatWithAggregatesFilter<"SalaryStructure"> | number
+    gratuityApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
+    gratuityType?: StringWithAggregatesFilter<"SalaryStructure"> | string
+    gratuityValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
     diwaliBonusApplicable?: BoolWithAggregatesFilter<"SalaryStructure"> | boolean
     diwaliBonusType?: StringWithAggregatesFilter<"SalaryStructure"> | string
     diwaliBonusValue?: FloatWithAggregatesFilter<"SalaryStructure"> | number
@@ -35354,12 +35527,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -35389,12 +35564,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -35420,12 +35597,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -35455,12 +35634,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -35488,12 +35669,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -35518,12 +35701,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -35550,12 +35735,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -35578,9 +35765,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -35607,9 +35801,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -35632,9 +35833,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -35661,9 +35869,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -35688,9 +35903,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -35713,9 +35935,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -35740,9 +35969,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -38361,12 +38597,14 @@ export namespace Prisma {
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
     pf?: SortOrder
+    employerPf?: SortOrder
     esic?: SortOrder
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
     lopDeduction?: SortOrder
+    gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
     workingDays?: SortOrder
@@ -38389,12 +38627,14 @@ export namespace Prisma {
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
     pf?: SortOrder
+    employerPf?: SortOrder
     esic?: SortOrder
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
     lopDeduction?: SortOrder
+    gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
     workingDays?: SortOrder
@@ -38416,12 +38656,14 @@ export namespace Prisma {
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
     pf?: SortOrder
+    employerPf?: SortOrder
     esic?: SortOrder
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
     lopDeduction?: SortOrder
+    gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
     workingDays?: SortOrder
@@ -38448,12 +38690,14 @@ export namespace Prisma {
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
     pf?: SortOrder
+    employerPf?: SortOrder
     esic?: SortOrder
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
     lopDeduction?: SortOrder
+    gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
     workingDays?: SortOrder
@@ -38476,12 +38720,14 @@ export namespace Prisma {
     diwaliBonusPayout?: SortOrder
     totalEarnings?: SortOrder
     pf?: SortOrder
+    employerPf?: SortOrder
     esic?: SortOrder
     pt?: SortOrder
     tds?: SortOrder
     loanEmi?: SortOrder
     diwaliBonusDeduction?: SortOrder
     lopDeduction?: SortOrder
+    gratuity?: SortOrder
     totalDeductions?: SortOrder
     netSalary?: SortOrder
     workingDays?: SortOrder
@@ -38501,9 +38747,16 @@ export namespace Prisma {
     pfApplicable?: SortOrder
     pfType?: SortOrder
     pfValue?: SortOrder
+    employerPfApplicable?: SortOrder
+    employerPfType?: SortOrder
+    employerPfValue?: SortOrder
     esicApplicable?: SortOrder
     ptApplicable?: SortOrder
+    ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    gratuityApplicable?: SortOrder
+    gratuityType?: SortOrder
+    gratuityValue?: SortOrder
     diwaliBonusApplicable?: SortOrder
     diwaliBonusType?: SortOrder
     diwaliBonusValue?: SortOrder
@@ -38523,7 +38776,10 @@ export namespace Prisma {
     conveyance?: SortOrder
     specialAllowance?: SortOrder
     pfValue?: SortOrder
+    employerPfValue?: SortOrder
+    ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    gratuityValue?: SortOrder
     diwaliBonusValue?: SortOrder
     diwaliBonusMonthlyDeduction?: SortOrder
   }
@@ -38541,9 +38797,16 @@ export namespace Prisma {
     pfApplicable?: SortOrder
     pfType?: SortOrder
     pfValue?: SortOrder
+    employerPfApplicable?: SortOrder
+    employerPfType?: SortOrder
+    employerPfValue?: SortOrder
     esicApplicable?: SortOrder
     ptApplicable?: SortOrder
+    ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    gratuityApplicable?: SortOrder
+    gratuityType?: SortOrder
+    gratuityValue?: SortOrder
     diwaliBonusApplicable?: SortOrder
     diwaliBonusType?: SortOrder
     diwaliBonusValue?: SortOrder
@@ -38568,9 +38831,16 @@ export namespace Prisma {
     pfApplicable?: SortOrder
     pfType?: SortOrder
     pfValue?: SortOrder
+    employerPfApplicable?: SortOrder
+    employerPfType?: SortOrder
+    employerPfValue?: SortOrder
     esicApplicable?: SortOrder
     ptApplicable?: SortOrder
+    ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    gratuityApplicable?: SortOrder
+    gratuityType?: SortOrder
+    gratuityValue?: SortOrder
     diwaliBonusApplicable?: SortOrder
     diwaliBonusType?: SortOrder
     diwaliBonusValue?: SortOrder
@@ -38590,7 +38860,10 @@ export namespace Prisma {
     conveyance?: SortOrder
     specialAllowance?: SortOrder
     pfValue?: SortOrder
+    employerPfValue?: SortOrder
+    ptAmount?: SortOrder
     tdsMonthly?: SortOrder
+    gratuityValue?: SortOrder
     diwaliBonusValue?: SortOrder
     diwaliBonusMonthlyDeduction?: SortOrder
   }
@@ -42626,12 +42899,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -42659,12 +42934,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -42982,9 +43259,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -43009,9 +43293,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -43538,12 +43829,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFilter<"Payslip"> | number
     totalEarnings?: FloatFilter<"Payslip"> | number
     pf?: FloatFilter<"Payslip"> | number
+    employerPf?: FloatFilter<"Payslip"> | number
     esic?: FloatFilter<"Payslip"> | number
     pt?: FloatFilter<"Payslip"> | number
     tds?: FloatFilter<"Payslip"> | number
     loanEmi?: FloatFilter<"Payslip"> | number
     diwaliBonusDeduction?: FloatFilter<"Payslip"> | number
     lopDeduction?: FloatFilter<"Payslip"> | number
+    gratuity?: FloatFilter<"Payslip"> | number
     totalDeductions?: FloatFilter<"Payslip"> | number
     netSalary?: FloatFilter<"Payslip"> | number
     workingDays?: IntFilter<"Payslip"> | number
@@ -43831,9 +44124,16 @@ export namespace Prisma {
     pfApplicable?: BoolFilter<"SalaryStructure"> | boolean
     pfType?: StringFilter<"SalaryStructure"> | string
     pfValue?: FloatFilter<"SalaryStructure"> | number
+    employerPfApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    employerPfType?: StringFilter<"SalaryStructure"> | string
+    employerPfValue?: FloatFilter<"SalaryStructure"> | number
     esicApplicable?: BoolFilter<"SalaryStructure"> | boolean
     ptApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    ptAmount?: FloatFilter<"SalaryStructure"> | number
     tdsMonthly?: FloatFilter<"SalaryStructure"> | number
+    gratuityApplicable?: BoolFilter<"SalaryStructure"> | boolean
+    gratuityType?: StringFilter<"SalaryStructure"> | string
+    gratuityValue?: FloatFilter<"SalaryStructure"> | number
     diwaliBonusApplicable?: BoolFilter<"SalaryStructure"> | boolean
     diwaliBonusType?: StringFilter<"SalaryStructure"> | string
     diwaliBonusValue?: FloatFilter<"SalaryStructure"> | number
@@ -45310,12 +45610,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -45343,12 +45645,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -45550,9 +45854,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -45577,9 +45888,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -46145,9 +46463,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -46172,9 +46497,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -48336,12 +48668,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -48370,12 +48704,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -48463,12 +48799,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -48497,12 +48835,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -52213,12 +52553,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -52346,9 +52688,16 @@ export namespace Prisma {
     pfApplicable?: boolean
     pfType?: string
     pfValue?: number
+    employerPfApplicable?: boolean
+    employerPfType?: string
+    employerPfValue?: number
     esicApplicable?: boolean
     ptApplicable?: boolean
+    ptAmount?: number
     tdsMonthly?: number
+    gratuityApplicable?: boolean
+    gratuityType?: string
+    gratuityValue?: number
     diwaliBonusApplicable?: boolean
     diwaliBonusType?: string
     diwaliBonusValue?: number
@@ -52829,12 +53178,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -52862,12 +53213,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -52894,12 +53247,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -53240,9 +53595,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -53267,9 +53629,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -53293,9 +53662,16 @@ export namespace Prisma {
     pfApplicable?: BoolFieldUpdateOperationsInput | boolean
     pfType?: StringFieldUpdateOperationsInput | string
     pfValue?: FloatFieldUpdateOperationsInput | number
+    employerPfApplicable?: BoolFieldUpdateOperationsInput | boolean
+    employerPfType?: StringFieldUpdateOperationsInput | string
+    employerPfValue?: FloatFieldUpdateOperationsInput | number
     esicApplicable?: BoolFieldUpdateOperationsInput | boolean
     ptApplicable?: BoolFieldUpdateOperationsInput | boolean
+    ptAmount?: FloatFieldUpdateOperationsInput | number
     tdsMonthly?: FloatFieldUpdateOperationsInput | number
+    gratuityApplicable?: BoolFieldUpdateOperationsInput | boolean
+    gratuityType?: StringFieldUpdateOperationsInput | string
+    gratuityValue?: FloatFieldUpdateOperationsInput | number
     diwaliBonusApplicable?: BoolFieldUpdateOperationsInput | boolean
     diwaliBonusType?: StringFieldUpdateOperationsInput | string
     diwaliBonusValue?: FloatFieldUpdateOperationsInput | number
@@ -53943,12 +54319,14 @@ export namespace Prisma {
     diwaliBonusPayout?: number
     totalEarnings?: number
     pf?: number
+    employerPf?: number
     esic?: number
     pt?: number
     tds?: number
     loanEmi?: number
     diwaliBonusDeduction?: number
     lopDeduction?: number
+    gratuity?: number
     totalDeductions?: number
     netSalary?: number
     workingDays?: number
@@ -54226,12 +54604,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -54259,12 +54639,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
@@ -54291,12 +54673,14 @@ export namespace Prisma {
     diwaliBonusPayout?: FloatFieldUpdateOperationsInput | number
     totalEarnings?: FloatFieldUpdateOperationsInput | number
     pf?: FloatFieldUpdateOperationsInput | number
+    employerPf?: FloatFieldUpdateOperationsInput | number
     esic?: FloatFieldUpdateOperationsInput | number
     pt?: FloatFieldUpdateOperationsInput | number
     tds?: FloatFieldUpdateOperationsInput | number
     loanEmi?: FloatFieldUpdateOperationsInput | number
     diwaliBonusDeduction?: FloatFieldUpdateOperationsInput | number
     lopDeduction?: FloatFieldUpdateOperationsInput | number
+    gratuity?: FloatFieldUpdateOperationsInput | number
     totalDeductions?: FloatFieldUpdateOperationsInput | number
     netSalary?: FloatFieldUpdateOperationsInput | number
     workingDays?: IntFieldUpdateOperationsInput | number
