@@ -27,6 +27,8 @@ export class EmployeeService {
                         role: true,
                     },
                 },
+                salaryStructure: true,
+                loans: { where: { status: 'active', balanceAmount: { gt: 0 } }, take: 1 },
             },
             orderBy: { createdAt: 'desc' },
         });
@@ -45,6 +47,8 @@ export class EmployeeService {
             shift: emp.shift,
             status: emp.status,
             role: emp.user.role.name,
+            salaryStructure: emp.salaryStructure,
+            activeLoan: emp.loans?.[0] || null,
         }));
     }
     static async getEmployeeById(companyId, id, caller) {
@@ -63,6 +67,7 @@ export class EmployeeService {
                 attendances: { take: 10, orderBy: { date: 'desc' } },
                 leaveBalances: true,
                 payslips: { take: 6, orderBy: { year: 'desc' } },
+                loans: { orderBy: { createdAt: 'desc' } },
                 assets: true,
                 documents: { take: 10, orderBy: { createdAt: 'desc' } },
                 lifecycleEvents: { orderBy: { effectiveDate: 'desc' }, take: 10 },
@@ -106,6 +111,8 @@ export class EmployeeService {
                 ...emp.salaryStructure,
                 accountNumber: isElevated || isSelf ? emp.salaryStructure.accountNumber : '••••••••' + (emp.salaryStructure.accountNumber?.slice(-4) || 'XXXX'),
             } : null,
+            loans: canViewFinancials ? emp.loans : [],
+            activeLoan: canViewFinancials ? (emp.loans.find((l) => l.status === 'active' && l.balanceAmount > 0) || null) : null,
             attendances: canViewFinancials ? emp.attendances : [],
             leaveBalances: canViewFinancials ? emp.leaveBalances : [],
             payslips: canViewFinancials ? emp.payslips : [],
@@ -253,8 +260,15 @@ export class EmployeeService {
                 pfApplicable: data.pfApplicable ?? true,
                 pfType: data.pfType || 'percentage',
                 pfValue: data.pfValue ?? 12,
+                employerPfApplicable: data.employerPfApplicable ?? true,
+                employerPfType: data.employerPfType || 'percentage',
+                employerPfValue: data.employerPfValue ?? 12,
                 esicApplicable: data.esicApplicable ?? false,
                 ptApplicable: data.ptApplicable ?? true,
+                ptAmount: data.ptAmount ?? 200,
+                gratuityApplicable: data.gratuityApplicable ?? false,
+                gratuityType: data.gratuityType || 'percentage',
+                gratuityValue: data.gratuityValue ?? 4.81,
                 diwaliBonusApplicable: data.diwaliBonusApplicable ?? true,
                 diwaliBonusType: data.diwaliBonusType || 'percentage',
                 diwaliBonusValue: data.diwaliBonusValue ?? 8.33,
@@ -274,8 +288,15 @@ export class EmployeeService {
                 pfApplicable: data.pfApplicable ?? true,
                 pfType: data.pfType || 'percentage',
                 pfValue: data.pfValue ?? 12,
+                employerPfApplicable: data.employerPfApplicable ?? true,
+                employerPfType: data.employerPfType || 'percentage',
+                employerPfValue: data.employerPfValue ?? 12,
                 esicApplicable: data.esicApplicable ?? false,
                 ptApplicable: data.ptApplicable ?? true,
+                ptAmount: data.ptAmount ?? 200,
+                gratuityApplicable: data.gratuityApplicable ?? false,
+                gratuityType: data.gratuityType || 'percentage',
+                gratuityValue: data.gratuityValue ?? 4.81,
                 diwaliBonusApplicable: data.diwaliBonusApplicable ?? true,
                 diwaliBonusType: data.diwaliBonusType || 'percentage',
                 diwaliBonusValue: data.diwaliBonusValue ?? 8.33,
@@ -286,13 +307,25 @@ export class EmployeeService {
                 ifscCode: data.ifscCode ?? undefined,
             },
         });
+        // Update active loan monthly deduction if provided
+        if (data.loanMonthlyEmi !== undefined) {
+            const activeLoan = await prisma.loan.findFirst({
+                where: { companyId, employeeId: emp.id, status: 'active', balanceAmount: { gt: 0 } },
+            });
+            if (activeLoan) {
+                await prisma.loan.update({
+                    where: { id: activeLoan.id },
+                    data: { monthlyEmi: data.loanMonthlyEmi },
+                });
+            }
+        }
         // Record lifecycle event
         await prisma.employeeLifecycleEvent.create({
             data: {
                 companyId,
                 employeeId: emp.id,
                 eventType: 'salary_revision',
-                reason: `Gross revised to ₹${data.grossSalary.toLocaleString()}. PF: ${data.pfType === 'amount' ? `₹${data.pfValue}/mo` : `${data.pfValue}%`}. Diwali Bonus: ${data.diwaliBonusType === 'amount' ? `₹${data.diwaliBonusValue}/mo` : `${data.diwaliBonusValue}%`}.`,
+                reason: `Gross revised to ₹${data.grossSalary.toLocaleString()}. PF: ${data.pfType === 'amount' ? `₹${data.pfValue}/mo` : `${data.pfValue}%`}. PT: ₹${data.ptAmount ?? 200}. Gratuity: ${data.gratuityApplicable ? (data.gratuityType === 'amount' ? `₹${data.gratuityValue}/mo` : `${data.gratuityValue}%`) : 'Exempt'}.`,
                 effectiveDate: new Date(),
                 approvedById: updaterId || null,
             },

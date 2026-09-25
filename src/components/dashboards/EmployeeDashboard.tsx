@@ -41,6 +41,7 @@ import {
   RefreshCw,
   TrendingUp,
   CalendarDays,
+  Coins,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
@@ -54,6 +55,7 @@ import {
   assetService,
   expenseService,
   payrollService,
+  loanService,
 } from '../../services/api';
 import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
 
@@ -93,13 +95,14 @@ export const EmployeeDashboard: React.FC = () => {
   const [customLeaves, setCustomLeaves] = useState<any[] | null>(null);
   const [customBalances, setCustomBalances] = useState<any[] | null>(null);
   const [customPayslips, setCustomPayslips] = useState<any[] | null>(null);
+  const [myLoans, setMyLoans] = useState<any[]>([]);
 
-  // Fetch authoritative personal attendance, salary stats, leaves, tasks, assets, expenses & payslips from backend
+  // Fetch authoritative personal attendance, salary stats, leaves, tasks, assets, expenses, loans & payslips from backend
   const fetchDashboardData = useCallback(async () => {
     setStatsLoading(true);
     const empTarget = currentUser.employeeCode || currentUser.id;
     try {
-      const [statsRes, leaveBalRes, leaveReqRes, tasksRes, assetsRes, expensesRes, payslipsRes] =
+      const [statsRes, leaveBalRes, leaveReqRes, tasksRes, assetsRes, expensesRes, payslipsRes, loansRes] =
         await Promise.allSettled([
           attendanceService.getMyStats({ employeeId: empTarget }),
           leaveService.getBalances({ employeeId: empTarget }),
@@ -108,6 +111,7 @@ export const EmployeeDashboard: React.FC = () => {
           assetService.getAssets({ employeeId: empTarget }),
           expenseService.getClaims({ employeeId: empTarget }),
           payrollService.getPayslips({ employeeId: empTarget }),
+          loanService.getLoans({ employeeId: empTarget }),
         ]);
 
       if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
@@ -130,6 +134,9 @@ export const EmployeeDashboard: React.FC = () => {
       }
       if (payslipsRes.status === 'fulfilled' && payslipsRes.value?.data && payslipsRes.value.data.length > 0) {
         setCustomPayslips(payslipsRes.value.data);
+      }
+      if (loansRes.status === 'fulfilled' && loansRes.value?.data) {
+        setMyLoans(loansRes.value.data);
       }
     } catch (err) {
       console.warn('Dashboard data fetch error:', err);
@@ -1604,6 +1611,121 @@ export const EmployeeDashboard: React.FC = () => {
           </div>
         </Card>
       </div>
+
+      {/* 6.5 Company Loan & Advances (Employee View - HR Administered) */}
+      <Card>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <Coins className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-extrabold text-primaryText">Company Loans & Advances</h3>
+                <span className="text-[10px] font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200/60 px-2 py-0.5 rounded-full">
+                  HR Administered
+                </span>
+              </div>
+              <p className="text-xs text-secondaryText">
+                Corporate loan facility & monthly salary deduction records
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-xl font-medium">
+            <Info className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            <span>Direct application disabled. Loans are issued & deduction configured exclusively by HR.</span>
+          </div>
+        </div>
+
+        {myLoans.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {myLoans.map((loan) => {
+              const paidAmount = Math.max(0, Number(loan.amount || 0) - Number(loan.remainingAmount || 0));
+              const progressPct = Number(loan.amount) > 0 ? Math.min(100, Math.round((paidAmount / Number(loan.amount)) * 100)) : 0;
+
+              return (
+                <div key={loan.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                        {loan.loanType ? loan.loanType.replace('_', ' ') : 'Company Loan'}
+                      </span>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                        loan.status === 'active'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : loan.status === 'completed'
+                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}>
+                        ● {loan.status || 'Active'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 my-3 p-3 bg-white rounded-xl border border-slate-200/60">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block font-medium">Total Sanctioned</span>
+                        <span className="text-base font-black text-slate-900 font-mono">
+                          ₹{Number(loan.amount || 0).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-purple-600 block font-bold">Monthly Deduction (EMI)</span>
+                        <span className="text-base font-black text-purple-700 font-mono">
+                          ₹{Number(loan.monthlyEmi || 0).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 block font-medium">Remaining Principal</span>
+                        <span className="text-xs font-bold text-rose-600 font-mono">
+                          ₹{Number(loan.remainingAmount ?? loan.amount ?? 0).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 block font-medium">Tenure</span>
+                        <span className="text-xs font-bold text-slate-700 font-mono">
+                          {loan.tenureMonths || 12} Months
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[10px] text-slate-500 font-medium">
+                        <span>Repayment Progress</span>
+                        <span>{progressPct}% ({paidAmount > 0 ? `₹${paidAmount.toLocaleString('en-IN')} repaid` : 'Started'})</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                        <div className="h-full bg-purple-600 rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 text-[11px] text-slate-500 pt-2 border-t border-slate-200/60">
+                    Monthly EMI is deducted automatically from your certified salary slip by HR.
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-slate-200/60 flex items-center justify-center text-slate-500">
+                <Coins className="w-3.5 h-3.5" />
+              </div>
+              <div>
+                <span className="font-bold text-slate-700 block">No Active Loans or Salary Advances</span>
+                <span className="text-slate-500 text-[11px]">
+                  You currently have no active company loan deductions. Loans are granted and administered solely by HR.
+                </span>
+              </div>
+            </div>
+            <span className="text-[10px] font-bold text-slate-400 bg-white border border-slate-200 px-2.5 py-1 rounded-full whitespace-nowrap self-start sm:self-auto">
+              Self-Apply Disabled
+            </span>
+          </div>
+        )}
+      </Card>
 
       {/* 7. Recent Certified Payslips & Salary Statements */}
       <Card>

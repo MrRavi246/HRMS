@@ -259,12 +259,14 @@ model Payslip {
   diwaliBonusPayout    Float    @default(0)
   totalEarnings        Float    @default(0)
   pf                   Float    @default(0)
+  employerPf           Float    @default(0) // Employer side PF contribution (3.67% EPF + 8.33% EPS)
   esic                 Float    @default(0)
   pt                   Float    @default(0)
   tds                  Float    @default(0)
   loanEmi              Float    @default(0)
   diwaliBonusDeduction Float    @default(0) // Cut from monthly salary for Diwali bonus savings fund
   lopDeduction         Float    @default(0)
+  gratuity             Float    @default(0) // Monthly gratuity provision / accrual
   totalDeductions      Float    @default(0)
   netSalary            Float    @default(0)
   workingDays          Int      @default(30)
@@ -298,9 +300,16 @@ model SalaryStructure {
   pfApplicable                Boolean  @default(true)
   pfType                      String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   pfValue                     Float    @default(12.0) // 12% or fixed monthly amount e.g. 1800
+  employerPfApplicable        Boolean  @default(true)
+  employerPfType              String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  employerPfValue             Float    @default(12.0) // 12% or fixed monthly amount e.g. 1800
   esicApplicable              Boolean  @default(false)
   ptApplicable                Boolean  @default(true)
+  ptAmount                    Float    @default(200) // Default ₹200 / month
   tdsMonthly                  Float    @default(0)
+  gratuityApplicable          Boolean  @default(false)
+  gratuityType                String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  gratuityValue               Float    @default(4.81) // 4.81% of basic (standard 15/26 days per year) or fixed monthly amount
   diwaliBonusApplicable       Boolean  @default(true)
   diwaliBonusType             String   @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   diwaliBonusValue            Float    @default(8.33) // 8.33% or fixed monthly amount e.g. 2499

@@ -19,6 +19,7 @@ import {
   X,
   Sparkles,
   Shield,
+  ShieldCheck,
   Timer,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
@@ -65,6 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'shifts', label: 'Shift Timings', icon: Timer },
     { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'payroll', label: 'Payroll & Compensation', icon: CreditCard, badge: '₹58.8L' },
+    { id: 'employer_pf', label: 'Employer Side PF', icon: ShieldCheck, badge: 'EPFO' },
     { id: 'recruitment', label: 'Recruitment & ATS', icon: UserCheck },
     { id: 'expenses', label: 'Expense Vouchers', icon: Receipt },
     { id: 'assets', label: 'Asset Inventory', icon: Laptop },
@@ -80,6 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },
     { id: 'payroll', label: 'Salary Processing', icon: CreditCard, badge: '₹58.8L' },
+    { id: 'employer_pf', label: 'Employer Side PF', icon: ShieldCheck, badge: 'EPFO' },
     { id: 'expenses', label: 'Expense Claims', icon: Receipt },
     { id: 'assets', label: 'Asset Custody', icon: Laptop },
     { id: 'tasks', label: 'HR Task Tracker', icon: CheckSquare },

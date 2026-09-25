@@ -48,8 +48,17 @@ export class PayrollService {
       specialAllowance,
       diwaliBonusMonthlyDeduction,
       pfApplicable: true,
+      pfType: 'percentage',
+      pfValue: 12.0,
+      employerPfApplicable: true,
+      employerPfType: 'percentage',
+      employerPfValue: 12.0,
       esicApplicable: gross <= 21000,
       ptApplicable: true,
+      ptAmount: 200,
+      gratuityApplicable: false,
+      gratuityType: 'percentage',
+      gratuityValue: 4.81,
       tdsMonthly: gross > 75000 ? Math.round(gross * 0.08) : 0,
       bankName: 'HDFC Bank',
       accountNumber: `4892${Math.floor(100000 + Math.random() * 900000)}`,
@@ -113,7 +122,7 @@ export class PayrollService {
 
   /**
    * Automated, Atomic, and Batch-Optimized Salary Calculation Engine
-   * Calculates Gross, PF, ESIC, PT, TDS, Active Loan EMI, and Diwali Bonus Monthly Deduction
+   * Calculates Gross, PF, Employer PF, ESIC, PT, Gratuity, TDS, Active Loan EMI, and Diwali Bonus Monthly Deduction
    * Guarantees atomic transaction boundaries to prevent partial execution.
    */
   static async generateMonthlyPayroll(companyId: string, params: GeneratePayrollParams) {
@@ -219,9 +228,31 @@ export class PayrollService {
           }
         }
 
+        // Employer PF Contribution (EPF 3.67% + EPS 8.33% = 12% standard)
+        let employerPf = 0;
+        if (structure.employerPfApplicable ?? true) {
+          if (structure.employerPfType === 'amount') {
+            employerPf = Math.round(structure.employerPfValue || 0);
+          } else {
+            const empPfRate = (structure.employerPfValue || 12) / 100;
+            employerPf = Math.round(Math.min(basicSalary, 15000) * empPfRate);
+          }
+        }
+
         const esic = PayrollConfigService.calculateESIC(grossSalary, structure.esicApplicable);
-        const pt = PayrollConfigService.calculatePT(grossSalary, structure.ptApplicable);
+        const pt = structure.ptApplicable ? (structure.ptAmount ?? 200) : 0;
         const tds = structure.tdsMonthly || 0;
+
+        // Gratuity provision / accrual (fixed amount or percentage of basic salary)
+        let gratuity = 0;
+        if (structure.gratuityApplicable) {
+          if (structure.gratuityType === 'amount') {
+            gratuity = Math.round(structure.gratuityValue || 0);
+          } else {
+            const gratuityRate = (structure.gratuityValue || 4.81) / 100;
+            gratuity = Math.round(basicSalary * gratuityRate);
+          }
+        }
 
         // Active Loan EMI
         let loanEmi = 0;
@@ -259,12 +290,14 @@ export class PayrollService {
           diwaliBonusPayout,
           totalEarnings,
           pf,
+          employerPf,
           esic,
           pt,
           tds,
           loanEmi,
           diwaliBonusDeduction,
           lopDeduction,
+          gratuity,
           totalDeductions,
           netSalary,
           workingDays,

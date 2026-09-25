@@ -50,6 +50,15 @@ export interface ExtendedEmployeeDetails {
   pfApplicable: boolean;
   esicApplicable: boolean;
   ptApplicable: boolean;
+  ptAmount?: number;
+  employerPfApplicable?: boolean;
+  employerPfType?: string;
+  employerPfValue?: number;
+  employerPfContribution: number;
+  gratuityApplicable?: boolean;
+  gratuityType?: string;
+  gratuityValue?: number;
+  gratuityAccrual: number;
 
   // Salary & Banking
   grossSalary: number;
@@ -193,11 +202,22 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   let pfDeduction = pfValue;
   let esicApplicable = raw.esicDeduction !== undefined ? raw.esicDeduction > 0 : (grossSalary <= 21000);
   let esicDeduction = raw.esicDeduction !== undefined ? raw.esicDeduction : (esicApplicable ? Math.round(grossSalary * 0.0075) : 0);
-  let ptApplicable = raw.ptDeduction !== undefined ? raw.ptDeduction > 0 : (grossSalary >= 15000);
+  let ptApplicable = raw.ptDeduction !== undefined ? raw.ptDeduction > 0 : (grossSalary >= 12000);
+  let ptAmount = 200;
   let ptDeduction = raw.ptDeduction !== undefined ? raw.ptDeduction : (ptApplicable ? 200 : 0);
   let diwaliBonusType = 'percentage';
   let diwaliBonusValue = 8.33;
   let diwaliBonusSavings = Math.round(basicSalary * 0.0833);
+
+  let employerPfApplicable = true;
+  let employerPfType = 'percentage';
+  let employerPfValue = 12.0;
+  let employerPfContribution = Math.round(Math.min(basicSalary, 15000) * 0.12);
+
+  let gratuityApplicable = false;
+  let gratuityType = 'percentage';
+  let gratuityValue = 4.81;
+  let gratuityAccrual = 0;
 
   // If live salaryStructure exists on employee, override with exact saved values
   const struct = emp?.salaryStructure;
@@ -220,6 +240,36 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       }
     } else {
       pfDeduction = 0;
+    }
+
+    ptApplicable = struct.ptApplicable ?? true;
+    ptAmount = struct.ptAmount !== undefined ? struct.ptAmount : 200;
+    ptDeduction = ptApplicable ? ptAmount : 0;
+
+    employerPfApplicable = struct.employerPfApplicable ?? true;
+    employerPfType = struct.employerPfType || 'percentage';
+    employerPfValue = struct.employerPfValue ?? 12.0;
+    if (employerPfApplicable) {
+      if (employerPfType === 'amount') {
+        employerPfContribution = Math.round(employerPfValue || 0);
+      } else {
+        employerPfContribution = Math.round(Math.min(basicSalary, 15000) * (employerPfValue / 100));
+      }
+    } else {
+      employerPfContribution = 0;
+    }
+
+    gratuityApplicable = struct.gratuityApplicable ?? false;
+    gratuityType = struct.gratuityType || 'percentage';
+    gratuityValue = struct.gratuityValue ?? 4.81;
+    if (gratuityApplicable) {
+      if (gratuityType === 'amount') {
+        gratuityAccrual = Math.round(gratuityValue || 0);
+      } else {
+        gratuityAccrual = Math.round(basicSalary * (gratuityValue / 100));
+      }
+    } else {
+      gratuityAccrual = 0;
     }
 
     diwaliBonusType = struct.diwaliBonusType || 'percentage';
@@ -315,6 +365,15 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     pfApplicable,
     esicApplicable,
     ptApplicable,
+    ptAmount,
+    employerPfApplicable,
+    employerPfType,
+    employerPfValue,
+    employerPfContribution,
+    gratuityApplicable,
+    gratuityType,
+    gratuityValue,
+    gratuityAccrual,
 
     grossSalary,
     annualCtc,

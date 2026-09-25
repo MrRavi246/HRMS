@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   CreditCard,
   Download,
   ShieldAlert,
+  ShieldCheck,
   TrendingUp,
   Percent,
   CheckCircle,
@@ -36,6 +38,7 @@ import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 
 export const PayrollView: React.FC = () => {
+  const navigate = useNavigate();
   const { payslips: contextPayslips, setModalState, modalState, activeRole, currentUser, showToast, employees: contextEmployees } = useHRMS();
   const isHRorAdmin = activeRole !== 'employee';
 
@@ -270,19 +273,30 @@ export const PayrollView: React.FC = () => {
                 1600
             ),
           pf: Number(existingSlip.pf) || 0,
+          employerPf:
+            existingSlip.employerPf !== undefined && existingSlip.employerPf !== null
+              ? Number(existingSlip.employerPf)
+              : ext.employerPfMonthly,
+          gratuity:
+            existingSlip.gratuity !== undefined && existingSlip.gratuity !== null
+              ? Number(existingSlip.gratuity)
+              : ext.gratuityMonthly,
           esic: Number(existingSlip.esic) || 0,
-          pt: Number(existingSlip.pt) || 200,
+          pt:
+            existingSlip.pt !== undefined && existingSlip.pt !== null
+              ? Number(existingSlip.pt)
+              : (ext.ptDeduction ?? 200),
           tds: Number(existingSlip.tds) || 0,
-          loanEmi: Number(existingSlip.loanEmi) || 0,
+          loanEmi: Number(existingSlip.loanEmi) || (ext.activeLoan?.monthlyEmi || 0),
           diwaliBonusDeduction: Number(existingSlip.diwaliBonusDeduction) || 2499,
           lopDeduction: Number(existingSlip.lopDeduction) || 0,
           totalDeductions:
             Number(existingSlip.totalDeductions) ||
             Number(existingSlip.pf || 0) +
               Number(existingSlip.esic || 0) +
-              Number(existingSlip.pt || 200) +
+              (existingSlip.pt !== undefined ? Number(existingSlip.pt) : (ext.ptDeduction ?? 200)) +
               Number(existingSlip.tds || 0) +
-              Number(existingSlip.loanEmi || 0) +
+              (Number(existingSlip.loanEmi) || (ext.activeLoan?.monthlyEmi || 0)) +
               (Number(existingSlip.diwaliBonusDeduction) || 2499) +
               (Number(existingSlip.lopDeduction) || 0),
           netSalary:
@@ -326,10 +340,12 @@ export const PayrollView: React.FC = () => {
         overtimePay: 0,
         totalEarnings: ext.grossSalary,
         pf: ext.pfDeduction,
+        employerPf: ext.employerPfMonthly,
+        gratuity: ext.gratuityMonthly,
         esic: ext.esicDeduction,
         pt: ext.ptDeduction,
         tds: ext.grossSalary > 75000 ? Math.round(ext.grossSalary * 0.08) : 0,
-        loanEmi: 0,
+        loanEmi: ext.activeLoan?.monthlyEmi || 0,
         diwaliBonusDeduction: ext.diwaliBonusSavings,
         lopDeduction: 0,
         totalDeductions,
@@ -507,6 +523,14 @@ export const PayrollView: React.FC = () => {
             >
               <Coins className="w-3.5 h-3.5" />
               <span>Loans & Advances ({loansList.length})</span>
+            </button>
+            <button
+              onClick={() => navigate('/employer-pf')}
+              className="px-4 py-2 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200/60"
+              title="Open full Employer-Side PF Register (EPF 3.67% + EPS 8.33%)"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+              <span>Employer Side PF Register</span>
             </button>
           </div>
 
@@ -1088,6 +1112,7 @@ export const PayrollView: React.FC = () => {
                     <th className="pb-3">HRA (25%)</th>
                     <th className="pb-3">Allowances</th>
                     <th className="pb-3">Statutory (PF/PT/ESIC)</th>
+                    <th className="pb-3">Gratuity</th>
                     <th className="pb-3">Diwali Cut</th>
                     <th className="pb-3">Net Take-Home</th>
                     <th className="pb-3 text-right pr-2">Actions</th>
@@ -1158,6 +1183,19 @@ export const PayrollView: React.FC = () => {
                             )}
                             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
                               PT: ₹{p.pt}
+                            </span>
+                          </div>
+                        </td>
+
+                        <td className="py-3.5">
+                          <div className="flex flex-col">
+                            <span className="font-mono font-bold text-slate-800 text-xs">
+                              ₹{(p.gratuity || 0).toLocaleString('en-IN')}<span className="text-[10px] text-slate-400 font-normal">/mo</span>
+                            </span>
+                            <span className="text-[10px] text-emerald-600 font-medium">
+                              {p.backendEmployee?.salaryStructure?.gratuityType === 'fixed'
+                                ? `Fixed ₹${p.backendEmployee?.salaryStructure?.gratuityValue || 0}`
+                                : `${p.backendEmployee?.salaryStructure?.gratuityValue || 4.81}% Basic`}
                             </span>
                           </div>
                         </td>

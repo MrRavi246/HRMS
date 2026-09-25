@@ -22,6 +22,7 @@ const AIPanel = lazy(() => import('../components/ai/AIPanel').then((m) => ({ def
 const EmployeeDetailView = lazy(() => import('../components/dashboards/EmployeeDetailView').then((m) => ({ default: m.EmployeeDetailView })));
 const HierarchyView = lazy(() => import('../components/dashboards/HierarchyView').then((m) => ({ default: m.HierarchyView })));
 const ShiftManagementView = lazy(() => import('../components/dashboards/ShiftManagementView').then((m) => ({ default: m.ShiftManagementView })));
+const EmployerPFView = lazy(() => import('../components/dashboards/EmployerPFView').then((m) => ({ default: m.EmployerPFView })));
 
 const ViewLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px]">
@@ -39,6 +40,7 @@ export const TAB_ROUTES: Record<string, string> = {
   attendance: '/attendance',
   leaves: '/leaves',
   payroll: '/payroll',
+  employer_pf: '/employer-pf',
   recruitment: '/recruitment',
   expenses: '/expenses',
   assets: '/assets',
@@ -61,6 +63,7 @@ export const PATH_TO_TAB: Record<string, string> = {
   '/attendance': 'attendance',
   '/leaves': 'leaves',
   '/payroll': 'payroll',
+  '/employer-pf': 'employer_pf',
   '/recruitment': 'recruitment',
   '/expenses': 'expenses',
   '/assets': 'assets',
@@ -102,6 +105,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/attendance" element={<AttendanceView />} />
         <Route path="/leaves" element={<LeaveView />} />
         <Route path="/payroll" element={<PayrollView />} />
+        <Route path="/employer-pf" element={<EmployerPFView />} />
         <Route path="/recruitment" element={<RecruitmentView />} />
         <Route path="/expenses" element={<ExpensesView />} />
         <Route path="/assets" element={<AssetsView />} />

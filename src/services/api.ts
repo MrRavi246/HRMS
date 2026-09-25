@@ -401,10 +401,17 @@ export const loanService = {
     loanType?: string;
     amount: number;
     tenureMonths: number;
+    monthlyEmi?: number;
+    status?: string;
     reason?: string;
     employeeId?: string;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/loans/apply', payload);
+    return response.data;
+  },
+
+  async updateEmi(id: string, monthlyEmi: number): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/loans/${id}/emi`, { monthlyEmi });
     return response.data;
   },
 

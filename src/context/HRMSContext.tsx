@@ -764,6 +764,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await employeeService.updateCompensation(employeeId, data);
       showToast('Salary & compensation structure updated successfully!');
+      
+      // Update selected employee in state
       if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
         setSelectedEmployee((prev: any) => prev ? {
           ...prev,
@@ -775,13 +777,40 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
             hra: data.hra,
             conveyance: data.conveyance,
             specialAllowance: data.specialAllowance,
+            pfApplicable: data.pfApplicable,
             pfType: data.pfType,
             pfValue: data.pfValue,
+            employerPfApplicable: data.employerPfApplicable,
+            employerPfType: data.employerPfType,
+            employerPfValue: data.employerPfValue,
+            ptApplicable: data.ptApplicable,
+            ptAmount: data.ptAmount,
+            gratuityApplicable: data.gratuityApplicable,
+            gratuityType: data.gratuityType,
+            gratuityValue: data.gratuityValue,
+            diwaliBonusApplicable: data.diwaliBonusApplicable,
             diwaliBonusType: data.diwaliBonusType,
             diwaliBonusValue: data.diwaliBonusValue,
           }
         } : null);
       }
+
+      // Update employee list in state
+      setEmployees((prevEmps) =>
+        prevEmps.map((emp) => {
+          if (emp.id === employeeId || emp.employee_code === employeeId) {
+            return {
+              ...emp,
+              salaryStructure: {
+                ...(emp.salaryStructure || {}),
+                ...data,
+              },
+            };
+          }
+          return emp;
+        })
+      );
+
       return res.data;
     } catch (err: any) {
       showToast(err.message || 'Failed to update compensation');

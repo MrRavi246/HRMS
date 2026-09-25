@@ -121,6 +121,8 @@ export interface PayslipItem {
   loanEmi: number;
   diwaliBonusDeduction?: number;
   lopDeduction?: number;
+  employerPf?: number;
+  gratuity?: number;
   totalDeductions?: number;
   netSalary: number;
   workingDays?: number;
@@ -131,7 +133,38 @@ export interface PayslipItem {
   status: 'paid' | 'processed' | 'pending';
   paidOn: string;
   bankAccount?: string;
-  salaryStructure?: any;
+  salaryStructure?: SalaryStructureItem;
+}
+
+export interface SalaryStructureItem {
+  id?: string;
+  employeeId?: string;
+  ctc?: number;
+  grossSalary?: number;
+  basicSalary?: number;
+  hra?: number;
+  conveyance?: number;
+  specialAllowance?: number;
+  pfApplicable?: boolean;
+  pfType?: 'percentage' | 'amount';
+  pfValue?: number;
+  employerPfApplicable?: boolean;
+  employerPfType?: 'percentage' | 'amount';
+  employerPfValue?: number;
+  esicApplicable?: boolean;
+  ptApplicable?: boolean;
+  ptAmount?: number;
+  gratuityApplicable?: boolean;
+  gratuityType?: 'percentage' | 'amount';
+  gratuityValue?: number;
+  tdsMonthly?: number;
+  diwaliBonusApplicable?: boolean;
+  diwaliBonusType?: 'percentage' | 'amount';
+  diwaliBonusValue?: number;
+  diwaliBonusMonthlyDeduction?: number;
+  bankName?: string;
+  accountNumber?: string;
+  ifscCode?: string;
 }
 
 export interface LoanItem {
