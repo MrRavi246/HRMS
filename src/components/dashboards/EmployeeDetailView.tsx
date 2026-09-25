@@ -146,7 +146,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     setIsUpdatingManager(true);
     try {
       await updateEmployeeManager(employee.id, selectedManager.name, selectedManager.id);
-      setEmployee((prev) => ({
+      setEmployee((prev: any) => ({
         ...prev,
         reporting_manager: selectedManager.name,
         reporting_manager_id: selectedManager.id,
@@ -179,11 +179,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     try {
       const shiftString = `Shift ${selectedShiftItem.code} (${selectedShiftItem.inTime} - ${selectedShiftItem.outTime})`;
       await updateEmployeeShift(employee.id, shiftString, selectedShiftItem.id);
-      setEmployee((prev) => ({
-        ...prev,
-        shift: shiftString,
-        shiftId: selectedShiftItem.id,
-      }));
+      setEmployee((prev: any): any => ({ ...prev, ...kycFormData }));
       setIsShiftModalOpen(false);
     } catch {
       // Toast handled in context
@@ -310,17 +306,17 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     try {
       const res = await employeeService.updateEmployee(employee.id, kycFormData);
       if (res.success) {
-        setEmployee((prev) => ({
+        setEmployee((prev: any) => ({
           ...prev,
           ...kycFormData,
-        }));
-        showToast('Government KYC & statutory IDs successfully updated.', 'success');
+        } as BackendEmployee));
+        showToast('Government KYC & statutory IDs successfully updated.');
         setIsEditKycModalOpen(false);
       } else {
-        showToast(res.error?.message || 'Failed to update KYC details', 'error');
+        showToast((res as any).error?.message || (res as any).message || 'Failed to update KYC details');
       }
     } catch (err: any) {
-      showToast(err.message || 'Failed to update KYC details', 'error');
+      showToast(err.message || 'Failed to update KYC details');
     } finally {
       setIsUpdatingKyc(false);
     }
@@ -352,7 +348,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
   const handleUploadProofSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProofFile || !employee?.id) {
-      showToast('Please select a photo or document file to upload.', 'error');
+      showToast('Please select a photo or document file to upload.');
       return;
     }
     setIsUploadingProof(true);
@@ -366,16 +362,16 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
       const res = await documentService.upload(formData);
       if (res.success) {
-        showToast('Proof document uploaded successfully under statutory compliance.', 'success');
+        showToast('Proof document uploaded successfully under statutory compliance.');
         setIsUploadProofModalOpen(false);
         setSelectedProofFile(null);
         setProofPreviewUrl(null);
         await fetchComplianceDocs();
       } else {
-        showToast(res.error?.message || 'Failed to upload proof document', 'error');
+        showToast((res as any).error?.message || (res as any).message || 'Failed to upload proof document');
       }
     } catch (err: any) {
-      showToast(err.message || 'Failed to upload proof document', 'error');
+      showToast(err.message || 'Failed to upload proof document');
     } finally {
       setIsUploadingProof(false);
     }
@@ -386,7 +382,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     try {
       const res = await documentService.verifyDocument(docId, status);
       if (res.success) {
-        showToast(`Document marked as ${status}.`, 'success');
+        showToast(`Document marked as ${status}.`);
         setComplianceDocs((prev) =>
           prev.map((d) => (d.id === docId ? { ...d, verificationStatus: status } : d))
         );
@@ -394,10 +390,10 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           setViewingDoc((prev) => (prev ? { ...prev, verificationStatus: status } : null));
         }
       } else {
-        showToast('Failed to update verification status', 'error');
+        showToast('Failed to update verification status');
       }
     } catch (err: any) {
-      showToast(err.message || 'Error updating verification status', 'error');
+      showToast(err.message || 'Error updating verification status');
     } finally {
       setIsVerifyingDoc(false);
     }
@@ -408,16 +404,16 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     try {
       const res = await documentService.deleteDocument(docId);
       if (res.success) {
-        showToast('Compliance proof document deleted.', 'success');
+        showToast('Compliance proof document deleted.');
         setComplianceDocs((prev) => prev.filter((d) => d.id !== docId));
         if (viewingDoc?.id === docId) {
           setViewingDoc(null);
         }
       } else {
-        showToast('Failed to delete document', 'error');
+        showToast('Failed to delete document');
       }
     } catch (err: any) {
-      showToast(err.message || 'Error deleting document', 'error');
+      showToast(err.message || 'Error deleting document');
     }
   };
 
@@ -1102,7 +1098,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge
-                    variant={details.kycStatus === 'verified' ? 'success' : details.kycStatus === 'rejected' ? 'danger' : 'warning'}
+                    variant={details.kycStatus === 'verified' ? 'success' : details.kycStatus === 'rejected' ? 'error' : 'warning'}
                     dot
                   >
                     {details.kycStatus === 'verified' ? 'KYC Verified' : details.kycStatus === 'rejected' ? 'KYC Rejected' : 'KYC Pending'}
@@ -1578,7 +1574,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                           </h4>
 
                           <div className="flex items-center gap-2 text-[10px] text-slate-500 mb-2">
-                            <span>{(doc.fileSize / 1024).toFixed(0)} KB</span>
+                            <span>{(Number(doc.fileSize || 0) / 1024).toFixed(0)} KB</span>
                             <span>•</span>
                             <span>
                               {new Date(doc.createdAt || Date.now()).toLocaleDateString('en-IN', {
@@ -2478,7 +2474,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                       {SUB_CATEGORY_LABELS[viewingDoc.subCategory || ''] || 'Compliance Proof'}
                     </span>
                     <span>•</span>
-                    <span>{(viewingDoc.fileSize / 1024).toFixed(0)} KB</span>
+                    <span>{(Number(viewingDoc.fileSize || 0) / 1024).toFixed(0)} KB</span>
                     <span>•</span>
                     <span
                       className={`font-bold ${

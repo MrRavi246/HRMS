@@ -1,3 +1,4 @@
+import { useLiveSocket } from '../../services/socket';
 import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { attendanceService, exportService } from '../../services/api';
@@ -52,10 +53,29 @@ export const AttendanceView: React.FC = () => {
       : 'all'
   );
 
+    const { isConnected: isSocketConnected } = useLiveSocket((punchData) => {
+    if (punchData && punchData.id) {
+      setLiveLogs((prev) => {
+        const filtered = prev.filter((p) => p.id !== punchData.id);
+        return [punchData, ...filtered];
+      });
+      const empName = punchData.employee?.user?.name || punchData.employeeName || 'Staff Member';
+      const punchType = (punchData.type || 'in').toUpperCase();
+      showToast(`⚡ Realtime: ${empName} clocked ${punchType}`);
+      if (isHRorAdmin) {
+        attendanceService.getStats().then((res) => {
+          if (res.success && res.data) setStats(res.data);
+        }).catch(() => {});
+      }
+    }
+  });
+
   const [liveLogs, setLiveLogs] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [auditLog, setAuditLog] = useState<any | null>(null);
+  const [autoRefresh, setAutoRefresh] = useState(false);
+  const [filterMonth, setFilterMonth] = useState('');
 
   const uniqueDepartments = [
     'all',
@@ -65,7 +85,7 @@ export const AttendanceView: React.FC = () => {
   const fetchAttendanceData = async () => {
     setLoading(true);
     try {
-      const attPromise = attendanceService.getAttendance();
+      const attPromise = attendanceService.getAttendance(filterMonth ? { month: filterMonth, year: 2026 } : undefined);
       const statsPromise = isHRorAdmin ? attendanceService.getStats() : attendanceService.getMyStats();
 
       const [attResult, statsResult] = await Promise.allSettled([attPromise, statsPromise]);

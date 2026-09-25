@@ -1,3 +1,4 @@
+import { SocketService } from '../services/socket.service.js';
 import { Request, Response } from 'express';
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from '../services/attendance.service.js';
@@ -9,8 +10,19 @@ export class AttendanceController {
     try {
       const companyId = req.user!.companyId;
       const employeeId = req.user!.role === 'employee' ? req.user!.employee?.id : (req.query.employeeId as string);
+      const startDate = req.query.startDate as string;
+      const endDate = req.query.endDate as string;
+      const month = req.query.month as string;
+      const year = req.query.year ? Number(req.query.year) : undefined;
+      const take = req.query.take ? Number(req.query.take) : undefined;
 
-      const records = await AttendanceService.getAttendanceLogs(companyId, employeeId);
+      const records = await AttendanceService.getAttendanceLogs(companyId, employeeId, {
+        startDate,
+        endDate,
+        month,
+        year,
+        take,
+      });
       return sendSuccess(res, records, 'Attendance records retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch attendance records', 500, error.message);
@@ -61,6 +73,7 @@ export class AttendanceController {
       const type = String(typeRaw).replace('punch_', '').toLowerCase() as 'in' | 'out';
       const location = req.body.location;
       const record = await AttendanceService.punch(companyId, employeeId, type, location);
+      SocketService.emitPunch(companyId, record);
       return sendSuccess(res, record, `Successfully clocked ${type.toUpperCase()}`);
     } catch (error: any) {
       return sendError(res, 'Clock in/out failed', 500, error.message);

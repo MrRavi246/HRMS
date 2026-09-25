@@ -504,7 +504,7 @@ export const EmployeeDashboard: React.FC = () => {
 
             {/* Quick Refresh Button */}
             <button
-              onClick={() => fetchPersonalStats()}
+              onClick={() => fetchDashboardData()}
               disabled={statsLoading}
               title="Refresh Live Attendance & Salary Calculations"
               className="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
@@ -1204,7 +1204,7 @@ export const EmployeeDashboard: React.FC = () => {
                   {/* Subtask Checkboxes */}
                   {task.subtasks && task.subtasks.length > 0 && (
                     <div className="space-y-1.5 pt-2 border-t border-slate-200/60">
-                      {task.subtasks.map((st) => (
+                      {task.subtasks.map((st: any) => (
                         <label
                           key={st.id}
                           className="flex items-center gap-2 text-xs text-primaryText cursor-pointer"

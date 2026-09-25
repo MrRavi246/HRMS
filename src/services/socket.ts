@@ -1,0 +1,103 @@
+import { io, Socket } from 'socket.io-client';
+import { useEffect, useState, useRef } from 'react';
+import { API_BASE_URL } from './api';
+
+// Derive WebSocket URL from API_BASE_URL or window location
+const getSocketUrl = (): string => {
+  if (typeof window === 'undefined') return 'http://localhost:5000';
+  
+  if (API_BASE_URL.startsWith('http')) {
+    const url = new URL(API_BASE_URL);
+    return url.origin;
+  }
+  return window.location.origin;
+};
+
+export const SOCKET_URL = getSocketUrl();
+
+class SocketManager {
+  private socket: Socket | null = null;
+  private isConnecting: boolean = false;
+
+  public getSocket(): Socket {
+    if (!this.socket) {
+      const token = localStorage.getItem('cmk_auth_token') || localStorage.getItem('token');
+      this.socket = io(SOCKET_URL, {
+        transports: ['websocket', 'polling'],
+        auth: { token },
+        autoConnect: true,
+        reconnection: true,
+        reconnectionAttempts: 10,
+        reconnectionDelay: 2000,
+      });
+
+      this.socket.on('connect', () => {
+        console.log('[Web Socket] Connected to realtime backend at', SOCKET_URL, 'ID:', this.socket?.id);
+      });
+
+      this.socket.on('disconnect', (reason) => {
+        console.log('[Web Socket] Disconnected:', reason);
+      });
+
+      this.socket.on('connect_error', (err) => {
+        console.warn('[Web Socket] Connection notice:', err.message);
+      });
+    }
+    return this.socket;
+  }
+
+  public authenticate(token: string) {
+    if (this.socket && this.socket.connected) {
+      this.socket.emit('authenticate', { token });
+    }
+  }
+
+  public disconnect() {
+    if (this.socket) {
+      this.socket.disconnect();
+      this.socket = null;
+    }
+  }
+}
+
+export const socketManager = new SocketManager();
+
+/**
+ * React Hook for Realtime Live Turnstile Feed
+ */
+export const useLiveSocket = (onPunch?: (punchRecord: any) => void) => {
+  const [isConnected, setIsConnected] = useState<boolean>(false);
+  const callbackRef = useRef(onPunch);
+  callbackRef.current = onPunch;
+
+  useEffect(() => {
+    const socket = socketManager.getSocket();
+
+    const handleConnect = () => setIsConnected(true);
+    const handleDisconnect = () => setIsConnected(false);
+    const handlePunch = (data: any) => {
+      console.log('⚡ [Realtime Punch Received]:', data);
+      if (callbackRef.current) {
+        callbackRef.current(data);
+      }
+    };
+
+    if (socket.connected) {
+      setIsConnected(true);
+    }
+
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
+    socket.on('attendance:punch', handlePunch);
+    socket.on('attendance:punch:broadcast', handlePunch);
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
+      socket.off('attendance:punch', handlePunch);
+      socket.off('attendance:punch:broadcast', handlePunch);
+    };
+  }, []);
+
+  return { isConnected, socket: socketManager.getSocket() };
+};

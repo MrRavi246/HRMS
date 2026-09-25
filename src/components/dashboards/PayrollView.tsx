@@ -28,6 +28,8 @@ import {
   User,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
+import { FileSpreadsheet } from 'lucide-react';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -56,6 +58,7 @@ export const PayrollView: React.FC = () => {
 
   // New Loan Modal State
   const [showApplyLoanModal, setShowApplyLoanModal] = useState(false);
+  const [showBulkUploadModal, setShowBulkUploadModal] = useState(false);
   const [loanForm, setLoanForm] = useState({
     employeeId: '',
     loanType: 'festival_advance',
@@ -146,6 +149,20 @@ export const PayrollView: React.FC = () => {
     const cycleMonth = parts[0] || 'September';
     const cycleYear = parseInt(parts[1], 10) || 2026;
     return { cycleMonth, cycleYear };
+  };
+
+    const handleExportTally = () => {
+    const [cycleMonth, cycleYearStr] = selectedCycle.split(' ');
+    const cycleYear = cycleYearStr ? Number(cycleYearStr) : new Date().getFullYear();
+    exportService.downloadTallyXml(filteredPayslips, cycleMonth, cycleYear);
+    showToast(`Tally Prime XML payroll voucher downloaded for ${selectedCycle}.`);
+  };
+
+  const handleExportZoho = () => {
+    const [cycleMonth, cycleYearStr] = selectedCycle.split(' ');
+    const cycleYear = cycleYearStr ? Number(cycleYearStr) : new Date().getFullYear();
+    exportService.downloadZohoBooksCsv(filteredPayslips, cycleMonth, cycleYear);
+    showToast(`Zoho Books journal entry CSV downloaded for ${selectedCycle}.`);
   };
 
   const handleExportNeft = async () => {

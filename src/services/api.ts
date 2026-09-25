@@ -274,8 +274,15 @@ export const adminService = {
 };
 
 export const attendanceService = {
-  async getAttendance(): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/attendance');
+  async getAttendance(filters?: {
+    startDate?: string;
+    endDate?: string;
+    month?: string;
+    year?: number;
+    take?: number;
+    employeeId?: string;
+  }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/attendance', { params: filters });
     return response.data;
   },
 
@@ -641,7 +648,132 @@ export const exportService = {
     link.remove();
     window.URL.revokeObjectURL(url);
   },
+
+  downloadTallyXml(records: any[], month?: string, year?: number): void {
+    const cycle = `${month || 'Current'}_${year || new Date().getFullYear()}`;
+    const dateStr = new Date().toISOString().split('T')[0];
+
+    let totalGross = 0;
+    let totalNet = 0;
+    let totalPf = 0;
+    let totalEsic = 0;
+    let totalPt = 0;
+    let totalTds = 0;
+
+    (records || []).forEach((r) => {
+      totalGross += Number(r.grossSalary) || 0;
+      totalNet += Number(r.netSalary) || 0;
+      totalPf += Number(r.pf) || 0;
+      totalEsic += Number(r.esic) || 0;
+      totalPt += Number(r.pt) || 0;
+      totalTds += Number(r.tds) || 0;
+    });
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<ENVELOPE>
+  <HEADER>
+    <TALLYREQUEST>Import Data</TALLYREQUEST>
+  </HEADER>
+  <BODY>
+    <IMPORTDATA>
+      <REQUESTDESC>
+        <REPORTNAME>Vouchers</REPORTNAME>
+      </REQUESTDESC>
+      <REQUESTDATA>
+        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <VOUCHER VCHTYPE="Payroll" ACTION="Create">
+            <DATE>${dateStr.replace(/-/g, '')}</DATE>
+            <VOUCHERTYPENAME>Payroll</VOUCHERTYPENAME>
+            <NARRATION>CMK HRMS Payroll Journal for ${cycle} (Workforce count: ${records.length})</NARRATION>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>Salaries and Wages Expense</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+              <AMOUNT>-${totalGross.toFixed(2)}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>HDFC Operating Bank Account</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+              <AMOUNT>${totalNet.toFixed(2)}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>Provident Fund Payable</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+              <AMOUNT>${totalPf.toFixed(2)}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>ESIC Payable</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+              <AMOUNT>${totalEsic.toFixed(2)}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>Professional Tax Payable</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+              <AMOUNT>${totalPt.toFixed(2)}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+            <ALLLEDGERENTRIES.LIST>
+              <LEDGERNAME>TDS on Salaries Payable</LEDGERNAME>
+              <ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+              <AMOUNT>${totalTds.toFixed(2)}</AMOUNT>
+            </ALLLEDGERENTRIES.LIST>
+          </VOUCHER>
+        </TALLYMESSAGE>
+      </REQUESTDATA>
+    </IMPORTDATA>
+  </BODY>
+</ENVELOPE>`;
+
+    const blob = new Blob([xml], { type: 'application/xml' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `cmk_tally_payroll_${cycle}.xml`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+
+  downloadZohoBooksCsv(records: any[], month?: string, year?: number): void {
+    const cycle = `${month || 'Current'}_${year || new Date().getFullYear()}`;
+    const today = new Date().toISOString().split('T')[0];
+    
+    let totalGross = 0;
+    let totalNet = 0;
+    let totalPf = 0;
+    let totalEsic = 0;
+    let totalPt = 0;
+    let totalTds = 0;
+
+    (records || []).forEach((r) => {
+      totalGross += Number(r.grossSalary) || 0;
+      totalNet += Number(r.netSalary) || 0;
+      totalPf += Number(r.pf) || 0;
+      totalEsic += Number(r.esic) || 0;
+      totalPt += Number(r.pt) || 0;
+      totalTds += Number(r.tds) || 0;
+    });
+
+    const csvRows = [
+      ['Date', 'Journal Number', 'Reference Number', 'Notes', 'Account', 'Debit', 'Credit'],
+      [today, `JRN-${cycle}`, `HRMS-${cycle}`, `CMK Payroll for ${cycle}`, 'Salaries & Wages Expense', totalGross.toFixed(2), '0.00'],
+      [today, `JRN-${cycle}`, `HRMS-${cycle}`, 'Bank Disbursal', 'HDFC Operating Bank Account', '0.00', totalNet.toFixed(2)],
+      [today, `JRN-${cycle}`, `HRMS-${cycle}`, 'Employee PF Contribution', 'Provident Fund Payable', '0.00', totalPf.toFixed(2)],
+      [today, `JRN-${cycle}`, `HRMS-${cycle}`, 'Employee ESIC Contribution', 'ESIC Payable', '0.00', totalEsic.toFixed(2)],
+      [today, `JRN-${cycle}`, `HRMS-${cycle}`, 'Professional Tax Deductions', 'Professional Tax Payable', '0.00', totalPt.toFixed(2)],
+      [today, `JRN-${cycle}`, `HRMS-${cycle}`, 'TDS Deductions', 'TDS on Salary Payable', '0.00', totalTds.toFixed(2)],
+    ];
+
+    const csvContent = csvRows.map((row) => row.map((val) => `"${val}"`).join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `cmk_zoho_books_journal_${cycle}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
 };
 
 export default api;
-

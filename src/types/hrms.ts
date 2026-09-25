@@ -248,6 +248,9 @@ export interface ShiftItem {
 }
 
 export interface KycDocumentItem {
+  name?: string;
+  mimeType?: string;
+  fileSize?: number | string;
   id: string;
   title: string;
   category: string;
