@@ -29,7 +29,7 @@ export declare const createTaskSchema: z.ZodObject<{
     subtasks: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
     title: string;
-    priority: "urgent" | "high" | "medium" | "low";
+    priority: "high" | "urgent" | "medium" | "low";
     assignedToId: string;
     description?: string | undefined;
     dueDate?: string | undefined;
@@ -38,7 +38,7 @@ export declare const createTaskSchema: z.ZodObject<{
     subtasks?: string[] | undefined;
 }, {
     title: string;
-    priority: "urgent" | "high" | "medium" | "low";
+    priority: "high" | "urgent" | "medium" | "low";
     assignedToId: string;
     description?: string | undefined;
     dueDate?: string | undefined;

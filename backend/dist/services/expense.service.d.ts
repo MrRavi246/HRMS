@@ -19,8 +19,8 @@ export declare class ExpenseService {
     }): Promise<{
         status: string;
         date: Date;
-        id: string;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -33,8 +33,8 @@ export declare class ExpenseService {
     static updateClaimStatus(companyId: string, claimId: string, status: 'approved' | 'rejected' | 'paid'): Promise<{
         status: string;
         date: Date;
-        id: string;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;

@@ -30,7 +30,13 @@ export declare class AttendanceService {
     /**
      * Retrieve company-wide or employee-specific attendance logs
      */
-    static getAttendanceLogs(companyId: string, employeeId?: string): Promise<{
+    static getAttendanceLogs(companyId: string, employeeId?: string, filters?: {
+        startDate?: string;
+        endDate?: string;
+        month?: string;
+        year?: number;
+        take?: number;
+    }): Promise<{
         id: string;
         date: string;
         punchIn: string;
@@ -53,8 +59,8 @@ export declare class AttendanceService {
     static punch(companyId: string, employeeId: string, type: 'in' | 'out', location?: string): Promise<{
         status: string;
         date: Date;
-        id: string;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -77,8 +83,8 @@ export declare class AttendanceService {
     }): Promise<{
         status: string;
         date: Date;
-        id: string;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -96,8 +102,8 @@ export declare class AttendanceService {
     static updateRegularizationStatus(companyId: string, recordId: string, status: 'approved' | 'rejected'): Promise<{
         status: string;
         date: Date;
-        id: string;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;

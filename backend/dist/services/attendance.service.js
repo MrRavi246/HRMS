@@ -89,12 +89,34 @@ export class AttendanceService {
     /**
      * Retrieve company-wide or employee-specific attendance logs
      */
-    static async getAttendanceLogs(companyId, employeeId) {
+    static async getAttendanceLogs(companyId, employeeId, filters) {
         await this.ensureTodayAttendance(companyId);
         const where = { companyId };
         if (employeeId) {
             where.employeeId = employeeId;
         }
+        if (filters?.startDate || filters?.endDate) {
+            where.date = {};
+            if (filters.startDate) {
+                where.date.gte = new Date(filters.startDate);
+            }
+            if (filters.endDate) {
+                where.date.lte = new Date(filters.endDate);
+            }
+        }
+        else if (filters?.year && filters?.month) {
+            const monthNames = [
+                'january', 'february', 'march', 'april', 'may', 'june',
+                'july', 'august', 'september', 'october', 'november', 'december'
+            ];
+            const mIdx = monthNames.indexOf(filters.month.toLowerCase().trim());
+            if (mIdx >= 0) {
+                const start = new Date(Date.UTC(filters.year, mIdx, 1));
+                const end = new Date(Date.UTC(filters.year, mIdx + 1, 0, 23, 59, 59));
+                where.date = { gte: start, lte: end };
+            }
+        }
+        const takeLimit = filters?.take || 150;
         const records = await prisma.attendance.findMany({
             where,
             include: {
@@ -103,7 +125,7 @@ export class AttendanceService {
                 },
             },
             orderBy: { date: 'desc' },
-            take: 150,
+            take: takeLimit,
         });
         return records.map((r) => {
             const { durationStr, overtimeMinutes } = this.calculateWorkingDuration(r.punchIn, r.punchOut);

@@ -1,3 +1,5 @@
+import { SocketService } from '../services/socket.service.js';
+import { NotificationService } from '../services/notification.service.js';
 import { LeaveService } from '../services/leave.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
@@ -52,6 +54,10 @@ export class LeaveController {
             // Map action or status
             const targetStatus = action === 'manager_approve' ? 'pending_hr' : action === 'hr_approve' ? 'approved' : status;
             const updated = await LeaveService.updateStatus(companyId, id, targetStatus, approverId, approverRole, rejectionReason);
+            SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+            NotificationService.notifyLeaveStatusChange(updated, targetStatus).catch((err) => {
+                console.warn('Failed to send leave status notification:', err.message);
+            });
             return sendSuccess(res, updated, `Leave request marked as ${targetStatus}`);
         }
         catch (error) {

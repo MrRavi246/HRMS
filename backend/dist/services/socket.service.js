@@ -1,0 +1,145 @@
+import { Server as SocketIOServer } from 'socket.io';
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env.js';
+import { logger } from '../utils/logger.js';
+class SocketManager {
+    io = null;
+    /**
+     * Initialize Socket.IO with HTTP Server and configure CORS
+     */
+    init(httpServer, allowedOrigins) {
+        this.io = new SocketIOServer(httpServer, {
+            cors: {
+                origin: (origin, callback) => {
+                    if (!origin)
+                        return callback(null, true);
+                    if (allowedOrigins.includes(origin))
+                        return callback(null, true);
+                    if (env.NODE_ENV !== 'production') {
+                        const isLocal = /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(origin);
+                        if (isLocal)
+                            return callback(null, true);
+                    }
+                    return callback(null, true); // Allow mobile app connections
+                },
+                credentials: true,
+                methods: ['GET', 'POST'],
+            },
+            transports: ['websocket', 'polling'],
+            pingTimeout: 30000,
+            pingInterval: 25000,
+        });
+        // Authentication Middleware
+        this.io.use((socket, next) => {
+            try {
+                const token = socket.handshake.auth?.token ||
+                    socket.handshake.headers?.authorization?.replace('Bearer ', '') ||
+                    socket.handshake.query?.token;
+                if (token && typeof token === 'string') {
+                    const decoded = jwt.verify(token, env.JWT_SECRET);
+                    socket.user = {
+                        id: decoded.id || decoded.userId,
+                        companyId: decoded.companyId,
+                        role: decoded.role,
+                        email: decoded.email,
+                        name: decoded.name,
+                    };
+                }
+                next();
+            }
+            catch (err) {
+                logger.warn(`[SocketIO] Auth warning for socket ${socket.id}: ${err.message}`);
+                next(); // Allow anonymous connection, will join rooms when authenticated
+            }
+        });
+        // Connection Handler
+        this.io.on('connection', (socket) => {
+            const user = socket.user;
+            logger.info(`[SocketIO] Client connected: ${socket.id}${user ? ` (${user.email} - ${user.role})` : ' (Guest)'}`);
+            if (user?.companyId) {
+                socket.join(`company_${user.companyId}`);
+            }
+            if (user?.id) {
+                socket.join(`user_${user.id}`);
+            }
+            // Explicit authentication / room join event from client
+            socket.on('authenticate', (data) => {
+                try {
+                    if (data.token) {
+                        const decoded = jwt.verify(data.token, env.JWT_SECRET);
+                        socket.user = {
+                            id: decoded.id || decoded.userId,
+                            companyId: decoded.companyId,
+                            role: decoded.role,
+                            email: decoded.email,
+                            name: decoded.name,
+                        };
+                        if (socket.user.companyId) {
+                            socket.join(`company_${socket.user.companyId}`);
+                        }
+                        if (socket.user.id) {
+                            socket.join(`user_${socket.user.id}`);
+                        }
+                        socket.emit('authenticated', { success: true, user: socket.user });
+                        logger.info(`[SocketIO] Socket ${socket.id} authenticated as ${socket.user.email}`);
+                    }
+                    else if (data.companyId) {
+                        socket.join(`company_${data.companyId}`);
+                        socket.emit('authenticated', { success: true, companyId: data.companyId });
+                    }
+                }
+                catch (e) {
+                    socket.emit('auth_error', { message: e.message });
+                }
+            });
+            socket.on('disconnect', (reason) => {
+                logger.info(`[SocketIO] Client disconnected: ${socket.id} (${reason})`);
+            });
+        });
+        logger.info('⚡ Socket.IO initialized successfully with WebSocket & Polling transports');
+        return this.io;
+    }
+    /**
+     * Broadcast punch event to company room
+     */
+    emitPunch(companyId, punchData) {
+        if (!this.io)
+            return;
+        this.io.to(`company_${companyId}`).emit('attendance:punch', punchData);
+        this.io.emit('attendance:punch:broadcast', punchData); // Also global for super admin
+    }
+    /**
+     * Broadcast leave status update to employee and company
+     */
+    emitLeaveStatusChange(companyId, userId, leaveData) {
+        if (!this.io)
+            return;
+        if (userId) {
+            this.io.to(`user_${userId}`).emit('leave:status_changed', leaveData);
+        }
+        this.io.to(`company_${companyId}`).emit('leave:status_changed', leaveData);
+    }
+    /**
+     * Broadcast payslip generated event to employee
+     */
+    emitPayslipGenerated(companyId, userId, payslipData) {
+        if (!this.io)
+            return;
+        if (userId) {
+            this.io.to(`user_${userId}`).emit('payslip:generated', payslipData);
+        }
+        this.io.to(`company_${companyId}`).emit('payslip:generated', payslipData);
+    }
+    /**
+     * Broadcast real-time attendance stats update
+     */
+    emitStatsUpdate(companyId, statsData) {
+        if (!this.io)
+            return;
+        this.io.to(`company_${companyId}`).emit('attendance:stats_updated', statsData);
+    }
+    getIO() {
+        return this.io;
+    }
+}
+export const SocketService = new SocketManager();

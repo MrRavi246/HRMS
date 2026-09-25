@@ -33,11 +33,11 @@ export declare class AdminService {
     }): Promise<{
         user: {
             status: string;
-            id: string;
             companyId: string;
-            roleId: number;
-            name: string;
             email: string;
+            name: string;
+            id: string;
+            roleId: number;
             password: string;
             phone: string | null;
             avatar: string | null;
@@ -48,8 +48,8 @@ export declare class AdminService {
         employee: {
             shift: string;
             status: string;
-            id: string;
             companyId: string;
+            id: string;
             phone: string | null;
             createdAt: Date;
             updatedAt: Date;
@@ -121,9 +121,9 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
-        id: string;
         companyId: string;
         name: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         hodName: string | null;
@@ -136,21 +136,21 @@ export declare class AdminService {
         userAgent?: string;
     }): Promise<{
         role: {
-            id: number;
+            description: string | null;
             name: string;
+            id: number;
             createdAt: Date;
             updatedAt: Date;
             displayName: string;
-            description: string | null;
             permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         };
     } & {
         status: string;
-        id: string;
         companyId: string;
-        roleId: number;
-        name: string;
         email: string;
+        name: string;
+        id: string;
+        roleId: number;
         password: string;
         phone: string | null;
         avatar: string | null;
@@ -222,9 +222,9 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
-        id: string;
         companyId: string;
         name: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         address: string | null;
@@ -256,12 +256,12 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
-        id: string;
+        description: string | null;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         departmentId: string | null;
-        description: string | null;
         title: string;
         level: number;
     }>;

@@ -19,8 +19,8 @@ export declare class EmployeeService {
         status: string;
         role: string;
         salaryStructure: {
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -53,8 +53,8 @@ export declare class EmployeeService {
         } | null;
         activeLoan: {
             status: string;
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -101,8 +101,8 @@ export declare class EmployeeService {
         kycVerifiedBy: string | null;
         salaryStructure: {
             accountNumber: string | null;
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -134,8 +134,8 @@ export declare class EmployeeService {
         } | null;
         loans: {
             status: string;
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -151,8 +151,8 @@ export declare class EmployeeService {
         }[];
         activeLoan: {
             status: string;
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -169,8 +169,8 @@ export declare class EmployeeService {
         attendances: {
             status: string;
             date: Date;
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -184,10 +184,10 @@ export declare class EmployeeService {
         }[];
         leaveBalances: {
             type: string;
-            year: number;
-            id: string;
             companyId: string;
             name: string;
+            id: string;
+            year: number;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -199,9 +199,9 @@ export declare class EmployeeService {
         }[];
         payslips: {
             status: string;
-            year: number;
-            id: string;
             companyId: string;
+            id: string;
+            year: number;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
@@ -232,9 +232,9 @@ export declare class EmployeeService {
         }[];
         assets: {
             status: string;
-            id: string;
             companyId: string;
             name: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string | null;
@@ -246,8 +246,8 @@ export declare class EmployeeService {
         }[];
         documents: {
             status: string;
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string | null;
@@ -265,8 +265,8 @@ export declare class EmployeeService {
             verifiedBy: string | null;
         }[];
         lifecycleEvents: {
-            id: string;
             companyId: string;
+            id: string;
             createdAt: Date;
             employeeId: string;
             reason: string | null;
@@ -280,8 +280,8 @@ export declare class EmployeeService {
     static updateEmployee(companyId: string, id: string, data: any, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        id: string;
         companyId: string;
+        id: string;
         phone: string | null;
         createdAt: Date;
         updatedAt: Date;
@@ -313,8 +313,8 @@ export declare class EmployeeService {
     static deleteEmployee(companyId: string, id: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        id: string;
         companyId: string;
+        id: string;
         phone: string | null;
         createdAt: Date;
         updatedAt: Date;
@@ -370,8 +370,8 @@ export declare class EmployeeService {
         accountNumber?: string;
         ifscCode?: string;
     }, updaterId?: string): Promise<{
-        id: string;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -405,8 +405,8 @@ export declare class EmployeeService {
     static updateWorkingSite(companyId: string, id: string, workingSite: string, workingSiteId?: string, updaterId?: string): Promise<{
         shift: string;
         status: string;
-        id: string;
         companyId: string;
+        id: string;
         phone: string | null;
         createdAt: Date;
         updatedAt: Date;

@@ -10,8 +10,8 @@ export declare const createUserSchema: z.ZodObject<{
     branch: z.ZodOptional<z.ZodString>;
     reporting_manager: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    name: string;
     email: string;
+    name: string;
     password: string;
     role_name: string;
     phone?: string | undefined;
@@ -20,8 +20,8 @@ export declare const createUserSchema: z.ZodObject<{
     branch?: string | undefined;
     reporting_manager?: string | undefined;
 }, {
-    name: string;
     email: string;
+    name: string;
     password: string;
     role_name: string;
     phone?: string | undefined;

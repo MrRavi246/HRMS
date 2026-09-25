@@ -33,11 +33,11 @@ export declare class TaskService {
             done: boolean;
         }[];
     } & {
-        id: string;
+        description: string | null;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        description: string | null;
         title: string;
         completed: boolean;
         priority: string;
@@ -50,11 +50,11 @@ export declare class TaskService {
         reviewStatus: string;
     }>;
     static toggleTaskCompletion(companyId: string, taskId: string): Promise<{
-        id: string;
+        description: string | null;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        description: string | null;
         title: string;
         completed: boolean;
         priority: string;
@@ -67,11 +67,11 @@ export declare class TaskService {
         reviewStatus: string;
     }>;
     static updateReviewStatus(companyId: string, taskId: string, status: 'approved' | 'changes_requested'): Promise<{
-        id: string;
+        description: string | null;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
-        description: string | null;
         title: string;
         completed: boolean;
         priority: string;

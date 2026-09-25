@@ -13,8 +13,8 @@ export declare class RecruitmentService {
     }[]>;
     static createJobOpening(companyId: string, data: any): Promise<{
         status: string;
-        id: string;
         companyId: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         department: string;
@@ -46,15 +46,15 @@ export declare class RecruitmentService {
     }[]>;
     static createCandidate(companyId: string, data: any): Promise<{
         status: string;
-        id: string;
         companyId: string;
-        name: string;
+        role: string;
         email: string;
+        name: string;
+        id: string;
         phone: string;
         avatar: string | null;
         createdAt: Date;
         updatedAt: Date;
-        role: string;
         experience: string;
         jobOpeningId: string | null;
         source: string;
@@ -64,15 +64,15 @@ export declare class RecruitmentService {
     }>;
     static updateCandidateStatus(companyId: string, candidateId: string, status: string): Promise<{
         status: string;
-        id: string;
         companyId: string;
-        name: string;
+        role: string;
         email: string;
+        name: string;
+        id: string;
         phone: string;
         avatar: string | null;
         createdAt: Date;
         updatedAt: Date;
-        role: string;
         experience: string;
         jobOpeningId: string | null;
         source: string;

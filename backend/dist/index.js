@@ -1,3 +1,5 @@
+import http from 'http';
+import { SocketService } from './services/socket.service.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -116,15 +118,17 @@ else {
 app.use(notFoundHandler);
 // Centralized Error Handler
 app.use(errorHandler);
-// Start Server
+// Initialize HTTP & WebSocket Server
+const httpServer = http.createServer(app);
+SocketService.init(httpServer, allowedOrigins);
 const portNumber = Number(env.PORT);
 const server = !isNaN(portNumber) && portNumber > 0
-    ? app.listen(portNumber, '0.0.0.0', () => {
-        logger.info(`🚀 CMK HRMS Express API Server running on http://0.0.0.0:${portNumber}`);
+    ? httpServer.listen(portNumber, '0.0.0.0', () => {
+        logger.info(`🚀 CMK HRMS Express & WebSocket Server running on http://0.0.0.0:${portNumber}`);
         logger.info(`📋 Health check available at /api/v1/health`);
     })
-    : app.listen(env.PORT, () => {
-        logger.info(`🚀 CMK HRMS Express API Server running on ${env.PORT}`);
+    : httpServer.listen(env.PORT, () => {
+        logger.info(`🚀 CMK HRMS Express & WebSocket Server running on ${env.PORT}`);
         logger.info(`📋 Health check available at /api/v1/health`);
     });
 // Graceful Shutdown

@@ -1,3 +1,4 @@
+import { SocketService } from '../services/socket.service.js';
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from '../services/attendance.service.js';
 import { BiometricIngestionService } from '../services/biometric/BiometricIngestionService.js';
@@ -7,7 +8,18 @@ export class AttendanceController {
         try {
             const companyId = req.user.companyId;
             const employeeId = req.user.role === 'employee' ? req.user.employee?.id : req.query.employeeId;
-            const records = await AttendanceService.getAttendanceLogs(companyId, employeeId);
+            const startDate = req.query.startDate;
+            const endDate = req.query.endDate;
+            const month = req.query.month;
+            const year = req.query.year ? Number(req.query.year) : undefined;
+            const take = req.query.take ? Number(req.query.take) : undefined;
+            const records = await AttendanceService.getAttendanceLogs(companyId, employeeId, {
+                startDate,
+                endDate,
+                month,
+                year,
+                take,
+            });
             return sendSuccess(res, records, 'Attendance records retrieved successfully');
         }
         catch (error) {
@@ -55,6 +67,7 @@ export class AttendanceController {
             const type = String(typeRaw).replace('punch_', '').toLowerCase();
             const location = req.body.location;
             const record = await AttendanceService.punch(companyId, employeeId, type, location);
+            SocketService.emitPunch(companyId, record);
             return sendSuccess(res, record, `Successfully clocked ${type.toUpperCase()}`);
         }
         catch (error) {

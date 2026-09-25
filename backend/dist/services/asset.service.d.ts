@@ -35,8 +35,8 @@ export declare class AssetService {
         } & {
             shift: string;
             status: string;
-            id: string;
             companyId: string;
+            id: string;
             phone: string | null;
             createdAt: Date;
             updatedAt: Date;
@@ -67,9 +67,9 @@ export declare class AssetService {
         }) | null;
     } & {
         status: string;
-        id: string;
         companyId: string;
         name: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
@@ -81,9 +81,9 @@ export declare class AssetService {
     }>;
     static assignAsset(companyId: string, assetId: string, employeeId: string | null): Promise<{
         status: string;
-        id: string;
         companyId: string;
         name: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
@@ -95,9 +95,9 @@ export declare class AssetService {
     }>;
     static updateStatus(companyId: string, assetId: string, status: string): Promise<{
         status: string;
-        id: string;
         companyId: string;
         name: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
@@ -109,9 +109,9 @@ export declare class AssetService {
     }>;
     static deleteAsset(companyId: string, assetId: string): Promise<{
         status: string;
-        id: string;
         companyId: string;
         name: string;
+        id: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
