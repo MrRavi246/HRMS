@@ -1,4 +1,30 @@
+export interface AttendancePunchSession {
+    in: string;
+    out?: string | null;
+}
+export interface AttendanceBreakSession {
+    out: string;
+    in: string;
+    durationMinutes: number;
+    type?: 'lunch' | 'tea' | 'break';
+}
+export interface AttendanceMetadata {
+    reason?: string | null;
+    sessions?: AttendancePunchSession[];
+    breaks?: AttendanceBreakSession[];
+    totalProductiveMinutes?: number;
+    totalBreakMinutes?: number;
+    autoClosed?: boolean;
+}
 export declare class AttendanceService {
+    /**
+     * Safely parse regularizationReason which may contain JSON metadata for multi-punch / breaks
+     */
+    static parseMetadata(rawReason?: string | null): AttendanceMetadata;
+    /**
+     * Serialize metadata back into string format for database storage
+     */
+    static serializeMetadata(meta: AttendanceMetadata): string;
     /**
      * Normalize any Date object to Indian Standard Time (IST, UTC+05:30) midnight boundary
      */
@@ -48,13 +74,15 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
+        breaks: AttendanceBreakSession[];
+        sessions: AttendancePunchSession[];
         employeeName: string;
         employeeCode: string;
         department: string;
         avatar: string;
     }[]>;
     /**
-     * Clock In or Clock Out with IST normalization & dynamic duration calculation
+     * Clock In or Clock Out with Multi-Punch (Breaks/Lunch) and Half-Day evaluation (Upgrades 3 & 4)
      */
     static punch(companyId: string, employeeId: string, type: 'in' | 'out', location?: string): Promise<{
         status: string;
@@ -116,10 +144,11 @@ export declare class AttendanceService {
         regularizationReason: string | null;
     }>;
     /**
-     * Current daily clock status for self-service dashboard
+     * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)
      */
     static getTodayStatus(companyId: string, employeeId: string): Promise<{
         isCheckedIn: boolean;
+        isOnBreak: boolean;
         punchIn: string | null;
         punchOut: string | null;
         workingHours: string;
@@ -128,10 +157,11 @@ export declare class AttendanceService {
         quotaSeconds: number;
         elapsedSeconds: number;
         station: string;
+        breaks: AttendanceBreakSession[];
+        sessions: AttendancePunchSession[];
     }>;
     /**
      * Personal attendance statistics & live salary accrual for self-service employee portal
-     * Returns current month present days, late days, off days, and attendance-calculated salary
      */
     static getMyStats(companyId: string, employeeId: string, customYear?: number, customMonth?: number): Promise<{
         currentMonthName: string;
@@ -206,12 +236,13 @@ export declare class AttendanceService {
      */
     static ensureTodayAttendance(companyId: string): Promise<void>;
     /**
-     * Real-time executive attendance statistics & that day's working payroll
+     * Real-time executive attendance statistics & that day's working payroll (Upgraded for Half-Day tracking)
      */
     static getStats(companyId: string): Promise<{
         totalEmployees: number;
         presentCount: number;
         lateCount: number;
+        halfDayCount: number;
         absentCount: number;
         onLeaveCount: number;
         workingEmployeesCount: number;
@@ -221,4 +252,26 @@ export declare class AttendanceService {
         totalDailyPayrollBudgetFormatted: string;
         pendingRegularizations: number;
     }>;
+    /**
+     * Automated End-of-Day (EOD) Absent & Weekly-Off Cron / On-Demand Service (Upgrade 2)
+     * 1. Marks unpunched active staff as 'absent', 'weekly_off' (Sundays), or 'on_leave' (approved leaves).
+     * 2. Auto-closes unclosed punches (punched in but missed punch out) and applies half-day/absent rules.
+     */
+    static autoCloseDay(companyId?: string, targetDate?: Date): Promise<{
+        companyId: string;
+        date: string;
+        totalEmployees: number;
+        markedAbsentCount: number;
+        markedWeeklyOffCount: number;
+        markedOnLeaveCount: number;
+        autoClosedPunchesCount: number;
+    } | {
+        companyId: string;
+        date: string;
+        totalEmployees: number;
+        markedAbsentCount: number;
+        markedWeeklyOffCount: number;
+        markedOnLeaveCount: number;
+        autoClosedPunchesCount: number;
+    }[]>;
 }

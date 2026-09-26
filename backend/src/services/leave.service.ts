@@ -53,6 +53,7 @@ export class LeaveService {
       employeeId: r.employee.employeeCode || r.employeeId,
       employeeName: r.employee.user?.name || 'Staff Member',
       avatar: r.employee.user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+      phone: r.employee.phone || r.employee.user?.phone || null,
       department: r.employee.department,
       type: r.type,
       startDate: r.startDate.toISOString().split('T')[0],
@@ -113,7 +114,7 @@ export class LeaveService {
   static async updateStatus(
     companyId: string,
     leaveId: string,
-    status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending',
+    status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending' | 'cancelled',
     approverId: string,
     approverRole?: string,
     rejectionReason?: string
@@ -136,8 +137,13 @@ export class LeaveService {
       updateData.managerApprovedAt = new Date();
       updateData.managerApprovedById = approverId;
     } else if (status === 'approved') {
-      // Step 2: HR Manager final approval -> approved!
+      // Step 2: HR Manager final approval or Super Admin direct approval -> approved!
       updateData.status = 'approved';
+      if (approverRole === 'super_admin') {
+        updateData.managerApprovalStatus = 'approved';
+        updateData.managerApprovedAt = existing.managerApprovedAt || new Date();
+        updateData.managerApprovedById = existing.managerApprovedById || approverId;
+      }
       updateData.hrApprovalStatus = 'approved';
       updateData.hrApprovedAt = new Date();
       updateData.hrApprovedById = approverId;
@@ -161,16 +167,46 @@ export class LeaveService {
           },
         });
       }
-    } else if (status === 'rejected') {
-      updateData.status = 'rejected';
-      updateData.rejectionReason = rejectionReason || 'Leave request declined';
+
+      // Auto-mark approved dates in Attendance as 'on_leave'
+      try {
+        const start = new Date(existing.startDate);
+        const end = new Date(existing.endDate);
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+          const dateStr = d.toISOString().split('T')[0];
+          const attDate = new Date(`${dateStr}T00:00:00.000Z`);
+          await prisma.attendance.upsert({
+            where: {
+              employeeId_date: {
+                employeeId: existing.employeeId,
+                date: attDate,
+              },
+            },
+            update: {
+              status: 'on_leave',
+              regularizationReason: 'Approved Leave',
+            },
+            create: {
+              companyId: existing.companyId,
+              employeeId: existing.employeeId,
+              date: attDate,
+              status: 'on_leave',
+              regularizationReason: 'Approved Leave',
+            },
+          }).catch(() => {});
+        }
+      } catch (attErr) {
+        console.warn('Auto leave-attendance link error:', attErr);
+      }
+    } else if (status === 'rejected' || status === 'cancelled') {
+      updateData.status = status;
+      updateData.rejectionReason = rejectionReason || (status === 'cancelled' ? 'Leave cancelled/revoked' : 'Leave request declined');
       if (approverRole === 'department_manager') {
         updateData.managerApprovalStatus = 'rejected';
       } else {
         updateData.hrApprovalStatus = 'rejected';
       }
 
-      // Restore pending balance
       const balance = await prisma.leaveBalance.findFirst({
         where: {
           companyId: existing.companyId,
@@ -178,13 +214,47 @@ export class LeaveService {
         },
       });
 
-      if (balance && balance.pending >= existing.days) {
-        await prisma.leaveBalance.update({
-          where: { id: balance.id },
-          data: {
-            pending: { decrement: existing.days },
-          },
-        });
+      if (balance) {
+        if (existing.status === 'approved') {
+          // Revoke approved leave: restore used balance
+          await prisma.leaveBalance.update({
+            where: { id: balance.id },
+            data: {
+              used: { decrement: Math.min(balance.used, existing.days) },
+              remaining: { increment: existing.days },
+            },
+          });
+
+          // Revert attendance status from 'on_leave'
+          try {
+            const start = new Date(existing.startDate);
+            const end = new Date(existing.endDate);
+            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+              const dateStr = d.toISOString().split('T')[0];
+              const attDate = new Date(`${dateStr}T00:00:00.000Z`);
+              await prisma.attendance.updateMany({
+                where: {
+                  companyId: existing.companyId,
+                  employeeId: existing.employeeId,
+                  date: attDate,
+                  status: 'on_leave',
+                },
+                data: {
+                  status: 'absent',
+                  regularizationReason: 'Revoked Leave',
+                },
+              }).catch(() => {});
+            }
+          } catch (e) {}
+        } else if (balance.pending >= existing.days) {
+          // Release pending hold
+          await prisma.leaveBalance.update({
+            where: { id: balance.id },
+            data: {
+              pending: { decrement: existing.days },
+            },
+          });
+        }
       }
     }
 

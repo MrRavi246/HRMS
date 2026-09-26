@@ -480,7 +480,7 @@ export const AttendanceView: React.FC = () => {
                         }
                         dot
                       >
-                        {log.status.toUpperCase()}
+                        {log.status === 'half_day' ? 'HALF DAY' : log.status.replace('_', ' ').toUpperCase()}
                       </Badge>
                     </td>
                     <td className="py-3.5 text-right pr-2">

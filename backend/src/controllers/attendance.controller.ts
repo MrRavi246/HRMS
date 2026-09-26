@@ -269,5 +269,16 @@ export class AttendanceController {
       return sendError(res, 'Biometric webhook processing failed', 500, error.message);
     }
   }
-}
 
+  static async autoCloseDay(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const targetDateStr = req.body?.date as string | undefined;
+      const targetDate = targetDateStr ? new Date(targetDateStr) : undefined;
+      const result = await AttendanceService.autoCloseDay(companyId, targetDate);
+      return sendSuccess(res, result, 'End-of-day attendance processing completed successfully');
+    } catch (error: any) {
+      return sendError(res, 'EOD attendance processing failed', 500, error.message);
+    }
+  }
+}

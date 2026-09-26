@@ -9,4 +9,5 @@ export declare class AttendanceController {
     static getMyStats(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static biometricSync(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static biometricWebhook(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static autoCloseDay(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

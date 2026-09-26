@@ -1,0 +1,745 @@
+
+Object.defineProperty(exports, "__esModule", { value: true });
+
+const {
+  Decimal,
+  objectEnumValues,
+  makeStrictEnum,
+  Public,
+  getRuntime,
+  skip
+} = require('./runtime/index-browser.js')
+
+
+const Prisma = {}
+
+exports.Prisma = Prisma
+exports.$Enums = {}
+
+/**
+ * Prisma Client JS version: 5.22.0
+ * Query Engine version: 605197351a3c8bdd595af2d2a9bc3025bca48ea2
+ */
+Prisma.prismaVersion = {
+  client: "5.22.0",
+  engine: "605197351a3c8bdd595af2d2a9bc3025bca48ea2"
+}
+
+Prisma.PrismaClientKnownRequestError = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`PrismaClientKnownRequestError is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)};
+Prisma.PrismaClientUnknownRequestError = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`PrismaClientUnknownRequestError is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.PrismaClientRustPanicError = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`PrismaClientRustPanicError is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.PrismaClientInitializationError = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`PrismaClientInitializationError is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.PrismaClientValidationError = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`PrismaClientValidationError is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.NotFoundError = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`NotFoundError is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.Decimal = Decimal
+
+/**
+ * Re-export of sql-template-tag
+ */
+Prisma.sql = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`sqltag is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.empty = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`empty is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.join = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`join is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.raw = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`raw is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.validator = Public.validator
+
+/**
+* Extensions
+*/
+Prisma.getExtensionContext = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`Extensions.getExtensionContext is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+Prisma.defineExtension = () => {
+  const runtimeName = getRuntime().prettyName;
+  throw new Error(`Extensions.defineExtension is unable to run in this browser environment, or has been bundled for the browser (running in ${runtimeName}).
+In case this error is unexpected for you, please report it in https://pris.ly/prisma-prisma-bug-report`,
+)}
+
+/**
+ * Shorthand utilities for JSON filtering
+ */
+Prisma.DbNull = objectEnumValues.instances.DbNull
+Prisma.JsonNull = objectEnumValues.instances.JsonNull
+Prisma.AnyNull = objectEnumValues.instances.AnyNull
+
+Prisma.NullTypes = {
+  DbNull: objectEnumValues.classes.DbNull,
+  JsonNull: objectEnumValues.classes.JsonNull,
+  AnyNull: objectEnumValues.classes.AnyNull
+}
+
+
+
+/**
+ * Enums
+ */
+
+exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
+  Serializable: 'Serializable'
+});
+
+exports.Prisma.CompanyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  domain: 'domain',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RoleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  displayName: 'displayName',
+  description: 'description',
+  permissions: 'permissions',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.UserScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  roleId: 'roleId',
+  name: 'name',
+  email: 'email',
+  password: 'password',
+  phone: 'phone',
+  avatar: 'avatar',
+  status: 'status',
+  customPermissions: 'customPermissions',
+  lastLoginAt: 'lastLoginAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DepartmentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  name: 'name',
+  code: 'code',
+  hodName: 'hodName',
+  hodDesignation: 'hodDesignation',
+  membersCount: 'membersCount',
+  budget: 'budget',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeeScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  userId: 'userId',
+  employeeCode: 'employeeCode',
+  departmentId: 'departmentId',
+  department: 'department',
+  designationId: 'designationId',
+  designation: 'designation',
+  branchId: 'branchId',
+  branch: 'branch',
+  workingSite: 'workingSite',
+  workingSiteId: 'workingSiteId',
+  reportingManagerId: 'reportingManagerId',
+  reportingManagerName: 'reportingManagerName',
+  joiningDate: 'joiningDate',
+  phone: 'phone',
+  shift: 'shift',
+  shiftId: 'shiftId',
+  status: 'status',
+  panNumber: 'panNumber',
+  aadharNumber: 'aadharNumber',
+  uanNumber: 'uanNumber',
+  esicNumber: 'esicNumber',
+  drivingLicense: 'drivingLicense',
+  passportNumber: 'passportNumber',
+  voterId: 'voterId',
+  kycStatus: 'kycStatus',
+  kycVerifiedAt: 'kycVerifiedAt',
+  kycVerifiedBy: 'kycVerifiedBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AttendanceScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  date: 'date',
+  punchIn: 'punchIn',
+  punchOut: 'punchOut',
+  workingHours: 'workingHours',
+  status: 'status',
+  location: 'location',
+  geofenceValid: 'geofenceValid',
+  regularizationStatus: 'regularizationStatus',
+  regularizationReason: 'regularizationReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeaveBalanceScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  type: 'type',
+  name: 'name',
+  allocated: 'allocated',
+  used: 'used',
+  pending: 'pending',
+  remaining: 'remaining',
+  monthlyAccrual: 'monthlyAccrual',
+  year: 'year',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeaveRequestScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  type: 'type',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  days: 'days',
+  reason: 'reason',
+  status: 'status',
+  appliedOn: 'appliedOn',
+  managerApprovalStatus: 'managerApprovalStatus',
+  managerApprovedAt: 'managerApprovedAt',
+  managerApprovedById: 'managerApprovedById',
+  hrApprovalStatus: 'hrApprovalStatus',
+  hrApprovedAt: 'hrApprovedAt',
+  hrApprovedById: 'hrApprovedById',
+  approvedById: 'approvedById',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PayslipScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  month: 'month',
+  year: 'year',
+  grossSalary: 'grossSalary',
+  basicSalary: 'basicSalary',
+  hra: 'hra',
+  conveyance: 'conveyance',
+  specialAllowance: 'specialAllowance',
+  overtimePay: 'overtimePay',
+  diwaliBonusPayout: 'diwaliBonusPayout',
+  totalEarnings: 'totalEarnings',
+  pf: 'pf',
+  employerPf: 'employerPf',
+  esic: 'esic',
+  pt: 'pt',
+  tds: 'tds',
+  loanEmi: 'loanEmi',
+  diwaliBonusDeduction: 'diwaliBonusDeduction',
+  lopDeduction: 'lopDeduction',
+  gratuity: 'gratuity',
+  totalDeductions: 'totalDeductions',
+  netSalary: 'netSalary',
+  workingDays: 'workingDays',
+  unpaidDays: 'unpaidDays',
+  remarks: 'remarks',
+  status: 'status',
+  paidOn: 'paidOn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SalaryStructureScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  ctc: 'ctc',
+  grossSalary: 'grossSalary',
+  basicSalary: 'basicSalary',
+  hra: 'hra',
+  conveyance: 'conveyance',
+  specialAllowance: 'specialAllowance',
+  pfApplicable: 'pfApplicable',
+  pfType: 'pfType',
+  pfValue: 'pfValue',
+  employerPfApplicable: 'employerPfApplicable',
+  employerPfType: 'employerPfType',
+  employerPfValue: 'employerPfValue',
+  esicApplicable: 'esicApplicable',
+  ptApplicable: 'ptApplicable',
+  ptAmount: 'ptAmount',
+  tdsMonthly: 'tdsMonthly',
+  gratuityApplicable: 'gratuityApplicable',
+  gratuityType: 'gratuityType',
+  gratuityValue: 'gratuityValue',
+  diwaliBonusApplicable: 'diwaliBonusApplicable',
+  diwaliBonusType: 'diwaliBonusType',
+  diwaliBonusValue: 'diwaliBonusValue',
+  diwaliBonusMonthlyDeduction: 'diwaliBonusMonthlyDeduction',
+  bankName: 'bankName',
+  accountNumber: 'accountNumber',
+  ifscCode: 'ifscCode',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LoanScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  loanType: 'loanType',
+  amount: 'amount',
+  monthlyEmi: 'monthlyEmi',
+  tenureMonths: 'tenureMonths',
+  paidMonths: 'paidMonths',
+  totalPaid: 'totalPaid',
+  balanceAmount: 'balanceAmount',
+  status: 'status',
+  disbursedDate: 'disbursedDate',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LoanRepaymentScalarFieldEnum = {
+  id: 'id',
+  loanId: 'loanId',
+  payslipId: 'payslipId',
+  amount: 'amount',
+  deductedMonth: 'deductedMonth',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.JobOpeningScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  title: 'title',
+  department: 'department',
+  location: 'location',
+  experience: 'experience',
+  vacancies: 'vacancies',
+  applicantsCount: 'applicantsCount',
+  status: 'status',
+  salaryRange: 'salaryRange',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CandidateScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  jobOpeningId: 'jobOpeningId',
+  name: 'name',
+  role: 'role',
+  email: 'email',
+  phone: 'phone',
+  experience: 'experience',
+  source: 'source',
+  matchScore: 'matchScore',
+  skills: 'skills',
+  status: 'status',
+  aiRecommendation: 'aiRecommendation',
+  avatar: 'avatar',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ExpenseClaimScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  title: 'title',
+  category: 'category',
+  amount: 'amount',
+  date: 'date',
+  status: 'status',
+  receiptUrl: 'receiptUrl',
+  approvedById: 'approvedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AssetScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  assetCode: 'assetCode',
+  name: 'name',
+  category: 'category',
+  serialNumber: 'serialNumber',
+  assignedDate: 'assignedDate',
+  warrantyExpiry: 'warrantyExpiry',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.TaskScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  title: 'title',
+  description: 'description',
+  priority: 'priority',
+  dueDate: 'dueDate',
+  progress: 'progress',
+  completed: 'completed',
+  assignedToId: 'assignedToId',
+  createdById: 'createdById',
+  taskType: 'taskType',
+  reviewerId: 'reviewerId',
+  reviewStatus: 'reviewStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SubtaskScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  title: 'title',
+  done: 'done',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  userId: 'userId',
+  event: 'event',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  payload: 'payload',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.BranchScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  code: 'code',
+  name: 'name',
+  address: 'address',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  timezone: 'timezone',
+  geofenceLat: 'geofenceLat',
+  geofenceLng: 'geofenceLng',
+  geofenceRadius: 'geofenceRadius',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WorkingSiteScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  name: 'name',
+  code: 'code',
+  type: 'type',
+  address: 'address',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DesignationScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  departmentId: 'departmentId',
+  title: 'title',
+  code: 'code',
+  level: 'level',
+  description: 'description',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DocumentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  title: 'title',
+  category: 'category',
+  subCategory: 'subCategory',
+  filePath: 'filePath',
+  fileName: 'fileName',
+  fileType: 'fileType',
+  fileSize: 'fileSize',
+  uploadedById: 'uploadedById',
+  expiryDate: 'expiryDate',
+  verificationStatus: 'verificationStatus',
+  verifiedAt: 'verifiedAt',
+  verifiedBy: 'verifiedBy',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeeLifecycleEventScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  eventType: 'eventType',
+  previousValue: 'previousValue',
+  newValue: 'newValue',
+  effectiveDate: 'effectiveDate',
+  reason: 'reason',
+  approvedById: 'approvedById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.UserPreferenceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  themeMode: 'themeMode',
+  accentColor: 'accentColor',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ShiftScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  code: 'code',
+  name: 'name',
+  inTime: 'inTime',
+  outTime: 'outTime',
+  cutoffTime: 'cutoffTime',
+  workingHours: 'workingHours',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeeMasterScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  firstName: 'firstName',
+  middleName: 'middleName',
+  lastName: 'lastName',
+  fullName: 'fullName',
+  gender: 'gender',
+  dateOfBirth: 'dateOfBirth',
+  age: 'age',
+  bloodGroup: 'bloodGroup',
+  maritalStatus: 'maritalStatus',
+  nationality: 'nationality',
+  personalMobile: 'personalMobile',
+  personalEmail: 'personalEmail',
+  officialEmail: 'officialEmail',
+  aadhaarNumber: 'aadhaarNumber',
+  panNumber: 'panNumber',
+  drivingLicenseNumber: 'drivingLicenseNumber',
+  passportNumber: 'passportNumber',
+  passportExpiryDate: 'passportExpiryDate',
+  currentAddressLine1: 'currentAddressLine1',
+  currentAddressLine2: 'currentAddressLine2',
+  currentCity: 'currentCity',
+  currentState: 'currentState',
+  currentDistrict: 'currentDistrict',
+  currentPincode: 'currentPincode',
+  currentCountry: 'currentCountry',
+  permanentAddressLine1: 'permanentAddressLine1',
+  permanentAddressLine2: 'permanentAddressLine2',
+  permanentCity: 'permanentCity',
+  permanentState: 'permanentState',
+  permanentDistrict: 'permanentDistrict',
+  permanentPincode: 'permanentPincode',
+  permanentCountry: 'permanentCountry',
+  isPermanentSameAsCurrent: 'isPermanentSameAsCurrent',
+  emergencyContact1Name: 'emergencyContact1Name',
+  emergencyContact1Relation: 'emergencyContact1Relation',
+  emergencyContact1Mobile: 'emergencyContact1Mobile',
+  emergencyContact1Alternate: 'emergencyContact1Alternate',
+  emergencyContact1Address: 'emergencyContact1Address',
+  emergencyContact1Email: 'emergencyContact1Email',
+  emergencyContact1Priority: 'emergencyContact1Priority',
+  emergencyContact2Name: 'emergencyContact2Name',
+  emergencyContact2Relation: 'emergencyContact2Relation',
+  emergencyContact2Mobile: 'emergencyContact2Mobile',
+  emergencyContact2Alternate: 'emergencyContact2Alternate',
+  emergencyContact2Address: 'emergencyContact2Address',
+  emergencyContact2Email: 'emergencyContact2Email',
+  emergencyContact2Priority: 'emergencyContact2Priority',
+  employmentType: 'employmentType',
+  subDepartment: 'subDepartment',
+  grade: 'grade',
+  jobLevel: 'jobLevel',
+  functionalHead: 'functionalHead',
+  location: 'location',
+  zone: 'zone',
+  costCentre: 'costCentre',
+  businessUnit: 'businessUnit',
+  probationPeriod: 'probationPeriod',
+  probationEndDate: 'probationEndDate',
+  confirmationDate: 'confirmationDate',
+  employmentCategory: 'employmentCategory',
+  weeklyOff: 'weeklyOff',
+  workMode: 'workMode',
+  companyName: 'companyName',
+  division: 'division',
+  region: 'region',
+  secondLevelManager: 'secondLevelManager',
+  departmentHead: 'departmentHead',
+  hrBusinessPartner: 'hrBusinessPartner',
+  recruitmentSource: 'recruitmentSource',
+  referredBy: 'referredBy',
+  recruitmentAgency: 'recruitmentAgency',
+  applicationDate: 'applicationDate',
+  interviewDate: 'interviewDate',
+  selectedDate: 'selectedDate',
+  offerLetterDate: 'offerLetterDate',
+  offerLetterNumber: 'offerLetterNumber',
+  joiningLocation: 'joiningLocation',
+  joiningDesignation: 'joiningDesignation',
+  previousExperienceYears: 'previousExperienceYears',
+  totalExperienceYears: 'totalExperienceYears',
+  relevantExperienceYears: 'relevantExperienceYears',
+  joiningDocuments: 'joiningDocuments',
+  educationList: 'educationList',
+  certificationsList: 'certificationsList',
+  previousEmployments: 'previousEmployments',
+  completionPercentage: 'completionPercentage',
+  isCompleted: 'isCompleted',
+  pendingItems: 'pendingItems',
+  verificationStatus: 'verificationStatus',
+  verifiedBy: 'verifiedBy',
+  verifiedAt: 'verifiedAt',
+  rejectionReason: 'rejectionReason',
+  notes: 'notes',
+  lastRemindedAt: 'lastRemindedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SortOrder = {
+  asc: 'asc',
+  desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
+
+exports.Prisma.ModelName = {
+  Company: 'Company',
+  Role: 'Role',
+  User: 'User',
+  Department: 'Department',
+  Employee: 'Employee',
+  Attendance: 'Attendance',
+  LeaveBalance: 'LeaveBalance',
+  LeaveRequest: 'LeaveRequest',
+  Payslip: 'Payslip',
+  SalaryStructure: 'SalaryStructure',
+  Loan: 'Loan',
+  LoanRepayment: 'LoanRepayment',
+  JobOpening: 'JobOpening',
+  Candidate: 'Candidate',
+  ExpenseClaim: 'ExpenseClaim',
+  Asset: 'Asset',
+  Task: 'Task',
+  Subtask: 'Subtask',
+  AuditLog: 'AuditLog',
+  Branch: 'Branch',
+  WorkingSite: 'WorkingSite',
+  Designation: 'Designation',
+  Document: 'Document',
+  EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
+  UserPreference: 'UserPreference',
+  Shift: 'Shift',
+  EmployeeMaster: 'EmployeeMaster'
+};
+
+/**
+ * This is a stub Prisma Client that will error at runtime if called.
+ */
+class PrismaClient {
+  constructor() {
+    return new Proxy(this, {
+      get(target, prop) {
+        let message
+        const runtime = getRuntime()
+        if (runtime.isEdge) {
+          message = `PrismaClient is not configured to run in ${runtime.prettyName}. In order to run Prisma Client on edge runtime, either:
+- Use Prisma Accelerate: https://pris.ly/d/accelerate
+- Use Driver Adapters: https://pris.ly/d/driver-adapters
+`;
+        } else {
+          message = 'PrismaClient is unable to run in this browser environment, or has been bundled for the browser (running in `' + runtime.prettyName + '`).'
+        }
+        
+        message += `
+If this is unexpected, please open an issue: https://pris.ly/prisma-prisma-bug-report`
+
+        throw new Error(message)
+      }
+    })
+  }
+}
+
+exports.PrismaClient = PrismaClient
+
+Object.assign(exports, Prisma)

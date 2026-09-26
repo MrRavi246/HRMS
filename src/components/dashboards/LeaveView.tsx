@@ -70,6 +70,15 @@ export const LeaveView: React.FC = () => {
     (r) => r.status === 'pending_manager' || r.status === 'pending_hr' || r.status === 'pending'
   );
 
+  // Active leaves count per department for conflict warning
+  const deptActiveCounts = leaveRequests.reduce((acc: Record<string, number>, r) => {
+    if (r.status === 'approved' || r.status === 'pending_manager' || r.status === 'pending_hr') {
+      const dept = r.department || 'General';
+      acc[dept] = (acc[dept] || 0) + 1;
+    }
+    return acc;
+  }, {});
+
   const todayStr = new Date().toISOString().split('T')[0];
   const onLeaveTodayList = leaveRequests.filter((r) => {
     if (r.status !== 'approved') return false;
@@ -259,7 +268,15 @@ export const LeaveView: React.FC = () => {
                         <img src={req.avatar} alt={req.employeeName} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
                         <div>
                           <p className="font-bold text-primaryText leading-tight">{req.employeeName}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{req.employeeId} • {req.department}</p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-[10px] text-slate-400 font-mono">{req.employeeId} • {req.department}</p>
+                            {req.phone && <span className="text-[10px] text-emerald-600 font-medium">📞 {req.phone}</span>}
+                            {deptActiveCounts[req.department] > 1 && (
+                              <span className="px-1.5 py-0.2 text-[9px] font-bold text-amber-700 bg-amber-50 rounded border border-amber-200" title={`${deptActiveCounts[req.department]} active leaves in ${req.department}`}>
+                                ⚠️ ${deptActiveCounts[req.department]} in dept
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -319,7 +336,34 @@ export const LeaveView: React.FC = () => {
                   {isHRorAdmin && (
                     <td className="py-3.5 text-right pr-2">
                       {req.status === 'pending_manager' || req.status === 'pending' ? (
-                        activeRole === 'department_manager' || activeRole === 'super_admin' ? (
+                        activeRole === 'super_admin' ? (
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => hrApproveLeave(req.id)}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+                              title="Direct Approve (Super Admin One-Click Override)"
+                            >
+                              <Check className="w-3 h-3 stroke-[3]" />
+                              <span>Direct Approve</span>
+                            </button>
+                            <button
+                              onClick={() => managerApproveLeave(req.id)}
+                              className="px-2.5 py-1 rounded-lg bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-bold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+                              title="Approve as Manager and forward to HR"
+                            >
+                              <Check className="w-3 h-3" />
+                              <span>Pass to HR</span>
+                            </button>
+                            <button
+                              onClick={() => rejectLeaveRequest(req.id)}
+                              className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] border border-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
+                              title="Reject leave application"
+                            >
+                              <X className="w-3 h-3" />
+                              <span>Reject</span>
+                            </button>
+                          </div>
+                        ) : activeRole === 'department_manager' ? (
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => managerApproveLeave(req.id)}
@@ -364,15 +408,31 @@ export const LeaveView: React.FC = () => {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200/60">
-                            Forwarded to HR
+                          <span className="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200/60 flex items-center justify-end gap-1">
+                            <Check className="w-3 h-3 text-sky-600" />
+                            <span>Approved by You (With HR)</span>
                           </span>
                         )
                       ) : req.status === 'approved' ? (
-                        <span className="text-[11px] font-bold text-emerald-700 flex items-center justify-end gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Approved</span>
-                        </span>
+                        <div className="flex items-center justify-end gap-2">
+                          <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Approved</span>
+                          </span>
+                          {activeRole === 'super_admin' && (
+                            <button
+                              onClick={() => {
+                                if (window.confirm('Revoke this approved leave? Quota will be refunded back to the employee.')) {
+                                  rejectLeaveRequest(req.id, 'Revoked by Super Admin');
+                                }
+                              }}
+                              className="px-2 py-0.5 rounded text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer transition-colors"
+                              title="Revoke and refund leave days"
+                            >
+                              Revoke
+                            </button>
+                          )}
+                        </div>
                       ) : (
                         <span className="text-[11px] font-semibold text-rose-600">
                           Rejected

@@ -21,7 +21,7 @@ class SocketManager {
 
   public getSocket(): Socket {
     if (!this.socket) {
-      const token = localStorage.getItem('cmk_auth_token') || localStorage.getItem('token');
+      const token = localStorage.getItem('hrms_auth_token') || localStorage.getItem('cmk_auth_token') || localStorage.getItem('token');
       this.socket = io(SOCKET_URL, {
         transports: ['websocket', 'polling'],
         auth: { token },
@@ -101,3 +101,4 @@ export const useLiveSocket = (onPunch?: (punchRecord: any) => void) => {
 
   return { isConnected, socket: socketManager.getSocket() };
 };
+

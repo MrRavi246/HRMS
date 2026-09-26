@@ -330,6 +330,11 @@ export const attendanceService = {
     return response.data;
   },
 
+  async autoCloseDay(date?: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/attendance/auto-close-day', { date });
+    return response.data;
+  },
+
   async getMyStats(
     params?: string | { employeeId?: string; month?: number; year?: number }
   ): Promise<ApiResponse<any>> {

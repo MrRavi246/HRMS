@@ -11,6 +11,8 @@ import { globalLimiter } from './middleware/rateLimiter.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { logger } from './utils/logger.js';
 import apiRoutes from './routes/index.js';
+import { AttendanceService } from './services/attendance.service.js';
+import { prisma } from './config/prisma.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
@@ -131,6 +133,29 @@ const server = !isNaN(portNumber) && portNumber > 0
         logger.info(`🚀 CMK HRMS Express & WebSocket Server running on ${env.PORT}`);
         logger.info(`📋 Health check available at /api/v1/health`);
     });
+// Daily Automated End-of-Day (EOD) Attendance Cron Scheduler (Upgrade 2)
+let lastEodRunDate = '';
+setInterval(async () => {
+    try {
+        const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+        const hours = nowIST.getHours();
+        const minutes = nowIST.getMinutes();
+        const dateStr = nowIST.toISOString().split('T')[0];
+        // Trigger at 23:55 (11:55 PM IST) once per day
+        if (hours === 23 && minutes >= 55 && lastEodRunDate !== dateStr) {
+            lastEodRunDate = dateStr;
+            logger.info(`[EOD Cron] Starting Automated End-of-Day Attendance Processing for ${dateStr}...`);
+            const companies = await prisma.company.findMany({ select: { id: true } });
+            for (const comp of companies) {
+                const res = await AttendanceService.autoCloseDay(comp.id);
+                logger.info(`[EOD Cron] Company ${comp.id} completed: ${JSON.stringify(res)}`);
+            }
+        }
+    }
+    catch (cronErr) {
+        logger.error(`[EOD Cron] Execution error: ${cronErr.message}`);
+    }
+}, 60 * 1000);
 // Graceful Shutdown
 process.on('SIGTERM', () => {
     logger.info('SIGTERM received. Shutting down gracefully...');

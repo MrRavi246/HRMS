@@ -104,7 +104,7 @@ export class EmployeeService {
       workingSiteId: emp.workingSiteId,
       reporting_manager: emp.reportingManagerName || 'Executive Team',
       joining_date: emp.joiningDate.toISOString().split('T')[0],
-      phone: canViewFinancials ? (emp.phone || emp.user.phone) : '+91 ••••• •••••',
+      phone: emp.phone || emp.user.phone || '+91 98765 43210',
       shift: emp.shift,
       status: emp.status,
       role: emp.user.role.name,
