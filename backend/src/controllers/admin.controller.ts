@@ -85,6 +85,44 @@ export class AdminController {
     }
   }
 
+  static async getRoles(req: Request, res: Response) {
+    try {
+      const roles = await AdminService.getRoles();
+      return sendSuccess(res, roles, 'System roles retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch roles', 500, error.message);
+    }
+  }
+
+  static async updateUserRoleAndPermissions(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const adminUser = { id: req.user!.id, email: req.user!.email, role: req.user!.role };
+      const targetUserId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const meta = { ipAddress: req.ip, userAgent: req.headers['user-agent'] };
+
+      const updated = await AdminService.updateUserRoleAndPermissions(
+        companyId,
+        targetUserId,
+        req.body,
+        adminUser,
+        meta
+      );
+      return sendSuccess(res, updated, `User permissions & role updated successfully`);
+    } catch (error: any) {
+      if (error.message === 'CANNOT_DEMOTE_OWN_SUPER_ADMIN') {
+        return sendForbidden(res, 'You cannot remove your own Super Admin rights');
+      }
+      if (error.message === 'USER_NOT_FOUND') {
+        return sendNotFound(res, 'Target user not found');
+      }
+      if (error.message === 'INVALID_ROLE_SPECIFIED') {
+        return sendValidation(res, 'Specified security role does not exist');
+      }
+      return sendError(res, 'Failed to update user role and permissions', 500, error.message);
+    }
+  }
+
   static async getDepartments(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;

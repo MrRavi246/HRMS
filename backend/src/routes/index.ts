@@ -57,8 +57,11 @@ import preferenceRoutes from './preference.routes.js';
 import notificationRoutes from './notification.routes.js';
 import shiftRoutes from './shift.routes.js';
 
+import employeeMasterRoutes from './employeeMaster.routes.js';
+
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
+router.use('/employee-masters', employeeMasterRoutes);
 router.use('/admin', adminRoutes);
 router.use('/attendance', attendanceRoutes);
 router.use('/leaves', leaveRoutes);

@@ -27,6 +27,7 @@ import {
   RefreshCw,
   GitFork,
   Lock,
+  Key,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
@@ -34,6 +35,7 @@ import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { employeeService, BackendEmployee } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
+import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 
 import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile } from '../../utils/employeeScoping';
 
@@ -58,6 +60,8 @@ export const AdminDashboard: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [selectedUserForRole, setSelectedUserForRole] = useState<any | null>(null);
+  const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 
   // Role-based scope filter
   // Dept Manager defaults to 'my_team' (employees under manager)
@@ -447,24 +451,50 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Card Footer with View Detail Button */}
+                {/* Card Footer with View Detail & Rights Buttons */}
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                   <span className="text-[10px] text-slate-400 font-medium">Joined {emp.joining_date}</span>
-                  {canViewEmployeeProfile(currentUser, emp) ? (
-                    <button
-                      onClick={() => viewEmployeeDetail(emp)}
-                      className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold flex items-center gap-1 transition-all shadow-xs group/btn"
-                      title={`View full details of ${emp.name}`}
-                    >
-                      <span>View Detail</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
-                    </button>
-                  ) : (
-                    <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100 flex items-center gap-1">
-                      <Lock className="w-3 h-3 text-slate-400" />
-                      <span>Confidential</span>
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                      <button
+                        onClick={() => {
+                          setSelectedUserForRole({
+                            id: (emp as any).userId || (emp as any).user_id || emp.id,
+                            name: emp.name,
+                            email: emp.email,
+                            role: emp.role || 'employee',
+                            role_name: emp.role || 'employee',
+                            status: emp.status || 'active',
+                            avatar: emp.avatar,
+                            department: emp.department,
+                            designation: emp.designation,
+                            employee_code: emp.employee_code,
+                          });
+                          setIsRoleModalOpen(true);
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer active:scale-95"
+                        title={`Manage roles & permissions for ${emp.name}`}
+                      >
+                        <Key className="w-3.5 h-3.5" />
+                        <span>Rights</span>
+                      </button>
+                    )}
+                    {canViewEmployeeProfile(currentUser, emp) ? (
+                      <button
+                        onClick={() => viewEmployeeDetail(emp)}
+                        className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold flex items-center gap-1 transition-all shadow-xs group/btn cursor-pointer"
+                        title={`View full details of ${emp.name}`}
+                      >
+                        <span>View Detail</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                      </button>
+                    ) : (
+                      <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100 flex items-center gap-1">
+                        <Lock className="w-3 h-3 text-slate-400" />
+                        <span>Confidential</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -605,6 +635,30 @@ export const AdminDashboard: React.FC = () => {
           </Card>
         </div>
       )}
+
+      {/* Role & Permissions Assignment Modal */}
+      <ManageUserRoleModal
+        isOpen={isRoleModalOpen}
+        onClose={() => {
+          setIsRoleModalOpen(false);
+          setSelectedUserForRole(null);
+        }}
+        user={selectedUserForRole}
+        onSuccess={(updatedUser) => {
+          setEmployees((prev) =>
+            prev.map((e) => {
+              const matches = (e as any).userId === updatedUser.id || (e as any).user_id === updatedUser.id || e.id === updatedUser.id || e.email === updatedUser.email;
+              if (matches) {
+                return {
+                  ...e,
+                  role: updatedUser.role_name,
+                };
+              }
+              return e;
+            })
+          );
+        }}
+      />
     </div>
   );
 };

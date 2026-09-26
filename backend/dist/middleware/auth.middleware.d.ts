@@ -8,6 +8,7 @@ export interface AuthenticatedUser {
     avatar?: string | null;
     phone?: string | null;
     status: string;
+    customPermissions?: Record<string, boolean> | any;
     employee?: {
         id: string;
         employeeCode: string;

@@ -5,6 +5,8 @@ export declare class AdminController {
     static createBulkUsers(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static createDepartment(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static toggleUserStatus(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getRoles(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static updateUserRoleAndPermissions(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getDepartments(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getOrgHierarchy(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getAuditLogs(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;

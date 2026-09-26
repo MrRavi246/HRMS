@@ -303,3 +303,205 @@ export interface KycDocumentItem {
   createdAt: string;
 }
 
+export interface MasterEducationItem {
+  id: string;
+  qualification: string;
+  degreeCourse: string;
+  specialization: string;
+  instituteUniversity: string;
+  passingYear: string;
+  percentageCgpa: string;
+  grade?: string;
+  certificateUrl?: string;
+}
+
+export interface MasterCertificationItem {
+  id: string;
+  certificationName: string;
+  issuingOrganization: string;
+  issueDate: string;
+  expiryDate?: string;
+  certificateNumber?: string;
+  certificateUrl?: string;
+}
+
+export interface MasterPreviousJobItem {
+  id: string;
+  company: string;
+  designation: string;
+  department?: string;
+  joiningDate: string;
+  leavingDate: string;
+  totalExperience?: string;
+  lastDrawnSalary?: string;
+  reasonForLeaving?: string;
+  experienceCertificateUrl?: string;
+  relievingLetterUrl?: string;
+}
+
+export interface EmployeeMasterData {
+  id?: string;
+  companyId?: string;
+  employeeId?: string;
+
+  // 1. Employee Identity & Basic Information
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  fullName?: string;
+  gender?: string;
+  dateOfBirth?: string | null;
+  age?: number | null;
+  bloodGroup?: string;
+  maritalStatus?: string;
+  nationality?: string;
+  personalMobile?: string;
+  personalEmail?: string;
+  officialEmail?: string;
+  aadhaarNumber?: string;
+  panNumber?: string;
+  drivingLicenseNumber?: string;
+  passportNumber?: string;
+  passportExpiryDate?: string | null;
+
+  // 2. Contact & Address
+  currentAddressLine1?: string;
+  currentAddressLine2?: string;
+  currentCity?: string;
+  currentState?: string;
+  currentDistrict?: string;
+  currentPincode?: string;
+  currentCountry?: string;
+  permanentAddressLine1?: string;
+  permanentAddressLine2?: string;
+  permanentCity?: string;
+  permanentState?: string;
+  permanentDistrict?: string;
+  permanentPincode?: string;
+  permanentCountry?: string;
+  isPermanentSameAsCurrent?: boolean;
+
+  // 3. Emergency Contact (Allow up to 2 Emergency Contacts)
+  emergencyContact1Name?: string;
+  emergencyContact1Relation?: string;
+  emergencyContact1Mobile?: string;
+  emergencyContact1Alternate?: string;
+  emergencyContact1Address?: string;
+  emergencyContact1Email?: string;
+  emergencyContact1Priority?: boolean;
+
+  emergencyContact2Name?: string;
+  emergencyContact2Relation?: string;
+  emergencyContact2Mobile?: string;
+  emergencyContact2Alternate?: string;
+  emergencyContact2Address?: string;
+  emergencyContact2Email?: string;
+  emergencyContact2Priority?: boolean;
+
+  // 4. Employment Information
+  employmentType?: string;
+  subDepartment?: string;
+  grade?: string;
+  jobLevel?: string;
+  functionalHead?: string;
+  location?: string;
+  zone?: string;
+  costCentre?: string;
+  businessUnit?: string;
+  probationPeriod?: string;
+  probationEndDate?: string | null;
+  confirmationDate?: string | null;
+  employmentCategory?: string;
+  weeklyOff?: string;
+  workMode?: string;
+
+  // 5. Organizational Hierarchy
+  companyName?: string;
+  division?: string;
+  region?: string;
+  secondLevelManager?: string;
+  departmentHead?: string;
+  hrBusinessPartner?: string;
+
+  // 6. Recruitment & Joining Information
+  recruitmentSource?: string;
+  referredBy?: string;
+  recruitmentAgency?: string;
+  applicationDate?: string | null;
+  interviewDate?: string | null;
+  selectedDate?: string | null;
+  offerLetterDate?: string | null;
+  offerLetterNumber?: string;
+  joiningLocation?: string;
+  joiningDesignation?: string;
+  previousExperienceYears?: string;
+  totalExperienceYears?: string;
+  relevantExperienceYears?: string;
+  joiningDocuments?: Record<string, { status: string; url?: string; uploadedAt?: string }>;
+
+  // 7. Education & Qualification
+  educationList?: MasterEducationItem[];
+  certificationsList?: MasterCertificationItem[];
+
+  // 8. Previous Employment
+  previousEmployments?: MasterPreviousJobItem[];
+
+  // Status & Tracking Metrics
+  completionPercentage?: number;
+  isCompleted?: boolean;
+  pendingItems?: string[];
+  verificationStatus?: 'pending' | 'verified' | 'rejected' | 'in_review';
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  rejectionReason?: string | null;
+  notes?: string | null;
+  lastRemindedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface MasterTrackerRecord {
+  id: string;
+  masterId?: string | null;
+  employeeCode: string;
+  name: string;
+  email: string;
+  officialEmail?: string;
+  avatar: string;
+  department: string;
+  designation: string;
+  branch: string;
+  phone: string;
+  joiningDate: string;
+  status: string;
+  completionPercentage: number;
+  isCompleted: boolean;
+  verificationStatus: 'pending' | 'verified' | 'rejected' | 'in_review';
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  pendingItems: string[];
+  pendingCount: number;
+  lastRemindedAt?: string | null;
+  aadhaarNumber?: string;
+  panNumber?: string;
+  hasEmergencyContact: boolean;
+  hasAddress: boolean;
+  hasEducation: boolean;
+  hasPreviousExp: boolean;
+  updatedAt?: string;
+}
+
+export interface MasterTrackerMetrics {
+  totalEmployees: number;
+  completedDossiers: number;
+  pendingDossiers: number;
+  inReviewQueue: number;
+  verifiedDossiers: number;
+  averageCompletion: number;
+  missingEmergency: number;
+  missingAddress: number;
+  missingStatutory: number;
+  missingEducation: number;
+}
+
+

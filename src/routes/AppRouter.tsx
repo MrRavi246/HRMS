@@ -23,6 +23,7 @@ const EmployeeDetailView = lazy(() => import('../components/dashboards/EmployeeD
 const HierarchyView = lazy(() => import('../components/dashboards/HierarchyView').then((m) => ({ default: m.HierarchyView })));
 const ShiftManagementView = lazy(() => import('../components/dashboards/ShiftManagementView').then((m) => ({ default: m.ShiftManagementView })));
 const EmployerPFView = lazy(() => import('../components/dashboards/EmployerPFView').then((m) => ({ default: m.EmployerPFView })));
+const EmployeeMasterTrackerView = lazy(() => import('../components/dashboards/EmployeeMasterTrackerView').then((m) => ({ default: m.EmployeeMasterTrackerView })));
 
 const ViewLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px]">
@@ -53,6 +54,8 @@ export const TAB_ROUTES: Record<string, string> = {
   admin_detail: '/admin-detail',
   hierarchy: '/hierarchy',
   shifts: '/shifts',
+  employee_master: '/employee-master',
+  my_master_profile: '/my-master-profile',
 };
 
 // Path to Tab mapping
@@ -76,6 +79,8 @@ export const PATH_TO_TAB: Record<string, string> = {
   '/admin-detail': 'admin_detail',
   '/hierarchy': 'hierarchy',
   '/shifts': 'shifts',
+  '/employee-master': 'employee_master',
+  '/my-master-profile': 'my_master_profile',
 };
 
 export const AppRouter: React.FC = () => {
@@ -102,6 +107,8 @@ export const AppRouter: React.FC = () => {
         <Route path="/" element={renderDashboard()} />
         <Route path="/overview" element={renderDashboard()} />
         <Route path="/employees" element={<AdminDashboard />} />
+        <Route path="/employee-master" element={<EmployeeMasterTrackerView />} />
+        <Route path="/my-master-profile" element={<EmployeeDashboard initialTab="master" />} />
         <Route path="/attendance" element={<AttendanceView />} />
         <Route path="/leaves" element={<LeaveView />} />
         <Route path="/payroll" element={<PayrollView />} />

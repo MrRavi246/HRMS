@@ -9,15 +9,19 @@ const router = Router();
 
 router.use(authenticate);
 
-// Super Admin & HR Manager User Directory
+// Roles Directory & Permissions
+router.get('/roles', AdminController.getRoles);
+
+// Super Admin & HR Manager User Directory & Permissions Management
 router.get('/users', authorize(['super_admin', 'hr_manager']), AdminController.getUsers);
+router.put('/users/:id/role', authorize(['super_admin', 'hr_manager']), AdminController.updateUserRoleAndPermissions);
 
-// Super Admin User Provisioning
-router.post('/users', authorize(['super_admin']), validate(createUserSchema), AdminController.createUser);
-router.post('/users/bulk', authorize(['super_admin']), AdminController.createBulkUsers);
+// User Provisioning (Super Admin & HR Manager)
+router.post('/users', authorize(['super_admin', 'hr_manager']), validate(createUserSchema), AdminController.createUser);
+router.post('/users/bulk', authorize(['super_admin', 'hr_manager']), AdminController.createBulkUsers);
 
-// Super Admin Access Status Toggle
-router.post('/users/:id/toggle-status', authorize(['super_admin']), AdminController.toggleUserStatus);
+// Access Status Toggle (Super Admin & HR Manager)
+router.post('/users/:id/toggle-status', authorize(['super_admin', 'hr_manager']), AdminController.toggleUserStatus);
 
 // Organization Structure: Departments, Branches, Designations & Hierarchy
 router.get('/departments', AdminController.getDepartments);

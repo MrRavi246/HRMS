@@ -51,6 +51,7 @@ export declare class LeaveService {
         employeeId: string;
         reason: string;
         approvedById: string | null;
+        rejectionReason: string | null;
         startDate: Date;
         endDate: Date;
         appliedOn: Date;
@@ -60,7 +61,6 @@ export declare class LeaveService {
         hrApprovalStatus: string | null;
         hrApprovedAt: Date | null;
         hrApprovedById: string | null;
-        rejectionReason: string | null;
     }>;
     /**
      * Two-stage workflow:
@@ -79,6 +79,7 @@ export declare class LeaveService {
         employeeId: string;
         reason: string;
         approvedById: string | null;
+        rejectionReason: string | null;
         startDate: Date;
         endDate: Date;
         appliedOn: Date;
@@ -88,6 +89,5 @@ export declare class LeaveService {
         hrApprovalStatus: string | null;
         hrApprovedAt: Date | null;
         hrApprovedById: string | null;
-        rejectionReason: string | null;
     }>;
 }

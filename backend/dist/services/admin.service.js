@@ -19,7 +19,9 @@ export class AdminService {
             status: u.status,
             role: u.role.name,
             role_name: u.role.name,
+            role_id: u.roleId,
             role_display: u.role.displayName,
+            custom_permissions: u.customPermissions || null,
             department: u.employee?.department || 'Administration',
             designation: u.employee?.designation || u.role.displayName,
             employee_code: u.employee?.employeeCode || 'N/A',
@@ -223,6 +225,98 @@ export class AdminService {
             },
         });
         return updatedUser;
+    }
+    static async getRoles() {
+        const roles = await prisma.role.findMany({
+            orderBy: { id: 'asc' },
+        });
+        return roles.map((r) => ({
+            id: r.id,
+            name: r.name,
+            displayName: r.displayName,
+            description: r.description,
+            permissions: r.permissions,
+        }));
+    }
+    static async updateUserRoleAndPermissions(companyId, targetUserId, payload, adminUser, meta) {
+        const targetUser = await prisma.user.findFirst({
+            where: { id: targetUserId, companyId },
+            include: { role: true, employee: true },
+        });
+        if (!targetUser) {
+            throw new Error('USER_NOT_FOUND');
+        }
+        if (targetUserId === adminUser.id &&
+            payload.role_name &&
+            payload.role_name !== 'super_admin' &&
+            targetUser.role.name === 'super_admin') {
+            throw new Error('CANNOT_DEMOTE_OWN_SUPER_ADMIN');
+        }
+        let newRoleId = targetUser.roleId;
+        let newRoleName = targetUser.role.name;
+        if (payload.role_id) {
+            const roleObj = await prisma.role.findUnique({ where: { id: payload.role_id } });
+            if (roleObj) {
+                newRoleId = roleObj.id;
+                newRoleName = roleObj.name;
+            }
+        }
+        else if (payload.role_name) {
+            const roleObj = await prisma.role.findFirst({ where: { name: payload.role_name } });
+            if (roleObj) {
+                newRoleId = roleObj.id;
+                newRoleName = roleObj.name;
+            }
+            else {
+                throw new Error('INVALID_ROLE_SPECIFIED');
+            }
+        }
+        const updateData = {
+            roleId: newRoleId,
+        };
+        if (payload.permissions !== undefined) {
+            updateData.customPermissions = payload.permissions;
+        }
+        const updatedUser = await prisma.user.update({
+            where: { id: targetUser.id },
+            data: updateData,
+            include: { role: true, employee: true },
+        });
+        await prisma.auditLog.create({
+            data: {
+                companyId,
+                userId: adminUser.id,
+                event: 'user.permissions_updated',
+                ipAddress: meta.ipAddress || '127.0.0.1',
+                userAgent: meta.userAgent || 'Unknown',
+                payload: {
+                    target_user_id: targetUser.id,
+                    target_email: targetUser.email,
+                    previous_role: targetUser.role.name,
+                    new_role: newRoleName,
+                    custom_permissions: payload.permissions || null,
+                    granted_by_user_id: adminUser.id,
+                    granted_by_role: adminUser.role,
+                },
+            },
+        });
+        return {
+            id: updatedUser.id,
+            name: updatedUser.name,
+            email: updatedUser.email,
+            phone: updatedUser.phone,
+            avatar: updatedUser.avatar,
+            status: updatedUser.status,
+            role: updatedUser.role.name,
+            role_name: updatedUser.role.name,
+            role_id: updatedUser.roleId,
+            role_display: updatedUser.role.displayName,
+            custom_permissions: updatedUser.customPermissions || null,
+            department: updatedUser.employee?.department || 'Administration',
+            designation: updatedUser.employee?.designation || updatedUser.role.displayName,
+            employee_code: updatedUser.employee?.employeeCode || 'N/A',
+            created_at: updatedUser.createdAt.toISOString(),
+        };
     }
     static async getDepartments(companyId) {
         const depts = await prisma.department.findMany({

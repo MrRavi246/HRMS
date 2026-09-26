@@ -42,6 +42,7 @@ import {
   TrendingUp,
   CalendarDays,
   Coins,
+  IdCard,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
@@ -56,10 +57,17 @@ import {
   expenseService,
   payrollService,
   loanService,
+  employeeMasterService,
 } from '../../services/api';
+import { EmployeeMasterData } from '../../types/hrms';
+import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
 import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
 
-export const EmployeeDashboard: React.FC = () => {
+interface EmployeeDashboardProps {
+  initialTab?: string;
+}
+
+export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab }) => {
   const {
     currentUser,
     isCheckedIn,
@@ -96,13 +104,15 @@ export const EmployeeDashboard: React.FC = () => {
   const [customBalances, setCustomBalances] = useState<any[] | null>(null);
   const [customPayslips, setCustomPayslips] = useState<any[] | null>(null);
   const [myLoans, setMyLoans] = useState<any[]>([]);
+  const [masterData, setMasterData] = useState<EmployeeMasterData | null>(null);
+  const [isMasterModalOpen, setIsMasterModalOpen] = useState<boolean>(initialTab === 'master');
 
   // Fetch authoritative personal attendance, salary stats, leaves, tasks, assets, expenses, loans & payslips from backend
   const fetchDashboardData = useCallback(async () => {
     setStatsLoading(true);
     const empTarget = currentUser.employeeCode || currentUser.id;
     try {
-      const [statsRes, leaveBalRes, leaveReqRes, tasksRes, assetsRes, expensesRes, payslipsRes, loansRes] =
+      const [statsRes, leaveBalRes, leaveReqRes, tasksRes, assetsRes, expensesRes, payslipsRes, loansRes, masterRes] =
         await Promise.allSettled([
           attendanceService.getMyStats({ employeeId: empTarget }),
           leaveService.getBalances({ employeeId: empTarget }),
@@ -112,6 +122,7 @@ export const EmployeeDashboard: React.FC = () => {
           expenseService.getClaims({ employeeId: empTarget }),
           payrollService.getPayslips({ employeeId: empTarget }),
           loanService.getLoans({ employeeId: empTarget }),
+          employeeMasterService.getMaster(empTarget),
         ]);
 
       if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
@@ -137,6 +148,9 @@ export const EmployeeDashboard: React.FC = () => {
       }
       if (loansRes.status === 'fulfilled' && loansRes.value?.data) {
         setMyLoans(loansRes.value.data);
+      }
+      if (masterRes.status === 'fulfilled' && masterRes.value?.data?.master) {
+        setMasterData(masterRes.value.data.master);
       }
     } catch (err) {
       console.warn('Dashboard data fetch error:', err);
@@ -415,6 +429,99 @@ export const EmployeeDashboard: React.FC = () => {
               }
             >
               {isCheckedIn ? 'Clock Out' : 'Clock In'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 1.5 CMK Master Profile & Compliance Dossier Banner */}
+      <div className="bg-gradient-to-r from-slate-900 via-[#18191E] to-slate-900 rounded-3xl border border-slate-200/10 dark:border-white/10 p-6 text-white shadow-soft relative overflow-hidden">
+        {/* Glow orb */}
+        <div
+          className="absolute -right-16 -top-16 w-64 h-64 rounded-full pointer-events-none opacity-20 blur-3xl"
+          style={{ backgroundColor: 'var(--accent, #A3E635)' }}
+        />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-white/10 text-white border border-white/15">
+                <IdCard className="w-3.5 h-3.5 text-[var(--accent, #A3E635)]" />
+                Employee Master Dossier
+              </span>
+              <span className="text-[11px] font-bold text-slate-400">
+                CMK 8-Section Master Specification
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                  (masterData?.verificationStatus || 'pending') === 'verified'
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : (masterData?.verificationStatus || 'pending') === 'in_review'
+                    ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                }`}
+              >
+                {(masterData?.verificationStatus || 'pending') === 'verified'
+                  ? '✓ Verified by HR'
+                  : (masterData?.verificationStatus || 'pending') === 'in_review'
+                  ? 'In Review Queue'
+                  : 'Pending Verification'}
+              </span>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+                <span>Personal Master Profile & Statutory Compliance</span>
+                <span className="text-xs font-bold text-[var(--accent, #A3E635)]">
+                  ({masterData?.completionPercentage ?? 85}% Complete)
+                </span>
+              </h3>
+              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                You can review and update your official master record across all 8 sections: Identity & Basic Info,
+                Permanent/Current Addresses, Emergency Contacts (up to 2), Employment Details, Organizational
+                Hierarchy, Joining Documents, Education & Certifications, and Previous Experience.
+              </p>
+            </div>
+
+            {/* Checklist tags */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {(masterData?.pendingItems && masterData.pendingItems.length > 0) ? (
+                <>
+                  <span className="text-[11px] font-semibold text-amber-300 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+                    Missing items:
+                  </span>
+                  {masterData.pendingItems.slice(0, 3).map((item, idx) => (
+                    <span
+                      key={idx}
+                      className="text-[10px] font-bold bg-amber-400/10 text-amber-300 border border-amber-400/20 px-2 py-0.5 rounded-md"
+                    >
+                      ! {item.split('(')[0]}
+                    </span>
+                  ))}
+                  {masterData.pendingItems.length > 3 && (
+                    <span className="text-[10px] font-bold text-slate-400">
+                      +{masterData.pendingItems.length - 3} more
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  All 8 master sections are compliant and submitted.
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <button
+              onClick={() => setIsMasterModalOpen(true)}
+              className="px-5 py-3 rounded-2xl font-black text-xs flex items-center justify-center gap-2 shadow-lg hover:scale-105 transition-all cursor-pointer"
+              style={{ backgroundColor: 'var(--accent, #A3E635)', color: '#111214' }}
+            >
+              <Sparkles className="w-4 h-4 fill-current" />
+              <span>Edit Master Details (8 Sections)</span>
             </button>
           </div>
         </div>
@@ -1823,6 +1930,18 @@ export const EmployeeDashboard: React.FC = () => {
           </div>
         )}
       </Card>
+
+      {/* 8-Section Master Dossier Modal */}
+      <EmployeeMasterModal
+        isOpen={isMasterModalOpen}
+        onClose={() => setIsMasterModalOpen(false)}
+        employeeIdOrCode={currentUser.employeeCode || currentUser.id}
+        onSaved={(updated) => {
+          setMasterData(updated);
+          showToast('✓ Master details updated and saved successfully.');
+        }}
+        isHrView={currentUser.role === 'super_admin' || currentUser.role === 'hr_manager'}
+      />
     </div>
   );
 };

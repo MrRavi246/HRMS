@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ShiftItem } from '../types/hrms';
+import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics } from '../types/hrms';
 
 // In production, default to relative '/api/v1' to work seamlessly across domains (e.g. https://cmkhr.com)
 export const API_BASE_URL =
@@ -227,6 +227,23 @@ export const adminService = {
 
   async createBulkUsers(employees: any[]): Promise<ApiResponse<{ createdCount: number; errors: any[]; total: number }>> {
     const response = await api.post<ApiResponse<any>>('/admin/users/bulk', { employees });
+    return response.data;
+  },
+
+  async getRoles(): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/admin/roles');
+    return response.data;
+  },
+
+  async updateUserRole(
+    id: string,
+    payload: {
+      role_name?: string;
+      role_id?: number;
+      permissions?: Record<string, boolean> | null;
+    }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/admin/users/${id}/role`, payload);
     return response.data;
   },
 
@@ -780,6 +797,57 @@ export const exportService = {
     link.click();
     link.remove();
     window.URL.revokeObjectURL(url);
+  },
+};
+
+export const employeeMasterService = {
+  async getMaster(idOrCode: string): Promise<ApiResponse<{ employee: BackendEmployee; master: EmployeeMasterData }>> {
+    const response = await api.get<ApiResponse<{ employee: BackendEmployee; master: EmployeeMasterData }>>(
+      `/employee-masters/${encodeURIComponent(idOrCode)}`
+    );
+    return response.data;
+  },
+
+  async updateMaster(idOrCode: string, payload: Partial<EmployeeMasterData>): Promise<ApiResponse<EmployeeMasterData>> {
+    const response = await api.put<ApiResponse<EmployeeMasterData>>(
+      `/employee-masters/${encodeURIComponent(idOrCode)}`,
+      payload
+    );
+    return response.data;
+  },
+
+  async getPendingTracker(params?: {
+    department?: string;
+    status?: string;
+    search?: string;
+    missingSection?: string;
+  }): Promise<ApiResponse<{ metrics: MasterTrackerMetrics; records: MasterTrackerRecord[] }>> {
+    const response = await api.get<ApiResponse<{ metrics: MasterTrackerMetrics; records: MasterTrackerRecord[] }>>(
+      '/employee-masters/pending-tracker',
+      { params }
+    );
+    return response.data;
+  },
+
+  async verifyMaster(
+    idOrCode: string,
+    status: 'verified' | 'rejected' | 'in_review',
+    notes?: string,
+    rejectionReason?: string
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/employee-masters/${encodeURIComponent(idOrCode)}/verify`,
+      { status, notes, rejectionReason }
+    );
+    return response.data;
+  },
+
+  async sendReminder(idOrCode: string, note?: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(
+      `/employee-masters/${encodeURIComponent(idOrCode)}/remind`,
+      { note }
+    );
+    return response.data;
   },
 };
 

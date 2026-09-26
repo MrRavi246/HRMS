@@ -143,6 +143,11 @@ export type UserPreference = $Result.DefaultSelection<Prisma.$UserPreferencePayl
  * 
  */
 export type Shift = $Result.DefaultSelection<Prisma.$ShiftPayload>
+/**
+ * Model EmployeeMaster
+ * 
+ */
+export type EmployeeMaster = $Result.DefaultSelection<Prisma.$EmployeeMasterPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -526,6 +531,16 @@ export class PrismaClient<
     * ```
     */
   get shift(): Prisma.ShiftDelegate<ExtArgs>;
+
+  /**
+   * `prisma.employeeMaster`: Exposes CRUD operations for the **EmployeeMaster** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmployeeMasters
+    * const employeeMasters = await prisma.employeeMaster.findMany()
+    * ```
+    */
+  get employeeMaster(): Prisma.EmployeeMasterDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -992,7 +1007,8 @@ export namespace Prisma {
     Document: 'Document',
     EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
     UserPreference: 'UserPreference',
-    Shift: 'Shift'
+    Shift: 'Shift',
+    EmployeeMaster: 'EmployeeMaster'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1008,7 +1024,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2725,6 +2741,72 @@ export namespace Prisma {
           count: {
             args: Prisma.ShiftCountArgs<ExtArgs>
             result: $Utils.Optional<ShiftCountAggregateOutputType> | number
+          }
+        }
+      }
+      EmployeeMaster: {
+        payload: Prisma.$EmployeeMasterPayload<ExtArgs>
+        fields: Prisma.EmployeeMasterFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeMasterFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeMasterFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeMasterFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeMasterFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeMasterFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeMasterCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeMasterCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.EmployeeMasterDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload>
+          }
+          update: {
+            args: Prisma.EmployeeMasterUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeMasterDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeMasterUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.EmployeeMasterUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeMasterPayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeMasterAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployeeMaster>
+          }
+          groupBy: {
+            args: Prisma.EmployeeMasterGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeMasterGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeMasterCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeMasterCountAggregateOutputType> | number
           }
         }
       }
@@ -5977,6 +6059,7 @@ export namespace Prisma {
     phone: number
     avatar: number
     status: number
+    customPermissions: number
     lastLoginAt: number
     createdAt: number
     updatedAt: number
@@ -6032,6 +6115,7 @@ export namespace Prisma {
     phone?: true
     avatar?: true
     status?: true
+    customPermissions?: true
     lastLoginAt?: true
     createdAt?: true
     updatedAt?: true
@@ -6134,6 +6218,7 @@ export namespace Prisma {
     phone: string | null
     avatar: string | null
     status: string
+    customPermissions: JsonValue | null
     lastLoginAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -6168,6 +6253,7 @@ export namespace Prisma {
     phone?: boolean
     avatar?: boolean
     status?: boolean
+    customPermissions?: boolean
     lastLoginAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -6190,6 +6276,7 @@ export namespace Prisma {
     phone?: boolean
     avatar?: boolean
     status?: boolean
+    customPermissions?: boolean
     lastLoginAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -6223,6 +6310,7 @@ export namespace Prisma {
       phone: string | null
       avatar: string | null
       status: string
+      customPermissions: Prisma.JsonValue | null
       lastLoginAt: Date | null
       createdAt: Date
       updatedAt: Date
@@ -6609,6 +6697,7 @@ export namespace Prisma {
     readonly phone: FieldRef<"User", 'String'>
     readonly avatar: FieldRef<"User", 'String'>
     readonly status: FieldRef<"User", 'String'>
+    readonly customPermissions: FieldRef<"User", 'Json'>
     readonly lastLoginAt: FieldRef<"User", 'DateTime'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
@@ -8394,6 +8483,7 @@ export namespace Prisma {
     salaryStructure?: boolean | Employee$salaryStructureArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
+    master?: boolean | Employee$masterArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -8451,6 +8541,7 @@ export namespace Prisma {
     salaryStructure?: boolean | Employee$salaryStructureArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
+    master?: boolean | Employee$masterArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -8475,6 +8566,7 @@ export namespace Prisma {
       salaryStructure: Prisma.$SalaryStructurePayload<ExtArgs> | null
       documents: Prisma.$DocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
+      master: Prisma.$EmployeeMasterPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -8866,6 +8958,7 @@ export namespace Prisma {
     salaryStructure<T extends Employee$salaryStructureArgs<ExtArgs> = {}>(args?: Subset<T, Employee$salaryStructureArgs<ExtArgs>>): Prisma__SalaryStructureClient<$Result.GetResult<Prisma.$SalaryStructurePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     documents<T extends Employee$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Employee$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
+    master<T extends Employee$masterArgs<ExtArgs> = {}>(args?: Subset<T, Employee$masterArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9512,6 +9605,21 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EmployeeLifecycleEventScalarFieldEnum | EmployeeLifecycleEventScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.master
+   */
+  export type Employee$masterArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    where?: EmployeeMasterWhereInput
   }
 
   /**
@@ -30992,6 +31100,1937 @@ export namespace Prisma {
 
 
   /**
+   * Model EmployeeMaster
+   */
+
+  export type AggregateEmployeeMaster = {
+    _count: EmployeeMasterCountAggregateOutputType | null
+    _avg: EmployeeMasterAvgAggregateOutputType | null
+    _sum: EmployeeMasterSumAggregateOutputType | null
+    _min: EmployeeMasterMinAggregateOutputType | null
+    _max: EmployeeMasterMaxAggregateOutputType | null
+  }
+
+  export type EmployeeMasterAvgAggregateOutputType = {
+    age: number | null
+    completionPercentage: number | null
+  }
+
+  export type EmployeeMasterSumAggregateOutputType = {
+    age: number | null
+    completionPercentage: number | null
+  }
+
+  export type EmployeeMasterMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
+    fullName: string | null
+    gender: string | null
+    dateOfBirth: Date | null
+    age: number | null
+    bloodGroup: string | null
+    maritalStatus: string | null
+    nationality: string | null
+    personalMobile: string | null
+    personalEmail: string | null
+    officialEmail: string | null
+    aadhaarNumber: string | null
+    panNumber: string | null
+    drivingLicenseNumber: string | null
+    passportNumber: string | null
+    passportExpiryDate: Date | null
+    currentAddressLine1: string | null
+    currentAddressLine2: string | null
+    currentCity: string | null
+    currentState: string | null
+    currentDistrict: string | null
+    currentPincode: string | null
+    currentCountry: string | null
+    permanentAddressLine1: string | null
+    permanentAddressLine2: string | null
+    permanentCity: string | null
+    permanentState: string | null
+    permanentDistrict: string | null
+    permanentPincode: string | null
+    permanentCountry: string | null
+    isPermanentSameAsCurrent: boolean | null
+    emergencyContact1Name: string | null
+    emergencyContact1Relation: string | null
+    emergencyContact1Mobile: string | null
+    emergencyContact1Alternate: string | null
+    emergencyContact1Address: string | null
+    emergencyContact1Email: string | null
+    emergencyContact1Priority: boolean | null
+    emergencyContact2Name: string | null
+    emergencyContact2Relation: string | null
+    emergencyContact2Mobile: string | null
+    emergencyContact2Alternate: string | null
+    emergencyContact2Address: string | null
+    emergencyContact2Email: string | null
+    emergencyContact2Priority: boolean | null
+    employmentType: string | null
+    subDepartment: string | null
+    grade: string | null
+    jobLevel: string | null
+    functionalHead: string | null
+    location: string | null
+    zone: string | null
+    costCentre: string | null
+    businessUnit: string | null
+    probationPeriod: string | null
+    probationEndDate: Date | null
+    confirmationDate: Date | null
+    employmentCategory: string | null
+    weeklyOff: string | null
+    workMode: string | null
+    companyName: string | null
+    division: string | null
+    region: string | null
+    secondLevelManager: string | null
+    departmentHead: string | null
+    hrBusinessPartner: string | null
+    recruitmentSource: string | null
+    referredBy: string | null
+    recruitmentAgency: string | null
+    applicationDate: Date | null
+    interviewDate: Date | null
+    selectedDate: Date | null
+    offerLetterDate: Date | null
+    offerLetterNumber: string | null
+    joiningLocation: string | null
+    joiningDesignation: string | null
+    previousExperienceYears: string | null
+    totalExperienceYears: string | null
+    relevantExperienceYears: string | null
+    completionPercentage: number | null
+    isCompleted: boolean | null
+    verificationStatus: string | null
+    verifiedBy: string | null
+    verifiedAt: Date | null
+    rejectionReason: string | null
+    notes: string | null
+    lastRemindedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeMasterMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
+    fullName: string | null
+    gender: string | null
+    dateOfBirth: Date | null
+    age: number | null
+    bloodGroup: string | null
+    maritalStatus: string | null
+    nationality: string | null
+    personalMobile: string | null
+    personalEmail: string | null
+    officialEmail: string | null
+    aadhaarNumber: string | null
+    panNumber: string | null
+    drivingLicenseNumber: string | null
+    passportNumber: string | null
+    passportExpiryDate: Date | null
+    currentAddressLine1: string | null
+    currentAddressLine2: string | null
+    currentCity: string | null
+    currentState: string | null
+    currentDistrict: string | null
+    currentPincode: string | null
+    currentCountry: string | null
+    permanentAddressLine1: string | null
+    permanentAddressLine2: string | null
+    permanentCity: string | null
+    permanentState: string | null
+    permanentDistrict: string | null
+    permanentPincode: string | null
+    permanentCountry: string | null
+    isPermanentSameAsCurrent: boolean | null
+    emergencyContact1Name: string | null
+    emergencyContact1Relation: string | null
+    emergencyContact1Mobile: string | null
+    emergencyContact1Alternate: string | null
+    emergencyContact1Address: string | null
+    emergencyContact1Email: string | null
+    emergencyContact1Priority: boolean | null
+    emergencyContact2Name: string | null
+    emergencyContact2Relation: string | null
+    emergencyContact2Mobile: string | null
+    emergencyContact2Alternate: string | null
+    emergencyContact2Address: string | null
+    emergencyContact2Email: string | null
+    emergencyContact2Priority: boolean | null
+    employmentType: string | null
+    subDepartment: string | null
+    grade: string | null
+    jobLevel: string | null
+    functionalHead: string | null
+    location: string | null
+    zone: string | null
+    costCentre: string | null
+    businessUnit: string | null
+    probationPeriod: string | null
+    probationEndDate: Date | null
+    confirmationDate: Date | null
+    employmentCategory: string | null
+    weeklyOff: string | null
+    workMode: string | null
+    companyName: string | null
+    division: string | null
+    region: string | null
+    secondLevelManager: string | null
+    departmentHead: string | null
+    hrBusinessPartner: string | null
+    recruitmentSource: string | null
+    referredBy: string | null
+    recruitmentAgency: string | null
+    applicationDate: Date | null
+    interviewDate: Date | null
+    selectedDate: Date | null
+    offerLetterDate: Date | null
+    offerLetterNumber: string | null
+    joiningLocation: string | null
+    joiningDesignation: string | null
+    previousExperienceYears: string | null
+    totalExperienceYears: string | null
+    relevantExperienceYears: string | null
+    completionPercentage: number | null
+    isCompleted: boolean | null
+    verificationStatus: string | null
+    verifiedBy: string | null
+    verifiedAt: Date | null
+    rejectionReason: string | null
+    notes: string | null
+    lastRemindedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeMasterCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    firstName: number
+    middleName: number
+    lastName: number
+    fullName: number
+    gender: number
+    dateOfBirth: number
+    age: number
+    bloodGroup: number
+    maritalStatus: number
+    nationality: number
+    personalMobile: number
+    personalEmail: number
+    officialEmail: number
+    aadhaarNumber: number
+    panNumber: number
+    drivingLicenseNumber: number
+    passportNumber: number
+    passportExpiryDate: number
+    currentAddressLine1: number
+    currentAddressLine2: number
+    currentCity: number
+    currentState: number
+    currentDistrict: number
+    currentPincode: number
+    currentCountry: number
+    permanentAddressLine1: number
+    permanentAddressLine2: number
+    permanentCity: number
+    permanentState: number
+    permanentDistrict: number
+    permanentPincode: number
+    permanentCountry: number
+    isPermanentSameAsCurrent: number
+    emergencyContact1Name: number
+    emergencyContact1Relation: number
+    emergencyContact1Mobile: number
+    emergencyContact1Alternate: number
+    emergencyContact1Address: number
+    emergencyContact1Email: number
+    emergencyContact1Priority: number
+    emergencyContact2Name: number
+    emergencyContact2Relation: number
+    emergencyContact2Mobile: number
+    emergencyContact2Alternate: number
+    emergencyContact2Address: number
+    emergencyContact2Email: number
+    emergencyContact2Priority: number
+    employmentType: number
+    subDepartment: number
+    grade: number
+    jobLevel: number
+    functionalHead: number
+    location: number
+    zone: number
+    costCentre: number
+    businessUnit: number
+    probationPeriod: number
+    probationEndDate: number
+    confirmationDate: number
+    employmentCategory: number
+    weeklyOff: number
+    workMode: number
+    companyName: number
+    division: number
+    region: number
+    secondLevelManager: number
+    departmentHead: number
+    hrBusinessPartner: number
+    recruitmentSource: number
+    referredBy: number
+    recruitmentAgency: number
+    applicationDate: number
+    interviewDate: number
+    selectedDate: number
+    offerLetterDate: number
+    offerLetterNumber: number
+    joiningLocation: number
+    joiningDesignation: number
+    previousExperienceYears: number
+    totalExperienceYears: number
+    relevantExperienceYears: number
+    joiningDocuments: number
+    educationList: number
+    certificationsList: number
+    previousEmployments: number
+    completionPercentage: number
+    isCompleted: number
+    pendingItems: number
+    verificationStatus: number
+    verifiedBy: number
+    verifiedAt: number
+    rejectionReason: number
+    notes: number
+    lastRemindedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EmployeeMasterAvgAggregateInputType = {
+    age?: true
+    completionPercentage?: true
+  }
+
+  export type EmployeeMasterSumAggregateInputType = {
+    age?: true
+    completionPercentage?: true
+  }
+
+  export type EmployeeMasterMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
+    fullName?: true
+    gender?: true
+    dateOfBirth?: true
+    age?: true
+    bloodGroup?: true
+    maritalStatus?: true
+    nationality?: true
+    personalMobile?: true
+    personalEmail?: true
+    officialEmail?: true
+    aadhaarNumber?: true
+    panNumber?: true
+    drivingLicenseNumber?: true
+    passportNumber?: true
+    passportExpiryDate?: true
+    currentAddressLine1?: true
+    currentAddressLine2?: true
+    currentCity?: true
+    currentState?: true
+    currentDistrict?: true
+    currentPincode?: true
+    currentCountry?: true
+    permanentAddressLine1?: true
+    permanentAddressLine2?: true
+    permanentCity?: true
+    permanentState?: true
+    permanentDistrict?: true
+    permanentPincode?: true
+    permanentCountry?: true
+    isPermanentSameAsCurrent?: true
+    emergencyContact1Name?: true
+    emergencyContact1Relation?: true
+    emergencyContact1Mobile?: true
+    emergencyContact1Alternate?: true
+    emergencyContact1Address?: true
+    emergencyContact1Email?: true
+    emergencyContact1Priority?: true
+    emergencyContact2Name?: true
+    emergencyContact2Relation?: true
+    emergencyContact2Mobile?: true
+    emergencyContact2Alternate?: true
+    emergencyContact2Address?: true
+    emergencyContact2Email?: true
+    emergencyContact2Priority?: true
+    employmentType?: true
+    subDepartment?: true
+    grade?: true
+    jobLevel?: true
+    functionalHead?: true
+    location?: true
+    zone?: true
+    costCentre?: true
+    businessUnit?: true
+    probationPeriod?: true
+    probationEndDate?: true
+    confirmationDate?: true
+    employmentCategory?: true
+    weeklyOff?: true
+    workMode?: true
+    companyName?: true
+    division?: true
+    region?: true
+    secondLevelManager?: true
+    departmentHead?: true
+    hrBusinessPartner?: true
+    recruitmentSource?: true
+    referredBy?: true
+    recruitmentAgency?: true
+    applicationDate?: true
+    interviewDate?: true
+    selectedDate?: true
+    offerLetterDate?: true
+    offerLetterNumber?: true
+    joiningLocation?: true
+    joiningDesignation?: true
+    previousExperienceYears?: true
+    totalExperienceYears?: true
+    relevantExperienceYears?: true
+    completionPercentage?: true
+    isCompleted?: true
+    verificationStatus?: true
+    verifiedBy?: true
+    verifiedAt?: true
+    rejectionReason?: true
+    notes?: true
+    lastRemindedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeMasterMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
+    fullName?: true
+    gender?: true
+    dateOfBirth?: true
+    age?: true
+    bloodGroup?: true
+    maritalStatus?: true
+    nationality?: true
+    personalMobile?: true
+    personalEmail?: true
+    officialEmail?: true
+    aadhaarNumber?: true
+    panNumber?: true
+    drivingLicenseNumber?: true
+    passportNumber?: true
+    passportExpiryDate?: true
+    currentAddressLine1?: true
+    currentAddressLine2?: true
+    currentCity?: true
+    currentState?: true
+    currentDistrict?: true
+    currentPincode?: true
+    currentCountry?: true
+    permanentAddressLine1?: true
+    permanentAddressLine2?: true
+    permanentCity?: true
+    permanentState?: true
+    permanentDistrict?: true
+    permanentPincode?: true
+    permanentCountry?: true
+    isPermanentSameAsCurrent?: true
+    emergencyContact1Name?: true
+    emergencyContact1Relation?: true
+    emergencyContact1Mobile?: true
+    emergencyContact1Alternate?: true
+    emergencyContact1Address?: true
+    emergencyContact1Email?: true
+    emergencyContact1Priority?: true
+    emergencyContact2Name?: true
+    emergencyContact2Relation?: true
+    emergencyContact2Mobile?: true
+    emergencyContact2Alternate?: true
+    emergencyContact2Address?: true
+    emergencyContact2Email?: true
+    emergencyContact2Priority?: true
+    employmentType?: true
+    subDepartment?: true
+    grade?: true
+    jobLevel?: true
+    functionalHead?: true
+    location?: true
+    zone?: true
+    costCentre?: true
+    businessUnit?: true
+    probationPeriod?: true
+    probationEndDate?: true
+    confirmationDate?: true
+    employmentCategory?: true
+    weeklyOff?: true
+    workMode?: true
+    companyName?: true
+    division?: true
+    region?: true
+    secondLevelManager?: true
+    departmentHead?: true
+    hrBusinessPartner?: true
+    recruitmentSource?: true
+    referredBy?: true
+    recruitmentAgency?: true
+    applicationDate?: true
+    interviewDate?: true
+    selectedDate?: true
+    offerLetterDate?: true
+    offerLetterNumber?: true
+    joiningLocation?: true
+    joiningDesignation?: true
+    previousExperienceYears?: true
+    totalExperienceYears?: true
+    relevantExperienceYears?: true
+    completionPercentage?: true
+    isCompleted?: true
+    verificationStatus?: true
+    verifiedBy?: true
+    verifiedAt?: true
+    rejectionReason?: true
+    notes?: true
+    lastRemindedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeMasterCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    firstName?: true
+    middleName?: true
+    lastName?: true
+    fullName?: true
+    gender?: true
+    dateOfBirth?: true
+    age?: true
+    bloodGroup?: true
+    maritalStatus?: true
+    nationality?: true
+    personalMobile?: true
+    personalEmail?: true
+    officialEmail?: true
+    aadhaarNumber?: true
+    panNumber?: true
+    drivingLicenseNumber?: true
+    passportNumber?: true
+    passportExpiryDate?: true
+    currentAddressLine1?: true
+    currentAddressLine2?: true
+    currentCity?: true
+    currentState?: true
+    currentDistrict?: true
+    currentPincode?: true
+    currentCountry?: true
+    permanentAddressLine1?: true
+    permanentAddressLine2?: true
+    permanentCity?: true
+    permanentState?: true
+    permanentDistrict?: true
+    permanentPincode?: true
+    permanentCountry?: true
+    isPermanentSameAsCurrent?: true
+    emergencyContact1Name?: true
+    emergencyContact1Relation?: true
+    emergencyContact1Mobile?: true
+    emergencyContact1Alternate?: true
+    emergencyContact1Address?: true
+    emergencyContact1Email?: true
+    emergencyContact1Priority?: true
+    emergencyContact2Name?: true
+    emergencyContact2Relation?: true
+    emergencyContact2Mobile?: true
+    emergencyContact2Alternate?: true
+    emergencyContact2Address?: true
+    emergencyContact2Email?: true
+    emergencyContact2Priority?: true
+    employmentType?: true
+    subDepartment?: true
+    grade?: true
+    jobLevel?: true
+    functionalHead?: true
+    location?: true
+    zone?: true
+    costCentre?: true
+    businessUnit?: true
+    probationPeriod?: true
+    probationEndDate?: true
+    confirmationDate?: true
+    employmentCategory?: true
+    weeklyOff?: true
+    workMode?: true
+    companyName?: true
+    division?: true
+    region?: true
+    secondLevelManager?: true
+    departmentHead?: true
+    hrBusinessPartner?: true
+    recruitmentSource?: true
+    referredBy?: true
+    recruitmentAgency?: true
+    applicationDate?: true
+    interviewDate?: true
+    selectedDate?: true
+    offerLetterDate?: true
+    offerLetterNumber?: true
+    joiningLocation?: true
+    joiningDesignation?: true
+    previousExperienceYears?: true
+    totalExperienceYears?: true
+    relevantExperienceYears?: true
+    joiningDocuments?: true
+    educationList?: true
+    certificationsList?: true
+    previousEmployments?: true
+    completionPercentage?: true
+    isCompleted?: true
+    pendingItems?: true
+    verificationStatus?: true
+    verifiedBy?: true
+    verifiedAt?: true
+    rejectionReason?: true
+    notes?: true
+    lastRemindedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EmployeeMasterAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeMaster to aggregate.
+     */
+    where?: EmployeeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeMasters to fetch.
+     */
+    orderBy?: EmployeeMasterOrderByWithRelationInput | EmployeeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeMasters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EmployeeMasters
+    **/
+    _count?: true | EmployeeMasterCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EmployeeMasterAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EmployeeMasterSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeMasterMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeMasterMaxAggregateInputType
+  }
+
+  export type GetEmployeeMasterAggregateType<T extends EmployeeMasterAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployeeMaster]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployeeMaster[P]>
+      : GetScalarType<T[P], AggregateEmployeeMaster[P]>
+  }
+
+
+
+
+  export type EmployeeMasterGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeMasterWhereInput
+    orderBy?: EmployeeMasterOrderByWithAggregationInput | EmployeeMasterOrderByWithAggregationInput[]
+    by: EmployeeMasterScalarFieldEnum[] | EmployeeMasterScalarFieldEnum
+    having?: EmployeeMasterScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeMasterCountAggregateInputType | true
+    _avg?: EmployeeMasterAvgAggregateInputType
+    _sum?: EmployeeMasterSumAggregateInputType
+    _min?: EmployeeMasterMinAggregateInputType
+    _max?: EmployeeMasterMaxAggregateInputType
+  }
+
+  export type EmployeeMasterGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    firstName: string | null
+    middleName: string | null
+    lastName: string | null
+    fullName: string | null
+    gender: string | null
+    dateOfBirth: Date | null
+    age: number | null
+    bloodGroup: string | null
+    maritalStatus: string | null
+    nationality: string | null
+    personalMobile: string | null
+    personalEmail: string | null
+    officialEmail: string | null
+    aadhaarNumber: string | null
+    panNumber: string | null
+    drivingLicenseNumber: string | null
+    passportNumber: string | null
+    passportExpiryDate: Date | null
+    currentAddressLine1: string | null
+    currentAddressLine2: string | null
+    currentCity: string | null
+    currentState: string | null
+    currentDistrict: string | null
+    currentPincode: string | null
+    currentCountry: string | null
+    permanentAddressLine1: string | null
+    permanentAddressLine2: string | null
+    permanentCity: string | null
+    permanentState: string | null
+    permanentDistrict: string | null
+    permanentPincode: string | null
+    permanentCountry: string | null
+    isPermanentSameAsCurrent: boolean
+    emergencyContact1Name: string | null
+    emergencyContact1Relation: string | null
+    emergencyContact1Mobile: string | null
+    emergencyContact1Alternate: string | null
+    emergencyContact1Address: string | null
+    emergencyContact1Email: string | null
+    emergencyContact1Priority: boolean
+    emergencyContact2Name: string | null
+    emergencyContact2Relation: string | null
+    emergencyContact2Mobile: string | null
+    emergencyContact2Alternate: string | null
+    emergencyContact2Address: string | null
+    emergencyContact2Email: string | null
+    emergencyContact2Priority: boolean
+    employmentType: string | null
+    subDepartment: string | null
+    grade: string | null
+    jobLevel: string | null
+    functionalHead: string | null
+    location: string | null
+    zone: string | null
+    costCentre: string | null
+    businessUnit: string | null
+    probationPeriod: string | null
+    probationEndDate: Date | null
+    confirmationDate: Date | null
+    employmentCategory: string | null
+    weeklyOff: string | null
+    workMode: string | null
+    companyName: string | null
+    division: string | null
+    region: string | null
+    secondLevelManager: string | null
+    departmentHead: string | null
+    hrBusinessPartner: string | null
+    recruitmentSource: string | null
+    referredBy: string | null
+    recruitmentAgency: string | null
+    applicationDate: Date | null
+    interviewDate: Date | null
+    selectedDate: Date | null
+    offerLetterDate: Date | null
+    offerLetterNumber: string | null
+    joiningLocation: string | null
+    joiningDesignation: string | null
+    previousExperienceYears: string | null
+    totalExperienceYears: string | null
+    relevantExperienceYears: string | null
+    joiningDocuments: JsonValue | null
+    educationList: JsonValue | null
+    certificationsList: JsonValue | null
+    previousEmployments: JsonValue | null
+    completionPercentage: number
+    isCompleted: boolean
+    pendingItems: JsonValue | null
+    verificationStatus: string
+    verifiedBy: string | null
+    verifiedAt: Date | null
+    rejectionReason: string | null
+    notes: string | null
+    lastRemindedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: EmployeeMasterCountAggregateOutputType | null
+    _avg: EmployeeMasterAvgAggregateOutputType | null
+    _sum: EmployeeMasterSumAggregateOutputType | null
+    _min: EmployeeMasterMinAggregateOutputType | null
+    _max: EmployeeMasterMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeMasterGroupByPayload<T extends EmployeeMasterGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeMasterGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeMasterGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeMasterGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeMasterGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeMasterSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    firstName?: boolean
+    middleName?: boolean
+    lastName?: boolean
+    fullName?: boolean
+    gender?: boolean
+    dateOfBirth?: boolean
+    age?: boolean
+    bloodGroup?: boolean
+    maritalStatus?: boolean
+    nationality?: boolean
+    personalMobile?: boolean
+    personalEmail?: boolean
+    officialEmail?: boolean
+    aadhaarNumber?: boolean
+    panNumber?: boolean
+    drivingLicenseNumber?: boolean
+    passportNumber?: boolean
+    passportExpiryDate?: boolean
+    currentAddressLine1?: boolean
+    currentAddressLine2?: boolean
+    currentCity?: boolean
+    currentState?: boolean
+    currentDistrict?: boolean
+    currentPincode?: boolean
+    currentCountry?: boolean
+    permanentAddressLine1?: boolean
+    permanentAddressLine2?: boolean
+    permanentCity?: boolean
+    permanentState?: boolean
+    permanentDistrict?: boolean
+    permanentPincode?: boolean
+    permanentCountry?: boolean
+    isPermanentSameAsCurrent?: boolean
+    emergencyContact1Name?: boolean
+    emergencyContact1Relation?: boolean
+    emergencyContact1Mobile?: boolean
+    emergencyContact1Alternate?: boolean
+    emergencyContact1Address?: boolean
+    emergencyContact1Email?: boolean
+    emergencyContact1Priority?: boolean
+    emergencyContact2Name?: boolean
+    emergencyContact2Relation?: boolean
+    emergencyContact2Mobile?: boolean
+    emergencyContact2Alternate?: boolean
+    emergencyContact2Address?: boolean
+    emergencyContact2Email?: boolean
+    emergencyContact2Priority?: boolean
+    employmentType?: boolean
+    subDepartment?: boolean
+    grade?: boolean
+    jobLevel?: boolean
+    functionalHead?: boolean
+    location?: boolean
+    zone?: boolean
+    costCentre?: boolean
+    businessUnit?: boolean
+    probationPeriod?: boolean
+    probationEndDate?: boolean
+    confirmationDate?: boolean
+    employmentCategory?: boolean
+    weeklyOff?: boolean
+    workMode?: boolean
+    companyName?: boolean
+    division?: boolean
+    region?: boolean
+    secondLevelManager?: boolean
+    departmentHead?: boolean
+    hrBusinessPartner?: boolean
+    recruitmentSource?: boolean
+    referredBy?: boolean
+    recruitmentAgency?: boolean
+    applicationDate?: boolean
+    interviewDate?: boolean
+    selectedDate?: boolean
+    offerLetterDate?: boolean
+    offerLetterNumber?: boolean
+    joiningLocation?: boolean
+    joiningDesignation?: boolean
+    previousExperienceYears?: boolean
+    totalExperienceYears?: boolean
+    relevantExperienceYears?: boolean
+    joiningDocuments?: boolean
+    educationList?: boolean
+    certificationsList?: boolean
+    previousEmployments?: boolean
+    completionPercentage?: boolean
+    isCompleted?: boolean
+    pendingItems?: boolean
+    verificationStatus?: boolean
+    verifiedBy?: boolean
+    verifiedAt?: boolean
+    rejectionReason?: boolean
+    notes?: boolean
+    lastRemindedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeMaster"]>
+
+
+  export type EmployeeMasterSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    firstName?: boolean
+    middleName?: boolean
+    lastName?: boolean
+    fullName?: boolean
+    gender?: boolean
+    dateOfBirth?: boolean
+    age?: boolean
+    bloodGroup?: boolean
+    maritalStatus?: boolean
+    nationality?: boolean
+    personalMobile?: boolean
+    personalEmail?: boolean
+    officialEmail?: boolean
+    aadhaarNumber?: boolean
+    panNumber?: boolean
+    drivingLicenseNumber?: boolean
+    passportNumber?: boolean
+    passportExpiryDate?: boolean
+    currentAddressLine1?: boolean
+    currentAddressLine2?: boolean
+    currentCity?: boolean
+    currentState?: boolean
+    currentDistrict?: boolean
+    currentPincode?: boolean
+    currentCountry?: boolean
+    permanentAddressLine1?: boolean
+    permanentAddressLine2?: boolean
+    permanentCity?: boolean
+    permanentState?: boolean
+    permanentDistrict?: boolean
+    permanentPincode?: boolean
+    permanentCountry?: boolean
+    isPermanentSameAsCurrent?: boolean
+    emergencyContact1Name?: boolean
+    emergencyContact1Relation?: boolean
+    emergencyContact1Mobile?: boolean
+    emergencyContact1Alternate?: boolean
+    emergencyContact1Address?: boolean
+    emergencyContact1Email?: boolean
+    emergencyContact1Priority?: boolean
+    emergencyContact2Name?: boolean
+    emergencyContact2Relation?: boolean
+    emergencyContact2Mobile?: boolean
+    emergencyContact2Alternate?: boolean
+    emergencyContact2Address?: boolean
+    emergencyContact2Email?: boolean
+    emergencyContact2Priority?: boolean
+    employmentType?: boolean
+    subDepartment?: boolean
+    grade?: boolean
+    jobLevel?: boolean
+    functionalHead?: boolean
+    location?: boolean
+    zone?: boolean
+    costCentre?: boolean
+    businessUnit?: boolean
+    probationPeriod?: boolean
+    probationEndDate?: boolean
+    confirmationDate?: boolean
+    employmentCategory?: boolean
+    weeklyOff?: boolean
+    workMode?: boolean
+    companyName?: boolean
+    division?: boolean
+    region?: boolean
+    secondLevelManager?: boolean
+    departmentHead?: boolean
+    hrBusinessPartner?: boolean
+    recruitmentSource?: boolean
+    referredBy?: boolean
+    recruitmentAgency?: boolean
+    applicationDate?: boolean
+    interviewDate?: boolean
+    selectedDate?: boolean
+    offerLetterDate?: boolean
+    offerLetterNumber?: boolean
+    joiningLocation?: boolean
+    joiningDesignation?: boolean
+    previousExperienceYears?: boolean
+    totalExperienceYears?: boolean
+    relevantExperienceYears?: boolean
+    joiningDocuments?: boolean
+    educationList?: boolean
+    certificationsList?: boolean
+    previousEmployments?: boolean
+    completionPercentage?: boolean
+    isCompleted?: boolean
+    pendingItems?: boolean
+    verificationStatus?: boolean
+    verifiedBy?: boolean
+    verifiedAt?: boolean
+    rejectionReason?: boolean
+    notes?: boolean
+    lastRemindedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EmployeeMasterInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $EmployeeMasterPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmployeeMaster"
+    objects: {
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      firstName: string | null
+      middleName: string | null
+      lastName: string | null
+      fullName: string | null
+      gender: string | null
+      dateOfBirth: Date | null
+      age: number | null
+      bloodGroup: string | null
+      maritalStatus: string | null
+      nationality: string | null
+      personalMobile: string | null
+      personalEmail: string | null
+      officialEmail: string | null
+      aadhaarNumber: string | null
+      panNumber: string | null
+      drivingLicenseNumber: string | null
+      passportNumber: string | null
+      passportExpiryDate: Date | null
+      currentAddressLine1: string | null
+      currentAddressLine2: string | null
+      currentCity: string | null
+      currentState: string | null
+      currentDistrict: string | null
+      currentPincode: string | null
+      currentCountry: string | null
+      permanentAddressLine1: string | null
+      permanentAddressLine2: string | null
+      permanentCity: string | null
+      permanentState: string | null
+      permanentDistrict: string | null
+      permanentPincode: string | null
+      permanentCountry: string | null
+      isPermanentSameAsCurrent: boolean
+      emergencyContact1Name: string | null
+      emergencyContact1Relation: string | null
+      emergencyContact1Mobile: string | null
+      emergencyContact1Alternate: string | null
+      emergencyContact1Address: string | null
+      emergencyContact1Email: string | null
+      emergencyContact1Priority: boolean
+      emergencyContact2Name: string | null
+      emergencyContact2Relation: string | null
+      emergencyContact2Mobile: string | null
+      emergencyContact2Alternate: string | null
+      emergencyContact2Address: string | null
+      emergencyContact2Email: string | null
+      emergencyContact2Priority: boolean
+      employmentType: string | null
+      subDepartment: string | null
+      grade: string | null
+      jobLevel: string | null
+      functionalHead: string | null
+      location: string | null
+      zone: string | null
+      costCentre: string | null
+      businessUnit: string | null
+      probationPeriod: string | null
+      probationEndDate: Date | null
+      confirmationDate: Date | null
+      employmentCategory: string | null
+      weeklyOff: string | null
+      workMode: string | null
+      companyName: string | null
+      division: string | null
+      region: string | null
+      secondLevelManager: string | null
+      departmentHead: string | null
+      hrBusinessPartner: string | null
+      recruitmentSource: string | null
+      referredBy: string | null
+      recruitmentAgency: string | null
+      applicationDate: Date | null
+      interviewDate: Date | null
+      selectedDate: Date | null
+      offerLetterDate: Date | null
+      offerLetterNumber: string | null
+      joiningLocation: string | null
+      joiningDesignation: string | null
+      previousExperienceYears: string | null
+      totalExperienceYears: string | null
+      relevantExperienceYears: string | null
+      joiningDocuments: Prisma.JsonValue | null
+      educationList: Prisma.JsonValue | null
+      certificationsList: Prisma.JsonValue | null
+      previousEmployments: Prisma.JsonValue | null
+      completionPercentage: number
+      isCompleted: boolean
+      pendingItems: Prisma.JsonValue | null
+      verificationStatus: string
+      verifiedBy: string | null
+      verifiedAt: Date | null
+      rejectionReason: string | null
+      notes: string | null
+      lastRemindedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["employeeMaster"]>
+    composites: {}
+  }
+
+  type EmployeeMasterGetPayload<S extends boolean | null | undefined | EmployeeMasterDefaultArgs> = $Result.GetResult<Prisma.$EmployeeMasterPayload, S>
+
+  type EmployeeMasterCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<EmployeeMasterFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: EmployeeMasterCountAggregateInputType | true
+    }
+
+  export interface EmployeeMasterDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmployeeMaster'], meta: { name: 'EmployeeMaster' } }
+    /**
+     * Find zero or one EmployeeMaster that matches the filter.
+     * @param {EmployeeMasterFindUniqueArgs} args - Arguments to find a EmployeeMaster
+     * @example
+     * // Get one EmployeeMaster
+     * const employeeMaster = await prisma.employeeMaster.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeMasterFindUniqueArgs>(args: SelectSubset<T, EmployeeMasterFindUniqueArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one EmployeeMaster that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {EmployeeMasterFindUniqueOrThrowArgs} args - Arguments to find a EmployeeMaster
+     * @example
+     * // Get one EmployeeMaster
+     * const employeeMaster = await prisma.employeeMaster.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeMasterFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeMasterFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first EmployeeMaster that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeMasterFindFirstArgs} args - Arguments to find a EmployeeMaster
+     * @example
+     * // Get one EmployeeMaster
+     * const employeeMaster = await prisma.employeeMaster.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeMasterFindFirstArgs>(args?: SelectSubset<T, EmployeeMasterFindFirstArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first EmployeeMaster that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeMasterFindFirstOrThrowArgs} args - Arguments to find a EmployeeMaster
+     * @example
+     * // Get one EmployeeMaster
+     * const employeeMaster = await prisma.employeeMaster.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeMasterFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeMasterFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more EmployeeMasters that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeMasterFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EmployeeMasters
+     * const employeeMasters = await prisma.employeeMaster.findMany()
+     * 
+     * // Get first 10 EmployeeMasters
+     * const employeeMasters = await prisma.employeeMaster.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const employeeMasterWithIdOnly = await prisma.employeeMaster.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EmployeeMasterFindManyArgs>(args?: SelectSubset<T, EmployeeMasterFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a EmployeeMaster.
+     * @param {EmployeeMasterCreateArgs} args - Arguments to create a EmployeeMaster.
+     * @example
+     * // Create one EmployeeMaster
+     * const EmployeeMaster = await prisma.employeeMaster.create({
+     *   data: {
+     *     // ... data to create a EmployeeMaster
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeMasterCreateArgs>(args: SelectSubset<T, EmployeeMasterCreateArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many EmployeeMasters.
+     * @param {EmployeeMasterCreateManyArgs} args - Arguments to create many EmployeeMasters.
+     * @example
+     * // Create many EmployeeMasters
+     * const employeeMaster = await prisma.employeeMaster.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeMasterCreateManyArgs>(args?: SelectSubset<T, EmployeeMasterCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a EmployeeMaster.
+     * @param {EmployeeMasterDeleteArgs} args - Arguments to delete one EmployeeMaster.
+     * @example
+     * // Delete one EmployeeMaster
+     * const EmployeeMaster = await prisma.employeeMaster.delete({
+     *   where: {
+     *     // ... filter to delete one EmployeeMaster
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeMasterDeleteArgs>(args: SelectSubset<T, EmployeeMasterDeleteArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one EmployeeMaster.
+     * @param {EmployeeMasterUpdateArgs} args - Arguments to update one EmployeeMaster.
+     * @example
+     * // Update one EmployeeMaster
+     * const employeeMaster = await prisma.employeeMaster.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeMasterUpdateArgs>(args: SelectSubset<T, EmployeeMasterUpdateArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more EmployeeMasters.
+     * @param {EmployeeMasterDeleteManyArgs} args - Arguments to filter EmployeeMasters to delete.
+     * @example
+     * // Delete a few EmployeeMasters
+     * const { count } = await prisma.employeeMaster.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeMasterDeleteManyArgs>(args?: SelectSubset<T, EmployeeMasterDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeMasters.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeMasterUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EmployeeMasters
+     * const employeeMaster = await prisma.employeeMaster.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeMasterUpdateManyArgs>(args: SelectSubset<T, EmployeeMasterUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one EmployeeMaster.
+     * @param {EmployeeMasterUpsertArgs} args - Arguments to update or create a EmployeeMaster.
+     * @example
+     * // Update or create a EmployeeMaster
+     * const employeeMaster = await prisma.employeeMaster.upsert({
+     *   create: {
+     *     // ... data to create a EmployeeMaster
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EmployeeMaster we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeMasterUpsertArgs>(args: SelectSubset<T, EmployeeMasterUpsertArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of EmployeeMasters.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeMasterCountArgs} args - Arguments to filter EmployeeMasters to count.
+     * @example
+     * // Count the number of EmployeeMasters
+     * const count = await prisma.employeeMaster.count({
+     *   where: {
+     *     // ... the filter for the EmployeeMasters we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeMasterCountArgs>(
+      args?: Subset<T, EmployeeMasterCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeMasterCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EmployeeMaster.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeMasterAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeMasterAggregateArgs>(args: Subset<T, EmployeeMasterAggregateArgs>): Prisma.PrismaPromise<GetEmployeeMasterAggregateType<T>>
+
+    /**
+     * Group by EmployeeMaster.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeMasterGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeMasterGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeMasterGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeMasterGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeMasterGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeMasterGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmployeeMaster model
+   */
+  readonly fields: EmployeeMasterFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EmployeeMaster.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeMasterClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EmployeeMaster model
+   */ 
+  interface EmployeeMasterFieldRefs {
+    readonly id: FieldRef<"EmployeeMaster", 'String'>
+    readonly companyId: FieldRef<"EmployeeMaster", 'String'>
+    readonly employeeId: FieldRef<"EmployeeMaster", 'String'>
+    readonly firstName: FieldRef<"EmployeeMaster", 'String'>
+    readonly middleName: FieldRef<"EmployeeMaster", 'String'>
+    readonly lastName: FieldRef<"EmployeeMaster", 'String'>
+    readonly fullName: FieldRef<"EmployeeMaster", 'String'>
+    readonly gender: FieldRef<"EmployeeMaster", 'String'>
+    readonly dateOfBirth: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly age: FieldRef<"EmployeeMaster", 'Int'>
+    readonly bloodGroup: FieldRef<"EmployeeMaster", 'String'>
+    readonly maritalStatus: FieldRef<"EmployeeMaster", 'String'>
+    readonly nationality: FieldRef<"EmployeeMaster", 'String'>
+    readonly personalMobile: FieldRef<"EmployeeMaster", 'String'>
+    readonly personalEmail: FieldRef<"EmployeeMaster", 'String'>
+    readonly officialEmail: FieldRef<"EmployeeMaster", 'String'>
+    readonly aadhaarNumber: FieldRef<"EmployeeMaster", 'String'>
+    readonly panNumber: FieldRef<"EmployeeMaster", 'String'>
+    readonly drivingLicenseNumber: FieldRef<"EmployeeMaster", 'String'>
+    readonly passportNumber: FieldRef<"EmployeeMaster", 'String'>
+    readonly passportExpiryDate: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly currentAddressLine1: FieldRef<"EmployeeMaster", 'String'>
+    readonly currentAddressLine2: FieldRef<"EmployeeMaster", 'String'>
+    readonly currentCity: FieldRef<"EmployeeMaster", 'String'>
+    readonly currentState: FieldRef<"EmployeeMaster", 'String'>
+    readonly currentDistrict: FieldRef<"EmployeeMaster", 'String'>
+    readonly currentPincode: FieldRef<"EmployeeMaster", 'String'>
+    readonly currentCountry: FieldRef<"EmployeeMaster", 'String'>
+    readonly permanentAddressLine1: FieldRef<"EmployeeMaster", 'String'>
+    readonly permanentAddressLine2: FieldRef<"EmployeeMaster", 'String'>
+    readonly permanentCity: FieldRef<"EmployeeMaster", 'String'>
+    readonly permanentState: FieldRef<"EmployeeMaster", 'String'>
+    readonly permanentDistrict: FieldRef<"EmployeeMaster", 'String'>
+    readonly permanentPincode: FieldRef<"EmployeeMaster", 'String'>
+    readonly permanentCountry: FieldRef<"EmployeeMaster", 'String'>
+    readonly isPermanentSameAsCurrent: FieldRef<"EmployeeMaster", 'Boolean'>
+    readonly emergencyContact1Name: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact1Relation: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact1Mobile: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact1Alternate: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact1Address: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact1Email: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact1Priority: FieldRef<"EmployeeMaster", 'Boolean'>
+    readonly emergencyContact2Name: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact2Relation: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact2Mobile: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact2Alternate: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact2Address: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact2Email: FieldRef<"EmployeeMaster", 'String'>
+    readonly emergencyContact2Priority: FieldRef<"EmployeeMaster", 'Boolean'>
+    readonly employmentType: FieldRef<"EmployeeMaster", 'String'>
+    readonly subDepartment: FieldRef<"EmployeeMaster", 'String'>
+    readonly grade: FieldRef<"EmployeeMaster", 'String'>
+    readonly jobLevel: FieldRef<"EmployeeMaster", 'String'>
+    readonly functionalHead: FieldRef<"EmployeeMaster", 'String'>
+    readonly location: FieldRef<"EmployeeMaster", 'String'>
+    readonly zone: FieldRef<"EmployeeMaster", 'String'>
+    readonly costCentre: FieldRef<"EmployeeMaster", 'String'>
+    readonly businessUnit: FieldRef<"EmployeeMaster", 'String'>
+    readonly probationPeriod: FieldRef<"EmployeeMaster", 'String'>
+    readonly probationEndDate: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly confirmationDate: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly employmentCategory: FieldRef<"EmployeeMaster", 'String'>
+    readonly weeklyOff: FieldRef<"EmployeeMaster", 'String'>
+    readonly workMode: FieldRef<"EmployeeMaster", 'String'>
+    readonly companyName: FieldRef<"EmployeeMaster", 'String'>
+    readonly division: FieldRef<"EmployeeMaster", 'String'>
+    readonly region: FieldRef<"EmployeeMaster", 'String'>
+    readonly secondLevelManager: FieldRef<"EmployeeMaster", 'String'>
+    readonly departmentHead: FieldRef<"EmployeeMaster", 'String'>
+    readonly hrBusinessPartner: FieldRef<"EmployeeMaster", 'String'>
+    readonly recruitmentSource: FieldRef<"EmployeeMaster", 'String'>
+    readonly referredBy: FieldRef<"EmployeeMaster", 'String'>
+    readonly recruitmentAgency: FieldRef<"EmployeeMaster", 'String'>
+    readonly applicationDate: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly interviewDate: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly selectedDate: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly offerLetterDate: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly offerLetterNumber: FieldRef<"EmployeeMaster", 'String'>
+    readonly joiningLocation: FieldRef<"EmployeeMaster", 'String'>
+    readonly joiningDesignation: FieldRef<"EmployeeMaster", 'String'>
+    readonly previousExperienceYears: FieldRef<"EmployeeMaster", 'String'>
+    readonly totalExperienceYears: FieldRef<"EmployeeMaster", 'String'>
+    readonly relevantExperienceYears: FieldRef<"EmployeeMaster", 'String'>
+    readonly joiningDocuments: FieldRef<"EmployeeMaster", 'Json'>
+    readonly educationList: FieldRef<"EmployeeMaster", 'Json'>
+    readonly certificationsList: FieldRef<"EmployeeMaster", 'Json'>
+    readonly previousEmployments: FieldRef<"EmployeeMaster", 'Json'>
+    readonly completionPercentage: FieldRef<"EmployeeMaster", 'Int'>
+    readonly isCompleted: FieldRef<"EmployeeMaster", 'Boolean'>
+    readonly pendingItems: FieldRef<"EmployeeMaster", 'Json'>
+    readonly verificationStatus: FieldRef<"EmployeeMaster", 'String'>
+    readonly verifiedBy: FieldRef<"EmployeeMaster", 'String'>
+    readonly verifiedAt: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly rejectionReason: FieldRef<"EmployeeMaster", 'String'>
+    readonly notes: FieldRef<"EmployeeMaster", 'String'>
+    readonly lastRemindedAt: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly createdAt: FieldRef<"EmployeeMaster", 'DateTime'>
+    readonly updatedAt: FieldRef<"EmployeeMaster", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EmployeeMaster findUnique
+   */
+  export type EmployeeMasterFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeMaster to fetch.
+     */
+    where: EmployeeMasterWhereUniqueInput
+  }
+
+  /**
+   * EmployeeMaster findUniqueOrThrow
+   */
+  export type EmployeeMasterFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeMaster to fetch.
+     */
+    where: EmployeeMasterWhereUniqueInput
+  }
+
+  /**
+   * EmployeeMaster findFirst
+   */
+  export type EmployeeMasterFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeMaster to fetch.
+     */
+    where?: EmployeeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeMasters to fetch.
+     */
+    orderBy?: EmployeeMasterOrderByWithRelationInput | EmployeeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeMasters.
+     */
+    cursor?: EmployeeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeMasters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeMasters.
+     */
+    distinct?: EmployeeMasterScalarFieldEnum | EmployeeMasterScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeMaster findFirstOrThrow
+   */
+  export type EmployeeMasterFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeMaster to fetch.
+     */
+    where?: EmployeeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeMasters to fetch.
+     */
+    orderBy?: EmployeeMasterOrderByWithRelationInput | EmployeeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeMasters.
+     */
+    cursor?: EmployeeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeMasters.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeMasters.
+     */
+    distinct?: EmployeeMasterScalarFieldEnum | EmployeeMasterScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeMaster findMany
+   */
+  export type EmployeeMasterFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeMasters to fetch.
+     */
+    where?: EmployeeMasterWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeMasters to fetch.
+     */
+    orderBy?: EmployeeMasterOrderByWithRelationInput | EmployeeMasterOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EmployeeMasters.
+     */
+    cursor?: EmployeeMasterWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeMasters from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeMasters.
+     */
+    skip?: number
+    distinct?: EmployeeMasterScalarFieldEnum | EmployeeMasterScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeMaster create
+   */
+  export type EmployeeMasterCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EmployeeMaster.
+     */
+    data: XOR<EmployeeMasterCreateInput, EmployeeMasterUncheckedCreateInput>
+  }
+
+  /**
+   * EmployeeMaster createMany
+   */
+  export type EmployeeMasterCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EmployeeMasters.
+     */
+    data: EmployeeMasterCreateManyInput | EmployeeMasterCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EmployeeMaster update
+   */
+  export type EmployeeMasterUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EmployeeMaster.
+     */
+    data: XOR<EmployeeMasterUpdateInput, EmployeeMasterUncheckedUpdateInput>
+    /**
+     * Choose, which EmployeeMaster to update.
+     */
+    where: EmployeeMasterWhereUniqueInput
+  }
+
+  /**
+   * EmployeeMaster updateMany
+   */
+  export type EmployeeMasterUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EmployeeMasters.
+     */
+    data: XOR<EmployeeMasterUpdateManyMutationInput, EmployeeMasterUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeMasters to update
+     */
+    where?: EmployeeMasterWhereInput
+  }
+
+  /**
+   * EmployeeMaster upsert
+   */
+  export type EmployeeMasterUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EmployeeMaster to update in case it exists.
+     */
+    where: EmployeeMasterWhereUniqueInput
+    /**
+     * In case the EmployeeMaster found by the `where` argument doesn't exist, create a new EmployeeMaster with this data.
+     */
+    create: XOR<EmployeeMasterCreateInput, EmployeeMasterUncheckedCreateInput>
+    /**
+     * In case the EmployeeMaster was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeMasterUpdateInput, EmployeeMasterUncheckedUpdateInput>
+  }
+
+  /**
+   * EmployeeMaster delete
+   */
+  export type EmployeeMasterDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+    /**
+     * Filter which EmployeeMaster to delete.
+     */
+    where: EmployeeMasterWhereUniqueInput
+  }
+
+  /**
+   * EmployeeMaster deleteMany
+   */
+  export type EmployeeMasterDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeMasters to delete
+     */
+    where?: EmployeeMasterWhereInput
+  }
+
+  /**
+   * EmployeeMaster without action
+   */
+  export type EmployeeMasterDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeMaster
+     */
+    select?: EmployeeMasterSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeMasterInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -31041,6 +33080,7 @@ export namespace Prisma {
     phone: 'phone',
     avatar: 'avatar',
     status: 'status',
+    customPermissions: 'customPermissions',
     lastLoginAt: 'lastLoginAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -31519,6 +33559,111 @@ export namespace Prisma {
   export type ShiftScalarFieldEnum = (typeof ShiftScalarFieldEnum)[keyof typeof ShiftScalarFieldEnum]
 
 
+  export const EmployeeMasterScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    firstName: 'firstName',
+    middleName: 'middleName',
+    lastName: 'lastName',
+    fullName: 'fullName',
+    gender: 'gender',
+    dateOfBirth: 'dateOfBirth',
+    age: 'age',
+    bloodGroup: 'bloodGroup',
+    maritalStatus: 'maritalStatus',
+    nationality: 'nationality',
+    personalMobile: 'personalMobile',
+    personalEmail: 'personalEmail',
+    officialEmail: 'officialEmail',
+    aadhaarNumber: 'aadhaarNumber',
+    panNumber: 'panNumber',
+    drivingLicenseNumber: 'drivingLicenseNumber',
+    passportNumber: 'passportNumber',
+    passportExpiryDate: 'passportExpiryDate',
+    currentAddressLine1: 'currentAddressLine1',
+    currentAddressLine2: 'currentAddressLine2',
+    currentCity: 'currentCity',
+    currentState: 'currentState',
+    currentDistrict: 'currentDistrict',
+    currentPincode: 'currentPincode',
+    currentCountry: 'currentCountry',
+    permanentAddressLine1: 'permanentAddressLine1',
+    permanentAddressLine2: 'permanentAddressLine2',
+    permanentCity: 'permanentCity',
+    permanentState: 'permanentState',
+    permanentDistrict: 'permanentDistrict',
+    permanentPincode: 'permanentPincode',
+    permanentCountry: 'permanentCountry',
+    isPermanentSameAsCurrent: 'isPermanentSameAsCurrent',
+    emergencyContact1Name: 'emergencyContact1Name',
+    emergencyContact1Relation: 'emergencyContact1Relation',
+    emergencyContact1Mobile: 'emergencyContact1Mobile',
+    emergencyContact1Alternate: 'emergencyContact1Alternate',
+    emergencyContact1Address: 'emergencyContact1Address',
+    emergencyContact1Email: 'emergencyContact1Email',
+    emergencyContact1Priority: 'emergencyContact1Priority',
+    emergencyContact2Name: 'emergencyContact2Name',
+    emergencyContact2Relation: 'emergencyContact2Relation',
+    emergencyContact2Mobile: 'emergencyContact2Mobile',
+    emergencyContact2Alternate: 'emergencyContact2Alternate',
+    emergencyContact2Address: 'emergencyContact2Address',
+    emergencyContact2Email: 'emergencyContact2Email',
+    emergencyContact2Priority: 'emergencyContact2Priority',
+    employmentType: 'employmentType',
+    subDepartment: 'subDepartment',
+    grade: 'grade',
+    jobLevel: 'jobLevel',
+    functionalHead: 'functionalHead',
+    location: 'location',
+    zone: 'zone',
+    costCentre: 'costCentre',
+    businessUnit: 'businessUnit',
+    probationPeriod: 'probationPeriod',
+    probationEndDate: 'probationEndDate',
+    confirmationDate: 'confirmationDate',
+    employmentCategory: 'employmentCategory',
+    weeklyOff: 'weeklyOff',
+    workMode: 'workMode',
+    companyName: 'companyName',
+    division: 'division',
+    region: 'region',
+    secondLevelManager: 'secondLevelManager',
+    departmentHead: 'departmentHead',
+    hrBusinessPartner: 'hrBusinessPartner',
+    recruitmentSource: 'recruitmentSource',
+    referredBy: 'referredBy',
+    recruitmentAgency: 'recruitmentAgency',
+    applicationDate: 'applicationDate',
+    interviewDate: 'interviewDate',
+    selectedDate: 'selectedDate',
+    offerLetterDate: 'offerLetterDate',
+    offerLetterNumber: 'offerLetterNumber',
+    joiningLocation: 'joiningLocation',
+    joiningDesignation: 'joiningDesignation',
+    previousExperienceYears: 'previousExperienceYears',
+    totalExperienceYears: 'totalExperienceYears',
+    relevantExperienceYears: 'relevantExperienceYears',
+    joiningDocuments: 'joiningDocuments',
+    educationList: 'educationList',
+    certificationsList: 'certificationsList',
+    previousEmployments: 'previousEmployments',
+    completionPercentage: 'completionPercentage',
+    isCompleted: 'isCompleted',
+    pendingItems: 'pendingItems',
+    verificationStatus: 'verificationStatus',
+    verifiedBy: 'verifiedBy',
+    verifiedAt: 'verifiedAt',
+    rejectionReason: 'rejectionReason',
+    notes: 'notes',
+    lastRemindedAt: 'lastRemindedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EmployeeMasterScalarFieldEnum = (typeof EmployeeMasterScalarFieldEnum)[keyof typeof EmployeeMasterScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -31807,6 +33952,7 @@ export namespace Prisma {
     phone?: StringNullableFilter<"User"> | string | null
     avatar?: StringNullableFilter<"User"> | string | null
     status?: StringFilter<"User"> | string
+    customPermissions?: JsonNullableFilter<"User">
     lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -31827,6 +33973,7 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     avatar?: SortOrderInput | SortOrder
     status?: SortOrder
+    customPermissions?: SortOrderInput | SortOrder
     lastLoginAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -31850,6 +33997,7 @@ export namespace Prisma {
     phone?: StringNullableFilter<"User"> | string | null
     avatar?: StringNullableFilter<"User"> | string | null
     status?: StringFilter<"User"> | string
+    customPermissions?: JsonNullableFilter<"User">
     lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -31870,6 +34018,7 @@ export namespace Prisma {
     phone?: SortOrderInput | SortOrder
     avatar?: SortOrderInput | SortOrder
     status?: SortOrder
+    customPermissions?: SortOrderInput | SortOrder
     lastLoginAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -31893,6 +34042,7 @@ export namespace Prisma {
     phone?: StringNullableWithAggregatesFilter<"User"> | string | null
     avatar?: StringNullableWithAggregatesFilter<"User"> | string | null
     status?: StringWithAggregatesFilter<"User"> | string
+    customPermissions?: JsonNullableWithAggregatesFilter<"User">
     lastLoginAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -32044,6 +34194,7 @@ export namespace Prisma {
     salaryStructure?: XOR<SalaryStructureNullableRelationFilter, SalaryStructureWhereInput> | null
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
+    master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -32096,6 +34247,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureOrderByWithRelationInput
     documents?: DocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
+    master?: EmployeeMasterOrderByWithRelationInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -32151,6 +34303,7 @@ export namespace Prisma {
     salaryStructure?: XOR<SalaryStructureNullableRelationFilter, SalaryStructureWhereInput> | null
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
+    master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
   }, "id" | "userId" | "employeeCode">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -34408,6 +36561,533 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Shift"> | Date | string
   }
 
+  export type EmployeeMasterWhereInput = {
+    AND?: EmployeeMasterWhereInput | EmployeeMasterWhereInput[]
+    OR?: EmployeeMasterWhereInput[]
+    NOT?: EmployeeMasterWhereInput | EmployeeMasterWhereInput[]
+    id?: StringFilter<"EmployeeMaster"> | string
+    companyId?: StringFilter<"EmployeeMaster"> | string
+    employeeId?: StringFilter<"EmployeeMaster"> | string
+    firstName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    middleName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    lastName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    fullName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    gender?: StringNullableFilter<"EmployeeMaster"> | string | null
+    dateOfBirth?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    age?: IntNullableFilter<"EmployeeMaster"> | number | null
+    bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
+    maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
+    nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
+    personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
+    personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
+    officialEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
+    aadhaarNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    panNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    drivingLicenseNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    passportNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    passportExpiryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    currentAddressLine1?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentAddressLine2?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentCity?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentState?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentDistrict?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentPincode?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentCountry?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentAddressLine1?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentAddressLine2?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentCity?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentState?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentDistrict?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentPincode?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentCountry?: StringNullableFilter<"EmployeeMaster"> | string | null
+    isPermanentSameAsCurrent?: BoolFilter<"EmployeeMaster"> | boolean
+    emergencyContact1Name?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Relation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Mobile?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Alternate?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Address?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Email?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Priority?: BoolFilter<"EmployeeMaster"> | boolean
+    emergencyContact2Name?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Relation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Mobile?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Alternate?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Address?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Email?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Priority?: BoolFilter<"EmployeeMaster"> | boolean
+    employmentType?: StringNullableFilter<"EmployeeMaster"> | string | null
+    subDepartment?: StringNullableFilter<"EmployeeMaster"> | string | null
+    grade?: StringNullableFilter<"EmployeeMaster"> | string | null
+    jobLevel?: StringNullableFilter<"EmployeeMaster"> | string | null
+    functionalHead?: StringNullableFilter<"EmployeeMaster"> | string | null
+    location?: StringNullableFilter<"EmployeeMaster"> | string | null
+    zone?: StringNullableFilter<"EmployeeMaster"> | string | null
+    costCentre?: StringNullableFilter<"EmployeeMaster"> | string | null
+    businessUnit?: StringNullableFilter<"EmployeeMaster"> | string | null
+    probationPeriod?: StringNullableFilter<"EmployeeMaster"> | string | null
+    probationEndDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    confirmationDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    employmentCategory?: StringNullableFilter<"EmployeeMaster"> | string | null
+    weeklyOff?: StringNullableFilter<"EmployeeMaster"> | string | null
+    workMode?: StringNullableFilter<"EmployeeMaster"> | string | null
+    companyName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    division?: StringNullableFilter<"EmployeeMaster"> | string | null
+    region?: StringNullableFilter<"EmployeeMaster"> | string | null
+    secondLevelManager?: StringNullableFilter<"EmployeeMaster"> | string | null
+    departmentHead?: StringNullableFilter<"EmployeeMaster"> | string | null
+    hrBusinessPartner?: StringNullableFilter<"EmployeeMaster"> | string | null
+    recruitmentSource?: StringNullableFilter<"EmployeeMaster"> | string | null
+    referredBy?: StringNullableFilter<"EmployeeMaster"> | string | null
+    recruitmentAgency?: StringNullableFilter<"EmployeeMaster"> | string | null
+    applicationDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    interviewDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    selectedDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    offerLetterDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    offerLetterNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    joiningLocation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    joiningDesignation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    previousExperienceYears?: StringNullableFilter<"EmployeeMaster"> | string | null
+    totalExperienceYears?: StringNullableFilter<"EmployeeMaster"> | string | null
+    relevantExperienceYears?: StringNullableFilter<"EmployeeMaster"> | string | null
+    joiningDocuments?: JsonNullableFilter<"EmployeeMaster">
+    educationList?: JsonNullableFilter<"EmployeeMaster">
+    certificationsList?: JsonNullableFilter<"EmployeeMaster">
+    previousEmployments?: JsonNullableFilter<"EmployeeMaster">
+    completionPercentage?: IntFilter<"EmployeeMaster"> | number
+    isCompleted?: BoolFilter<"EmployeeMaster"> | boolean
+    pendingItems?: JsonNullableFilter<"EmployeeMaster">
+    verificationStatus?: StringFilter<"EmployeeMaster"> | string
+    verifiedBy?: StringNullableFilter<"EmployeeMaster"> | string | null
+    verifiedAt?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    rejectionReason?: StringNullableFilter<"EmployeeMaster"> | string | null
+    notes?: StringNullableFilter<"EmployeeMaster"> | string | null
+    lastRemindedAt?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    createdAt?: DateTimeFilter<"EmployeeMaster"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeMaster"> | Date | string
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type EmployeeMasterOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    firstName?: SortOrderInput | SortOrder
+    middleName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
+    fullName?: SortOrderInput | SortOrder
+    gender?: SortOrderInput | SortOrder
+    dateOfBirth?: SortOrderInput | SortOrder
+    age?: SortOrderInput | SortOrder
+    bloodGroup?: SortOrderInput | SortOrder
+    maritalStatus?: SortOrderInput | SortOrder
+    nationality?: SortOrderInput | SortOrder
+    personalMobile?: SortOrderInput | SortOrder
+    personalEmail?: SortOrderInput | SortOrder
+    officialEmail?: SortOrderInput | SortOrder
+    aadhaarNumber?: SortOrderInput | SortOrder
+    panNumber?: SortOrderInput | SortOrder
+    drivingLicenseNumber?: SortOrderInput | SortOrder
+    passportNumber?: SortOrderInput | SortOrder
+    passportExpiryDate?: SortOrderInput | SortOrder
+    currentAddressLine1?: SortOrderInput | SortOrder
+    currentAddressLine2?: SortOrderInput | SortOrder
+    currentCity?: SortOrderInput | SortOrder
+    currentState?: SortOrderInput | SortOrder
+    currentDistrict?: SortOrderInput | SortOrder
+    currentPincode?: SortOrderInput | SortOrder
+    currentCountry?: SortOrderInput | SortOrder
+    permanentAddressLine1?: SortOrderInput | SortOrder
+    permanentAddressLine2?: SortOrderInput | SortOrder
+    permanentCity?: SortOrderInput | SortOrder
+    permanentState?: SortOrderInput | SortOrder
+    permanentDistrict?: SortOrderInput | SortOrder
+    permanentPincode?: SortOrderInput | SortOrder
+    permanentCountry?: SortOrderInput | SortOrder
+    isPermanentSameAsCurrent?: SortOrder
+    emergencyContact1Name?: SortOrderInput | SortOrder
+    emergencyContact1Relation?: SortOrderInput | SortOrder
+    emergencyContact1Mobile?: SortOrderInput | SortOrder
+    emergencyContact1Alternate?: SortOrderInput | SortOrder
+    emergencyContact1Address?: SortOrderInput | SortOrder
+    emergencyContact1Email?: SortOrderInput | SortOrder
+    emergencyContact1Priority?: SortOrder
+    emergencyContact2Name?: SortOrderInput | SortOrder
+    emergencyContact2Relation?: SortOrderInput | SortOrder
+    emergencyContact2Mobile?: SortOrderInput | SortOrder
+    emergencyContact2Alternate?: SortOrderInput | SortOrder
+    emergencyContact2Address?: SortOrderInput | SortOrder
+    emergencyContact2Email?: SortOrderInput | SortOrder
+    emergencyContact2Priority?: SortOrder
+    employmentType?: SortOrderInput | SortOrder
+    subDepartment?: SortOrderInput | SortOrder
+    grade?: SortOrderInput | SortOrder
+    jobLevel?: SortOrderInput | SortOrder
+    functionalHead?: SortOrderInput | SortOrder
+    location?: SortOrderInput | SortOrder
+    zone?: SortOrderInput | SortOrder
+    costCentre?: SortOrderInput | SortOrder
+    businessUnit?: SortOrderInput | SortOrder
+    probationPeriod?: SortOrderInput | SortOrder
+    probationEndDate?: SortOrderInput | SortOrder
+    confirmationDate?: SortOrderInput | SortOrder
+    employmentCategory?: SortOrderInput | SortOrder
+    weeklyOff?: SortOrderInput | SortOrder
+    workMode?: SortOrderInput | SortOrder
+    companyName?: SortOrderInput | SortOrder
+    division?: SortOrderInput | SortOrder
+    region?: SortOrderInput | SortOrder
+    secondLevelManager?: SortOrderInput | SortOrder
+    departmentHead?: SortOrderInput | SortOrder
+    hrBusinessPartner?: SortOrderInput | SortOrder
+    recruitmentSource?: SortOrderInput | SortOrder
+    referredBy?: SortOrderInput | SortOrder
+    recruitmentAgency?: SortOrderInput | SortOrder
+    applicationDate?: SortOrderInput | SortOrder
+    interviewDate?: SortOrderInput | SortOrder
+    selectedDate?: SortOrderInput | SortOrder
+    offerLetterDate?: SortOrderInput | SortOrder
+    offerLetterNumber?: SortOrderInput | SortOrder
+    joiningLocation?: SortOrderInput | SortOrder
+    joiningDesignation?: SortOrderInput | SortOrder
+    previousExperienceYears?: SortOrderInput | SortOrder
+    totalExperienceYears?: SortOrderInput | SortOrder
+    relevantExperienceYears?: SortOrderInput | SortOrder
+    joiningDocuments?: SortOrderInput | SortOrder
+    educationList?: SortOrderInput | SortOrder
+    certificationsList?: SortOrderInput | SortOrder
+    previousEmployments?: SortOrderInput | SortOrder
+    completionPercentage?: SortOrder
+    isCompleted?: SortOrder
+    pendingItems?: SortOrderInput | SortOrder
+    verificationStatus?: SortOrder
+    verifiedBy?: SortOrderInput | SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
+    rejectionReason?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    lastRemindedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type EmployeeMasterWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    employeeId?: string
+    AND?: EmployeeMasterWhereInput | EmployeeMasterWhereInput[]
+    OR?: EmployeeMasterWhereInput[]
+    NOT?: EmployeeMasterWhereInput | EmployeeMasterWhereInput[]
+    companyId?: StringFilter<"EmployeeMaster"> | string
+    firstName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    middleName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    lastName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    fullName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    gender?: StringNullableFilter<"EmployeeMaster"> | string | null
+    dateOfBirth?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    age?: IntNullableFilter<"EmployeeMaster"> | number | null
+    bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
+    maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
+    nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
+    personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
+    personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
+    officialEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
+    aadhaarNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    panNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    drivingLicenseNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    passportNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    passportExpiryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    currentAddressLine1?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentAddressLine2?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentCity?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentState?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentDistrict?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentPincode?: StringNullableFilter<"EmployeeMaster"> | string | null
+    currentCountry?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentAddressLine1?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentAddressLine2?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentCity?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentState?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentDistrict?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentPincode?: StringNullableFilter<"EmployeeMaster"> | string | null
+    permanentCountry?: StringNullableFilter<"EmployeeMaster"> | string | null
+    isPermanentSameAsCurrent?: BoolFilter<"EmployeeMaster"> | boolean
+    emergencyContact1Name?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Relation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Mobile?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Alternate?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Address?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Email?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Priority?: BoolFilter<"EmployeeMaster"> | boolean
+    emergencyContact2Name?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Relation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Mobile?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Alternate?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Address?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Email?: StringNullableFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Priority?: BoolFilter<"EmployeeMaster"> | boolean
+    employmentType?: StringNullableFilter<"EmployeeMaster"> | string | null
+    subDepartment?: StringNullableFilter<"EmployeeMaster"> | string | null
+    grade?: StringNullableFilter<"EmployeeMaster"> | string | null
+    jobLevel?: StringNullableFilter<"EmployeeMaster"> | string | null
+    functionalHead?: StringNullableFilter<"EmployeeMaster"> | string | null
+    location?: StringNullableFilter<"EmployeeMaster"> | string | null
+    zone?: StringNullableFilter<"EmployeeMaster"> | string | null
+    costCentre?: StringNullableFilter<"EmployeeMaster"> | string | null
+    businessUnit?: StringNullableFilter<"EmployeeMaster"> | string | null
+    probationPeriod?: StringNullableFilter<"EmployeeMaster"> | string | null
+    probationEndDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    confirmationDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    employmentCategory?: StringNullableFilter<"EmployeeMaster"> | string | null
+    weeklyOff?: StringNullableFilter<"EmployeeMaster"> | string | null
+    workMode?: StringNullableFilter<"EmployeeMaster"> | string | null
+    companyName?: StringNullableFilter<"EmployeeMaster"> | string | null
+    division?: StringNullableFilter<"EmployeeMaster"> | string | null
+    region?: StringNullableFilter<"EmployeeMaster"> | string | null
+    secondLevelManager?: StringNullableFilter<"EmployeeMaster"> | string | null
+    departmentHead?: StringNullableFilter<"EmployeeMaster"> | string | null
+    hrBusinessPartner?: StringNullableFilter<"EmployeeMaster"> | string | null
+    recruitmentSource?: StringNullableFilter<"EmployeeMaster"> | string | null
+    referredBy?: StringNullableFilter<"EmployeeMaster"> | string | null
+    recruitmentAgency?: StringNullableFilter<"EmployeeMaster"> | string | null
+    applicationDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    interviewDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    selectedDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    offerLetterDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    offerLetterNumber?: StringNullableFilter<"EmployeeMaster"> | string | null
+    joiningLocation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    joiningDesignation?: StringNullableFilter<"EmployeeMaster"> | string | null
+    previousExperienceYears?: StringNullableFilter<"EmployeeMaster"> | string | null
+    totalExperienceYears?: StringNullableFilter<"EmployeeMaster"> | string | null
+    relevantExperienceYears?: StringNullableFilter<"EmployeeMaster"> | string | null
+    joiningDocuments?: JsonNullableFilter<"EmployeeMaster">
+    educationList?: JsonNullableFilter<"EmployeeMaster">
+    certificationsList?: JsonNullableFilter<"EmployeeMaster">
+    previousEmployments?: JsonNullableFilter<"EmployeeMaster">
+    completionPercentage?: IntFilter<"EmployeeMaster"> | number
+    isCompleted?: BoolFilter<"EmployeeMaster"> | boolean
+    pendingItems?: JsonNullableFilter<"EmployeeMaster">
+    verificationStatus?: StringFilter<"EmployeeMaster"> | string
+    verifiedBy?: StringNullableFilter<"EmployeeMaster"> | string | null
+    verifiedAt?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    rejectionReason?: StringNullableFilter<"EmployeeMaster"> | string | null
+    notes?: StringNullableFilter<"EmployeeMaster"> | string | null
+    lastRemindedAt?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
+    createdAt?: DateTimeFilter<"EmployeeMaster"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeMaster"> | Date | string
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id" | "employeeId">
+
+  export type EmployeeMasterOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    firstName?: SortOrderInput | SortOrder
+    middleName?: SortOrderInput | SortOrder
+    lastName?: SortOrderInput | SortOrder
+    fullName?: SortOrderInput | SortOrder
+    gender?: SortOrderInput | SortOrder
+    dateOfBirth?: SortOrderInput | SortOrder
+    age?: SortOrderInput | SortOrder
+    bloodGroup?: SortOrderInput | SortOrder
+    maritalStatus?: SortOrderInput | SortOrder
+    nationality?: SortOrderInput | SortOrder
+    personalMobile?: SortOrderInput | SortOrder
+    personalEmail?: SortOrderInput | SortOrder
+    officialEmail?: SortOrderInput | SortOrder
+    aadhaarNumber?: SortOrderInput | SortOrder
+    panNumber?: SortOrderInput | SortOrder
+    drivingLicenseNumber?: SortOrderInput | SortOrder
+    passportNumber?: SortOrderInput | SortOrder
+    passportExpiryDate?: SortOrderInput | SortOrder
+    currentAddressLine1?: SortOrderInput | SortOrder
+    currentAddressLine2?: SortOrderInput | SortOrder
+    currentCity?: SortOrderInput | SortOrder
+    currentState?: SortOrderInput | SortOrder
+    currentDistrict?: SortOrderInput | SortOrder
+    currentPincode?: SortOrderInput | SortOrder
+    currentCountry?: SortOrderInput | SortOrder
+    permanentAddressLine1?: SortOrderInput | SortOrder
+    permanentAddressLine2?: SortOrderInput | SortOrder
+    permanentCity?: SortOrderInput | SortOrder
+    permanentState?: SortOrderInput | SortOrder
+    permanentDistrict?: SortOrderInput | SortOrder
+    permanentPincode?: SortOrderInput | SortOrder
+    permanentCountry?: SortOrderInput | SortOrder
+    isPermanentSameAsCurrent?: SortOrder
+    emergencyContact1Name?: SortOrderInput | SortOrder
+    emergencyContact1Relation?: SortOrderInput | SortOrder
+    emergencyContact1Mobile?: SortOrderInput | SortOrder
+    emergencyContact1Alternate?: SortOrderInput | SortOrder
+    emergencyContact1Address?: SortOrderInput | SortOrder
+    emergencyContact1Email?: SortOrderInput | SortOrder
+    emergencyContact1Priority?: SortOrder
+    emergencyContact2Name?: SortOrderInput | SortOrder
+    emergencyContact2Relation?: SortOrderInput | SortOrder
+    emergencyContact2Mobile?: SortOrderInput | SortOrder
+    emergencyContact2Alternate?: SortOrderInput | SortOrder
+    emergencyContact2Address?: SortOrderInput | SortOrder
+    emergencyContact2Email?: SortOrderInput | SortOrder
+    emergencyContact2Priority?: SortOrder
+    employmentType?: SortOrderInput | SortOrder
+    subDepartment?: SortOrderInput | SortOrder
+    grade?: SortOrderInput | SortOrder
+    jobLevel?: SortOrderInput | SortOrder
+    functionalHead?: SortOrderInput | SortOrder
+    location?: SortOrderInput | SortOrder
+    zone?: SortOrderInput | SortOrder
+    costCentre?: SortOrderInput | SortOrder
+    businessUnit?: SortOrderInput | SortOrder
+    probationPeriod?: SortOrderInput | SortOrder
+    probationEndDate?: SortOrderInput | SortOrder
+    confirmationDate?: SortOrderInput | SortOrder
+    employmentCategory?: SortOrderInput | SortOrder
+    weeklyOff?: SortOrderInput | SortOrder
+    workMode?: SortOrderInput | SortOrder
+    companyName?: SortOrderInput | SortOrder
+    division?: SortOrderInput | SortOrder
+    region?: SortOrderInput | SortOrder
+    secondLevelManager?: SortOrderInput | SortOrder
+    departmentHead?: SortOrderInput | SortOrder
+    hrBusinessPartner?: SortOrderInput | SortOrder
+    recruitmentSource?: SortOrderInput | SortOrder
+    referredBy?: SortOrderInput | SortOrder
+    recruitmentAgency?: SortOrderInput | SortOrder
+    applicationDate?: SortOrderInput | SortOrder
+    interviewDate?: SortOrderInput | SortOrder
+    selectedDate?: SortOrderInput | SortOrder
+    offerLetterDate?: SortOrderInput | SortOrder
+    offerLetterNumber?: SortOrderInput | SortOrder
+    joiningLocation?: SortOrderInput | SortOrder
+    joiningDesignation?: SortOrderInput | SortOrder
+    previousExperienceYears?: SortOrderInput | SortOrder
+    totalExperienceYears?: SortOrderInput | SortOrder
+    relevantExperienceYears?: SortOrderInput | SortOrder
+    joiningDocuments?: SortOrderInput | SortOrder
+    educationList?: SortOrderInput | SortOrder
+    certificationsList?: SortOrderInput | SortOrder
+    previousEmployments?: SortOrderInput | SortOrder
+    completionPercentage?: SortOrder
+    isCompleted?: SortOrder
+    pendingItems?: SortOrderInput | SortOrder
+    verificationStatus?: SortOrder
+    verifiedBy?: SortOrderInput | SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
+    rejectionReason?: SortOrderInput | SortOrder
+    notes?: SortOrderInput | SortOrder
+    lastRemindedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EmployeeMasterCountOrderByAggregateInput
+    _avg?: EmployeeMasterAvgOrderByAggregateInput
+    _max?: EmployeeMasterMaxOrderByAggregateInput
+    _min?: EmployeeMasterMinOrderByAggregateInput
+    _sum?: EmployeeMasterSumOrderByAggregateInput
+  }
+
+  export type EmployeeMasterScalarWhereWithAggregatesInput = {
+    AND?: EmployeeMasterScalarWhereWithAggregatesInput | EmployeeMasterScalarWhereWithAggregatesInput[]
+    OR?: EmployeeMasterScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeMasterScalarWhereWithAggregatesInput | EmployeeMasterScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EmployeeMaster"> | string
+    companyId?: StringWithAggregatesFilter<"EmployeeMaster"> | string
+    employeeId?: StringWithAggregatesFilter<"EmployeeMaster"> | string
+    firstName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    middleName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    lastName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    fullName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    gender?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    dateOfBirth?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    age?: IntNullableWithAggregatesFilter<"EmployeeMaster"> | number | null
+    bloodGroup?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    maritalStatus?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    nationality?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    personalMobile?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    personalEmail?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    officialEmail?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    aadhaarNumber?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    panNumber?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    drivingLicenseNumber?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    passportNumber?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    passportExpiryDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    currentAddressLine1?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    currentAddressLine2?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    currentCity?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    currentState?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    currentDistrict?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    currentPincode?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    currentCountry?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    permanentAddressLine1?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    permanentAddressLine2?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    permanentCity?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    permanentState?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    permanentDistrict?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    permanentPincode?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    permanentCountry?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    isPermanentSameAsCurrent?: BoolWithAggregatesFilter<"EmployeeMaster"> | boolean
+    emergencyContact1Name?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Relation?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Mobile?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Alternate?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Address?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Email?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact1Priority?: BoolWithAggregatesFilter<"EmployeeMaster"> | boolean
+    emergencyContact2Name?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Relation?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Mobile?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Alternate?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Address?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Email?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    emergencyContact2Priority?: BoolWithAggregatesFilter<"EmployeeMaster"> | boolean
+    employmentType?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    subDepartment?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    grade?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    jobLevel?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    functionalHead?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    location?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    zone?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    costCentre?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    businessUnit?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    probationPeriod?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    probationEndDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    confirmationDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    employmentCategory?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    weeklyOff?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    workMode?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    companyName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    division?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    region?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    secondLevelManager?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    departmentHead?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    hrBusinessPartner?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    recruitmentSource?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    referredBy?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    recruitmentAgency?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    applicationDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    interviewDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    selectedDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    offerLetterDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    offerLetterNumber?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    joiningLocation?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    joiningDesignation?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    previousExperienceYears?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    totalExperienceYears?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    relevantExperienceYears?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    joiningDocuments?: JsonNullableWithAggregatesFilter<"EmployeeMaster">
+    educationList?: JsonNullableWithAggregatesFilter<"EmployeeMaster">
+    certificationsList?: JsonNullableWithAggregatesFilter<"EmployeeMaster">
+    previousEmployments?: JsonNullableWithAggregatesFilter<"EmployeeMaster">
+    completionPercentage?: IntWithAggregatesFilter<"EmployeeMaster"> | number
+    isCompleted?: BoolWithAggregatesFilter<"EmployeeMaster"> | boolean
+    pendingItems?: JsonNullableWithAggregatesFilter<"EmployeeMaster">
+    verificationStatus?: StringWithAggregatesFilter<"EmployeeMaster"> | string
+    verifiedBy?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    verifiedAt?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    rejectionReason?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    notes?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    lastRemindedAt?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"EmployeeMaster"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EmployeeMaster"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -34641,6 +37321,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -34661,6 +37342,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -34677,6 +37359,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -34697,6 +37380,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -34715,6 +37399,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -34728,6 +37413,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -34743,6 +37429,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -34896,6 +37583,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -34941,6 +37629,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -34986,6 +37675,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -35031,6 +37721,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -37595,6 +40286,719 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EmployeeMasterCreateInput = {
+    id?: string
+    companyId: string
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    fullName?: string | null
+    gender?: string | null
+    dateOfBirth?: Date | string | null
+    age?: number | null
+    bloodGroup?: string | null
+    maritalStatus?: string | null
+    nationality?: string | null
+    personalMobile?: string | null
+    personalEmail?: string | null
+    officialEmail?: string | null
+    aadhaarNumber?: string | null
+    panNumber?: string | null
+    drivingLicenseNumber?: string | null
+    passportNumber?: string | null
+    passportExpiryDate?: Date | string | null
+    currentAddressLine1?: string | null
+    currentAddressLine2?: string | null
+    currentCity?: string | null
+    currentState?: string | null
+    currentDistrict?: string | null
+    currentPincode?: string | null
+    currentCountry?: string | null
+    permanentAddressLine1?: string | null
+    permanentAddressLine2?: string | null
+    permanentCity?: string | null
+    permanentState?: string | null
+    permanentDistrict?: string | null
+    permanentPincode?: string | null
+    permanentCountry?: string | null
+    isPermanentSameAsCurrent?: boolean
+    emergencyContact1Name?: string | null
+    emergencyContact1Relation?: string | null
+    emergencyContact1Mobile?: string | null
+    emergencyContact1Alternate?: string | null
+    emergencyContact1Address?: string | null
+    emergencyContact1Email?: string | null
+    emergencyContact1Priority?: boolean
+    emergencyContact2Name?: string | null
+    emergencyContact2Relation?: string | null
+    emergencyContact2Mobile?: string | null
+    emergencyContact2Alternate?: string | null
+    emergencyContact2Address?: string | null
+    emergencyContact2Email?: string | null
+    emergencyContact2Priority?: boolean
+    employmentType?: string | null
+    subDepartment?: string | null
+    grade?: string | null
+    jobLevel?: string | null
+    functionalHead?: string | null
+    location?: string | null
+    zone?: string | null
+    costCentre?: string | null
+    businessUnit?: string | null
+    probationPeriod?: string | null
+    probationEndDate?: Date | string | null
+    confirmationDate?: Date | string | null
+    employmentCategory?: string | null
+    weeklyOff?: string | null
+    workMode?: string | null
+    companyName?: string | null
+    division?: string | null
+    region?: string | null
+    secondLevelManager?: string | null
+    departmentHead?: string | null
+    hrBusinessPartner?: string | null
+    recruitmentSource?: string | null
+    referredBy?: string | null
+    recruitmentAgency?: string | null
+    applicationDate?: Date | string | null
+    interviewDate?: Date | string | null
+    selectedDate?: Date | string | null
+    offerLetterDate?: Date | string | null
+    offerLetterNumber?: string | null
+    joiningLocation?: string | null
+    joiningDesignation?: string | null
+    previousExperienceYears?: string | null
+    totalExperienceYears?: string | null
+    relevantExperienceYears?: string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: number
+    isCompleted?: boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: string
+    verifiedBy?: string | null
+    verifiedAt?: Date | string | null
+    rejectionReason?: string | null
+    notes?: string | null
+    lastRemindedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutMasterInput
+  }
+
+  export type EmployeeMasterUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    fullName?: string | null
+    gender?: string | null
+    dateOfBirth?: Date | string | null
+    age?: number | null
+    bloodGroup?: string | null
+    maritalStatus?: string | null
+    nationality?: string | null
+    personalMobile?: string | null
+    personalEmail?: string | null
+    officialEmail?: string | null
+    aadhaarNumber?: string | null
+    panNumber?: string | null
+    drivingLicenseNumber?: string | null
+    passportNumber?: string | null
+    passportExpiryDate?: Date | string | null
+    currentAddressLine1?: string | null
+    currentAddressLine2?: string | null
+    currentCity?: string | null
+    currentState?: string | null
+    currentDistrict?: string | null
+    currentPincode?: string | null
+    currentCountry?: string | null
+    permanentAddressLine1?: string | null
+    permanentAddressLine2?: string | null
+    permanentCity?: string | null
+    permanentState?: string | null
+    permanentDistrict?: string | null
+    permanentPincode?: string | null
+    permanentCountry?: string | null
+    isPermanentSameAsCurrent?: boolean
+    emergencyContact1Name?: string | null
+    emergencyContact1Relation?: string | null
+    emergencyContact1Mobile?: string | null
+    emergencyContact1Alternate?: string | null
+    emergencyContact1Address?: string | null
+    emergencyContact1Email?: string | null
+    emergencyContact1Priority?: boolean
+    emergencyContact2Name?: string | null
+    emergencyContact2Relation?: string | null
+    emergencyContact2Mobile?: string | null
+    emergencyContact2Alternate?: string | null
+    emergencyContact2Address?: string | null
+    emergencyContact2Email?: string | null
+    emergencyContact2Priority?: boolean
+    employmentType?: string | null
+    subDepartment?: string | null
+    grade?: string | null
+    jobLevel?: string | null
+    functionalHead?: string | null
+    location?: string | null
+    zone?: string | null
+    costCentre?: string | null
+    businessUnit?: string | null
+    probationPeriod?: string | null
+    probationEndDate?: Date | string | null
+    confirmationDate?: Date | string | null
+    employmentCategory?: string | null
+    weeklyOff?: string | null
+    workMode?: string | null
+    companyName?: string | null
+    division?: string | null
+    region?: string | null
+    secondLevelManager?: string | null
+    departmentHead?: string | null
+    hrBusinessPartner?: string | null
+    recruitmentSource?: string | null
+    referredBy?: string | null
+    recruitmentAgency?: string | null
+    applicationDate?: Date | string | null
+    interviewDate?: Date | string | null
+    selectedDate?: Date | string | null
+    offerLetterDate?: Date | string | null
+    offerLetterNumber?: string | null
+    joiningLocation?: string | null
+    joiningDesignation?: string | null
+    previousExperienceYears?: string | null
+    totalExperienceYears?: string | null
+    relevantExperienceYears?: string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: number
+    isCompleted?: boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: string
+    verifiedBy?: string | null
+    verifiedAt?: Date | string | null
+    rejectionReason?: string | null
+    notes?: string | null
+    lastRemindedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeMasterUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    fullName?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
+    personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    officialEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    currentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    currentState?: NullableStringFieldUpdateOperationsInput | string | null
+    currentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    currentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentState?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isPermanentSameAsCurrent?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact1Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Priority?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact2Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Priority?: BoolFieldUpdateOperationsInput | boolean
+    employmentType?: NullableStringFieldUpdateOperationsInput | string | null
+    subDepartment?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    jobLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    functionalHead?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    zone?: NullableStringFieldUpdateOperationsInput | string | null
+    costCentre?: NullableStringFieldUpdateOperationsInput | string | null
+    businessUnit?: NullableStringFieldUpdateOperationsInput | string | null
+    probationPeriod?: NullableStringFieldUpdateOperationsInput | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: NullableStringFieldUpdateOperationsInput | string | null
+    workMode?: NullableStringFieldUpdateOperationsInput | string | null
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    secondLevelManager?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentHead?: NullableStringFieldUpdateOperationsInput | string | null
+    hrBusinessPartner?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentSource?: NullableStringFieldUpdateOperationsInput | string | null
+    referredBy?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentAgency?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    interviewDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDesignation?: NullableStringFieldUpdateOperationsInput | string | null
+    previousExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    totalExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    relevantExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    lastRemindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutMasterNestedInput
+  }
+
+  export type EmployeeMasterUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    fullName?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
+    personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    officialEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    currentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    currentState?: NullableStringFieldUpdateOperationsInput | string | null
+    currentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    currentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentState?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isPermanentSameAsCurrent?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact1Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Priority?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact2Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Priority?: BoolFieldUpdateOperationsInput | boolean
+    employmentType?: NullableStringFieldUpdateOperationsInput | string | null
+    subDepartment?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    jobLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    functionalHead?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    zone?: NullableStringFieldUpdateOperationsInput | string | null
+    costCentre?: NullableStringFieldUpdateOperationsInput | string | null
+    businessUnit?: NullableStringFieldUpdateOperationsInput | string | null
+    probationPeriod?: NullableStringFieldUpdateOperationsInput | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: NullableStringFieldUpdateOperationsInput | string | null
+    workMode?: NullableStringFieldUpdateOperationsInput | string | null
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    secondLevelManager?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentHead?: NullableStringFieldUpdateOperationsInput | string | null
+    hrBusinessPartner?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentSource?: NullableStringFieldUpdateOperationsInput | string | null
+    referredBy?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentAgency?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    interviewDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDesignation?: NullableStringFieldUpdateOperationsInput | string | null
+    previousExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    totalExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    relevantExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    lastRemindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeMasterCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    fullName?: string | null
+    gender?: string | null
+    dateOfBirth?: Date | string | null
+    age?: number | null
+    bloodGroup?: string | null
+    maritalStatus?: string | null
+    nationality?: string | null
+    personalMobile?: string | null
+    personalEmail?: string | null
+    officialEmail?: string | null
+    aadhaarNumber?: string | null
+    panNumber?: string | null
+    drivingLicenseNumber?: string | null
+    passportNumber?: string | null
+    passportExpiryDate?: Date | string | null
+    currentAddressLine1?: string | null
+    currentAddressLine2?: string | null
+    currentCity?: string | null
+    currentState?: string | null
+    currentDistrict?: string | null
+    currentPincode?: string | null
+    currentCountry?: string | null
+    permanentAddressLine1?: string | null
+    permanentAddressLine2?: string | null
+    permanentCity?: string | null
+    permanentState?: string | null
+    permanentDistrict?: string | null
+    permanentPincode?: string | null
+    permanentCountry?: string | null
+    isPermanentSameAsCurrent?: boolean
+    emergencyContact1Name?: string | null
+    emergencyContact1Relation?: string | null
+    emergencyContact1Mobile?: string | null
+    emergencyContact1Alternate?: string | null
+    emergencyContact1Address?: string | null
+    emergencyContact1Email?: string | null
+    emergencyContact1Priority?: boolean
+    emergencyContact2Name?: string | null
+    emergencyContact2Relation?: string | null
+    emergencyContact2Mobile?: string | null
+    emergencyContact2Alternate?: string | null
+    emergencyContact2Address?: string | null
+    emergencyContact2Email?: string | null
+    emergencyContact2Priority?: boolean
+    employmentType?: string | null
+    subDepartment?: string | null
+    grade?: string | null
+    jobLevel?: string | null
+    functionalHead?: string | null
+    location?: string | null
+    zone?: string | null
+    costCentre?: string | null
+    businessUnit?: string | null
+    probationPeriod?: string | null
+    probationEndDate?: Date | string | null
+    confirmationDate?: Date | string | null
+    employmentCategory?: string | null
+    weeklyOff?: string | null
+    workMode?: string | null
+    companyName?: string | null
+    division?: string | null
+    region?: string | null
+    secondLevelManager?: string | null
+    departmentHead?: string | null
+    hrBusinessPartner?: string | null
+    recruitmentSource?: string | null
+    referredBy?: string | null
+    recruitmentAgency?: string | null
+    applicationDate?: Date | string | null
+    interviewDate?: Date | string | null
+    selectedDate?: Date | string | null
+    offerLetterDate?: Date | string | null
+    offerLetterNumber?: string | null
+    joiningLocation?: string | null
+    joiningDesignation?: string | null
+    previousExperienceYears?: string | null
+    totalExperienceYears?: string | null
+    relevantExperienceYears?: string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: number
+    isCompleted?: boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: string
+    verifiedBy?: string | null
+    verifiedAt?: Date | string | null
+    rejectionReason?: string | null
+    notes?: string | null
+    lastRemindedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeMasterUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    fullName?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
+    personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    officialEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    currentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    currentState?: NullableStringFieldUpdateOperationsInput | string | null
+    currentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    currentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentState?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isPermanentSameAsCurrent?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact1Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Priority?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact2Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Priority?: BoolFieldUpdateOperationsInput | boolean
+    employmentType?: NullableStringFieldUpdateOperationsInput | string | null
+    subDepartment?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    jobLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    functionalHead?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    zone?: NullableStringFieldUpdateOperationsInput | string | null
+    costCentre?: NullableStringFieldUpdateOperationsInput | string | null
+    businessUnit?: NullableStringFieldUpdateOperationsInput | string | null
+    probationPeriod?: NullableStringFieldUpdateOperationsInput | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: NullableStringFieldUpdateOperationsInput | string | null
+    workMode?: NullableStringFieldUpdateOperationsInput | string | null
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    secondLevelManager?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentHead?: NullableStringFieldUpdateOperationsInput | string | null
+    hrBusinessPartner?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentSource?: NullableStringFieldUpdateOperationsInput | string | null
+    referredBy?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentAgency?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    interviewDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDesignation?: NullableStringFieldUpdateOperationsInput | string | null
+    previousExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    totalExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    relevantExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    lastRemindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeMasterUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    fullName?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
+    personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    officialEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    currentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    currentState?: NullableStringFieldUpdateOperationsInput | string | null
+    currentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    currentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentState?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isPermanentSameAsCurrent?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact1Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Priority?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact2Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Priority?: BoolFieldUpdateOperationsInput | boolean
+    employmentType?: NullableStringFieldUpdateOperationsInput | string | null
+    subDepartment?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    jobLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    functionalHead?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    zone?: NullableStringFieldUpdateOperationsInput | string | null
+    costCentre?: NullableStringFieldUpdateOperationsInput | string | null
+    businessUnit?: NullableStringFieldUpdateOperationsInput | string | null
+    probationPeriod?: NullableStringFieldUpdateOperationsInput | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: NullableStringFieldUpdateOperationsInput | string | null
+    workMode?: NullableStringFieldUpdateOperationsInput | string | null
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    secondLevelManager?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentHead?: NullableStringFieldUpdateOperationsInput | string | null
+    hrBusinessPartner?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentSource?: NullableStringFieldUpdateOperationsInput | string | null
+    referredBy?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentAgency?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    interviewDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDesignation?: NullableStringFieldUpdateOperationsInput | string | null
+    previousExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    totalExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    relevantExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    lastRemindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -38078,6 +41482,7 @@ export namespace Prisma {
     phone?: SortOrder
     avatar?: SortOrder
     status?: SortOrder
+    customPermissions?: SortOrder
     lastLoginAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -38218,6 +41623,11 @@ export namespace Prisma {
   export type SalaryStructureNullableRelationFilter = {
     is?: SalaryStructureWhereInput | null
     isNot?: SalaryStructureWhereInput | null
+  }
+
+  export type EmployeeMasterNullableRelationFilter = {
+    is?: EmployeeMasterWhereInput | null
+    isNot?: EmployeeMasterWhereInput | null
   }
 
   export type EmployeeCountOrderByAggregateInput = {
@@ -39717,6 +43127,339 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type EmployeeMasterCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
+    fullName?: SortOrder
+    gender?: SortOrder
+    dateOfBirth?: SortOrder
+    age?: SortOrder
+    bloodGroup?: SortOrder
+    maritalStatus?: SortOrder
+    nationality?: SortOrder
+    personalMobile?: SortOrder
+    personalEmail?: SortOrder
+    officialEmail?: SortOrder
+    aadhaarNumber?: SortOrder
+    panNumber?: SortOrder
+    drivingLicenseNumber?: SortOrder
+    passportNumber?: SortOrder
+    passportExpiryDate?: SortOrder
+    currentAddressLine1?: SortOrder
+    currentAddressLine2?: SortOrder
+    currentCity?: SortOrder
+    currentState?: SortOrder
+    currentDistrict?: SortOrder
+    currentPincode?: SortOrder
+    currentCountry?: SortOrder
+    permanentAddressLine1?: SortOrder
+    permanentAddressLine2?: SortOrder
+    permanentCity?: SortOrder
+    permanentState?: SortOrder
+    permanentDistrict?: SortOrder
+    permanentPincode?: SortOrder
+    permanentCountry?: SortOrder
+    isPermanentSameAsCurrent?: SortOrder
+    emergencyContact1Name?: SortOrder
+    emergencyContact1Relation?: SortOrder
+    emergencyContact1Mobile?: SortOrder
+    emergencyContact1Alternate?: SortOrder
+    emergencyContact1Address?: SortOrder
+    emergencyContact1Email?: SortOrder
+    emergencyContact1Priority?: SortOrder
+    emergencyContact2Name?: SortOrder
+    emergencyContact2Relation?: SortOrder
+    emergencyContact2Mobile?: SortOrder
+    emergencyContact2Alternate?: SortOrder
+    emergencyContact2Address?: SortOrder
+    emergencyContact2Email?: SortOrder
+    emergencyContact2Priority?: SortOrder
+    employmentType?: SortOrder
+    subDepartment?: SortOrder
+    grade?: SortOrder
+    jobLevel?: SortOrder
+    functionalHead?: SortOrder
+    location?: SortOrder
+    zone?: SortOrder
+    costCentre?: SortOrder
+    businessUnit?: SortOrder
+    probationPeriod?: SortOrder
+    probationEndDate?: SortOrder
+    confirmationDate?: SortOrder
+    employmentCategory?: SortOrder
+    weeklyOff?: SortOrder
+    workMode?: SortOrder
+    companyName?: SortOrder
+    division?: SortOrder
+    region?: SortOrder
+    secondLevelManager?: SortOrder
+    departmentHead?: SortOrder
+    hrBusinessPartner?: SortOrder
+    recruitmentSource?: SortOrder
+    referredBy?: SortOrder
+    recruitmentAgency?: SortOrder
+    applicationDate?: SortOrder
+    interviewDate?: SortOrder
+    selectedDate?: SortOrder
+    offerLetterDate?: SortOrder
+    offerLetterNumber?: SortOrder
+    joiningLocation?: SortOrder
+    joiningDesignation?: SortOrder
+    previousExperienceYears?: SortOrder
+    totalExperienceYears?: SortOrder
+    relevantExperienceYears?: SortOrder
+    joiningDocuments?: SortOrder
+    educationList?: SortOrder
+    certificationsList?: SortOrder
+    previousEmployments?: SortOrder
+    completionPercentage?: SortOrder
+    isCompleted?: SortOrder
+    pendingItems?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedBy?: SortOrder
+    verifiedAt?: SortOrder
+    rejectionReason?: SortOrder
+    notes?: SortOrder
+    lastRemindedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeMasterAvgOrderByAggregateInput = {
+    age?: SortOrder
+    completionPercentage?: SortOrder
+  }
+
+  export type EmployeeMasterMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
+    fullName?: SortOrder
+    gender?: SortOrder
+    dateOfBirth?: SortOrder
+    age?: SortOrder
+    bloodGroup?: SortOrder
+    maritalStatus?: SortOrder
+    nationality?: SortOrder
+    personalMobile?: SortOrder
+    personalEmail?: SortOrder
+    officialEmail?: SortOrder
+    aadhaarNumber?: SortOrder
+    panNumber?: SortOrder
+    drivingLicenseNumber?: SortOrder
+    passportNumber?: SortOrder
+    passportExpiryDate?: SortOrder
+    currentAddressLine1?: SortOrder
+    currentAddressLine2?: SortOrder
+    currentCity?: SortOrder
+    currentState?: SortOrder
+    currentDistrict?: SortOrder
+    currentPincode?: SortOrder
+    currentCountry?: SortOrder
+    permanentAddressLine1?: SortOrder
+    permanentAddressLine2?: SortOrder
+    permanentCity?: SortOrder
+    permanentState?: SortOrder
+    permanentDistrict?: SortOrder
+    permanentPincode?: SortOrder
+    permanentCountry?: SortOrder
+    isPermanentSameAsCurrent?: SortOrder
+    emergencyContact1Name?: SortOrder
+    emergencyContact1Relation?: SortOrder
+    emergencyContact1Mobile?: SortOrder
+    emergencyContact1Alternate?: SortOrder
+    emergencyContact1Address?: SortOrder
+    emergencyContact1Email?: SortOrder
+    emergencyContact1Priority?: SortOrder
+    emergencyContact2Name?: SortOrder
+    emergencyContact2Relation?: SortOrder
+    emergencyContact2Mobile?: SortOrder
+    emergencyContact2Alternate?: SortOrder
+    emergencyContact2Address?: SortOrder
+    emergencyContact2Email?: SortOrder
+    emergencyContact2Priority?: SortOrder
+    employmentType?: SortOrder
+    subDepartment?: SortOrder
+    grade?: SortOrder
+    jobLevel?: SortOrder
+    functionalHead?: SortOrder
+    location?: SortOrder
+    zone?: SortOrder
+    costCentre?: SortOrder
+    businessUnit?: SortOrder
+    probationPeriod?: SortOrder
+    probationEndDate?: SortOrder
+    confirmationDate?: SortOrder
+    employmentCategory?: SortOrder
+    weeklyOff?: SortOrder
+    workMode?: SortOrder
+    companyName?: SortOrder
+    division?: SortOrder
+    region?: SortOrder
+    secondLevelManager?: SortOrder
+    departmentHead?: SortOrder
+    hrBusinessPartner?: SortOrder
+    recruitmentSource?: SortOrder
+    referredBy?: SortOrder
+    recruitmentAgency?: SortOrder
+    applicationDate?: SortOrder
+    interviewDate?: SortOrder
+    selectedDate?: SortOrder
+    offerLetterDate?: SortOrder
+    offerLetterNumber?: SortOrder
+    joiningLocation?: SortOrder
+    joiningDesignation?: SortOrder
+    previousExperienceYears?: SortOrder
+    totalExperienceYears?: SortOrder
+    relevantExperienceYears?: SortOrder
+    completionPercentage?: SortOrder
+    isCompleted?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedBy?: SortOrder
+    verifiedAt?: SortOrder
+    rejectionReason?: SortOrder
+    notes?: SortOrder
+    lastRemindedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeMasterMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    firstName?: SortOrder
+    middleName?: SortOrder
+    lastName?: SortOrder
+    fullName?: SortOrder
+    gender?: SortOrder
+    dateOfBirth?: SortOrder
+    age?: SortOrder
+    bloodGroup?: SortOrder
+    maritalStatus?: SortOrder
+    nationality?: SortOrder
+    personalMobile?: SortOrder
+    personalEmail?: SortOrder
+    officialEmail?: SortOrder
+    aadhaarNumber?: SortOrder
+    panNumber?: SortOrder
+    drivingLicenseNumber?: SortOrder
+    passportNumber?: SortOrder
+    passportExpiryDate?: SortOrder
+    currentAddressLine1?: SortOrder
+    currentAddressLine2?: SortOrder
+    currentCity?: SortOrder
+    currentState?: SortOrder
+    currentDistrict?: SortOrder
+    currentPincode?: SortOrder
+    currentCountry?: SortOrder
+    permanentAddressLine1?: SortOrder
+    permanentAddressLine2?: SortOrder
+    permanentCity?: SortOrder
+    permanentState?: SortOrder
+    permanentDistrict?: SortOrder
+    permanentPincode?: SortOrder
+    permanentCountry?: SortOrder
+    isPermanentSameAsCurrent?: SortOrder
+    emergencyContact1Name?: SortOrder
+    emergencyContact1Relation?: SortOrder
+    emergencyContact1Mobile?: SortOrder
+    emergencyContact1Alternate?: SortOrder
+    emergencyContact1Address?: SortOrder
+    emergencyContact1Email?: SortOrder
+    emergencyContact1Priority?: SortOrder
+    emergencyContact2Name?: SortOrder
+    emergencyContact2Relation?: SortOrder
+    emergencyContact2Mobile?: SortOrder
+    emergencyContact2Alternate?: SortOrder
+    emergencyContact2Address?: SortOrder
+    emergencyContact2Email?: SortOrder
+    emergencyContact2Priority?: SortOrder
+    employmentType?: SortOrder
+    subDepartment?: SortOrder
+    grade?: SortOrder
+    jobLevel?: SortOrder
+    functionalHead?: SortOrder
+    location?: SortOrder
+    zone?: SortOrder
+    costCentre?: SortOrder
+    businessUnit?: SortOrder
+    probationPeriod?: SortOrder
+    probationEndDate?: SortOrder
+    confirmationDate?: SortOrder
+    employmentCategory?: SortOrder
+    weeklyOff?: SortOrder
+    workMode?: SortOrder
+    companyName?: SortOrder
+    division?: SortOrder
+    region?: SortOrder
+    secondLevelManager?: SortOrder
+    departmentHead?: SortOrder
+    hrBusinessPartner?: SortOrder
+    recruitmentSource?: SortOrder
+    referredBy?: SortOrder
+    recruitmentAgency?: SortOrder
+    applicationDate?: SortOrder
+    interviewDate?: SortOrder
+    selectedDate?: SortOrder
+    offerLetterDate?: SortOrder
+    offerLetterNumber?: SortOrder
+    joiningLocation?: SortOrder
+    joiningDesignation?: SortOrder
+    previousExperienceYears?: SortOrder
+    totalExperienceYears?: SortOrder
+    relevantExperienceYears?: SortOrder
+    completionPercentage?: SortOrder
+    isCompleted?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedBy?: SortOrder
+    verifiedAt?: SortOrder
+    rejectionReason?: SortOrder
+    notes?: SortOrder
+    lastRemindedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeMasterSumOrderByAggregateInput = {
+    age?: SortOrder
+    completionPercentage?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
   export type UserCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -41015,6 +44758,12 @@ export namespace Prisma {
     connect?: EmployeeLifecycleEventWhereUniqueInput | EmployeeLifecycleEventWhereUniqueInput[]
   }
 
+  export type EmployeeMasterCreateNestedOneWithoutEmployeeInput = {
+    create?: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: EmployeeMasterCreateOrConnectWithoutEmployeeInput
+    connect?: EmployeeMasterWhereUniqueInput
+  }
+
   export type AttendanceUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -41089,6 +44838,12 @@ export namespace Prisma {
     connectOrCreate?: EmployeeLifecycleEventCreateOrConnectWithoutEmployeeInput | EmployeeLifecycleEventCreateOrConnectWithoutEmployeeInput[]
     createMany?: EmployeeLifecycleEventCreateManyEmployeeInputEnvelope
     connect?: EmployeeLifecycleEventWhereUniqueInput | EmployeeLifecycleEventWhereUniqueInput[]
+  }
+
+  export type EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput = {
+    create?: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: EmployeeMasterCreateOrConnectWithoutEmployeeInput
+    connect?: EmployeeMasterWhereUniqueInput
   }
 
   export type CompanyUpdateOneRequiredWithoutEmployeesNestedInput = {
@@ -41307,6 +45062,16 @@ export namespace Prisma {
     deleteMany?: EmployeeLifecycleEventScalarWhereInput | EmployeeLifecycleEventScalarWhereInput[]
   }
 
+  export type EmployeeMasterUpdateOneWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: EmployeeMasterCreateOrConnectWithoutEmployeeInput
+    upsert?: EmployeeMasterUpsertWithoutEmployeeInput
+    disconnect?: EmployeeMasterWhereInput | boolean
+    delete?: EmployeeMasterWhereInput | boolean
+    connect?: EmployeeMasterWhereUniqueInput
+    update?: XOR<XOR<EmployeeMasterUpdateToOneWithWhereWithoutEmployeeInput, EmployeeMasterUpdateWithoutEmployeeInput>, EmployeeMasterUncheckedUpdateWithoutEmployeeInput>
+  }
+
   export type AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -41455,6 +45220,16 @@ export namespace Prisma {
     update?: EmployeeLifecycleEventUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeLifecycleEventUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: EmployeeLifecycleEventUpdateManyWithWhereWithoutEmployeeInput | EmployeeLifecycleEventUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: EmployeeLifecycleEventScalarWhereInput | EmployeeLifecycleEventScalarWhereInput[]
+  }
+
+  export type EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: EmployeeMasterCreateOrConnectWithoutEmployeeInput
+    upsert?: EmployeeMasterUpsertWithoutEmployeeInput
+    disconnect?: EmployeeMasterWhereInput | boolean
+    delete?: EmployeeMasterWhereInput | boolean
+    connect?: EmployeeMasterWhereUniqueInput
+    update?: XOR<XOR<EmployeeMasterUpdateToOneWithWhereWithoutEmployeeInput, EmployeeMasterUpdateWithoutEmployeeInput>, EmployeeMasterUncheckedUpdateWithoutEmployeeInput>
   }
 
   export type CompanyCreateNestedOneWithoutAttendancesInput = {
@@ -42329,6 +46104,28 @@ export namespace Prisma {
     deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
   }
 
+  export type EmployeeCreateNestedOneWithoutMasterInput = {
+    create?: XOR<EmployeeCreateWithoutMasterInput, EmployeeUncheckedCreateWithoutMasterInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutMasterInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutMasterNestedInput = {
+    create?: XOR<EmployeeCreateWithoutMasterInput, EmployeeUncheckedCreateWithoutMasterInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutMasterInput
+    upsert?: EmployeeUpsertWithoutMasterInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutMasterInput, EmployeeUpdateWithoutMasterInput>, EmployeeUncheckedUpdateWithoutMasterInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -42568,6 +46365,22 @@ export namespace Prisma {
     _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
   export type UserCreateWithoutCompanyInput = {
     id?: string
     name: string
@@ -42576,6 +46389,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42594,6 +46408,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42654,6 +46469,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCompanyInput = {
@@ -42698,6 +46514,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCompanyInput = {
@@ -43591,6 +47408,7 @@ export namespace Prisma {
     phone?: StringNullableFilter<"User"> | string | null
     avatar?: StringNullableFilter<"User"> | string | null
     status?: StringFilter<"User"> | string
+    customPermissions?: JsonNullableFilter<"User">
     lastLoginAt?: DateTimeNullableFilter<"User"> | Date | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -44358,6 +48176,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44376,6 +48195,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44541,6 +48361,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -44585,6 +48406,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -44797,6 +48619,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -44841,6 +48664,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type AuditLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -44993,6 +48817,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDepartmentRelInput = {
@@ -45037,6 +48862,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDepartmentRelInput = {
@@ -45261,6 +49087,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45280,6 +49107,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -45998,6 +49826,213 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EmployeeMasterCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    fullName?: string | null
+    gender?: string | null
+    dateOfBirth?: Date | string | null
+    age?: number | null
+    bloodGroup?: string | null
+    maritalStatus?: string | null
+    nationality?: string | null
+    personalMobile?: string | null
+    personalEmail?: string | null
+    officialEmail?: string | null
+    aadhaarNumber?: string | null
+    panNumber?: string | null
+    drivingLicenseNumber?: string | null
+    passportNumber?: string | null
+    passportExpiryDate?: Date | string | null
+    currentAddressLine1?: string | null
+    currentAddressLine2?: string | null
+    currentCity?: string | null
+    currentState?: string | null
+    currentDistrict?: string | null
+    currentPincode?: string | null
+    currentCountry?: string | null
+    permanentAddressLine1?: string | null
+    permanentAddressLine2?: string | null
+    permanentCity?: string | null
+    permanentState?: string | null
+    permanentDistrict?: string | null
+    permanentPincode?: string | null
+    permanentCountry?: string | null
+    isPermanentSameAsCurrent?: boolean
+    emergencyContact1Name?: string | null
+    emergencyContact1Relation?: string | null
+    emergencyContact1Mobile?: string | null
+    emergencyContact1Alternate?: string | null
+    emergencyContact1Address?: string | null
+    emergencyContact1Email?: string | null
+    emergencyContact1Priority?: boolean
+    emergencyContact2Name?: string | null
+    emergencyContact2Relation?: string | null
+    emergencyContact2Mobile?: string | null
+    emergencyContact2Alternate?: string | null
+    emergencyContact2Address?: string | null
+    emergencyContact2Email?: string | null
+    emergencyContact2Priority?: boolean
+    employmentType?: string | null
+    subDepartment?: string | null
+    grade?: string | null
+    jobLevel?: string | null
+    functionalHead?: string | null
+    location?: string | null
+    zone?: string | null
+    costCentre?: string | null
+    businessUnit?: string | null
+    probationPeriod?: string | null
+    probationEndDate?: Date | string | null
+    confirmationDate?: Date | string | null
+    employmentCategory?: string | null
+    weeklyOff?: string | null
+    workMode?: string | null
+    companyName?: string | null
+    division?: string | null
+    region?: string | null
+    secondLevelManager?: string | null
+    departmentHead?: string | null
+    hrBusinessPartner?: string | null
+    recruitmentSource?: string | null
+    referredBy?: string | null
+    recruitmentAgency?: string | null
+    applicationDate?: Date | string | null
+    interviewDate?: Date | string | null
+    selectedDate?: Date | string | null
+    offerLetterDate?: Date | string | null
+    offerLetterNumber?: string | null
+    joiningLocation?: string | null
+    joiningDesignation?: string | null
+    previousExperienceYears?: string | null
+    totalExperienceYears?: string | null
+    relevantExperienceYears?: string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: number
+    isCompleted?: boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: string
+    verifiedBy?: string | null
+    verifiedAt?: Date | string | null
+    rejectionReason?: string | null
+    notes?: string | null
+    lastRemindedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeMasterUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    firstName?: string | null
+    middleName?: string | null
+    lastName?: string | null
+    fullName?: string | null
+    gender?: string | null
+    dateOfBirth?: Date | string | null
+    age?: number | null
+    bloodGroup?: string | null
+    maritalStatus?: string | null
+    nationality?: string | null
+    personalMobile?: string | null
+    personalEmail?: string | null
+    officialEmail?: string | null
+    aadhaarNumber?: string | null
+    panNumber?: string | null
+    drivingLicenseNumber?: string | null
+    passportNumber?: string | null
+    passportExpiryDate?: Date | string | null
+    currentAddressLine1?: string | null
+    currentAddressLine2?: string | null
+    currentCity?: string | null
+    currentState?: string | null
+    currentDistrict?: string | null
+    currentPincode?: string | null
+    currentCountry?: string | null
+    permanentAddressLine1?: string | null
+    permanentAddressLine2?: string | null
+    permanentCity?: string | null
+    permanentState?: string | null
+    permanentDistrict?: string | null
+    permanentPincode?: string | null
+    permanentCountry?: string | null
+    isPermanentSameAsCurrent?: boolean
+    emergencyContact1Name?: string | null
+    emergencyContact1Relation?: string | null
+    emergencyContact1Mobile?: string | null
+    emergencyContact1Alternate?: string | null
+    emergencyContact1Address?: string | null
+    emergencyContact1Email?: string | null
+    emergencyContact1Priority?: boolean
+    emergencyContact2Name?: string | null
+    emergencyContact2Relation?: string | null
+    emergencyContact2Mobile?: string | null
+    emergencyContact2Alternate?: string | null
+    emergencyContact2Address?: string | null
+    emergencyContact2Email?: string | null
+    emergencyContact2Priority?: boolean
+    employmentType?: string | null
+    subDepartment?: string | null
+    grade?: string | null
+    jobLevel?: string | null
+    functionalHead?: string | null
+    location?: string | null
+    zone?: string | null
+    costCentre?: string | null
+    businessUnit?: string | null
+    probationPeriod?: string | null
+    probationEndDate?: Date | string | null
+    confirmationDate?: Date | string | null
+    employmentCategory?: string | null
+    weeklyOff?: string | null
+    workMode?: string | null
+    companyName?: string | null
+    division?: string | null
+    region?: string | null
+    secondLevelManager?: string | null
+    departmentHead?: string | null
+    hrBusinessPartner?: string | null
+    recruitmentSource?: string | null
+    referredBy?: string | null
+    recruitmentAgency?: string | null
+    applicationDate?: Date | string | null
+    interviewDate?: Date | string | null
+    selectedDate?: Date | string | null
+    offerLetterDate?: Date | string | null
+    offerLetterNumber?: string | null
+    joiningLocation?: string | null
+    joiningDesignation?: string | null
+    previousExperienceYears?: string | null
+    totalExperienceYears?: string | null
+    relevantExperienceYears?: string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: number
+    isCompleted?: boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: string
+    verifiedBy?: string | null
+    verifiedAt?: Date | string | null
+    rejectionReason?: string | null
+    notes?: string | null
+    lastRemindedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeMasterCreateOrConnectWithoutEmployeeInput = {
+    where: EmployeeMasterWhereUniqueInput
+    create: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
+  }
+
   export type CompanyUpsertWithoutEmployeesInput = {
     update: XOR<CompanyUpdateWithoutEmployeesInput, CompanyUncheckedUpdateWithoutEmployeesInput>
     create: XOR<CompanyCreateWithoutEmployeesInput, CompanyUncheckedCreateWithoutEmployeesInput>
@@ -46088,6 +50123,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46107,6 +50143,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -46550,6 +50587,219 @@ export namespace Prisma {
     data: XOR<EmployeeLifecycleEventUpdateManyMutationInput, EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeInput>
   }
 
+  export type EmployeeMasterUpsertWithoutEmployeeInput = {
+    update: XOR<EmployeeMasterUpdateWithoutEmployeeInput, EmployeeMasterUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
+    where?: EmployeeMasterWhereInput
+  }
+
+  export type EmployeeMasterUpdateToOneWithWhereWithoutEmployeeInput = {
+    where?: EmployeeMasterWhereInput
+    data: XOR<EmployeeMasterUpdateWithoutEmployeeInput, EmployeeMasterUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type EmployeeMasterUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    fullName?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
+    personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    officialEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    currentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    currentState?: NullableStringFieldUpdateOperationsInput | string | null
+    currentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    currentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentState?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isPermanentSameAsCurrent?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact1Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Priority?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact2Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Priority?: BoolFieldUpdateOperationsInput | boolean
+    employmentType?: NullableStringFieldUpdateOperationsInput | string | null
+    subDepartment?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    jobLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    functionalHead?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    zone?: NullableStringFieldUpdateOperationsInput | string | null
+    costCentre?: NullableStringFieldUpdateOperationsInput | string | null
+    businessUnit?: NullableStringFieldUpdateOperationsInput | string | null
+    probationPeriod?: NullableStringFieldUpdateOperationsInput | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: NullableStringFieldUpdateOperationsInput | string | null
+    workMode?: NullableStringFieldUpdateOperationsInput | string | null
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    secondLevelManager?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentHead?: NullableStringFieldUpdateOperationsInput | string | null
+    hrBusinessPartner?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentSource?: NullableStringFieldUpdateOperationsInput | string | null
+    referredBy?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentAgency?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    interviewDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDesignation?: NullableStringFieldUpdateOperationsInput | string | null
+    previousExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    totalExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    relevantExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    lastRemindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeMasterUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    firstName?: NullableStringFieldUpdateOperationsInput | string | null
+    middleName?: NullableStringFieldUpdateOperationsInput | string | null
+    lastName?: NullableStringFieldUpdateOperationsInput | string | null
+    fullName?: NullableStringFieldUpdateOperationsInput | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    nationality?: NullableStringFieldUpdateOperationsInput | string | null
+    personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
+    personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    officialEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    passportExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    currentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    currentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    currentState?: NullableStringFieldUpdateOperationsInput | string | null
+    currentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    currentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    currentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine1?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentAddressLine2?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCity?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentState?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentPincode?: NullableStringFieldUpdateOperationsInput | string | null
+    permanentCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    isPermanentSameAsCurrent?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact1Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact1Priority?: BoolFieldUpdateOperationsInput | boolean
+    emergencyContact2Name?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Relation?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Mobile?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Alternate?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Address?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Email?: NullableStringFieldUpdateOperationsInput | string | null
+    emergencyContact2Priority?: BoolFieldUpdateOperationsInput | boolean
+    employmentType?: NullableStringFieldUpdateOperationsInput | string | null
+    subDepartment?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    jobLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    functionalHead?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    zone?: NullableStringFieldUpdateOperationsInput | string | null
+    costCentre?: NullableStringFieldUpdateOperationsInput | string | null
+    businessUnit?: NullableStringFieldUpdateOperationsInput | string | null
+    probationPeriod?: NullableStringFieldUpdateOperationsInput | string | null
+    probationEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    confirmationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employmentCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    weeklyOff?: NullableStringFieldUpdateOperationsInput | string | null
+    workMode?: NullableStringFieldUpdateOperationsInput | string | null
+    companyName?: NullableStringFieldUpdateOperationsInput | string | null
+    division?: NullableStringFieldUpdateOperationsInput | string | null
+    region?: NullableStringFieldUpdateOperationsInput | string | null
+    secondLevelManager?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentHead?: NullableStringFieldUpdateOperationsInput | string | null
+    hrBusinessPartner?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentSource?: NullableStringFieldUpdateOperationsInput | string | null
+    referredBy?: NullableStringFieldUpdateOperationsInput | string | null
+    recruitmentAgency?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    interviewDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    selectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    offerLetterNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDesignation?: NullableStringFieldUpdateOperationsInput | string | null
+    previousExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    totalExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    relevantExperienceYears?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDocuments?: NullableJsonNullValueInput | InputJsonValue
+    educationList?: NullableJsonNullValueInput | InputJsonValue
+    certificationsList?: NullableJsonNullValueInput | InputJsonValue
+    previousEmployments?: NullableJsonNullValueInput | InputJsonValue
+    completionPercentage?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
+    pendingItems?: NullableJsonNullValueInput | InputJsonValue
+    verificationStatus?: StringFieldUpdateOperationsInput | string
+    verifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    lastRemindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CompanyCreateWithoutAttendancesInput = {
     id?: string
     name: string
@@ -46657,6 +50907,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancesInput = {
@@ -46701,6 +50952,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancesInput = {
@@ -46832,6 +51084,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancesInput = {
@@ -46876,6 +51129,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeaveBalancesInput = {
@@ -46985,6 +51239,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
@@ -47029,6 +51284,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveBalancesInput = {
@@ -47160,6 +51416,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -47204,6 +51461,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeavesInput = {
@@ -47313,6 +51571,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
@@ -47357,6 +51616,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveRequestsInput = {
@@ -47488,6 +51748,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -47532,6 +51793,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutPayslipsInput = {
@@ -47641,6 +51903,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayslipsInput = {
@@ -47685,6 +51948,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayslipsInput = {
@@ -47842,6 +52106,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
@@ -47886,6 +52151,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutPayslipInput = {
@@ -48023,6 +52289,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryStructureInput = {
@@ -48067,6 +52334,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryStructureInput = {
@@ -48198,6 +52466,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryStructureInput = {
@@ -48242,6 +52511,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLoansInput = {
@@ -48351,6 +52621,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLoansInput = {
@@ -48395,6 +52666,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLoansInput = {
@@ -48552,6 +52824,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLoansInput = {
@@ -48596,6 +52869,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutLoanInput = {
@@ -49371,6 +53645,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutExpensesInput = {
@@ -49415,6 +53690,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutExpensesInput = {
@@ -49546,6 +53822,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutExpensesInput = {
@@ -49590,6 +53867,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutAssetsInput = {
@@ -49699,6 +53977,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssetsInput = {
@@ -49743,6 +54022,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssetsInput = {
@@ -49874,6 +54154,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssetsInput = {
@@ -49918,6 +54199,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutTasksInput = {
@@ -50027,6 +54309,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedTasksInput = {
@@ -50071,6 +54354,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedTasksInput = {
@@ -50228,6 +54512,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedTasksInput = {
@@ -50272,6 +54557,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type SubtaskUpsertWithWhereUniqueWithoutTaskInput = {
@@ -50463,6 +54749,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -50482,6 +54769,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -50584,6 +54872,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50603,6 +54892,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50717,6 +55007,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBranchRelInput = {
@@ -50761,6 +55052,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBranchRelInput = {
@@ -50967,6 +55259,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutWorkingSiteRelInput = {
@@ -51011,6 +55304,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutWorkingSiteRelInput = {
@@ -51252,6 +55546,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDesignationRelInput = {
@@ -51296,6 +55591,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDesignationRelInput = {
@@ -51543,6 +55839,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDocumentsInput = {
@@ -51587,6 +55884,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDocumentsInput = {
@@ -51718,6 +56016,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDocumentsInput = {
@@ -51762,6 +56061,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLifecycleEventsInput = {
@@ -51871,6 +56171,7 @@ export namespace Prisma {
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLifecycleEventsInput = {
@@ -51915,6 +56216,7 @@ export namespace Prisma {
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLifecycleEventsInput = {
@@ -52046,6 +56348,7 @@ export namespace Prisma {
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -52090,6 +56393,7 @@ export namespace Prisma {
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type UserCreateWithoutPreferenceInput = {
@@ -52100,6 +56404,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -52119,6 +56424,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -52150,6 +56456,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52169,6 +56476,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52283,6 +56591,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutShiftRelInput = {
@@ -52327,6 +56636,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutShiftRelInput = {
@@ -52426,6 +56736,202 @@ export namespace Prisma {
     data: XOR<EmployeeUpdateManyMutationInput, EmployeeUncheckedUpdateManyWithoutShiftRelInput>
   }
 
+  export type EmployeeCreateWithoutMasterInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutMasterInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutMasterInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutMasterInput, EmployeeUncheckedCreateWithoutMasterInput>
+  }
+
+  export type EmployeeUpsertWithoutMasterInput = {
+    update: XOR<EmployeeUpdateWithoutMasterInput, EmployeeUncheckedUpdateWithoutMasterInput>
+    create: XOR<EmployeeCreateWithoutMasterInput, EmployeeUncheckedCreateWithoutMasterInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutMasterInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutMasterInput, EmployeeUncheckedUpdateWithoutMasterInput>
+  }
+
+  export type EmployeeUpdateWithoutMasterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutMasterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
   export type UserCreateManyCompanyInput = {
     id?: string
     roleId: number
@@ -52435,6 +56941,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -52802,6 +57309,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52820,6 +57328,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52837,6 +57346,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -52884,6 +57394,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCompanyInput = {
@@ -52928,6 +57439,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutCompanyInput = {
@@ -53955,6 +58467,7 @@ export namespace Prisma {
     phone?: string | null
     avatar?: string | null
     status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -53968,6 +58481,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -53986,6 +58500,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54003,6 +58518,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     avatar?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
     lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54135,6 +58651,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDepartmentRelInput = {
@@ -54179,6 +58696,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDepartmentRelInput = {
@@ -55221,6 +59739,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBranchRelInput = {
@@ -55265,6 +59784,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutBranchRelInput = {
@@ -55375,6 +59895,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutWorkingSiteRelInput = {
@@ -55419,6 +59940,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutWorkingSiteRelInput = {
@@ -55529,6 +60051,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDesignationRelInput = {
@@ -55573,6 +60096,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDesignationRelInput = {
@@ -55683,6 +60207,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutShiftRelInput = {
@@ -55727,6 +60252,7 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutShiftRelInput = {
@@ -55923,6 +60449,10 @@ export namespace Prisma {
      * @deprecated Use ShiftDefaultArgs instead
      */
     export type ShiftArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShiftDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use EmployeeMasterDefaultArgs instead
+     */
+    export type EmployeeMasterArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = EmployeeMasterDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

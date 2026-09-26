@@ -140,8 +140,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         };
       case 'admin_suite':
         return {
-          title: 'Super Admin Center & RBAC',
-          subtitle: 'User access provisioning, role permissions matrix, security audit log, and org structure.',
+          title: activeRole === 'hr_manager' ? 'User Roles & Permissions Management' : 'Super Admin Center & RBAC',
+          subtitle:
+            activeRole === 'hr_manager'
+              ? 'Grant HR Manager and Super Admin rights, configure module privileges, and manage user accounts.'
+              : 'User access provisioning, role permissions matrix, security audit log, and org structure.',
         };
       case 'settings':
         return {

@@ -97,6 +97,7 @@ export const authenticate = async (req, res, next) => {
             avatar: user.avatar,
             phone: user.phone,
             status: user.status,
+            customPermissions: user.customPermissions || null,
             employee: user.employee
                 ? {
                     id: user.employee.id,

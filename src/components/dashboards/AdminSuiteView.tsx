@@ -29,18 +29,22 @@ import {
   UserCheck,
   Building,
   Key,
+  ShieldCheck,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 export const AdminSuiteView: React.FC = () => {
-  const { currentUser, showToast, setModalState } = useHRMS();
+  const { currentUser, activeRole, showToast, setModalState } = useHRMS();
   const [activeTab, setActiveTab] = useState<'users' | 'hierarchy' | 'exits' | 'audit' | 'settings'>('users');
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [selectedUserForRole, setSelectedUserForRole] = useState<any | null>(null);
+  const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 
   // Live Users state populated with master employees
   const [users, setUsers] = useState<any[]>(() =>
@@ -526,17 +530,20 @@ export const AdminSuiteView: React.FC = () => {
                     <th className="pb-3">Department & Designation</th>
                     <th className="pb-3">Access Status</th>
                     <th className="pb-3">Last Active</th>
-                    <th className="pb-3 text-right pr-2">Revoke / Restore Access</th>
+                    <th className="pb-3 text-right pr-2">Manage Rights & Access</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredUsers.map((user) => {
                     const isActive = user.status === 'active';
+                    const userRoleKey = user.role?.name || user.role_name || user.role;
+                    const hasCustomPerms = user.custom_permissions && Object.keys(user.custom_permissions).some(k => user.custom_permissions[k]);
+
                     return (
                       <tr key={user.id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="py-3.5 pl-2">
                           <div className="flex items-center gap-2.5">
-                            <img src={user.avatar} alt={user.name} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
+                            <img src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'} alt={user.name} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
                             <div>
                               <p className="font-bold text-primaryText leading-tight">{user.name}</p>
                               <p className="text-[10px] text-slate-400 font-mono">{user.email}</p>
@@ -544,23 +551,31 @@ export const AdminSuiteView: React.FC = () => {
                           </div>
                         </td>
                         <td className="py-3.5">
-                          <span
-                            className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
-                              user.role?.name === 'super_admin'
-                                ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                                : user.role?.name === 'hr_manager'
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                : user.role?.name === 'department_manager'
-                                ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                                : 'bg-slate-100 text-slate-700'
-                            }`}
-                          >
-                            {user.role?.display_name || user.role?.name}
-                          </span>
+                          <div className="flex flex-col gap-1 items-start">
+                            <span
+                              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                                userRoleKey === 'super_admin'
+                                  ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                                  : userRoleKey === 'hr_manager'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : userRoleKey === 'department_manager'
+                                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                                  : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {user.role?.display_name || user.role_display || userRoleKey}
+                            </span>
+                            {hasCustomPerms && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center gap-1">
+                                <ShieldCheck className="w-2.5 h-2.5" />
+                                {Object.values(user.custom_permissions).filter(Boolean).length} Module Rights
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-3.5">
-                          <p className="font-semibold text-slate-700">{user.employee?.designation || 'Staff Member'}</p>
-                          <p className="text-[10px] text-slate-400">{user.employee?.department || 'Operations'}</p>
+                          <p className="font-semibold text-slate-700">{user.employee?.designation || user.designation || 'Staff Member'}</p>
+                          <p className="text-[10px] text-slate-400">{user.employee?.department || user.department || 'Operations'}</p>
                         </td>
                         <td className="py-3.5">
                           <Badge variant={isActive ? 'success' : 'error'} dot>
@@ -571,28 +586,42 @@ export const AdminSuiteView: React.FC = () => {
                           {user.last_login_at || 'Recently'}
                         </td>
                         <td className="py-3.5 text-right pr-2">
-                          {user.id === currentUser.id ? (
-                            <span className="text-[10px] font-bold text-slate-400 italic">Current Session</span>
-                          ) : (
+                          <div className="flex items-center justify-end gap-1.5">
                             <button
-                              onClick={() => handleToggleAccess(user)}
-                              className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 ml-auto cursor-pointer ${
-                                isActive
-                                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-                                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
-                              }`}
+                              onClick={() => {
+                                setSelectedUserForRole(user);
+                                setIsRoleModalOpen(true);
+                              }}
+                              className="px-2.5 py-1.5 rounded-xl font-bold text-xs bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                              title="Assign HR, Super Admin, or custom module rights"
                             >
-                              {isActive ? (
-                                <>
-                                  <Lock className="w-3.5 h-3.5" /> Revoke Access
-                                </>
-                              ) : (
-                                <>
-                                  <Unlock className="w-3.5 h-3.5" /> Restore Access
-                                </>
-                              )}
+                              <Key className="w-3.5 h-3.5" />
+                              <span>Manage Rights</span>
                             </button>
-                          )}
+
+                            {user.id === currentUser.id ? (
+                              <span className="text-[10px] font-bold text-slate-400 italic px-2">Current</span>
+                            ) : (
+                              <button
+                                onClick={() => handleToggleAccess(user)}
+                                className={`px-2.5 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+                                  isActive
+                                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
+                                }`}
+                              >
+                                {isActive ? (
+                                  <>
+                                    <Lock className="w-3.5 h-3.5" /> Revoke
+                                  </>
+                                ) : (
+                                  <>
+                                    <Unlock className="w-3.5 h-3.5" /> Restore
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -929,6 +958,33 @@ export const AdminSuiteView: React.FC = () => {
           </div>
         </Card>
       )}
+
+      {/* Role & Permissions Assignment Modal */}
+      <ManageUserRoleModal
+        isOpen={isRoleModalOpen}
+        onClose={() => {
+          setIsRoleModalOpen(false);
+          setSelectedUserForRole(null);
+        }}
+        user={selectedUserForRole}
+        onSuccess={(updatedUser) => {
+          setUsers((prev) =>
+            prev.map((u) => {
+              if (u.id === updatedUser.id) {
+                return {
+                  ...u,
+                  ...updatedUser,
+                  role: {
+                    name: updatedUser.role_name,
+                    display_name: updatedUser.role_display,
+                  },
+                };
+              }
+              return u;
+            })
+          );
+        }}
+      />
     </div>
   );
 };

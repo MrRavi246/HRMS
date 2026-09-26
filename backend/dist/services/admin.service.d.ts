@@ -8,7 +8,9 @@ export declare class AdminService {
         status: string;
         role: string;
         role_name: string;
+        role_id: number;
         role_display: string;
+        custom_permissions: any;
         department: string;
         designation: string;
         employee_code: string;
@@ -41,6 +43,7 @@ export declare class AdminService {
             password: string;
             phone: string | null;
             avatar: string | null;
+            customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             lastLoginAt: Date | null;
             createdAt: Date;
             updatedAt: Date;
@@ -154,9 +157,45 @@ export declare class AdminService {
         password: string;
         phone: string | null;
         avatar: string | null;
+        customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         lastLoginAt: Date | null;
         createdAt: Date;
         updatedAt: Date;
+    }>;
+    static getRoles(): Promise<{
+        id: number;
+        name: string;
+        displayName: string;
+        description: string | null;
+        permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue;
+    }[]>;
+    static updateUserRoleAndPermissions(companyId: string, targetUserId: string, payload: {
+        role_name?: string;
+        role_id?: number;
+        permissions?: Record<string, boolean>;
+    }, adminUser: {
+        id: string;
+        email: string;
+        role: string;
+    }, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        id: string;
+        name: string;
+        email: string;
+        phone: string | null;
+        avatar: string | null;
+        status: string;
+        role: string;
+        role_name: string;
+        role_id: number;
+        role_display: string;
+        custom_permissions: any;
+        department: string;
+        designation: string;
+        employee_code: string;
+        created_at: string;
     }>;
     static getDepartments(companyId: string): Promise<{
         id: string;

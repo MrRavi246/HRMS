@@ -21,6 +21,9 @@ import {
   Shield,
   ShieldCheck,
   Timer,
+  ClipboardCheck,
+  IdCard,
+  User,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -61,6 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'overview', label: 'Executive Command', icon: LayoutDashboard },
     { id: 'admin_suite', label: 'Super Admin Center', icon: Building2, badge: 'RBAC' },
     { id: 'employees', label: 'All Employees Directory', icon: Users, badge: totalHeadcount },
+    { id: 'employee_master', label: 'Master Dossier Tracker', icon: ClipboardCheck, badge: '8 Sec' },
     { id: 'hierarchy', label: 'Org Hierarchy Tree', icon: GitFork },
     { id: 'attendance', label: 'Attendance & Logs', icon: Clock },
     { id: 'shifts', label: 'Shift Timings', icon: Timer },
@@ -76,6 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
   const hrMenu: MenuItem[] = [
     { id: 'overview', label: 'HR Operations Hub', icon: LayoutDashboard },
     { id: 'employees', label: 'Staff Directory', icon: Users, badge: totalHeadcount },
+    { id: 'employee_master', label: 'Pending Master Tracker', icon: ClipboardCheck, badge: 'Track & Add' },
     { id: 'hierarchy', label: 'Company Hierarchy', icon: GitFork },
     { id: 'shifts', label: 'Shift Timings', icon: Timer, badge: '7 Shifts' },
     { id: 'attendance', label: 'Biometric Attendance', icon: Clock, badge: 'Live' },
@@ -83,6 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },
     { id: 'payroll', label: 'Salary Processing', icon: CreditCard, badge: '₹58.8L' },
     { id: 'employer_pf', label: 'Employer Side PF', icon: ShieldCheck, badge: 'EPFO' },
+    { id: 'admin_suite', label: 'User Roles & Permissions', icon: ShieldCheck, badge: 'RBAC' },
     { id: 'expenses', label: 'Expense Claims', icon: Receipt },
     { id: 'assets', label: 'Asset Custody', icon: Laptop },
     { id: 'tasks', label: 'HR Task Tracker', icon: CheckSquare },
@@ -95,11 +101,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'leaves', label: 'Squad Leave Sign-offs', icon: CalendarCheck, badge: pendingSquadLeavesCount > 0 ? `${pendingSquadLeavesCount}` : undefined },
     { id: 'expenses', label: 'Department Claims', icon: Receipt },
     { id: 'employees', label: 'Team Members Roster', icon: Users, badge: squadEmployees.length > 0 ? `${squadEmployees.length}` : undefined },
+    { id: 'employee_master', label: 'Team Master Dossiers', icon: ClipboardCheck },
     { id: 'hierarchy', label: 'Department Hierarchy', icon: GitFork },
   ];
 
   const employeeMenu: MenuItem[] = [
     { id: 'overview', label: 'My ESS Dashboard', icon: LayoutDashboard },
+    { id: 'my_master_profile', label: 'My Master Profile', icon: IdCard, badge: '8 Sec' },
     { id: 'attendance', label: 'My Attendance Logs', icon: Clock },
     { id: 'leaves', label: 'My Leave Balances', icon: CalendarCheck },
     { id: 'payroll', label: 'My Payslips & Tax', icon: CreditCard },

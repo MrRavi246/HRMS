@@ -67,6 +67,7 @@ model User {
   phone       String?   @db.VarChar(30)
   avatar      String?   @db.Text
   status      String    @default("active") @db.VarChar(50) // active, suspended, pending
+  customPermissions Json? // Granular permissions override
   lastLoginAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -155,6 +156,7 @@ model Employee {
   salaryStructure     SalaryStructure?
   documents           Document[]
   lifecycleEvents     EmployeeLifecycleEvent[]
+  master              EmployeeMaster?
 
   @@index([companyId])
   @@index([department])
@@ -671,3 +673,132 @@ model Shift {
   @@index([companyId])
   @@map("shifts")
 }
+
+model EmployeeMaster {
+  id                          String    @id @default(uuid())
+  companyId                   String
+  employeeId                  String    @unique
+  
+  // 1. Employee Identity & Basic Information
+  firstName                   String?   @db.VarChar(100)
+  middleName                  String?   @db.VarChar(100)
+  lastName                    String?   @db.VarChar(100)
+  fullName                    String?   @db.VarChar(200)
+  gender                      String?   @db.VarChar(30)
+  dateOfBirth                 DateTime? @db.Date
+  age                         Int?
+  bloodGroup                  String?   @db.VarChar(10)
+  maritalStatus               String?   @db.VarChar(30)
+  nationality                 String?   @default("Indian") @db.VarChar(50)
+  personalMobile              String?   @db.VarChar(30)
+  personalEmail               String?   @db.VarChar(150)
+  officialEmail               String?   @db.VarChar(150)
+  aadhaarNumber               String?   @db.VarChar(30)
+  panNumber                   String?   @db.VarChar(30)
+  drivingLicenseNumber        String?   @db.VarChar(50)
+  passportNumber              String?   @db.VarChar(50)
+  passportExpiryDate          DateTime? @db.Date
+
+  // 2. Contact & Address
+  currentAddressLine1         String?   @db.VarChar(255)
+  currentAddressLine2         String?   @db.VarChar(255)
+  currentCity                 String?   @db.VarChar(100)
+  currentState                String?   @db.VarChar(100)
+  currentDistrict             String?   @db.VarChar(100)
+  currentPincode              String?   @db.VarChar(20)
+  currentCountry              String?   @default("India") @db.VarChar(100)
+  permanentAddressLine1       String?   @db.VarChar(255)
+  permanentAddressLine2       String?   @db.VarChar(255)
+  permanentCity               String?   @db.VarChar(100)
+  permanentState              String?   @db.VarChar(100)
+  permanentDistrict           String?   @db.VarChar(100)
+  permanentPincode            String?   @db.VarChar(20)
+  permanentCountry            String?   @default("India") @db.VarChar(100)
+  isPermanentSameAsCurrent     Boolean   @default(true)
+
+  // 3. Emergency Contact (Allow up to 2 Emergency Contacts)
+  emergencyContact1Name       String?   @db.VarChar(100)
+  emergencyContact1Relation   String?   @db.VarChar(50)
+  emergencyContact1Mobile     String?   @db.VarChar(30)
+  emergencyContact1Alternate  String?   @db.VarChar(30)
+  emergencyContact1Address    String?   @db.Text
+  emergencyContact1Email      String?   @db.VarChar(150)
+  emergencyContact1Priority   Boolean   @default(true)
+  emergencyContact2Name       String?   @db.VarChar(100)
+  emergencyContact2Relation   String?   @db.VarChar(50)
+  emergencyContact2Mobile     String?   @db.VarChar(30)
+  emergencyContact2Alternate  String?   @db.VarChar(30)
+  emergencyContact2Address    String?   @db.Text
+  emergencyContact2Email      String?   @db.VarChar(150)
+  emergencyContact2Priority   Boolean   @default(false)
+
+  // 4. Employment Information
+  employmentType              String?   @default("Permanent") @db.VarChar(50)
+  subDepartment               String?   @db.VarChar(100)
+  grade                       String?   @db.VarChar(50)
+  jobLevel                    String?   @db.VarChar(50)
+  functionalHead              String?   @db.VarChar(100)
+  location                    String?   @db.VarChar(100)
+  zone                        String?   @db.VarChar(50)
+  costCentre                  String?   @db.VarChar(100)
+  businessUnit                String?   @db.VarChar(100)
+  probationPeriod             String?   @db.VarChar(50)
+  probationEndDate            DateTime? @db.Date
+  confirmationDate            DateTime? @db.Date
+  employmentCategory          String?   @db.VarChar(50)
+  weeklyOff                   String?   @default("Sunday") @db.VarChar(50)
+  workMode                    String?   @default("Office") @db.VarChar(50)
+
+  // 5. Organizational Hierarchy
+  companyName                 String?   @default("CMK Electro Power Pvt. Ltd.") @db.VarChar(100)
+  division                    String?   @db.VarChar(100)
+  region                      String?   @db.VarChar(100)
+  secondLevelManager          String?   @db.VarChar(100)
+  departmentHead              String?   @db.VarChar(100)
+  hrBusinessPartner           String?   @db.VarChar(100)
+
+  // 6. Recruitment & Joining Information
+  recruitmentSource           String?   @db.VarChar(50)
+  referredBy                  String?   @db.VarChar(100)
+  recruitmentAgency           String?   @db.VarChar(100)
+  applicationDate             DateTime? @db.Date
+  interviewDate               DateTime? @db.Date
+  selectedDate                DateTime? @db.Date
+  offerLetterDate             DateTime? @db.Date
+  offerLetterNumber           String?   @db.VarChar(100)
+  joiningLocation             String?   @db.VarChar(100)
+  joiningDesignation          String?   @db.VarChar(100)
+  previousExperienceYears     String?   @db.VarChar(50)
+  totalExperienceYears        String?   @db.VarChar(50)
+  relevantExperienceYears     String?   @db.VarChar(50)
+  joiningDocuments            Json?
+
+  // 7. Education & Qualification
+  educationList               Json?
+  certificationsList          Json?
+
+  // 8. Previous Employment
+  previousEmployments         Json?
+
+  // Status & Tracking Metrics
+  completionPercentage        Int       @default(0)
+  isCompleted                 Boolean   @default(false)
+  pendingItems                Json?
+  verificationStatus          String    @default("pending") @db.VarChar(30)
+  verifiedBy                  String?   @db.VarChar(100)
+  verifiedAt                  DateTime?
+  rejectionReason             String?   @db.Text
+  notes                       String?   @db.Text
+  lastRemindedAt              DateTime?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  employee                    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([completionPercentage])
+  @@index([verificationStatus])
+  @@map("employee_masters")
+}
+

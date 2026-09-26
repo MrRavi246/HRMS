@@ -15,7 +15,9 @@ import {
   HeartHandshake,
   Save,
   Crop,
+  IdCard,
 } from 'lucide-react';
+import { EmployeeMasterModal } from './EmployeeMasterModal';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -48,6 +50,7 @@ export const UserProfileModal: React.FC = () => {
   const [activeSection, setActiveSection] = useState<'basic' | 'official'>('basic');
   const [isSaving, setIsSaving] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [showMasterModal, setShowMasterModal] = useState(false);
 
   // Sync state whenever modal opens or currentUser changes
   useEffect(() => {
@@ -322,6 +325,15 @@ export const UserProfileModal: React.FC = () => {
               Locked
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setShowMasterModal(true)}
+            className="ml-auto mb-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-2xs hover:scale-105 transition-all cursor-pointer"
+          >
+            <IdCard className="w-3.5 h-3.5 text-[var(--accent,#A3E635)]" />
+            <span>Edit Full Master Dossier (8 Sections) ↗</span>
+          </button>
         </div>
 
         {/* 4. FORM CONTENT BODY */}
@@ -575,6 +587,19 @@ export const UserProfileModal: React.FC = () => {
           </div>
         </form>
       </div>
+
+      {/* 8-Section Master Dossier Modal */}
+      {showMasterModal && (
+        <EmployeeMasterModal
+          isOpen={showMasterModal}
+          onClose={() => setShowMasterModal(false)}
+          employeeIdOrCode={currentUser.employeeCode || currentUser.id}
+          isHrView={currentUser.role === 'super_admin' || currentUser.role === 'hr_manager'}
+          onSaved={() => {
+            setShowMasterModal(false);
+          }}
+        />
+      )}
     </div>
   );
 };

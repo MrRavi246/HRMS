@@ -14,6 +14,7 @@ export interface AuthenticatedUser {
   avatar?: string | null;
   phone?: string | null;
   status: string;
+  customPermissions?: Record<string, boolean> | any;
   employee?: {
     id: string;
     employeeCode: string;
@@ -132,6 +133,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       avatar: user.avatar,
       phone: user.phone,
       status: user.status,
+      customPermissions: (user as any).customPermissions || null,
       employee: user.employee
         ? {
             id: user.employee.id,
