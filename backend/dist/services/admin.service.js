@@ -195,14 +195,40 @@ export class AdminService {
         return newDept;
     }
     static async toggleUserStatus(companyId, targetUserId, adminUserId, meta) {
-        if (targetUserId === adminUserId) {
-            throw new Error('CANNOT_SUSPEND_SELF');
-        }
-        const targetUser = await prisma.user.findFirst({
-            where: { id: targetUserId, companyId },
+        const possibleUserIds = [
+            targetUserId,
+            targetUserId.startsWith('emp-') ? targetUserId.replace('emp-', 'usr-') : targetUserId,
+        ];
+        let targetUser = await prisma.user.findFirst({
+            where: {
+                companyId,
+                OR: [
+                    { id: { in: possibleUserIds } },
+                    { email: targetUserId.toLowerCase().trim() },
+                    { employee: { id: targetUserId } },
+                    { employee: { employeeCode: targetUserId } },
+                ],
+            },
+            include: { role: true, employee: true },
         });
         if (!targetUser) {
+            targetUser = await prisma.user.findFirst({
+                where: {
+                    OR: [
+                        { id: { in: possibleUserIds } },
+                        { email: targetUserId.toLowerCase().trim() },
+                        { employee: { id: targetUserId } },
+                        { employee: { employeeCode: targetUserId } },
+                    ],
+                },
+                include: { role: true, employee: true },
+            });
+        }
+        if (!targetUser) {
             throw new Error('USER_NOT_FOUND');
+        }
+        if (targetUser.id === adminUserId) {
+            throw new Error('CANNOT_SUSPEND_SELF');
         }
         const newStatus = targetUser.status === 'active' ? 'suspended' : 'active';
         const updatedUser = await prisma.user.update({
@@ -239,14 +265,39 @@ export class AdminService {
         }));
     }
     static async updateUserRoleAndPermissions(companyId, targetUserId, payload, adminUser, meta) {
-        const targetUser = await prisma.user.findFirst({
-            where: { id: targetUserId, companyId },
+        const possibleUserIds = [
+            targetUserId,
+            targetUserId.startsWith('emp-') ? targetUserId.replace('emp-', 'usr-') : targetUserId,
+        ];
+        let targetUser = await prisma.user.findFirst({
+            where: {
+                companyId,
+                OR: [
+                    { id: { in: possibleUserIds } },
+                    { email: targetUserId.toLowerCase().trim() },
+                    { employee: { id: targetUserId } },
+                    { employee: { employeeCode: targetUserId } },
+                ],
+            },
             include: { role: true, employee: true },
         });
         if (!targetUser) {
+            targetUser = await prisma.user.findFirst({
+                where: {
+                    OR: [
+                        { id: { in: possibleUserIds } },
+                        { email: targetUserId.toLowerCase().trim() },
+                        { employee: { id: targetUserId } },
+                        { employee: { employeeCode: targetUserId } },
+                    ],
+                },
+                include: { role: true, employee: true },
+            });
+        }
+        if (!targetUser) {
             throw new Error('USER_NOT_FOUND');
         }
-        if (targetUserId === adminUser.id &&
+        if (targetUser.id === adminUser.id &&
             payload.role_name &&
             payload.role_name !== 'super_admin' &&
             targetUser.role.name === 'super_admin') {

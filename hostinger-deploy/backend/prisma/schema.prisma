@@ -5,6 +5,7 @@ datasource db {
 
 generator client {
   provider = "prisma-client-js"
+  output   = "./generated/client"
   binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x", "rhel-openssl-1.0.x", "rhel-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
 }
 
@@ -37,6 +38,7 @@ model Company {
   designations Designation[]
   documents   Document[]
   lifecycleEvents EmployeeLifecycleEvent[]
+  shifts      Shift[]
 
   @@map("companies")
 }
@@ -65,6 +67,7 @@ model User {
   phone       String?   @db.VarChar(30)
   avatar      String?   @db.Text
   status      String    @default("active") @db.VarChar(50) // active, suspended, pending
+  customPermissions Json? // Granular permissions override
   lastLoginAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -120,7 +123,18 @@ model Employee {
   joiningDate         DateTime       @default(now())
   phone               String?        @db.VarChar(30)
   shift               String         @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
+  shiftId             String?
   status              String         @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
+  panNumber           String?        @db.VarChar(30)
+  aadharNumber        String?        @db.VarChar(30)
+  uanNumber           String?        @db.VarChar(30)
+  esicNumber          String?        @db.VarChar(30)
+  drivingLicense      String?        @db.VarChar(30)
+  passportNumber      String?        @db.VarChar(30)
+  voterId             String?        @db.VarChar(30)
+  kycStatus           String         @default("pending") @db.VarChar(30) // pending, verified, rejected
+  kycVerifiedAt       DateTime?
+  kycVerifiedBy       String?        @db.VarChar(100)
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
@@ -130,6 +144,7 @@ model Employee {
   branchRel           Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull)
   workingSiteRel      WorkingSite?   @relation(fields: [workingSiteId], references: [id], onDelete: SetNull)
   designationRel      Designation?   @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  shiftRel            Shift?         @relation(fields: [shiftId], references: [id], onDelete: SetNull)
   attendances         Attendance[]
   leaveRequests       LeaveRequest[]
   leaveBalances       LeaveBalance[]
@@ -141,6 +156,7 @@ model Employee {
   salaryStructure     SalaryStructure?
   documents           Document[]
   lifecycleEvents     EmployeeLifecycleEvent[]
+  master              EmployeeMaster?
 
   @@index([companyId])
   @@index([department])
@@ -245,12 +261,14 @@ model Payslip {
   diwaliBonusPayout     Float           @default(0)
   totalEarnings         Float           @default(0)
   pf                    Float           @default(0)
+  employerPf            Float           @default(0) // Employer side PF contribution (3.67% EPF + 8.33% EPS)
   esic                  Float           @default(0)
   pt                    Float           @default(0)
   tds                   Float           @default(0)
   loanEmi               Float           @default(0)
   diwaliBonusDeduction  Float           @default(0) // Cut from monthly salary for Diwali bonus savings fund
   lopDeduction          Float           @default(0)
+  gratuity              Float           @default(0) // Monthly gratuity provision / accrual
   totalDeductions       Float           @default(0)
   netSalary             Float           @default(0)
   workingDays           Int             @default(30)
@@ -284,9 +302,16 @@ model SalaryStructure {
   pfApplicable                Boolean   @default(true)
   pfType                      String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   pfValue                     Float     @default(12.0) // 12% or fixed monthly amount e.g. 1800
+  employerPfApplicable        Boolean   @default(true)
+  employerPfType              String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  employerPfValue             Float     @default(12.0) // 12% or fixed monthly amount e.g. 1800
   esicApplicable              Boolean   @default(false)
   ptApplicable                Boolean   @default(true)
+  ptAmount                    Float     @default(200) // Default ₹200 / month
   tdsMonthly                  Float     @default(0)
+  gratuityApplicable          Boolean   @default(false)
+  gratuityType                String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
+  gratuityValue               Float     @default(4.81) // 4.81% of basic (standard 15/26 days per year) or fixed monthly amount
   diwaliBonusApplicable       Boolean   @default(true)
   diwaliBonusType             String    @default("percentage") @db.VarChar(20) // 'percentage' or 'amount'
   diwaliBonusValue            Float     @default(8.33) // 8.33% or fixed monthly amount e.g. 2499
@@ -567,14 +592,18 @@ model Document {
   companyId    String
   employeeId   String?
   title        String    @db.VarChar(150)
-  category     String    @db.VarChar(50) // offer_letter, appointment_letter, relieving_letter, experience_letter, kyc, policy, tax
-  filePath     String    @db.Text
-  fileName     String    @db.VarChar(255)
-  fileType     String    @db.VarChar(50) // application/pdf, image/png, image/jpeg
-  fileSize     Int       @default(0) // bytes
-  uploadedById String?   @db.VarChar(100)
-  expiryDate   DateTime? @db.Date
-  status       String    @default("active") @db.VarChar(50)
+  category            String    @db.VarChar(50) // offer_letter, appointment_letter, relieving_letter, experience_letter, kyc, policy, tax
+  subCategory         String?   @db.VarChar(50) // pan_proof, aadhar_proof, uan_proof, esic_proof, bank_proof, other
+  filePath            String    @db.Text
+  fileName            String    @db.VarChar(255)
+  fileType            String    @db.VarChar(50) // application/pdf, image/png, image/jpeg
+  fileSize            Int       @default(0) // bytes
+  uploadedById        String?   @db.VarChar(100)
+  expiryDate          DateTime? @db.Date
+  verificationStatus  String    @default("pending") @db.VarChar(30) // pending, verified, rejected
+  verifiedAt          DateTime?
+  verifiedBy          String?   @db.VarChar(100)
+  status              String    @default("active") @db.VarChar(50)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -623,3 +652,153 @@ model UserPreference {
 
   @@map("user_preferences")
 }
+
+model Shift {
+  id           String     @id @default(uuid())
+  companyId    String
+  code         String     @db.VarChar(50)
+  name         String     @db.VarChar(100)
+  inTime       String     @db.VarChar(30)
+  outTime      String     @db.VarChar(30)
+  cutoffTime   String?    @db.VarChar(30)
+  workingHours String?    @db.VarChar(30)
+  status       String     @default("active") @db.VarChar(50)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  company      Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees    Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("shifts")
+}
+
+model EmployeeMaster {
+  id                          String    @id @default(uuid())
+  companyId                   String
+  employeeId                  String    @unique
+  
+  // 1. Employee Identity & Basic Information
+  firstName                   String?   @db.VarChar(100)
+  middleName                  String?   @db.VarChar(100)
+  lastName                    String?   @db.VarChar(100)
+  fullName                    String?   @db.VarChar(200)
+  gender                      String?   @db.VarChar(30)
+  dateOfBirth                 DateTime? @db.Date
+  age                         Int?
+  bloodGroup                  String?   @db.VarChar(10)
+  maritalStatus               String?   @db.VarChar(30)
+  nationality                 String?   @default("Indian") @db.VarChar(50)
+  personalMobile              String?   @db.VarChar(30)
+  personalEmail               String?   @db.VarChar(150)
+  officialEmail               String?   @db.VarChar(150)
+  aadhaarNumber               String?   @db.VarChar(30)
+  panNumber                   String?   @db.VarChar(30)
+  drivingLicenseNumber        String?   @db.VarChar(50)
+  passportNumber              String?   @db.VarChar(50)
+  passportExpiryDate          DateTime? @db.Date
+
+  // 2. Contact & Address
+  currentAddressLine1         String?   @db.VarChar(255)
+  currentAddressLine2         String?   @db.VarChar(255)
+  currentCity                 String?   @db.VarChar(100)
+  currentState                String?   @db.VarChar(100)
+  currentDistrict             String?   @db.VarChar(100)
+  currentPincode              String?   @db.VarChar(20)
+  currentCountry              String?   @default("India") @db.VarChar(100)
+  permanentAddressLine1       String?   @db.VarChar(255)
+  permanentAddressLine2       String?   @db.VarChar(255)
+  permanentCity               String?   @db.VarChar(100)
+  permanentState              String?   @db.VarChar(100)
+  permanentDistrict           String?   @db.VarChar(100)
+  permanentPincode            String?   @db.VarChar(20)
+  permanentCountry            String?   @default("India") @db.VarChar(100)
+  isPermanentSameAsCurrent     Boolean   @default(true)
+
+  // 3. Emergency Contact (Allow up to 2 Emergency Contacts)
+  emergencyContact1Name       String?   @db.VarChar(100)
+  emergencyContact1Relation   String?   @db.VarChar(50)
+  emergencyContact1Mobile     String?   @db.VarChar(30)
+  emergencyContact1Alternate  String?   @db.VarChar(30)
+  emergencyContact1Address    String?   @db.Text
+  emergencyContact1Email      String?   @db.VarChar(150)
+  emergencyContact1Priority   Boolean   @default(true)
+  emergencyContact2Name       String?   @db.VarChar(100)
+  emergencyContact2Relation   String?   @db.VarChar(50)
+  emergencyContact2Mobile     String?   @db.VarChar(30)
+  emergencyContact2Alternate  String?   @db.VarChar(30)
+  emergencyContact2Address    String?   @db.Text
+  emergencyContact2Email      String?   @db.VarChar(150)
+  emergencyContact2Priority   Boolean   @default(false)
+
+  // 4. Employment Information
+  employmentType              String?   @default("Permanent") @db.VarChar(50)
+  subDepartment               String?   @db.VarChar(100)
+  grade                       String?   @db.VarChar(50)
+  jobLevel                    String?   @db.VarChar(50)
+  functionalHead              String?   @db.VarChar(100)
+  location                    String?   @db.VarChar(100)
+  zone                        String?   @db.VarChar(50)
+  costCentre                  String?   @db.VarChar(100)
+  businessUnit                String?   @db.VarChar(100)
+  probationPeriod             String?   @db.VarChar(50)
+  probationEndDate            DateTime? @db.Date
+  confirmationDate            DateTime? @db.Date
+  employmentCategory          String?   @db.VarChar(50)
+  weeklyOff                   String?   @default("Sunday") @db.VarChar(50)
+  workMode                    String?   @default("Office") @db.VarChar(50)
+
+  // 5. Organizational Hierarchy
+  companyName                 String?   @default("CMK Electro Power Pvt. Ltd.") @db.VarChar(100)
+  division                    String?   @db.VarChar(100)
+  region                      String?   @db.VarChar(100)
+  secondLevelManager          String?   @db.VarChar(100)
+  departmentHead              String?   @db.VarChar(100)
+  hrBusinessPartner           String?   @db.VarChar(100)
+
+  // 6. Recruitment & Joining Information
+  recruitmentSource           String?   @db.VarChar(50)
+  referredBy                  String?   @db.VarChar(100)
+  recruitmentAgency           String?   @db.VarChar(100)
+  applicationDate             DateTime? @db.Date
+  interviewDate               DateTime? @db.Date
+  selectedDate                DateTime? @db.Date
+  offerLetterDate             DateTime? @db.Date
+  offerLetterNumber           String?   @db.VarChar(100)
+  joiningLocation             String?   @db.VarChar(100)
+  joiningDesignation          String?   @db.VarChar(100)
+  previousExperienceYears     String?   @db.VarChar(50)
+  totalExperienceYears        String?   @db.VarChar(50)
+  relevantExperienceYears     String?   @db.VarChar(50)
+  joiningDocuments            Json?
+
+  // 7. Education & Qualification
+  educationList               Json?
+  certificationsList          Json?
+
+  // 8. Previous Employment
+  previousEmployments         Json?
+
+  // Status & Tracking Metrics
+  completionPercentage        Int       @default(0)
+  isCompleted                 Boolean   @default(false)
+  pendingItems                Json?
+  verificationStatus          String    @default("pending") @db.VarChar(30)
+  verifiedBy                  String?   @db.VarChar(100)
+  verifiedAt                  DateTime?
+  rejectionReason             String?   @db.Text
+  notes                       String?   @db.Text
+  lastRemindedAt              DateTime?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  employee                    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([completionPercentage])
+  @@index([verificationStatus])
+  @@map("employee_masters")
+}
+
