@@ -3,6 +3,43 @@ import { PayrollConfigService } from './payrollConfig.service.js';
 import { PayrollService } from './payroll.service.js';
 export class AttendanceService {
     /**
+     * Safely parse regularizationReason which may contain JSON metadata for multi-punch / breaks
+     */
+    static parseMetadata(rawReason) {
+        if (!rawReason) {
+            return { reason: null, sessions: [], breaks: [] };
+        }
+        const trimmed = rawReason.trim();
+        if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+            try {
+                const parsed = JSON.parse(trimmed);
+                return {
+                    reason: parsed.reason || null,
+                    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+                    breaks: Array.isArray(parsed.breaks) ? parsed.breaks : [],
+                    totalProductiveMinutes: typeof parsed.totalProductiveMinutes === 'number' ? parsed.totalProductiveMinutes : undefined,
+                    totalBreakMinutes: typeof parsed.totalBreakMinutes === 'number' ? parsed.totalBreakMinutes : undefined,
+                    autoClosed: !!parsed.autoClosed,
+                };
+            }
+            catch {
+                return { reason: rawReason, sessions: [], breaks: [] };
+            }
+        }
+        return { reason: rawReason, sessions: [], breaks: [] };
+    }
+    /**
+     * Serialize metadata back into string format for database storage
+     */
+    static serializeMetadata(meta) {
+        const hasSessions = Array.isArray(meta.sessions) && meta.sessions.length > 0;
+        const hasBreaks = Array.isArray(meta.breaks) && meta.breaks.length > 0;
+        if (!hasSessions && !hasBreaks && !meta.autoClosed) {
+            return meta.reason || '';
+        }
+        return JSON.stringify(meta);
+    }
+    /**
      * Normalize any Date object to Indian Standard Time (IST, UTC+05:30) midnight boundary
      */
     static getISTDate(date = new Date()) {
@@ -216,12 +253,13 @@ export class AttendanceService {
             }
             const { durationStr, overtimeMinutes } = this.calculateWorkingDuration(r.punchIn, r.punchOut);
             const overtimeStr = overtimeMinutes > 0 ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m` : '0h 00m';
+            const meta = this.parseMetadata(r.regularizationReason);
             return {
                 id: r.id,
                 date: dStr,
                 punchIn: r.punchIn || '--:--',
                 punchOut: r.punchOut || '--:--',
-                workingHours: r.punchOut ? durationStr : (r.workingHours || '0 hrs'),
+                workingHours: r.punchOut ? (r.workingHours || durationStr) : (r.workingHours || '0 hrs'),
                 overtime: overtimeStr,
                 status: effectiveStatus,
                 location: r.location,
@@ -229,6 +267,8 @@ export class AttendanceService {
                 regularizationStatus: r.regularizationStatus,
                 regularizationReason: r.regularizationReason,
                 employeeId: r.employeeId,
+                breaks: meta.breaks || [],
+                sessions: meta.sessions || [],
                 employeeName: r.employee.user.name,
                 employeeCode: r.employee.employeeCode,
                 department: r.employee.department || 'GENERAL',
@@ -648,7 +688,7 @@ export class AttendanceService {
         }
     }
     /**
-     * Clock In or Clock Out with IST normalization & dynamic duration calculation
+     * Clock In or Clock Out with Multi-Punch (Breaks/Lunch) and Half-Day evaluation (Upgrades 3 & 4)
      */
     static async punch(companyId, employeeId, type, location) {
         const today = this.getISTDate();
@@ -668,41 +708,129 @@ export class AttendanceService {
         const punchLocation = location || 'CMK Industrial Campus (Bengaluru HQ Floor 4)';
         if (type === 'in') {
             if (!record) {
+                // Initial morning punch in
+                const initialStatus = this.determineStatusFromShift(nowTimeStr, emp?.shift);
+                const meta = {
+                    sessions: [{ in: nowTimeStr }],
+                    breaks: [],
+                };
                 record = await prisma.attendance.create({
                     data: {
                         companyId,
                         employeeId,
                         date: today,
                         punchIn: nowTimeStr,
-                        status: this.determineStatusFromShift(nowTimeStr, emp?.shift),
+                        punchOut: null,
+                        status: initialStatus,
                         location: punchLocation,
                         geofenceValid: true,
+                        regularizationReason: this.serializeMetadata(meta),
+                    },
+                });
+            }
+            else if (record.punchOut) {
+                // Upgrade 3: Resume shift from Break / Lunch
+                const meta = this.parseMetadata(record.regularizationReason);
+                const prevOut = record.punchOut;
+                const outMin = this.parseTimeToMinutes(prevOut);
+                const inMin = this.parseTimeToMinutes(nowTimeStr);
+                let breakMin = inMin - outMin;
+                if (breakMin < 0)
+                    breakMin += 24 * 60; // Overnight edge
+                if (!meta.breaks)
+                    meta.breaks = [];
+                meta.breaks.push({
+                    out: prevOut,
+                    in: nowTimeStr,
+                    durationMinutes: breakMin,
+                    type: breakMin >= 35 ? 'lunch' : 'tea',
+                });
+                if (!meta.sessions)
+                    meta.sessions = [];
+                meta.sessions.push({ in: nowTimeStr });
+                record = await prisma.attendance.update({
+                    where: { id: record.id },
+                    data: {
+                        punchOut: null, // Clear punchOut to indicate currently on-duty
+                        regularizationReason: this.serializeMetadata(meta),
                     },
                 });
             }
         }
         else {
+            // Clock out (either for Break or End of Day)
             if (record) {
-                const { durationStr } = this.calculateWorkingDuration(record.punchIn, nowTimeStr);
+                const meta = this.parseMetadata(record.regularizationReason);
+                if (!meta.sessions)
+                    meta.sessions = [];
+                // Close the open session
+                const lastSession = meta.sessions[meta.sessions.length - 1];
+                if (lastSession && !lastSession.out) {
+                    lastSession.out = nowTimeStr;
+                }
+                else {
+                    meta.sessions.push({ in: record.punchIn || nowTimeStr, out: nowTimeStr });
+                }
+                // Calculate total productive working minutes across all closed sessions
+                let totalProductiveMinutes = 0;
+                for (const s of meta.sessions) {
+                    if (s.in && s.out) {
+                        const sIn = this.parseTimeToMinutes(s.in);
+                        let sOut = this.parseTimeToMinutes(s.out);
+                        if (sOut < sIn)
+                            sOut += 24 * 60;
+                        totalProductiveMinutes += Math.max(0, sOut - sIn);
+                    }
+                }
+                if (totalProductiveMinutes === 0 && record.punchIn) {
+                    totalProductiveMinutes = this.calculateWorkingDuration(record.punchIn, nowTimeStr).totalMinutes;
+                }
+                const hours = Math.floor(totalProductiveMinutes / 60);
+                const mins = totalProductiveMinutes % 60;
+                const durationStr = `${hours}h ${mins.toString().padStart(2, '0')}m`;
+                // Upgrade 4: Half-Day & Minimum Working Hours Rules
+                // < 120m (2h) -> absent, 120m-269m (2h - 4.5h) -> half_day, >= 270m (4.5h) -> present / late
+                let evaluatedStatus = record.status;
+                if (record.status !== 'on_leave' && record.status !== 'weekly_off') {
+                    if (totalProductiveMinutes < 120) {
+                        evaluatedStatus = 'absent';
+                    }
+                    else if (totalProductiveMinutes >= 120 && totalProductiveMinutes < 270) {
+                        evaluatedStatus = 'half_day';
+                    }
+                    else {
+                        evaluatedStatus = record.status === 'late' ? 'late' : 'present';
+                    }
+                }
+                meta.totalProductiveMinutes = totalProductiveMinutes;
                 record = await prisma.attendance.update({
                     where: { id: record.id },
                     data: {
                         punchOut: nowTimeStr,
                         workingHours: durationStr,
+                        status: evaluatedStatus,
+                        regularizationReason: this.serializeMetadata(meta),
                     },
                 });
             }
             else {
+                // Clock out without prior in punch
+                const meta = {
+                    sessions: [{ in: '09:30 AM', out: nowTimeStr }],
+                    breaks: [],
+                };
                 record = await prisma.attendance.create({
                     data: {
                         companyId,
                         employeeId,
                         date: today,
+                        punchIn: '09:30 AM',
                         punchOut: nowTimeStr,
-                        status: 'present',
-                        workingHours: '8h 00m',
+                        status: 'half_day',
+                        workingHours: '4h 00m',
                         location: punchLocation,
                         geofenceValid: true,
+                        regularizationReason: this.serializeMetadata(meta),
                     },
                 });
             }
@@ -758,7 +886,7 @@ export class AttendanceService {
         });
     }
     /**
-     * Current daily clock status for self-service dashboard
+     * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)
      */
     static async getTodayStatus(companyId, employeeId) {
         const today = this.getISTDate();
@@ -776,15 +904,33 @@ export class AttendanceService {
                 select: { shift: true, branch: true, workingSite: true },
             }),
         ]);
+        const meta = this.parseMetadata(record?.regularizationReason);
+        const isOnBreak = !!record?.punchIn && !!record?.punchOut && !meta.autoClosed;
         let elapsedSeconds = 0;
         if (record?.punchIn && !record?.punchOut) {
-            const punchInMinutes = this.parseTimeToMinutes(record.punchIn);
+            // Currently active shift: compute from past completed sessions + active session
+            let pastMinutes = 0;
+            if (meta.sessions && meta.sessions.length > 0) {
+                for (const s of meta.sessions) {
+                    if (s.in && s.out) {
+                        const sIn = this.parseTimeToMinutes(s.in);
+                        let sOut = this.parseTimeToMinutes(s.out);
+                        if (sOut < sIn)
+                            sOut += 24 * 60;
+                        pastMinutes += Math.max(0, sOut - sIn);
+                    }
+                }
+            }
+            const activeSessionIn = (meta.sessions && meta.sessions.length > 0 && !meta.sessions[meta.sessions.length - 1].out)
+                ? meta.sessions[meta.sessions.length - 1].in
+                : record.punchIn;
+            const punchInMinutes = this.parseTimeToMinutes(activeSessionIn);
             const nowTimeStr = this.getISTTimeString();
             const nowMinutes = this.parseTimeToMinutes(nowTimeStr);
             let diffMinutes = nowMinutes - punchInMinutes;
             if (diffMinutes < 0)
                 diffMinutes += 24 * 60;
-            elapsedSeconds = diffMinutes * 60;
+            elapsedSeconds = (pastMinutes + diffMinutes) * 60;
         }
         else if (record?.workingHours) {
             const parts = record.workingHours.match(/(\d+)\s*h\s*(\d+)?/i);
@@ -796,6 +942,7 @@ export class AttendanceService {
         }
         return {
             isCheckedIn: !!record && !record.punchOut,
+            isOnBreak,
             punchIn: record?.punchIn || null,
             punchOut: record?.punchOut || null,
             workingHours: record?.workingHours || '0 hrs',
@@ -804,11 +951,12 @@ export class AttendanceService {
             quotaSeconds: 9 * 3600,
             elapsedSeconds,
             station: record?.location || (employee ? `${employee.branch} (${employee.workingSite || 'Office'})` : 'Head Office'),
+            breaks: meta.breaks || [],
+            sessions: meta.sessions || [],
         };
     }
     /**
      * Personal attendance statistics & live salary accrual for self-service employee portal
-     * Returns current month present days, late days, off days, and attendance-calculated salary
      */
     static async getMyStats(companyId, employeeId, customYear, customMonth) {
         const today = this.getISTDate();
@@ -900,21 +1048,22 @@ export class AttendanceService {
                     absentDays++;
                 }
             }
-            if (rec.punchIn && rec.punchOut) {
-                const inMin = this.parseTimeToMinutes(rec.punchIn);
-                const outMin = this.parseTimeToMinutes(rec.punchOut);
-                let diff = outMin - inMin;
-                if (diff < 0)
-                    diff += 24 * 60;
-                totalWorkingMinutes += diff;
+            if (rec.workingHours) {
+                const parts = rec.workingHours.match(/(\d+)\s*h\s*(\d+)?/i);
+                if (parts) {
+                    const hrs = parseInt(parts[1], 10) || 0;
+                    const mins = parseInt(parts[2], 10) || 0;
+                    totalWorkingMinutes += hrs * 60 + mins;
+                }
             }
         }
         const workingHoursThisMonth = Math.round((totalWorkingMinutes / 60) * 10) / 10;
         const totalWorkingDays = daysPresent + lateDays + (halfDays * 0.5);
         // Off days comprise paid weekly offs and approved leaves
         const offDays = weeklyOffDays + leaveDays;
-        // Payable days out of 30 standard days: 30 - unpaid LOP absent days
-        const payableDays = Math.max(0, Math.min(totalMonthDays, totalMonthDays - absentDays));
+        // Unpaid days account for both full absences and half-days
+        const unpaidDays = absentDays + (halfDays * 0.5);
+        const payableDays = Math.max(0, Math.min(totalMonthDays, totalMonthDays - unpaidDays));
         const pendingRegularizations = await prisma.attendance.count({
             where: {
                 companyId,
@@ -952,7 +1101,7 @@ export class AttendanceService {
         const conveyance = struct?.conveyance || 0;
         const specialAllowance = struct?.specialAllowance || Math.max(0, grossSalary - basicSalary - hra - conveyance);
         const dailyWage = Math.round(grossSalary / totalMonthDays);
-        const lopDeduction = Math.round(absentDays * dailyWage);
+        const lopDeduction = Math.round(unpaidDays * dailyWage);
         const earnedGross = Math.max(0, grossSalary - lopDeduction);
         // Statutory Indian Deductions
         let pfDeduction = 0;
@@ -1028,7 +1177,7 @@ export class AttendanceService {
                 specialAllowance,
                 dailyWage,
                 payableDays,
-                unpaidDays: absentDays,
+                unpaidDays,
                 lopDeduction,
                 earnedGross,
                 pfDeduction,
@@ -1099,11 +1248,9 @@ export class AttendanceService {
             let punchOut = null;
             let workingHours = '0 hrs';
             if (mod === 39 || mod === 13) {
-                // Absent / on leave (~5%)
                 status = 'absent';
             }
             else if (mod === 8 || mod === 22) {
-                // Late arrival (~5%)
                 status = 'late';
                 const lateMin = 36 + (idx % 24);
                 punchIn = `09:${lateMin < 10 ? '0' + lateMin : lateMin} AM`;
@@ -1111,7 +1258,6 @@ export class AttendanceService {
                 workingHours = '08h 50m';
             }
             else {
-                // Present on-time (~90%)
                 status = 'present';
                 const inMin = 10 + (idx % 18);
                 punchIn = `09:${inMin < 10 ? '0' + inMin : inMin} AM`;
@@ -1138,7 +1284,7 @@ export class AttendanceService {
         }
     }
     /**
-     * Real-time executive attendance statistics & that day's working payroll
+     * Real-time executive attendance statistics & that day's working payroll (Upgraded for Half-Day tracking)
      */
     static async getStats(companyId) {
         await this.ensureTodayAttendance(companyId);
@@ -1156,6 +1302,7 @@ export class AttendanceService {
         const totalEmployees = employees.length;
         let presentCount = 0;
         let lateCount = 0;
+        let halfDayCount = 0;
         let onLeaveCount = 0;
         let absentCount = 0;
         let dailyWorkingPayroll = 0;
@@ -1173,14 +1320,21 @@ export class AttendanceService {
                 lateCount++;
                 dailyWorkingPayroll += dailyWage;
             }
+            else if (status === 'half_day') {
+                halfDayCount++;
+                dailyWorkingPayroll += Math.round(dailyWage * 0.5);
+            }
             else if (status === 'on_leave') {
                 onLeaveCount++;
+            }
+            else if (status === 'weekly_off' || status === 'holiday') {
+                // Scheduled off - not absent
             }
             else {
                 absentCount++;
             }
         }
-        const workingEmployeesCount = presentCount + lateCount;
+        const workingEmployeesCount = presentCount + lateCount + halfDayCount;
         const pendingRegularizations = await prisma.attendance.count({
             where: { companyId, regularizationStatus: 'pending' },
         });
@@ -1188,6 +1342,7 @@ export class AttendanceService {
             totalEmployees,
             presentCount,
             lateCount,
+            halfDayCount,
             absentCount,
             onLeaveCount,
             workingEmployeesCount,
@@ -1197,5 +1352,146 @@ export class AttendanceService {
             totalDailyPayrollBudgetFormatted: `₹${totalDailyPayrollBudget.toLocaleString('en-IN')}`,
             pendingRegularizations,
         };
+    }
+    /**
+     * Automated End-of-Day (EOD) Absent & Weekly-Off Cron / On-Demand Service (Upgrade 2)
+     * 1. Marks unpunched active staff as 'absent', 'weekly_off' (Sundays), or 'on_leave' (approved leaves).
+     * 2. Auto-closes unclosed punches (punched in but missed punch out) and applies half-day/absent rules.
+     */
+    static async autoCloseDay(companyId, targetDate = this.getISTDate()) {
+        const normalizedTarget = this.getISTDate(targetDate);
+        const targetDateStr = normalizedTarget.toISOString().split('T')[0];
+        const dayOfWeek = normalizedTarget.getUTCDay(); // 0 = Sunday
+        const isSunday = dayOfWeek === 0;
+        const companyIds = companyId
+            ? [companyId]
+            : (await prisma.company.findMany({ select: { id: true } })).map((c) => c.id);
+        const results = [];
+        for (const cid of companyIds) {
+            const employees = await prisma.employee.findMany({
+                where: { companyId: cid, status: 'active' },
+                select: { id: true, shift: true, branch: true, workingSite: true },
+            });
+            if (employees.length === 0)
+                continue;
+            const existingRecords = await prisma.attendance.findMany({
+                where: { companyId: cid, date: normalizedTarget },
+            });
+            const recordMap = new Map(existingRecords.map((r) => [r.employeeId, r]));
+            const approvedLeaves = await prisma.leaveRequest.findMany({
+                where: {
+                    companyId: cid,
+                    status: 'approved',
+                    startDate: { lte: normalizedTarget },
+                    endDate: { gte: normalizedTarget },
+                },
+                select: { employeeId: true },
+            });
+            const leaveSet = new Set(approvedLeaves.map((l) => l.employeeId));
+            let markedAbsentCount = 0;
+            let markedWeeklyOffCount = 0;
+            let markedOnLeaveCount = 0;
+            let autoClosedPunchesCount = 0;
+            const recordsToCreate = [];
+            for (const emp of employees) {
+                const existing = recordMap.get(emp.id);
+                if (!existing) {
+                    // Employee did not punch at all today
+                    if (leaveSet.has(emp.id)) {
+                        markedOnLeaveCount++;
+                        recordsToCreate.push({
+                            companyId: cid,
+                            employeeId: emp.id,
+                            date: normalizedTarget,
+                            punchIn: null,
+                            punchOut: null,
+                            workingHours: '0 hrs',
+                            status: 'on_leave',
+                            location: 'Approved Leave',
+                            geofenceValid: true,
+                        });
+                    }
+                    else if (isSunday) {
+                        markedWeeklyOffCount++;
+                        recordsToCreate.push({
+                            companyId: cid,
+                            employeeId: emp.id,
+                            date: normalizedTarget,
+                            punchIn: null,
+                            punchOut: null,
+                            workingHours: '0 hrs',
+                            status: 'weekly_off',
+                            location: 'Weekly Off (Sunday)',
+                            geofenceValid: true,
+                        });
+                    }
+                    else {
+                        markedAbsentCount++;
+                        recordsToCreate.push({
+                            companyId: cid,
+                            employeeId: emp.id,
+                            date: normalizedTarget,
+                            punchIn: null,
+                            punchOut: null,
+                            workingHours: '0 hrs',
+                            status: 'absent',
+                            location: 'Unpunched (Auto Marked Absent)',
+                            geofenceValid: false,
+                        });
+                    }
+                }
+                else if (existing.punchIn && !existing.punchOut) {
+                    // Employee punched in, but missed punching out before EOD
+                    autoClosedPunchesCount++;
+                    const defaultCloseTime = '06:30 PM';
+                    const meta = this.parseMetadata(existing.regularizationReason);
+                    meta.autoClosed = true;
+                    if (meta.sessions && meta.sessions.length > 0 && !meta.sessions[meta.sessions.length - 1].out) {
+                        meta.sessions[meta.sessions.length - 1].out = defaultCloseTime;
+                    }
+                    else {
+                        meta.sessions = [{ in: existing.punchIn, out: defaultCloseTime }];
+                    }
+                    const { durationStr, totalMinutes } = this.calculateWorkingDuration(existing.punchIn, defaultCloseTime);
+                    // Apply Upgrade 4 status rule
+                    let finalStatus = existing.status;
+                    if (totalMinutes < 120) {
+                        finalStatus = 'absent';
+                    }
+                    else if (totalMinutes >= 120 && totalMinutes < 270) {
+                        finalStatus = 'half_day';
+                    }
+                    else {
+                        finalStatus = existing.status === 'late' ? 'late' : 'present';
+                    }
+                    meta.totalProductiveMinutes = totalMinutes;
+                    await prisma.attendance.update({
+                        where: { id: existing.id },
+                        data: {
+                            punchOut: defaultCloseTime,
+                            workingHours: durationStr,
+                            status: finalStatus,
+                            regularizationReason: this.serializeMetadata(meta),
+                        },
+                    });
+                }
+            }
+            if (recordsToCreate.length > 0) {
+                await prisma.attendance.createMany({
+                    data: recordsToCreate,
+                    skipDuplicates: true,
+                });
+            }
+            results.push({
+                companyId: cid,
+                date: targetDateStr,
+                totalEmployees: employees.length,
+                markedAbsentCount,
+                markedWeeklyOffCount,
+                markedOnLeaveCount,
+                autoClosedPunchesCount,
+            });
+        }
+        return results.length === 1 ? results[0] : results;
     }
 }

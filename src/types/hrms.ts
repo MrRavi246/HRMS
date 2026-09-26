@@ -5,7 +5,6 @@ export interface User {
   name: string;
   email: string;
   avatar: string;
-  phone?: string | null;
   role: Role;
   employeeCode: string;
   department: string;
@@ -16,7 +15,7 @@ export interface User {
   reportingManager: string;
   reportingManagerId?: string;
   joiningDate: string;
-  phone: string;
+  phone?: string | null;
   shift: string;
   shiftId?: string;
   address?: string;
@@ -79,6 +78,7 @@ export interface LeaveRequest {
   employeeId: string;
   employeeName: string;
   avatar: string;
+  phone?: string | null;
   department: string;
   type: string;
   startDate: string;

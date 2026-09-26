@@ -85,7 +85,7 @@ export declare class EmployeeService {
         workingSiteId: string | null;
         reporting_manager: string;
         joining_date: string;
-        phone: string | null;
+        phone: string;
         shift: string;
         status: string;
         role: string;

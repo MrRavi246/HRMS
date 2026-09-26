@@ -1065,7 +1065,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (token) {
         await authService.updateProfile({
           name: allowedUpdates.name,
-          phone: allowedUpdates.phone,
+          phone: allowedUpdates.phone || undefined,
           avatar: allowedUpdates.avatar,
         });
       }

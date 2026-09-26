@@ -19,6 +19,7 @@ export declare class LeaveService {
         employeeId: string;
         employeeName: string;
         avatar: string;
+        phone: string | null;
         department: string;
         type: string;
         startDate: string;
