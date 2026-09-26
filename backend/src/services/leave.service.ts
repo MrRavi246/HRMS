@@ -161,6 +161,39 @@ export class LeaveService {
           },
         });
       }
+
+      // Synchronize approved leave dates into attendance table as 'on_leave'
+      const curDate = new Date(existing.startDate);
+      const endDate = new Date(existing.endDate);
+      while (curDate <= endDate) {
+        const istDate = new Date(Date.UTC(curDate.getUTCFullYear(), curDate.getUTCMonth(), curDate.getUTCDate()));
+        await prisma.attendance.upsert({
+          where: {
+            employeeId_date: {
+              employeeId: existing.employeeId,
+              date: istDate,
+            },
+          },
+          update: {
+            status: 'on_leave',
+            workingHours: '0 hrs',
+            regularizationStatus: 'approved',
+            regularizationReason: `${existing.type}: ${existing.reason}`,
+          },
+          create: {
+            companyId: existing.companyId,
+            employeeId: existing.employeeId,
+            date: istDate,
+            status: 'on_leave',
+            workingHours: '0 hrs',
+            location: 'Approved Leave',
+            geofenceValid: true,
+            regularizationStatus: 'approved',
+            regularizationReason: `${existing.type}: ${existing.reason}`,
+          },
+        }).catch(() => {});
+        curDate.setUTCDate(curDate.getUTCDate() + 1);
+      }
     } else if (status === 'rejected') {
       updateData.status = 'rejected';
       updateData.rejectionReason = rejectionReason || 'Leave request declined';

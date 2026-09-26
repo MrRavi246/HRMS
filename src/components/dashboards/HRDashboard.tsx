@@ -89,8 +89,8 @@ export const HRDashboard: React.FC = () => {
   const { data: dbAttendanceStats } = useAttendanceStatsQuery();
 
   const dailyWorkforceMetrics = useMemo(() => {
-    return calculateDailyWorkforceMetrics(allEmployees, attendanceList, dbAttendanceStats);
-  }, [allEmployees, attendanceList, dbAttendanceStats]);
+    return calculateDailyWorkforceMetrics(allEmployees, attendanceList, dbAttendanceStats, leaveList);
+  }, [allEmployees, attendanceList, dbAttendanceStats, leaveList]);
 
   // Search & Filter state
   const [hrSearchQuery, setHrSearchQuery] = useState('');
@@ -364,11 +364,8 @@ export const HRDashboard: React.FC = () => {
       <DailyWorkforcePayrollCards
         metrics={dailyWorkforceMetrics}
         scopeTitle="Live Workforce Daily Attendance & That Day Payroll"
-        onCardClick={(type) => {
-          if (type === 'payroll') setActiveTab('payroll');
-          else if (type === 'total') setActiveTab('employees');
-          else setActiveTab('attendance');
-        }}
+        onViewEmployeeDetail={viewEmployeeDetail}
+        onNavigateTab={setActiveTab}
       />
 
       {/* ======================================================== */}

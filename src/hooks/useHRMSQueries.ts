@@ -102,11 +102,38 @@ export const useToggleUserStatusMutation = () => {
 };
 
 // ==================== ATTENDANCE ====================
-export const useAttendanceQuery = () => {
+export const useAttendanceQuery = (filters?: {
+  month?: string | number;
+  year?: number;
+  startDate?: string;
+  endDate?: string;
+  employeeId?: string;
+  department?: string;
+  status?: string;
+  search?: string;
+  take?: number;
+}) => {
   return useQuery({
-    queryKey: ['attendance'],
+    queryKey: ['attendance', filters],
     queryFn: async () => {
-      const res = await attendanceService.getAttendance();
+      const res = await attendanceService.getAttendance(filters);
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useMonthlyAttendanceSummaryQuery = (filters?: {
+  month?: string | number;
+  year?: number;
+  department?: string;
+  employeeId?: string;
+  search?: string;
+}) => {
+  return useQuery({
+    queryKey: ['monthly-attendance-summary', filters],
+    queryFn: async () => {
+      const res = await attendanceService.getMonthlySummary(filters);
       return res.data;
     },
     staleTime: 30 * 1000,

@@ -367,17 +367,17 @@ export async function generateAll() {
 
   // Departments definition with verified HODs
   const departmentDefinitions = [
-    { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hodName: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52, budget: '₹1.80 Cr / Q3' },
-    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hodName: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 26, budget: '₹95.0 Lakhs / Q3' },
-    { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hodName: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9, budget: '₹35.0 Lakhs / Q3' },
-    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hodName: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹30.0 Lakhs / Q3' },
-    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hodName: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 7, budget: '₹60.0 Lakhs / Q3' },
-    { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hodName: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹25.0 Lakhs / Q3' },
-    { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hodName: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3, budget: '₹22.0 Lakhs / Q3' },
-    { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hodName: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹40.0 Lakhs / Q3' },
-    { id: 'dept-store', name: 'STORE', code: 'STORE', hodName: 'Babariya Vipul Babubhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹18.0 Lakhs / Q3' },
-    { id: 'dept-npd', name: 'NPD', code: 'NPD', hodName: 'Haresh Viradiya', hodDesignation: 'MANAGER', membersCount: 1, budget: '₹15.0 Lakhs / Q3' },
-    { id: 'dept-it', name: 'IT', code: 'IT', hodName: 'IT Systems Admin', hodDesignation: 'IT EXECUTIVE', membersCount: 1, budget: '₹12.0 Lakhs / Q3' },
+    { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hodName: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52 },
+    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hodName: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 26 },
+    { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hodName: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9 },
+    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hodName: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 3 },
+    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hodName: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 7 },
+    { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hodName: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3 },
+    { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hodName: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3 },
+    { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hodName: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2 },
+    { id: 'dept-store', name: 'STORE', code: 'STORE', hodName: 'Babariya Vipul Babubhai', hodDesignation: 'MANAGER', membersCount: 2 },
+    { id: 'dept-npd', name: 'NPD', code: 'NPD', hodName: 'Haresh Viradiya', hodDesignation: 'MANAGER', membersCount: 1 },
+    { id: 'dept-it', name: 'IT', code: 'IT', hodName: 'IT Systems Admin', hodDesignation: 'IT EXECUTIVE', membersCount: 1 },
   ];
 
   // Branches
@@ -486,7 +486,6 @@ export async function generateAll() {
   \`hodName\` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   \`hodDesignation\` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   \`membersCount\` int NOT NULL DEFAULT '0',
-  \`budget\` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   \`status\` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
   \`createdAt\` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   \`updatedAt\` datetime(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
@@ -747,9 +746,9 @@ ON DUPLICATE KEY UPDATE \`name\`=VALUES(\`name\`), \`domain\`=VALUES(\`domain\`)
   sql += '-- --------------------------------------------------------\n';
   const deptValues = departmentDefinitions.map(
     (d) =>
-      `(${escapeSql(d.id)}, '${companyId}', ${escapeSql(d.name)}, ${escapeSql(d.code)}, ${escapeSql(d.hodName)}, ${escapeSql(d.hodDesignation)}, ${d.membersCount}, ${escapeSql(d.budget)}, 'active', NOW(3), NOW(3))`
+      `(${escapeSql(d.id)}, '${companyId}', ${escapeSql(d.name)}, ${escapeSql(d.code)}, ${escapeSql(d.hodName)}, ${escapeSql(d.hodDesignation)}, ${d.membersCount}, 'active', NOW(3), NOW(3))`
   );
-  sql += `INSERT INTO \`departments\` (\`id\`, \`companyId\`, \`name\`, \`code\`, \`hodName\`, \`hodDesignation\`, \`membersCount\`, \`budget\`, \`status\`, \`createdAt\`, \`updatedAt\`) VALUES\n${deptValues.join(',\n')};\n\n`;
+  sql += `INSERT INTO \`departments\` (\`id\`, \`companyId\`, \`name\`, \`code\`, \`hodName\`, \`hodDesignation\`, \`membersCount\`, \`status\`, \`createdAt\`, \`updatedAt\`) VALUES\n${deptValues.join(',\n')};\n\n`;
 
   // Branches Insert
   sql += '-- --------------------------------------------------------\n';

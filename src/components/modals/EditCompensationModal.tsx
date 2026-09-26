@@ -289,7 +289,7 @@ export const EditCompensationModal: React.FC = () => {
       onClose={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
       title="Configure Compensation, Statutory & Loans"
       subtitle={`Configure wage structure, Professional Tax, Employer PF, Gratuity, and Loan deductions for ${emp?.name || 'Staff Member'} (${emp?.employee_code || ''})`}
-      maxWidth="3xl"
+      maxWidth="2xl"
     >
       <form onSubmit={handleSave} className="space-y-5 text-xs max-h-[78vh] overflow-y-auto pr-1">
         {/* 1. GROSS SALARY & BREAKDOWN SECTION */}

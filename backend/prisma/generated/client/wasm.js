@@ -166,7 +166,6 @@ exports.Prisma.DepartmentScalarFieldEnum = {
   hodName: 'hodName',
   hodDesignation: 'hodDesignation',
   membersCount: 'membersCount',
-  budget: 'budget',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

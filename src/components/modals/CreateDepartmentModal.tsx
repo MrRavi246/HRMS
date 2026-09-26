@@ -4,11 +4,7 @@ import { adminService } from '../../services/api';
 import {
   X,
   Building2,
-  Layers,
   ArrowRight,
-  DollarSign,
-  User,
-  Hash,
 } from 'lucide-react';
 
 export const CreateDepartmentModal: React.FC = () => {
@@ -20,7 +16,6 @@ export const CreateDepartmentModal: React.FC = () => {
     code: '',
     hodName: '',
     hodDesignation: '',
-    budget: '₹40.0 Lakhs / quarter',
     membersCount: 8,
   });
 
@@ -67,7 +62,7 @@ export const CreateDepartmentModal: React.FC = () => {
                 Create Department
               </h2>
               <p className="text-xs text-slate-500 font-medium">
-                Define functional unit, budget envelope, and appointed leadership
+                Define functional unit and appointed leadership
               </p>
             </div>
           </div>
@@ -149,19 +144,6 @@ export const CreateDepartmentModal: React.FC = () => {
                 className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-medium text-[#111318] outline-none transition-all"
               />
             </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Quarterly Operational Budget
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. ₹45.0 Lakhs / quarter"
-              value={formData.budget}
-              onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-bold text-[#111318] outline-none transition-all"
-            />
           </div>
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">

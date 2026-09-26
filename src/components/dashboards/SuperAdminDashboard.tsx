@@ -37,7 +37,14 @@ import {
   Mail,
   MapPin,
 } from 'lucide-react';
-import { useAuditLogsQuery, useDepartmentsQuery, useAdminUsersQuery, useAttendanceQuery, useAttendanceStatsQuery } from '../../hooks/useHRMSQueries';
+import {
+  useAuditLogsQuery,
+  useDepartmentsQuery,
+  useAdminUsersQuery,
+  useAttendanceQuery,
+  useAttendanceStatsQuery,
+  useLeaveRequestsQuery,
+} from '../../hooks/useHRMSQueries';
 import { adminService } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { HierarchyView } from './HierarchyView';
@@ -45,17 +52,32 @@ import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetr
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 
 export const SuperAdminDashboard: React.FC = () => {
-  const { setActiveTab, setModalState, showToast, employees = [] } = useHRMS();
+  const {
+    setActiveTab,
+    setModalState,
+    showToast,
+    employees = [],
+    viewEmployeeDetail,
+    leaveRequests: contextLeaves = [],
+  } = useHRMS();
   const { data: auditLogs = [] } = useAuditLogsQuery();
   const { data: dbDepartments = [], refetch: refetchDepts } = useDepartmentsQuery();
   const { data: dbAdminUsers = [], refetch: refetchUsers } = useAdminUsersQuery();
   const { data: dbAttendance = [] } = useAttendanceQuery();
   const { data: dbAttendanceStats } = useAttendanceStatsQuery();
+  const { data: dbLeaves = [] } = useLeaveRequestsQuery();
+
+  const leaveList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
 
   const dailyWorkforceMetrics = useMemo(() => {
-    const roster = dbAdminUsers.length > 0 ? dbAdminUsers : (employees.length > 0 ? employees : MASTER_EMPLOYEES);
-    return calculateDailyWorkforceMetrics(roster as any, dbAttendance, dbAttendanceStats);
-  }, [dbAdminUsers, employees, dbAttendance, dbAttendanceStats]);
+    const roster =
+      dbAdminUsers.length > 0
+        ? dbAdminUsers
+        : employees.length > 0
+        ? employees
+        : MASTER_EMPLOYEES;
+    return calculateDailyWorkforceMetrics(roster as any, dbAttendance, dbAttendanceStats, leaveList);
+  }, [dbAdminUsers, employees, dbAttendance, dbAttendanceStats, leaveList]);
 
   // Active view inside Super Admin dashboard
   const [activeViewTab, setActiveViewTab] = useState<'overview' | 'employees' | 'hierarchy' | 'departments'>('overview');
@@ -135,15 +157,15 @@ export const SuperAdminDashboard: React.FC = () => {
 
   // Default Departments if DB not populated
   const defaultDepartments = [
-    { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hod: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52, budget: '₹1.80 Cr / Q3', status: 'active' },
-    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hod: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 25, budget: '₹95.0 Lakhs / Q3', status: 'active' },
-    { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hod: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9, budget: '₹35.0 Lakhs / Q3', status: 'active' },
-    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hod: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 4, budget: '₹30.0 Lakhs / Q3', status: 'active' },
-    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hod: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 4, budget: '₹60.0 Lakhs / Q3', status: 'active' },
-    { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hod: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3, budget: '₹25.0 Lakhs / Q3', status: 'active' },
-    { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hod: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3, budget: '₹22.0 Lakhs / Q3', status: 'active' },
-    { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hod: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹40.0 Lakhs / Q3', status: 'active' },
-    { id: 'dept-store', name: 'STORE', code: 'STORE', hod: 'Babariya Vipul Babubhai', hodDesignation: 'MANAGER', membersCount: 2, budget: '₹18.0 Lakhs / Q3', status: 'active' },
+    { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hod: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52, status: 'active' },
+    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hod: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 25, status: 'active' },
+    { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hod: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9, status: 'active' },
+    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hod: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 4, status: 'active' },
+    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hod: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 4, status: 'active' },
+    { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hod: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3, status: 'active' },
+    { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hod: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3, status: 'active' },
+    { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hod: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2, status: 'active' },
+    { id: 'dept-store', name: 'STORE', code: 'STORE', hod: 'Babariya Vipul Babubhai', hodDesignation: 'MANAGER', membersCount: 2, status: 'active' },
   ];
 
   const departmentsList = dbDepartments.length > 0 ? dbDepartments : defaultDepartments;
@@ -388,10 +410,10 @@ export const SuperAdminDashboard: React.FC = () => {
           <DailyWorkforcePayrollCards
             metrics={dailyWorkforceMetrics}
             scopeTitle="Enterprise Daily Attendance & That Day Payroll"
-            onCardClick={(type) => {
-              if (type === 'payroll') setActiveTab('payroll');
-              else if (type === 'total') setActiveViewTab('employees');
-              else setActiveTab('attendance');
+            onViewEmployeeDetail={viewEmployeeDetail}
+            onNavigateTab={(tab) => {
+              if (tab === 'employees') setActiveViewTab('employees');
+              else setActiveTab(tab);
             }}
           />
 
@@ -425,12 +447,12 @@ export const SuperAdminDashboard: React.FC = () => {
 
           {/* MIDDLE ROW: DEPARTMENTS BREAKDOWN + LIVE AUDIT LOGS */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Department Structures & Budgets (Col span 7) */}
+            {/* Department Structures & Headcount Distribution (Col span 7) */}
             <div className="lg:col-span-7 bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-base font-black text-[#111318]">Department Budgets & Headcount Ratios</h3>
-                  <p className="text-xs text-slate-400 font-medium">Quarterly financial allocations and manpower split</p>
+                  <h3 className="text-base font-black text-[#111318]">Department Headcount & Workforce Ratios</h3>
+                  <p className="text-xs text-slate-400 font-medium">Departmental headcount distribution and manpower split</p>
                 </div>
                 <button
                   onClick={() => setActiveViewTab('departments')}
@@ -454,8 +476,8 @@ export const SuperAdminDashboard: React.FC = () => {
                           <span className="text-xs font-bold text-[#111318]">{dept.name}</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-xs font-black text-[#111318]">{dept.budget}</span>
-                          <span className="text-[10px] text-slate-400 font-bold block">{dept.membersCount || 0} Staff ({pct}%)</span>
+                          <span className="text-xs font-black text-[#111318]">{dept.membersCount || 0} Staff</span>
+                          <span className="text-[10px] text-slate-400 font-bold block">{pct}% of Workforce</span>
                         </div>
                       </div>
                       <div className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
@@ -687,7 +709,7 @@ export const SuperAdminDashboard: React.FC = () => {
             <div>
               <h2 className="text-lg font-black text-[#111318]">Corporate Departments Directory</h2>
               <p className="text-xs text-slate-400 font-medium">
-                Operational envelopes, departmental heads, headcount distribution, and quarterly budget allocations
+                Operational leadership, departmental heads, and headcount distribution
               </p>
             </div>
 
@@ -732,8 +754,8 @@ export const SuperAdminDashboard: React.FC = () => {
                         <span className="font-black text-[#111318] text-sm">{headcount} Staff</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Budget</span>
-                        <span className="font-black text-[#111318] text-sm">{dept.budget}</span>
+                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Status</span>
+                        <span className="font-black text-emerald-600 text-sm">Active</span>
                       </div>
                     </div>
                   </div>

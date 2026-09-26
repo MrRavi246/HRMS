@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         } else if (activeRole === 'department_manager') {
           return {
             title: 'Engineering Squad Command',
-            subtitle: '18-member squad attendance roster, sprint deliverables, task sign-offs & budget track.',
+            subtitle: '18-member squad attendance roster, sprint deliverables, task sign-offs & team operations.',
           };
         } else {
           return {

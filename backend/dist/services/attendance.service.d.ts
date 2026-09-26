@@ -28,14 +28,21 @@ export declare class AttendanceService {
      */
     static isWithinMinutes(time1Str: string, time2Str: string, minutesThreshold?: number): boolean;
     /**
-     * Retrieve company-wide or employee-specific attendance logs
+     * Helper to resolve month index (0-11) from string name or number
+     */
+    static parseMonthIndex(monthInput?: string | number): number | null;
+    /**
+     * Retrieve company-wide or employee-specific attendance logs with leave enrichment
      */
     static getAttendanceLogs(companyId: string, employeeId?: string, filters?: {
         startDate?: string;
         endDate?: string;
-        month?: string;
+        month?: string | number;
         year?: number;
         take?: number;
+        department?: string;
+        status?: string;
+        search?: string;
     }): Promise<{
         id: string;
         date: string;
@@ -48,11 +55,89 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
+        employeeId: string;
         employeeName: string;
         employeeCode: string;
         department: string;
+        designation: string;
+        branch: string;
+        shift: string;
         avatar: string;
+        isLeaveDay: boolean;
+        leaveType: string | undefined;
+        leaveReason: string | undefined;
+        leaveApprovalStatus: any;
     }[]>;
+    /**
+     * Enterprise Monthly Attendance Matrix & Summary Register
+     * Returns complete month-wise attendance history including leave days for all employees
+     */
+    static getMonthlySummary(companyId: string, filters?: {
+        month?: string | number;
+        year?: number;
+        department?: string;
+        employeeId?: string;
+        search?: string;
+    }): Promise<{
+        month: string;
+        monthIndex: number;
+        year: number;
+        daysInMonth: number;
+        calendarDays: {
+            day: number;
+            date: string;
+            dayOfWeek: string;
+            isWeeklyOff: boolean;
+        }[];
+        companyMetrics: {
+            totalEmployees: number;
+            avgAttendancePercentage: number;
+            totalPresentDays: number;
+            totalLateDays: number;
+            totalHalfDays: number;
+            totalLeaveDays: number;
+            totalAbsentDays: number;
+            totalWeeklyOffDays: number;
+            totalWorkingHours: string;
+        };
+        employees: {
+            id: string;
+            employeeCode: string;
+            name: string;
+            department: string;
+            designation: string;
+            branch: string;
+            shift: string;
+            avatar: string;
+            stats: {
+                present: number;
+                late: number;
+                halfDay: number;
+                leave: number;
+                absent: number;
+                weeklyOff: number;
+                workingHours: string;
+                payableDays: number;
+                attendanceRate: number;
+            };
+            leavesTaken: {
+                id: string;
+                type: string;
+                startDate: string;
+                endDate: string;
+                days: number;
+                reason: string;
+                status: string;
+                appliedOn: string;
+            }[];
+            dailyStatus: Record<number, any>;
+        }[];
+    }>;
+    /**
+     * On-demand attendance populator for historical months
+     * Guarantees HR & Super Admin can view full attendance and leaves for any requested month
+     */
+    static ensureMonthAttendance(companyId: string, year: number, monthIndex: number): Promise<void>;
     /**
      * Clock In or Clock Out with IST normalization & dynamic duration calculation
      */

@@ -173,7 +173,6 @@ export class AdminService {
                 code: payload.code.toUpperCase().trim(),
                 hodName: payload.hodName || 'Executive Lead',
                 hodDesignation: payload.hodDesignation || 'Department Head',
-                budget: payload.budget || '₹30.0 Lakhs / quarter',
                 membersCount: payload.membersCount || 0,
                 status: 'active',
             },
@@ -381,7 +380,6 @@ export class AdminService {
             hod: d.hodName || 'Executive Lead',
             hodDesignation: d.hodDesignation || 'Department Head',
             membersCount: d.membersCount,
-            budget: d.budget || '₹30.0 Lakhs / quarter',
             status: d.status,
         }));
     }

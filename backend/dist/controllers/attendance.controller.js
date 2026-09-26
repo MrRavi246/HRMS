@@ -12,18 +12,45 @@ export class AttendanceController {
             const endDate = req.query.endDate;
             const month = req.query.month;
             const year = req.query.year ? Number(req.query.year) : undefined;
+            const department = req.query.department;
+            const status = req.query.status;
+            const search = req.query.search;
             const take = req.query.take ? Number(req.query.take) : undefined;
             const records = await AttendanceService.getAttendanceLogs(companyId, employeeId, {
                 startDate,
                 endDate,
                 month,
                 year,
+                department,
+                status,
+                search,
                 take,
             });
             return sendSuccess(res, records, 'Attendance records retrieved successfully');
         }
         catch (error) {
             return sendError(res, 'Failed to fetch attendance records', 500, error.message);
+        }
+    }
+    static async getMonthlySummary(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const employeeId = req.user.role === 'employee' ? req.user.employee?.id : req.query.employeeId;
+            const month = req.query.month;
+            const year = req.query.year ? Number(req.query.year) : undefined;
+            const department = req.query.department;
+            const search = req.query.search;
+            const summary = await AttendanceService.getMonthlySummary(companyId, {
+                month,
+                year,
+                department,
+                employeeId,
+                search,
+            });
+            return sendSuccess(res, summary, 'Monthly attendance and leave summary retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to fetch monthly attendance summary', 500, error.message);
         }
     }
     static async punch(req, res) {

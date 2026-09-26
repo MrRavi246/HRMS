@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { AttendanceService } from './attendance.service.js';
 
 function escapeCsvField(val: any): string {
   if (val === null || val === undefined) return '';
@@ -324,70 +325,66 @@ export class ExportService {
    * Export monthly attendance summary register as CSV
    */
   static async exportAttendanceRegisterCsv(companyId: string, month: string, year: number): Promise<string> {
-    const employees = await prisma.employee.findMany({
-      where: { companyId },
-      include: {
-        user: true,
-        departmentRel: true,
-      },
-      orderBy: { employeeCode: 'asc' },
-    });
+    const summary = await AttendanceService.getMonthlySummary(companyId, { month, year });
 
-    // Date range for the requested month
-    const monthIndex = new Date(`${month} 1, ${year}`).getMonth();
-    const startDate = new Date(year, monthIndex, 1);
-    const endDate = new Date(year, monthIndex + 1, 0, 23, 59, 59, 999);
-
-    const attendances = await prisma.attendance.findMany({
-      where: {
-        companyId,
-        date: {
-          gte: startDate,
-          lte: endDate,
-        },
-      },
-    });
-
-    // Aggregate attendance per employee
-    const attMap = new Map<string, { present: number; absent: number; halfDay: number; leave: number; totalHours: number }>();
-
-    for (const att of attendances) {
-      const current = attMap.get(att.employeeId) || { present: 0, absent: 0, halfDay: 0, leave: 0, totalHours: 0 };
-      if (att.status === 'present') current.present += 1;
-      else if (att.status === 'absent') current.absent += 1;
-      else if (att.status === 'half_day') current.halfDay += 1;
-      else if (att.status === 'on_leave') current.leave += 1;
-
-      // parse "8.5 hrs" -> 8.5
-      const hoursNum = parseFloat(att.workingHours || '0') || 0;
-      current.totalHours += hoursNum;
-      attMap.set(att.employeeId, current);
-    }
+    const dayHeaders = summary.calendarDays.map((c) => `Day ${c.day} (${c.dayOfWeek})`);
 
     const headers = [
       'Employee Code',
       'Employee Name',
       'Department',
-      'Month-Year',
+      'Designation',
+      'Branch',
+      'Shift',
+      'Month & Year',
       'Days Present',
+      'Late Marks',
       'Half Days',
-      'Approved Leaves',
+      'Approved Leave Days',
+      'Leave Details',
       'Days Absent',
+      'Weekly Offs',
       'Total Working Hours',
+      'Payable Days',
+      'Attendance Rate %',
+      ...dayHeaders,
     ];
 
-    const rows = employees.map((emp) => {
-      const stats = attMap.get(emp.id) || { present: 0, absent: 0, halfDay: 0, leave: 0, totalHours: 0 };
+    const rows = summary.employees.map((emp) => {
+      const leaveSummaryStr = emp.leavesTaken && emp.leavesTaken.length > 0
+        ? emp.leavesTaken.map((l: any) => `${l.type} (${l.days}d: ${l.startDate} to ${l.endDate})`).join('; ')
+        : 'None';
+
+      const dayCells = summary.calendarDays.map((c) => {
+        const dStat = emp.dailyStatus[c.day];
+        if (!dStat) return '-';
+        if (dStat.status === 'present') return `PRESENT (${dStat.punchIn}-${dStat.punchOut})`;
+        if (dStat.status === 'late') return `LATE (${dStat.punchIn}-${dStat.punchOut})`;
+        if (dStat.status === 'on_leave') return `LEAVE: ${dStat.leaveType || 'Approved'}`;
+        if (dStat.status === 'half_day') return `HALF-DAY (${dStat.punchIn}-${dStat.punchOut})`;
+        if (dStat.status === 'weekly_off') return 'WEEKLY OFF';
+        return 'ABSENT';
+      });
+
       return [
         emp.employeeCode,
-        emp.user.name,
-        emp.departmentRel?.name || emp.department || '',
-        `${month} ${year}`,
-        stats.present,
-        stats.halfDay,
-        stats.leave,
-        stats.absent,
-        stats.totalHours.toFixed(1),
+        emp.name,
+        emp.department,
+        emp.designation,
+        emp.branch,
+        emp.shift,
+        `${summary.month} ${summary.year}`,
+        emp.stats.present,
+        emp.stats.late,
+        emp.stats.halfDay,
+        emp.stats.leave,
+        leaveSummaryStr,
+        emp.stats.absent,
+        emp.stats.weeklyOff,
+        emp.stats.workingHours,
+        emp.stats.payableDays,
+        `${emp.stats.attendanceRate}%`,
+        ...dayCells,
       ];
     });
 

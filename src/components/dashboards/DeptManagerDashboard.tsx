@@ -39,6 +39,7 @@ export const DeptManagerDashboard: React.FC = () => {
     setModalState,
     showToast,
     setActiveTab,
+    viewEmployeeDetail,
   } = useHRMS();
 
   const { data: dbTasks = [] } = useTasksQuery();
@@ -47,8 +48,8 @@ export const DeptManagerDashboard: React.FC = () => {
   const squadEmployees = getEmployeesUnderManager(employees, currentUser);
 
   const squadMetrics = useMemo(() => {
-    return calculateDailyWorkforceMetrics(squadEmployees, attendanceRecords);
-  }, [squadEmployees, attendanceRecords]);
+    return calculateDailyWorkforceMetrics(squadEmployees, attendanceRecords, null, leaveRequests);
+  }, [squadEmployees, attendanceRecords, leaveRequests]);
 
   const todayStr = new Date().toISOString().split('T')[0];
   const squadAttendance = squadEmployees.map((member, idx) => {
@@ -105,11 +106,8 @@ export const DeptManagerDashboard: React.FC = () => {
       <DailyWorkforcePayrollCards
         metrics={squadMetrics}
         scopeTitle={`${currentUser.department || 'Department'} Squad Daily Attendance & That Day Payroll`}
-        onCardClick={(type) => {
-          if (type === 'payroll') setActiveTab('payroll');
-          else if (type === 'total') setActiveTab('hierarchy');
-          else setActiveTab('attendance');
-        }}
+        onViewEmployeeDetail={viewEmployeeDetail}
+        onNavigateTab={setActiveTab}
       />
       {/* ======================================================== */}
       {/* 1. TOP ROW: DEPT SQUAD HERO + SQUAD ATTENDANCE SUMMARY   */}
@@ -427,7 +425,7 @@ export const DeptManagerDashboard: React.FC = () => {
       </div>
 
       {/* ======================================================== */}
-      {/* 3. BOTTOM ROW: SQUAD APPROVALS & BUDGET UTILIZATION      */}
+      {/* 3. BOTTOM ROW: SQUAD APPROVALS & EXPENSE CLAIMS         */}
       {/* ======================================================== */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Pending Squad Leave & Regularization Approvals */}
@@ -479,38 +477,34 @@ export const DeptManagerDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Squad Budget Allocation */}
+        {/* Squad Claims & Reimbursements */}
         <div className="bg-white rounded-[32px] border border-[#E8EAEF] p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-[#111318]" />
-                <h3 className="text-sm font-black text-[#111318]">Department Budget & Claims</h3>
+                <h3 className="text-sm font-black text-[#111318]">Squad Expense Claims</h3>
               </div>
               <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full">
-                On Track
+                Active
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-3">
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                <span className="text-slate-600">Q3 Squad Operational Budget</span>
-                <span className="text-[#111318]">₹1.45 Crores</span>
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-3 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-slate-600">Pending Squad Reimbursements</span>
+                <span className="text-[#111318] font-black text-sm">₹24,500</span>
               </div>
-              <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div className="h-full bg-[#111214] rounded-full" style={{ width: '68%' }} />
-              </div>
-              <div className="flex justify-between text-[10px] font-bold text-slate-400 mt-1">
-                <span>Spent: ₹98.6 Lakhs (68%)</span>
-                <span>Remaining: ₹46.4 Lakhs</span>
-              </div>
+              <p className="text-[11px] text-slate-400 font-medium">
+                Claims submitted by squad members awaiting review and sign-off.
+              </p>
             </div>
 
             <div className="flex items-center justify-between text-xs font-bold p-2 text-slate-600">
-              <span>Pending Squad Reimbursements: <strong>₹24,500</strong></span>
+              <span>Review submitted receipts and claims</span>
               <button
                 onClick={() => setActiveTab('expenses')}
-                className="text-[#111318] hover:underline"
+                className="text-[#111318] hover:text-[#65A30D] font-bold transition-colors"
               >
                 Review Claims ↗
               </button>

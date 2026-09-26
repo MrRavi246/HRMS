@@ -7092,7 +7092,6 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number | null
-    budget: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7106,7 +7105,6 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number | null
-    budget: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7120,7 +7118,6 @@ export namespace Prisma {
     hodName: number
     hodDesignation: number
     membersCount: number
-    budget: number
     status: number
     createdAt: number
     updatedAt: number
@@ -7144,7 +7141,6 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
-    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7158,7 +7154,6 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
-    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7172,7 +7167,6 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
-    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7273,7 +7267,6 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number
-    budget: string | null
     status: string
     createdAt: Date
     updatedAt: Date
@@ -7306,7 +7299,6 @@ export namespace Prisma {
     hodName?: boolean
     hodDesignation?: boolean
     membersCount?: boolean
-    budget?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7325,7 +7317,6 @@ export namespace Prisma {
     hodName?: boolean
     hodDesignation?: boolean
     membersCount?: boolean
-    budget?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7353,7 +7344,6 @@ export namespace Prisma {
       hodName: string | null
       hodDesignation: string | null
       membersCount: number
-      budget: string | null
       status: string
       createdAt: Date
       updatedAt: Date
@@ -7736,7 +7726,6 @@ export namespace Prisma {
     readonly hodName: FieldRef<"Department", 'String'>
     readonly hodDesignation: FieldRef<"Department", 'String'>
     readonly membersCount: FieldRef<"Department", 'Int'>
-    readonly budget: FieldRef<"Department", 'String'>
     readonly status: FieldRef<"Department", 'String'>
     readonly createdAt: FieldRef<"Department", 'DateTime'>
     readonly updatedAt: FieldRef<"Department", 'DateTime'>
@@ -33097,7 +33086,6 @@ export namespace Prisma {
     hodName: 'hodName',
     hodDesignation: 'hodDesignation',
     membersCount: 'membersCount',
-    budget: 'budget',
     status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -34059,7 +34047,6 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
-    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -34076,7 +34063,6 @@ export namespace Prisma {
     hodName?: SortOrderInput | SortOrder
     hodDesignation?: SortOrderInput | SortOrder
     membersCount?: SortOrder
-    budget?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -34096,7 +34082,6 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
-    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -34113,7 +34098,6 @@ export namespace Prisma {
     hodName?: SortOrderInput | SortOrder
     hodDesignation?: SortOrderInput | SortOrder
     membersCount?: SortOrder
-    budget?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -34135,7 +34119,6 @@ export namespace Prisma {
     hodName?: StringNullableWithAggregatesFilter<"Department"> | string | null
     hodDesignation?: StringNullableWithAggregatesFilter<"Department"> | string | null
     membersCount?: IntWithAggregatesFilter<"Department"> | number
-    budget?: StringNullableWithAggregatesFilter<"Department"> | string | null
     status?: StringWithAggregatesFilter<"Department"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Department"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Department"> | Date | string
@@ -37442,7 +37425,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37459,7 +37441,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37474,7 +37455,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37491,7 +37471,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37507,7 +37486,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37520,7 +37498,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37534,7 +37511,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41548,7 +41524,6 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
-    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -41566,7 +41541,6 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
-    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -41580,7 +41554,6 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
-    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -46534,7 +46507,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -46549,7 +46521,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -47494,7 +47465,6 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
-    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -49127,7 +49097,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49143,7 +49112,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -50169,7 +50137,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50185,7 +50152,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -55476,7 +55442,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -55492,7 +55457,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -55693,7 +55657,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -55709,7 +55672,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -56987,7 +56949,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -57482,7 +57443,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -57497,7 +57457,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -57512,7 +57471,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

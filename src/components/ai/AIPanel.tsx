@@ -50,7 +50,7 @@ export const AIPanel: React.FC = () => {
       if (userText.toLowerCase().includes('vikram') || userText.toLowerCase().includes('candidate')) {
         reply = "Vikram Sengupta demonstrates a 96% match with our Senior Full Stack opening. Key strengths: 5.5 years in high-concurrency Laravel APIs, React 18, and PostgreSQL indexing. Recommendation: Fast-track to final cultural fit round.";
       } else if (userText.toLowerCase().includes('overtime') || userText.toLowerCase().includes('cost')) {
-        reply = "Engineering overtime increased by 4.2 hours/employee over the last 14 days due to the v2.4 sprint deadline. Projected overtime payout is ₹1.45 Lakhs, which is within the quarterly contingency budget.";
+        reply = "Engineering overtime increased by 4.2 hours/employee over the last 14 days due to the v2.4 sprint deadline. Projected overtime payout is ₹1.45 Lakhs, which is within the quarterly operational limits.";
       } else if (userText.toLowerCase().includes('leave') || userText.toLowerCase().includes('festival')) {
         reply = "From 10 Sep to 18 Sep, 7 out of 14 core backend engineers have requested leave. Recommendation: Request minimum 3 engineers to adjust shift schedules to ensure uninterrupted production on-call coverage.";
       } else {

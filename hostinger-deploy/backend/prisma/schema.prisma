@@ -92,7 +92,6 @@ model Department {
   hodName        String?    @db.VarChar(100)
   hodDesignation String?    @db.VarChar(100)
   membersCount   Int        @default(0)
-  budget         String?    @db.VarChar(100)
   status         String     @default("active") @db.VarChar(50)
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt

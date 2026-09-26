@@ -243,6 +243,7 @@ export const PayrollView: React.FC = () => {
     }
 
     return baseEmployees.map((emp) => {
+      const ext = getExtendedEmployeeDetails(emp);
       const cleanCode = String(emp.employee_code).trim().toLowerCase();
       const existingSlip = cyclePayslipMap.get(cleanCode) || cyclePayslipMap.get(String(emp.id));
 
@@ -293,18 +294,18 @@ export const PayrollView: React.FC = () => {
           employerPf:
             existingSlip.employerPf !== undefined && existingSlip.employerPf !== null
               ? Number(existingSlip.employerPf)
-              : ext.employerPfMonthly,
+              : ext.employerPfContribution,
           gratuity:
             existingSlip.gratuity !== undefined && existingSlip.gratuity !== null
               ? Number(existingSlip.gratuity)
-              : ext.gratuityMonthly,
+              : ext.gratuityAccrual,
           esic: Number(existingSlip.esic) || 0,
           pt:
             existingSlip.pt !== undefined && existingSlip.pt !== null
               ? Number(existingSlip.pt)
               : (ext.ptDeduction ?? 200),
           tds: Number(existingSlip.tds) || 0,
-          loanEmi: Number(existingSlip.loanEmi) || (ext.activeLoan?.monthlyEmi || 0),
+          loanEmi: Number(existingSlip.loanEmi) || ((emp as any).activeLoan?.monthlyEmi || 0),
           diwaliBonusDeduction: Number(existingSlip.diwaliBonusDeduction) || 2499,
           lopDeduction: Number(existingSlip.lopDeduction) || 0,
           totalDeductions:
@@ -313,7 +314,7 @@ export const PayrollView: React.FC = () => {
               Number(existingSlip.esic || 0) +
               (existingSlip.pt !== undefined ? Number(existingSlip.pt) : (ext.ptDeduction ?? 200)) +
               Number(existingSlip.tds || 0) +
-              (Number(existingSlip.loanEmi) || (ext.activeLoan?.monthlyEmi || 0)) +
+              (Number(existingSlip.loanEmi) || ((emp as any).activeLoan?.monthlyEmi || 0)) +
               (Number(existingSlip.diwaliBonusDeduction) || 2499) +
               (Number(existingSlip.lopDeduction) || 0),
           netSalary:
@@ -329,7 +330,6 @@ export const PayrollView: React.FC = () => {
       }
 
       // Compute standard salary figures from extended data model for prospective cycle view
-      const ext = getExtendedEmployeeDetails(emp);
       const workingDays = 30;
       const unpaidDays = 0;
       const payableDays = workingDays;
@@ -357,12 +357,12 @@ export const PayrollView: React.FC = () => {
         overtimePay: 0,
         totalEarnings: ext.grossSalary,
         pf: ext.pfDeduction,
-        employerPf: ext.employerPfMonthly,
-        gratuity: ext.gratuityMonthly,
+        employerPf: ext.employerPfContribution,
+        gratuity: ext.gratuityAccrual,
         esic: ext.esicDeduction,
         pt: ext.ptDeduction,
         tds: ext.grossSalary > 75000 ? Math.round(ext.grossSalary * 0.08) : 0,
-        loanEmi: ext.activeLoan?.monthlyEmi || 0,
+        loanEmi: (emp as any).activeLoan?.monthlyEmi || 0,
         diwaliBonusDeduction: ext.diwaliBonusSavings,
         lopDeduction: 0,
         totalDeductions,

@@ -262,7 +262,6 @@ export const adminService = {
     code: string;
     hodName?: string;
     hodDesignation?: string;
-    budget?: string;
     membersCount?: number;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/admin/departments', payload);
@@ -294,12 +293,26 @@ export const attendanceService = {
   async getAttendance(filters?: {
     startDate?: string;
     endDate?: string;
-    month?: string;
+    month?: string | number;
     year?: number;
     take?: number;
     employeeId?: string;
+    department?: string;
+    status?: string;
+    search?: string;
   }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/attendance', { params: filters });
+    return response.data;
+  },
+
+  async getMonthlySummary(filters?: {
+    month?: string | number;
+    year?: number;
+    department?: string;
+    employeeId?: string;
+    search?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/attendance/monthly-summary', { params: filters });
     return response.data;
   },
 

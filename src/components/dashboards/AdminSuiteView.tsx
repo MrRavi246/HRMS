@@ -91,7 +91,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Malaviya Nitinkumar Vishnubhai',
       hodDesignation: 'OPERATION HEAD',
       membersCount: 52,
-      budget: '₹1.80 Cr / Q3',
       status: 'Active',
     },
     {
@@ -101,7 +100,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Daxini Charmi Bharatbhai',
       hodDesignation: 'MANAGER',
       membersCount: 25,
-      budget: '₹95.0 Lakhs / Q3',
       status: 'Active',
     },
     {
@@ -111,7 +109,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Rathod Aavesh Sazidbhai',
       hodDesignation: 'MANAGER',
       membersCount: 9,
-      budget: '₹35.0 Lakhs / Q3',
       status: 'Active',
     },
     {
@@ -121,7 +118,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Raviraj Mandaliya',
       hodDesignation: 'MANAGER',
       membersCount: 4,
-      budget: '₹30.0 Lakhs / Q3',
       status: 'Active',
     },
     {
@@ -131,7 +127,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Ghanshyambhai Chovatiya',
       hodDesignation: 'DIRECTOR',
       membersCount: 4,
-      budget: '₹60.0 Lakhs / Q3',
       status: 'Active',
     },
     {
@@ -141,7 +136,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Jayeshkumar Premajibhai Chaudhari',
       hodDesignation: 'MANAGER',
       membersCount: 3,
-      budget: '₹25.0 Lakhs / Q3',
       status: 'Active',
     },
     {
@@ -151,7 +145,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Riddhi Yogesh Puranik',
       hodDesignation: 'HR EXECUTIVE',
       membersCount: 3,
-      budget: '₹22.0 Lakhs / Q3',
       status: 'Active',
     },
     {
@@ -161,7 +154,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Deshani Nikunj Ashokbhai',
       hodDesignation: 'MANAGER',
       membersCount: 2,
-      budget: '₹40.0 Lakhs / Q3',
       status: 'Active',
     },
     {
@@ -171,7 +163,6 @@ export const AdminSuiteView: React.FC = () => {
       hod: 'Babariya Vipul Babubhai',
       hodDesignation: 'MANAGER',
       membersCount: 2,
-      budget: '₹18.0 Lakhs / Q3',
       status: 'Active',
     },
   ]);
@@ -709,7 +700,7 @@ export const AdminSuiteView: React.FC = () => {
 
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono font-bold text-slate-600">
                   <span>{dept.membersCount} Active Staff</span>
-                  <span className="text-[#65A30D]">{dept.budget}</span>
+                  <span className="text-emerald-600 font-sans">Active</span>
                 </div>
               </div>
             ))}

@@ -1,5 +1,5 @@
 import { useLiveSocket } from '../../services/socket';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { attendanceService, exportService } from '../../services/api';
 import {
@@ -24,11 +24,25 @@ import {
   Play,
   Square,
   Sparkles,
+  ChevronLeft,
+  ChevronRight,
+  Grid3X3,
+  ListOrdered,
+  CalendarDays,
+  Eye,
+  Info,
+  Tag,
+  ShieldCheck,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
 
 export const AttendanceView: React.FC = () => {
   const {
@@ -43,17 +57,37 @@ export const AttendanceView: React.FC = () => {
     employees,
   } = useHRMS();
 
-  const isHRorAdmin = activeRole !== 'employee';
+  const isHRorAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager' || activeRole === 'department_manager';
 
+  // Month & Year Filter State
+  const currentRealMonth = MONTH_NAMES[new Date().getMonth()];
+  const [filterMonth, setFilterMonth] = useState<string>('September');
+  const [filterYear, setFilterYear] = useState<number>(2026);
+
+  // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records)
+  const [viewMode, setViewMode] = useState<'matrix' | 'logs'>('matrix');
+
+  // Search & Filter State
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterDept, setFilterDept] = useState<string>(
-    (activeRole === 'department_manager' || activeRole === 'employee') && currentUser.department
+    activeRole === 'department_manager' && currentUser.department
       ? currentUser.department
       : 'all'
   );
 
-    const { isConnected: isSocketConnected } = useLiveSocket((punchData) => {
+  // Data States
+  const [loading, setLoading] = useState(false);
+  const [monthlyData, setMonthlyData] = useState<any>(null);
+  const [liveLogs, setLiveLogs] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
+
+  // Inspection Modal States
+  const [selectedEmployeeDossier, setSelectedEmployeeDossier] = useState<any | null>(null);
+  const [auditLog, setAuditLog] = useState<any | null>(null);
+
+  // Real-time socket listener
+  const { isConnected: isSocketConnected } = useLiveSocket((punchData) => {
     if (punchData && punchData.id) {
       setLiveLogs((prev) => {
         const filtered = prev.filter((p) => p.id !== punchData.id);
@@ -70,34 +104,60 @@ export const AttendanceView: React.FC = () => {
     }
   });
 
-  const [liveLogs, setLiveLogs] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [auditLog, setAuditLog] = useState<any | null>(null);
-  const [autoRefresh, setAutoRefresh] = useState(false);
-  const [filterMonth, setFilterMonth] = useState('');
+  const uniqueDepartments = useMemo(() => {
+    const depts = new Set((employees || []).map((e) => e.department).filter(Boolean));
+    return ['all', ...Array.from(depts)];
+  }, [employees]);
 
-  const uniqueDepartments = [
-    'all',
-    ...Array.from(new Set((employees || []).map((e) => e.department).filter(Boolean))),
-  ];
-
+  // Fetch complete monthly attendance summary & logs
   const fetchAttendanceData = async () => {
     setLoading(true);
     try {
-      const attPromise = attendanceService.getAttendance(filterMonth ? { month: filterMonth, year: 2026 } : undefined);
-      const statsPromise = isHRorAdmin ? attendanceService.getStats() : attendanceService.getMyStats();
+      if (isHRorAdmin) {
+        const summaryPromise = attendanceService.getMonthlySummary({
+          month: filterMonth,
+          year: filterYear,
+          department: filterDept !== 'all' ? filterDept : undefined,
+          search: searchTerm.trim() ? searchTerm : undefined,
+        });
 
-      const [attResult, statsResult] = await Promise.allSettled([attPromise, statsPromise]);
+        const logsPromise = attendanceService.getAttendance({
+          month: filterMonth,
+          year: filterYear,
+          department: filterDept !== 'all' ? filterDept : undefined,
+          status: filterStatus !== 'all' ? filterStatus : undefined,
+          search: searchTerm.trim() ? searchTerm : undefined,
+          take: 5000,
+        });
 
-      if (attResult.status === 'fulfilled' && attResult.value?.success && Array.isArray(attResult.value.data)) {
-        setLiveLogs(attResult.value.data);
-      }
-      if (statsResult.status === 'fulfilled' && statsResult.value?.success && statsResult.value.data) {
-        setStats(statsResult.value.data);
+        const [summaryRes, logsRes] = await Promise.allSettled([summaryPromise, logsPromise]);
+
+        if (summaryRes.status === 'fulfilled' && summaryRes.value?.success && summaryRes.value.data) {
+          setMonthlyData(summaryRes.value.data);
+        }
+        if (logsRes.status === 'fulfilled' && logsRes.value?.success && Array.isArray(logsRes.value.data)) {
+          setLiveLogs(logsRes.value.data);
+        }
+      } else {
+        // Employee ESS view
+        const empLogsPromise = attendanceService.getAttendance({
+          month: filterMonth,
+          year: filterYear,
+          employeeId: currentUser.id || currentUser.employeeCode,
+        });
+        const myStatsPromise = attendanceService.getMyStats();
+
+        const [empRes, statsRes] = await Promise.allSettled([empLogsPromise, myStatsPromise]);
+
+        if (empRes.status === 'fulfilled' && empRes.value?.success && Array.isArray(empRes.value.data)) {
+          setLiveLogs(empRes.value.data);
+        }
+        if (statsRes.status === 'fulfilled' && statsRes.value?.success && statsRes.value.data) {
+          setStats(statsRes.value.data);
+        }
       }
     } catch (err) {
-      console.error('Failed to load attendance logs:', err);
+      console.error('Failed to load month-wise attendance data:', err);
     } finally {
       setLoading(false);
     }
@@ -105,100 +165,47 @@ export const AttendanceView: React.FC = () => {
 
   useEffect(() => {
     fetchAttendanceData();
-  }, []);
+  }, [filterMonth, filterYear, filterDept]);
 
-  const companyAttendanceLogs = [
-    {
-      id: 'att-101',
-      employeeName: 'Ghanshyambhai Chovatiya',
-      employeeCode: 'DIR-111',
-      department: 'MANAGEMENT',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      punchIn: '09:28 AM',
-      punchOut: '06:45 PM',
-      totalHours: '9h 17m',
-      overtime: '1h 17m',
-      status: 'present',
-      location: 'Head Office',
-      terminal: 'Face Terminal A',
-      gpsVerified: true,
-    },
-    {
-      id: 'att-102',
-      employeeName: 'Riddhi Yogesh Puranik',
-      employeeCode: '1045',
-      department: 'HR _ADMIN',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
-      punchIn: '09:12 AM',
-      punchOut: '06:10 PM',
-      totalHours: '8h 58m',
-      overtime: '0h 58m',
-      status: 'present',
-      location: 'Head Office',
-      terminal: 'Biometric Gate 01',
-      gpsVerified: true,
-    },
-    {
-      id: 'att-103',
-      employeeName: 'Deshani Nikunj Ashokbhai',
-      employeeCode: '8',
-      department: 'PURCHASE',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      punchIn: '10:05 AM',
-      punchOut: '07:15 PM',
-      totalHours: '9h 10m',
-      overtime: '1h 10m',
-      status: 'late',
-      location: 'Head Office',
-      terminal: 'Mobile Geofence',
-      gpsVerified: true,
-    },
-    {
-      id: 'att-104',
-      employeeName: 'Ronak Rajeshbhai Chavda',
-      employeeCode: '12',
-      department: 'ACCOUNT',
-      avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-      punchIn: '09:28 AM',
-      punchOut: '06:30 PM',
-      totalHours: '09h 02m',
-      overtime: '0h 32m',
-      status: 'present',
-      location: 'Head Office',
-      terminal: 'Mobile Geofence',
-      gpsVerified: true,
-    },
-    {
-      id: 'att-105',
-      employeeName: 'Niraj Yadav',
-      employeeCode: '2002',
-      department: 'DISPATCH',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      punchIn: '09:15 AM',
-      punchOut: '06:30 PM',
-      totalHours: '9h 15m',
-      overtime: '0h 45m',
-      status: 'present',
-      location: 'Indore Branch',
-      terminal: 'Face Terminal B',
-      gpsVerified: true,
-    },
-    {
-      id: 'att-106',
-      employeeName: 'Malaviya Nitinkumar Vishnubhai',
-      employeeCode: '2',
-      department: 'PRODUCTION',
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
-      punchIn: '08:55 AM',
-      punchOut: '06:05 PM',
-      totalHours: '9h 10m',
-      overtime: '1h 10m',
-      status: 'present',
-      location: 'Head Office',
-      terminal: 'Biometric Gate 02',
-      gpsVerified: true,
-    },
-  ];
+  // Re-filter logs when status or search changes locally or in backend
+  const filteredEmployeesInMatrix = useMemo(() => {
+    if (!monthlyData?.employees) return [];
+    return monthlyData.employees.filter((emp: any) => {
+      const q = searchTerm.toLowerCase().trim();
+      const matchesSearch = !q || emp.name.toLowerCase().includes(q) || emp.employeeCode.toLowerCase().includes(q);
+      const matchesDept = filterDept === 'all' || emp.department === filterDept;
+
+      if (!matchesSearch || !matchesDept) return false;
+
+      // Status filter in matrix view
+      if (filterStatus === 'on_leave') {
+        return emp.stats.leave > 0;
+      } else if (filterStatus === 'late') {
+        return emp.stats.late > 0;
+      } else if (filterStatus === 'absent') {
+        return emp.stats.absent > 0;
+      } else if (filterStatus === 'half_day') {
+        return emp.stats.halfDay > 0;
+      }
+      return true;
+    });
+  }, [monthlyData, searchTerm, filterDept, filterStatus]);
+
+  const filteredLogsList = useMemo(() => {
+    return liveLogs.filter((log) => {
+      const name = (log.employeeName || log.name || '').toLowerCase();
+      const code = (log.employeeCode || log.employee_code || '').toLowerCase();
+      const dept = log.department || '';
+      const status = log.status || 'present';
+
+      const q = searchTerm.toLowerCase().trim();
+      const matchesSearch = !q || name.includes(q) || code.includes(q);
+      const matchesStatus = filterStatus === 'all' || status === filterStatus;
+      const matchesDept = filterDept === 'all' || dept === filterDept;
+
+      return matchesSearch && matchesStatus && matchesDept;
+    });
+  }, [liveLogs, searchTerm, filterStatus, filterDept]);
 
   const formatTime = (secs: number) => {
     const hours = Math.floor(secs / 3600);
@@ -207,367 +214,912 @@ export const AttendanceView: React.FC = () => {
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   };
 
-  const displayLogs = liveLogs.length > 0 ? liveLogs : companyAttendanceLogs;
+  const handleExportCsv = async () => {
+    try {
+      await exportService.downloadAttendanceCsv(filterMonth, filterYear);
+      showToast(`Muster Roll CSV for ${filterMonth} ${filterYear} downloaded successfully.`);
+    } catch (err: any) {
+      showToast('Failed to export attendance CSV: ' + err.message);
+    }
+  };
 
-  const filteredLogs = displayLogs.filter((log) => {
-    const name = (log.employeeName || log.name || '').toLowerCase();
-    const code = (log.employeeCode || log.employee_code || '').toLowerCase();
-    const dept = log.department || '';
-    const status = log.status || 'present';
+  // Helper for matrix cell status badge
+  const renderMatrixBadge = (cell: any, emp: any) => {
+    if (!cell) return <span className="text-slate-300">-</span>;
 
-    const matchesSearch = name.includes(searchTerm.toLowerCase()) || code.includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || status === filterStatus;
-    const matchesDept = filterDept === 'all' || dept === filterDept;
-    return matchesSearch && matchesStatus && matchesDept;
-  });
+    const { status, punchIn, punchOut, leaveType, leaveReason, day } = cell;
+
+    if (status === 'present') {
+      return (
+        <span
+          title={`Day ${day}: Present (${punchIn} - ${punchOut})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          P
+        </span>
+      );
+    } else if (status === 'late') {
+      return (
+        <span
+          title={`Day ${day}: Late Punch In (${punchIn})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-amber-50 text-amber-700 border border-amber-300 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          L
+        </span>
+      );
+    } else if (status === 'on_leave') {
+      return (
+        <span
+          title={`Day ${day}: Approved Leave (${leaveType || 'Leave'} - ${leaveReason || 'Authorized'})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-black text-[10px] bg-blue-100 text-blue-800 border border-blue-300 hover:scale-110 transition-transform cursor-pointer shadow-xs ring-1 ring-blue-400"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          LV
+        </span>
+      );
+    } else if (status === 'half_day') {
+      return (
+        <span
+          title={`Day ${day}: Half Day (${punchIn} - ${punchOut})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[10px] bg-purple-50 text-purple-700 border border-purple-200 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          HD
+        </span>
+      );
+    } else if (status === 'weekly_off') {
+      return (
+        <span
+          title={`Day ${day}: Sunday Weekly Off`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[10px] bg-slate-100 text-slate-400 border border-slate-200"
+        >
+          WO
+        </span>
+      );
+    } else {
+      return (
+        <span
+          title={`Day ${day}: Absent / Unpunched`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-rose-50 text-rose-600 border border-rose-200 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          A
+        </span>
+      );
+    }
+  };
 
   return (
-    <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
-      {/* 1. Header / KPI Section */}
-      {isHRorAdmin ? (
-        /* HR / Admin Organization KPI Stats */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
+      {/* 1. Header Command Ribbon & Month-Year Navigator */}
+      <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-black shadow-sm">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xl font-black text-[#111318] tracking-tight">
+                    {isHRorAdmin ? 'Enterprise Attendance & Leave Register' : 'My Attendance & Leave History'}
+                  </h2>
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    MONTH-WISE AUDIT
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-medium">
+                  {isHRorAdmin
+                    ? 'Complete monthly muster roll, day-by-day punch logs, and leave days history across all departments'
+                    : `View your monthly punch logs, approved leaves, working hours, and regularization requests`}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Month & Year Selectors & Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Month Dropdown */}
+            <div className="flex items-center bg-slate-50 border border-slate-200 rounded-2xl p-1 shadow-2xs">
+              <select
+                value={filterMonth}
+                onChange={(e) => setFilterMonth(e.target.value)}
+                className="bg-transparent text-xs font-bold text-[#111318] px-3 py-1.5 outline-none cursor-pointer"
+              >
+                {MONTH_NAMES.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+
+              {/* Year Dropdown */}
+              <select
+                value={filterYear}
+                onChange={(e) => setFilterYear(Number(e.target.value))}
+                className="bg-transparent text-xs font-bold text-[#111318] px-2 py-1.5 border-l border-slate-200 outline-none cursor-pointer"
+              >
+                <option value={2025}>2025</option>
+                <option value={2026}>2026</option>
+                <option value={2027}>2027</option>
+              </select>
+            </div>
+
+            {/* Quick "Current Month" Button */}
+            <button
+              onClick={() => {
+                setFilterMonth(currentRealMonth);
+                setFilterYear(2026);
+              }}
+              className={`px-3 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                filterMonth === currentRealMonth && filterYear === 2026
+                  ? 'bg-[#111214] text-[#A3E635]'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              This Month
+            </button>
+
+            {/* Refresh Button */}
+            <button
+              onClick={fetchAttendanceData}
+              disabled={loading}
+              title="Refresh monthly data"
+              className="p-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand-600' : ''}`} />
+            </button>
+
+            {/* Export CSV Button */}
+            <Button
+              onClick={handleExportCsv}
+              variant="outline"
+              size="sm"
+              className="rounded-2xl px-4 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export {filterMonth} Register CSV</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Quick Month Navigator Pills */}
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 pt-1 border-t border-slate-100 text-xs scrollbar-none">
+          <span className="text-[10px] font-black uppercase text-slate-400 mr-2 tracking-wider shrink-0">Select Month:</span>
+          {MONTH_NAMES.map((m) => {
+            const isSelected = filterMonth === m;
+            return (
+              <button
+                key={m}
+                onClick={() => setFilterMonth(m)}
+                className={`px-3 py-1 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#111214] text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {m.slice(0, 3)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2. Monthly Executive Summary KPI Cards */}
+      {isHRorAdmin && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <MetricCard
-            title="Present Today"
-            value={
-              stats
-                ? `${stats.presentCount} / ${stats.totalEmployees}`
-                : `${displayLogs.filter((l) => l.status === 'present').length} / ${employees?.length || 107}`
-            }
-            subtitle={
-              stats
-                ? `${Math.round((stats.presentCount / Math.max(1, stats.totalEmployees)) * 100)}% workforce on duty`
-                : `${Math.round(
-                    (displayLogs.filter((l) => l.status === 'present').length /
-                      Math.max(1, employees?.length || 107)) *
-                      100
-                  )}% workforce on duty`
-            }
-            icon={CheckCircle}
+            title="Monitored Workforce"
+            value={`${monthlyData?.companyMetrics?.totalEmployees || employees?.length || 110} Staff`}
+            subtitle={`${filterMonth} ${filterYear} Master Roster`}
+            icon={Users}
             accentColor="brand"
           />
           <MetricCard
-            title="Late Arrivals"
-            value={
-              stats
-                ? `${stats.lateCount} Staff`
-                : `${displayLogs.filter((l) => l.status === 'late').length} Staff`
-            }
-            subtitle="Grace threshold exceeded (>15m)"
+            title="Monthly Attendance Rate"
+            value={`${monthlyData?.companyMetrics?.avgAttendancePercentage || 85}%`}
+            subtitle={`${monthlyData?.companyMetrics?.totalPresentDays || 2244} Duty days logged`}
+            icon={CheckCircle}
+            accentColor="brand"
+          />
+          <div
+            onClick={() => setFilterStatus(filterStatus === 'on_leave' ? 'all' : 'on_leave')}
+            className="cursor-pointer transition-transform hover:scale-[1.02]"
+            title="Click to toggle filter for employees on leave"
+          >
+            <MetricCard
+              title="Approved Leave Days"
+              value={`${monthlyData?.companyMetrics?.totalLeaveDays || 15} Days`}
+              subtitle={filterStatus === 'on_leave' ? 'Active Filter: Showing Leaves' : 'Click to isolate leave days'}
+              icon={CalendarDays}
+              accentColor="blue"
+            />
+          </div>
+          <MetricCard
+            title="Late Marks & Half Days"
+            value={`${monthlyData?.companyMetrics?.totalLateDays || 128} L / ${monthlyData?.companyMetrics?.totalHalfDays || 41} HD`}
+            subtitle="Shift cutoff exceptions"
             icon={AlertTriangle}
             accentColor="amber"
           />
           <MetricCard
-            title="Biometric Sync Health"
-            value="PRO1100B Ready"
-            subtitle="Realtime Biometrics adapter active"
-            icon={Fingerprint}
+            title="Total Working Hours"
+            value={monthlyData?.companyMetrics?.totalWorkingHours || '22,066 hrs'}
+            subtitle="Verified biometric hours"
+            icon={Clock}
             accentColor="purple"
           />
-          <MetricCard
-            title="Regularization Queue"
-            value={
-              stats
-                ? `${stats.pendingRegularizations} Pending`
-                : `${attendanceRecords.filter((r) => r.regularizationStatus === 'pending').length} Pending`
-            }
-            subtitle="Require manager signoff"
-            icon={FileCheck}
-            accentColor="blue"
-          />
         </div>
-      ) : (
-        /* Employee Personal Attendance Stats & Clock-in Banner */
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <MetricCard
-              title="My Working Hours (Today)"
-              value={isCheckedIn ? formatTime(workingSeconds) : '08h 45m'}
-              subtitle={isCheckedIn ? 'Live punch active' : 'Shift logged'}
-              icon={Clock}
-              accentColor="brand"
-            />
-            <MetricCard
-              title="Monthly Present Days"
-              value={stats?.daysPresent !== undefined ? `${stats.daysPresent} Days` : '22 / 24 Days'}
-              subtitle="Current month attendance"
-              icon={CheckCircle}
-              accentColor="purple"
-            />
-            <MetricCard
-              title="Late Marks (This Month)"
-              value={stats?.lateDays !== undefined ? `${stats.lateDays} Incidents` : (stats?.lateCount !== undefined ? `${stats.lateCount} Staff` : '0 Incidents')}
-              subtitle="Grace period monitored"
-              icon={AlertTriangle}
-              accentColor="amber"
-            />
-            <MetricCard
-              title="Shift Timing"
-              value="09:30 AM - 06:30 PM"
-              subtitle="General Shift (HQ Office)"
-              icon={Calendar}
-              accentColor="blue"
-            />
+      )}
+
+      {/* 3. Employee Clock In Banner (When in ESS Mode) */}
+      {!isHRorAdmin && (
+        <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black ${
+                isCheckedIn ? 'bg-[#A3E635] text-[#111214]' : 'bg-slate-100 text-slate-400'
+              }`}
+            >
+              <Clock className="w-7 h-7 stroke-[2.5]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-black text-[#111318]">
+                  {isCheckedIn ? 'You are currently Clocked In' : 'You are currently Clocked Out'}
+                </h3>
+                <span
+                  className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                    isCheckedIn
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  ● {isCheckedIn ? 'LIVE SESSION' : 'OFF DUTY'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
+                Staff: <strong className="text-slate-700">{currentUser.name}</strong> ({currentUser.employeeCode}) • Department: {currentUser.department}
+              </p>
+            </div>
           </div>
 
-          {/* Personal Live Punch In / Punch Out Card */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div
-                className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black ${
-                  isCheckedIn ? 'bg-[#A3E635] text-[#111214]' : 'bg-slate-100 text-slate-400'
-                }`}
+          <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+            <div className="text-right mr-2 hidden sm:block">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Today's Session</span>
+              <span className="text-lg font-mono font-black text-[#111318]">{formatTime(workingSeconds)}</span>
+            </div>
+
+            <Button
+              onClick={handleToggleCheckIn}
+              variant={isCheckedIn ? 'danger' : 'primary'}
+              size="lg"
+              className="rounded-2xl px-6 py-3 text-xs font-black shadow-md cursor-pointer"
+              icon={isCheckedIn ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            >
+              {isCheckedIn ? 'Punch Out & End Shift' : 'Punch In Attendance'}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* 4. Controls Ribbon (View Mode Toggle, Search, Department, Status) */}
+      <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* View Mode Toggle */}
+        {isHRorAdmin && (
+          <div className="flex items-center bg-slate-100 p-1 rounded-2xl w-fit">
+            <button
+              onClick={() => setViewMode('matrix')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                viewMode === 'matrix'
+                  ? 'bg-white text-[#111214] shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Grid3X3 className="w-4 h-4" />
+              <span>Monthly Muster Roll Grid</span>
+            </button>
+            <button
+              onClick={() => setViewMode('logs')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                viewMode === 'logs'
+                  ? 'bg-white text-[#111214] shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <ListOrdered className="w-4 h-4" />
+              <span>Detailed Punch Records ({filteredLogsList.length})</span>
+            </button>
+          </div>
+        )}
+
+        {/* Search & Filter Dropdowns */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Search Box */}
+          <div className="relative w-56">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search name, code..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-slate-50 text-xs pl-8 pr-3 py-2 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
               >
-                <Clock className="w-7 h-7 stroke-[2.5]" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base font-black text-[#111318]">
-                    {isCheckedIn ? 'You are currently Clocked In' : 'You are currently Clocked Out'}
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Department Filter */}
+          {isHRorAdmin && (
+            <select
+              value={filterDept}
+              onChange={(e) => setFilterDept(e.target.value)}
+              className="bg-slate-50 border border-slate-200 text-xs px-3.5 py-2 rounded-2xl text-[#111214] outline-none focus:bg-white font-bold cursor-pointer"
+            >
+              <option value="all">All Departments ({uniqueDepartments.length - 1})</option>
+              {uniqueDepartments
+                .filter((d) => d !== 'all')
+                .map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+            </select>
+          )}
+
+          {/* Status Filter */}
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="bg-slate-50 border border-slate-200 text-xs px-3.5 py-2 rounded-2xl text-[#111214] outline-none focus:bg-white font-bold cursor-pointer"
+          >
+            <option value="all">All Statuses</option>
+            <option value="present">Present (On Time)</option>
+            <option value="late">Late Arrival</option>
+            <option value="on_leave">● On Leave (Leave Days)</option>
+            <option value="half_day">Half Day</option>
+            <option value="absent">Absent</option>
+            <option value="weekly_off">Weekly Off (Sunday)</option>
+          </select>
+
+          {/* Reset Filters */}
+          {(searchTerm || filterStatus !== 'all' || (isHRorAdmin && filterDept !== 'all')) && (
+            <button
+              onClick={() => {
+                setSearchTerm('');
+                setFilterStatus('all');
+                setFilterDept('all');
+              }}
+              className="text-xs text-rose-600 font-bold hover:underline cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 5. Main Content Area */}
+      {isHRorAdmin && viewMode === 'matrix' ? (
+        /* ========================================================
+           VIEW MODE 1: MONTHLY MUSTER ROLL REGISTER MATRIX
+           ======================================================== */
+        <Card className="p-0 overflow-hidden border border-slate-200/80 shadow-xs">
+          {/* Table Header Details */}
+          <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/50">
+            <div>
+              <h3 className="text-base font-black text-[#111318] flex items-center gap-2">
+                <span>Monthly Muster Roll — {filterMonth} {filterYear}</span>
+                <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                  {filteredEmployeesInMatrix.length} Employees
+                </span>
+              </h3>
+              <p className="text-xs text-slate-500 font-medium">
+                Day-by-day attendance codes and approved leave days. Click any row to view employee's complete monthly dossier.
+              </p>
+            </div>
+
+            {/* Legend */}
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+              <span className="flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-200">
+                <strong>P</strong>: Present
+              </span>
+              <span className="flex items-center gap-1 bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md border border-amber-200">
+                <strong>L</strong>: Late
+              </span>
+              <span className="flex items-center gap-1 bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md border border-blue-300 ring-1 ring-blue-400">
+                <strong>LV</strong>: Leave
+              </span>
+              <span className="flex items-center gap-1 bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md border border-purple-200">
+                <strong>HD</strong>: Half Day
+              </span>
+              <span className="flex items-center gap-1 bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md border border-rose-200">
+                <strong>A</strong>: Absent
+              </span>
+              <span className="flex items-center gap-1 bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200">
+                <strong>WO</strong>: Off
+              </span>
+            </div>
+          </div>
+
+          {/* Matrix Scroll Container */}
+          <div className="overflow-x-auto max-h-[700px] relative scrollbar-thin">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="sticky top-0 z-20 bg-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200 shadow-2xs">
+                <tr>
+                  <th className="py-3 px-3 sticky left-0 z-30 bg-slate-100 min-w-[220px] shadow-sm">
+                    Employee
+                  </th>
+                  <th className="py-3 px-2 text-center bg-slate-100" title="Present Days">P</th>
+                  <th className="py-3 px-2 text-center bg-slate-100" title="Late Arrivals">L</th>
+                  <th className="py-3 px-2 text-center bg-slate-100" title="Half Days">HD</th>
+                  <th className="py-3 px-2 text-center bg-blue-50 text-blue-800 font-black" title="Approved Leave Days">LV</th>
+                  <th className="py-3 px-2 text-center bg-slate-100" title="Absent Days">A</th>
+                  <th className="py-3 px-2 text-center bg-slate-100" title="Weekly Offs">WO</th>
+                  <th className="py-3 px-2 text-center bg-slate-100 min-w-[65px]" title="Working Hours">Hours</th>
+                  <th className="py-3 px-2 text-center bg-slate-100 min-w-[50px]" title="Attendance Rate">%</th>
+
+                  {/* Calendar Days Headers (1..30/31) */}
+                  {monthlyData?.calendarDays?.map((cDay: any) => (
+                    <th
+                      key={cDay.day}
+                      className={`py-2 px-1 text-center min-w-[34px] border-l border-slate-200/60 ${
+                        cDay.isWeeklyOff ? 'bg-slate-200/80 text-slate-700' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      <div className="text-[11px] font-black">{cDay.day}</div>
+                      <div className="text-[8px] font-bold text-slate-400 uppercase">{cDay.dayOfWeek}</div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-slate-100">
+                {filteredEmployeesInMatrix.length === 0 ? (
+                  <tr>
+                    <td colSpan={40} className="py-12 text-center text-slate-400">
+                      <CalendarDays className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <p className="font-bold text-xs">No employee attendance records match your filter criteria.</p>
+                      <button
+                        onClick={() => {
+                          setSearchTerm('');
+                          setFilterStatus('all');
+                          setFilterDept('all');
+                        }}
+                        className="mt-2 text-xs text-brand-600 font-bold hover:underline"
+                      >
+                        Reset filters
+                      </button>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredEmployeesInMatrix.map((emp: any) => (
+                    <tr
+                      key={emp.id}
+                      className="hover:bg-slate-50 transition-colors group cursor-pointer"
+                      onClick={() => setSelectedEmployeeDossier(emp)}
+                    >
+                      {/* Sticky Employee Identity Cell */}
+                      <td className="py-2.5 px-3 sticky left-0 z-10 bg-white group-hover:bg-slate-50 shadow-sm border-r border-slate-100">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={emp.avatar}
+                            alt={emp.name}
+                            className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 shrink-0"
+                          />
+                          <div className="truncate max-w-[150px]">
+                            <p className="font-black text-xs text-[#111318] truncate leading-tight group-hover:text-brand-600 transition-colors">
+                              {emp.name}
+                            </p>
+                            <p className="text-[10px] text-slate-400 font-mono flex items-center gap-1.5 mt-0.5">
+                              <span>{emp.employeeCode}</span>
+                              <span>•</span>
+                              <span className="truncate">{emp.department}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Summary Metrics */}
+                      <td className="py-2.5 px-2 text-center font-mono font-bold text-emerald-700 bg-emerald-50/30">
+                        {emp.stats.present}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono font-bold text-amber-700 bg-amber-50/20">
+                        {emp.stats.late}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono font-bold text-purple-700 bg-purple-50/20">
+                        {emp.stats.halfDay}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono font-black text-blue-800 bg-blue-100/50">
+                        {emp.stats.leave > 0 ? (
+                          <span className="bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">
+                            {emp.stats.leave}
+                          </span>
+                        ) : (
+                          '0'
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono font-bold text-rose-700 bg-rose-50/20">
+                        {emp.stats.absent}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono font-bold text-slate-500">
+                        {emp.stats.weeklyOff}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono font-bold text-[#111318] text-[11px]">
+                        {emp.stats.workingHours}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-black text-[11px] text-slate-700">
+                        {emp.stats.attendanceRate}%
+                      </td>
+
+                      {/* Daily Status Cells */}
+                      {monthlyData?.calendarDays?.map((cDay: any) => {
+                        const cell = emp.dailyStatus[cDay.day];
+                        return (
+                          <td
+                            key={cDay.day}
+                            className={`py-2 px-1 text-center border-l border-slate-100 ${
+                              cDay.isWeeklyOff ? 'bg-slate-50/60' : ''
+                            }`}
+                          >
+                            {renderMatrixBadge(cell, emp)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      ) : (
+        /* ========================================================
+           VIEW MODE 2: DETAILED PUNCH RECORDS & AUDIT LIST
+           ======================================================== */
+        <Card className="p-0 overflow-hidden border border-slate-200/80 shadow-xs">
+          <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <div>
+              <h3 className="text-base font-black text-[#111318]">
+                {isHRorAdmin
+                  ? `Detailed Attendance Logs & Swipe History (${filteredLogsList.length} records)`
+                  : `My Attendance Logs (${filterMonth} ${filterYear})`}
+              </h3>
+              <p className="text-xs text-slate-500 font-medium">
+                Detailed biometric punch timings, shift durations, overtime, and leave days
+              </p>
+            </div>
+            <span className="text-xs font-bold text-slate-500">
+              Showing {filteredLogsList.length} entries
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-black tracking-wider border-b border-slate-100">
+                <tr>
+                  <th className="py-3 px-4">Date</th>
+                  <th className="py-3 px-3">Employee</th>
+                  <th className="py-3 px-3">Department</th>
+                  <th className="py-3 px-3">Status / Leave Type</th>
+                  <th className="py-3 px-3">Punch In</th>
+                  <th className="py-3 px-3">Punch Out</th>
+                  <th className="py-3 px-3">Shift Duration</th>
+                  <th className="py-3 px-3">Overtime</th>
+                  <th className="py-3 px-3">Punch Station & Device</th>
+                  <th className="py-3 px-4 text-right">Audit</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredLogsList.length === 0 ? (
+                  <tr>
+                    <td colSpan={10} className="py-12 text-center text-slate-400">
+                      <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <p className="font-bold text-xs">No punch records found for this selection.</p>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredLogsList.map((log) => {
+                    const isLeave = log.status === 'on_leave' || log.isLeaveDay;
+                    return (
+                      <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
+                        {/* Date */}
+                        <td className="py-3.5 px-4 font-mono font-bold text-primaryText whitespace-nowrap">
+                          {log.date}
+                        </td>
+
+                        {/* Employee */}
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <img
+                              src={log.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
+                              alt={log.employeeName}
+                              className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200"
+                            />
+                            <div>
+                              <p className="font-bold text-primaryText leading-tight">{log.employeeName}</p>
+                              <p className="text-[10px] text-slate-400 font-mono">{log.employeeCode}</p>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Department */}
+                        <td className="py-3.5 px-3 font-medium text-slate-600">{log.department}</td>
+
+                        {/* Status / Leave details */}
+                        <td className="py-3.5 px-3">
+                          {isLeave ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-300">
+                                <Tag className="w-2.5 h-2.5" />
+                                {log.leaveType || 'Approved Leave'}
+                              </span>
+                              {log.leaveReason && (
+                                <p className="text-[10px] text-slate-500 italic truncate max-w-[180px]" title={log.leaveReason}>
+                                  "{log.leaveReason}"
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <Badge
+                              variant={
+                                log.status === 'present'
+                                  ? 'success'
+                                  : log.status === 'late'
+                                  ? 'warning'
+                                  : log.status === 'half_day'
+                                  ? 'brand'
+                                  : 'error'
+                              }
+                              dot
+                            >
+                              {(log.status || 'present').toUpperCase()}
+                            </Badge>
+                          )}
+                        </td>
+
+                        {/* Punch In */}
+                        <td className="py-3.5 px-3 font-mono font-bold text-primaryText">
+                          {log.punchIn || '--:--'}
+                        </td>
+
+                        {/* Punch Out */}
+                        <td className="py-3.5 px-3 font-mono text-secondaryText">
+                          {log.punchOut || '--:--'}
+                        </td>
+
+                        {/* Working Hours */}
+                        <td className="py-3.5 px-3 font-bold text-primaryText">
+                          {log.workingHours || log.totalHours || '0 hrs'}
+                        </td>
+
+                        {/* Overtime */}
+                        <td className="py-3.5 px-3 font-mono text-[#65A30D] font-bold">
+                          {log.overtime || '0h 00m'}
+                        </td>
+
+                        {/* Location */}
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-1.5 text-secondaryText">
+                            <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
+                            <span className="truncate max-w-[150px]">{log.location}</span>
+                          </div>
+                        </td>
+
+                        {/* Action / Audit */}
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => setAuditLog(log)}
+                            className="text-xs font-bold text-[#111214] hover:text-brand-600 hover:underline cursor-pointer"
+                          >
+                            Audit ↗
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {/* ========================================================
+          6. EMPLOYEE MONTHLY ATTENDANCE & LEAVES DOSSIER MODAL
+          ======================================================== */}
+      {selectedEmployeeDossier && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <img
+                  src={selectedEmployeeDossier.avatar}
+                  alt={selectedEmployeeDossier.name}
+                  className="w-12 h-12 rounded-2xl object-cover ring-2 ring-slate-100"
+                />
+                <div>
+                  <h3 className="text-base font-black text-[#111318] flex items-center gap-2">
+                    <span>{selectedEmployeeDossier.name}</span>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      {selectedEmployeeDossier.employeeCode}
+                    </span>
                   </h3>
-                  <span
-                    className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
-                      isCheckedIn
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
-                    ● {isCheckedIn ? 'LIVE SESSION' : 'OFF DUTY'}
-                  </span>
+                  <p className="text-xs text-slate-500 font-medium">
+                    {selectedEmployeeDossier.designation} • {selectedEmployeeDossier.department} • {selectedEmployeeDossier.branch}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Logged in as <strong className="text-slate-700">{currentUser.name}</strong> ({currentUser.employeeCode}) • Location: {currentUser.branch}
-                </p>
+              </div>
+              <button
+                onClick={() => setSelectedEmployeeDossier(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Monthly KPI Stats for This Employee */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                <span className="text-[10px] font-black uppercase text-emerald-600 block">Present Days</span>
+                <span className="text-lg font-black text-emerald-800">{selectedEmployeeDossier.stats.present}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-100 text-center">
+                <span className="text-[10px] font-black uppercase text-amber-600 block">Late Marks</span>
+                <span className="text-lg font-black text-amber-800">{selectedEmployeeDossier.stats.late}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-purple-50 border border-purple-100 text-center">
+                <span className="text-[10px] font-black uppercase text-purple-600 block">Half Days</span>
+                <span className="text-lg font-black text-purple-800">{selectedEmployeeDossier.stats.halfDay}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-center ring-1 ring-blue-300">
+                <span className="text-[10px] font-black uppercase text-blue-700 block">Leaves Taken</span>
+                <span className="text-lg font-black text-blue-900">{selectedEmployeeDossier.stats.leave} Days</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-100 text-center">
+                <span className="text-[10px] font-black uppercase text-rose-600 block">Absent / LOP</span>
+                <span className="text-lg font-black text-rose-800">{selectedEmployeeDossier.stats.absent}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <span className="text-[10px] font-black uppercase text-slate-500 block">Hours Logged</span>
+                <span className="text-base font-black text-slate-800">{selectedEmployeeDossier.stats.workingHours}</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 w-full md:w-auto justify-end">
-              <div className="text-right mr-2 hidden sm:block">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Today's Session</span>
-                <span className="text-lg font-mono font-black text-[#111318]">{formatTime(workingSeconds)}</span>
+            {/* Approved Leave Days in Selected Month */}
+            <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="w-4 h-4 text-blue-700" />
+                  <h4 className="text-xs font-black text-blue-900 uppercase tracking-wide">
+                    Approved Leaves in {filterMonth} {filterYear}
+                  </h4>
+                </div>
+                <span className="text-[11px] font-bold text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full">
+                  Total {selectedEmployeeDossier.stats.leave} Days
+                </span>
               </div>
 
+              {selectedEmployeeDossier.leavesTaken && selectedEmployeeDossier.leavesTaken.length > 0 ? (
+                <div className="space-y-2">
+                  {selectedEmployeeDossier.leavesTaken.map((leave: any) => (
+                    <div
+                      key={leave.id}
+                      className="bg-white p-3 rounded-xl border border-blue-100 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-black text-blue-950">{leave.type}</span>
+                          <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Approved by HR
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 font-medium">"{leave.reason}"</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-xs font-mono font-bold text-slate-800 block">
+                          {leave.startDate} {leave.startDate !== leave.endDate && `→ ${leave.endDate}`}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-bold">{leave.days} Day(s) Quota Applied</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 italic bg-white/70 p-3 rounded-xl border border-blue-100">
+                  No approved leaves on record for {selectedEmployeeDossier.name} in {filterMonth} {filterYear}.
+                </p>
+              )}
+            </div>
+
+            {/* Day-by-Day Timeline */}
+            <div className="space-y-2">
+              <h4 className="text-xs font-black text-[#111318] uppercase tracking-wide">
+                Day-by-Day Monthly Schedule ({filterMonth} {filterYear})
+              </h4>
+              <div className="max-h-60 overflow-y-auto border border-slate-100 rounded-2xl divide-y divide-slate-100">
+                {Object.values(selectedEmployeeDossier.dailyStatus || {}).map((item: any) => {
+                  const isLv = item.status === 'on_leave';
+                  const isSun = item.isWeeklyOff;
+                  return (
+                    <div
+                      key={item.day}
+                      className={`px-4 py-2.5 flex items-center justify-between text-xs ${
+                        isLv ? 'bg-blue-50/50' : isSun ? 'bg-slate-50' : 'hover:bg-slate-50/70'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono font-bold text-slate-500 w-16">
+                          Day {item.day} ({item.dayOfWeek})
+                        </span>
+                        {isLv ? (
+                          <span className="text-xs font-black text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
+                            ● LEAVE: {item.leaveType || 'Approved'}
+                          </span>
+                        ) : isSun ? (
+                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+                            Sunday Off
+                          </span>
+                        ) : (
+                          <span
+                            className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
+                              item.status === 'present'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : item.status === 'late'
+                                ? 'bg-amber-50 text-amber-700'
+                                : 'bg-rose-50 text-rose-700'
+                            }`}
+                          >
+                            {item.status.toUpperCase()}
+                          </span>
+                        )}
+                        {item.leaveReason && (
+                          <span className="text-[11px] text-slate-500 italic truncate max-w-[200px]">
+                            {item.leaveReason}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-4 font-mono text-[11px]">
+                        {!isLv && !isSun && item.punchIn !== '--:--' && (
+                          <span>
+                            {item.punchIn} - {item.punchOut} ({item.workingHours})
+                          </span>
+                        )}
+                        <span className="text-slate-400 text-[10px]">{item.location}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
               <Button
-                onClick={handleToggleCheckIn}
-                variant={isCheckedIn ? 'danger' : 'primary'}
-                size="lg"
-                className="rounded-2xl px-6 py-3 text-xs font-black shadow-md cursor-pointer"
-                icon={isCheckedIn ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedEmployeeDossier(null)}
+                className="rounded-2xl px-4 text-xs font-bold"
               >
-                {isCheckedIn ? 'Punch Out & End Shift' : 'Punch In Attendance'}
+                Close Dossier
               </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* 2. Main Attendance Register Card */}
-      <Card>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div>
-            <h3 className="text-base font-extrabold text-primaryText">
-              {isHRorAdmin ? 'Company-Wide Attendance Register' : 'My Attendance Logs & Swipe History'}
-            </h3>
-            <p className="text-xs text-secondaryText mt-0.5">
-              {isHRorAdmin
-                ? 'Live biometric, facial recognition, and GPS mobile check-ins across all departments'
-                : `Showing attendance punches and hours recorded for ${currentUser.name} (${currentUser.employeeCode})`}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {isHRorAdmin && (
-              <>
-                <div className="relative w-48">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    placeholder="Search employee, ID..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-slate-50 text-xs pl-8 pr-3 py-1.5 rounded-full border border-slate-200 focus:bg-white focus:border-[#111214] outline-none"
-                  />
-                </div>
-
-                <select
-                  value={filterDept}
-                  onChange={(e) => setFilterDept(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none focus:bg-white font-semibold cursor-pointer"
-                >
-                  <option value="all">All Departments ({uniqueDepartments.length - 1})</option>
-                  {uniqueDepartments
-                    .filter((d) => d !== 'all')
-                    .map((dept) => (
-                      <option key={dept} value={dept}>
-                        {dept}
-                      </option>
-                    ))}
-                </select>
-              </>
-            )}
-
-            <button
-              onClick={async () => {
-                try {
-                  const currMonth = new Date().toLocaleString('en-US', { month: 'long' });
-                  const currYear = new Date().getFullYear();
-                  await exportService.downloadAttendanceCsv(currMonth, currYear);
-                  showToast(`Attendance register CSV for ${currMonth} ${currYear} downloaded successfully.`);
-                } catch (err: any) {
-                  showToast('Failed to export attendance: ' + err.message);
-                }
-              }}
-              className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-primaryText font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Attendance Register Table */}
-        <div className="overflow-x-auto">
-          {isHRorAdmin ? (
-            /* HR View: Shows All Employees */
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
-                  <th className="pb-3 pl-2">Employee</th>
-                  <th className="pb-3">Department</th>
-                  <th className="pb-3">Punch In</th>
-                  <th className="pb-3">Punch Out</th>
-                  <th className="pb-3">Shift Duration</th>
-                  <th className="pb-3">Overtime</th>
-                  <th className="pb-3">Punch Location & Source</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3 text-right pr-2">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 pl-2">
-                      <div className="flex items-center gap-2.5">
-                        <img src={log.avatar} alt={log.employeeName} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
-                        <div>
-                          <p className="font-bold text-primaryText leading-tight">{log.employeeName}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{log.employeeCode}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3.5 font-medium text-slate-600">{log.department}</td>
-                    <td className="py-3.5 font-mono font-bold text-primaryText">{log.punchIn}</td>
-                    <td className="py-3.5 font-mono text-secondaryText">{log.punchOut}</td>
-                    <td className="py-3.5 font-bold text-primaryText">{log.workingHours || log.totalHours || '0 hrs'}</td>
-                    <td className="py-3.5 font-mono text-[#65A30D] font-bold">{log.overtime || '0h 00m'}</td>
-                    <td className="py-3.5">
-                      <div className="flex items-center gap-1.5 text-secondaryText">
-                        <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
-                        <span className="truncate max-w-[150px]">{log.location}</span>
-                      </div>
-                      <span className="text-[9px] text-slate-400 flex items-center gap-1 mt-0.5">
-                        <ScanFace className="w-2.5 h-2.5" /> {log.terminal || 'Biometric Terminal'}
-                      </span>
-                    </td>
-                    <td className="py-3.5">
-                      <Badge
-                        variant={
-                          log.status === 'present'
-                            ? 'success'
-                            : log.status === 'late'
-                            ? 'warning'
-                            : 'error'
-                        }
-                        dot
-                      >
-                        {log.status.toUpperCase()}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5 text-right pr-2">
-                      <button
-                        onClick={() => setAuditLog(log)}
-                        className="text-xs font-bold text-[#111214] hover:text-brand-600 hover:underline cursor-pointer"
-                      >
-                        Audit ↗
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            /* Employee View: Shows Logged-in Employee Personal Logs */
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
-                  <th className="pb-3 pl-2">Date</th>
-                  <th className="pb-3">Punch In</th>
-                  <th className="pb-3">Punch Out</th>
-                  <th className="pb-3">Working Hours</th>
-                  <th className="pb-3">Location & Device</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3">Regularization</th>
-                  <th className="pb-3 text-right pr-2">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(liveLogs.length > 0 ? liveLogs : attendanceRecords).map((rec) => (
-                  <tr key={rec.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3.5 pl-2 font-bold text-primaryText">{rec.date}</td>
-                    <td className="py-3.5 font-mono font-bold text-[#111318]">{rec.punchIn || '--:--'}</td>
-                    <td className="py-3.5 font-mono text-secondaryText">{rec.punchOut || '--:--'}</td>
-                    <td className="py-3.5 font-bold text-primaryText">{rec.workingHours || rec.totalHours || '0 hrs'}</td>
-                    <td className="py-3.5">
-                      <div className="flex items-center gap-1.5 text-secondaryText">
-                        <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
-                        <span>{rec.location || 'Office Terminal'}</span>
-                      </div>
-                    </td>
-                    <td className="py-3.5">
-                      <Badge
-                        variant={
-                          rec.status === 'present'
-                            ? 'success'
-                            : rec.status === 'late'
-                            ? 'warning'
-                            : 'error'
-                        }
-                        dot
-                      >
-                        {(rec.status || 'present').toUpperCase()}
-                      </Badge>
-                    </td>
-                    <td className="py-3.5">
-                      {rec.regularizationStatus === 'approved' ? (
-                        <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Approved</span>
-                      ) : rec.regularizationStatus === 'pending' ? (
-                        <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">Pending HR</span>
-                      ) : (
-                        <span className="text-[10px] text-slate-400 font-medium">None</span>
-                      )}
-                    </td>
-                    <td className="py-3.5 text-right pr-2">
-                      {rec.status !== 'present' && rec.regularizationStatus !== 'approved' ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setModalState((prev) => ({ ...prev, regularize: rec }))}
-                          className="text-[11px] py-1 px-2.5"
-                        >
-                          Regularize
-                        </Button>
-                      ) : (
-                        <span className="text-xs text-slate-400 font-bold">Verified ✓</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </Card>
-      {/* Biometric Audit Detail Modal */}
+      {/* ========================================================
+          7. BIOMETRIC AUDIT DETAIL MODAL
+          ======================================================== */}
       {auditLog && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
@@ -610,6 +1162,8 @@ export const AttendanceView: React.FC = () => {
                     ? 'success'
                     : auditLog.status === 'late'
                     ? 'warning'
+                    : auditLog.status === 'on_leave'
+                    ? 'brand'
                     : 'error'
                 }
                 dot
@@ -630,7 +1184,7 @@ export const AttendanceView: React.FC = () => {
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                 <span className="text-[10px] font-bold text-slate-400 block uppercase">Effective Hours</span>
-                <span className="text-xs font-bold text-[#111318] mt-0.5 block">{auditLog.totalHours}</span>
+                <span className="text-xs font-bold text-[#111318] mt-0.5 block">{auditLog.workingHours || auditLog.totalHours}</span>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                 <span className="text-[10px] font-bold text-slate-400 block uppercase">Overtime Credited</span>

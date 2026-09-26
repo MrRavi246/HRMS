@@ -11,6 +11,7 @@ router.post('/biometric-webhook', AttendanceController.biometricWebhook);
 router.use(authenticate);
 
 router.get('/', AttendanceController.index);
+router.get('/monthly-summary', AttendanceController.getMonthlySummary);
 router.post('/punch', AttendanceController.punch);
 router.post('/regularize', AttendanceController.regularize);
 router.patch('/regularize/:id', authorize(['super_admin', 'hr_manager', 'department_manager']), AttendanceController.updateRegularization);

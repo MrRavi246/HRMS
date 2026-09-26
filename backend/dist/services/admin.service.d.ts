@@ -113,7 +113,6 @@ export declare class AdminService {
         code: string;
         hodName?: string;
         hodDesignation?: string;
-        budget?: string;
         membersCount?: number;
     }, adminUser: {
         id: string;
@@ -132,7 +131,6 @@ export declare class AdminService {
         hodName: string | null;
         hodDesignation: string | null;
         membersCount: number;
-        budget: string | null;
     }>;
     static toggleUserStatus(companyId: string, targetUserId: string, adminUserId: string, meta: {
         ipAddress?: string;
@@ -204,7 +202,6 @@ export declare class AdminService {
         hod: string;
         hodDesignation: string;
         membersCount: number;
-        budget: string;
         status: string;
     }[]>;
     static getOrgHierarchy(companyId: string): Promise<{

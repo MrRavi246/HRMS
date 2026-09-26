@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 export declare class AttendanceController {
     static index(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getMonthlySummary(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static punch(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static regularize(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateRegularization(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
