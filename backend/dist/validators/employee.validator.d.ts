@@ -24,8 +24,8 @@ export declare const createEmployeeSchema: z.ZodObject<{
     phone: z.ZodOptional<z.ZodString>;
     shift: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
-    email: string;
     name: string;
+    email: string;
     password: string;
     department: string;
     designation: string;
@@ -35,8 +35,8 @@ export declare const createEmployeeSchema: z.ZodObject<{
     branch?: string | undefined;
     reportingManager?: string | undefined;
 }, {
-    email: string;
     name: string;
+    email: string;
     password: string;
     department: string;
     designation: string;

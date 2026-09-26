@@ -43,9 +43,9 @@ export declare class LeaveService {
     }): Promise<{
         type: string;
         status: string;
-        companyId: string;
-        id: string;
         days: number;
+        id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -71,9 +71,9 @@ export declare class LeaveService {
     static updateStatus(companyId: string, leaveId: string, status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending', approverId: string, approverRole?: string, rejectionReason?: string): Promise<{
         type: string;
         status: string;
-        companyId: string;
-        id: string;
         days: number;
+        id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;

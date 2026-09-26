@@ -59,8 +59,8 @@ export declare class AttendanceService {
     static punch(companyId: string, employeeId: string, type: 'in' | 'out', location?: string): Promise<{
         status: string;
         date: Date;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -83,8 +83,8 @@ export declare class AttendanceService {
     }): Promise<{
         status: string;
         date: Date;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -102,8 +102,8 @@ export declare class AttendanceService {
     static updateRegularizationStatus(companyId: string, recordId: string, status: 'approved' | 'rejected'): Promise<{
         status: string;
         date: Date;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;

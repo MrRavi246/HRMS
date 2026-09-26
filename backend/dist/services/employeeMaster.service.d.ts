@@ -12,24 +12,24 @@ export declare class EmployeeMasterService {
      */
     static resolveEmployee(companyId: string, idOrCode: string): Promise<({
         user: {
+            id: string;
+            name: string;
+            email: string;
+            phone: string | null;
+            avatar: string | null;
             role: {
                 description: string | null;
-                name: string;
                 id: number;
+                name: string;
                 createdAt: Date;
                 updatedAt: Date;
                 displayName: string;
                 permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             };
-            email: string;
-            name: string;
-            id: string;
-            phone: string | null;
-            avatar: string | null;
         };
         master: {
-            companyId: string;
             id: string;
+            companyId: string;
             createdAt: Date;
             updatedAt: Date;
             panNumber: string | null;
@@ -131,8 +131,8 @@ export declare class EmployeeMasterService {
     } & {
         shift: string;
         status: string;
-        companyId: string;
         id: string;
+        companyId: string;
         phone: string | null;
         createdAt: Date;
         updatedAt: Date;
@@ -183,8 +183,8 @@ export declare class EmployeeMasterService {
             role: string;
         };
         master: {
-            companyId: string;
             id: string;
+            companyId: string;
             createdAt: Date;
             updatedAt: Date;
             panNumber: string | null;
@@ -292,8 +292,8 @@ export declare class EmployeeMasterService {
         employeeId?: string;
         userId?: string;
     }): Promise<{
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         panNumber: string | null;
@@ -481,8 +481,8 @@ export declare class EmployeeMasterService {
         rejectionReason?: string;
         verifiedBy?: string;
     }): Promise<{
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         panNumber: string | null;

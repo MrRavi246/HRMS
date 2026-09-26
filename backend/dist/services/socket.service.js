@@ -32,9 +32,9 @@ class SocketManager {
         // Authentication Middleware
         this.io.use((socket, next) => {
             try {
-                const token = socket.handshake.auth?.token ||
-                    socket.handshake.headers?.authorization?.replace('Bearer ', '') ||
-                    socket.handshake.query?.token;
+                const token = socket.handshake?.auth?.token ||
+                    socket.handshake?.headers?.authorization?.replace('Bearer ', '') ||
+                    socket.handshake?.query?.token;
                 if (token && typeof token === 'string') {
                     const decoded = jwt.verify(token, env.JWT_SECRET);
                     socket.user = {
@@ -48,7 +48,7 @@ class SocketManager {
                 next();
             }
             catch (err) {
-                logger.warn(`[SocketIO] Auth warning for socket ${socket.id}: ${err.message}`);
+                logger.warn(`[SocketIO] Auth warning for socket ${socket?.id}: ${err.message}`);
                 next(); // Allow anonymous connection, will join rooms when authenticated
             }
         });

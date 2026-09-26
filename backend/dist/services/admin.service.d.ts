@@ -35,11 +35,11 @@ export declare class AdminService {
     }): Promise<{
         user: {
             status: string;
-            companyId: string;
-            email: string;
-            name: string;
             id: string;
+            companyId: string;
             roleId: number;
+            name: string;
+            email: string;
             password: string;
             phone: string | null;
             avatar: string | null;
@@ -51,8 +51,8 @@ export declare class AdminService {
         employee: {
             shift: string;
             status: string;
-            companyId: string;
             id: string;
+            companyId: string;
             phone: string | null;
             createdAt: Date;
             updatedAt: Date;
@@ -124,9 +124,9 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
+        id: string;
         companyId: string;
         name: string;
-        id: string;
         createdAt: Date;
         updatedAt: Date;
         hodName: string | null;
@@ -140,8 +140,8 @@ export declare class AdminService {
     }): Promise<{
         role: {
             description: string | null;
-            name: string;
             id: number;
+            name: string;
             createdAt: Date;
             updatedAt: Date;
             displayName: string;
@@ -149,11 +149,11 @@ export declare class AdminService {
         };
     } & {
         status: string;
-        companyId: string;
-        email: string;
-        name: string;
         id: string;
+        companyId: string;
         roleId: number;
+        name: string;
+        email: string;
         password: string;
         phone: string | null;
         avatar: string | null;
@@ -261,9 +261,9 @@ export declare class AdminService {
     }): Promise<{
         code: string;
         status: string;
+        id: string;
         companyId: string;
         name: string;
-        id: string;
         createdAt: Date;
         updatedAt: Date;
         address: string | null;
@@ -296,8 +296,8 @@ export declare class AdminService {
         code: string;
         status: string;
         description: string | null;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         departmentId: string | null;

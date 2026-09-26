@@ -23,7 +23,7 @@ class SocketManager {
   public init(httpServer: HttpServer, allowedOrigins: string[]): SocketIOServer {
     this.io = new SocketIOServer(httpServer, {
       cors: {
-        origin: (origin, callback) => {
+        origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
           if (!origin) return callback(null, true);
           if (allowedOrigins.includes(origin)) return callback(null, true);
           if (env.NODE_ENV !== 'production') {
@@ -41,12 +41,12 @@ class SocketManager {
     });
 
     // Authentication Middleware
-    this.io.use((socket: AuthenticatedSocket, next) => {
+    this.io.use((socket: any, next: (err?: Error) => void) => {
       try {
         const token =
-          socket.handshake.auth?.token ||
-          socket.handshake.headers?.authorization?.replace('Bearer ', '') ||
-          socket.handshake.query?.token;
+          socket.handshake?.auth?.token ||
+          socket.handshake?.headers?.authorization?.replace('Bearer ', '') ||
+          socket.handshake?.query?.token;
 
         if (token && typeof token === 'string') {
           const decoded = jwt.verify(token, env.JWT_SECRET) as any;
@@ -60,13 +60,13 @@ class SocketManager {
         }
         next();
       } catch (err: any) {
-        logger.warn(`[SocketIO] Auth warning for socket ${socket.id}: ${err.message}`);
+        logger.warn(`[SocketIO] Auth warning for socket ${socket?.id}: ${err.message}`);
         next(); // Allow anonymous connection, will join rooms when authenticated
       }
     });
 
     // Connection Handler
-    this.io.on('connection', (socket: AuthenticatedSocket) => {
+    this.io.on('connection', (socket: any) => {
       const user = socket.user;
       logger.info(`[SocketIO] Client connected: ${socket.id}${user ? ` (${user.email} - ${user.role})` : ' (Guest)'}`);
 
@@ -106,7 +106,7 @@ class SocketManager {
         }
       });
 
-      socket.on('disconnect', (reason) => {
+      socket.on('disconnect', (reason: string) => {
         logger.info(`[SocketIO] Client disconnected: ${socket.id} (${reason})`);
       });
     });

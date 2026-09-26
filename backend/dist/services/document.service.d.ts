@@ -12,8 +12,8 @@ export declare class DocumentService {
      */
     static uploadDocument(companyId: string, file: Express.Multer.File, params: UploadDocumentParams, uploaderId?: string): Promise<{
         status: string;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
@@ -63,8 +63,8 @@ export declare class DocumentService {
      */
     static verifyDocument(companyId: string, id: string, status: 'verified' | 'rejected' | 'pending', verifierName?: string): Promise<{
         status: string;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string | null;
@@ -87,8 +87,8 @@ export declare class DocumentService {
     static getDocumentForDownload(companyId: string, id: string): Promise<{
         doc: {
             status: string;
-            companyId: string;
             id: string;
+            companyId: string;
             createdAt: Date;
             updatedAt: Date;
             employeeId: string | null;

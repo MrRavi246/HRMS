@@ -38,8 +38,8 @@ export declare class PayrollService {
      * Fetch or initialize salary structure for an employee
      */
     static getOrCreateSalaryStructure(companyId: string, employeeId: string): Promise<{
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -74,8 +74,8 @@ export declare class PayrollService {
      * Update salary structure
      */
     static updateSalaryStructure(companyId: string, employeeId: string, data: any): Promise<{
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -190,11 +190,11 @@ export declare class PayrollService {
         employee: {
             user: {
                 status: string;
-                companyId: string;
-                email: string;
-                name: string;
                 id: string;
+                companyId: string;
                 roleId: number;
+                name: string;
+                email: string;
                 password: string;
                 phone: string | null;
                 avatar: string | null;
@@ -204,8 +204,8 @@ export declare class PayrollService {
                 updatedAt: Date;
             };
             salaryStructure: {
-                companyId: string;
                 id: string;
+                companyId: string;
                 createdAt: Date;
                 updatedAt: Date;
                 employeeId: string;
@@ -239,8 +239,8 @@ export declare class PayrollService {
         } & {
             shift: string;
             status: string;
-            companyId: string;
             id: string;
+            companyId: string;
             phone: string | null;
             createdAt: Date;
             updatedAt: Date;
@@ -279,9 +279,9 @@ export declare class PayrollService {
         }[];
     } & {
         status: string;
-        companyId: string;
-        id: string;
         year: number;
+        id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;

@@ -48,14 +48,14 @@ export declare class LoanService {
     static applyLoan(companyId: string, input: ApplyLoanInput): Promise<{
         employee: {
             user: {
-                email: string;
                 name: string;
+                email: string;
             };
         } & {
             shift: string;
             status: string;
-            companyId: string;
             id: string;
+            companyId: string;
             phone: string | null;
             createdAt: Date;
             updatedAt: Date;
@@ -86,8 +86,8 @@ export declare class LoanService {
         };
     } & {
         status: string;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -106,8 +106,8 @@ export declare class LoanService {
      */
     static updateLoanEmi(companyId: string, loanId: string, monthlyEmi: number): Promise<{
         status: string;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -126,8 +126,8 @@ export declare class LoanService {
      */
     static updateLoanStatus(companyId: string, loanId: string, status: 'active' | 'rejected' | 'completed'): Promise<{
         status: string;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
@@ -146,8 +146,8 @@ export declare class LoanService {
      */
     static getActiveLoanForEmployee(companyId: string, employeeId: string): Promise<{
         status: string;
-        companyId: string;
         id: string;
+        companyId: string;
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
