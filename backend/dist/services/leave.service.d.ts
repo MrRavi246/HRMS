@@ -68,7 +68,7 @@ export declare class LeaveService {
      * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted
      * 3. Rejection at any stage: status -> 'rejected'
      */
-    static updateStatus(companyId: string, leaveId: string, status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending', approverId: string, approverRole?: string, rejectionReason?: string): Promise<{
+    static updateStatus(companyId: string, leaveId: string, status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending' | 'cancelled', approverId: string, approverRole?: string, rejectionReason?: string): Promise<{
         type: string;
         status: string;
         days: number;

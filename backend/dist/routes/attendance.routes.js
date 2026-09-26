@@ -16,4 +16,5 @@ router.get('/my-stats', AttendanceController.getMyStats);
 router.get('/stats', authorize(['super_admin', 'hr_manager', 'department_manager']), AttendanceController.getStats);
 // Super Admin & HR Biometric Device Log Synchronization
 router.post('/biometric-sync', authorize(['super_admin', 'hr_manager']), AttendanceController.biometricSync);
+router.post('/auto-close-day', authorize(['super_admin', 'hr_manager']), AttendanceController.autoCloseDay);
 export default router;
