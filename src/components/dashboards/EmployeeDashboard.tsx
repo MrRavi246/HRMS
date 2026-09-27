@@ -43,11 +43,15 @@ import {
   CalendarDays,
   Coins,
   IdCard,
+  PartyPopper,
+  Eye,
+  Paperclip,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { PersonalTodoList } from '../common/PersonalTodoList';
 import { normalizeDeptName } from '../../utils/employeeScoping';
 import {
   attendanceService,
@@ -59,8 +63,9 @@ import {
   loanService,
   employeeMasterService,
 } from '../../services/api';
-import { EmployeeMasterData } from '../../types/hrms';
+import { EmployeeMasterData, ExpenseClaim } from '../../types/hrms';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
+import { ExpenseProofModal } from '../modals/ExpenseProofModal';
 import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
 
 interface EmployeeDashboardProps {
@@ -85,8 +90,12 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     setModalState,
     showToast,
     setActiveTab,
+    dailyActivityReports,
+    companyEvents,
+    personalTodos,
   } = useHRMS();
 
+  const [taskTab, setTaskTab] = useState<'personal_todos' | 'sprint_tasks'>('personal_todos');
   const [dirSearch, setDirSearch] = useState('');
   const [dirDept, setDirDept] = useState('all');
   const [colleagueScope, setColleagueScope] = useState<'my_department' | 'all'>('my_department');
@@ -95,6 +104,46 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   const [showSalaryBreakdownModal, setShowSalaryBreakdownModal] = useState(false);
   const [showAttendanceSheet, setShowAttendanceSheet] = useState(false);
   const [salaryViewMode, setSalaryViewMode] = useState<'accrued' | 'projected'>('accrued');
+
+  // DAR 24-hour countdown timer logic till 11:59:59 PM of current day
+  const [darCountdown, setDarCountdown] = useState<{ hours: number; minutes: number; seconds: number; isExpired: boolean }>({
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    isExpired: false,
+  });
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date();
+      const endOfDay = new Date();
+      endOfDay.setHours(23, 59, 59, 999);
+      const diffMs = endOfDay.getTime() - now.getTime();
+      if (diffMs <= 0) {
+        setDarCountdown({ hours: 0, minutes: 0, seconds: 0, isExpired: true });
+      } else {
+        const hours = Math.floor(diffMs / (1000 * 60 * 60));
+        const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+        setDarCountdown({ hours, minutes, seconds, isExpired: false });
+      }
+    };
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const myTodayDAR = useMemo(() => {
+    const empCode = currentUser.employeeCode || currentUser.id;
+    return (dailyActivityReports || []).find(
+      (r) =>
+        (r.employeeId === empCode ||
+          r.employeeId === currentUser.employeeCode ||
+          r.employeeId === currentUser.id) &&
+        r.reportDate === todayStr
+    );
+  }, [dailyActivityReports, currentUser, todayStr]);
 
   // Backend dynamic data stores for current employee
   const [customTasks, setCustomTasks] = useState<any[] | null>(null);
@@ -106,6 +155,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   const [myLoans, setMyLoans] = useState<any[]>([]);
   const [masterData, setMasterData] = useState<EmployeeMasterData | null>(null);
   const [isMasterModalOpen, setIsMasterModalOpen] = useState<boolean>(initialTab === 'master');
+  const [selectedExpenseProof, setSelectedExpenseProof] = useState<ExpenseClaim | null>(null);
 
   // Fetch authoritative personal attendance, salary stats, leaves, tasks, assets, expenses, loans & payslips from backend
   const fetchDashboardData = useCallback(async () => {
@@ -303,7 +353,6 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   }, [attMetrics.attendanceLogs, attendanceRecords, currentUser]);
 
   // Dynamic Colleagues Directory for Employee ESS View
-  const todayStr = new Date().toISOString().split('T')[0];
   const dynamicColleagues = employees.map((emp, idx) => {
     const onLeave = leaveRequests.some(
       (l) =>
@@ -525,6 +574,142 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             </button>
           </div>
         </div>
+      </div>
+
+      {/* 1.8 Daily Activity Report (DAR) 24-Hour Cutoff Tracker Banner */}
+      <div
+        className={`rounded-3xl border p-5 shadow-soft transition-all relative overflow-hidden ${
+          myTodayDAR
+            ? 'bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-950 border-emerald-500/30 text-white'
+            : 'bg-gradient-to-r from-slate-900 via-amber-950/20 to-slate-900 border-amber-500/30 text-white'
+        }`}
+      >
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4">
+            <div
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+                myTodayDAR
+                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                  : 'bg-amber-500/15 border-amber-500/30 text-amber-400'
+              }`}
+            >
+              <FileText className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-300">
+                  Daily Activity Report (DAR)
+                </span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                    myTodayDAR
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse'
+                  }`}
+                >
+                  {myTodayDAR ? '✓ Submitted for Today' : '● Pending Submission'}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">
+                  Cutoff: 11:59:59 PM (24-Hour Window)
+                </span>
+              </div>
+
+              {myTodayDAR ? (
+                <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <span>
+                    Logged Hours:{' '}
+                    <strong className="text-emerald-400 font-mono">
+                      {myTodayDAR.totalHoursWorked}h
+                    </strong>
+                  </span>
+                  <span>•</span>
+                  <span>
+                    Tasks Completed:{' '}
+                    <strong className="text-emerald-400">
+                      {myTodayDAR.tasksCompleted?.length || 0} items
+                    </strong>
+                  </span>
+                  <span>•</span>
+                  <span>
+                    Submitted At:{' '}
+                    <strong className="text-slate-200">
+                      {new Date(myTodayDAR.submittedAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </strong>
+                  </span>
+                  {myTodayDAR.reviewRemarks && (
+                    <>
+                      <span>•</span>
+                      <span className="text-slate-300">
+                        Review:{' '}
+                        <em className="text-emerald-300 font-medium">
+                          "{myTodayDAR.reviewRemarks}"
+                        </em>
+                      </span>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="text-amber-200 font-medium">
+                    Upload your daily completed work, hours spent, and milestones before 11:59 PM today.
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-mono text-amber-300 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                    <Clock className="w-3.5 h-3.5" />
+                    {darCountdown.hours.toString().padStart(2, '0')}h{' '}
+                    {darCountdown.minutes.toString().padStart(2, '0')}m{' '}
+                    {darCountdown.seconds.toString().padStart(2, '0')}s remaining
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              onClick={() => setActiveTab('dar')}
+              className="px-5 py-2.5 rounded-xl font-black text-xs flex items-center justify-center gap-2 shadow-md hover:scale-105 transition-all cursor-pointer"
+              style={{
+                backgroundColor: myTodayDAR ? '#10B981' : 'var(--accent, #A3E635)',
+                color: myTodayDAR ? '#FFFFFF' : '#111214',
+              }}
+            >
+              <FileText className="w-4 h-4" />
+              <span>{myTodayDAR ? "View / Update Today's DAR" : "Submit Today's DAR (Due 11:59 PM)"}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 1.9 Upcoming Events & Celebrations Banner */}
+      <div className="bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-amber-500/10 border border-pink-500/20 rounded-3xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <PartyPopper className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="text-sm font-black text-primaryText">Upcoming Events & Celebrations Hub</h4>
+              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">
+                {companyEvents?.length || 5} Scheduled Events
+              </span>
+            </div>
+            <p className="text-xs text-secondaryText mt-0.5">
+              Holi Rangotsav 2026, Annual Townhall, employee birthdays, marriage anniversaries & service awards.
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setActiveTab('upcoming_events')}
+          className="px-4 py-2 rounded-xl text-xs font-black bg-[#111214] text-white hover:bg-slate-800 transition-all flex items-center justify-center gap-1.5 shrink-0 shadow-xs cursor-pointer active:scale-95"
+        >
+          <span>Explore All Events & Celebrations</span>
+          <ArrowRight className="w-3.5 h-3.5 text-pink-400" />
+        </button>
       </div>
 
       {/* 2. Personal KPI Cards: Present, Late, Off Days, and Attendance-Calculated Salary */}
@@ -1263,90 +1448,145 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         </div>
       </Card>
 
-      {/* 4. Tasks & My Assigned Hardware */}
+      {/* 4. Personal To-Do List & Sprint Deliverables */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Sprint Task Board */}
-        <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-extrabold text-primaryText">My Sprint Deliverables</h3>
-              <p className="text-xs text-secondaryText">Active sprint checklist and project deliverables</p>
+        <div className="lg:col-span-2 space-y-4">
+          {/* Tab Switcher: Personal To-Do vs Sprint Deliverables */}
+          <div className="flex items-center justify-between bg-white dark:bg-white/5 p-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-2xs">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setTaskTab('personal_todos')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
+                  taskTab === 'personal_todos'
+                    ? 'bg-[#111214] text-white dark:bg-white dark:text-black shadow-xs'
+                    : 'text-secondaryText hover:text-primaryText hover:bg-slate-100 dark:hover:bg-white/10'
+                }`}
+              >
+                <CheckSquare className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>My Personal To-Do List</span>
+                {personalTodos.filter((t) => !t.completed).length > 0 && (
+                  <span className="w-4 h-4 rounded-full bg-[#A3E635] text-[#111214] text-[9px] font-black flex items-center justify-center">
+                    {personalTodos.filter((t) => !t.completed).length}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTaskTab('sprint_tasks')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
+                  taskTab === 'sprint_tasks'
+                    ? 'bg-[#111214] text-white dark:bg-white dark:text-black shadow-xs'
+                    : 'text-secondaryText hover:text-primaryText hover:bg-slate-100 dark:hover:bg-white/10'
+                }`}
+              >
+                <span>Sprint Deliverables</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 font-mono font-bold">
+                  {myTasks.length}
+                </span>
+              </button>
             </div>
-            <button
-              onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-              className="px-3 py-1.5 rounded-full text-white font-bold text-xs flex items-center gap-1 hover:bg-slate-800"
-              style={{ backgroundColor: '#111214' }}
-            >
-              <Plus className="w-3.5 h-3.5 text-[var(--accent)]" />
-              <span>New Task</span>
-            </button>
-          </div>
 
-          <div className="space-y-3">
-            {myTasks.length > 0 ? (
-              myTasks.map((task) => (
-                <div
-                  key={task.id}
-                  className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3 hover:bg-slate-100/50 transition-colors"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-xs font-bold text-primaryText">{task.title}</h4>
-                        <Badge
-                          variant={
-                            task.priority === 'urgent'
-                              ? 'error'
-                              : task.priority === 'high'
-                              ? 'warning'
-                              : 'neutral'
-                          }
-                          className="text-[10px] py-0 uppercase"
-                        >
-                          {task.priority}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-secondaryText mt-1 leading-relaxed">
-                        {task.description}
-                      </p>
-                    </div>
-                    <span className="text-[11px] font-mono text-secondaryText shrink-0 bg-white px-2 py-0.5 rounded border border-slate-200">
-                      Due: {task.dueDate}
-                    </span>
-                  </div>
-
-                  {/* Subtask Checkboxes */}
-                  {task.subtasks && task.subtasks.length > 0 && (
-                    <div className="space-y-1.5 pt-2 border-t border-slate-200/60">
-                      {task.subtasks.map((st: any) => (
-                        <label
-                          key={st.id}
-                          className="flex items-center gap-2 text-xs text-primaryText cursor-pointer"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={st.done}
-                            onChange={() => toggleSubtask(task.id, st.id)}
-                            className="w-4 h-4 rounded-md border-slate-300 text-[#111214] focus:ring-[#111214] cursor-pointer"
-                          />
-                          <span className={st.done ? 'line-through text-slate-400' : ''}>
-                            {st.title}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))
-            ) : (
-              <div className="text-center py-8 text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-                <CheckSquare className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                <p className="font-bold text-slate-600 text-xs">No active sprint deliverables assigned</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">Click "+ New Task" above to log deliverables or create a task checklist.</p>
-              </div>
+            {taskTab === 'sprint_tasks' && (
+              <button
+                onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
+                className="px-3 py-1.5 rounded-full text-white font-bold text-xs flex items-center gap-1 hover:bg-slate-800"
+                style={{ backgroundColor: '#111214' }}
+              >
+                <Plus className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>New Task</span>
+              </button>
             )}
           </div>
-        </Card>
+
+          {taskTab === 'personal_todos' ? (
+            <PersonalTodoList />
+          ) : (
+            /* Sprint Task Board */
+            <Card>
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-base font-extrabold text-primaryText">My Sprint Deliverables</h3>
+                  <p className="text-xs text-secondaryText">Active sprint checklist and project deliverables</p>
+                </div>
+                <button
+                  onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
+                  className="px-3 py-1.5 rounded-full text-white font-bold text-xs flex items-center gap-1 hover:bg-slate-800"
+                  style={{ backgroundColor: '#111214' }}
+                >
+                  <Plus className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>New Task</span>
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {myTasks.length > 0 ? (
+                  myTasks.map((task) => (
+                    <div
+                      key={task.id}
+                      className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3 hover:bg-slate-100/50 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-xs font-bold text-primaryText">{task.title}</h4>
+                            <Badge
+                              variant={
+                                task.priority === 'urgent'
+                                  ? 'error'
+                                  : task.priority === 'high'
+                                  ? 'warning'
+                                  : 'neutral'
+                              }
+                              className="text-[10px] py-0 uppercase"
+                            >
+                              {task.priority}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-secondaryText mt-1 leading-relaxed">
+                            {task.description}
+                          </p>
+                        </div>
+                        <span className="text-[11px] font-mono text-secondaryText shrink-0 bg-white px-2 py-0.5 rounded border border-slate-200">
+                          Due: {task.dueDate}
+                        </span>
+                      </div>
+
+                      {/* Subtask Checkboxes */}
+                      {task.subtasks && task.subtasks.length > 0 && (
+                        <div className="space-y-1.5 pt-2 border-t border-slate-200/60">
+                          {task.subtasks.map((st: any) => (
+                            <label
+                              key={st.id}
+                              className="flex items-center gap-2 text-xs text-primaryText cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={st.done}
+                                onChange={() => toggleSubtask(task.id, st.id)}
+                                className="w-4 h-4 rounded-md border-slate-300 text-[#111214] focus:ring-[#111214] cursor-pointer"
+                              />
+                              <span className={st.done ? 'line-through text-slate-400' : ''}>
+                                {st.title}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                    <CheckSquare className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                    <p className="font-bold text-slate-600 text-xs">No active sprint deliverables assigned</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Click "+ New Task" above to log deliverables or create a task checklist.</p>
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
+        </div>
 
         {/* Company Assets Assigned to Me */}
         <Card className="flex flex-col justify-between">
@@ -1679,13 +1919,58 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 myExpenses.map((exp) => (
                   <div
                     key={exp.id}
-                    className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs"
+                    className="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100/70 border border-slate-100 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs group"
                   >
-                    <div>
-                      <p className="font-bold text-primaryText">{exp.title}</p>
-                      <p className="text-[11px] text-secondaryText">{exp.category} • {exp.date}</p>
+                    <div className="flex items-start sm:items-center gap-3 min-w-0">
+                      {/* Attached Proof Thumbnail or Icon */}
+                      {exp.receiptUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedExpenseProof(exp)}
+                          className="relative w-11 h-11 rounded-xl overflow-hidden border border-slate-200 shadow-2xs shrink-0 group/thumb cursor-pointer bg-white"
+                          title="Click to view attached proof document"
+                        >
+                          <img
+                            src={exp.receiptUrl}
+                            alt="Receipt proof"
+                            className="w-full h-full object-cover transition-transform group-hover/thumb:scale-110"
+                            onError={(e) => {
+                              (e.target as HTMLElement).style.display = 'none';
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center text-white">
+                            <Eye className="w-3.5 h-3.5" />
+                          </div>
+                        </button>
+                      ) : (
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                          <Receipt className="w-5 h-5" />
+                        </div>
+                      )}
+
+                      <div className="min-w-0">
+                        <p className="font-bold text-primaryText truncate">{exp.title}</p>
+                        <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                          <span className="text-[11px] text-secondaryText">{exp.category} • {exp.date}</span>
+                          {exp.receiptUrl ? (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedExpenseProof(exp)}
+                              className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/60 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                            >
+                              <Paperclip className="w-2.5 h-2.5" />
+                              <span>View Proof</span>
+                            </button>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                              No proof attached
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="text-right">
+
+                    <div className="text-right shrink-0 flex sm:flex-col items-center sm:items-end justify-between sm:justify-center">
                       <p className="font-bold text-primaryText font-mono">₹{Number(exp.amount).toLocaleString('en-IN')}</p>
                       <Badge
                         variant={
@@ -1941,6 +2226,13 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           showToast('✓ Master details updated and saved successfully.');
         }}
         isHrView={currentUser.role === 'super_admin' || currentUser.role === 'hr_manager'}
+      />
+
+      {/* Uploaded Expense Proof Lightbox Modal */}
+      <ExpenseProofModal
+        isOpen={!!selectedExpenseProof}
+        claim={selectedExpenseProof}
+        onClose={() => setSelectedExpenseProof(null)}
       />
     </div>
   );

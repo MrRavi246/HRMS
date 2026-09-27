@@ -16,6 +16,7 @@ export interface User {
   reportingManagerId?: string;
   joiningDate: string;
   phone?: string | null;
+  allowMobilePunch?: boolean;
   shift: string;
   shiftId?: string;
   address?: string;
@@ -40,6 +41,38 @@ export interface WorkingSite {
   type: 'plant' | 'office' | 'warehouse' | 'other';
   address?: string;
   status: string;
+}
+
+export interface BranchItem {
+  id: string;
+  code: string;
+  name: string;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string;
+  timezone?: string;
+  geofenceLat?: number | null;
+  geofenceLng?: number | null;
+  geofenceRadius?: number;
+  status: string;
+  employeeCount: number;
+  holidayCount?: number;
+  createdAt?: string;
+}
+
+export interface HolidayItem {
+  id: string;
+  name: string;
+  date: string; // YYYY-MM-DD
+  dayOfWeek: string;
+  type: string;
+  description?: string | null;
+  year: number;
+  branchId?: string | null;
+  branchName?: string | null;
+  status: string;
+  createdAt?: string;
 }
 
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'half_day' | 'on_leave' | 'holiday' | 'weekly_off';
@@ -135,6 +168,19 @@ export interface PayslipItem {
   paidOn: string;
   bankAccount?: string;
   salaryStructure?: SalaryStructureItem;
+  grade?: string;
+  branch?: string;
+  division?: string;
+  uanNumber?: string;
+  pfNumber?: string;
+  panNumber?: string;
+  paidDays?: number;
+  presentDays?: number;
+  weeklyOffDays?: number;
+  paidOffDays?: number;
+  lwpDays?: number;
+  plDays?: number;
+  balPlDays?: number;
 }
 
 export interface SalaryStructureItem {
@@ -257,6 +303,26 @@ export interface TaskItem {
   subtasks: { id: string; title: string; done: boolean }[];
 }
 
+export type PersonalTodoCategory = 'work' | 'hr' | 'personal' | 'urgent' | 'meeting' | 'review' | 'follow_up';
+export type PersonalTodoPriority = 'low' | 'medium' | 'high' | 'urgent';
+
+export interface PersonalTodoItem {
+  id: string;
+  companyId?: string;
+  userId?: string;
+  title: string;
+  description?: string;
+  category: PersonalTodoCategory;
+  priority: PersonalTodoPriority;
+  dueDate?: string | null;
+  dueTime?: string | null;
+  completed: boolean;
+  completedAt?: string | null;
+  order?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface AIInsight {
   id: string;
   title: string;
@@ -355,6 +421,7 @@ export interface EmployeeMasterData {
   age?: number | null;
   bloodGroup?: string;
   maritalStatus?: string;
+  marriageAnniversaryDate?: string | null;
   nationality?: string;
   personalMobile?: string;
   personalEmail?: string;
@@ -504,5 +571,150 @@ export interface MasterTrackerMetrics {
   missingStatutory: number;
   missingEducation: number;
 }
+
+export interface DARTaskItem {
+  id: string;
+  title: string;
+  description?: string;
+  hours: number;
+  status: 'completed' | 'in_progress' | 'blocked';
+  category?: 'core_work' | 'client_meeting' | 'support' | 'documentation' | 'other';
+}
+
+export interface DailyActivityReport {
+  id: string;
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  department: string;
+  designation: string;
+  branch?: string;
+  avatar?: string;
+  date: string; // YYYY-MM-DD
+  tasksCompleted: DARTaskItem[];
+  totalHoursWorked: number;
+  summary: string;
+  challenges?: string;
+  nextDayPlan?: string;
+  attachments?: string[];
+  status: 'submitted' | 'pending' | 'reviewed' | 'late';
+  submittedAt: string; // ISO string
+  reviewedById?: string;
+  reviewedByName?: string;
+  reviewedAt?: string;
+  reviewRemarks?: string;
+}
+
+export interface PendingDARRecord {
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  avatar?: string;
+  department: string;
+  designation: string;
+  branch?: string;
+  shift?: string;
+  reportingManager?: string;
+  status: 'pending' | 'overdue';
+  date: string;
+  windowIsOpen: boolean;
+  cutoffTime: string;
+}
+
+export interface DARSummaryMetrics {
+  date: string;
+  totalExpected: number;
+  submittedCount: number;
+  pendingCount: number;
+  reviewedCount: number;
+  complianceRate: number;
+  averageHours: number;
+  isWindowOpen: boolean;
+  isToday: boolean;
+  cutoffTime: string;
+}
+
+export type EventCategory =
+  | 'celebration'
+  | 'festival'
+  | 'townhall'
+  | 'cultural'
+  | 'sports'
+  | 'milestone'
+  | 'holiday';
+
+export interface CompanyEvent {
+  id: string;
+  title: string;
+  description?: string;
+  eventType: EventCategory;
+  eventDate: string; // YYYY-MM-DD
+  startTime?: string;
+  endTime?: string;
+  isAllDay?: boolean;
+  venue?: string;
+  targetAudience: 'all' | 'branch' | 'department';
+  branchId?: string;
+  departmentId?: string;
+  bannerUrl?: string;
+  themeColor?: string;
+  organizer?: string;
+  dressCode?: string;
+  status: 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
+  createdById?: string;
+  createdByName?: string;
+  rsvpCount?: number;
+  isRsvpd?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface EmployeeAchievement {
+  id: string;
+  employeeId: string;
+  employeeCode?: string;
+  employeeName: string;
+  department?: string;
+  avatar?: string;
+  title: string;
+  category: 'star_performer' | 'milestone' | 'innovation' | 'zero_defect' | 'leadership' | 'excellence';
+  description?: string;
+  awardDate: string; // YYYY-MM-DD
+  badgeIcon?: 'trophy' | 'star' | 'medal' | 'award' | 'crown';
+  awardedBy?: string;
+  createdAt: string;
+}
+
+export interface CelebrationItem {
+  id: string;
+  type: 'birthday' | 'work_anniversary' | 'marriage_anniversary';
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  avatar: string;
+  department: string;
+  designation: string;
+  branch?: string;
+  eventDate: string; // YYYY-MM-DD
+  daysLeft: number;
+  milestone: string;
+  yearsCompleted?: number;
+  ageTurned?: number;
+  joiningDate?: string;
+  anniversaryDate?: string;
+  wished?: boolean;
+}
+
+export interface CelebrationsSummary {
+  companyEvents: CompanyEvent[];
+  birthdays: CelebrationItem[];
+  workAnniversaries: CelebrationItem[];
+  marriageAnniversaries: CelebrationItem[];
+  achievements: EmployeeAchievement[];
+  totalCelebrationsThisMonth: number;
+}
+
 
 

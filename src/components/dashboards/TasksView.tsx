@@ -19,6 +19,7 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { PersonalTodoList } from '../common/PersonalTodoList';
 
 export const TasksView: React.FC = () => {
   const {
@@ -30,8 +31,10 @@ export const TasksView: React.FC = () => {
     currentUser,
     updateTaskReviewStatus,
     showToast,
+    personalTodos,
   } = useHRMS();
 
+  const [taskMode, setTaskMode] = useState<'sprint_board' | 'personal_todos'>('sprint_board');
   const isHRorAdmin = activeRole !== 'employee';
   const [filterTab, setFilterTab] = useState<'assigned_to_me' | 'delegated_by_me' | 'all'>('assigned_to_me');
 
@@ -58,7 +61,66 @@ export const TasksView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
-      {/* 1. KPI Stats */}
+      {/* Top Level Mode Switcher */}
+      <div className="flex items-center justify-between bg-white dark:bg-white/5 p-2 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-2xs">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTaskMode('sprint_board')}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
+              taskMode === 'sprint_board'
+                ? 'bg-[#111214] text-white dark:bg-white dark:text-black shadow-xs'
+                : 'text-secondaryText hover:text-primaryText hover:bg-slate-100 dark:hover:bg-white/10'
+            }`}
+          >
+            <CheckSquare className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>Sprint Deliverables & Peer Reviews</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 font-mono font-bold">
+              {tasks.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTaskMode('personal_todos')}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-2 cursor-pointer ${
+              taskMode === 'personal_todos'
+                ? 'bg-[#111214] text-white dark:bg-white dark:text-black shadow-xs'
+                : 'text-secondaryText hover:text-primaryText hover:bg-slate-100 dark:hover:bg-white/10'
+            }`}
+          >
+            <span>My Personal To-Do List</span>
+            {personalTodos.filter((t) => !t.completed).length > 0 && (
+              <span className="w-4 h-4 rounded-full bg-[#A3E635] text-[#111214] text-[9px] font-black flex items-center justify-center">
+                {personalTodos.filter((t) => !t.completed).length}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {taskMode === 'sprint_board' && (
+          <Button
+            variant="primary"
+            onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
+            icon={<Plus className="w-3.5 h-3.5" />}
+          >
+            New Deliverable
+          </Button>
+        )}
+      </div>
+
+      {taskMode === 'personal_todos' ? (
+        <PersonalTodoList
+          title={isHRorAdmin ? 'HR Operations & Personal To-Do Cockpit' : 'My Personal Daily To-Do List'}
+          subtitle={
+            isHRorAdmin
+              ? 'Private daily checklist for staff reviews, payroll follow-ups & people operations'
+              : 'Your private daily checklist for shift tasks, DAR items & personal reminders'
+          }
+        />
+      ) : (
+        <>
+          {/* 1. KPI Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title={isHRorAdmin ? 'Active Deliverables' : 'My Active Tasks'}
@@ -348,6 +410,8 @@ export const TasksView: React.FC = () => {
           </div>
         )}
       </Card>
+        </>
+      )}
     </div>
   );
 };

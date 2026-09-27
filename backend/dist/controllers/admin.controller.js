@@ -156,7 +156,29 @@ export class AdminController {
             return sendSuccess(res, branch, 'Branch created successfully', 201);
         }
         catch (error) {
-            return sendError(res, 'Failed to create branch', 500, error.message);
+            return sendError(res, error.message || 'Failed to create branch', 400, error.message);
+        }
+    }
+    static async deleteBranch(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const id = String(req.params.id);
+            const result = await AdminService.deleteBranch(companyId, id);
+            return sendSuccess(res, result, 'Branch location deleted successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to delete branch', 400, error.message);
+        }
+    }
+    static async getBranchEmployees(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const id = String(req.params.id);
+            const employees = await AdminService.getBranchEmployees(companyId, id);
+            return sendSuccess(res, employees, 'Branch workforce retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to fetch branch employees', 400, error.message);
         }
     }
     static async getDesignations(req, res) {

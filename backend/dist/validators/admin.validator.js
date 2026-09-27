@@ -9,4 +9,5 @@ export const createUserSchema = z.object({
     designation: z.string().optional(),
     branch: z.string().optional(),
     reporting_manager: z.string().optional(),
+    allowMobilePunch: z.boolean().optional(),
 });

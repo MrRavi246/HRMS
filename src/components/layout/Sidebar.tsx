@@ -24,6 +24,8 @@ import {
   ClipboardCheck,
   IdCard,
   User,
+  FileText,
+  PartyPopper,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -42,7 +44,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseMobile }) => {
-  const { activeTab, setActiveTab, currentUser, activeRole, logout, employees, leaveRequests, showToast } = useHRMS();
+  const { activeTab, setActiveTab, currentUser, activeRole, logout, employees, leaveRequests, showToast, dailyActivityReports, companyEvents } = useHRMS();
 
   const totalHeadcount = (employees?.length || 107).toString();
   const pendingHrLeavesCount = leaveRequests.filter(
@@ -60,13 +62,39 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     );
   }).length;
 
+  // DAR status computations for today
+  const todayStr = new Date().toISOString().split('T')[0];
+  const submittedEmployeeCodes = new Set(
+    (dailyActivityReports || [])
+      .filter((r) => r.reportDate === todayStr)
+      .map((r) => r.employeeId)
+  );
+
+  const totalPendingDARs = (employees || []).filter(
+    (emp) => !submittedEmployeeCodes.has(emp.employee_code) && !submittedEmployeeCodes.has(emp.id)
+  ).length;
+
+  const squadPendingDARs = squadEmployees.filter(
+    (emp) => !submittedEmployeeCodes.has(emp.employee_code) && !submittedEmployeeCodes.has(emp.id)
+  ).length;
+
+  const currentEmpCode = currentUser.employeeCode || currentUser.id;
+  const isMyDARSubmittedToday = (dailyActivityReports || []).some(
+    (r) => (r.employeeId === currentEmpCode || r.employeeId === currentUser.employeeCode || r.employeeId === currentUser.id) && r.reportDate === todayStr
+  );
+
+  const upcomingEventsCount = (companyEvents || []).filter((e) => e.status !== 'cancelled').length;
+
   const superAdminMenu: MenuItem[] = [
     { id: 'overview', label: 'Executive Command', icon: LayoutDashboard },
     { id: 'admin_suite', label: 'Super Admin Center', icon: Building2, badge: 'RBAC' },
+    { id: 'upcoming_events', label: 'Upcoming Events & Galas', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
+    { id: 'branches', label: 'Branch & Holiday Hub', icon: Building2, badge: 'Hub' },
     { id: 'employees', label: 'All Employees Directory', icon: Users, badge: totalHeadcount },
     { id: 'employee_master', label: 'Master Dossier Tracker', icon: ClipboardCheck, badge: '8 Sec' },
     { id: 'hierarchy', label: 'Org Hierarchy Tree', icon: GitFork },
     { id: 'attendance', label: 'Attendance & Logs', icon: Clock },
+    { id: 'dar', label: 'Daily Activity Reports (DAR)', icon: FileText, badge: totalPendingDARs > 0 ? `${totalPendingDARs} Pending` : undefined },
     { id: 'shifts', label: 'Shift Timings', icon: Timer },
     { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'payroll', label: 'Payroll & Compensation', icon: CreditCard, badge: '₹58.8L' },
@@ -79,11 +107,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
 
   const hrMenu: MenuItem[] = [
     { id: 'overview', label: 'HR Operations Hub', icon: LayoutDashboard },
+    { id: 'upcoming_events', label: 'Upcoming Events & Hub', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
+    { id: 'branches', label: 'Branches & Holidays', icon: Building2, badge: 'Hub' },
     { id: 'employees', label: 'Staff Directory', icon: Users, badge: totalHeadcount },
     { id: 'employee_master', label: 'Pending Master Tracker', icon: ClipboardCheck, badge: 'Track & Add' },
     { id: 'hierarchy', label: 'Company Hierarchy', icon: GitFork },
     { id: 'shifts', label: 'Shift Timings', icon: Timer, badge: '7 Shifts' },
     { id: 'attendance', label: 'Biometric Attendance', icon: Clock, badge: 'Live' },
+    { id: 'dar', label: 'Daily Activity Reports (DAR)', icon: FileText, badge: totalPendingDARs > 0 ? `${totalPendingDARs} Pending` : undefined },
     { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },
     { id: 'payroll', label: 'Salary Processing', icon: CreditCard, badge: '₹58.8L' },
@@ -96,7 +127,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
 
   const deptManagerMenu: MenuItem[] = [
     { id: 'overview', label: 'Squad Dashboard', icon: LayoutDashboard },
+    { id: 'upcoming_events', label: 'Upcoming Events & Celebrations', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
     { id: 'attendance', label: 'Squad Attendance', icon: Clock, badge: 'Active' },
+    { id: 'dar', label: 'Squad Activity Reports (DAR)', icon: FileText, badge: squadPendingDARs > 0 ? `${squadPendingDARs} Due` : undefined },
     { id: 'tasks', label: 'Sprint Deliverables', icon: CheckSquare, badge: 'Active' },
     { id: 'leaves', label: 'Squad Leave Sign-offs', icon: CalendarCheck, badge: pendingSquadLeavesCount > 0 ? `${pendingSquadLeavesCount}` : undefined },
     { id: 'expenses', label: 'Department Claims', icon: Receipt },
@@ -107,7 +140,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
 
   const employeeMenu: MenuItem[] = [
     { id: 'overview', label: 'My ESS Dashboard', icon: LayoutDashboard },
+    { id: 'upcoming_events', label: 'Upcoming Events & Celebrations', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
     { id: 'my_master_profile', label: 'My Master Profile', icon: IdCard, badge: '8 Sec' },
+    { id: 'dar', label: 'My Daily Work (DAR)', icon: FileText, badge: isMyDARSubmittedToday ? 'Submitted' : 'Due 11:59PM' },
     { id: 'attendance', label: 'My Attendance Logs', icon: Clock },
     { id: 'leaves', label: 'My Leave Balances', icon: CalendarCheck },
     { id: 'payroll', label: 'My Payslips & Tax', icon: CreditCard },

@@ -13,6 +13,9 @@ import {
   User,
   CheckCircle2,
   Sparkles,
+  CheckSquare,
+  Check,
+  Plus,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -31,13 +34,19 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     workingSeconds,
     logout,
     setModalState,
+    personalTodos,
+    togglePersonalTodo,
+    addPersonalTodo,
   } = useHRMS();
 
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showQuickTodos, setShowQuickTodos] = useState(false);
+  const [quickTodoInput, setQuickTodoInput] = useState('');
 
   const roleMenuRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+  const quickTodoRef = useRef<HTMLDivElement>(null);
 
   // Click outside to dismiss popovers
   useEffect(() => {
@@ -48,12 +57,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setShowNotifications(false);
       }
+      if (quickTodoRef.current && !quickTodoRef.current.contains(e.target as Node)) {
+        setShowQuickTodos(false);
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShowRoleMenu(false);
         setShowNotifications(false);
+        setShowQuickTodos(false);
       }
     };
 
@@ -146,10 +159,31 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               ? 'Grant HR Manager and Super Admin rights, configure module privileges, and manage user accounts.'
               : 'User access provisioning, role permissions matrix, security audit log, and org structure.',
         };
+      case 'branches':
+        return {
+          title: 'Branch Network & Holiday Hub',
+          subtitle: 'Multi-campus facilities, stationed workforce rosters, and regional statutory holiday calendars.',
+        };
       case 'settings':
         return {
           title: 'Enterprise System & Security Settings',
           subtitle: 'Workspace configuration, SOC2 authentication policies, geofence radius, and automated backup governance.',
+        };
+      case 'dar':
+        return {
+          title: 'Daily Activity Reports (DAR)',
+          subtitle:
+            activeRole === 'employee'
+              ? 'Log tasks and daily progress (open until 11:59 PM cutoff) with time tracking & achievements.'
+              : 'Monitor enterprise-wide employee daily activity reports, submission logs, and pending DAR reminders.',
+        };
+      case 'upcoming_events':
+        return {
+          title: 'Upcoming Events & Celebrations Hub',
+          subtitle:
+            activeRole === 'super_admin' || activeRole === 'hr_manager'
+              ? 'Schedule company events, monitor employee birthdays, marriage anniversaries, work service milestones & achievements.'
+              : 'Company festivities, peer birthdays, marriage anniversaries, milestone achievements & celebratory cheers.',
         };
       default:
         return {
@@ -224,6 +258,128 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             <span>⌘</span>
             <span>K</span>
           </div>
+        </div>
+
+        {/* Quick Personal To-Do List Popover Button */}
+        <div ref={quickTodoRef} className="relative">
+          <button
+            onClick={() => setShowQuickTodos(!showQuickTodos)}
+            className="w-9 h-9 rounded-full bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-secondary)] transition-colors relative shadow-2xs tap-spring cursor-pointer"
+            aria-label="Personal To-Do List"
+            title="My Personal To-Do List"
+          >
+            <CheckSquare className="w-4 h-4 text-primaryText" />
+            {personalTodos.filter((t) => !t.completed).length > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#A3E635] text-[#111214] font-black text-[10px] rounded-full ring-2 ring-white dark:ring-[var(--surface-1)] flex items-center justify-center shadow-xs">
+                {personalTodos.filter((t) => !t.completed).length}
+              </span>
+            )}
+          </button>
+
+          {showQuickTodos && (
+            <div className="absolute right-0 mt-2 w-80 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-dropdown p-4 z-50 animate-in fade-in zoom-in-95 duration-150 text-xs specular-top">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[var(--color-border)] mb-3">
+                <div className="flex items-center gap-1.5">
+                  <CheckSquare className="w-4 h-4 text-primaryText" />
+                  <span className="font-extrabold text-primaryText text-xs">Personal To-Dos</span>
+                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#A3E635]/20 text-[#111214] dark:text-[#A3E635]">
+                    {personalTodos.filter((t) => !t.completed).length} pending
+                  </span>
+                </div>
+                <button
+                  onClick={() => setShowQuickTodos(false)}
+                  className="font-bold text-[10px] text-secondaryText hover:text-primaryText cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+
+              {/* Quick Input Bar */}
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!quickTodoInput.trim()) return;
+                  await addPersonalTodo({ title: quickTodoInput.trim() });
+                  setQuickTodoInput('');
+                }}
+                className="flex items-center gap-1.5 mb-3"
+              >
+                <input
+                  type="text"
+                  value={quickTodoInput}
+                  onChange={(e) => setQuickTodoInput(e.target.value)}
+                  placeholder="Quick add to-do & press Enter..."
+                  className="flex-1 bg-slate-100/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 rounded-xl px-3 py-1.5 text-xs text-primaryText placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#111214] dark:focus:ring-[var(--accent)]"
+                />
+                <button
+                  type="submit"
+                  disabled={!quickTodoInput.trim()}
+                  className="w-7 h-7 rounded-xl bg-[#111214] dark:bg-[var(--accent)] text-white dark:text-[#111214] flex items-center justify-center shrink-0 disabled:opacity-40 cursor-pointer"
+                  title="Add to-do"
+                >
+                  <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                </button>
+              </form>
+
+              {/* Quick To-Dos List */}
+              <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                {personalTodos.length > 0 ? (
+                  personalTodos.slice(0, 6).map((todo) => (
+                    <div
+                      key={todo.id}
+                      onClick={() => togglePersonalTodo(todo.id)}
+                      className={`p-2 rounded-xl border flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+                        todo.completed
+                          ? 'bg-slate-50/50 dark:bg-white/[0.02] border-slate-100 dark:border-white/5 opacity-60'
+                          : 'bg-white dark:bg-white/5 border-slate-200/70 dark:border-white/10 hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <div
+                          className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                            todo.completed
+                              ? 'bg-emerald-500 border-emerald-500 text-white'
+                              : 'border-slate-300 dark:border-white/30'
+                          }`}
+                        >
+                          {todo.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                        </div>
+                        <span
+                          className={`text-xs truncate ${
+                            todo.completed
+                              ? 'line-through text-slate-400'
+                              : 'font-bold text-primaryText'
+                          }`}
+                        >
+                          {todo.title}
+                        </span>
+                      </div>
+                      {todo.priority === 'urgent' && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                      )}
+                      {todo.priority === 'high' && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-center text-[11px] text-slate-400 py-4">No to-dos yet. Type above to add one!</p>
+                )}
+              </div>
+
+              {/* Footer View All Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowQuickTodos(false);
+                  setActiveTab('tasks');
+                }}
+                className="w-full mt-3 py-1.5 text-center text-[11px] font-black text-secondaryText hover:text-primaryText border-t border-slate-100 dark:border-white/10 pt-2 cursor-pointer flex items-center justify-center gap-1"
+              >
+                <span>Open Full Tasks & Deliverables View →</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Notifications Icon Button */}

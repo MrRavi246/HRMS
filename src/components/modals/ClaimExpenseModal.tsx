@@ -20,6 +20,7 @@ type ClaimExpenseFormValues = z.infer<typeof claimExpenseSchema>;
 export const ClaimExpenseModal: React.FC = () => {
   const { modalState, setModalState, addExpenseClaim } = useHRMS();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [filePreview, setFilePreview] = useState<string | null>(null);
   const [uploadingFile, setUploadingFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -40,7 +41,17 @@ export const ClaimExpenseModal: React.FC = () => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      setSelectedFile(file);
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setFilePreview(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setFilePreview(null);
+      }
     }
   };
 
@@ -48,6 +59,22 @@ export const ClaimExpenseModal: React.FC = () => {
     let receiptUrl: string | undefined = undefined;
 
     if (selectedFile) {
+      // 1. Establish immediate fallback data URL so receipt is NEVER lost
+      let localFallbackUrl = filePreview;
+      if (!localFallbackUrl) {
+        try {
+          localFallbackUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.readAsDataURL(selectedFile);
+          });
+        } catch {
+          localFallbackUrl = URL.createObjectURL(selectedFile);
+        }
+      }
+      receiptUrl = localFallbackUrl || undefined;
+
+      // 2. Also attempt genuine backend document archive upload
       try {
         setUploadingFile(true);
         const formData = new FormData();
@@ -57,10 +84,13 @@ export const ClaimExpenseModal: React.FC = () => {
 
         const res = await documentService.upload(formData);
         if (res.success && res.data) {
-          receiptUrl = res.data.filePath;
+          const fp = res.data.filePath;
+          if (fp) {
+            receiptUrl = fp.startsWith('http') || fp.startsWith('data:') ? fp : `/uploads/${fp}`;
+          }
         }
       } catch (err) {
-        console.error('File upload failed, proceeding with voucher submission:', err);
+        console.warn('Backend file upload fallback to local preview data:', err);
       } finally {
         setUploadingFile(false);
       }
@@ -69,6 +99,7 @@ export const ClaimExpenseModal: React.FC = () => {
     addExpenseClaim({ ...data, receiptUrl });
     reset();
     setSelectedFile(null);
+    setFilePreview(null);
     setModalState((prev) => ({ ...prev, claimExpense: false }));
   };
 
@@ -143,20 +174,31 @@ export const ClaimExpenseModal: React.FC = () => {
             onChange={handleFileChange}
           />
           {selectedFile ? (
-            <div className="flex items-center justify-between p-3 bg-brand-50/60 border border-brand-200 rounded-xl">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center shrink-0">
-                  <Upload className="w-4 h-4" />
-                </div>
+            <div className="flex items-center justify-between p-3 bg-brand-50/60 dark:bg-white/5 border border-brand-200 dark:border-white/10 rounded-2xl">
+              <div className="flex items-center gap-3 min-w-0">
+                {filePreview ? (
+                  <img
+                    src={filePreview}
+                    alt="Proof preview"
+                    className="w-12 h-12 rounded-xl object-cover border border-brand-200 shadow-2xs shrink-0"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-xl bg-brand-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                    <Upload className="w-5 h-5" />
+                  </div>
+                )}
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-primaryText truncate">{selectedFile.name}</p>
-                  <p className="text-[10px] text-secondaryText">{(selectedFile.size / 1024).toFixed(1)} KB • Ready to upload</p>
+                  <p className="text-xs font-bold text-primaryText truncate">{selectedFile.name}</p>
+                  <p className="text-[10px] text-secondaryText">{(selectedFile.size / 1024).toFixed(1)} KB • Proof Attached & Ready</p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedFile(null)}
-                className="text-xs text-rose-500 hover:text-rose-700 font-semibold px-2 py-1"
+                onClick={() => {
+                  setSelectedFile(null);
+                  setFilePreview(null);
+                }}
+                className="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 cursor-pointer"
               >
                 Remove
               </button>

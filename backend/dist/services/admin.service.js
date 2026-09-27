@@ -66,6 +66,7 @@ export class AdminService {
                     phone: payload.phone || '+91 98765 43210',
                     shift: 'General Shift (09:30 AM - 06:30 PM)',
                     status: 'active',
+                    allowMobilePunch: Boolean(payload.allowMobilePunch),
                 },
             });
             await tx.auditLog.create({
@@ -134,6 +135,7 @@ export class AdminService {
                             phone: emp.phone || '+91 98765 43210',
                             shift: 'General Shift (09:30 AM - 06:30 PM)',
                             status: 'active',
+                            allowMobilePunch: Boolean(emp.allowMobilePunch),
                         },
                     });
                 });
@@ -479,7 +481,11 @@ export class AdminService {
     static async getBranches(companyId) {
         let branches = await prisma.branch.findMany({
             where: { companyId },
-            include: { _count: { select: { employees: true } } },
+            include: {
+                _count: {
+                    select: { employees: true, holidays: true },
+                },
+            },
             orderBy: { name: 'asc' },
         });
         if (branches.length === 0) {
@@ -499,18 +505,6 @@ export class AdminService {
                     },
                     {
                         companyId,
-                        code: 'BLR-TP',
-                        name: 'Bengaluru Tech Park (HQ)',
-                        address: 'Tower 4, Outer Ring Road, Bellandur, Bengaluru 560103',
-                        city: 'Bengaluru',
-                        state: 'Karnataka',
-                        timezone: 'Asia/Kolkata',
-                        geofenceLat: 12.9279,
-                        geofenceLng: 77.6271,
-                        geofenceRadius: 250,
-                    },
-                    {
-                        companyId,
                         code: 'IND-RH',
                         name: 'Indore Regional Hub',
                         address: 'Sector B, Sanwer Road Industrial Area, Indore, MP 452015',
@@ -521,11 +515,97 @@ export class AdminService {
                         geofenceLng: 75.8577,
                         geofenceRadius: 400,
                     },
+                    {
+                        companyId,
+                        code: 'JPR-RC',
+                        name: 'Jaipur Regional Center',
+                        address: 'Sitapura Industrial Area, Tonk Road, Jaipur, Rajasthan 302022',
+                        city: 'Jaipur',
+                        state: 'Rajasthan',
+                        timezone: 'Asia/Kolkata',
+                        geofenceLat: 26.7758,
+                        geofenceLng: 75.8456,
+                        geofenceRadius: 350,
+                    },
+                    {
+                        companyId,
+                        code: 'PUN-OF',
+                        name: 'Pune Operations Facility',
+                        address: 'Bhosari Industrial Estate, PCMC, Pune, Maharashtra 411026',
+                        city: 'Pune',
+                        state: 'Maharashtra',
+                        timezone: 'Asia/Kolkata',
+                        geofenceLat: 18.6279,
+                        geofenceLng: 73.8471,
+                        geofenceRadius: 300,
+                    },
+                    {
+                        companyId,
+                        code: 'BLR-TC',
+                        name: 'Bangaluru Tech Center',
+                        address: 'Tower 4, Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103',
+                        city: 'Bangaluru',
+                        state: 'Karnataka',
+                        timezone: 'Asia/Kolkata',
+                        geofenceLat: 12.9279,
+                        geofenceLng: 77.6271,
+                        geofenceRadius: 250,
+                    },
+                    {
+                        companyId,
+                        code: 'FBD-ND',
+                        name: 'Faridabad North Depot',
+                        address: 'Mathura Road Industrial Zone, Faridabad, Haryana 121003',
+                        city: 'Faridabad',
+                        state: 'Haryana',
+                        timezone: 'Asia/Kolkata',
+                        geofenceLat: 28.4089,
+                        geofenceLng: 77.3178,
+                        geofenceRadius: 350,
+                    },
                 ],
             });
             branches = await prisma.branch.findMany({
                 where: { companyId },
-                include: { _count: { select: { employees: true } } },
+                include: {
+                    _count: {
+                        select: { employees: true, holidays: true },
+                    },
+                },
+                orderBy: { name: 'asc' },
+            });
+        }
+        // Auto-link employees whose branch name matches but branchId was not linked yet
+        const unlinkedEmployees = await prisma.employee.findMany({
+            where: { companyId, branchId: null },
+            select: { id: true, branch: true },
+        });
+        if (unlinkedEmployees.length > 0) {
+            for (const emp of unlinkedEmployees) {
+                const empBranchLower = (emp.branch || '').toLowerCase().trim();
+                const matched = branches.find((b) => {
+                    const bName = b.name.toLowerCase();
+                    const bCity = (b.city || '').toLowerCase();
+                    return (empBranchLower.includes(bCity) ||
+                        bCity.includes(empBranchLower) ||
+                        empBranchLower.includes(bName) ||
+                        bName.includes(empBranchLower));
+                });
+                if (matched) {
+                    await prisma.employee.update({
+                        where: { id: emp.id },
+                        data: { branchId: matched.id },
+                    }).catch(() => { });
+                }
+            }
+            // Re-fetch counts after auto-linking
+            branches = await prisma.branch.findMany({
+                where: { companyId },
+                include: {
+                    _count: {
+                        select: { employees: true, holidays: true },
+                    },
+                },
                 orderBy: { name: 'asc' },
             });
         }
@@ -543,24 +623,111 @@ export class AdminService {
             geofenceRadius: b.geofenceRadius,
             status: b.status,
             employeeCount: b._count.employees,
+            holidayCount: b._count.holidays,
             createdAt: b.createdAt.toISOString(),
         }));
     }
     static async createBranch(companyId, payload) {
+        const existing = await prisma.branch.findFirst({
+            where: {
+                companyId,
+                OR: [
+                    { code: payload.code.toUpperCase().trim() },
+                    { name: payload.name.trim() },
+                ],
+            },
+        });
+        if (existing) {
+            throw new Error(`A branch with code "${payload.code}" or name "${payload.name}" already exists.`);
+        }
         return await prisma.branch.create({
             data: {
                 companyId,
                 code: payload.code.toUpperCase().trim(),
                 name: payload.name.trim(),
-                address: payload.address,
-                city: payload.city,
-                state: payload.state,
+                address: payload.address || null,
+                city: payload.city || null,
+                state: payload.state || null,
                 timezone: payload.timezone || 'Asia/Kolkata',
-                geofenceLat: payload.geofenceLat,
-                geofenceLng: payload.geofenceLng,
-                geofenceRadius: payload.geofenceRadius || 250,
+                geofenceLat: payload.geofenceLat ? Number(payload.geofenceLat) : null,
+                geofenceLng: payload.geofenceLng ? Number(payload.geofenceLng) : null,
+                geofenceRadius: payload.geofenceRadius ? Number(payload.geofenceRadius) : 250,
             },
         });
+    }
+    static async deleteBranch(companyId, branchId) {
+        const branch = await prisma.branch.findFirst({
+            where: { id: branchId, companyId },
+        });
+        if (!branch) {
+            throw new Error('Branch location not found.');
+        }
+        // Safely unlink all employees assigned to this branch
+        await prisma.employee.updateMany({
+            where: { branchId, companyId },
+            data: {
+                branchId: null,
+                branch: 'Unassigned',
+            },
+        });
+        // Clean up holidays linked explicitly to this branch
+        await prisma.holiday.deleteMany({
+            where: { branchId, companyId },
+        });
+        // Delete the branch record
+        await prisma.branch.delete({
+            where: { id: branchId },
+        });
+        return { success: true, message: `Branch "${branch.name}" successfully deleted.` };
+    }
+    static async getBranchEmployees(companyId, branchId) {
+        const branch = await prisma.branch.findFirst({
+            where: { id: branchId, companyId },
+        });
+        if (!branch) {
+            throw new Error('Branch location not found.');
+        }
+        const bName = branch.name.toLowerCase();
+        const bCity = (branch.city || '').toLowerCase();
+        const employees = await prisma.employee.findMany({
+            where: {
+                companyId,
+                OR: [
+                    { branchId },
+                    { branch: branch.name },
+                    ...(bCity ? [{ branch: { contains: bCity } }] : []),
+                ],
+            },
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        email: true,
+                        avatar: true,
+                        role: true,
+                        status: true,
+                    },
+                },
+            },
+            orderBy: { user: { name: 'asc' } },
+        });
+        return employees.map((emp) => ({
+            id: emp.id,
+            employee_code: emp.employeeCode,
+            name: emp.user.name,
+            email: emp.user.email,
+            avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+            department: emp.department,
+            designation: emp.designation,
+            branch: emp.branch,
+            branchId: emp.branchId || branch.id,
+            phone: emp.phone || '+91 98765 43210',
+            shift: emp.shift,
+            status: emp.status,
+            allowMobilePunch: Boolean(emp.allowMobilePunch),
+            role: emp.user.role.name,
+            joining_date: emp.joiningDate.toISOString().split('T')[0],
+        }));
     }
     static async getDesignations(companyId) {
         let designations = await prisma.designation.findMany({

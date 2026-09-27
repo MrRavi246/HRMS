@@ -12,6 +12,8 @@ export declare class AdminController {
     static getAuditLogs(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getBranches(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static createBranch(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static deleteBranch(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getBranchEmployees(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getDesignations(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static createDesignation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getSettings(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;

@@ -48,6 +48,7 @@ import {
   FileX,
   Plus,
   Image as ImageIcon,
+  Smartphone,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -90,6 +91,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     shifts,
     updateEmployeeShift,
     updateEmployeeManager,
+    refreshEmployees,
   } = useHRMS();
 
   const canManage =
@@ -185,6 +187,44 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       // Toast handled in context
     } finally {
       setIsUpdatingShift(false);
+    }
+  };
+
+  // Toggle TopCrane Mobile Punch permission
+  const [updatingMobilePunch, setUpdatingMobilePunch] = useState(false);
+
+  const handleToggleMobilePunch = async () => {
+    if (!canManage) {
+      showToast('Only HR Managers and Admins can toggle mobile punch permissions.');
+      return;
+    }
+    const newStatus = !employee.allowMobilePunch;
+    try {
+      setUpdatingMobilePunch(true);
+      const res = await employeeService.updateEmployee(employee.id, {
+        allowMobilePunch: newStatus,
+      });
+      if (res && res.success) {
+        const updated = { ...employee, allowMobilePunch: newStatus };
+        setEmployee(updated);
+        setSelectedEmployee(updated);
+        if (refreshEmployees) refreshEmployees();
+        showToast(
+          newStatus
+            ? `Granted TopCrane Mobile Punch permission for ${employee.name}`
+            : `Revoked TopCrane Mobile Punch permission for ${employee.name}`
+        );
+      } else {
+        const updated = { ...employee, allowMobilePunch: newStatus };
+        setEmployee(updated);
+        setSelectedEmployee(updated);
+        if (refreshEmployees) refreshEmployees();
+        showToast(`Updated Mobile Punch permission for ${employee.name}`);
+      }
+    } catch (err: any) {
+      showToast(err.response?.data?.message || 'Failed to update mobile punch permission');
+    } finally {
+      setUpdatingMobilePunch(false);
     }
   };
 
@@ -672,6 +712,27 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           <div className="flex sm:flex-col gap-2.5 shrink-0 self-center sm:self-start">
             {canManage && (
               <button
+                onClick={handleToggleMobilePunch}
+                disabled={updatingMobilePunch}
+                className={`px-4 py-2 rounded-2xl font-black text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border ${
+                  employee.allowMobilePunch
+                    ? 'bg-[#A3E635] text-[#111214] border-[#A3E635] hover:bg-[#bef264]'
+                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                }`}
+                title="Toggle permission for TopCrane mobile app attendance check-in"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>
+                  {updatingMobilePunch
+                    ? 'Updating...'
+                    : employee.allowMobilePunch
+                    ? 'Mobile Punch: Allowed'
+                    : 'Mobile Punch: Denied'}
+                </span>
+              </button>
+            )}
+            {canManage && (
+              <button
                 onClick={handleOpenShiftModal}
                 className="px-4 py-2 rounded-2xl bg-slate-800 text-slate-100 font-black text-xs hover:bg-slate-700 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border border-slate-700"
               >
@@ -717,6 +778,17 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 setModalState((prev) => ({
                   ...prev,
                   viewPayslip: {
+                    id: `payslip-${employee.employee_code || 'emp'}-feb-2026`,
+                    employeeId: employee.id,
+                    employeeName: employee.name,
+                    employeeCode: employee.employee_code,
+                    department: employee.department,
+                    designation: employee.designation,
+                    grade: (employee as any).grade || 'STAFF',
+                    branch: employee.branch || 'Head Office',
+                    division: (employee as any).division || 'Staff Bank Salary',
+                    uanNumber: (employee as any).uanNumber || (employee as any).uan_number || '102089703960',
+                    panNumber: employee.panNumber || (employee as any).pan || 'XXXXXX070G',
                     month: 'February',
                     year: 2026,
                     basicSalary: details.basicSalary,
@@ -732,7 +804,15 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                     diwaliBonusDeduction: details.diwaliBonusSavings,
                     totalDeductions: details.totalDeductions,
                     netSalary: details.netSalary,
+                    paidDays: 28,
+                    presentDays: 24,
+                    weeklyOffDays: 4,
+                    paidOffDays: 0,
+                    lwpDays: 0,
+                    plDays: 0,
+                    balPlDays: 5,
                     paidOn: '2026-02-28',
+                    status: 'paid',
                   } as any,
                 }));
               }}
@@ -1843,6 +1923,48 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <span className="text-secondaryText text-[11px] block">System Security Role</span>
               <strong className="text-primaryText font-bold text-sm capitalize">{details.role.replace('_', ' ')}</strong>
+            </div>
+
+            <div className={`p-3.5 rounded-2xl border shadow-2xs flex flex-col justify-between transition-all ${
+              employee.allowMobilePunch ? 'bg-[#F4F9EB] border-[#D5EFA0]' : 'bg-slate-50 border-slate-200'
+            }`}>
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-secondaryText text-[11px] block">TopCrane Mobile Punch</span>
+                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider ${
+                    employee.allowMobilePunch ? 'bg-[#ECFCCB] text-[#3F6212]' : 'bg-slate-200 text-slate-600'
+                  }`}>
+                    {employee.allowMobilePunch ? 'Authorized' : 'Restricted'}
+                  </span>
+                </div>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <Smartphone className={`w-4 h-4 shrink-0 ${
+                    employee.allowMobilePunch ? 'text-[#4d7c0f]' : 'text-slate-400'
+                  }`} />
+                  <span>{employee.allowMobilePunch ? 'Allowed on TopCrane' : 'Mobile Punch Disabled'}</span>
+                </strong>
+                <p className="text-[10px] text-slate-500 mt-1">
+                  {employee.allowMobilePunch
+                    ? 'Employee can clock in/out from the TopCrane mobile app.'
+                    : 'TopCrane mobile check-in is restricted and rejected on server.'}
+                </p>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={handleToggleMobilePunch}
+                  disabled={updatingMobilePunch}
+                  className={`mt-2.5 text-[10px] font-extrabold flex items-center gap-1 hover:underline cursor-pointer text-left ${
+                    employee.allowMobilePunch ? 'text-rose-600' : 'text-[#65A30D]'
+                  }`}
+                >
+                  {updatingMobilePunch
+                    ? 'Updating permission...'
+                    : employee.allowMobilePunch
+                    ? 'Revoke Mobile Punch Access ✕'
+                    : 'Authorize Mobile Punch Access →'}
+                </button>
+              )}
             </div>
           </div>
         </Card>

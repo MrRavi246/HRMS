@@ -86,6 +86,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     { id: 'assets', title: 'Company Asset Inventory', subtitle: 'Hardware custody, serials & warranties', icon: Laptop, category: 'Navigation', action: () => { setActiveTab('assets'); onClose(); } },
     { id: 'tasks', title: 'Sprint Task Management', subtitle: 'Deliverables, review sign-offs & checklists', icon: CheckSquare, category: 'Navigation', action: () => { setActiveTab('tasks'); onClose(); } },
     { id: 'admin_suite', title: 'Super Admin Center & RBAC', subtitle: 'Role permissions matrix & system audit', icon: Building2, category: 'Navigation', action: () => { setActiveTab('admin_suite'); onClose(); } },
+    { id: 'branches', title: 'Branch Network & Holiday Hub', subtitle: 'Multi-campus facilities & regional holiday calendars', icon: Building2, category: 'Navigation', action: () => { setActiveTab('branches'); onClose(); } },
     { id: 'settings', title: 'Enterprise System Settings', subtitle: 'Security policies, geofence & database backup', icon: Settings, category: 'Navigation', action: () => { setActiveTab('settings'); onClose(); } },
     { id: 'ai_insights', title: 'AI Workforce Copilot', subtitle: 'Predictive attrition & talent insights', icon: Sparkles, category: 'Navigation', action: () => { setActiveTab('ai_insights'); onClose(); } },
   ];

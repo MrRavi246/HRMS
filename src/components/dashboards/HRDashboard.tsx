@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   Plus,
@@ -31,7 +32,12 @@ import {
   Search,
   ArrowRight,
   RefreshCw,
+  Smartphone,
+  Receipt,
+  Paperclip,
+  Eye,
 } from 'lucide-react';
+import { employeeService } from '../../services/api';
 import {
   useEmployeesQuery,
   useAttendanceQuery,
@@ -45,6 +51,9 @@ import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { HRWorkforceAnalytics } from './HRWorkforceAnalytics';
+import { PersonalTodoList } from '../common/PersonalTodoList';
+import { ExpenseProofModal } from '../modals/ExpenseProofModal';
+
 
 export const HRDashboard: React.FC = () => {
   const {
@@ -70,6 +79,7 @@ export const HRDashboard: React.FC = () => {
     viewEmployeeDetail,
     employees: contextEmployees,
     setActiveTab,
+    dailyActivityReports,
   } = useHRMS();
 
   // Load live queries from database APIs with fallback to context/master
@@ -81,6 +91,7 @@ export const HRDashboard: React.FC = () => {
   const { data: dbDepartments = [] } = useDepartmentsQuery();
 
   const allEmployees = dbEmployees.length > 0 ? dbEmployees : (contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES);
+  const queryClient = useQueryClient();
   const attendanceList = dbAttendance.length > 0 ? dbAttendance : contextAttendance;
   const payslipsList = dbPayslips.length > 0 ? dbPayslips : contextPayslips;
   const leaveList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
@@ -94,6 +105,7 @@ export const HRDashboard: React.FC = () => {
 
   // Search & Filter state
   const [hrSearchQuery, setHrSearchQuery] = useState('');
+  const [selectedExpenseProof, setSelectedExpenseProof] = useState<any | null>(null);
   const filteredStaff = hrSearchQuery.trim()
     ? allEmployees.filter((emp) => {
         const q = hrSearchQuery.toLowerCase().trim();
@@ -136,6 +148,22 @@ export const HRDashboard: React.FC = () => {
   const retentionRate = totalStaffCount > 0
     ? ((activeStaffCount / totalStaffCount) * 100).toFixed(1)
     : '98.6';
+
+  // DAR (Daily Activity Reports) Tracking for Today
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todaySubmittedDARs = useMemo(() => {
+    return (dailyActivityReports || []).filter((r) => r.reportDate === todayStr);
+  }, [dailyActivityReports, todayStr]);
+
+  const submittedCodes = useMemo(() => {
+    return new Set(todaySubmittedDARs.map((r) => r.employeeId));
+  }, [todaySubmittedDARs]);
+
+  const pendingDARCount = useMemo(() => {
+    return allEmployees.filter(
+      (e) => !submittedCodes.has(e.employee_code) && !submittedCodes.has(e.id)
+    ).length;
+  }, [allEmployees, submittedCodes]);
 
   // Real Department Breakdown & Donut Chart Data
   const deptMap: Record<string, number> = {};
@@ -277,13 +305,23 @@ export const HRDashboard: React.FC = () => {
             </p>
           </div>
 
-          <button
-            onClick={() => setActiveTab('employees')}
-            className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors px-3 py-1.5 rounded-xl hover:bg-brand-50 shrink-0 self-start md:self-auto"
-          >
-            <span>View All in Directory</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-2.5 shrink-0 self-start md:self-auto">
+            <button
+              onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+              className="py-2.5 px-4 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              title="Add a new employee via interactive UI form or bulk Excel upload"
+            >
+              <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
+              <span>+ Add Employee</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('employees')}
+              className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors px-3 py-2 rounded-xl hover:bg-brand-50"
+            >
+              <span>View Directory</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Search Input */}
@@ -338,14 +376,48 @@ export const HRDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                <button
-                  onClick={() => viewEmployeeDetail(staff)}
-                  className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold shrink-0 flex items-center gap-1 transition-all shadow-xs"
-                  title={`View full dossier of ${staff.name}`}
-                >
-                  <span>View Detail</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={async (e) => {
+                      e.stopPropagation();
+                      const prevStatus = !!(staff as any).allowMobilePunch;
+                      const newStatus = !prevStatus;
+                      try {
+                        await employeeService.updateEmployee(staff.id, { allowMobilePunch: newStatus });
+                        // Invalidate employees query so React Query refetches with correct data
+                        await queryClient.invalidateQueries({ queryKey: ['employees'] });
+                        showToast(
+                          newStatus
+                            ? `TopCrane mobile check-in authorized for ${staff.name}`
+                            : `TopCrane mobile check-in revoked for ${staff.name}`
+                        );
+                      } catch (err: any) {
+                        showToast(err.message || 'Failed to update mobile permission');
+                      }
+                    }}
+                    className={`px-2 py-1.5 rounded-xl text-[10px] font-bold border transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
+                      (staff as any).allowMobilePunch
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
+                        : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'
+                    }`}
+                    title={
+                      (staff as any).allowMobilePunch
+                        ? `TopCrane mobile check-in is ON for ${staff.name}. Click to lock.`
+                        : `TopCrane mobile check-in is OFF for ${staff.name}. Click to authorize.`
+                    }
+                  >
+                    <Smartphone className="w-3 h-3" />
+                    <span>{(staff as any).allowMobilePunch ? 'Mobile: On' : 'Mobile: Off'}</span>
+                  </button>
+                  <button
+                    onClick={() => viewEmployeeDetail(staff)}
+                    className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold shrink-0 flex items-center gap-1 transition-all shadow-xs"
+                    title={`View full dossier of ${staff.name}`}
+                  >
+                    <span>View Detail</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -367,6 +439,49 @@ export const HRDashboard: React.FC = () => {
         onViewEmployeeDetail={viewEmployeeDetail}
         onNavigateTab={setActiveTab}
       />
+
+      {/* ======================================================== */}
+      {/* 0.6. DAILY ACTIVITY REPORTS (DAR) 24H HR TRACKER BAR     */}
+      {/* ======================================================== */}
+      <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-11 h-11 rounded-2xl bg-brand-50 border border-brand-200/60 text-brand-600 flex items-center justify-center shrink-0">
+            <FileText className="w-5 h-5 text-brand-600" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="text-sm font-black text-primaryText">
+                Daily Activity Reports (DAR) Tracking
+              </h4>
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                24H Cutoff: 11:59:59 PM
+              </span>
+            </div>
+            <p className="text-xs text-secondaryText mt-0.5">
+              <strong className="text-emerald-600 font-bold">{todaySubmittedDARs.length} Submitted</strong>
+              {' '}•{' '}
+              <strong className="text-amber-600 font-bold">{pendingDARCount} Pending Submissions</strong>
+              {' '}across {allEmployees.length} active staff today.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            onClick={() => setActiveTab('dar')}
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>Review Submitted ({todaySubmittedDARs.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('dar')}
+            className="px-4 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-white transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <AlertCircle className="w-3.5 h-3.5" />
+            <span>Track Pending ({pendingDARCount})</span>
+          </button>
+        </div>
+      </div>
 
       {/* ======================================================== */}
       {/* 0.8. WORKFORCE PUNCTUALITY & EMPLOYEE ANALYTICS HUB      */}
@@ -1014,25 +1129,63 @@ export const HRDashboard: React.FC = () => {
               {/* Dynamic Pending Expense Claims */}
               {pendingExpenses.length > 0 && (
                 pendingExpenses.map((exp: any) => (
-                  <div key={exp.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
-                          Expense
-                        </span>
-                        <p className="text-xs font-bold text-primaryText truncate">{exp.submittedBy || 'Employee'}</p>
+                  <div key={exp.id} className="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100/70 border border-slate-100 flex items-center justify-between gap-3 transition-colors">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {exp.receiptUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedExpenseProof(exp)}
+                          className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 shrink-0 cursor-pointer bg-white relative group/thumb shadow-2xs"
+                          title="Click to view uploaded proof"
+                        >
+                          <img
+                            src={exp.receiptUrl}
+                            alt="Receipt"
+                            className="w-full h-full object-cover group-hover/thumb:scale-110 transition-transform"
+                            onError={(e) => {
+                              (e.target as HTMLElement).style.display = 'none';
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center text-white transition-opacity">
+                            <Eye className="w-3.5 h-3.5" />
+                          </div>
+                        </button>
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/60 flex items-center justify-center text-emerald-700 shrink-0">
+                          <Receipt className="w-4 h-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
+                            Expense
+                          </span>
+                          <p className="text-xs font-bold text-primaryText truncate">{exp.submittedBy || 'Employee'}</p>
+                        </div>
+                        <p className="text-[10px] text-secondaryText truncate mt-0.5">
+                          {exp.title} • <strong className="text-slate-800 font-mono">₹{Number(exp.amount || 0).toLocaleString('en-IN')}</strong>
+                        </p>
                       </div>
-                      <p className="text-[10px] text-secondaryText truncate mt-0.5">
-                        {exp.title} (₹{Number(exp.amount || 0).toLocaleString('en-IN')})
-                      </p>
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {exp.receiptUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedExpenseProof(exp)}
+                          className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[10px] border border-emerald-200/60 flex items-center gap-1 cursor-pointer transition-colors"
+                          title="View attached proof document"
+                        >
+                          <Paperclip className="w-2.5 h-2.5" />
+                          <span>Proof</span>
+                        </button>
+                      )}
                       <button
                         onClick={() => {
                           approveExpenseClaim(exp.id);
                           showToast(`Approved expense voucher of ₹${Number(exp.amount).toLocaleString()} for ${exp.submittedBy}`);
                         }}
-                        className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs"
+                        className="w-7 h-7 rounded-full bg-brandGreen-500 hover:bg-brandGreen-600 text-white flex items-center justify-center shadow-2xs cursor-pointer"
+                        title="Approve expense"
                       >
                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                       </button>
@@ -1080,6 +1233,21 @@ export const HRDashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* HR Personal Operations & Daily To-Do Cockpit */}
+      <div className="mt-8">
+        <PersonalTodoList
+          title="HR Operations & Daily To-Do Cockpit"
+          subtitle="Your private task manager for employee onboarding, compliance checks, interview tracking & people operations"
+        />
+      </div>
+
+      {/* Uploaded Expense Proof Lightbox Modal */}
+      <ExpenseProofModal
+        isOpen={!!selectedExpenseProof}
+        claim={selectedExpenseProof}
+        onClose={() => setSelectedExpenseProof(null)}
+      />
     </div>
   );
 };

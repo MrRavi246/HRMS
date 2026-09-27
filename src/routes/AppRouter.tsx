@@ -24,6 +24,9 @@ const HierarchyView = lazy(() => import('../components/dashboards/HierarchyView'
 const ShiftManagementView = lazy(() => import('../components/dashboards/ShiftManagementView').then((m) => ({ default: m.ShiftManagementView })));
 const EmployerPFView = lazy(() => import('../components/dashboards/EmployerPFView').then((m) => ({ default: m.EmployerPFView })));
 const EmployeeMasterTrackerView = lazy(() => import('../components/dashboards/EmployeeMasterTrackerView').then((m) => ({ default: m.EmployeeMasterTrackerView })));
+const BranchManagementView = lazy(() => import('../components/dashboards/BranchManagementView').then((m) => ({ default: m.BranchManagementView })));
+const DARView = lazy(() => import('../components/dashboards/DARView').then((m) => ({ default: m.DARView })));
+const UpcomingEventsView = lazy(() => import('../components/dashboards/UpcomingEventsView').then((m) => ({ default: m.UpcomingEventsView })));
 
 const ViewLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px]">
@@ -47,6 +50,7 @@ export const TAB_ROUTES: Record<string, string> = {
   assets: '/assets',
   tasks: '/tasks',
   admin_suite: '/admin',
+  branches: '/branches',
   settings: '/settings',
   ai_insights: '/ai-insights',
   moneed_view: '/moneed',
@@ -56,6 +60,8 @@ export const TAB_ROUTES: Record<string, string> = {
   shifts: '/shifts',
   employee_master: '/employee-master',
   my_master_profile: '/my-master-profile',
+  dar: '/dar',
+  upcoming_events: '/upcoming-events',
 };
 
 // Path to Tab mapping
@@ -72,6 +78,7 @@ export const PATH_TO_TAB: Record<string, string> = {
   '/assets': 'assets',
   '/tasks': 'tasks',
   '/admin': 'admin_suite',
+  '/branches': 'branches',
   '/settings': 'settings',
   '/ai-insights': 'ai_insights',
   '/moneed': 'moneed_view',
@@ -81,6 +88,8 @@ export const PATH_TO_TAB: Record<string, string> = {
   '/shifts': 'shifts',
   '/employee-master': 'employee_master',
   '/my-master-profile': 'my_master_profile',
+  '/dar': 'dar',
+  '/upcoming-events': 'upcoming_events',
 };
 
 export const AppRouter: React.FC = () => {
@@ -118,6 +127,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/assets" element={<AssetsView />} />
         <Route path="/tasks" element={<TasksView />} />
         <Route path="/admin" element={<AdminSuiteView />} />
+        <Route path="/branches" element={<BranchManagementView />} />
         <Route path="/settings" element={<SuperAdminSettingsView />} />
         <Route path="/ai-insights" element={<AIPanel />} />
         <Route path="/moneed" element={<MoneedDashboard />} />
@@ -125,6 +135,8 @@ export const AppRouter: React.FC = () => {
         <Route path="/admin-detail" element={<AdminDashboard />} />
         <Route path="/hierarchy" element={<HierarchyView />} />
         <Route path="/shifts" element={<ShiftManagementView />} />
+        <Route path="/dar" element={<DARView />} />
+        <Route path="/upcoming-events" element={<UpcomingEventsView />} />
         {/* Catch-all fallback */}
         <Route path="*" element={renderDashboard()} />
       </Routes>

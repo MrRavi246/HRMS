@@ -16,6 +16,14 @@ import {
   AIInsight,
   WorkingSite,
   ShiftItem,
+  DailyActivityReport,
+  CompanyEvent,
+  EmployeeAchievement,
+  CelebrationItem,
+  CelebrationsSummary,
+  PersonalTodoItem,
+  PersonalTodoCategory,
+  PersonalTodoPriority,
 } from '../types/hrms';
 
 import {
@@ -30,9 +38,15 @@ import {
   workingSiteService,
   shiftService,
   recruitmentService,
+  darApi,
+  eventService,
+  personalTodoService,
   BackendEmployee,
   ApiResponse,
 } from '../services/api';
+import { initialDARs } from '../data/initialDARs';
+import { INITIAL_COMPANY_EVENTS, INITIAL_ACHIEVEMENTS, generateUpcomingCelebrations } from '../data/initialEvents';
+import { getInitialPersonalTodos } from '../data/initialPersonalTodos';
 import { MASTER_EMPLOYEES } from '../data/masterEmployees';
 import { canViewEmployeeProfile } from '../utils/employeeScoping';
 import { useAuthStore } from '../store/useAuthStore';
@@ -65,6 +79,18 @@ interface HRMSContextType {
   assets: CompanyAsset[];
   tasks: TaskItem[];
   aiInsights: AIInsight[];
+  dailyActivityReports: DailyActivityReport[];
+  submitDAR: (dar: Partial<DailyActivityReport>) => Promise<void>;
+  reviewDAR: (id: string, status?: 'reviewed' | 'approved', remarks?: string) => Promise<void>;
+  remindPendingDAR: (employeeId: string, employeeName: string) => Promise<void>;
+  companyEvents: CompanyEvent[];
+  employeeAchievements: EmployeeAchievement[];
+  createCompanyEvent: (event: Partial<CompanyEvent>) => Promise<CompanyEvent>;
+  updateCompanyEvent: (id: string, updates: Partial<CompanyEvent>) => Promise<CompanyEvent>;
+  deleteCompanyEvent: (id: string) => Promise<void>;
+  rsvpCompanyEvent: (id: string) => Promise<void>;
+  createEmployeeAchievement: (achievement: Partial<EmployeeAchievement>) => Promise<EmployeeAchievement>;
+  sendCelebrationWish: (id: string, employeeName: string, eventType: string) => void;
 
   // Actions
   addLeaveRequest: (req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>) => void;
@@ -83,6 +109,22 @@ interface HRMSContextType {
   toggleSubtask: (taskId: string, subtaskId: string) => void;
   addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => void;
   updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => void;
+
+  // Personal To-Do List (Scoped to authenticated user)
+  personalTodos: PersonalTodoItem[];
+  addPersonalTodo: (todo: {
+    title: string;
+    description?: string;
+    category?: PersonalTodoCategory;
+    priority?: PersonalTodoPriority;
+    dueDate?: string;
+    dueTime?: string;
+  }) => Promise<PersonalTodoItem>;
+  togglePersonalTodo: (id: string) => Promise<void>;
+  updatePersonalTodo: (id: string, updates: Partial<PersonalTodoItem>) => Promise<void>;
+  deletePersonalTodo: (id: string) => Promise<void>;
+  clearCompletedPersonalTodos: () => Promise<void>;
+  refreshPersonalTodos: () => Promise<void>;
 
   workingSites: WorkingSite[];
   addWorkingSite: (site: { name: string; code?: string; type?: string; address?: string }) => Promise<any>;
@@ -314,6 +356,47 @@ const initialLeaveRequests: LeaveRequest[] = [
 
 const initialPayslips: PayslipItem[] = [
   {
+    id: 'pay-2026-08-1045',
+    employeeId: 'emp-1045',
+    employeeName: 'Riddhi Yogesh Puranik',
+    employeeCode: '1045',
+    department: 'HR _ADMIN',
+    designation: 'EXECUTIVE',
+    grade: 'STAFF',
+    branch: 'Head Office',
+    division: 'Staff Bank Salary',
+    uanNumber: '102089703960',
+    pfNumber: '',
+    panNumber: 'XXXXXX070G',
+    paidDays: 31,
+    presentDays: 25,
+    weeklyOffDays: 5,
+    paidOffDays: 1,
+    lwpDays: 0,
+    plDays: 0,
+    balPlDays: 5,
+    month: 'Aug',
+    year: 2026,
+    grossSalary: 26050,
+    basicSalary: 17000,
+    hra: 9050,
+    conveyance: 0,
+    specialAllowance: 0,
+    pf: 1800,
+    pt: 200,
+    tds: 0,
+    loanEmi: 0,
+    diwaliBonusDeduction: 0,
+    totalDeductions: 2000,
+    netSalary: 24050,
+    workingDays: 31,
+    unpaidDays: 0,
+    payableDays: 31,
+    status: 'paid',
+    paidOn: '31 Aug 2026',
+    bankAccount: 'STATE BANK OF INDIA •••• 1337',
+  },
+  {
     id: 'pay-2026-07',
     month: 'July',
     year: 2026,
@@ -455,6 +538,7 @@ const initialExpenses: ExpenseClaim[] = [
     amount: 4250,
     date: '28 Aug 2026',
     status: 'pending',
+    receiptUrl: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1000&auto=format&fit=crop&q=80',
     submittedBy: 'Ronak Rajeshbhai Chavda',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   },
@@ -465,6 +549,7 @@ const initialExpenses: ExpenseClaim[] = [
     amount: 1840,
     date: '25 Aug 2026',
     status: 'approved',
+    receiptUrl: 'https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=1000&auto=format&fit=crop&q=80',
     submittedBy: 'Ronak Rajeshbhai Chavda',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   },
@@ -475,6 +560,7 @@ const initialExpenses: ExpenseClaim[] = [
     amount: 1499,
     date: '20 Aug 2026',
     status: 'paid',
+    receiptUrl: 'https://images.unsplash.com/photo-1450133064473-71024230f91b?w=1000&auto=format&fit=crop&q=80',
     submittedBy: 'Ronak Rajeshbhai Chavda',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   },
@@ -664,6 +750,411 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [assets, setAssets] = useState<CompanyAsset[]>(initialAssets);
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
+  const [dailyActivityReports, setDailyActivityReports] = useState<DailyActivityReport[]>(() => {
+    try {
+      const saved = localStorage.getItem('cmk_hrms_dar_records');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.error('Error loading saved DARs:', e);
+    }
+    return initialDARs;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cmk_hrms_dar_records', JSON.stringify(dailyActivityReports));
+    } catch (e) {
+      console.error('Error storing DARs:', e);
+    }
+  }, [dailyActivityReports]);
+
+  const submitDAR = async (input: Partial<DailyActivityReport>) => {
+    const targetDate = input.date || new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const [y, m, d] = targetDate.split('-').map(Number);
+    const cutoff = new Date(y, m - 1, d, 23, 59, 59, 999);
+    const isOnTime = now.getTime() <= cutoff.getTime();
+    const status = isOnTime ? 'submitted' : 'late';
+
+    const empId = input.employeeId || currentUser.id || 'emp-1045';
+    const existingIndex = dailyActivityReports.findIndex(
+      (r) => r.date === targetDate && (r.employeeId === empId || r.employeeCode === (input.employeeCode || currentUser.employeeCode))
+    );
+
+    const reportData: DailyActivityReport = {
+      id: existingIndex >= 0 ? dailyActivityReports[existingIndex].id : `dar-${targetDate}-${empId}`,
+      employeeId: empId,
+      employeeCode: input.employeeCode || currentUser.employeeCode || '1045',
+      employeeName: input.employeeName || currentUser.name || 'Riddhi Yogesh Puranik',
+      department: input.department || currentUser.department || 'HR _ADMIN',
+      designation: input.designation || currentUser.designation || 'EXECUTIVE',
+      branch: input.branch || currentUser.branch || 'Head Office',
+      avatar: currentUser.avatar,
+      date: targetDate,
+      tasksCompleted: input.tasksCompleted || [],
+      totalHoursWorked: input.totalHoursWorked || 8.5,
+      summary: input.summary || '',
+      challenges: input.challenges || '',
+      nextDayPlan: input.nextDayPlan || '',
+      attachments: input.attachments || [],
+      status,
+      submittedAt: new Date().toISOString(),
+    };
+
+    let updatedList: DailyActivityReport[];
+    if (existingIndex >= 0) {
+      updatedList = [...dailyActivityReports];
+      updatedList[existingIndex] = {
+        ...updatedList[existingIndex],
+        ...reportData,
+      };
+    } else {
+      updatedList = [reportData, ...dailyActivityReports];
+    }
+
+    setDailyActivityReports(updatedList);
+    showToast(existingIndex >= 0 ? "Daily Activity Report updated successfully!" : "Daily Activity Report submitted successfully (Counted on time)!");
+
+    try {
+      await darApi.submitDAR(reportData);
+    } catch (err) {
+      // Offline fallback
+    }
+  };
+
+  const reviewDAR = async (id: string, status: 'reviewed' | 'approved' = 'reviewed', remarks?: string) => {
+    const updated = dailyActivityReports.map((r) => {
+      if (r.id === id) {
+        return {
+          ...r,
+          status,
+          reviewedById: currentUser.id,
+          reviewedByName: currentUser.name,
+          reviewedAt: new Date().toISOString(),
+          reviewRemarks: remarks || 'Reviewed and verified by HR management.',
+        };
+      }
+      return r;
+    });
+    setDailyActivityReports(updated);
+    showToast(`DAR marked as ${status} successfully.`);
+
+    try {
+      await darApi.reviewDAR(id, { status, remarks });
+    } catch (err) {
+      // Offline fallback
+    }
+  };
+
+  const remindPendingDAR = async (employeeId: string, employeeName: string) => {
+    showToast(`Broadcast reminder dispatched to ${employeeName} for today's DAR (Cutoff: 11:59 PM).`);
+    try {
+      await darApi.sendReminder(employeeId);
+    } catch (err) {
+      // Offline fallback
+    }
+  };
+
+  // Company Events & Celebrations State
+  const [companyEvents, setCompanyEvents] = useState<CompanyEvent[]>(() => {
+    try {
+      const saved = localStorage.getItem('cmk_hrms_events');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return INITIAL_COMPANY_EVENTS;
+  });
+
+  const [employeeAchievements, setEmployeeAchievements] = useState<EmployeeAchievement[]>(() => {
+    try {
+      const saved = localStorage.getItem('cmk_hrms_achievements');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return INITIAL_ACHIEVEMENTS;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cmk_hrms_events', JSON.stringify(companyEvents));
+    } catch (e) {}
+  }, [companyEvents]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cmk_hrms_achievements', JSON.stringify(employeeAchievements));
+    } catch (e) {}
+  }, [employeeAchievements]);
+
+  // Load live events from backend if available
+  useEffect(() => {
+    const fetchBackendEvents = async () => {
+      try {
+        const res = await eventService.getEvents();
+        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+          setCompanyEvents(res.data);
+        }
+      } catch (err) {
+        // Use seed/localStorage fallback
+      }
+    };
+    fetchBackendEvents();
+  }, []);
+
+  const createCompanyEvent = async (eventData: Partial<CompanyEvent>): Promise<CompanyEvent> => {
+    const newEvent: CompanyEvent = {
+      id: `evt-${Date.now()}`,
+      title: eventData.title || 'Upcoming Event',
+      description: eventData.description || '',
+      eventType: eventData.eventType || 'celebration',
+      eventDate: eventData.eventDate || new Date().toISOString().split('T')[0],
+      startTime: eventData.startTime || '10:00 AM',
+      endTime: eventData.endTime || '05:00 PM',
+      isAllDay: eventData.isAllDay || false,
+      venue: eventData.venue || 'Corporate Campus & Lawns',
+      targetAudience: eventData.targetAudience || 'all',
+      themeColor: eventData.themeColor || '#EC4899',
+      organizer: eventData.organizer || 'HR Team',
+      dressCode: eventData.dressCode || '',
+      status: 'upcoming',
+      rsvpCount: 0,
+      isRsvpd: false,
+      createdByName: currentUser.name,
+      createdAt: new Date().toISOString(),
+    };
+
+    setCompanyEvents((prev) => [newEvent, ...prev]);
+    showToast(`🎉 "${newEvent.title}" event scheduled & published to all employees!`);
+
+    try {
+      await eventService.createEvent(newEvent);
+    } catch (e) {}
+
+    return newEvent;
+  };
+
+  const updateCompanyEvent = async (id: string, updates: Partial<CompanyEvent>): Promise<CompanyEvent> => {
+    let updatedEvent: any = null;
+    setCompanyEvents((prev) =>
+      prev.map((evt) => {
+        if (evt.id === id) {
+          updatedEvent = { ...evt, ...updates, updatedAt: new Date().toISOString() };
+          return updatedEvent;
+        }
+        return evt;
+      })
+    );
+    showToast('Upcoming event details updated successfully.');
+    try {
+      await eventService.updateEvent(id, updates);
+    } catch (e) {}
+    return updatedEvent;
+  };
+
+  const deleteCompanyEvent = async (id: string): Promise<void> => {
+    setCompanyEvents((prev) => prev.filter((e) => e.id !== id));
+    showToast('Event removed from schedule.');
+    try {
+      await eventService.deleteEvent(id);
+    } catch (e) {}
+  };
+
+  const rsvpCompanyEvent = async (id: string): Promise<void> => {
+    setCompanyEvents((prev) =>
+      prev.map((e) => {
+        if (e.id === id) {
+          const nextRsvpd = !e.isRsvpd;
+          return {
+            ...e,
+            isRsvpd: nextRsvpd,
+            rsvpCount: (e.rsvpCount || 0) + (nextRsvpd ? 1 : -1),
+          };
+        }
+        return e;
+      })
+    );
+    showToast('RSVP confirmed! See you at the celebration 🎉');
+    try {
+      await eventService.rsvpEvent(id);
+    } catch (e) {}
+  };
+
+  const createEmployeeAchievement = async (data: Partial<EmployeeAchievement>): Promise<EmployeeAchievement> => {
+    const newAch: EmployeeAchievement = {
+      id: `ach-${Date.now()}`,
+      employeeId: data.employeeId || 'emp-unknown',
+      employeeCode: data.employeeCode,
+      employeeName: data.employeeName || 'Staff Member',
+      department: data.department || 'GENERAL',
+      avatar: data.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      title: data.title || 'Star Performer',
+      category: data.category || 'excellence',
+      description: data.description || '',
+      awardDate: data.awardDate || new Date().toISOString().split('T')[0],
+      badgeIcon: data.badgeIcon || 'trophy',
+      awardedBy: data.awardedBy || currentUser.name,
+      createdAt: new Date().toISOString(),
+    };
+
+    setEmployeeAchievements((prev) => [newAch, ...prev]);
+    showToast(`🏆 Achievement recognized for ${newAch.employeeName}!`);
+
+    try {
+      await eventService.createAchievement(newAch);
+    } catch (e) {}
+
+    return newAch;
+  };
+
+  const sendCelebrationWish = (id: string, employeeName: string, eventType: string) => {
+    showToast(`💖 Warm ${eventType} wishes sent to ${employeeName}!`);
+  };
+
+  // ============================================================
+  // PERSONAL TO-DO LIST STATE (PER USER: EMPLOYEE & HR)
+  // ============================================================
+  const [personalTodos, setPersonalTodos] = useState<PersonalTodoItem[]>(() => {
+    try {
+      const storageKey = `cmk_personal_todos_${currentUser?.id || activeRole}`;
+      const saved = localStorage.getItem(storageKey);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return getInitialPersonalTodos(activeRole);
+  });
+
+  // Sync to localStorage
+  useEffect(() => {
+    try {
+      const storageKey = `cmk_personal_todos_${currentUser?.id || activeRole}`;
+      localStorage.setItem(storageKey, JSON.stringify(personalTodos));
+    } catch (e) {}
+  }, [personalTodos, currentUser?.id, activeRole]);
+
+  // Load from backend REST API
+  const refreshPersonalTodos = async () => {
+    try {
+      const res = await personalTodoService.getTodos();
+      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        setPersonalTodos(res.data);
+      } else {
+        const storageKey = `cmk_personal_todos_${currentUser?.id || activeRole}`;
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          setPersonalTodos(JSON.parse(saved));
+        } else {
+          setPersonalTodos(getInitialPersonalTodos(activeRole));
+        }
+      }
+    } catch (err) {
+      // Offline fallback
+    }
+  };
+
+  const addPersonalTodo = async (input: {
+    title: string;
+    description?: string;
+    category?: PersonalTodoCategory;
+    priority?: PersonalTodoPriority;
+    dueDate?: string;
+    dueTime?: string;
+  }): Promise<PersonalTodoItem> => {
+    const tempId = `todo-${Date.now()}`;
+    const newTodo: PersonalTodoItem = {
+      id: tempId,
+      userId: currentUser.id,
+      title: input.title,
+      description: input.description,
+      category: input.category || (activeRole === 'employee' ? 'work' : 'hr'),
+      priority: input.priority || 'medium',
+      dueDate: input.dueDate || null,
+      dueTime: input.dueTime || null,
+      completed: false,
+      completedAt: null,
+      order: 0,
+      createdAt: new Date().toISOString(),
+    };
+
+    setPersonalTodos((prev) => [newTodo, ...prev]);
+    showToast(`Added to your personal to-do list: "${input.title}"`);
+
+    try {
+      const res = await personalTodoService.createTodo({
+        title: input.title,
+        description: input.description,
+        category: input.category,
+        priority: input.priority,
+        dueDate: input.dueDate,
+        dueTime: input.dueTime,
+      });
+      if (res?.data?.id) {
+        setPersonalTodos((prev) =>
+          prev.map((t) => (t.id === tempId ? { ...t, id: res.data.id } : t))
+        );
+        return res.data;
+      }
+    } catch (e) {
+      // Offline fallback
+    }
+
+    return newTodo;
+  };
+
+  const togglePersonalTodo = async (id: string) => {
+    setPersonalTodos((prev) =>
+      prev.map((t) => {
+        if (t.id === id) {
+          const nextCompleted = !t.completed;
+          return {
+            ...t,
+            completed: nextCompleted,
+            completedAt: nextCompleted ? new Date().toISOString() : null,
+          };
+        }
+        return t;
+      })
+    );
+
+    try {
+      await personalTodoService.toggleTodo(id);
+    } catch (e) {
+      // Offline fallback
+    }
+  };
+
+  const updatePersonalTodo = async (id: string, updates: Partial<PersonalTodoItem>) => {
+    setPersonalTodos((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, ...updates, updatedAt: new Date().toISOString() } : t))
+    );
+    showToast('Personal to-do updated.');
+
+    try {
+      await personalTodoService.updateTodo(id, updates);
+    } catch (e) {
+      // Offline fallback
+    }
+  };
+
+  const deletePersonalTodo = async (id: string) => {
+    setPersonalTodos((prev) => prev.filter((t) => t.id !== id));
+    showToast('To-do item removed.');
+
+    try {
+      await personalTodoService.deleteTodo(id);
+    } catch (e) {
+      // Offline fallback
+    }
+  };
+
+  const clearCompletedPersonalTodos = async () => {
+    setPersonalTodos((prev) => prev.filter((t) => !t.completed));
+    showToast('Cleared completed personal to-dos.');
+
+    try {
+      await personalTodoService.clearCompleted();
+    } catch (e) {
+      // Offline fallback
+    }
+  };
+
+
   // Selected Employee for Detailed Dossier View
   const [selectedEmployee, setSelectedEmployee] = useState<BackendEmployee | null>(() => {
     try {
@@ -1631,7 +2122,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCandidates(res.data as any);
       }
     }).catch(() => {});
-  }, [isAuthenticated]);
+
+    refreshPersonalTodos().catch(() => {});
+  }, [isAuthenticated, activeRole, currentUser?.id]);
 
   const refreshEmployees = async () => {
     try {
@@ -1812,6 +2305,25 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateEmployeeManager,
         updateCurrentUserData,
         refreshEmployees,
+        dailyActivityReports,
+        submitDAR,
+        reviewDAR,
+        remindPendingDAR,
+        companyEvents,
+        employeeAchievements,
+        createCompanyEvent,
+        updateCompanyEvent,
+        deleteCompanyEvent,
+        rsvpCompanyEvent,
+        createEmployeeAchievement,
+        sendCelebrationWish,
+        personalTodos,
+        addPersonalTodo,
+        togglePersonalTodo,
+        updatePersonalTodo,
+        deletePersonalTodo,
+        clearCompletedPersonalTodos,
+        refreshPersonalTodos,
       }}
     >
       {children}

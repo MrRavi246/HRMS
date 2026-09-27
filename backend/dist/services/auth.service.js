@@ -82,6 +82,7 @@ export class AuthService {
             reportingManager: user.employee?.reportingManagerName || 'Executive Board',
             joiningDate: user.employee?.joiningDate ? user.employee.joiningDate.toISOString().split('T')[0] : '2024-01-01',
             shift: user.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            allowMobilePunch: Boolean(user.employee?.allowMobilePunch),
             company: {
                 id: user.company.id,
                 name: user.company.name,
@@ -120,6 +121,7 @@ export class AuthService {
             reportingManager: user.employee?.reportingManagerName || 'Executive Board',
             joiningDate: user.employee?.joiningDate ? user.employee.joiningDate.toISOString().split('T')[0] : '2024-01-01',
             shift: user.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            allowMobilePunch: Boolean(user.employee?.allowMobilePunch),
             company: {
                 id: user.company.id,
                 name: user.company.name,

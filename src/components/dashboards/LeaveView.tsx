@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   CalendarCheck,
@@ -17,6 +17,8 @@ import {
   BarChart2,
   ChevronDown,
   Building,
+  Building2,
+  MapPin,
   UserCheck,
   Palmtree,
   ShieldCheck,
@@ -25,6 +27,8 @@ import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { holidayService, adminService } from '../../services/api';
+import { HolidayItem, BranchItem } from '../../types/hrms';
 
 export const LeaveView: React.FC = () => {
   const {
@@ -39,6 +43,7 @@ export const LeaveView: React.FC = () => {
     activeRole,
     employees,
     showToast,
+    setActiveTab: setGlobalActiveTab,
   } = useHRMS();
 
   const isHRorAdmin = activeRole !== 'employee';
@@ -94,6 +99,35 @@ export const LeaveView: React.FC = () => {
     { date: '08 Nov 2026', name: 'Diwali (Deepavali)', type: 'National Holiday', day: 'Sunday' },
     { date: '25 Dec 2026', name: 'Christmas Day', type: 'Gazetted Holiday', day: 'Friday' },
   ];
+
+  // Dynamic live holidays and branches for branch-scoped calendar view
+  const [liveHolidays, setLiveHolidays] = useState<HolidayItem[]>([]);
+  const [branches, setBranches] = useState<BranchItem[]>([]);
+  const [selectedHolidayBranch, setSelectedHolidayBranch] = useState<string>('all');
+  const [loadingHolidays, setLoadingHolidays] = useState(false);
+
+  useEffect(() => {
+    adminService.getBranches().then((res) => {
+      if (res.success && Array.isArray(res.data)) {
+        setBranches(res.data);
+      }
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    setLoadingHolidays(true);
+    holidayService
+      .getHolidays({
+        branchId: selectedHolidayBranch !== 'all' ? selectedHolidayBranch : undefined,
+      })
+      .then((res) => {
+        if (res.success && Array.isArray(res.data)) {
+          setLiveHolidays(res.data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingHolidays(false));
+  }, [selectedHolidayBranch]);
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
@@ -454,26 +488,87 @@ export const LeaveView: React.FC = () => {
         </div>
       </Card>
 
-      {/* 3. Official Company Holidays Schedule */}
+      {/* 3. Official Company & Branch Statutory Holidays Schedule */}
       <Card>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 className="text-sm font-black text-primaryText">2026 Company Holiday Calendar</h3>
-            <p className="text-xs text-secondaryText">Mandatory statutory and gazetted enterprise holidays</p>
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-black text-primaryText">
+                2026 Statutory Holiday Calendar
+              </h3>
+              {!isHRorAdmin && (
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] uppercase tracking-wide">
+                  📍 {currentUser.branch || 'Head Office'}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-secondaryText">
+              {!isHRorAdmin
+                ? `Mandatory statutory holidays for ${currentUser.branch || 'Head Office'} and nationwide gazetted dates`
+                : 'Mandatory statutory and regional enterprise holidays scheduled across branch campuses'}
+            </p>
           </div>
-          <Badge variant="purple">4 Upcoming</Badge>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {isHRorAdmin && (
+              <div className="flex items-center gap-1.5">
+                <label className="text-[11px] font-bold text-slate-500 whitespace-nowrap">Campus:</label>
+                <select
+                  value={selectedHolidayBranch}
+                  onChange={(e) => setSelectedHolidayBranch(e.target.value)}
+                  className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#111318] outline-none"
+                >
+                  <option value="all">All Campuses</option>
+                  <option value="corporate">Corporate / National Only</option>
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {isHRorAdmin && (
+              <button
+                type="button"
+                onClick={() => setGlobalActiveTab('branches')}
+                className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#111214] text-slate-700 hover:text-white text-xs font-extrabold transition-colors flex items-center gap-1"
+              >
+                <span>Branch Hub & Upload</span>
+                <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
+              </button>
+            )}
+
+            <Badge variant="purple">
+              {liveHolidays.length > 0 ? `${liveHolidays.length} Holidays` : '4 Upcoming'}
+            </Badge>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {upcomingHolidays.map((h) => (
-            <div key={h.name} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+          {(liveHolidays.length > 0 ? liveHolidays : upcomingHolidays).map((h: any) => (
+            <div
+              key={h.id || h.name}
+              className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between hover:border-slate-200 transition-colors"
+            >
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase">{h.type}</span>
-                <h4 className="text-xs font-bold text-[#111318] mt-0.5">{h.name}</h4>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">{h.type}</span>
+                  {h.branchName && (
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 truncate max-w-[130px]">
+                      {h.branchName}
+                    </span>
+                  )}
+                </div>
+                <h4 className="text-xs font-bold text-[#111318] mt-1">{h.name}</h4>
+                {h.description && (
+                  <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">{h.description}</p>
+                )}
               </div>
               <div className="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs font-mono font-bold text-slate-700">
                 <span>{h.date}</span>
-                <span className="text-[11px] text-[#65A30D]">{h.day}</span>
+                <span className="text-[11px] font-sans font-bold text-[#65A30D]">{h.dayOfWeek || h.day}</span>
               </div>
             </div>
           ))}

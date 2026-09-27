@@ -158,6 +158,19 @@ export declare class PayrollService {
         payableDays: number;
         attendanceRate: number;
         annualCtc: number;
+        grade: string;
+        branch: string;
+        division: string;
+        uanNumber: string;
+        pfNumber: string;
+        panNumber: string;
+        paidDays: number;
+        presentDays: number;
+        weeklyOffDays: number;
+        paidOffDays: number;
+        lwpDays: number;
+        plDays: number;
+        balPlDays: number;
         salaryStructure: {
             ctc: number;
             grossSalary: number;
@@ -258,6 +271,7 @@ export declare class PayrollService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            allowMobilePunch: boolean;
             panNumber: string | null;
             aadharNumber: string | null;
             uanNumber: string | null;

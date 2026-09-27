@@ -3,7 +3,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from '../services/attendance.service.js';
 import { BiometricIngestionService } from '../services/biometric/BiometricIngestionService.js';
-import { sendSuccess, sendError } from '../utils/response.js';
+import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 
 export class AttendanceController {
   static async index(req: Request, res: Response) {
@@ -97,9 +97,38 @@ export class AttendanceController {
         return sendError(res, 'No associated employee record found for user', 400);
       }
 
+      // Verify mobile punch permission if the request originated from the mobile app (TopCrane)
+      const isMobile =
+        req.body.source === 'mobile' ||
+        req.body.isMobile === true ||
+        req.headers['x-client-platform'] === 'mobile' ||
+        String(req.headers['user-agent'] || '').toLowerCase().includes('topcrane') ||
+        String(req.headers['user-agent'] || '').toLowerCase().includes('expo') ||
+        String(req.headers['x-app-source'] || '').toLowerCase() === 'topcrane';
+
+      if (isMobile) {
+        const empCheck = await prisma.employee.findUnique({
+          where: { id: employeeId },
+          select: { allowMobilePunch: true, user: { select: { name: true } } },
+        });
+
+        if (!empCheck?.allowMobilePunch) {
+          return sendForbidden(
+            res,
+            'Mobile punch is not authorized for your account by HR. Please use the office biometric device or contact HR to enable mobile check-in.'
+          );
+        }
+      }
+
       const typeRaw = req.body.type || req.body.punchType || 'in';
       const type = String(typeRaw).replace('punch_', '').toLowerCase() as 'in' | 'out';
-      const location = req.body.location;
+      let location = req.body.location;
+      if (isMobile && location && !location.includes('Mobile App')) {
+        location = `${location} (Mobile App)`;
+      } else if (isMobile && !location) {
+        location = 'TopCrane Mobile App';
+      }
+
       const record = await AttendanceService.punch(companyId, employeeId, type, location);
       SocketService.emitPunch(companyId, record);
       return sendSuccess(res, record, `Successfully clocked ${type.toUpperCase()}`);

@@ -18,27 +18,31 @@ model Company {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users            User[]
-  employees        Employee[]
-  departments      Department[]
-  attendances      Attendance[]
-  leaves           LeaveRequest[]
-  leaveBalances    LeaveBalance[]
-  payslips         Payslip[]
-  jobs             JobOpening[]
-  candidates       Candidate[]
-  expenses         ExpenseClaim[]
-  assets           Asset[]
-  tasks            Task[]
-  auditLogs        AuditLog[]
-  loans            Loan[]
-  salaryStructures SalaryStructure[]
-  branches         Branch[]
-  workingSites     WorkingSite[]
-  designations     Designation[]
-  documents        Document[]
-  lifecycleEvents  EmployeeLifecycleEvent[]
-  shifts           Shift[]
+  users                User[]
+  employees            Employee[]
+  departments          Department[]
+  attendances          Attendance[]
+  leaves               LeaveRequest[]
+  leaveBalances        LeaveBalance[]
+  payslips             Payslip[]
+  jobs                 JobOpening[]
+  candidates           Candidate[]
+  expenses             ExpenseClaim[]
+  assets               Asset[]
+  tasks                Task[]
+  auditLogs            AuditLog[]
+  loans                Loan[]
+  salaryStructures     SalaryStructure[]
+  branches             Branch[]
+  workingSites         WorkingSite[]
+  designations         Designation[]
+  documents            Document[]
+  lifecycleEvents      EmployeeLifecycleEvent[]
+  shifts               Shift[]
+  holidays             Holiday[]
+  dailyActivityReports DailyActivityReport[]
+  companyEvents        CompanyEvent[]
+  employeeAchievements EmployeeAchievement[]
 
   @@map("companies")
 }
@@ -92,6 +96,7 @@ model Department {
   hodName        String?  @db.VarChar(100)
   hodDesignation String?  @db.VarChar(100)
   membersCount   Int      @default(0)
+  budget         String?  @db.VarChar(100)
   status         String   @default("active") @db.VarChar(50)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -124,6 +129,7 @@ model Employee {
   shift                String    @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
   shiftId              String?
   status               String    @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
+  allowMobilePunch     Boolean   @default(false)
   panNumber            String?   @db.VarChar(30)
   aadharNumber         String?   @db.VarChar(30)
   uanNumber            String?   @db.VarChar(30)
@@ -137,25 +143,27 @@ model Employee {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  company         Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  user            User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  departmentRel   Department?              @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  branchRel       Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  workingSiteRel  WorkingSite?             @relation(fields: [workingSiteId], references: [id], onDelete: SetNull)
-  designationRel  Designation?             @relation(fields: [designationId], references: [id], onDelete: SetNull)
-  shiftRel        Shift?                   @relation(fields: [shiftId], references: [id], onDelete: SetNull)
-  attendances     Attendance[]
-  leaveRequests   LeaveRequest[]
-  leaveBalances   LeaveBalance[]
-  payslips        Payslip[]
-  expenses        ExpenseClaim[]
-  assets          Asset[]
-  assignedTasks   Task[]                   @relation("AssignedTasks")
-  loans           Loan[]
-  salaryStructure SalaryStructure?
-  documents       Document[]
-  lifecycleEvents EmployeeLifecycleEvent[]
-  master          EmployeeMaster?
+  company              Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user                 User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  departmentRel        Department?              @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  branchRel            Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  workingSiteRel       WorkingSite?             @relation(fields: [workingSiteId], references: [id], onDelete: SetNull)
+  designationRel       Designation?             @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  shiftRel             Shift?                   @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  attendances          Attendance[]
+  leaveRequests        LeaveRequest[]
+  leaveBalances        LeaveBalance[]
+  payslips             Payslip[]
+  expenses             ExpenseClaim[]
+  assets               Asset[]
+  assignedTasks        Task[]                   @relation("AssignedTasks")
+  loans                Loan[]
+  salaryStructure      SalaryStructure?
+  documents            Document[]
+  lifecycleEvents      EmployeeLifecycleEvent[]
+  master               EmployeeMaster?
+  dailyActivityReports DailyActivityReport[]
+  achievements         EmployeeAchievement[]
 
   @@index([companyId])
   @@index([department])
@@ -539,6 +547,7 @@ model Branch {
 
   company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employees Employee[]
+  holidays  Holiday[]
 
   @@unique([companyId, code])
   @@index([companyId])
@@ -679,24 +688,25 @@ model EmployeeMaster {
   employeeId String @unique
 
   // 1. Employee Identity & Basic Information
-  firstName            String?   @db.VarChar(100)
-  middleName           String?   @db.VarChar(100)
-  lastName             String?   @db.VarChar(100)
-  fullName             String?   @db.VarChar(200)
-  gender               String?   @db.VarChar(30)
-  dateOfBirth          DateTime? @db.Date
-  age                  Int?
-  bloodGroup           String?   @db.VarChar(10)
-  maritalStatus        String?   @db.VarChar(30)
-  nationality          String?   @default("Indian") @db.VarChar(50)
-  personalMobile       String?   @db.VarChar(30)
-  personalEmail        String?   @db.VarChar(150)
-  officialEmail        String?   @db.VarChar(150)
-  aadhaarNumber        String?   @db.VarChar(30)
-  panNumber            String?   @db.VarChar(30)
-  drivingLicenseNumber String?   @db.VarChar(50)
-  passportNumber       String?   @db.VarChar(50)
-  passportExpiryDate   DateTime? @db.Date
+  firstName               String?   @db.VarChar(100)
+  middleName              String?   @db.VarChar(100)
+  lastName                String?   @db.VarChar(100)
+  fullName                String?   @db.VarChar(200)
+  gender                  String?   @db.VarChar(30)
+  dateOfBirth             DateTime? @db.Date
+  age                     Int?
+  bloodGroup              String?   @db.VarChar(10)
+  maritalStatus           String?   @db.VarChar(30)
+  marriageAnniversaryDate DateTime? @db.Date
+  nationality             String?   @default("Indian") @db.VarChar(50)
+  personalMobile          String?   @db.VarChar(30)
+  personalEmail           String?   @db.VarChar(150)
+  officialEmail           String?   @db.VarChar(150)
+  aadhaarNumber           String?   @db.VarChar(30)
+  panNumber               String?   @db.VarChar(30)
+  drivingLicenseNumber    String?   @db.VarChar(50)
+  passportNumber          String?   @db.VarChar(50)
+  passportExpiryDate      DateTime? @db.Date
 
   // 2. Contact & Address
   currentAddressLine1      String? @db.VarChar(255)
@@ -799,4 +809,117 @@ model EmployeeMaster {
   @@index([completionPercentage])
   @@index([verificationStatus])
   @@map("employee_masters")
+}
+
+model Holiday {
+  id          String   @id @default(uuid())
+  companyId   String
+  branchId    String? // null means applies to all branches (National/Corporate)
+  branchName  String?  @db.VarChar(100) // Snapshot e.g. "Head Office (Rajkot)", "All Branches"
+  name        String   @db.VarChar(150) // Holiday name e.g. "Diwali", "Gandhi Jayanti"
+  date        DateTime // Date of holiday
+  dayOfWeek   String?  @db.VarChar(50) // "Monday", "Friday", etc.
+  type        String   @default("Gazetted Holiday") @db.VarChar(100) // "National Holiday", "Gazetted Holiday", "Regional Holiday", "Optional Holiday"
+  description String?  @db.Text
+  year        Int      @default(2026)
+  status      String   @default("active") @db.VarChar(50)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branch  Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([branchId])
+  @@index([date])
+  @@map("holidays")
+}
+
+model DailyActivityReport {
+  id               String    @id @default(uuid())
+  companyId        String
+  employeeId       String
+  date             DateTime  @db.Date
+  tasksCompleted   Json // Array of { id, title, description, hours, status, category }
+  totalHoursWorked Float     @default(8.0)
+  summary          String    @db.Text
+  challenges       String?   @db.Text
+  nextDayPlan      String?   @db.Text
+  attachments      Json?
+  status           String    @default("submitted") @db.VarChar(50) // submitted, pending, reviewed, late
+  submittedAt      DateTime  @default(now())
+  reviewedById     String?   @db.VarChar(100)
+  reviewedByName   String?   @db.VarChar(100)
+  reviewedAt       DateTime?
+  reviewRemarks    String?   @db.Text
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([companyId])
+  @@index([date])
+  @@index([status])
+  @@index([companyId, date])
+  @@map("daily_activity_reports")
+}
+
+model CompanyEvent {
+  id             String   @id @default(uuid())
+  companyId      String
+  title          String   @db.VarChar(200)
+  description    String?  @db.Text
+  eventType      String   @default("celebration") @db.VarChar(50) // celebration, festival, townhall, cultural, sports, milestone
+  eventDate      DateTime @db.Date
+  startTime      String?  @db.VarChar(20)
+  endTime        String?  @db.VarChar(20)
+  isAllDay       Boolean  @default(false)
+  venue          String?  @db.VarChar(200)
+  targetAudience String   @default("all") @db.VarChar(50) // all, branch, department
+  branchId       String?
+  departmentId   String?
+  bannerUrl      String?  @db.VarChar(500)
+  themeColor     String?  @default("#EC4899") @db.VarChar(30)
+  organizer      String?  @default("HR Team") @db.VarChar(100)
+  dressCode      String?  @db.VarChar(100)
+  status         String   @default("upcoming") @db.VarChar(30) // upcoming, ongoing, completed, cancelled
+  createdById    String?  @db.VarChar(100)
+  createdByName  String?  @db.VarChar(100)
+  rsvpCount      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([eventDate])
+  @@index([eventType])
+  @@map("company_events")
+}
+
+model EmployeeAchievement {
+  id           String   @id @default(uuid())
+  companyId    String
+  employeeId   String
+  employeeCode String?  @db.VarChar(50)
+  employeeName String   @db.VarChar(150)
+  department   String?  @db.VarChar(100)
+  title        String   @db.VarChar(200)
+  category     String   @default("excellence") @db.VarChar(50) // star_performer, milestone, innovation, zero_defect, leadership
+  description  String?  @db.Text
+  awardDate    DateTime @db.Date
+  badgeIcon    String?  @default("trophy") @db.VarChar(50) // trophy, star, medal, award, crown
+  awardedBy    String?  @db.VarChar(100)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([awardDate])
+  @@map("employee_achievements")
 }

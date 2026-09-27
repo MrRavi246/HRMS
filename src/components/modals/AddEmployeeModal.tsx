@@ -21,6 +21,7 @@ import {
   Shield,
   FileText,
   Trash2,
+  Smartphone,
 } from 'lucide-react';
 
 interface ParsedEmployeeRow {
@@ -34,16 +35,17 @@ interface ParsedEmployeeRow {
   branch?: string;
   phone?: string;
   reporting_manager?: string;
+  allowMobilePunch?: boolean;
   valid: boolean;
   error?: string;
 }
 
-const SAMPLE_CSV_TEMPLATE = `employee_code,name,email,password,role_name,department,designation,branch,phone,reporting_manager
-12,Ronak Rajeshbhai Chavda,chavadaronak51446@gmail.com,Admin@123456,employee,ACCOUNT,SR EXECUTIVE,Head Office,9328556598,Raviraj Mandaliya
-2002,Niraj Yadav,ny21734@gmail.com,Admin@123456,employee,DISPATCH,OFFICE EXECUTIVE,Indore,7804085840,Rathod Aavesh Sazidbhai
-8,Deshani Nikunj Ashokbhai,nikunjdesani24@gmail.com,Admin@123456,department_manager,PURCHASE,MANAGER,Head Office,8849340002,Ghanshyambhai Chovatiya
-1045,Riddhi Yogesh Puranik,career@cmkindia.com,Admin@123456,hr_manager,HR _ADMIN,EXECUTIVE,Head Office,7016204847,Ghanshyambhai Chovatiya
-2,Malaviya Nitinkumar Vishnubhai,nitinmalaviya3303@gmail.com,Admin@123456,department_manager,PRODUCTION,OPERATION HEAD,Head Office,8758290396,Ghanshyambhai Chovatiya`;
+const SAMPLE_CSV_TEMPLATE = `employee_code,name,email,password,role_name,department,designation,branch,phone,reporting_manager,allow_mobile_punch
+12,Ronak Rajeshbhai Chavda,chavadaronak51446@gmail.com,Admin@123456,employee,ACCOUNT,SR EXECUTIVE,Head Office,9328556598,Raviraj Mandaliya,true
+2002,Niraj Yadav,ny21734@gmail.com,Admin@123456,employee,DISPATCH,OFFICE EXECUTIVE,Indore,7804085840,Rathod Aavesh Sazidbhai,false
+8,Deshani Nikunj Ashokbhai,nikunjdesani24@gmail.com,Admin@123456,department_manager,PURCHASE,MANAGER,Head Office,8849340002,Ghanshyambhai Chovatiya,true
+1045,Riddhi Yogesh Puranik,career@cmkindia.com,Admin@123456,hr_manager,HR _ADMIN,EXECUTIVE,Head Office,7016204847,Ghanshyambhai Chovatiya,true
+2,Malaviya Nitinkumar Vishnubhai,nitinmalaviya3303@gmail.com,Admin@123456,department_manager,PRODUCTION,OPERATION HEAD,Head Office,8758290396,Ghanshyambhai Chovatiya,false`;
 
 export const AddEmployeeModal: React.FC = () => {
   const { modalState, setModalState, showToast, refreshEmployees } = useHRMS();
@@ -63,6 +65,7 @@ export const AddEmployeeModal: React.FC = () => {
     branch: 'Head Office',
     phone: '+91 98765 43210',
     reporting_manager: 'Ghanshyambhai Chovatiya',
+    allowMobilePunch: false,
   });
 
   // Bulk Excel/CSV State
@@ -128,6 +131,11 @@ export const AddEmployeeModal: React.FC = () => {
           branch: rowMap['branch'] || 'Head Office',
           phone: rowMap['phone'] || '+91 98765 43210',
           reporting_manager: rowMap['reporting_manager'] || 'Ghanshyambhai Chovatiya',
+          allowMobilePunch:
+            rowMap['allow_mobile_punch'] === 'true' ||
+            rowMap['mobile_punch'] === 'true' ||
+            rowMap['allowmobilepunch'] === 'true' ||
+            rowMap['allow_mobile'] === 'true',
           valid: isValid,
           error: !isValid ? 'Missing valid name or email' : undefined,
         });
@@ -191,6 +199,7 @@ export const AddEmployeeModal: React.FC = () => {
         branch: formData.branch,
         phone: formData.phone,
         reporting_manager: formData.reporting_manager,
+        allowMobilePunch: formData.allowMobilePunch,
       });
 
       if (res && res.success) {
@@ -441,6 +450,48 @@ export const AddEmployeeModal: React.FC = () => {
                   <p className="text-[10px] text-slate-400 mt-1">
                     Employee will be prompted to reset password upon their initial sign-in.
                   </p>
+                </div>
+
+                {/* TopCrane Mobile App Punch Authorization Toggle */}
+                <div className={`sm:col-span-2 p-4 rounded-2xl border transition-all ${
+                  formData.allowMobilePunch
+                    ? 'bg-[#F4F9EB] border-[#D5EFA0]'
+                    : 'bg-slate-50 border-slate-200'
+                } flex items-center justify-between gap-4`}>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      formData.allowMobilePunch ? 'bg-[#111214] text-[#A3E635]' : 'bg-slate-200 text-slate-500'
+                    }`}>
+                      <Smartphone className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#111318]">
+                          Authorize TopCrane Mobile Punch
+                        </span>
+                        <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider ${
+                          formData.allowMobilePunch
+                            ? 'bg-[#ECFCCB] text-[#3F6212]'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}>
+                          {formData.allowMobilePunch ? 'Enabled' : 'Disabled'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 font-medium truncate sm:whitespace-normal">
+                        Permit employee to clock in and out using the TopCrane mobile app. When turned off, mobile punches are locked.
+                      </p>
+                    </div>
+                  </div>
+
+                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={formData.allowMobilePunch}
+                      onChange={(e) => setFormData({ ...formData, allowMobilePunch: e.target.checked })}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#111214]"></div>
+                  </label>
                 </div>
               </div>
 

@@ -148,6 +148,26 @@ export type Shift = $Result.DefaultSelection<Prisma.$ShiftPayload>
  * 
  */
 export type EmployeeMaster = $Result.DefaultSelection<Prisma.$EmployeeMasterPayload>
+/**
+ * Model Holiday
+ * 
+ */
+export type Holiday = $Result.DefaultSelection<Prisma.$HolidayPayload>
+/**
+ * Model DailyActivityReport
+ * 
+ */
+export type DailyActivityReport = $Result.DefaultSelection<Prisma.$DailyActivityReportPayload>
+/**
+ * Model CompanyEvent
+ * 
+ */
+export type CompanyEvent = $Result.DefaultSelection<Prisma.$CompanyEventPayload>
+/**
+ * Model EmployeeAchievement
+ * 
+ */
+export type EmployeeAchievement = $Result.DefaultSelection<Prisma.$EmployeeAchievementPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -541,6 +561,46 @@ export class PrismaClient<
     * ```
     */
   get employeeMaster(): Prisma.EmployeeMasterDelegate<ExtArgs>;
+
+  /**
+   * `prisma.holiday`: Exposes CRUD operations for the **Holiday** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Holidays
+    * const holidays = await prisma.holiday.findMany()
+    * ```
+    */
+  get holiday(): Prisma.HolidayDelegate<ExtArgs>;
+
+  /**
+   * `prisma.dailyActivityReport`: Exposes CRUD operations for the **DailyActivityReport** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DailyActivityReports
+    * const dailyActivityReports = await prisma.dailyActivityReport.findMany()
+    * ```
+    */
+  get dailyActivityReport(): Prisma.DailyActivityReportDelegate<ExtArgs>;
+
+  /**
+   * `prisma.companyEvent`: Exposes CRUD operations for the **CompanyEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CompanyEvents
+    * const companyEvents = await prisma.companyEvent.findMany()
+    * ```
+    */
+  get companyEvent(): Prisma.CompanyEventDelegate<ExtArgs>;
+
+  /**
+   * `prisma.employeeAchievement`: Exposes CRUD operations for the **EmployeeAchievement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmployeeAchievements
+    * const employeeAchievements = await prisma.employeeAchievement.findMany()
+    * ```
+    */
+  get employeeAchievement(): Prisma.EmployeeAchievementDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -1008,7 +1068,11 @@ export namespace Prisma {
     EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
     UserPreference: 'UserPreference',
     Shift: 'Shift',
-    EmployeeMaster: 'EmployeeMaster'
+    EmployeeMaster: 'EmployeeMaster',
+    Holiday: 'Holiday',
+    DailyActivityReport: 'DailyActivityReport',
+    CompanyEvent: 'CompanyEvent',
+    EmployeeAchievement: 'EmployeeAchievement'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1024,7 +1088,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2810,6 +2874,270 @@ export namespace Prisma {
           }
         }
       }
+      Holiday: {
+        payload: Prisma.$HolidayPayload<ExtArgs>
+        fields: Prisma.HolidayFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.HolidayFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.HolidayFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload>
+          }
+          findFirst: {
+            args: Prisma.HolidayFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.HolidayFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload>
+          }
+          findMany: {
+            args: Prisma.HolidayFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload>[]
+          }
+          create: {
+            args: Prisma.HolidayCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload>
+          }
+          createMany: {
+            args: Prisma.HolidayCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.HolidayDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload>
+          }
+          update: {
+            args: Prisma.HolidayUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload>
+          }
+          deleteMany: {
+            args: Prisma.HolidayDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.HolidayUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.HolidayUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HolidayPayload>
+          }
+          aggregate: {
+            args: Prisma.HolidayAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateHoliday>
+          }
+          groupBy: {
+            args: Prisma.HolidayGroupByArgs<ExtArgs>
+            result: $Utils.Optional<HolidayGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.HolidayCountArgs<ExtArgs>
+            result: $Utils.Optional<HolidayCountAggregateOutputType> | number
+          }
+        }
+      }
+      DailyActivityReport: {
+        payload: Prisma.$DailyActivityReportPayload<ExtArgs>
+        fields: Prisma.DailyActivityReportFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DailyActivityReportFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DailyActivityReportFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload>
+          }
+          findFirst: {
+            args: Prisma.DailyActivityReportFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DailyActivityReportFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload>
+          }
+          findMany: {
+            args: Prisma.DailyActivityReportFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload>[]
+          }
+          create: {
+            args: Prisma.DailyActivityReportCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload>
+          }
+          createMany: {
+            args: Prisma.DailyActivityReportCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.DailyActivityReportDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload>
+          }
+          update: {
+            args: Prisma.DailyActivityReportUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload>
+          }
+          deleteMany: {
+            args: Prisma.DailyActivityReportDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DailyActivityReportUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.DailyActivityReportUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DailyActivityReportPayload>
+          }
+          aggregate: {
+            args: Prisma.DailyActivityReportAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDailyActivityReport>
+          }
+          groupBy: {
+            args: Prisma.DailyActivityReportGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DailyActivityReportGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DailyActivityReportCountArgs<ExtArgs>
+            result: $Utils.Optional<DailyActivityReportCountAggregateOutputType> | number
+          }
+        }
+      }
+      CompanyEvent: {
+        payload: Prisma.$CompanyEventPayload<ExtArgs>
+        fields: Prisma.CompanyEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CompanyEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CompanyEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload>
+          }
+          findFirst: {
+            args: Prisma.CompanyEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CompanyEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload>
+          }
+          findMany: {
+            args: Prisma.CompanyEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload>[]
+          }
+          create: {
+            args: Prisma.CompanyEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload>
+          }
+          createMany: {
+            args: Prisma.CompanyEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.CompanyEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload>
+          }
+          update: {
+            args: Prisma.CompanyEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.CompanyEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CompanyEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.CompanyEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompanyEventPayload>
+          }
+          aggregate: {
+            args: Prisma.CompanyEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCompanyEvent>
+          }
+          groupBy: {
+            args: Prisma.CompanyEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CompanyEventGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CompanyEventCountArgs<ExtArgs>
+            result: $Utils.Optional<CompanyEventCountAggregateOutputType> | number
+          }
+        }
+      }
+      EmployeeAchievement: {
+        payload: Prisma.$EmployeeAchievementPayload<ExtArgs>
+        fields: Prisma.EmployeeAchievementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeAchievementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeAchievementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeAchievementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeAchievementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeAchievementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeAchievementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeAchievementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.EmployeeAchievementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload>
+          }
+          update: {
+            args: Prisma.EmployeeAchievementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeAchievementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeAchievementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.EmployeeAchievementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeAchievementPayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeAchievementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployeeAchievement>
+          }
+          groupBy: {
+            args: Prisma.EmployeeAchievementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeAchievementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeAchievementCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeAchievementCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2992,6 +3320,10 @@ export namespace Prisma {
     documents: number
     lifecycleEvents: number
     shifts: number
+    holidays: number
+    dailyActivityReports: number
+    companyEvents: number
+    employeeAchievements: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3016,6 +3348,10 @@ export namespace Prisma {
     documents?: boolean | CompanyCountOutputTypeCountDocumentsArgs
     lifecycleEvents?: boolean | CompanyCountOutputTypeCountLifecycleEventsArgs
     shifts?: boolean | CompanyCountOutputTypeCountShiftsArgs
+    holidays?: boolean | CompanyCountOutputTypeCountHolidaysArgs
+    dailyActivityReports?: boolean | CompanyCountOutputTypeCountDailyActivityReportsArgs
+    companyEvents?: boolean | CompanyCountOutputTypeCountCompanyEventsArgs
+    employeeAchievements?: boolean | CompanyCountOutputTypeCountEmployeeAchievementsArgs
   }
 
   // Custom InputTypes
@@ -3176,6 +3512,34 @@ export namespace Prisma {
     where?: ShiftWhereInput
   }
 
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountHolidaysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: HolidayWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountDailyActivityReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DailyActivityReportWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountCompanyEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CompanyEventWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountEmployeeAchievementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeAchievementWhereInput
+  }
+
 
   /**
    * Count Type RoleCountOutputType
@@ -3294,6 +3658,8 @@ export namespace Prisma {
     loans: number
     documents: number
     lifecycleEvents: number
+    dailyActivityReports: number
+    achievements: number
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3307,6 +3673,8 @@ export namespace Prisma {
     loans?: boolean | EmployeeCountOutputTypeCountLoansArgs
     documents?: boolean | EmployeeCountOutputTypeCountDocumentsArgs
     lifecycleEvents?: boolean | EmployeeCountOutputTypeCountLifecycleEventsArgs
+    dailyActivityReports?: boolean | EmployeeCountOutputTypeCountDailyActivityReportsArgs
+    achievements?: boolean | EmployeeCountOutputTypeCountAchievementsArgs
   }
 
   // Custom InputTypes
@@ -3388,6 +3756,20 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountLifecycleEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmployeeLifecycleEventWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountDailyActivityReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DailyActivityReportWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountAchievementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeAchievementWhereInput
   }
 
 
@@ -3521,10 +3903,12 @@ export namespace Prisma {
 
   export type BranchCountOutputType = {
     employees: number
+    holidays: number
   }
 
   export type BranchCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     employees?: boolean | BranchCountOutputTypeCountEmployeesArgs
+    holidays?: boolean | BranchCountOutputTypeCountHolidaysArgs
   }
 
   // Custom InputTypes
@@ -3543,6 +3927,13 @@ export namespace Prisma {
    */
   export type BranchCountOutputTypeCountEmployeesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmployeeWhereInput
+  }
+
+  /**
+   * BranchCountOutputType without action
+   */
+  export type BranchCountOutputTypeCountHolidaysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: HolidayWhereInput
   }
 
 
@@ -3844,6 +4235,10 @@ export namespace Prisma {
     documents?: boolean | Company$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Company$lifecycleEventsArgs<ExtArgs>
     shifts?: boolean | Company$shiftsArgs<ExtArgs>
+    holidays?: boolean | Company$holidaysArgs<ExtArgs>
+    dailyActivityReports?: boolean | Company$dailyActivityReportsArgs<ExtArgs>
+    companyEvents?: boolean | Company$companyEventsArgs<ExtArgs>
+    employeeAchievements?: boolean | Company$employeeAchievementsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -3880,6 +4275,10 @@ export namespace Prisma {
     documents?: boolean | Company$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Company$lifecycleEventsArgs<ExtArgs>
     shifts?: boolean | Company$shiftsArgs<ExtArgs>
+    holidays?: boolean | Company$holidaysArgs<ExtArgs>
+    dailyActivityReports?: boolean | Company$dailyActivityReportsArgs<ExtArgs>
+    companyEvents?: boolean | Company$companyEventsArgs<ExtArgs>
+    employeeAchievements?: boolean | Company$employeeAchievementsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -3907,6 +4306,10 @@ export namespace Prisma {
       documents: Prisma.$DocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
       shifts: Prisma.$ShiftPayload<ExtArgs>[]
+      holidays: Prisma.$HolidayPayload<ExtArgs>[]
+      dailyActivityReports: Prisma.$DailyActivityReportPayload<ExtArgs>[]
+      companyEvents: Prisma.$CompanyEventPayload<ExtArgs>[]
+      employeeAchievements: Prisma.$EmployeeAchievementPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4277,6 +4680,10 @@ export namespace Prisma {
     documents<T extends Company$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Company$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Company$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
     shifts<T extends Company$shiftsArgs<ExtArgs> = {}>(args?: Subset<T, Company$shiftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ShiftPayload<ExtArgs>, T, "findMany"> | Null>
+    holidays<T extends Company$holidaysArgs<ExtArgs> = {}>(args?: Subset<T, Company$holidaysArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findMany"> | Null>
+    dailyActivityReports<T extends Company$dailyActivityReportsArgs<ExtArgs> = {}>(args?: Subset<T, Company$dailyActivityReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findMany"> | Null>
+    companyEvents<T extends Company$companyEventsArgs<ExtArgs> = {}>(args?: Subset<T, Company$companyEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "findMany"> | Null>
+    employeeAchievements<T extends Company$employeeAchievementsArgs<ExtArgs> = {}>(args?: Subset<T, Company$employeeAchievementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5029,6 +5436,86 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ShiftScalarFieldEnum | ShiftScalarFieldEnum[]
+  }
+
+  /**
+   * Company.holidays
+   */
+  export type Company$holidaysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    where?: HolidayWhereInput
+    orderBy?: HolidayOrderByWithRelationInput | HolidayOrderByWithRelationInput[]
+    cursor?: HolidayWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: HolidayScalarFieldEnum | HolidayScalarFieldEnum[]
+  }
+
+  /**
+   * Company.dailyActivityReports
+   */
+  export type Company$dailyActivityReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    where?: DailyActivityReportWhereInput
+    orderBy?: DailyActivityReportOrderByWithRelationInput | DailyActivityReportOrderByWithRelationInput[]
+    cursor?: DailyActivityReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DailyActivityReportScalarFieldEnum | DailyActivityReportScalarFieldEnum[]
+  }
+
+  /**
+   * Company.companyEvents
+   */
+  export type Company$companyEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    where?: CompanyEventWhereInput
+    orderBy?: CompanyEventOrderByWithRelationInput | CompanyEventOrderByWithRelationInput[]
+    cursor?: CompanyEventWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CompanyEventScalarFieldEnum | CompanyEventScalarFieldEnum[]
+  }
+
+  /**
+   * Company.employeeAchievements
+   */
+  export type Company$employeeAchievementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    where?: EmployeeAchievementWhereInput
+    orderBy?: EmployeeAchievementOrderByWithRelationInput | EmployeeAchievementOrderByWithRelationInput[]
+    cursor?: EmployeeAchievementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeAchievementScalarFieldEnum | EmployeeAchievementScalarFieldEnum[]
   }
 
   /**
@@ -7092,6 +7579,7 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number | null
+    budget: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7105,6 +7593,7 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number | null
+    budget: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7118,6 +7607,7 @@ export namespace Prisma {
     hodName: number
     hodDesignation: number
     membersCount: number
+    budget: number
     status: number
     createdAt: number
     updatedAt: number
@@ -7141,6 +7631,7 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
+    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7154,6 +7645,7 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
+    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7167,6 +7659,7 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
+    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7267,6 +7760,7 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number
+    budget: string | null
     status: string
     createdAt: Date
     updatedAt: Date
@@ -7299,6 +7793,7 @@ export namespace Prisma {
     hodName?: boolean
     hodDesignation?: boolean
     membersCount?: boolean
+    budget?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7317,6 +7812,7 @@ export namespace Prisma {
     hodName?: boolean
     hodDesignation?: boolean
     membersCount?: boolean
+    budget?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7344,6 +7840,7 @@ export namespace Prisma {
       hodName: string | null
       hodDesignation: string | null
       membersCount: number
+      budget: string | null
       status: string
       createdAt: Date
       updatedAt: Date
@@ -7726,6 +8223,7 @@ export namespace Prisma {
     readonly hodName: FieldRef<"Department", 'String'>
     readonly hodDesignation: FieldRef<"Department", 'String'>
     readonly membersCount: FieldRef<"Department", 'Int'>
+    readonly budget: FieldRef<"Department", 'String'>
     readonly status: FieldRef<"Department", 'String'>
     readonly createdAt: FieldRef<"Department", 'DateTime'>
     readonly updatedAt: FieldRef<"Department", 'DateTime'>
@@ -8112,6 +8610,7 @@ export namespace Prisma {
     shift: string | null
     shiftId: string | null
     status: string | null
+    allowMobilePunch: boolean | null
     panNumber: string | null
     aadharNumber: string | null
     uanNumber: string | null
@@ -8146,6 +8645,7 @@ export namespace Prisma {
     shift: string | null
     shiftId: string | null
     status: string | null
+    allowMobilePunch: boolean | null
     panNumber: string | null
     aadharNumber: string | null
     uanNumber: string | null
@@ -8180,6 +8680,7 @@ export namespace Prisma {
     shift: number
     shiftId: number
     status: number
+    allowMobilePunch: number
     panNumber: number
     aadharNumber: number
     uanNumber: number
@@ -8216,6 +8717,7 @@ export namespace Prisma {
     shift?: true
     shiftId?: true
     status?: true
+    allowMobilePunch?: true
     panNumber?: true
     aadharNumber?: true
     uanNumber?: true
@@ -8250,6 +8752,7 @@ export namespace Prisma {
     shift?: true
     shiftId?: true
     status?: true
+    allowMobilePunch?: true
     panNumber?: true
     aadharNumber?: true
     uanNumber?: true
@@ -8284,6 +8787,7 @@ export namespace Prisma {
     shift?: true
     shiftId?: true
     status?: true
+    allowMobilePunch?: true
     panNumber?: true
     aadharNumber?: true
     uanNumber?: true
@@ -8391,6 +8895,7 @@ export namespace Prisma {
     shift: string
     shiftId: string | null
     status: string
+    allowMobilePunch: boolean
     panNumber: string | null
     aadharNumber: string | null
     uanNumber: string | null
@@ -8442,6 +8947,7 @@ export namespace Prisma {
     shift?: boolean
     shiftId?: boolean
     status?: boolean
+    allowMobilePunch?: boolean
     panNumber?: boolean
     aadharNumber?: boolean
     uanNumber?: boolean
@@ -8473,6 +8979,8 @@ export namespace Prisma {
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
     master?: boolean | Employee$masterArgs<ExtArgs>
+    dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
+    achievements?: boolean | Employee$achievementsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -8497,6 +9005,7 @@ export namespace Prisma {
     shift?: boolean
     shiftId?: boolean
     status?: boolean
+    allowMobilePunch?: boolean
     panNumber?: boolean
     aadharNumber?: boolean
     uanNumber?: boolean
@@ -8531,6 +9040,8 @@ export namespace Prisma {
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
     master?: boolean | Employee$masterArgs<ExtArgs>
+    dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
+    achievements?: boolean | Employee$achievementsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -8556,6 +9067,8 @@ export namespace Prisma {
       documents: Prisma.$DocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
       master: Prisma.$EmployeeMasterPayload<ExtArgs> | null
+      dailyActivityReports: Prisma.$DailyActivityReportPayload<ExtArgs>[]
+      achievements: Prisma.$EmployeeAchievementPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -8577,6 +9090,7 @@ export namespace Prisma {
       shift: string
       shiftId: string | null
       status: string
+      allowMobilePunch: boolean
       panNumber: string | null
       aadharNumber: string | null
       uanNumber: string | null
@@ -8948,6 +9462,8 @@ export namespace Prisma {
     documents<T extends Employee$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Employee$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
     master<T extends Employee$masterArgs<ExtArgs> = {}>(args?: Subset<T, Employee$masterArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    dailyActivityReports<T extends Employee$dailyActivityReportsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$dailyActivityReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findMany"> | Null>
+    achievements<T extends Employee$achievementsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$achievementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8996,6 +9512,7 @@ export namespace Prisma {
     readonly shift: FieldRef<"Employee", 'String'>
     readonly shiftId: FieldRef<"Employee", 'String'>
     readonly status: FieldRef<"Employee", 'String'>
+    readonly allowMobilePunch: FieldRef<"Employee", 'Boolean'>
     readonly panNumber: FieldRef<"Employee", 'String'>
     readonly aadharNumber: FieldRef<"Employee", 'String'>
     readonly uanNumber: FieldRef<"Employee", 'String'>
@@ -9609,6 +10126,46 @@ export namespace Prisma {
      */
     include?: EmployeeMasterInclude<ExtArgs> | null
     where?: EmployeeMasterWhereInput
+  }
+
+  /**
+   * Employee.dailyActivityReports
+   */
+  export type Employee$dailyActivityReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    where?: DailyActivityReportWhereInput
+    orderBy?: DailyActivityReportOrderByWithRelationInput | DailyActivityReportOrderByWithRelationInput[]
+    cursor?: DailyActivityReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DailyActivityReportScalarFieldEnum | DailyActivityReportScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.achievements
+   */
+  export type Employee$achievementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    where?: EmployeeAchievementWhereInput
+    orderBy?: EmployeeAchievementOrderByWithRelationInput | EmployeeAchievementOrderByWithRelationInput[]
+    cursor?: EmployeeAchievementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeAchievementScalarFieldEnum | EmployeeAchievementScalarFieldEnum[]
   }
 
   /**
@@ -24491,6 +25048,7 @@ export namespace Prisma {
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     employees?: boolean | Branch$employeesArgs<ExtArgs>
+    holidays?: boolean | Branch$holidaysArgs<ExtArgs>
     _count?: boolean | BranchCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["branch"]>
 
@@ -24516,6 +25074,7 @@ export namespace Prisma {
   export type BranchInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | CompanyDefaultArgs<ExtArgs>
     employees?: boolean | Branch$employeesArgs<ExtArgs>
+    holidays?: boolean | Branch$holidaysArgs<ExtArgs>
     _count?: boolean | BranchCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -24524,6 +25083,7 @@ export namespace Prisma {
     objects: {
       company: Prisma.$CompanyPayload<ExtArgs>
       employees: Prisma.$EmployeePayload<ExtArgs>[]
+      holidays: Prisma.$HolidayPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -24883,6 +25443,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
     employees<T extends Branch$employeesArgs<ExtArgs> = {}>(args?: Subset<T, Branch$employeesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findMany"> | Null>
+    holidays<T extends Branch$holidaysArgs<ExtArgs> = {}>(args?: Subset<T, Branch$holidaysArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -25243,6 +25804,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EmployeeScalarFieldEnum | EmployeeScalarFieldEnum[]
+  }
+
+  /**
+   * Branch.holidays
+   */
+  export type Branch$holidaysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    where?: HolidayWhereInput
+    orderBy?: HolidayOrderByWithRelationInput | HolidayOrderByWithRelationInput[]
+    cursor?: HolidayWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: HolidayScalarFieldEnum | HolidayScalarFieldEnum[]
   }
 
   /**
@@ -31123,6 +31704,7 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
+    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -31220,6 +31802,7 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
+    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -31317,6 +31900,7 @@ export namespace Prisma {
     age: number
     bloodGroup: number
     maritalStatus: number
+    marriageAnniversaryDate: number
     nationality: number
     personalMobile: number
     personalEmail: number
@@ -31431,6 +32015,7 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
+    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -31528,6 +32113,7 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
+    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -31625,6 +32211,7 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
+    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -31814,6 +32401,7 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
+    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -31935,6 +32523,7 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
+    marriageAnniversaryDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -32039,6 +32628,7 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
+    marriageAnniversaryDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -32150,6 +32740,7 @@ export namespace Prisma {
       age: number | null
       bloodGroup: string | null
       maritalStatus: string | null
+      marriageAnniversaryDate: Date | null
       nationality: string | null
       personalMobile: string | null
       personalEmail: string | null
@@ -32619,6 +33210,7 @@ export namespace Prisma {
     readonly age: FieldRef<"EmployeeMaster", 'Int'>
     readonly bloodGroup: FieldRef<"EmployeeMaster", 'String'>
     readonly maritalStatus: FieldRef<"EmployeeMaster", 'String'>
+    readonly marriageAnniversaryDate: FieldRef<"EmployeeMaster", 'DateTime'>
     readonly nationality: FieldRef<"EmployeeMaster", 'String'>
     readonly personalMobile: FieldRef<"EmployeeMaster", 'String'>
     readonly personalEmail: FieldRef<"EmployeeMaster", 'String'>
@@ -33020,6 +33612,4171 @@ export namespace Prisma {
 
 
   /**
+   * Model Holiday
+   */
+
+  export type AggregateHoliday = {
+    _count: HolidayCountAggregateOutputType | null
+    _avg: HolidayAvgAggregateOutputType | null
+    _sum: HolidaySumAggregateOutputType | null
+    _min: HolidayMinAggregateOutputType | null
+    _max: HolidayMaxAggregateOutputType | null
+  }
+
+  export type HolidayAvgAggregateOutputType = {
+    year: number | null
+  }
+
+  export type HolidaySumAggregateOutputType = {
+    year: number | null
+  }
+
+  export type HolidayMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    branchId: string | null
+    branchName: string | null
+    name: string | null
+    date: Date | null
+    dayOfWeek: string | null
+    type: string | null
+    description: string | null
+    year: number | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type HolidayMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    branchId: string | null
+    branchName: string | null
+    name: string | null
+    date: Date | null
+    dayOfWeek: string | null
+    type: string | null
+    description: string | null
+    year: number | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type HolidayCountAggregateOutputType = {
+    id: number
+    companyId: number
+    branchId: number
+    branchName: number
+    name: number
+    date: number
+    dayOfWeek: number
+    type: number
+    description: number
+    year: number
+    status: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type HolidayAvgAggregateInputType = {
+    year?: true
+  }
+
+  export type HolidaySumAggregateInputType = {
+    year?: true
+  }
+
+  export type HolidayMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    branchId?: true
+    branchName?: true
+    name?: true
+    date?: true
+    dayOfWeek?: true
+    type?: true
+    description?: true
+    year?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type HolidayMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    branchId?: true
+    branchName?: true
+    name?: true
+    date?: true
+    dayOfWeek?: true
+    type?: true
+    description?: true
+    year?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type HolidayCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    branchId?: true
+    branchName?: true
+    name?: true
+    date?: true
+    dayOfWeek?: true
+    type?: true
+    description?: true
+    year?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type HolidayAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Holiday to aggregate.
+     */
+    where?: HolidayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Holidays to fetch.
+     */
+    orderBy?: HolidayOrderByWithRelationInput | HolidayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: HolidayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Holidays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Holidays.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Holidays
+    **/
+    _count?: true | HolidayCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: HolidayAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: HolidaySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: HolidayMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: HolidayMaxAggregateInputType
+  }
+
+  export type GetHolidayAggregateType<T extends HolidayAggregateArgs> = {
+        [P in keyof T & keyof AggregateHoliday]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateHoliday[P]>
+      : GetScalarType<T[P], AggregateHoliday[P]>
+  }
+
+
+
+
+  export type HolidayGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: HolidayWhereInput
+    orderBy?: HolidayOrderByWithAggregationInput | HolidayOrderByWithAggregationInput[]
+    by: HolidayScalarFieldEnum[] | HolidayScalarFieldEnum
+    having?: HolidayScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: HolidayCountAggregateInputType | true
+    _avg?: HolidayAvgAggregateInputType
+    _sum?: HolidaySumAggregateInputType
+    _min?: HolidayMinAggregateInputType
+    _max?: HolidayMaxAggregateInputType
+  }
+
+  export type HolidayGroupByOutputType = {
+    id: string
+    companyId: string
+    branchId: string | null
+    branchName: string | null
+    name: string
+    date: Date
+    dayOfWeek: string | null
+    type: string
+    description: string | null
+    year: number
+    status: string
+    createdAt: Date
+    updatedAt: Date
+    _count: HolidayCountAggregateOutputType | null
+    _avg: HolidayAvgAggregateOutputType | null
+    _sum: HolidaySumAggregateOutputType | null
+    _min: HolidayMinAggregateOutputType | null
+    _max: HolidayMaxAggregateOutputType | null
+  }
+
+  type GetHolidayGroupByPayload<T extends HolidayGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<HolidayGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof HolidayGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], HolidayGroupByOutputType[P]>
+            : GetScalarType<T[P], HolidayGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type HolidaySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    branchId?: boolean
+    branchName?: boolean
+    name?: boolean
+    date?: boolean
+    dayOfWeek?: boolean
+    type?: boolean
+    description?: boolean
+    year?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    branch?: boolean | Holiday$branchArgs<ExtArgs>
+  }, ExtArgs["result"]["holiday"]>
+
+
+  export type HolidaySelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    branchId?: boolean
+    branchName?: boolean
+    name?: boolean
+    date?: boolean
+    dayOfWeek?: boolean
+    type?: boolean
+    description?: boolean
+    year?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type HolidayInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    branch?: boolean | Holiday$branchArgs<ExtArgs>
+  }
+
+  export type $HolidayPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Holiday"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      branch: Prisma.$BranchPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      branchId: string | null
+      branchName: string | null
+      name: string
+      date: Date
+      dayOfWeek: string | null
+      type: string
+      description: string | null
+      year: number
+      status: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["holiday"]>
+    composites: {}
+  }
+
+  type HolidayGetPayload<S extends boolean | null | undefined | HolidayDefaultArgs> = $Result.GetResult<Prisma.$HolidayPayload, S>
+
+  type HolidayCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<HolidayFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: HolidayCountAggregateInputType | true
+    }
+
+  export interface HolidayDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Holiday'], meta: { name: 'Holiday' } }
+    /**
+     * Find zero or one Holiday that matches the filter.
+     * @param {HolidayFindUniqueArgs} args - Arguments to find a Holiday
+     * @example
+     * // Get one Holiday
+     * const holiday = await prisma.holiday.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends HolidayFindUniqueArgs>(args: SelectSubset<T, HolidayFindUniqueArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one Holiday that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {HolidayFindUniqueOrThrowArgs} args - Arguments to find a Holiday
+     * @example
+     * // Get one Holiday
+     * const holiday = await prisma.holiday.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends HolidayFindUniqueOrThrowArgs>(args: SelectSubset<T, HolidayFindUniqueOrThrowArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first Holiday that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HolidayFindFirstArgs} args - Arguments to find a Holiday
+     * @example
+     * // Get one Holiday
+     * const holiday = await prisma.holiday.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends HolidayFindFirstArgs>(args?: SelectSubset<T, HolidayFindFirstArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first Holiday that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HolidayFindFirstOrThrowArgs} args - Arguments to find a Holiday
+     * @example
+     * // Get one Holiday
+     * const holiday = await prisma.holiday.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends HolidayFindFirstOrThrowArgs>(args?: SelectSubset<T, HolidayFindFirstOrThrowArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more Holidays that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HolidayFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Holidays
+     * const holidays = await prisma.holiday.findMany()
+     * 
+     * // Get first 10 Holidays
+     * const holidays = await prisma.holiday.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const holidayWithIdOnly = await prisma.holiday.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends HolidayFindManyArgs>(args?: SelectSubset<T, HolidayFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a Holiday.
+     * @param {HolidayCreateArgs} args - Arguments to create a Holiday.
+     * @example
+     * // Create one Holiday
+     * const Holiday = await prisma.holiday.create({
+     *   data: {
+     *     // ... data to create a Holiday
+     *   }
+     * })
+     * 
+     */
+    create<T extends HolidayCreateArgs>(args: SelectSubset<T, HolidayCreateArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many Holidays.
+     * @param {HolidayCreateManyArgs} args - Arguments to create many Holidays.
+     * @example
+     * // Create many Holidays
+     * const holiday = await prisma.holiday.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends HolidayCreateManyArgs>(args?: SelectSubset<T, HolidayCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a Holiday.
+     * @param {HolidayDeleteArgs} args - Arguments to delete one Holiday.
+     * @example
+     * // Delete one Holiday
+     * const Holiday = await prisma.holiday.delete({
+     *   where: {
+     *     // ... filter to delete one Holiday
+     *   }
+     * })
+     * 
+     */
+    delete<T extends HolidayDeleteArgs>(args: SelectSubset<T, HolidayDeleteArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one Holiday.
+     * @param {HolidayUpdateArgs} args - Arguments to update one Holiday.
+     * @example
+     * // Update one Holiday
+     * const holiday = await prisma.holiday.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends HolidayUpdateArgs>(args: SelectSubset<T, HolidayUpdateArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more Holidays.
+     * @param {HolidayDeleteManyArgs} args - Arguments to filter Holidays to delete.
+     * @example
+     * // Delete a few Holidays
+     * const { count } = await prisma.holiday.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends HolidayDeleteManyArgs>(args?: SelectSubset<T, HolidayDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Holidays.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HolidayUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Holidays
+     * const holiday = await prisma.holiday.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends HolidayUpdateManyArgs>(args: SelectSubset<T, HolidayUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one Holiday.
+     * @param {HolidayUpsertArgs} args - Arguments to update or create a Holiday.
+     * @example
+     * // Update or create a Holiday
+     * const holiday = await prisma.holiday.upsert({
+     *   create: {
+     *     // ... data to create a Holiday
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Holiday we want to update
+     *   }
+     * })
+     */
+    upsert<T extends HolidayUpsertArgs>(args: SelectSubset<T, HolidayUpsertArgs<ExtArgs>>): Prisma__HolidayClient<$Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of Holidays.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HolidayCountArgs} args - Arguments to filter Holidays to count.
+     * @example
+     * // Count the number of Holidays
+     * const count = await prisma.holiday.count({
+     *   where: {
+     *     // ... the filter for the Holidays we want to count
+     *   }
+     * })
+    **/
+    count<T extends HolidayCountArgs>(
+      args?: Subset<T, HolidayCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], HolidayCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Holiday.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HolidayAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends HolidayAggregateArgs>(args: Subset<T, HolidayAggregateArgs>): Prisma.PrismaPromise<GetHolidayAggregateType<T>>
+
+    /**
+     * Group by Holiday.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HolidayGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends HolidayGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: HolidayGroupByArgs['orderBy'] }
+        : { orderBy?: HolidayGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, HolidayGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetHolidayGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Holiday model
+   */
+  readonly fields: HolidayFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Holiday.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__HolidayClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    branch<T extends Holiday$branchArgs<ExtArgs> = {}>(args?: Subset<T, Holiday$branchArgs<ExtArgs>>): Prisma__BranchClient<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Holiday model
+   */ 
+  interface HolidayFieldRefs {
+    readonly id: FieldRef<"Holiday", 'String'>
+    readonly companyId: FieldRef<"Holiday", 'String'>
+    readonly branchId: FieldRef<"Holiday", 'String'>
+    readonly branchName: FieldRef<"Holiday", 'String'>
+    readonly name: FieldRef<"Holiday", 'String'>
+    readonly date: FieldRef<"Holiday", 'DateTime'>
+    readonly dayOfWeek: FieldRef<"Holiday", 'String'>
+    readonly type: FieldRef<"Holiday", 'String'>
+    readonly description: FieldRef<"Holiday", 'String'>
+    readonly year: FieldRef<"Holiday", 'Int'>
+    readonly status: FieldRef<"Holiday", 'String'>
+    readonly createdAt: FieldRef<"Holiday", 'DateTime'>
+    readonly updatedAt: FieldRef<"Holiday", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Holiday findUnique
+   */
+  export type HolidayFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * Filter, which Holiday to fetch.
+     */
+    where: HolidayWhereUniqueInput
+  }
+
+  /**
+   * Holiday findUniqueOrThrow
+   */
+  export type HolidayFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * Filter, which Holiday to fetch.
+     */
+    where: HolidayWhereUniqueInput
+  }
+
+  /**
+   * Holiday findFirst
+   */
+  export type HolidayFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * Filter, which Holiday to fetch.
+     */
+    where?: HolidayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Holidays to fetch.
+     */
+    orderBy?: HolidayOrderByWithRelationInput | HolidayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Holidays.
+     */
+    cursor?: HolidayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Holidays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Holidays.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Holidays.
+     */
+    distinct?: HolidayScalarFieldEnum | HolidayScalarFieldEnum[]
+  }
+
+  /**
+   * Holiday findFirstOrThrow
+   */
+  export type HolidayFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * Filter, which Holiday to fetch.
+     */
+    where?: HolidayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Holidays to fetch.
+     */
+    orderBy?: HolidayOrderByWithRelationInput | HolidayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Holidays.
+     */
+    cursor?: HolidayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Holidays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Holidays.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Holidays.
+     */
+    distinct?: HolidayScalarFieldEnum | HolidayScalarFieldEnum[]
+  }
+
+  /**
+   * Holiday findMany
+   */
+  export type HolidayFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * Filter, which Holidays to fetch.
+     */
+    where?: HolidayWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Holidays to fetch.
+     */
+    orderBy?: HolidayOrderByWithRelationInput | HolidayOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Holidays.
+     */
+    cursor?: HolidayWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Holidays from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Holidays.
+     */
+    skip?: number
+    distinct?: HolidayScalarFieldEnum | HolidayScalarFieldEnum[]
+  }
+
+  /**
+   * Holiday create
+   */
+  export type HolidayCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Holiday.
+     */
+    data: XOR<HolidayCreateInput, HolidayUncheckedCreateInput>
+  }
+
+  /**
+   * Holiday createMany
+   */
+  export type HolidayCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Holidays.
+     */
+    data: HolidayCreateManyInput | HolidayCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Holiday update
+   */
+  export type HolidayUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Holiday.
+     */
+    data: XOR<HolidayUpdateInput, HolidayUncheckedUpdateInput>
+    /**
+     * Choose, which Holiday to update.
+     */
+    where: HolidayWhereUniqueInput
+  }
+
+  /**
+   * Holiday updateMany
+   */
+  export type HolidayUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Holidays.
+     */
+    data: XOR<HolidayUpdateManyMutationInput, HolidayUncheckedUpdateManyInput>
+    /**
+     * Filter which Holidays to update
+     */
+    where?: HolidayWhereInput
+  }
+
+  /**
+   * Holiday upsert
+   */
+  export type HolidayUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Holiday to update in case it exists.
+     */
+    where: HolidayWhereUniqueInput
+    /**
+     * In case the Holiday found by the `where` argument doesn't exist, create a new Holiday with this data.
+     */
+    create: XOR<HolidayCreateInput, HolidayUncheckedCreateInput>
+    /**
+     * In case the Holiday was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<HolidayUpdateInput, HolidayUncheckedUpdateInput>
+  }
+
+  /**
+   * Holiday delete
+   */
+  export type HolidayDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+    /**
+     * Filter which Holiday to delete.
+     */
+    where: HolidayWhereUniqueInput
+  }
+
+  /**
+   * Holiday deleteMany
+   */
+  export type HolidayDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Holidays to delete
+     */
+    where?: HolidayWhereInput
+  }
+
+  /**
+   * Holiday.branch
+   */
+  export type Holiday$branchArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Branch
+     */
+    select?: BranchSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BranchInclude<ExtArgs> | null
+    where?: BranchWhereInput
+  }
+
+  /**
+   * Holiday without action
+   */
+  export type HolidayDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Holiday
+     */
+    select?: HolidaySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HolidayInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DailyActivityReport
+   */
+
+  export type AggregateDailyActivityReport = {
+    _count: DailyActivityReportCountAggregateOutputType | null
+    _avg: DailyActivityReportAvgAggregateOutputType | null
+    _sum: DailyActivityReportSumAggregateOutputType | null
+    _min: DailyActivityReportMinAggregateOutputType | null
+    _max: DailyActivityReportMaxAggregateOutputType | null
+  }
+
+  export type DailyActivityReportAvgAggregateOutputType = {
+    totalHoursWorked: number | null
+  }
+
+  export type DailyActivityReportSumAggregateOutputType = {
+    totalHoursWorked: number | null
+  }
+
+  export type DailyActivityReportMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    date: Date | null
+    totalHoursWorked: number | null
+    summary: string | null
+    challenges: string | null
+    nextDayPlan: string | null
+    status: string | null
+    submittedAt: Date | null
+    reviewedById: string | null
+    reviewedByName: string | null
+    reviewedAt: Date | null
+    reviewRemarks: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DailyActivityReportMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    date: Date | null
+    totalHoursWorked: number | null
+    summary: string | null
+    challenges: string | null
+    nextDayPlan: string | null
+    status: string | null
+    submittedAt: Date | null
+    reviewedById: string | null
+    reviewedByName: string | null
+    reviewedAt: Date | null
+    reviewRemarks: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DailyActivityReportCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    date: number
+    tasksCompleted: number
+    totalHoursWorked: number
+    summary: number
+    challenges: number
+    nextDayPlan: number
+    attachments: number
+    status: number
+    submittedAt: number
+    reviewedById: number
+    reviewedByName: number
+    reviewedAt: number
+    reviewRemarks: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DailyActivityReportAvgAggregateInputType = {
+    totalHoursWorked?: true
+  }
+
+  export type DailyActivityReportSumAggregateInputType = {
+    totalHoursWorked?: true
+  }
+
+  export type DailyActivityReportMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    date?: true
+    totalHoursWorked?: true
+    summary?: true
+    challenges?: true
+    nextDayPlan?: true
+    status?: true
+    submittedAt?: true
+    reviewedById?: true
+    reviewedByName?: true
+    reviewedAt?: true
+    reviewRemarks?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DailyActivityReportMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    date?: true
+    totalHoursWorked?: true
+    summary?: true
+    challenges?: true
+    nextDayPlan?: true
+    status?: true
+    submittedAt?: true
+    reviewedById?: true
+    reviewedByName?: true
+    reviewedAt?: true
+    reviewRemarks?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DailyActivityReportCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    date?: true
+    tasksCompleted?: true
+    totalHoursWorked?: true
+    summary?: true
+    challenges?: true
+    nextDayPlan?: true
+    attachments?: true
+    status?: true
+    submittedAt?: true
+    reviewedById?: true
+    reviewedByName?: true
+    reviewedAt?: true
+    reviewRemarks?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DailyActivityReportAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DailyActivityReport to aggregate.
+     */
+    where?: DailyActivityReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DailyActivityReports to fetch.
+     */
+    orderBy?: DailyActivityReportOrderByWithRelationInput | DailyActivityReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DailyActivityReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DailyActivityReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DailyActivityReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DailyActivityReports
+    **/
+    _count?: true | DailyActivityReportCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: DailyActivityReportAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: DailyActivityReportSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DailyActivityReportMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DailyActivityReportMaxAggregateInputType
+  }
+
+  export type GetDailyActivityReportAggregateType<T extends DailyActivityReportAggregateArgs> = {
+        [P in keyof T & keyof AggregateDailyActivityReport]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDailyActivityReport[P]>
+      : GetScalarType<T[P], AggregateDailyActivityReport[P]>
+  }
+
+
+
+
+  export type DailyActivityReportGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DailyActivityReportWhereInput
+    orderBy?: DailyActivityReportOrderByWithAggregationInput | DailyActivityReportOrderByWithAggregationInput[]
+    by: DailyActivityReportScalarFieldEnum[] | DailyActivityReportScalarFieldEnum
+    having?: DailyActivityReportScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DailyActivityReportCountAggregateInputType | true
+    _avg?: DailyActivityReportAvgAggregateInputType
+    _sum?: DailyActivityReportSumAggregateInputType
+    _min?: DailyActivityReportMinAggregateInputType
+    _max?: DailyActivityReportMaxAggregateInputType
+  }
+
+  export type DailyActivityReportGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    date: Date
+    tasksCompleted: JsonValue
+    totalHoursWorked: number
+    summary: string
+    challenges: string | null
+    nextDayPlan: string | null
+    attachments: JsonValue | null
+    status: string
+    submittedAt: Date
+    reviewedById: string | null
+    reviewedByName: string | null
+    reviewedAt: Date | null
+    reviewRemarks: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: DailyActivityReportCountAggregateOutputType | null
+    _avg: DailyActivityReportAvgAggregateOutputType | null
+    _sum: DailyActivityReportSumAggregateOutputType | null
+    _min: DailyActivityReportMinAggregateOutputType | null
+    _max: DailyActivityReportMaxAggregateOutputType | null
+  }
+
+  type GetDailyActivityReportGroupByPayload<T extends DailyActivityReportGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DailyActivityReportGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DailyActivityReportGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DailyActivityReportGroupByOutputType[P]>
+            : GetScalarType<T[P], DailyActivityReportGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DailyActivityReportSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    date?: boolean
+    tasksCompleted?: boolean
+    totalHoursWorked?: boolean
+    summary?: boolean
+    challenges?: boolean
+    nextDayPlan?: boolean
+    attachments?: boolean
+    status?: boolean
+    submittedAt?: boolean
+    reviewedById?: boolean
+    reviewedByName?: boolean
+    reviewedAt?: boolean
+    reviewRemarks?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["dailyActivityReport"]>
+
+
+  export type DailyActivityReportSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    date?: boolean
+    tasksCompleted?: boolean
+    totalHoursWorked?: boolean
+    summary?: boolean
+    challenges?: boolean
+    nextDayPlan?: boolean
+    attachments?: boolean
+    status?: boolean
+    submittedAt?: boolean
+    reviewedById?: boolean
+    reviewedByName?: boolean
+    reviewedAt?: boolean
+    reviewRemarks?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DailyActivityReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $DailyActivityReportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DailyActivityReport"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      date: Date
+      tasksCompleted: Prisma.JsonValue
+      totalHoursWorked: number
+      summary: string
+      challenges: string | null
+      nextDayPlan: string | null
+      attachments: Prisma.JsonValue | null
+      status: string
+      submittedAt: Date
+      reviewedById: string | null
+      reviewedByName: string | null
+      reviewedAt: Date | null
+      reviewRemarks: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["dailyActivityReport"]>
+    composites: {}
+  }
+
+  type DailyActivityReportGetPayload<S extends boolean | null | undefined | DailyActivityReportDefaultArgs> = $Result.GetResult<Prisma.$DailyActivityReportPayload, S>
+
+  type DailyActivityReportCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<DailyActivityReportFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: DailyActivityReportCountAggregateInputType | true
+    }
+
+  export interface DailyActivityReportDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DailyActivityReport'], meta: { name: 'DailyActivityReport' } }
+    /**
+     * Find zero or one DailyActivityReport that matches the filter.
+     * @param {DailyActivityReportFindUniqueArgs} args - Arguments to find a DailyActivityReport
+     * @example
+     * // Get one DailyActivityReport
+     * const dailyActivityReport = await prisma.dailyActivityReport.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DailyActivityReportFindUniqueArgs>(args: SelectSubset<T, DailyActivityReportFindUniqueArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one DailyActivityReport that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {DailyActivityReportFindUniqueOrThrowArgs} args - Arguments to find a DailyActivityReport
+     * @example
+     * // Get one DailyActivityReport
+     * const dailyActivityReport = await prisma.dailyActivityReport.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DailyActivityReportFindUniqueOrThrowArgs>(args: SelectSubset<T, DailyActivityReportFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first DailyActivityReport that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DailyActivityReportFindFirstArgs} args - Arguments to find a DailyActivityReport
+     * @example
+     * // Get one DailyActivityReport
+     * const dailyActivityReport = await prisma.dailyActivityReport.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DailyActivityReportFindFirstArgs>(args?: SelectSubset<T, DailyActivityReportFindFirstArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first DailyActivityReport that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DailyActivityReportFindFirstOrThrowArgs} args - Arguments to find a DailyActivityReport
+     * @example
+     * // Get one DailyActivityReport
+     * const dailyActivityReport = await prisma.dailyActivityReport.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DailyActivityReportFindFirstOrThrowArgs>(args?: SelectSubset<T, DailyActivityReportFindFirstOrThrowArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more DailyActivityReports that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DailyActivityReportFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DailyActivityReports
+     * const dailyActivityReports = await prisma.dailyActivityReport.findMany()
+     * 
+     * // Get first 10 DailyActivityReports
+     * const dailyActivityReports = await prisma.dailyActivityReport.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const dailyActivityReportWithIdOnly = await prisma.dailyActivityReport.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DailyActivityReportFindManyArgs>(args?: SelectSubset<T, DailyActivityReportFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a DailyActivityReport.
+     * @param {DailyActivityReportCreateArgs} args - Arguments to create a DailyActivityReport.
+     * @example
+     * // Create one DailyActivityReport
+     * const DailyActivityReport = await prisma.dailyActivityReport.create({
+     *   data: {
+     *     // ... data to create a DailyActivityReport
+     *   }
+     * })
+     * 
+     */
+    create<T extends DailyActivityReportCreateArgs>(args: SelectSubset<T, DailyActivityReportCreateArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many DailyActivityReports.
+     * @param {DailyActivityReportCreateManyArgs} args - Arguments to create many DailyActivityReports.
+     * @example
+     * // Create many DailyActivityReports
+     * const dailyActivityReport = await prisma.dailyActivityReport.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DailyActivityReportCreateManyArgs>(args?: SelectSubset<T, DailyActivityReportCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a DailyActivityReport.
+     * @param {DailyActivityReportDeleteArgs} args - Arguments to delete one DailyActivityReport.
+     * @example
+     * // Delete one DailyActivityReport
+     * const DailyActivityReport = await prisma.dailyActivityReport.delete({
+     *   where: {
+     *     // ... filter to delete one DailyActivityReport
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DailyActivityReportDeleteArgs>(args: SelectSubset<T, DailyActivityReportDeleteArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one DailyActivityReport.
+     * @param {DailyActivityReportUpdateArgs} args - Arguments to update one DailyActivityReport.
+     * @example
+     * // Update one DailyActivityReport
+     * const dailyActivityReport = await prisma.dailyActivityReport.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DailyActivityReportUpdateArgs>(args: SelectSubset<T, DailyActivityReportUpdateArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more DailyActivityReports.
+     * @param {DailyActivityReportDeleteManyArgs} args - Arguments to filter DailyActivityReports to delete.
+     * @example
+     * // Delete a few DailyActivityReports
+     * const { count } = await prisma.dailyActivityReport.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DailyActivityReportDeleteManyArgs>(args?: SelectSubset<T, DailyActivityReportDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DailyActivityReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DailyActivityReportUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DailyActivityReports
+     * const dailyActivityReport = await prisma.dailyActivityReport.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DailyActivityReportUpdateManyArgs>(args: SelectSubset<T, DailyActivityReportUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one DailyActivityReport.
+     * @param {DailyActivityReportUpsertArgs} args - Arguments to update or create a DailyActivityReport.
+     * @example
+     * // Update or create a DailyActivityReport
+     * const dailyActivityReport = await prisma.dailyActivityReport.upsert({
+     *   create: {
+     *     // ... data to create a DailyActivityReport
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DailyActivityReport we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DailyActivityReportUpsertArgs>(args: SelectSubset<T, DailyActivityReportUpsertArgs<ExtArgs>>): Prisma__DailyActivityReportClient<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of DailyActivityReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DailyActivityReportCountArgs} args - Arguments to filter DailyActivityReports to count.
+     * @example
+     * // Count the number of DailyActivityReports
+     * const count = await prisma.dailyActivityReport.count({
+     *   where: {
+     *     // ... the filter for the DailyActivityReports we want to count
+     *   }
+     * })
+    **/
+    count<T extends DailyActivityReportCountArgs>(
+      args?: Subset<T, DailyActivityReportCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DailyActivityReportCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DailyActivityReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DailyActivityReportAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DailyActivityReportAggregateArgs>(args: Subset<T, DailyActivityReportAggregateArgs>): Prisma.PrismaPromise<GetDailyActivityReportAggregateType<T>>
+
+    /**
+     * Group by DailyActivityReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DailyActivityReportGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DailyActivityReportGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DailyActivityReportGroupByArgs['orderBy'] }
+        : { orderBy?: DailyActivityReportGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DailyActivityReportGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDailyActivityReportGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DailyActivityReport model
+   */
+  readonly fields: DailyActivityReportFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DailyActivityReport.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DailyActivityReportClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DailyActivityReport model
+   */ 
+  interface DailyActivityReportFieldRefs {
+    readonly id: FieldRef<"DailyActivityReport", 'String'>
+    readonly companyId: FieldRef<"DailyActivityReport", 'String'>
+    readonly employeeId: FieldRef<"DailyActivityReport", 'String'>
+    readonly date: FieldRef<"DailyActivityReport", 'DateTime'>
+    readonly tasksCompleted: FieldRef<"DailyActivityReport", 'Json'>
+    readonly totalHoursWorked: FieldRef<"DailyActivityReport", 'Float'>
+    readonly summary: FieldRef<"DailyActivityReport", 'String'>
+    readonly challenges: FieldRef<"DailyActivityReport", 'String'>
+    readonly nextDayPlan: FieldRef<"DailyActivityReport", 'String'>
+    readonly attachments: FieldRef<"DailyActivityReport", 'Json'>
+    readonly status: FieldRef<"DailyActivityReport", 'String'>
+    readonly submittedAt: FieldRef<"DailyActivityReport", 'DateTime'>
+    readonly reviewedById: FieldRef<"DailyActivityReport", 'String'>
+    readonly reviewedByName: FieldRef<"DailyActivityReport", 'String'>
+    readonly reviewedAt: FieldRef<"DailyActivityReport", 'DateTime'>
+    readonly reviewRemarks: FieldRef<"DailyActivityReport", 'String'>
+    readonly createdAt: FieldRef<"DailyActivityReport", 'DateTime'>
+    readonly updatedAt: FieldRef<"DailyActivityReport", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DailyActivityReport findUnique
+   */
+  export type DailyActivityReportFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DailyActivityReport to fetch.
+     */
+    where: DailyActivityReportWhereUniqueInput
+  }
+
+  /**
+   * DailyActivityReport findUniqueOrThrow
+   */
+  export type DailyActivityReportFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DailyActivityReport to fetch.
+     */
+    where: DailyActivityReportWhereUniqueInput
+  }
+
+  /**
+   * DailyActivityReport findFirst
+   */
+  export type DailyActivityReportFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DailyActivityReport to fetch.
+     */
+    where?: DailyActivityReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DailyActivityReports to fetch.
+     */
+    orderBy?: DailyActivityReportOrderByWithRelationInput | DailyActivityReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DailyActivityReports.
+     */
+    cursor?: DailyActivityReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DailyActivityReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DailyActivityReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DailyActivityReports.
+     */
+    distinct?: DailyActivityReportScalarFieldEnum | DailyActivityReportScalarFieldEnum[]
+  }
+
+  /**
+   * DailyActivityReport findFirstOrThrow
+   */
+  export type DailyActivityReportFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DailyActivityReport to fetch.
+     */
+    where?: DailyActivityReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DailyActivityReports to fetch.
+     */
+    orderBy?: DailyActivityReportOrderByWithRelationInput | DailyActivityReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DailyActivityReports.
+     */
+    cursor?: DailyActivityReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DailyActivityReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DailyActivityReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DailyActivityReports.
+     */
+    distinct?: DailyActivityReportScalarFieldEnum | DailyActivityReportScalarFieldEnum[]
+  }
+
+  /**
+   * DailyActivityReport findMany
+   */
+  export type DailyActivityReportFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DailyActivityReports to fetch.
+     */
+    where?: DailyActivityReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DailyActivityReports to fetch.
+     */
+    orderBy?: DailyActivityReportOrderByWithRelationInput | DailyActivityReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DailyActivityReports.
+     */
+    cursor?: DailyActivityReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DailyActivityReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DailyActivityReports.
+     */
+    skip?: number
+    distinct?: DailyActivityReportScalarFieldEnum | DailyActivityReportScalarFieldEnum[]
+  }
+
+  /**
+   * DailyActivityReport create
+   */
+  export type DailyActivityReportCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DailyActivityReport.
+     */
+    data: XOR<DailyActivityReportCreateInput, DailyActivityReportUncheckedCreateInput>
+  }
+
+  /**
+   * DailyActivityReport createMany
+   */
+  export type DailyActivityReportCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DailyActivityReports.
+     */
+    data: DailyActivityReportCreateManyInput | DailyActivityReportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DailyActivityReport update
+   */
+  export type DailyActivityReportUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DailyActivityReport.
+     */
+    data: XOR<DailyActivityReportUpdateInput, DailyActivityReportUncheckedUpdateInput>
+    /**
+     * Choose, which DailyActivityReport to update.
+     */
+    where: DailyActivityReportWhereUniqueInput
+  }
+
+  /**
+   * DailyActivityReport updateMany
+   */
+  export type DailyActivityReportUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DailyActivityReports.
+     */
+    data: XOR<DailyActivityReportUpdateManyMutationInput, DailyActivityReportUncheckedUpdateManyInput>
+    /**
+     * Filter which DailyActivityReports to update
+     */
+    where?: DailyActivityReportWhereInput
+  }
+
+  /**
+   * DailyActivityReport upsert
+   */
+  export type DailyActivityReportUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DailyActivityReport to update in case it exists.
+     */
+    where: DailyActivityReportWhereUniqueInput
+    /**
+     * In case the DailyActivityReport found by the `where` argument doesn't exist, create a new DailyActivityReport with this data.
+     */
+    create: XOR<DailyActivityReportCreateInput, DailyActivityReportUncheckedCreateInput>
+    /**
+     * In case the DailyActivityReport was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DailyActivityReportUpdateInput, DailyActivityReportUncheckedUpdateInput>
+  }
+
+  /**
+   * DailyActivityReport delete
+   */
+  export type DailyActivityReportDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+    /**
+     * Filter which DailyActivityReport to delete.
+     */
+    where: DailyActivityReportWhereUniqueInput
+  }
+
+  /**
+   * DailyActivityReport deleteMany
+   */
+  export type DailyActivityReportDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DailyActivityReports to delete
+     */
+    where?: DailyActivityReportWhereInput
+  }
+
+  /**
+   * DailyActivityReport without action
+   */
+  export type DailyActivityReportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DailyActivityReport
+     */
+    select?: DailyActivityReportSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DailyActivityReportInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CompanyEvent
+   */
+
+  export type AggregateCompanyEvent = {
+    _count: CompanyEventCountAggregateOutputType | null
+    _avg: CompanyEventAvgAggregateOutputType | null
+    _sum: CompanyEventSumAggregateOutputType | null
+    _min: CompanyEventMinAggregateOutputType | null
+    _max: CompanyEventMaxAggregateOutputType | null
+  }
+
+  export type CompanyEventAvgAggregateOutputType = {
+    rsvpCount: number | null
+  }
+
+  export type CompanyEventSumAggregateOutputType = {
+    rsvpCount: number | null
+  }
+
+  export type CompanyEventMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    title: string | null
+    description: string | null
+    eventType: string | null
+    eventDate: Date | null
+    startTime: string | null
+    endTime: string | null
+    isAllDay: boolean | null
+    venue: string | null
+    targetAudience: string | null
+    branchId: string | null
+    departmentId: string | null
+    bannerUrl: string | null
+    themeColor: string | null
+    organizer: string | null
+    dressCode: string | null
+    status: string | null
+    createdById: string | null
+    createdByName: string | null
+    rsvpCount: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CompanyEventMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    title: string | null
+    description: string | null
+    eventType: string | null
+    eventDate: Date | null
+    startTime: string | null
+    endTime: string | null
+    isAllDay: boolean | null
+    venue: string | null
+    targetAudience: string | null
+    branchId: string | null
+    departmentId: string | null
+    bannerUrl: string | null
+    themeColor: string | null
+    organizer: string | null
+    dressCode: string | null
+    status: string | null
+    createdById: string | null
+    createdByName: string | null
+    rsvpCount: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CompanyEventCountAggregateOutputType = {
+    id: number
+    companyId: number
+    title: number
+    description: number
+    eventType: number
+    eventDate: number
+    startTime: number
+    endTime: number
+    isAllDay: number
+    venue: number
+    targetAudience: number
+    branchId: number
+    departmentId: number
+    bannerUrl: number
+    themeColor: number
+    organizer: number
+    dressCode: number
+    status: number
+    createdById: number
+    createdByName: number
+    rsvpCount: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CompanyEventAvgAggregateInputType = {
+    rsvpCount?: true
+  }
+
+  export type CompanyEventSumAggregateInputType = {
+    rsvpCount?: true
+  }
+
+  export type CompanyEventMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    title?: true
+    description?: true
+    eventType?: true
+    eventDate?: true
+    startTime?: true
+    endTime?: true
+    isAllDay?: true
+    venue?: true
+    targetAudience?: true
+    branchId?: true
+    departmentId?: true
+    bannerUrl?: true
+    themeColor?: true
+    organizer?: true
+    dressCode?: true
+    status?: true
+    createdById?: true
+    createdByName?: true
+    rsvpCount?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CompanyEventMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    title?: true
+    description?: true
+    eventType?: true
+    eventDate?: true
+    startTime?: true
+    endTime?: true
+    isAllDay?: true
+    venue?: true
+    targetAudience?: true
+    branchId?: true
+    departmentId?: true
+    bannerUrl?: true
+    themeColor?: true
+    organizer?: true
+    dressCode?: true
+    status?: true
+    createdById?: true
+    createdByName?: true
+    rsvpCount?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CompanyEventCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    title?: true
+    description?: true
+    eventType?: true
+    eventDate?: true
+    startTime?: true
+    endTime?: true
+    isAllDay?: true
+    venue?: true
+    targetAudience?: true
+    branchId?: true
+    departmentId?: true
+    bannerUrl?: true
+    themeColor?: true
+    organizer?: true
+    dressCode?: true
+    status?: true
+    createdById?: true
+    createdByName?: true
+    rsvpCount?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CompanyEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompanyEvent to aggregate.
+     */
+    where?: CompanyEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyEvents to fetch.
+     */
+    orderBy?: CompanyEventOrderByWithRelationInput | CompanyEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CompanyEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CompanyEvents
+    **/
+    _count?: true | CompanyEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CompanyEventAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CompanyEventSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CompanyEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CompanyEventMaxAggregateInputType
+  }
+
+  export type GetCompanyEventAggregateType<T extends CompanyEventAggregateArgs> = {
+        [P in keyof T & keyof AggregateCompanyEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCompanyEvent[P]>
+      : GetScalarType<T[P], AggregateCompanyEvent[P]>
+  }
+
+
+
+
+  export type CompanyEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CompanyEventWhereInput
+    orderBy?: CompanyEventOrderByWithAggregationInput | CompanyEventOrderByWithAggregationInput[]
+    by: CompanyEventScalarFieldEnum[] | CompanyEventScalarFieldEnum
+    having?: CompanyEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CompanyEventCountAggregateInputType | true
+    _avg?: CompanyEventAvgAggregateInputType
+    _sum?: CompanyEventSumAggregateInputType
+    _min?: CompanyEventMinAggregateInputType
+    _max?: CompanyEventMaxAggregateInputType
+  }
+
+  export type CompanyEventGroupByOutputType = {
+    id: string
+    companyId: string
+    title: string
+    description: string | null
+    eventType: string
+    eventDate: Date
+    startTime: string | null
+    endTime: string | null
+    isAllDay: boolean
+    venue: string | null
+    targetAudience: string
+    branchId: string | null
+    departmentId: string | null
+    bannerUrl: string | null
+    themeColor: string | null
+    organizer: string | null
+    dressCode: string | null
+    status: string
+    createdById: string | null
+    createdByName: string | null
+    rsvpCount: number
+    createdAt: Date
+    updatedAt: Date
+    _count: CompanyEventCountAggregateOutputType | null
+    _avg: CompanyEventAvgAggregateOutputType | null
+    _sum: CompanyEventSumAggregateOutputType | null
+    _min: CompanyEventMinAggregateOutputType | null
+    _max: CompanyEventMaxAggregateOutputType | null
+  }
+
+  type GetCompanyEventGroupByPayload<T extends CompanyEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CompanyEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CompanyEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CompanyEventGroupByOutputType[P]>
+            : GetScalarType<T[P], CompanyEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CompanyEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    title?: boolean
+    description?: boolean
+    eventType?: boolean
+    eventDate?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    isAllDay?: boolean
+    venue?: boolean
+    targetAudience?: boolean
+    branchId?: boolean
+    departmentId?: boolean
+    bannerUrl?: boolean
+    themeColor?: boolean
+    organizer?: boolean
+    dressCode?: boolean
+    status?: boolean
+    createdById?: boolean
+    createdByName?: boolean
+    rsvpCount?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["companyEvent"]>
+
+
+  export type CompanyEventSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    title?: boolean
+    description?: boolean
+    eventType?: boolean
+    eventDate?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    isAllDay?: boolean
+    venue?: boolean
+    targetAudience?: boolean
+    branchId?: boolean
+    departmentId?: boolean
+    bannerUrl?: boolean
+    themeColor?: boolean
+    organizer?: boolean
+    dressCode?: boolean
+    status?: boolean
+    createdById?: boolean
+    createdByName?: boolean
+    rsvpCount?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CompanyEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+  }
+
+  export type $CompanyEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CompanyEvent"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      title: string
+      description: string | null
+      eventType: string
+      eventDate: Date
+      startTime: string | null
+      endTime: string | null
+      isAllDay: boolean
+      venue: string | null
+      targetAudience: string
+      branchId: string | null
+      departmentId: string | null
+      bannerUrl: string | null
+      themeColor: string | null
+      organizer: string | null
+      dressCode: string | null
+      status: string
+      createdById: string | null
+      createdByName: string | null
+      rsvpCount: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["companyEvent"]>
+    composites: {}
+  }
+
+  type CompanyEventGetPayload<S extends boolean | null | undefined | CompanyEventDefaultArgs> = $Result.GetResult<Prisma.$CompanyEventPayload, S>
+
+  type CompanyEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<CompanyEventFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: CompanyEventCountAggregateInputType | true
+    }
+
+  export interface CompanyEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CompanyEvent'], meta: { name: 'CompanyEvent' } }
+    /**
+     * Find zero or one CompanyEvent that matches the filter.
+     * @param {CompanyEventFindUniqueArgs} args - Arguments to find a CompanyEvent
+     * @example
+     * // Get one CompanyEvent
+     * const companyEvent = await prisma.companyEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CompanyEventFindUniqueArgs>(args: SelectSubset<T, CompanyEventFindUniqueArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one CompanyEvent that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {CompanyEventFindUniqueOrThrowArgs} args - Arguments to find a CompanyEvent
+     * @example
+     * // Get one CompanyEvent
+     * const companyEvent = await prisma.companyEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CompanyEventFindUniqueOrThrowArgs>(args: SelectSubset<T, CompanyEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first CompanyEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyEventFindFirstArgs} args - Arguments to find a CompanyEvent
+     * @example
+     * // Get one CompanyEvent
+     * const companyEvent = await prisma.companyEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CompanyEventFindFirstArgs>(args?: SelectSubset<T, CompanyEventFindFirstArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first CompanyEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyEventFindFirstOrThrowArgs} args - Arguments to find a CompanyEvent
+     * @example
+     * // Get one CompanyEvent
+     * const companyEvent = await prisma.companyEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CompanyEventFindFirstOrThrowArgs>(args?: SelectSubset<T, CompanyEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more CompanyEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CompanyEvents
+     * const companyEvents = await prisma.companyEvent.findMany()
+     * 
+     * // Get first 10 CompanyEvents
+     * const companyEvents = await prisma.companyEvent.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const companyEventWithIdOnly = await prisma.companyEvent.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CompanyEventFindManyArgs>(args?: SelectSubset<T, CompanyEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a CompanyEvent.
+     * @param {CompanyEventCreateArgs} args - Arguments to create a CompanyEvent.
+     * @example
+     * // Create one CompanyEvent
+     * const CompanyEvent = await prisma.companyEvent.create({
+     *   data: {
+     *     // ... data to create a CompanyEvent
+     *   }
+     * })
+     * 
+     */
+    create<T extends CompanyEventCreateArgs>(args: SelectSubset<T, CompanyEventCreateArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many CompanyEvents.
+     * @param {CompanyEventCreateManyArgs} args - Arguments to create many CompanyEvents.
+     * @example
+     * // Create many CompanyEvents
+     * const companyEvent = await prisma.companyEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CompanyEventCreateManyArgs>(args?: SelectSubset<T, CompanyEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a CompanyEvent.
+     * @param {CompanyEventDeleteArgs} args - Arguments to delete one CompanyEvent.
+     * @example
+     * // Delete one CompanyEvent
+     * const CompanyEvent = await prisma.companyEvent.delete({
+     *   where: {
+     *     // ... filter to delete one CompanyEvent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CompanyEventDeleteArgs>(args: SelectSubset<T, CompanyEventDeleteArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one CompanyEvent.
+     * @param {CompanyEventUpdateArgs} args - Arguments to update one CompanyEvent.
+     * @example
+     * // Update one CompanyEvent
+     * const companyEvent = await prisma.companyEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CompanyEventUpdateArgs>(args: SelectSubset<T, CompanyEventUpdateArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more CompanyEvents.
+     * @param {CompanyEventDeleteManyArgs} args - Arguments to filter CompanyEvents to delete.
+     * @example
+     * // Delete a few CompanyEvents
+     * const { count } = await prisma.companyEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CompanyEventDeleteManyArgs>(args?: SelectSubset<T, CompanyEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CompanyEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CompanyEvents
+     * const companyEvent = await prisma.companyEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CompanyEventUpdateManyArgs>(args: SelectSubset<T, CompanyEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one CompanyEvent.
+     * @param {CompanyEventUpsertArgs} args - Arguments to update or create a CompanyEvent.
+     * @example
+     * // Update or create a CompanyEvent
+     * const companyEvent = await prisma.companyEvent.upsert({
+     *   create: {
+     *     // ... data to create a CompanyEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CompanyEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CompanyEventUpsertArgs>(args: SelectSubset<T, CompanyEventUpsertArgs<ExtArgs>>): Prisma__CompanyEventClient<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of CompanyEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyEventCountArgs} args - Arguments to filter CompanyEvents to count.
+     * @example
+     * // Count the number of CompanyEvents
+     * const count = await prisma.companyEvent.count({
+     *   where: {
+     *     // ... the filter for the CompanyEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends CompanyEventCountArgs>(
+      args?: Subset<T, CompanyEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CompanyEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CompanyEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CompanyEventAggregateArgs>(args: Subset<T, CompanyEventAggregateArgs>): Prisma.PrismaPromise<GetCompanyEventAggregateType<T>>
+
+    /**
+     * Group by CompanyEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompanyEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CompanyEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CompanyEventGroupByArgs['orderBy'] }
+        : { orderBy?: CompanyEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CompanyEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCompanyEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CompanyEvent model
+   */
+  readonly fields: CompanyEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CompanyEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CompanyEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CompanyEvent model
+   */ 
+  interface CompanyEventFieldRefs {
+    readonly id: FieldRef<"CompanyEvent", 'String'>
+    readonly companyId: FieldRef<"CompanyEvent", 'String'>
+    readonly title: FieldRef<"CompanyEvent", 'String'>
+    readonly description: FieldRef<"CompanyEvent", 'String'>
+    readonly eventType: FieldRef<"CompanyEvent", 'String'>
+    readonly eventDate: FieldRef<"CompanyEvent", 'DateTime'>
+    readonly startTime: FieldRef<"CompanyEvent", 'String'>
+    readonly endTime: FieldRef<"CompanyEvent", 'String'>
+    readonly isAllDay: FieldRef<"CompanyEvent", 'Boolean'>
+    readonly venue: FieldRef<"CompanyEvent", 'String'>
+    readonly targetAudience: FieldRef<"CompanyEvent", 'String'>
+    readonly branchId: FieldRef<"CompanyEvent", 'String'>
+    readonly departmentId: FieldRef<"CompanyEvent", 'String'>
+    readonly bannerUrl: FieldRef<"CompanyEvent", 'String'>
+    readonly themeColor: FieldRef<"CompanyEvent", 'String'>
+    readonly organizer: FieldRef<"CompanyEvent", 'String'>
+    readonly dressCode: FieldRef<"CompanyEvent", 'String'>
+    readonly status: FieldRef<"CompanyEvent", 'String'>
+    readonly createdById: FieldRef<"CompanyEvent", 'String'>
+    readonly createdByName: FieldRef<"CompanyEvent", 'String'>
+    readonly rsvpCount: FieldRef<"CompanyEvent", 'Int'>
+    readonly createdAt: FieldRef<"CompanyEvent", 'DateTime'>
+    readonly updatedAt: FieldRef<"CompanyEvent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CompanyEvent findUnique
+   */
+  export type CompanyEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyEvent to fetch.
+     */
+    where: CompanyEventWhereUniqueInput
+  }
+
+  /**
+   * CompanyEvent findUniqueOrThrow
+   */
+  export type CompanyEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyEvent to fetch.
+     */
+    where: CompanyEventWhereUniqueInput
+  }
+
+  /**
+   * CompanyEvent findFirst
+   */
+  export type CompanyEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyEvent to fetch.
+     */
+    where?: CompanyEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyEvents to fetch.
+     */
+    orderBy?: CompanyEventOrderByWithRelationInput | CompanyEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompanyEvents.
+     */
+    cursor?: CompanyEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompanyEvents.
+     */
+    distinct?: CompanyEventScalarFieldEnum | CompanyEventScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyEvent findFirstOrThrow
+   */
+  export type CompanyEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyEvent to fetch.
+     */
+    where?: CompanyEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyEvents to fetch.
+     */
+    orderBy?: CompanyEventOrderByWithRelationInput | CompanyEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompanyEvents.
+     */
+    cursor?: CompanyEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompanyEvents.
+     */
+    distinct?: CompanyEventScalarFieldEnum | CompanyEventScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyEvent findMany
+   */
+  export type CompanyEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CompanyEvents to fetch.
+     */
+    where?: CompanyEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompanyEvents to fetch.
+     */
+    orderBy?: CompanyEventOrderByWithRelationInput | CompanyEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CompanyEvents.
+     */
+    cursor?: CompanyEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompanyEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompanyEvents.
+     */
+    skip?: number
+    distinct?: CompanyEventScalarFieldEnum | CompanyEventScalarFieldEnum[]
+  }
+
+  /**
+   * CompanyEvent create
+   */
+  export type CompanyEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CompanyEvent.
+     */
+    data: XOR<CompanyEventCreateInput, CompanyEventUncheckedCreateInput>
+  }
+
+  /**
+   * CompanyEvent createMany
+   */
+  export type CompanyEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CompanyEvents.
+     */
+    data: CompanyEventCreateManyInput | CompanyEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CompanyEvent update
+   */
+  export type CompanyEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CompanyEvent.
+     */
+    data: XOR<CompanyEventUpdateInput, CompanyEventUncheckedUpdateInput>
+    /**
+     * Choose, which CompanyEvent to update.
+     */
+    where: CompanyEventWhereUniqueInput
+  }
+
+  /**
+   * CompanyEvent updateMany
+   */
+  export type CompanyEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CompanyEvents.
+     */
+    data: XOR<CompanyEventUpdateManyMutationInput, CompanyEventUncheckedUpdateManyInput>
+    /**
+     * Filter which CompanyEvents to update
+     */
+    where?: CompanyEventWhereInput
+  }
+
+  /**
+   * CompanyEvent upsert
+   */
+  export type CompanyEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CompanyEvent to update in case it exists.
+     */
+    where: CompanyEventWhereUniqueInput
+    /**
+     * In case the CompanyEvent found by the `where` argument doesn't exist, create a new CompanyEvent with this data.
+     */
+    create: XOR<CompanyEventCreateInput, CompanyEventUncheckedCreateInput>
+    /**
+     * In case the CompanyEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CompanyEventUpdateInput, CompanyEventUncheckedUpdateInput>
+  }
+
+  /**
+   * CompanyEvent delete
+   */
+  export type CompanyEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+    /**
+     * Filter which CompanyEvent to delete.
+     */
+    where: CompanyEventWhereUniqueInput
+  }
+
+  /**
+   * CompanyEvent deleteMany
+   */
+  export type CompanyEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompanyEvents to delete
+     */
+    where?: CompanyEventWhereInput
+  }
+
+  /**
+   * CompanyEvent without action
+   */
+  export type CompanyEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompanyEvent
+     */
+    select?: CompanyEventSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompanyEventInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EmployeeAchievement
+   */
+
+  export type AggregateEmployeeAchievement = {
+    _count: EmployeeAchievementCountAggregateOutputType | null
+    _min: EmployeeAchievementMinAggregateOutputType | null
+    _max: EmployeeAchievementMaxAggregateOutputType | null
+  }
+
+  export type EmployeeAchievementMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    employeeCode: string | null
+    employeeName: string | null
+    department: string | null
+    title: string | null
+    category: string | null
+    description: string | null
+    awardDate: Date | null
+    badgeIcon: string | null
+    awardedBy: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeAchievementMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    employeeCode: string | null
+    employeeName: string | null
+    department: string | null
+    title: string | null
+    category: string | null
+    description: string | null
+    awardDate: Date | null
+    badgeIcon: string | null
+    awardedBy: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EmployeeAchievementCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    employeeCode: number
+    employeeName: number
+    department: number
+    title: number
+    category: number
+    description: number
+    awardDate: number
+    badgeIcon: number
+    awardedBy: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EmployeeAchievementMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    employeeCode?: true
+    employeeName?: true
+    department?: true
+    title?: true
+    category?: true
+    description?: true
+    awardDate?: true
+    badgeIcon?: true
+    awardedBy?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeAchievementMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    employeeCode?: true
+    employeeName?: true
+    department?: true
+    title?: true
+    category?: true
+    description?: true
+    awardDate?: true
+    badgeIcon?: true
+    awardedBy?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EmployeeAchievementCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    employeeCode?: true
+    employeeName?: true
+    department?: true
+    title?: true
+    category?: true
+    description?: true
+    awardDate?: true
+    badgeIcon?: true
+    awardedBy?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EmployeeAchievementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeAchievement to aggregate.
+     */
+    where?: EmployeeAchievementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeAchievements to fetch.
+     */
+    orderBy?: EmployeeAchievementOrderByWithRelationInput | EmployeeAchievementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeAchievementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeAchievements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeAchievements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EmployeeAchievements
+    **/
+    _count?: true | EmployeeAchievementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeAchievementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeAchievementMaxAggregateInputType
+  }
+
+  export type GetEmployeeAchievementAggregateType<T extends EmployeeAchievementAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployeeAchievement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployeeAchievement[P]>
+      : GetScalarType<T[P], AggregateEmployeeAchievement[P]>
+  }
+
+
+
+
+  export type EmployeeAchievementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeAchievementWhereInput
+    orderBy?: EmployeeAchievementOrderByWithAggregationInput | EmployeeAchievementOrderByWithAggregationInput[]
+    by: EmployeeAchievementScalarFieldEnum[] | EmployeeAchievementScalarFieldEnum
+    having?: EmployeeAchievementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeAchievementCountAggregateInputType | true
+    _min?: EmployeeAchievementMinAggregateInputType
+    _max?: EmployeeAchievementMaxAggregateInputType
+  }
+
+  export type EmployeeAchievementGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    employeeCode: string | null
+    employeeName: string
+    department: string | null
+    title: string
+    category: string
+    description: string | null
+    awardDate: Date
+    badgeIcon: string | null
+    awardedBy: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: EmployeeAchievementCountAggregateOutputType | null
+    _min: EmployeeAchievementMinAggregateOutputType | null
+    _max: EmployeeAchievementMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeAchievementGroupByPayload<T extends EmployeeAchievementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeAchievementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeAchievementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeAchievementGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeAchievementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeAchievementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    employeeCode?: boolean
+    employeeName?: boolean
+    department?: boolean
+    title?: boolean
+    category?: boolean
+    description?: boolean
+    awardDate?: boolean
+    badgeIcon?: boolean
+    awardedBy?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeAchievement"]>
+
+
+  export type EmployeeAchievementSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    employeeCode?: boolean
+    employeeName?: boolean
+    department?: boolean
+    title?: boolean
+    category?: boolean
+    description?: boolean
+    awardDate?: boolean
+    badgeIcon?: boolean
+    awardedBy?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EmployeeAchievementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $EmployeeAchievementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmployeeAchievement"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      employeeCode: string | null
+      employeeName: string
+      department: string | null
+      title: string
+      category: string
+      description: string | null
+      awardDate: Date
+      badgeIcon: string | null
+      awardedBy: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["employeeAchievement"]>
+    composites: {}
+  }
+
+  type EmployeeAchievementGetPayload<S extends boolean | null | undefined | EmployeeAchievementDefaultArgs> = $Result.GetResult<Prisma.$EmployeeAchievementPayload, S>
+
+  type EmployeeAchievementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<EmployeeAchievementFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: EmployeeAchievementCountAggregateInputType | true
+    }
+
+  export interface EmployeeAchievementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmployeeAchievement'], meta: { name: 'EmployeeAchievement' } }
+    /**
+     * Find zero or one EmployeeAchievement that matches the filter.
+     * @param {EmployeeAchievementFindUniqueArgs} args - Arguments to find a EmployeeAchievement
+     * @example
+     * // Get one EmployeeAchievement
+     * const employeeAchievement = await prisma.employeeAchievement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeAchievementFindUniqueArgs>(args: SelectSubset<T, EmployeeAchievementFindUniqueArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one EmployeeAchievement that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {EmployeeAchievementFindUniqueOrThrowArgs} args - Arguments to find a EmployeeAchievement
+     * @example
+     * // Get one EmployeeAchievement
+     * const employeeAchievement = await prisma.employeeAchievement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeAchievementFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeAchievementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first EmployeeAchievement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAchievementFindFirstArgs} args - Arguments to find a EmployeeAchievement
+     * @example
+     * // Get one EmployeeAchievement
+     * const employeeAchievement = await prisma.employeeAchievement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeAchievementFindFirstArgs>(args?: SelectSubset<T, EmployeeAchievementFindFirstArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first EmployeeAchievement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAchievementFindFirstOrThrowArgs} args - Arguments to find a EmployeeAchievement
+     * @example
+     * // Get one EmployeeAchievement
+     * const employeeAchievement = await prisma.employeeAchievement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeAchievementFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeAchievementFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more EmployeeAchievements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAchievementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EmployeeAchievements
+     * const employeeAchievements = await prisma.employeeAchievement.findMany()
+     * 
+     * // Get first 10 EmployeeAchievements
+     * const employeeAchievements = await prisma.employeeAchievement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const employeeAchievementWithIdOnly = await prisma.employeeAchievement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EmployeeAchievementFindManyArgs>(args?: SelectSubset<T, EmployeeAchievementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a EmployeeAchievement.
+     * @param {EmployeeAchievementCreateArgs} args - Arguments to create a EmployeeAchievement.
+     * @example
+     * // Create one EmployeeAchievement
+     * const EmployeeAchievement = await prisma.employeeAchievement.create({
+     *   data: {
+     *     // ... data to create a EmployeeAchievement
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeAchievementCreateArgs>(args: SelectSubset<T, EmployeeAchievementCreateArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many EmployeeAchievements.
+     * @param {EmployeeAchievementCreateManyArgs} args - Arguments to create many EmployeeAchievements.
+     * @example
+     * // Create many EmployeeAchievements
+     * const employeeAchievement = await prisma.employeeAchievement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeAchievementCreateManyArgs>(args?: SelectSubset<T, EmployeeAchievementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a EmployeeAchievement.
+     * @param {EmployeeAchievementDeleteArgs} args - Arguments to delete one EmployeeAchievement.
+     * @example
+     * // Delete one EmployeeAchievement
+     * const EmployeeAchievement = await prisma.employeeAchievement.delete({
+     *   where: {
+     *     // ... filter to delete one EmployeeAchievement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeAchievementDeleteArgs>(args: SelectSubset<T, EmployeeAchievementDeleteArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one EmployeeAchievement.
+     * @param {EmployeeAchievementUpdateArgs} args - Arguments to update one EmployeeAchievement.
+     * @example
+     * // Update one EmployeeAchievement
+     * const employeeAchievement = await prisma.employeeAchievement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeAchievementUpdateArgs>(args: SelectSubset<T, EmployeeAchievementUpdateArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more EmployeeAchievements.
+     * @param {EmployeeAchievementDeleteManyArgs} args - Arguments to filter EmployeeAchievements to delete.
+     * @example
+     * // Delete a few EmployeeAchievements
+     * const { count } = await prisma.employeeAchievement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeAchievementDeleteManyArgs>(args?: SelectSubset<T, EmployeeAchievementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeAchievements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAchievementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EmployeeAchievements
+     * const employeeAchievement = await prisma.employeeAchievement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeAchievementUpdateManyArgs>(args: SelectSubset<T, EmployeeAchievementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one EmployeeAchievement.
+     * @param {EmployeeAchievementUpsertArgs} args - Arguments to update or create a EmployeeAchievement.
+     * @example
+     * // Update or create a EmployeeAchievement
+     * const employeeAchievement = await prisma.employeeAchievement.upsert({
+     *   create: {
+     *     // ... data to create a EmployeeAchievement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EmployeeAchievement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeAchievementUpsertArgs>(args: SelectSubset<T, EmployeeAchievementUpsertArgs<ExtArgs>>): Prisma__EmployeeAchievementClient<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of EmployeeAchievements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAchievementCountArgs} args - Arguments to filter EmployeeAchievements to count.
+     * @example
+     * // Count the number of EmployeeAchievements
+     * const count = await prisma.employeeAchievement.count({
+     *   where: {
+     *     // ... the filter for the EmployeeAchievements we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeAchievementCountArgs>(
+      args?: Subset<T, EmployeeAchievementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeAchievementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EmployeeAchievement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAchievementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeAchievementAggregateArgs>(args: Subset<T, EmployeeAchievementAggregateArgs>): Prisma.PrismaPromise<GetEmployeeAchievementAggregateType<T>>
+
+    /**
+     * Group by EmployeeAchievement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeAchievementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeAchievementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeAchievementGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeAchievementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeAchievementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeAchievementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmployeeAchievement model
+   */
+  readonly fields: EmployeeAchievementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EmployeeAchievement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeAchievementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EmployeeAchievement model
+   */ 
+  interface EmployeeAchievementFieldRefs {
+    readonly id: FieldRef<"EmployeeAchievement", 'String'>
+    readonly companyId: FieldRef<"EmployeeAchievement", 'String'>
+    readonly employeeId: FieldRef<"EmployeeAchievement", 'String'>
+    readonly employeeCode: FieldRef<"EmployeeAchievement", 'String'>
+    readonly employeeName: FieldRef<"EmployeeAchievement", 'String'>
+    readonly department: FieldRef<"EmployeeAchievement", 'String'>
+    readonly title: FieldRef<"EmployeeAchievement", 'String'>
+    readonly category: FieldRef<"EmployeeAchievement", 'String'>
+    readonly description: FieldRef<"EmployeeAchievement", 'String'>
+    readonly awardDate: FieldRef<"EmployeeAchievement", 'DateTime'>
+    readonly badgeIcon: FieldRef<"EmployeeAchievement", 'String'>
+    readonly awardedBy: FieldRef<"EmployeeAchievement", 'String'>
+    readonly createdAt: FieldRef<"EmployeeAchievement", 'DateTime'>
+    readonly updatedAt: FieldRef<"EmployeeAchievement", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EmployeeAchievement findUnique
+   */
+  export type EmployeeAchievementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeAchievement to fetch.
+     */
+    where: EmployeeAchievementWhereUniqueInput
+  }
+
+  /**
+   * EmployeeAchievement findUniqueOrThrow
+   */
+  export type EmployeeAchievementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeAchievement to fetch.
+     */
+    where: EmployeeAchievementWhereUniqueInput
+  }
+
+  /**
+   * EmployeeAchievement findFirst
+   */
+  export type EmployeeAchievementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeAchievement to fetch.
+     */
+    where?: EmployeeAchievementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeAchievements to fetch.
+     */
+    orderBy?: EmployeeAchievementOrderByWithRelationInput | EmployeeAchievementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeAchievements.
+     */
+    cursor?: EmployeeAchievementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeAchievements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeAchievements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeAchievements.
+     */
+    distinct?: EmployeeAchievementScalarFieldEnum | EmployeeAchievementScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeAchievement findFirstOrThrow
+   */
+  export type EmployeeAchievementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeAchievement to fetch.
+     */
+    where?: EmployeeAchievementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeAchievements to fetch.
+     */
+    orderBy?: EmployeeAchievementOrderByWithRelationInput | EmployeeAchievementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeAchievements.
+     */
+    cursor?: EmployeeAchievementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeAchievements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeAchievements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeAchievements.
+     */
+    distinct?: EmployeeAchievementScalarFieldEnum | EmployeeAchievementScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeAchievement findMany
+   */
+  export type EmployeeAchievementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeAchievements to fetch.
+     */
+    where?: EmployeeAchievementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeAchievements to fetch.
+     */
+    orderBy?: EmployeeAchievementOrderByWithRelationInput | EmployeeAchievementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EmployeeAchievements.
+     */
+    cursor?: EmployeeAchievementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeAchievements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeAchievements.
+     */
+    skip?: number
+    distinct?: EmployeeAchievementScalarFieldEnum | EmployeeAchievementScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeAchievement create
+   */
+  export type EmployeeAchievementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EmployeeAchievement.
+     */
+    data: XOR<EmployeeAchievementCreateInput, EmployeeAchievementUncheckedCreateInput>
+  }
+
+  /**
+   * EmployeeAchievement createMany
+   */
+  export type EmployeeAchievementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EmployeeAchievements.
+     */
+    data: EmployeeAchievementCreateManyInput | EmployeeAchievementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EmployeeAchievement update
+   */
+  export type EmployeeAchievementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EmployeeAchievement.
+     */
+    data: XOR<EmployeeAchievementUpdateInput, EmployeeAchievementUncheckedUpdateInput>
+    /**
+     * Choose, which EmployeeAchievement to update.
+     */
+    where: EmployeeAchievementWhereUniqueInput
+  }
+
+  /**
+   * EmployeeAchievement updateMany
+   */
+  export type EmployeeAchievementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EmployeeAchievements.
+     */
+    data: XOR<EmployeeAchievementUpdateManyMutationInput, EmployeeAchievementUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeAchievements to update
+     */
+    where?: EmployeeAchievementWhereInput
+  }
+
+  /**
+   * EmployeeAchievement upsert
+   */
+  export type EmployeeAchievementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EmployeeAchievement to update in case it exists.
+     */
+    where: EmployeeAchievementWhereUniqueInput
+    /**
+     * In case the EmployeeAchievement found by the `where` argument doesn't exist, create a new EmployeeAchievement with this data.
+     */
+    create: XOR<EmployeeAchievementCreateInput, EmployeeAchievementUncheckedCreateInput>
+    /**
+     * In case the EmployeeAchievement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeAchievementUpdateInput, EmployeeAchievementUncheckedUpdateInput>
+  }
+
+  /**
+   * EmployeeAchievement delete
+   */
+  export type EmployeeAchievementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+    /**
+     * Filter which EmployeeAchievement to delete.
+     */
+    where: EmployeeAchievementWhereUniqueInput
+  }
+
+  /**
+   * EmployeeAchievement deleteMany
+   */
+  export type EmployeeAchievementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeAchievements to delete
+     */
+    where?: EmployeeAchievementWhereInput
+  }
+
+  /**
+   * EmployeeAchievement without action
+   */
+  export type EmployeeAchievementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeAchievement
+     */
+    select?: EmployeeAchievementSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeAchievementInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -33086,6 +37843,7 @@ export namespace Prisma {
     hodName: 'hodName',
     hodDesignation: 'hodDesignation',
     membersCount: 'membersCount',
+    budget: 'budget',
     status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -33114,6 +37872,7 @@ export namespace Prisma {
     shift: 'shift',
     shiftId: 'shiftId',
     status: 'status',
+    allowMobilePunch: 'allowMobilePunch',
     panNumber: 'panNumber',
     aadharNumber: 'aadharNumber',
     uanNumber: 'uanNumber',
@@ -33560,6 +38319,7 @@ export namespace Prisma {
     age: 'age',
     bloodGroup: 'bloodGroup',
     maritalStatus: 'maritalStatus',
+    marriageAnniversaryDate: 'marriageAnniversaryDate',
     nationality: 'nationality',
     personalMobile: 'personalMobile',
     personalEmail: 'personalEmail',
@@ -33652,6 +38412,98 @@ export namespace Prisma {
   export type EmployeeMasterScalarFieldEnum = (typeof EmployeeMasterScalarFieldEnum)[keyof typeof EmployeeMasterScalarFieldEnum]
 
 
+  export const HolidayScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    branchId: 'branchId',
+    branchName: 'branchName',
+    name: 'name',
+    date: 'date',
+    dayOfWeek: 'dayOfWeek',
+    type: 'type',
+    description: 'description',
+    year: 'year',
+    status: 'status',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type HolidayScalarFieldEnum = (typeof HolidayScalarFieldEnum)[keyof typeof HolidayScalarFieldEnum]
+
+
+  export const DailyActivityReportScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    date: 'date',
+    tasksCompleted: 'tasksCompleted',
+    totalHoursWorked: 'totalHoursWorked',
+    summary: 'summary',
+    challenges: 'challenges',
+    nextDayPlan: 'nextDayPlan',
+    attachments: 'attachments',
+    status: 'status',
+    submittedAt: 'submittedAt',
+    reviewedById: 'reviewedById',
+    reviewedByName: 'reviewedByName',
+    reviewedAt: 'reviewedAt',
+    reviewRemarks: 'reviewRemarks',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DailyActivityReportScalarFieldEnum = (typeof DailyActivityReportScalarFieldEnum)[keyof typeof DailyActivityReportScalarFieldEnum]
+
+
+  export const CompanyEventScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    title: 'title',
+    description: 'description',
+    eventType: 'eventType',
+    eventDate: 'eventDate',
+    startTime: 'startTime',
+    endTime: 'endTime',
+    isAllDay: 'isAllDay',
+    venue: 'venue',
+    targetAudience: 'targetAudience',
+    branchId: 'branchId',
+    departmentId: 'departmentId',
+    bannerUrl: 'bannerUrl',
+    themeColor: 'themeColor',
+    organizer: 'organizer',
+    dressCode: 'dressCode',
+    status: 'status',
+    createdById: 'createdById',
+    createdByName: 'createdByName',
+    rsvpCount: 'rsvpCount',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CompanyEventScalarFieldEnum = (typeof CompanyEventScalarFieldEnum)[keyof typeof CompanyEventScalarFieldEnum]
+
+
+  export const EmployeeAchievementScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    employeeCode: 'employeeCode',
+    employeeName: 'employeeName',
+    department: 'department',
+    title: 'title',
+    category: 'category',
+    description: 'description',
+    awardDate: 'awardDate',
+    badgeIcon: 'badgeIcon',
+    awardedBy: 'awardedBy',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EmployeeAchievementScalarFieldEnum = (typeof EmployeeAchievementScalarFieldEnum)[keyof typeof EmployeeAchievementScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -33666,6 +38518,13 @@ export namespace Prisma {
   };
 
   export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
   export const NullsOrder: {
@@ -33767,6 +38626,10 @@ export namespace Prisma {
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     shifts?: ShiftListRelationFilter
+    holidays?: HolidayListRelationFilter
+    dailyActivityReports?: DailyActivityReportListRelationFilter
+    companyEvents?: CompanyEventListRelationFilter
+    employeeAchievements?: EmployeeAchievementListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -33798,6 +38661,10 @@ export namespace Prisma {
     documents?: DocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
     shifts?: ShiftOrderByRelationAggregateInput
+    holidays?: HolidayOrderByRelationAggregateInput
+    dailyActivityReports?: DailyActivityReportOrderByRelationAggregateInput
+    companyEvents?: CompanyEventOrderByRelationAggregateInput
+    employeeAchievements?: EmployeeAchievementOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -33832,6 +38699,10 @@ export namespace Prisma {
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     shifts?: ShiftListRelationFilter
+    holidays?: HolidayListRelationFilter
+    dailyActivityReports?: DailyActivityReportListRelationFilter
+    companyEvents?: CompanyEventListRelationFilter
+    employeeAchievements?: EmployeeAchievementListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -34047,6 +38918,7 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
+    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -34063,6 +38935,7 @@ export namespace Prisma {
     hodName?: SortOrderInput | SortOrder
     hodDesignation?: SortOrderInput | SortOrder
     membersCount?: SortOrder
+    budget?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -34082,6 +38955,7 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
+    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -34098,6 +38972,7 @@ export namespace Prisma {
     hodName?: SortOrderInput | SortOrder
     hodDesignation?: SortOrderInput | SortOrder
     membersCount?: SortOrder
+    budget?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -34119,6 +38994,7 @@ export namespace Prisma {
     hodName?: StringNullableWithAggregatesFilter<"Department"> | string | null
     hodDesignation?: StringNullableWithAggregatesFilter<"Department"> | string | null
     membersCount?: IntWithAggregatesFilter<"Department"> | number
+    budget?: StringNullableWithAggregatesFilter<"Department"> | string | null
     status?: StringWithAggregatesFilter<"Department"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Department"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Department"> | Date | string
@@ -34147,6 +39023,7 @@ export namespace Prisma {
     shift?: StringFilter<"Employee"> | string
     shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
+    allowMobilePunch?: BoolFilter<"Employee"> | boolean
     panNumber?: StringNullableFilter<"Employee"> | string | null
     aadharNumber?: StringNullableFilter<"Employee"> | string | null
     uanNumber?: StringNullableFilter<"Employee"> | string | null
@@ -34178,6 +39055,8 @@ export namespace Prisma {
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
+    dailyActivityReports?: DailyActivityReportListRelationFilter
+    achievements?: EmployeeAchievementListRelationFilter
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -34200,6 +39079,7 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrderInput | SortOrder
     status?: SortOrder
+    allowMobilePunch?: SortOrder
     panNumber?: SortOrderInput | SortOrder
     aadharNumber?: SortOrderInput | SortOrder
     uanNumber?: SortOrderInput | SortOrder
@@ -34231,6 +39111,8 @@ export namespace Prisma {
     documents?: DocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
     master?: EmployeeMasterOrderByWithRelationInput
+    dailyActivityReports?: DailyActivityReportOrderByRelationAggregateInput
+    achievements?: EmployeeAchievementOrderByRelationAggregateInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -34256,6 +39138,7 @@ export namespace Prisma {
     shift?: StringFilter<"Employee"> | string
     shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
+    allowMobilePunch?: BoolFilter<"Employee"> | boolean
     panNumber?: StringNullableFilter<"Employee"> | string | null
     aadharNumber?: StringNullableFilter<"Employee"> | string | null
     uanNumber?: StringNullableFilter<"Employee"> | string | null
@@ -34287,6 +39170,8 @@ export namespace Prisma {
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
+    dailyActivityReports?: DailyActivityReportListRelationFilter
+    achievements?: EmployeeAchievementListRelationFilter
   }, "id" | "userId" | "employeeCode">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -34309,6 +39194,7 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrderInput | SortOrder
     status?: SortOrder
+    allowMobilePunch?: SortOrder
     panNumber?: SortOrderInput | SortOrder
     aadharNumber?: SortOrderInput | SortOrder
     uanNumber?: SortOrderInput | SortOrder
@@ -34349,6 +39235,7 @@ export namespace Prisma {
     shift?: StringWithAggregatesFilter<"Employee"> | string
     shiftId?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     status?: StringWithAggregatesFilter<"Employee"> | string
+    allowMobilePunch?: BoolWithAggregatesFilter<"Employee"> | boolean
     panNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     aadharNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     uanNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
@@ -35929,6 +40816,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
     employees?: EmployeeListRelationFilter
+    holidays?: HolidayListRelationFilter
   }
 
   export type BranchOrderByWithRelationInput = {
@@ -35949,6 +40837,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
     employees?: EmployeeOrderByRelationAggregateInput
+    holidays?: HolidayOrderByRelationAggregateInput
   }
 
   export type BranchWhereUniqueInput = Prisma.AtLeast<{
@@ -35973,6 +40862,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Branch"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
     employees?: EmployeeListRelationFilter
+    holidays?: HolidayListRelationFilter
   }, "id" | "companyId_code">
 
   export type BranchOrderByWithAggregationInput = {
@@ -36560,6 +41450,7 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
+    marriageAnniversaryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -36663,6 +41554,7 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
+    marriageAnniversaryDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -36769,6 +41661,7 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
+    marriageAnniversaryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -36872,6 +41765,7 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
+    marriageAnniversaryDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -36982,6 +41876,7 @@ export namespace Prisma {
     age?: IntNullableWithAggregatesFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    marriageAnniversaryDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
@@ -37071,6 +41966,482 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"EmployeeMaster"> | Date | string
   }
 
+  export type HolidayWhereInput = {
+    AND?: HolidayWhereInput | HolidayWhereInput[]
+    OR?: HolidayWhereInput[]
+    NOT?: HolidayWhereInput | HolidayWhereInput[]
+    id?: StringFilter<"Holiday"> | string
+    companyId?: StringFilter<"Holiday"> | string
+    branchId?: StringNullableFilter<"Holiday"> | string | null
+    branchName?: StringNullableFilter<"Holiday"> | string | null
+    name?: StringFilter<"Holiday"> | string
+    date?: DateTimeFilter<"Holiday"> | Date | string
+    dayOfWeek?: StringNullableFilter<"Holiday"> | string | null
+    type?: StringFilter<"Holiday"> | string
+    description?: StringNullableFilter<"Holiday"> | string | null
+    year?: IntFilter<"Holiday"> | number
+    status?: StringFilter<"Holiday"> | string
+    createdAt?: DateTimeFilter<"Holiday"> | Date | string
+    updatedAt?: DateTimeFilter<"Holiday"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+  }
+
+  export type HolidayOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    branchName?: SortOrderInput | SortOrder
+    name?: SortOrder
+    date?: SortOrder
+    dayOfWeek?: SortOrderInput | SortOrder
+    type?: SortOrder
+    description?: SortOrderInput | SortOrder
+    year?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    branch?: BranchOrderByWithRelationInput
+  }
+
+  export type HolidayWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: HolidayWhereInput | HolidayWhereInput[]
+    OR?: HolidayWhereInput[]
+    NOT?: HolidayWhereInput | HolidayWhereInput[]
+    companyId?: StringFilter<"Holiday"> | string
+    branchId?: StringNullableFilter<"Holiday"> | string | null
+    branchName?: StringNullableFilter<"Holiday"> | string | null
+    name?: StringFilter<"Holiday"> | string
+    date?: DateTimeFilter<"Holiday"> | Date | string
+    dayOfWeek?: StringNullableFilter<"Holiday"> | string | null
+    type?: StringFilter<"Holiday"> | string
+    description?: StringNullableFilter<"Holiday"> | string | null
+    year?: IntFilter<"Holiday"> | number
+    status?: StringFilter<"Holiday"> | string
+    createdAt?: DateTimeFilter<"Holiday"> | Date | string
+    updatedAt?: DateTimeFilter<"Holiday"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    branch?: XOR<BranchNullableRelationFilter, BranchWhereInput> | null
+  }, "id">
+
+  export type HolidayOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    branchName?: SortOrderInput | SortOrder
+    name?: SortOrder
+    date?: SortOrder
+    dayOfWeek?: SortOrderInput | SortOrder
+    type?: SortOrder
+    description?: SortOrderInput | SortOrder
+    year?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: HolidayCountOrderByAggregateInput
+    _avg?: HolidayAvgOrderByAggregateInput
+    _max?: HolidayMaxOrderByAggregateInput
+    _min?: HolidayMinOrderByAggregateInput
+    _sum?: HolidaySumOrderByAggregateInput
+  }
+
+  export type HolidayScalarWhereWithAggregatesInput = {
+    AND?: HolidayScalarWhereWithAggregatesInput | HolidayScalarWhereWithAggregatesInput[]
+    OR?: HolidayScalarWhereWithAggregatesInput[]
+    NOT?: HolidayScalarWhereWithAggregatesInput | HolidayScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Holiday"> | string
+    companyId?: StringWithAggregatesFilter<"Holiday"> | string
+    branchId?: StringNullableWithAggregatesFilter<"Holiday"> | string | null
+    branchName?: StringNullableWithAggregatesFilter<"Holiday"> | string | null
+    name?: StringWithAggregatesFilter<"Holiday"> | string
+    date?: DateTimeWithAggregatesFilter<"Holiday"> | Date | string
+    dayOfWeek?: StringNullableWithAggregatesFilter<"Holiday"> | string | null
+    type?: StringWithAggregatesFilter<"Holiday"> | string
+    description?: StringNullableWithAggregatesFilter<"Holiday"> | string | null
+    year?: IntWithAggregatesFilter<"Holiday"> | number
+    status?: StringWithAggregatesFilter<"Holiday"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Holiday"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Holiday"> | Date | string
+  }
+
+  export type DailyActivityReportWhereInput = {
+    AND?: DailyActivityReportWhereInput | DailyActivityReportWhereInput[]
+    OR?: DailyActivityReportWhereInput[]
+    NOT?: DailyActivityReportWhereInput | DailyActivityReportWhereInput[]
+    id?: StringFilter<"DailyActivityReport"> | string
+    companyId?: StringFilter<"DailyActivityReport"> | string
+    employeeId?: StringFilter<"DailyActivityReport"> | string
+    date?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    tasksCompleted?: JsonFilter<"DailyActivityReport">
+    totalHoursWorked?: FloatFilter<"DailyActivityReport"> | number
+    summary?: StringFilter<"DailyActivityReport"> | string
+    challenges?: StringNullableFilter<"DailyActivityReport"> | string | null
+    nextDayPlan?: StringNullableFilter<"DailyActivityReport"> | string | null
+    attachments?: JsonNullableFilter<"DailyActivityReport">
+    status?: StringFilter<"DailyActivityReport"> | string
+    submittedAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    reviewedById?: StringNullableFilter<"DailyActivityReport"> | string | null
+    reviewedByName?: StringNullableFilter<"DailyActivityReport"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DailyActivityReport"> | Date | string | null
+    reviewRemarks?: StringNullableFilter<"DailyActivityReport"> | string | null
+    createdAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    updatedAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type DailyActivityReportOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    date?: SortOrder
+    tasksCompleted?: SortOrder
+    totalHoursWorked?: SortOrder
+    summary?: SortOrder
+    challenges?: SortOrderInput | SortOrder
+    nextDayPlan?: SortOrderInput | SortOrder
+    attachments?: SortOrderInput | SortOrder
+    status?: SortOrder
+    submittedAt?: SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedByName?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    reviewRemarks?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type DailyActivityReportWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    employeeId_date?: DailyActivityReportEmployeeIdDateCompoundUniqueInput
+    AND?: DailyActivityReportWhereInput | DailyActivityReportWhereInput[]
+    OR?: DailyActivityReportWhereInput[]
+    NOT?: DailyActivityReportWhereInput | DailyActivityReportWhereInput[]
+    companyId?: StringFilter<"DailyActivityReport"> | string
+    employeeId?: StringFilter<"DailyActivityReport"> | string
+    date?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    tasksCompleted?: JsonFilter<"DailyActivityReport">
+    totalHoursWorked?: FloatFilter<"DailyActivityReport"> | number
+    summary?: StringFilter<"DailyActivityReport"> | string
+    challenges?: StringNullableFilter<"DailyActivityReport"> | string | null
+    nextDayPlan?: StringNullableFilter<"DailyActivityReport"> | string | null
+    attachments?: JsonNullableFilter<"DailyActivityReport">
+    status?: StringFilter<"DailyActivityReport"> | string
+    submittedAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    reviewedById?: StringNullableFilter<"DailyActivityReport"> | string | null
+    reviewedByName?: StringNullableFilter<"DailyActivityReport"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DailyActivityReport"> | Date | string | null
+    reviewRemarks?: StringNullableFilter<"DailyActivityReport"> | string | null
+    createdAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    updatedAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id" | "employeeId_date">
+
+  export type DailyActivityReportOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    date?: SortOrder
+    tasksCompleted?: SortOrder
+    totalHoursWorked?: SortOrder
+    summary?: SortOrder
+    challenges?: SortOrderInput | SortOrder
+    nextDayPlan?: SortOrderInput | SortOrder
+    attachments?: SortOrderInput | SortOrder
+    status?: SortOrder
+    submittedAt?: SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedByName?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    reviewRemarks?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DailyActivityReportCountOrderByAggregateInput
+    _avg?: DailyActivityReportAvgOrderByAggregateInput
+    _max?: DailyActivityReportMaxOrderByAggregateInput
+    _min?: DailyActivityReportMinOrderByAggregateInput
+    _sum?: DailyActivityReportSumOrderByAggregateInput
+  }
+
+  export type DailyActivityReportScalarWhereWithAggregatesInput = {
+    AND?: DailyActivityReportScalarWhereWithAggregatesInput | DailyActivityReportScalarWhereWithAggregatesInput[]
+    OR?: DailyActivityReportScalarWhereWithAggregatesInput[]
+    NOT?: DailyActivityReportScalarWhereWithAggregatesInput | DailyActivityReportScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DailyActivityReport"> | string
+    companyId?: StringWithAggregatesFilter<"DailyActivityReport"> | string
+    employeeId?: StringWithAggregatesFilter<"DailyActivityReport"> | string
+    date?: DateTimeWithAggregatesFilter<"DailyActivityReport"> | Date | string
+    tasksCompleted?: JsonWithAggregatesFilter<"DailyActivityReport">
+    totalHoursWorked?: FloatWithAggregatesFilter<"DailyActivityReport"> | number
+    summary?: StringWithAggregatesFilter<"DailyActivityReport"> | string
+    challenges?: StringNullableWithAggregatesFilter<"DailyActivityReport"> | string | null
+    nextDayPlan?: StringNullableWithAggregatesFilter<"DailyActivityReport"> | string | null
+    attachments?: JsonNullableWithAggregatesFilter<"DailyActivityReport">
+    status?: StringWithAggregatesFilter<"DailyActivityReport"> | string
+    submittedAt?: DateTimeWithAggregatesFilter<"DailyActivityReport"> | Date | string
+    reviewedById?: StringNullableWithAggregatesFilter<"DailyActivityReport"> | string | null
+    reviewedByName?: StringNullableWithAggregatesFilter<"DailyActivityReport"> | string | null
+    reviewedAt?: DateTimeNullableWithAggregatesFilter<"DailyActivityReport"> | Date | string | null
+    reviewRemarks?: StringNullableWithAggregatesFilter<"DailyActivityReport"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"DailyActivityReport"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DailyActivityReport"> | Date | string
+  }
+
+  export type CompanyEventWhereInput = {
+    AND?: CompanyEventWhereInput | CompanyEventWhereInput[]
+    OR?: CompanyEventWhereInput[]
+    NOT?: CompanyEventWhereInput | CompanyEventWhereInput[]
+    id?: StringFilter<"CompanyEvent"> | string
+    companyId?: StringFilter<"CompanyEvent"> | string
+    title?: StringFilter<"CompanyEvent"> | string
+    description?: StringNullableFilter<"CompanyEvent"> | string | null
+    eventType?: StringFilter<"CompanyEvent"> | string
+    eventDate?: DateTimeFilter<"CompanyEvent"> | Date | string
+    startTime?: StringNullableFilter<"CompanyEvent"> | string | null
+    endTime?: StringNullableFilter<"CompanyEvent"> | string | null
+    isAllDay?: BoolFilter<"CompanyEvent"> | boolean
+    venue?: StringNullableFilter<"CompanyEvent"> | string | null
+    targetAudience?: StringFilter<"CompanyEvent"> | string
+    branchId?: StringNullableFilter<"CompanyEvent"> | string | null
+    departmentId?: StringNullableFilter<"CompanyEvent"> | string | null
+    bannerUrl?: StringNullableFilter<"CompanyEvent"> | string | null
+    themeColor?: StringNullableFilter<"CompanyEvent"> | string | null
+    organizer?: StringNullableFilter<"CompanyEvent"> | string | null
+    dressCode?: StringNullableFilter<"CompanyEvent"> | string | null
+    status?: StringFilter<"CompanyEvent"> | string
+    createdById?: StringNullableFilter<"CompanyEvent"> | string | null
+    createdByName?: StringNullableFilter<"CompanyEvent"> | string | null
+    rsvpCount?: IntFilter<"CompanyEvent"> | number
+    createdAt?: DateTimeFilter<"CompanyEvent"> | Date | string
+    updatedAt?: DateTimeFilter<"CompanyEvent"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }
+
+  export type CompanyEventOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    eventType?: SortOrder
+    eventDate?: SortOrder
+    startTime?: SortOrderInput | SortOrder
+    endTime?: SortOrderInput | SortOrder
+    isAllDay?: SortOrder
+    venue?: SortOrderInput | SortOrder
+    targetAudience?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    departmentId?: SortOrderInput | SortOrder
+    bannerUrl?: SortOrderInput | SortOrder
+    themeColor?: SortOrderInput | SortOrder
+    organizer?: SortOrderInput | SortOrder
+    dressCode?: SortOrderInput | SortOrder
+    status?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdByName?: SortOrderInput | SortOrder
+    rsvpCount?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+  }
+
+  export type CompanyEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CompanyEventWhereInput | CompanyEventWhereInput[]
+    OR?: CompanyEventWhereInput[]
+    NOT?: CompanyEventWhereInput | CompanyEventWhereInput[]
+    companyId?: StringFilter<"CompanyEvent"> | string
+    title?: StringFilter<"CompanyEvent"> | string
+    description?: StringNullableFilter<"CompanyEvent"> | string | null
+    eventType?: StringFilter<"CompanyEvent"> | string
+    eventDate?: DateTimeFilter<"CompanyEvent"> | Date | string
+    startTime?: StringNullableFilter<"CompanyEvent"> | string | null
+    endTime?: StringNullableFilter<"CompanyEvent"> | string | null
+    isAllDay?: BoolFilter<"CompanyEvent"> | boolean
+    venue?: StringNullableFilter<"CompanyEvent"> | string | null
+    targetAudience?: StringFilter<"CompanyEvent"> | string
+    branchId?: StringNullableFilter<"CompanyEvent"> | string | null
+    departmentId?: StringNullableFilter<"CompanyEvent"> | string | null
+    bannerUrl?: StringNullableFilter<"CompanyEvent"> | string | null
+    themeColor?: StringNullableFilter<"CompanyEvent"> | string | null
+    organizer?: StringNullableFilter<"CompanyEvent"> | string | null
+    dressCode?: StringNullableFilter<"CompanyEvent"> | string | null
+    status?: StringFilter<"CompanyEvent"> | string
+    createdById?: StringNullableFilter<"CompanyEvent"> | string | null
+    createdByName?: StringNullableFilter<"CompanyEvent"> | string | null
+    rsvpCount?: IntFilter<"CompanyEvent"> | number
+    createdAt?: DateTimeFilter<"CompanyEvent"> | Date | string
+    updatedAt?: DateTimeFilter<"CompanyEvent"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+  }, "id">
+
+  export type CompanyEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    eventType?: SortOrder
+    eventDate?: SortOrder
+    startTime?: SortOrderInput | SortOrder
+    endTime?: SortOrderInput | SortOrder
+    isAllDay?: SortOrder
+    venue?: SortOrderInput | SortOrder
+    targetAudience?: SortOrder
+    branchId?: SortOrderInput | SortOrder
+    departmentId?: SortOrderInput | SortOrder
+    bannerUrl?: SortOrderInput | SortOrder
+    themeColor?: SortOrderInput | SortOrder
+    organizer?: SortOrderInput | SortOrder
+    dressCode?: SortOrderInput | SortOrder
+    status?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdByName?: SortOrderInput | SortOrder
+    rsvpCount?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CompanyEventCountOrderByAggregateInput
+    _avg?: CompanyEventAvgOrderByAggregateInput
+    _max?: CompanyEventMaxOrderByAggregateInput
+    _min?: CompanyEventMinOrderByAggregateInput
+    _sum?: CompanyEventSumOrderByAggregateInput
+  }
+
+  export type CompanyEventScalarWhereWithAggregatesInput = {
+    AND?: CompanyEventScalarWhereWithAggregatesInput | CompanyEventScalarWhereWithAggregatesInput[]
+    OR?: CompanyEventScalarWhereWithAggregatesInput[]
+    NOT?: CompanyEventScalarWhereWithAggregatesInput | CompanyEventScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CompanyEvent"> | string
+    companyId?: StringWithAggregatesFilter<"CompanyEvent"> | string
+    title?: StringWithAggregatesFilter<"CompanyEvent"> | string
+    description?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    eventType?: StringWithAggregatesFilter<"CompanyEvent"> | string
+    eventDate?: DateTimeWithAggregatesFilter<"CompanyEvent"> | Date | string
+    startTime?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    endTime?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    isAllDay?: BoolWithAggregatesFilter<"CompanyEvent"> | boolean
+    venue?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    targetAudience?: StringWithAggregatesFilter<"CompanyEvent"> | string
+    branchId?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    departmentId?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    bannerUrl?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    themeColor?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    organizer?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    dressCode?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    status?: StringWithAggregatesFilter<"CompanyEvent"> | string
+    createdById?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    createdByName?: StringNullableWithAggregatesFilter<"CompanyEvent"> | string | null
+    rsvpCount?: IntWithAggregatesFilter<"CompanyEvent"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"CompanyEvent"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CompanyEvent"> | Date | string
+  }
+
+  export type EmployeeAchievementWhereInput = {
+    AND?: EmployeeAchievementWhereInput | EmployeeAchievementWhereInput[]
+    OR?: EmployeeAchievementWhereInput[]
+    NOT?: EmployeeAchievementWhereInput | EmployeeAchievementWhereInput[]
+    id?: StringFilter<"EmployeeAchievement"> | string
+    companyId?: StringFilter<"EmployeeAchievement"> | string
+    employeeId?: StringFilter<"EmployeeAchievement"> | string
+    employeeCode?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    employeeName?: StringFilter<"EmployeeAchievement"> | string
+    department?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    title?: StringFilter<"EmployeeAchievement"> | string
+    category?: StringFilter<"EmployeeAchievement"> | string
+    description?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    awardDate?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    badgeIcon?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    awardedBy?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    createdAt?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type EmployeeAchievementOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrderInput | SortOrder
+    employeeName?: SortOrder
+    department?: SortOrderInput | SortOrder
+    title?: SortOrder
+    category?: SortOrder
+    description?: SortOrderInput | SortOrder
+    awardDate?: SortOrder
+    badgeIcon?: SortOrderInput | SortOrder
+    awardedBy?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type EmployeeAchievementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: EmployeeAchievementWhereInput | EmployeeAchievementWhereInput[]
+    OR?: EmployeeAchievementWhereInput[]
+    NOT?: EmployeeAchievementWhereInput | EmployeeAchievementWhereInput[]
+    companyId?: StringFilter<"EmployeeAchievement"> | string
+    employeeId?: StringFilter<"EmployeeAchievement"> | string
+    employeeCode?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    employeeName?: StringFilter<"EmployeeAchievement"> | string
+    department?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    title?: StringFilter<"EmployeeAchievement"> | string
+    category?: StringFilter<"EmployeeAchievement"> | string
+    description?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    awardDate?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    badgeIcon?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    awardedBy?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    createdAt?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id">
+
+  export type EmployeeAchievementOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrderInput | SortOrder
+    employeeName?: SortOrder
+    department?: SortOrderInput | SortOrder
+    title?: SortOrder
+    category?: SortOrder
+    description?: SortOrderInput | SortOrder
+    awardDate?: SortOrder
+    badgeIcon?: SortOrderInput | SortOrder
+    awardedBy?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EmployeeAchievementCountOrderByAggregateInput
+    _max?: EmployeeAchievementMaxOrderByAggregateInput
+    _min?: EmployeeAchievementMinOrderByAggregateInput
+  }
+
+  export type EmployeeAchievementScalarWhereWithAggregatesInput = {
+    AND?: EmployeeAchievementScalarWhereWithAggregatesInput | EmployeeAchievementScalarWhereWithAggregatesInput[]
+    OR?: EmployeeAchievementScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeAchievementScalarWhereWithAggregatesInput | EmployeeAchievementScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EmployeeAchievement"> | string
+    companyId?: StringWithAggregatesFilter<"EmployeeAchievement"> | string
+    employeeId?: StringWithAggregatesFilter<"EmployeeAchievement"> | string
+    employeeCode?: StringNullableWithAggregatesFilter<"EmployeeAchievement"> | string | null
+    employeeName?: StringWithAggregatesFilter<"EmployeeAchievement"> | string
+    department?: StringNullableWithAggregatesFilter<"EmployeeAchievement"> | string | null
+    title?: StringWithAggregatesFilter<"EmployeeAchievement"> | string
+    category?: StringWithAggregatesFilter<"EmployeeAchievement"> | string
+    description?: StringNullableWithAggregatesFilter<"EmployeeAchievement"> | string | null
+    awardDate?: DateTimeWithAggregatesFilter<"EmployeeAchievement"> | Date | string
+    badgeIcon?: StringNullableWithAggregatesFilter<"EmployeeAchievement"> | string | null
+    awardedBy?: StringNullableWithAggregatesFilter<"EmployeeAchievement"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"EmployeeAchievement"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EmployeeAchievement"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -37100,6 +42471,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -37131,6 +42506,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -37162,6 +42541,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -37193,6 +42576,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -37425,6 +42812,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37441,6 +42829,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37455,6 +42844,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37471,6 +42861,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37486,6 +42877,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -37498,6 +42890,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37511,6 +42904,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -37529,6 +42923,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -37560,6 +42955,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -37582,6 +42979,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -37606,6 +43004,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -37621,6 +43021,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37652,6 +43053,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -37674,6 +43077,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37698,6 +43102,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -37720,6 +43126,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -37747,6 +43154,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37781,6 +43189,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39573,6 +44982,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutBranchesInput
     employees?: EmployeeCreateNestedManyWithoutBranchRelInput
+    holidays?: HolidayCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateInput = {
@@ -39592,6 +45002,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchRelInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUpdateInput = {
@@ -39611,6 +45022,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutBranchesNestedInput
     employees?: EmployeeUpdateManyWithoutBranchRelNestedInput
+    holidays?: HolidayUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateInput = {
@@ -39630,6 +45042,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employees?: EmployeeUncheckedUpdateManyWithoutBranchRelNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchCreateManyInput = {
@@ -40274,6 +45687,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -40377,6 +45791,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -40478,6 +45893,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40581,6 +45997,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40683,6 +46100,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -40784,6 +46202,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40886,6 +46305,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40971,6 +46391,559 @@ export namespace Prisma {
     rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     lastRemindedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HolidayCreateInput = {
+    id?: string
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutHolidaysInput
+    branch?: BranchCreateNestedOneWithoutHolidaysInput
+  }
+
+  export type HolidayUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    branchId?: string | null
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type HolidayUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutHolidaysNestedInput
+    branch?: BranchUpdateOneWithoutHolidaysNestedInput
+  }
+
+  export type HolidayUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HolidayCreateManyInput = {
+    id?: string
+    companyId: string
+    branchId?: string | null
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type HolidayUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HolidayUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DailyActivityReportCreateInput = {
+    id?: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutDailyActivityReportsInput
+    employee: EmployeeCreateNestedOneWithoutDailyActivityReportsInput
+  }
+
+  export type DailyActivityReportUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DailyActivityReportUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutDailyActivityReportsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutDailyActivityReportsNestedInput
+  }
+
+  export type DailyActivityReportUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DailyActivityReportCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DailyActivityReportUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DailyActivityReportUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyEventCreateInput = {
+    id?: string
+    title: string
+    description?: string | null
+    eventType?: string
+    eventDate: Date | string
+    startTime?: string | null
+    endTime?: string | null
+    isAllDay?: boolean
+    venue?: string | null
+    targetAudience?: string
+    branchId?: string | null
+    departmentId?: string | null
+    bannerUrl?: string | null
+    themeColor?: string | null
+    organizer?: string | null
+    dressCode?: string | null
+    status?: string
+    createdById?: string | null
+    createdByName?: string | null
+    rsvpCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutCompanyEventsInput
+  }
+
+  export type CompanyEventUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    title: string
+    description?: string | null
+    eventType?: string
+    eventDate: Date | string
+    startTime?: string | null
+    endTime?: string | null
+    isAllDay?: boolean
+    venue?: string | null
+    targetAudience?: string
+    branchId?: string | null
+    departmentId?: string | null
+    bannerUrl?: string | null
+    themeColor?: string | null
+    organizer?: string | null
+    dressCode?: string | null
+    status?: string
+    createdById?: string | null
+    createdByName?: string | null
+    rsvpCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyEventUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: StringFieldUpdateOperationsInput | string
+    eventDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    isAllDay?: BoolFieldUpdateOperationsInput | boolean
+    venue?: NullableStringFieldUpdateOperationsInput | string | null
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    organizer?: NullableStringFieldUpdateOperationsInput | string | null
+    dressCode?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rsvpCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutCompanyEventsNestedInput
+  }
+
+  export type CompanyEventUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: StringFieldUpdateOperationsInput | string
+    eventDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    isAllDay?: BoolFieldUpdateOperationsInput | boolean
+    venue?: NullableStringFieldUpdateOperationsInput | string | null
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    organizer?: NullableStringFieldUpdateOperationsInput | string | null
+    dressCode?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rsvpCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyEventCreateManyInput = {
+    id?: string
+    companyId: string
+    title: string
+    description?: string | null
+    eventType?: string
+    eventDate: Date | string
+    startTime?: string | null
+    endTime?: string | null
+    isAllDay?: boolean
+    venue?: string | null
+    targetAudience?: string
+    branchId?: string | null
+    departmentId?: string | null
+    bannerUrl?: string | null
+    themeColor?: string | null
+    organizer?: string | null
+    dressCode?: string | null
+    status?: string
+    createdById?: string | null
+    createdByName?: string | null
+    rsvpCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyEventUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: StringFieldUpdateOperationsInput | string
+    eventDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    isAllDay?: BoolFieldUpdateOperationsInput | boolean
+    venue?: NullableStringFieldUpdateOperationsInput | string | null
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    organizer?: NullableStringFieldUpdateOperationsInput | string | null
+    dressCode?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rsvpCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyEventUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: StringFieldUpdateOperationsInput | string
+    eventDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    isAllDay?: BoolFieldUpdateOperationsInput | boolean
+    venue?: NullableStringFieldUpdateOperationsInput | string | null
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    organizer?: NullableStringFieldUpdateOperationsInput | string | null
+    dressCode?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rsvpCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeAchievementCreateInput = {
+    id?: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeeAchievementsInput
+    employee: EmployeeCreateNestedOneWithoutAchievementsInput
+  }
+
+  export type EmployeeAchievementUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeAchievementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeeAchievementsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutAchievementsNestedInput
+  }
+
+  export type EmployeeAchievementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeAchievementCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeAchievementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeAchievementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -41140,6 +47113,30 @@ export namespace Prisma {
     none?: ShiftWhereInput
   }
 
+  export type HolidayListRelationFilter = {
+    every?: HolidayWhereInput
+    some?: HolidayWhereInput
+    none?: HolidayWhereInput
+  }
+
+  export type DailyActivityReportListRelationFilter = {
+    every?: DailyActivityReportWhereInput
+    some?: DailyActivityReportWhereInput
+    none?: DailyActivityReportWhereInput
+  }
+
+  export type CompanyEventListRelationFilter = {
+    every?: CompanyEventWhereInput
+    some?: CompanyEventWhereInput
+    none?: CompanyEventWhereInput
+  }
+
+  export type EmployeeAchievementListRelationFilter = {
+    every?: EmployeeAchievementWhereInput
+    some?: EmployeeAchievementWhereInput
+    none?: EmployeeAchievementWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -41226,6 +47223,22 @@ export namespace Prisma {
   }
 
   export type ShiftOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type HolidayOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DailyActivityReportOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CompanyEventOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EmployeeAchievementOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -41524,6 +47537,7 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
+    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -41541,6 +47555,7 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
+    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -41554,6 +47569,7 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
+    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -41561,6 +47577,11 @@ export namespace Prisma {
 
   export type DepartmentSumOrderByAggregateInput = {
     membersCount?: SortOrder
+  }
+
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type UserRelationFilter = {
@@ -41623,6 +47644,7 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrder
     status?: SortOrder
+    allowMobilePunch?: SortOrder
     panNumber?: SortOrder
     aadharNumber?: SortOrder
     uanNumber?: SortOrder
@@ -41657,6 +47679,7 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrder
     status?: SortOrder
+    allowMobilePunch?: SortOrder
     panNumber?: SortOrder
     aadharNumber?: SortOrder
     uanNumber?: SortOrder
@@ -41691,6 +47714,7 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrder
     status?: SortOrder
+    allowMobilePunch?: SortOrder
     panNumber?: SortOrder
     aadharNumber?: SortOrder
     uanNumber?: SortOrder
@@ -41705,9 +47729,12 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type BoolFilter<$PrismaModel = never> = {
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type EmployeeRelationFilter = {
@@ -41769,14 +47796,6 @@ export namespace Prisma {
     regularizationReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type FloatFilter<$PrismaModel = never> = {
@@ -43124,6 +49143,7 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
+    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -43231,6 +49251,7 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
+    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -43328,6 +49349,7 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
+    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -43431,6 +49453,318 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type HolidayCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    branchId?: SortOrder
+    branchName?: SortOrder
+    name?: SortOrder
+    date?: SortOrder
+    dayOfWeek?: SortOrder
+    type?: SortOrder
+    description?: SortOrder
+    year?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type HolidayAvgOrderByAggregateInput = {
+    year?: SortOrder
+  }
+
+  export type HolidayMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    branchId?: SortOrder
+    branchName?: SortOrder
+    name?: SortOrder
+    date?: SortOrder
+    dayOfWeek?: SortOrder
+    type?: SortOrder
+    description?: SortOrder
+    year?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type HolidayMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    branchId?: SortOrder
+    branchName?: SortOrder
+    name?: SortOrder
+    date?: SortOrder
+    dayOfWeek?: SortOrder
+    type?: SortOrder
+    description?: SortOrder
+    year?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type HolidaySumOrderByAggregateInput = {
+    year?: SortOrder
+  }
+  export type JsonFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type DailyActivityReportEmployeeIdDateCompoundUniqueInput = {
+    employeeId: string
+    date: Date | string
+  }
+
+  export type DailyActivityReportCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    date?: SortOrder
+    tasksCompleted?: SortOrder
+    totalHoursWorked?: SortOrder
+    summary?: SortOrder
+    challenges?: SortOrder
+    nextDayPlan?: SortOrder
+    attachments?: SortOrder
+    status?: SortOrder
+    submittedAt?: SortOrder
+    reviewedById?: SortOrder
+    reviewedByName?: SortOrder
+    reviewedAt?: SortOrder
+    reviewRemarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DailyActivityReportAvgOrderByAggregateInput = {
+    totalHoursWorked?: SortOrder
+  }
+
+  export type DailyActivityReportMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    date?: SortOrder
+    totalHoursWorked?: SortOrder
+    summary?: SortOrder
+    challenges?: SortOrder
+    nextDayPlan?: SortOrder
+    status?: SortOrder
+    submittedAt?: SortOrder
+    reviewedById?: SortOrder
+    reviewedByName?: SortOrder
+    reviewedAt?: SortOrder
+    reviewRemarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DailyActivityReportMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    date?: SortOrder
+    totalHoursWorked?: SortOrder
+    summary?: SortOrder
+    challenges?: SortOrder
+    nextDayPlan?: SortOrder
+    status?: SortOrder
+    submittedAt?: SortOrder
+    reviewedById?: SortOrder
+    reviewedByName?: SortOrder
+    reviewedAt?: SortOrder
+    reviewRemarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DailyActivityReportSumOrderByAggregateInput = {
+    totalHoursWorked?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
+  }
+
+  export type CompanyEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    eventType?: SortOrder
+    eventDate?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    isAllDay?: SortOrder
+    venue?: SortOrder
+    targetAudience?: SortOrder
+    branchId?: SortOrder
+    departmentId?: SortOrder
+    bannerUrl?: SortOrder
+    themeColor?: SortOrder
+    organizer?: SortOrder
+    dressCode?: SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdByName?: SortOrder
+    rsvpCount?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CompanyEventAvgOrderByAggregateInput = {
+    rsvpCount?: SortOrder
+  }
+
+  export type CompanyEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    eventType?: SortOrder
+    eventDate?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    isAllDay?: SortOrder
+    venue?: SortOrder
+    targetAudience?: SortOrder
+    branchId?: SortOrder
+    departmentId?: SortOrder
+    bannerUrl?: SortOrder
+    themeColor?: SortOrder
+    organizer?: SortOrder
+    dressCode?: SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdByName?: SortOrder
+    rsvpCount?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CompanyEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    eventType?: SortOrder
+    eventDate?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    isAllDay?: SortOrder
+    venue?: SortOrder
+    targetAudience?: SortOrder
+    branchId?: SortOrder
+    departmentId?: SortOrder
+    bannerUrl?: SortOrder
+    themeColor?: SortOrder
+    organizer?: SortOrder
+    dressCode?: SortOrder
+    status?: SortOrder
+    createdById?: SortOrder
+    createdByName?: SortOrder
+    rsvpCount?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CompanyEventSumOrderByAggregateInput = {
+    rsvpCount?: SortOrder
+  }
+
+  export type EmployeeAchievementCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrder
+    employeeName?: SortOrder
+    department?: SortOrder
+    title?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    awardDate?: SortOrder
+    badgeIcon?: SortOrder
+    awardedBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeAchievementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrder
+    employeeName?: SortOrder
+    department?: SortOrder
+    title?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    awardDate?: SortOrder
+    badgeIcon?: SortOrder
+    awardedBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EmployeeAchievementMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrder
+    employeeName?: SortOrder
+    department?: SortOrder
+    title?: SortOrder
+    category?: SortOrder
+    description?: SortOrder
+    awardDate?: SortOrder
+    badgeIcon?: SortOrder
+    awardedBy?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
   }
 
   export type UserCreateNestedManyWithoutCompanyInput = {
@@ -43580,6 +49914,34 @@ export namespace Prisma {
     connect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
   }
 
+  export type HolidayCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<HolidayCreateWithoutCompanyInput, HolidayUncheckedCreateWithoutCompanyInput> | HolidayCreateWithoutCompanyInput[] | HolidayUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutCompanyInput | HolidayCreateOrConnectWithoutCompanyInput[]
+    createMany?: HolidayCreateManyCompanyInputEnvelope
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+  }
+
+  export type DailyActivityReportCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<DailyActivityReportCreateWithoutCompanyInput, DailyActivityReportUncheckedCreateWithoutCompanyInput> | DailyActivityReportCreateWithoutCompanyInput[] | DailyActivityReportUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutCompanyInput | DailyActivityReportCreateOrConnectWithoutCompanyInput[]
+    createMany?: DailyActivityReportCreateManyCompanyInputEnvelope
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+  }
+
+  export type CompanyEventCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<CompanyEventCreateWithoutCompanyInput, CompanyEventUncheckedCreateWithoutCompanyInput> | CompanyEventCreateWithoutCompanyInput[] | CompanyEventUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyEventCreateOrConnectWithoutCompanyInput | CompanyEventCreateOrConnectWithoutCompanyInput[]
+    createMany?: CompanyEventCreateManyCompanyInputEnvelope
+    connect?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+  }
+
+  export type EmployeeAchievementCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutCompanyInput, EmployeeAchievementUncheckedCreateWithoutCompanyInput> | EmployeeAchievementCreateWithoutCompanyInput[] | EmployeeAchievementUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutCompanyInput | EmployeeAchievementCreateOrConnectWithoutCompanyInput[]
+    createMany?: EmployeeAchievementCreateManyCompanyInputEnvelope
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -43725,6 +50087,34 @@ export namespace Prisma {
     connectOrCreate?: ShiftCreateOrConnectWithoutCompanyInput | ShiftCreateOrConnectWithoutCompanyInput[]
     createMany?: ShiftCreateManyCompanyInputEnvelope
     connect?: ShiftWhereUniqueInput | ShiftWhereUniqueInput[]
+  }
+
+  export type HolidayUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<HolidayCreateWithoutCompanyInput, HolidayUncheckedCreateWithoutCompanyInput> | HolidayCreateWithoutCompanyInput[] | HolidayUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutCompanyInput | HolidayCreateOrConnectWithoutCompanyInput[]
+    createMany?: HolidayCreateManyCompanyInputEnvelope
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+  }
+
+  export type DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<DailyActivityReportCreateWithoutCompanyInput, DailyActivityReportUncheckedCreateWithoutCompanyInput> | DailyActivityReportCreateWithoutCompanyInput[] | DailyActivityReportUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutCompanyInput | DailyActivityReportCreateOrConnectWithoutCompanyInput[]
+    createMany?: DailyActivityReportCreateManyCompanyInputEnvelope
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+  }
+
+  export type CompanyEventUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<CompanyEventCreateWithoutCompanyInput, CompanyEventUncheckedCreateWithoutCompanyInput> | CompanyEventCreateWithoutCompanyInput[] | CompanyEventUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyEventCreateOrConnectWithoutCompanyInput | CompanyEventCreateOrConnectWithoutCompanyInput[]
+    createMany?: CompanyEventCreateManyCompanyInputEnvelope
+    connect?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+  }
+
+  export type EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutCompanyInput, EmployeeAchievementUncheckedCreateWithoutCompanyInput> | EmployeeAchievementCreateWithoutCompanyInput[] | EmployeeAchievementUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutCompanyInput | EmployeeAchievementCreateOrConnectWithoutCompanyInput[]
+    createMany?: EmployeeAchievementCreateManyCompanyInputEnvelope
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -44033,6 +50423,62 @@ export namespace Prisma {
     deleteMany?: ShiftScalarWhereInput | ShiftScalarWhereInput[]
   }
 
+  export type HolidayUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<HolidayCreateWithoutCompanyInput, HolidayUncheckedCreateWithoutCompanyInput> | HolidayCreateWithoutCompanyInput[] | HolidayUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutCompanyInput | HolidayCreateOrConnectWithoutCompanyInput[]
+    upsert?: HolidayUpsertWithWhereUniqueWithoutCompanyInput | HolidayUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: HolidayCreateManyCompanyInputEnvelope
+    set?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    disconnect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    delete?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    update?: HolidayUpdateWithWhereUniqueWithoutCompanyInput | HolidayUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: HolidayUpdateManyWithWhereWithoutCompanyInput | HolidayUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: HolidayScalarWhereInput | HolidayScalarWhereInput[]
+  }
+
+  export type DailyActivityReportUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<DailyActivityReportCreateWithoutCompanyInput, DailyActivityReportUncheckedCreateWithoutCompanyInput> | DailyActivityReportCreateWithoutCompanyInput[] | DailyActivityReportUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutCompanyInput | DailyActivityReportCreateOrConnectWithoutCompanyInput[]
+    upsert?: DailyActivityReportUpsertWithWhereUniqueWithoutCompanyInput | DailyActivityReportUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: DailyActivityReportCreateManyCompanyInputEnvelope
+    set?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    disconnect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    delete?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    update?: DailyActivityReportUpdateWithWhereUniqueWithoutCompanyInput | DailyActivityReportUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: DailyActivityReportUpdateManyWithWhereWithoutCompanyInput | DailyActivityReportUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: DailyActivityReportScalarWhereInput | DailyActivityReportScalarWhereInput[]
+  }
+
+  export type CompanyEventUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<CompanyEventCreateWithoutCompanyInput, CompanyEventUncheckedCreateWithoutCompanyInput> | CompanyEventCreateWithoutCompanyInput[] | CompanyEventUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyEventCreateOrConnectWithoutCompanyInput | CompanyEventCreateOrConnectWithoutCompanyInput[]
+    upsert?: CompanyEventUpsertWithWhereUniqueWithoutCompanyInput | CompanyEventUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: CompanyEventCreateManyCompanyInputEnvelope
+    set?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    disconnect?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    delete?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    connect?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    update?: CompanyEventUpdateWithWhereUniqueWithoutCompanyInput | CompanyEventUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: CompanyEventUpdateManyWithWhereWithoutCompanyInput | CompanyEventUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: CompanyEventScalarWhereInput | CompanyEventScalarWhereInput[]
+  }
+
+  export type EmployeeAchievementUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutCompanyInput, EmployeeAchievementUncheckedCreateWithoutCompanyInput> | EmployeeAchievementCreateWithoutCompanyInput[] | EmployeeAchievementUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutCompanyInput | EmployeeAchievementCreateOrConnectWithoutCompanyInput[]
+    upsert?: EmployeeAchievementUpsertWithWhereUniqueWithoutCompanyInput | EmployeeAchievementUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: EmployeeAchievementCreateManyCompanyInputEnvelope
+    set?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    disconnect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    delete?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    update?: EmployeeAchievementUpdateWithWhereUniqueWithoutCompanyInput | EmployeeAchievementUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: EmployeeAchievementUpdateManyWithWhereWithoutCompanyInput | EmployeeAchievementUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -44325,6 +50771,62 @@ export namespace Prisma {
     update?: ShiftUpdateWithWhereUniqueWithoutCompanyInput | ShiftUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: ShiftUpdateManyWithWhereWithoutCompanyInput | ShiftUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: ShiftScalarWhereInput | ShiftScalarWhereInput[]
+  }
+
+  export type HolidayUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<HolidayCreateWithoutCompanyInput, HolidayUncheckedCreateWithoutCompanyInput> | HolidayCreateWithoutCompanyInput[] | HolidayUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutCompanyInput | HolidayCreateOrConnectWithoutCompanyInput[]
+    upsert?: HolidayUpsertWithWhereUniqueWithoutCompanyInput | HolidayUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: HolidayCreateManyCompanyInputEnvelope
+    set?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    disconnect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    delete?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    update?: HolidayUpdateWithWhereUniqueWithoutCompanyInput | HolidayUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: HolidayUpdateManyWithWhereWithoutCompanyInput | HolidayUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: HolidayScalarWhereInput | HolidayScalarWhereInput[]
+  }
+
+  export type DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<DailyActivityReportCreateWithoutCompanyInput, DailyActivityReportUncheckedCreateWithoutCompanyInput> | DailyActivityReportCreateWithoutCompanyInput[] | DailyActivityReportUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutCompanyInput | DailyActivityReportCreateOrConnectWithoutCompanyInput[]
+    upsert?: DailyActivityReportUpsertWithWhereUniqueWithoutCompanyInput | DailyActivityReportUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: DailyActivityReportCreateManyCompanyInputEnvelope
+    set?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    disconnect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    delete?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    update?: DailyActivityReportUpdateWithWhereUniqueWithoutCompanyInput | DailyActivityReportUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: DailyActivityReportUpdateManyWithWhereWithoutCompanyInput | DailyActivityReportUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: DailyActivityReportScalarWhereInput | DailyActivityReportScalarWhereInput[]
+  }
+
+  export type CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<CompanyEventCreateWithoutCompanyInput, CompanyEventUncheckedCreateWithoutCompanyInput> | CompanyEventCreateWithoutCompanyInput[] | CompanyEventUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CompanyEventCreateOrConnectWithoutCompanyInput | CompanyEventCreateOrConnectWithoutCompanyInput[]
+    upsert?: CompanyEventUpsertWithWhereUniqueWithoutCompanyInput | CompanyEventUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: CompanyEventCreateManyCompanyInputEnvelope
+    set?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    disconnect?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    delete?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    connect?: CompanyEventWhereUniqueInput | CompanyEventWhereUniqueInput[]
+    update?: CompanyEventUpdateWithWhereUniqueWithoutCompanyInput | CompanyEventUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: CompanyEventUpdateManyWithWhereWithoutCompanyInput | CompanyEventUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: CompanyEventScalarWhereInput | CompanyEventScalarWhereInput[]
+  }
+
+  export type EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutCompanyInput, EmployeeAchievementUncheckedCreateWithoutCompanyInput> | EmployeeAchievementCreateWithoutCompanyInput[] | EmployeeAchievementUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutCompanyInput | EmployeeAchievementCreateOrConnectWithoutCompanyInput[]
+    upsert?: EmployeeAchievementUpsertWithWhereUniqueWithoutCompanyInput | EmployeeAchievementUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: EmployeeAchievementCreateManyCompanyInputEnvelope
+    set?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    disconnect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    delete?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    update?: EmployeeAchievementUpdateWithWhereUniqueWithoutCompanyInput | EmployeeAchievementUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: EmployeeAchievementUpdateManyWithWhereWithoutCompanyInput | EmployeeAchievementUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutRoleInput = {
@@ -44737,6 +51239,20 @@ export namespace Prisma {
     connect?: EmployeeMasterWhereUniqueInput
   }
 
+  export type DailyActivityReportCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<DailyActivityReportCreateWithoutEmployeeInput, DailyActivityReportUncheckedCreateWithoutEmployeeInput> | DailyActivityReportCreateWithoutEmployeeInput[] | DailyActivityReportUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutEmployeeInput | DailyActivityReportCreateOrConnectWithoutEmployeeInput[]
+    createMany?: DailyActivityReportCreateManyEmployeeInputEnvelope
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+  }
+
+  export type EmployeeAchievementCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutEmployeeInput, EmployeeAchievementUncheckedCreateWithoutEmployeeInput> | EmployeeAchievementCreateWithoutEmployeeInput[] | EmployeeAchievementUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutEmployeeInput | EmployeeAchievementCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeAchievementCreateManyEmployeeInputEnvelope
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+  }
+
   export type AttendanceUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -44817,6 +51333,24 @@ export namespace Prisma {
     create?: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
     connectOrCreate?: EmployeeMasterCreateOrConnectWithoutEmployeeInput
     connect?: EmployeeMasterWhereUniqueInput
+  }
+
+  export type DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<DailyActivityReportCreateWithoutEmployeeInput, DailyActivityReportUncheckedCreateWithoutEmployeeInput> | DailyActivityReportCreateWithoutEmployeeInput[] | DailyActivityReportUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutEmployeeInput | DailyActivityReportCreateOrConnectWithoutEmployeeInput[]
+    createMany?: DailyActivityReportCreateManyEmployeeInputEnvelope
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+  }
+
+  export type EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutEmployeeInput, EmployeeAchievementUncheckedCreateWithoutEmployeeInput> | EmployeeAchievementCreateWithoutEmployeeInput[] | EmployeeAchievementUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutEmployeeInput | EmployeeAchievementCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeAchievementCreateManyEmployeeInputEnvelope
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type CompanyUpdateOneRequiredWithoutEmployeesNestedInput = {
@@ -45045,6 +51579,34 @@ export namespace Prisma {
     update?: XOR<XOR<EmployeeMasterUpdateToOneWithWhereWithoutEmployeeInput, EmployeeMasterUpdateWithoutEmployeeInput>, EmployeeMasterUncheckedUpdateWithoutEmployeeInput>
   }
 
+  export type DailyActivityReportUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<DailyActivityReportCreateWithoutEmployeeInput, DailyActivityReportUncheckedCreateWithoutEmployeeInput> | DailyActivityReportCreateWithoutEmployeeInput[] | DailyActivityReportUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutEmployeeInput | DailyActivityReportCreateOrConnectWithoutEmployeeInput[]
+    upsert?: DailyActivityReportUpsertWithWhereUniqueWithoutEmployeeInput | DailyActivityReportUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: DailyActivityReportCreateManyEmployeeInputEnvelope
+    set?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    disconnect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    delete?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    update?: DailyActivityReportUpdateWithWhereUniqueWithoutEmployeeInput | DailyActivityReportUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: DailyActivityReportUpdateManyWithWhereWithoutEmployeeInput | DailyActivityReportUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: DailyActivityReportScalarWhereInput | DailyActivityReportScalarWhereInput[]
+  }
+
+  export type EmployeeAchievementUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutEmployeeInput, EmployeeAchievementUncheckedCreateWithoutEmployeeInput> | EmployeeAchievementCreateWithoutEmployeeInput[] | EmployeeAchievementUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutEmployeeInput | EmployeeAchievementCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeAchievementUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeAchievementUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeAchievementCreateManyEmployeeInputEnvelope
+    set?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    disconnect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    delete?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    update?: EmployeeAchievementUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeAchievementUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeAchievementUpdateManyWithWhereWithoutEmployeeInput | EmployeeAchievementUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
+  }
+
   export type AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -45205,6 +51767,34 @@ export namespace Prisma {
     update?: XOR<XOR<EmployeeMasterUpdateToOneWithWhereWithoutEmployeeInput, EmployeeMasterUpdateWithoutEmployeeInput>, EmployeeMasterUncheckedUpdateWithoutEmployeeInput>
   }
 
+  export type DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<DailyActivityReportCreateWithoutEmployeeInput, DailyActivityReportUncheckedCreateWithoutEmployeeInput> | DailyActivityReportCreateWithoutEmployeeInput[] | DailyActivityReportUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: DailyActivityReportCreateOrConnectWithoutEmployeeInput | DailyActivityReportCreateOrConnectWithoutEmployeeInput[]
+    upsert?: DailyActivityReportUpsertWithWhereUniqueWithoutEmployeeInput | DailyActivityReportUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: DailyActivityReportCreateManyEmployeeInputEnvelope
+    set?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    disconnect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    delete?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    connect?: DailyActivityReportWhereUniqueInput | DailyActivityReportWhereUniqueInput[]
+    update?: DailyActivityReportUpdateWithWhereUniqueWithoutEmployeeInput | DailyActivityReportUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: DailyActivityReportUpdateManyWithWhereWithoutEmployeeInput | DailyActivityReportUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: DailyActivityReportScalarWhereInput | DailyActivityReportScalarWhereInput[]
+  }
+
+  export type EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeAchievementCreateWithoutEmployeeInput, EmployeeAchievementUncheckedCreateWithoutEmployeeInput> | EmployeeAchievementCreateWithoutEmployeeInput[] | EmployeeAchievementUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutEmployeeInput | EmployeeAchievementCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeAchievementUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeAchievementUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeAchievementCreateManyEmployeeInputEnvelope
+    set?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    disconnect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    delete?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+    update?: EmployeeAchievementUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeAchievementUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeAchievementUpdateManyWithWhereWithoutEmployeeInput | EmployeeAchievementUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
+  }
+
   export type CompanyCreateNestedOneWithoutAttendancesInput = {
     create?: XOR<CompanyCreateWithoutAttendancesInput, CompanyUncheckedCreateWithoutAttendancesInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutAttendancesInput
@@ -45215,10 +51805,6 @@ export namespace Prisma {
     create?: XOR<EmployeeCreateWithoutAttendancesInput, EmployeeUncheckedCreateWithoutAttendancesInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutAttendancesInput
     connect?: EmployeeWhereUniqueInput
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
   }
 
   export type CompanyUpdateOneRequiredWithoutAttendancesNestedInput = {
@@ -45770,11 +52356,25 @@ export namespace Prisma {
     connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
   }
 
+  export type HolidayCreateNestedManyWithoutBranchInput = {
+    create?: XOR<HolidayCreateWithoutBranchInput, HolidayUncheckedCreateWithoutBranchInput> | HolidayCreateWithoutBranchInput[] | HolidayUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutBranchInput | HolidayCreateOrConnectWithoutBranchInput[]
+    createMany?: HolidayCreateManyBranchInputEnvelope
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedManyWithoutBranchRelInput = {
     create?: XOR<EmployeeCreateWithoutBranchRelInput, EmployeeUncheckedCreateWithoutBranchRelInput> | EmployeeCreateWithoutBranchRelInput[] | EmployeeUncheckedCreateWithoutBranchRelInput[]
     connectOrCreate?: EmployeeCreateOrConnectWithoutBranchRelInput | EmployeeCreateOrConnectWithoutBranchRelInput[]
     createMany?: EmployeeCreateManyBranchRelInputEnvelope
     connect?: EmployeeWhereUniqueInput | EmployeeWhereUniqueInput[]
+  }
+
+  export type HolidayUncheckedCreateNestedManyWithoutBranchInput = {
+    create?: XOR<HolidayCreateWithoutBranchInput, HolidayUncheckedCreateWithoutBranchInput> | HolidayCreateWithoutBranchInput[] | HolidayUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutBranchInput | HolidayCreateOrConnectWithoutBranchInput[]
+    createMany?: HolidayCreateManyBranchInputEnvelope
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
   }
 
   export type NullableFloatFieldUpdateOperationsInput = {
@@ -45807,6 +52407,20 @@ export namespace Prisma {
     deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
   }
 
+  export type HolidayUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<HolidayCreateWithoutBranchInput, HolidayUncheckedCreateWithoutBranchInput> | HolidayCreateWithoutBranchInput[] | HolidayUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutBranchInput | HolidayCreateOrConnectWithoutBranchInput[]
+    upsert?: HolidayUpsertWithWhereUniqueWithoutBranchInput | HolidayUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: HolidayCreateManyBranchInputEnvelope
+    set?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    disconnect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    delete?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    update?: HolidayUpdateWithWhereUniqueWithoutBranchInput | HolidayUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: HolidayUpdateManyWithWhereWithoutBranchInput | HolidayUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: HolidayScalarWhereInput | HolidayScalarWhereInput[]
+  }
+
   export type EmployeeUncheckedUpdateManyWithoutBranchRelNestedInput = {
     create?: XOR<EmployeeCreateWithoutBranchRelInput, EmployeeUncheckedCreateWithoutBranchRelInput> | EmployeeCreateWithoutBranchRelInput[] | EmployeeUncheckedCreateWithoutBranchRelInput[]
     connectOrCreate?: EmployeeCreateOrConnectWithoutBranchRelInput | EmployeeCreateOrConnectWithoutBranchRelInput[]
@@ -45819,6 +52433,20 @@ export namespace Prisma {
     update?: EmployeeUpdateWithWhereUniqueWithoutBranchRelInput | EmployeeUpdateWithWhereUniqueWithoutBranchRelInput[]
     updateMany?: EmployeeUpdateManyWithWhereWithoutBranchRelInput | EmployeeUpdateManyWithWhereWithoutBranchRelInput[]
     deleteMany?: EmployeeScalarWhereInput | EmployeeScalarWhereInput[]
+  }
+
+  export type HolidayUncheckedUpdateManyWithoutBranchNestedInput = {
+    create?: XOR<HolidayCreateWithoutBranchInput, HolidayUncheckedCreateWithoutBranchInput> | HolidayCreateWithoutBranchInput[] | HolidayUncheckedCreateWithoutBranchInput[]
+    connectOrCreate?: HolidayCreateOrConnectWithoutBranchInput | HolidayCreateOrConnectWithoutBranchInput[]
+    upsert?: HolidayUpsertWithWhereUniqueWithoutBranchInput | HolidayUpsertWithWhereUniqueWithoutBranchInput[]
+    createMany?: HolidayCreateManyBranchInputEnvelope
+    set?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    disconnect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    delete?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
+    update?: HolidayUpdateWithWhereUniqueWithoutBranchInput | HolidayUpdateWithWhereUniqueWithoutBranchInput[]
+    updateMany?: HolidayUpdateManyWithWhereWithoutBranchInput | HolidayUpdateManyWithWhereWithoutBranchInput[]
+    deleteMany?: HolidayScalarWhereInput | HolidayScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutWorkingSitesInput = {
@@ -46099,6 +52727,106 @@ export namespace Prisma {
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutMasterInput, EmployeeUpdateWithoutMasterInput>, EmployeeUncheckedUpdateWithoutMasterInput>
   }
 
+  export type CompanyCreateNestedOneWithoutHolidaysInput = {
+    create?: XOR<CompanyCreateWithoutHolidaysInput, CompanyUncheckedCreateWithoutHolidaysInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutHolidaysInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type BranchCreateNestedOneWithoutHolidaysInput = {
+    create?: XOR<BranchCreateWithoutHolidaysInput, BranchUncheckedCreateWithoutHolidaysInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutHolidaysInput
+    connect?: BranchWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutHolidaysNestedInput = {
+    create?: XOR<CompanyCreateWithoutHolidaysInput, CompanyUncheckedCreateWithoutHolidaysInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutHolidaysInput
+    upsert?: CompanyUpsertWithoutHolidaysInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutHolidaysInput, CompanyUpdateWithoutHolidaysInput>, CompanyUncheckedUpdateWithoutHolidaysInput>
+  }
+
+  export type BranchUpdateOneWithoutHolidaysNestedInput = {
+    create?: XOR<BranchCreateWithoutHolidaysInput, BranchUncheckedCreateWithoutHolidaysInput>
+    connectOrCreate?: BranchCreateOrConnectWithoutHolidaysInput
+    upsert?: BranchUpsertWithoutHolidaysInput
+    disconnect?: BranchWhereInput | boolean
+    delete?: BranchWhereInput | boolean
+    connect?: BranchWhereUniqueInput
+    update?: XOR<XOR<BranchUpdateToOneWithWhereWithoutHolidaysInput, BranchUpdateWithoutHolidaysInput>, BranchUncheckedUpdateWithoutHolidaysInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutDailyActivityReportsInput = {
+    create?: XOR<CompanyCreateWithoutDailyActivityReportsInput, CompanyUncheckedCreateWithoutDailyActivityReportsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDailyActivityReportsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutDailyActivityReportsInput = {
+    create?: XOR<EmployeeCreateWithoutDailyActivityReportsInput, EmployeeUncheckedCreateWithoutDailyActivityReportsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutDailyActivityReportsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutDailyActivityReportsNestedInput = {
+    create?: XOR<CompanyCreateWithoutDailyActivityReportsInput, CompanyUncheckedCreateWithoutDailyActivityReportsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutDailyActivityReportsInput
+    upsert?: CompanyUpsertWithoutDailyActivityReportsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutDailyActivityReportsInput, CompanyUpdateWithoutDailyActivityReportsInput>, CompanyUncheckedUpdateWithoutDailyActivityReportsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutDailyActivityReportsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutDailyActivityReportsInput, EmployeeUncheckedCreateWithoutDailyActivityReportsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutDailyActivityReportsInput
+    upsert?: EmployeeUpsertWithoutDailyActivityReportsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutDailyActivityReportsInput, EmployeeUpdateWithoutDailyActivityReportsInput>, EmployeeUncheckedUpdateWithoutDailyActivityReportsInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutCompanyEventsInput = {
+    create?: XOR<CompanyCreateWithoutCompanyEventsInput, CompanyUncheckedCreateWithoutCompanyEventsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutCompanyEventsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutCompanyEventsNestedInput = {
+    create?: XOR<CompanyCreateWithoutCompanyEventsInput, CompanyUncheckedCreateWithoutCompanyEventsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutCompanyEventsInput
+    upsert?: CompanyUpsertWithoutCompanyEventsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutCompanyEventsInput, CompanyUpdateWithoutCompanyEventsInput>, CompanyUncheckedUpdateWithoutCompanyEventsInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutEmployeeAchievementsInput = {
+    create?: XOR<CompanyCreateWithoutEmployeeAchievementsInput, CompanyUncheckedCreateWithoutEmployeeAchievementsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutEmployeeAchievementsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutAchievementsInput = {
+    create?: XOR<EmployeeCreateWithoutAchievementsInput, EmployeeUncheckedCreateWithoutAchievementsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutAchievementsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutEmployeeAchievementsNestedInput = {
+    create?: XOR<CompanyCreateWithoutEmployeeAchievementsInput, CompanyUncheckedCreateWithoutEmployeeAchievementsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutEmployeeAchievementsInput
+    upsert?: CompanyUpsertWithoutEmployeeAchievementsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutEmployeeAchievementsInput, CompanyUpdateWithoutEmployeeAchievementsInput>, CompanyUncheckedUpdateWithoutEmployeeAchievementsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutAchievementsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutAchievementsInput, EmployeeUncheckedCreateWithoutAchievementsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutAchievementsInput
+    upsert?: EmployeeUpsertWithoutAchievementsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutAchievementsInput, EmployeeUpdateWithoutAchievementsInput>, EmployeeUncheckedUpdateWithoutAchievementsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -46353,6 +53081,28 @@ export namespace Prisma {
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
+  export type NestedJsonFilter<$PrismaModel = never> = 
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type UserCreateWithoutCompanyInput = {
     id?: string
@@ -46413,6 +53163,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -46443,6 +53194,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCompanyInput = {
@@ -46464,6 +53217,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -46488,6 +53242,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCompanyInput = {
@@ -46507,6 +53263,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -46521,6 +53278,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -47128,6 +53886,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     employees?: EmployeeCreateNestedManyWithoutBranchRelInput
+    holidays?: HolidayCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutCompanyInput = {
@@ -47146,6 +53905,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     employees?: EmployeeUncheckedCreateNestedManyWithoutBranchRelInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutCompanyInput = {
@@ -47350,6 +54110,198 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type HolidayCreateWithoutCompanyInput = {
+    id?: string
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    branch?: BranchCreateNestedOneWithoutHolidaysInput
+  }
+
+  export type HolidayUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    branchId?: string | null
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type HolidayCreateOrConnectWithoutCompanyInput = {
+    where: HolidayWhereUniqueInput
+    create: XOR<HolidayCreateWithoutCompanyInput, HolidayUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type HolidayCreateManyCompanyInputEnvelope = {
+    data: HolidayCreateManyCompanyInput | HolidayCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DailyActivityReportCreateWithoutCompanyInput = {
+    id?: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutDailyActivityReportsInput
+  }
+
+  export type DailyActivityReportUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DailyActivityReportCreateOrConnectWithoutCompanyInput = {
+    where: DailyActivityReportWhereUniqueInput
+    create: XOR<DailyActivityReportCreateWithoutCompanyInput, DailyActivityReportUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type DailyActivityReportCreateManyCompanyInputEnvelope = {
+    data: DailyActivityReportCreateManyCompanyInput | DailyActivityReportCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompanyEventCreateWithoutCompanyInput = {
+    id?: string
+    title: string
+    description?: string | null
+    eventType?: string
+    eventDate: Date | string
+    startTime?: string | null
+    endTime?: string | null
+    isAllDay?: boolean
+    venue?: string | null
+    targetAudience?: string
+    branchId?: string | null
+    departmentId?: string | null
+    bannerUrl?: string | null
+    themeColor?: string | null
+    organizer?: string | null
+    dressCode?: string | null
+    status?: string
+    createdById?: string | null
+    createdByName?: string | null
+    rsvpCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyEventUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    title: string
+    description?: string | null
+    eventType?: string
+    eventDate: Date | string
+    startTime?: string | null
+    endTime?: string | null
+    isAllDay?: boolean
+    venue?: string | null
+    targetAudience?: string
+    branchId?: string | null
+    departmentId?: string | null
+    bannerUrl?: string | null
+    themeColor?: string | null
+    organizer?: string | null
+    dressCode?: string | null
+    status?: string
+    createdById?: string | null
+    createdByName?: string | null
+    rsvpCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyEventCreateOrConnectWithoutCompanyInput = {
+    where: CompanyEventWhereUniqueInput
+    create: XOR<CompanyEventCreateWithoutCompanyInput, CompanyEventUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type CompanyEventCreateManyCompanyInputEnvelope = {
+    data: CompanyEventCreateManyCompanyInput | CompanyEventCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeAchievementCreateWithoutCompanyInput = {
+    id?: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutAchievementsInput
+  }
+
+  export type EmployeeAchievementUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeAchievementCreateOrConnectWithoutCompanyInput = {
+    where: EmployeeAchievementWhereUniqueInput
+    create: XOR<EmployeeAchievementCreateWithoutCompanyInput, EmployeeAchievementUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type EmployeeAchievementCreateManyCompanyInputEnvelope = {
+    data: EmployeeAchievementCreateManyCompanyInput | EmployeeAchievementCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutCompanyInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutCompanyInput, UserUncheckedUpdateWithoutCompanyInput>
@@ -47424,6 +54376,7 @@ export namespace Prisma {
     shift?: StringFilter<"Employee"> | string
     shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
+    allowMobilePunch?: BoolFilter<"Employee"> | boolean
     panNumber?: StringNullableFilter<"Employee"> | string | null
     aadharNumber?: StringNullableFilter<"Employee"> | string | null
     uanNumber?: StringNullableFilter<"Employee"> | string | null
@@ -47465,6 +54418,7 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
+    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -48138,6 +55092,162 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Shift"> | Date | string
   }
 
+  export type HolidayUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: HolidayWhereUniqueInput
+    update: XOR<HolidayUpdateWithoutCompanyInput, HolidayUncheckedUpdateWithoutCompanyInput>
+    create: XOR<HolidayCreateWithoutCompanyInput, HolidayUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type HolidayUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: HolidayWhereUniqueInput
+    data: XOR<HolidayUpdateWithoutCompanyInput, HolidayUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type HolidayUpdateManyWithWhereWithoutCompanyInput = {
+    where: HolidayScalarWhereInput
+    data: XOR<HolidayUpdateManyMutationInput, HolidayUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type HolidayScalarWhereInput = {
+    AND?: HolidayScalarWhereInput | HolidayScalarWhereInput[]
+    OR?: HolidayScalarWhereInput[]
+    NOT?: HolidayScalarWhereInput | HolidayScalarWhereInput[]
+    id?: StringFilter<"Holiday"> | string
+    companyId?: StringFilter<"Holiday"> | string
+    branchId?: StringNullableFilter<"Holiday"> | string | null
+    branchName?: StringNullableFilter<"Holiday"> | string | null
+    name?: StringFilter<"Holiday"> | string
+    date?: DateTimeFilter<"Holiday"> | Date | string
+    dayOfWeek?: StringNullableFilter<"Holiday"> | string | null
+    type?: StringFilter<"Holiday"> | string
+    description?: StringNullableFilter<"Holiday"> | string | null
+    year?: IntFilter<"Holiday"> | number
+    status?: StringFilter<"Holiday"> | string
+    createdAt?: DateTimeFilter<"Holiday"> | Date | string
+    updatedAt?: DateTimeFilter<"Holiday"> | Date | string
+  }
+
+  export type DailyActivityReportUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: DailyActivityReportWhereUniqueInput
+    update: XOR<DailyActivityReportUpdateWithoutCompanyInput, DailyActivityReportUncheckedUpdateWithoutCompanyInput>
+    create: XOR<DailyActivityReportCreateWithoutCompanyInput, DailyActivityReportUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type DailyActivityReportUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: DailyActivityReportWhereUniqueInput
+    data: XOR<DailyActivityReportUpdateWithoutCompanyInput, DailyActivityReportUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type DailyActivityReportUpdateManyWithWhereWithoutCompanyInput = {
+    where: DailyActivityReportScalarWhereInput
+    data: XOR<DailyActivityReportUpdateManyMutationInput, DailyActivityReportUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type DailyActivityReportScalarWhereInput = {
+    AND?: DailyActivityReportScalarWhereInput | DailyActivityReportScalarWhereInput[]
+    OR?: DailyActivityReportScalarWhereInput[]
+    NOT?: DailyActivityReportScalarWhereInput | DailyActivityReportScalarWhereInput[]
+    id?: StringFilter<"DailyActivityReport"> | string
+    companyId?: StringFilter<"DailyActivityReport"> | string
+    employeeId?: StringFilter<"DailyActivityReport"> | string
+    date?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    tasksCompleted?: JsonFilter<"DailyActivityReport">
+    totalHoursWorked?: FloatFilter<"DailyActivityReport"> | number
+    summary?: StringFilter<"DailyActivityReport"> | string
+    challenges?: StringNullableFilter<"DailyActivityReport"> | string | null
+    nextDayPlan?: StringNullableFilter<"DailyActivityReport"> | string | null
+    attachments?: JsonNullableFilter<"DailyActivityReport">
+    status?: StringFilter<"DailyActivityReport"> | string
+    submittedAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    reviewedById?: StringNullableFilter<"DailyActivityReport"> | string | null
+    reviewedByName?: StringNullableFilter<"DailyActivityReport"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DailyActivityReport"> | Date | string | null
+    reviewRemarks?: StringNullableFilter<"DailyActivityReport"> | string | null
+    createdAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+    updatedAt?: DateTimeFilter<"DailyActivityReport"> | Date | string
+  }
+
+  export type CompanyEventUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: CompanyEventWhereUniqueInput
+    update: XOR<CompanyEventUpdateWithoutCompanyInput, CompanyEventUncheckedUpdateWithoutCompanyInput>
+    create: XOR<CompanyEventCreateWithoutCompanyInput, CompanyEventUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type CompanyEventUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: CompanyEventWhereUniqueInput
+    data: XOR<CompanyEventUpdateWithoutCompanyInput, CompanyEventUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type CompanyEventUpdateManyWithWhereWithoutCompanyInput = {
+    where: CompanyEventScalarWhereInput
+    data: XOR<CompanyEventUpdateManyMutationInput, CompanyEventUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type CompanyEventScalarWhereInput = {
+    AND?: CompanyEventScalarWhereInput | CompanyEventScalarWhereInput[]
+    OR?: CompanyEventScalarWhereInput[]
+    NOT?: CompanyEventScalarWhereInput | CompanyEventScalarWhereInput[]
+    id?: StringFilter<"CompanyEvent"> | string
+    companyId?: StringFilter<"CompanyEvent"> | string
+    title?: StringFilter<"CompanyEvent"> | string
+    description?: StringNullableFilter<"CompanyEvent"> | string | null
+    eventType?: StringFilter<"CompanyEvent"> | string
+    eventDate?: DateTimeFilter<"CompanyEvent"> | Date | string
+    startTime?: StringNullableFilter<"CompanyEvent"> | string | null
+    endTime?: StringNullableFilter<"CompanyEvent"> | string | null
+    isAllDay?: BoolFilter<"CompanyEvent"> | boolean
+    venue?: StringNullableFilter<"CompanyEvent"> | string | null
+    targetAudience?: StringFilter<"CompanyEvent"> | string
+    branchId?: StringNullableFilter<"CompanyEvent"> | string | null
+    departmentId?: StringNullableFilter<"CompanyEvent"> | string | null
+    bannerUrl?: StringNullableFilter<"CompanyEvent"> | string | null
+    themeColor?: StringNullableFilter<"CompanyEvent"> | string | null
+    organizer?: StringNullableFilter<"CompanyEvent"> | string | null
+    dressCode?: StringNullableFilter<"CompanyEvent"> | string | null
+    status?: StringFilter<"CompanyEvent"> | string
+    createdById?: StringNullableFilter<"CompanyEvent"> | string | null
+    createdByName?: StringNullableFilter<"CompanyEvent"> | string | null
+    rsvpCount?: IntFilter<"CompanyEvent"> | number
+    createdAt?: DateTimeFilter<"CompanyEvent"> | Date | string
+    updatedAt?: DateTimeFilter<"CompanyEvent"> | Date | string
+  }
+
+  export type EmployeeAchievementUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: EmployeeAchievementWhereUniqueInput
+    update: XOR<EmployeeAchievementUpdateWithoutCompanyInput, EmployeeAchievementUncheckedUpdateWithoutCompanyInput>
+    create: XOR<EmployeeAchievementCreateWithoutCompanyInput, EmployeeAchievementUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type EmployeeAchievementUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: EmployeeAchievementWhereUniqueInput
+    data: XOR<EmployeeAchievementUpdateWithoutCompanyInput, EmployeeAchievementUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type EmployeeAchievementUpdateManyWithWhereWithoutCompanyInput = {
+    where: EmployeeAchievementScalarWhereInput
+    data: XOR<EmployeeAchievementUpdateManyMutationInput, EmployeeAchievementUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type EmployeeAchievementScalarWhereInput = {
+    AND?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
+    OR?: EmployeeAchievementScalarWhereInput[]
+    NOT?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
+    id?: StringFilter<"EmployeeAchievement"> | string
+    companyId?: StringFilter<"EmployeeAchievement"> | string
+    employeeId?: StringFilter<"EmployeeAchievement"> | string
+    employeeCode?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    employeeName?: StringFilter<"EmployeeAchievement"> | string
+    department?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    title?: StringFilter<"EmployeeAchievement"> | string
+    category?: StringFilter<"EmployeeAchievement"> | string
+    description?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    awardDate?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    badgeIcon?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    awardedBy?: StringNullableFilter<"EmployeeAchievement"> | string | null
+    createdAt?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+    updatedAt?: DateTimeFilter<"EmployeeAchievement"> | Date | string
+  }
+
   export type UserCreateWithoutRoleInput = {
     id?: string
     name: string
@@ -48228,6 +55338,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -48258,6 +55372,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -48302,6 +55420,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -48332,6 +55451,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -48353,6 +55474,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -48377,6 +55499,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -48474,6 +55598,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -48504,6 +55632,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -48560,6 +55692,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -48590,6 +55723,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -48611,6 +55746,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -48635,6 +55771,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type AuditLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -48708,6 +55846,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDepartmentsInput = {
@@ -48738,6 +55880,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDepartmentsInput = {
@@ -48758,6 +55904,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -48788,6 +55935,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDepartmentRelInput = {
@@ -48809,6 +55958,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -48833,6 +55983,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDepartmentRelInput = {
@@ -48920,6 +56072,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDepartmentsInput = {
@@ -48950,6 +56106,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutDepartmentRelInput = {
@@ -49012,6 +56172,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeesInput = {
@@ -49042,6 +56206,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeesInput = {
@@ -49097,6 +56265,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49112,6 +56281,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -49139,6 +56309,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutBranchesInput
+    holidays?: HolidayCreateNestedManyWithoutBranchInput
   }
 
   export type BranchUncheckedCreateWithoutEmployeesInput = {
@@ -49157,6 +56328,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    holidays?: HolidayUncheckedCreateNestedManyWithoutBranchInput
   }
 
   export type BranchCreateOrConnectWithoutEmployeesInput = {
@@ -49806,6 +56978,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -49907,6 +57080,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -50001,6 +57175,98 @@ export namespace Prisma {
     create: XOR<EmployeeMasterCreateWithoutEmployeeInput, EmployeeMasterUncheckedCreateWithoutEmployeeInput>
   }
 
+  export type DailyActivityReportCreateWithoutEmployeeInput = {
+    id?: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutDailyActivityReportsInput
+  }
+
+  export type DailyActivityReportUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DailyActivityReportCreateOrConnectWithoutEmployeeInput = {
+    where: DailyActivityReportWhereUniqueInput
+    create: XOR<DailyActivityReportCreateWithoutEmployeeInput, DailyActivityReportUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type DailyActivityReportCreateManyEmployeeInputEnvelope = {
+    data: DailyActivityReportCreateManyEmployeeInput | DailyActivityReportCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EmployeeAchievementCreateWithoutEmployeeInput = {
+    id?: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeeAchievementsInput
+  }
+
+  export type EmployeeAchievementUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeAchievementCreateOrConnectWithoutEmployeeInput = {
+    where: EmployeeAchievementWhereUniqueInput
+    create: XOR<EmployeeAchievementCreateWithoutEmployeeInput, EmployeeAchievementUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeAchievementCreateManyEmployeeInputEnvelope = {
+    data: EmployeeAchievementCreateManyEmployeeInput | EmployeeAchievementCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CompanyUpsertWithoutEmployeesInput = {
     update: XOR<CompanyUpdateWithoutEmployeesInput, CompanyUncheckedUpdateWithoutEmployeesInput>
     create: XOR<CompanyCreateWithoutEmployeesInput, CompanyUncheckedCreateWithoutEmployeesInput>
@@ -50040,6 +57306,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeesInput = {
@@ -50070,6 +57340,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -50137,6 +57411,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50152,6 +57427,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -50185,6 +57461,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutBranchesNestedInput
+    holidays?: HolidayUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutEmployeesInput = {
@@ -50203,6 +57480,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    holidays?: HolidayUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type WorkingSiteUpsertWithoutEmployeesInput = {
@@ -50576,6 +57854,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -50677,6 +57956,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -50766,6 +58046,38 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DailyActivityReportUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: DailyActivityReportWhereUniqueInput
+    update: XOR<DailyActivityReportUpdateWithoutEmployeeInput, DailyActivityReportUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<DailyActivityReportCreateWithoutEmployeeInput, DailyActivityReportUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type DailyActivityReportUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: DailyActivityReportWhereUniqueInput
+    data: XOR<DailyActivityReportUpdateWithoutEmployeeInput, DailyActivityReportUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type DailyActivityReportUpdateManyWithWhereWithoutEmployeeInput = {
+    where: DailyActivityReportScalarWhereInput
+    data: XOR<DailyActivityReportUpdateManyMutationInput, DailyActivityReportUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type EmployeeAchievementUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeAchievementWhereUniqueInput
+    update: XOR<EmployeeAchievementUpdateWithoutEmployeeInput, EmployeeAchievementUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<EmployeeAchievementCreateWithoutEmployeeInput, EmployeeAchievementUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeAchievementUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeAchievementWhereUniqueInput
+    data: XOR<EmployeeAchievementUpdateWithoutEmployeeInput, EmployeeAchievementUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type EmployeeAchievementUpdateManyWithWhereWithoutEmployeeInput = {
+    where: EmployeeAchievementScalarWhereInput
+    data: XOR<EmployeeAchievementUpdateManyMutationInput, EmployeeAchievementUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
   export type CompanyCreateWithoutAttendancesInput = {
     id?: string
     name: string
@@ -50794,6 +58106,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancesInput = {
@@ -50824,6 +58140,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancesInput = {
@@ -50844,6 +58164,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -50874,6 +58195,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancesInput = {
@@ -50896,6 +58219,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -50919,6 +58243,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancesInput = {
@@ -50965,6 +58291,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancesInput = {
@@ -50995,6 +58325,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancesInput = {
@@ -51021,6 +58355,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51051,6 +58386,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancesInput = {
@@ -51073,6 +58410,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51096,6 +58434,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeaveBalancesInput = {
@@ -51126,6 +58466,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveBalancesInput = {
@@ -51156,6 +58500,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveBalancesInput = {
@@ -51176,6 +58524,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -51206,6 +58555,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
@@ -51228,6 +58579,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -51251,6 +58603,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveBalancesInput = {
@@ -51297,6 +58651,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -51327,6 +58685,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveBalancesInput = {
@@ -51353,6 +58715,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51383,6 +58746,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -51405,6 +58770,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51428,6 +58794,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeavesInput = {
@@ -51458,6 +58826,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeavesInput = {
@@ -51488,6 +58860,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeavesInput = {
@@ -51508,6 +58884,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -51538,6 +58915,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
@@ -51560,6 +58939,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -51583,6 +58963,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveRequestsInput = {
@@ -51629,6 +59011,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeavesInput = {
@@ -51659,6 +59045,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveRequestsInput = {
@@ -51685,6 +59075,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51715,6 +59106,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -51737,6 +59130,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -51760,6 +59154,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutPayslipsInput = {
@@ -51790,6 +59186,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPayslipsInput = {
@@ -51820,6 +59220,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPayslipsInput = {
@@ -51840,6 +59244,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -51870,6 +59275,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayslipsInput = {
@@ -51892,6 +59299,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -51915,6 +59323,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayslipsInput = {
@@ -51987,6 +59397,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPayslipsInput = {
@@ -52017,6 +59431,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPayslipsInput = {
@@ -52043,6 +59461,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52073,6 +59492,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
@@ -52095,6 +59516,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52118,6 +59540,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutPayslipInput = {
@@ -52176,6 +59600,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructuresInput = {
@@ -52206,6 +59634,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructuresInput = {
@@ -52226,6 +59658,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -52256,6 +59689,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryStructureInput = {
@@ -52278,6 +59713,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -52301,6 +59737,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryStructureInput = {
@@ -52347,6 +59785,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructuresInput = {
@@ -52377,6 +59819,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureInput = {
@@ -52403,6 +59849,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52433,6 +59880,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryStructureInput = {
@@ -52455,6 +59904,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52478,6 +59928,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLoansInput = {
@@ -52508,6 +59960,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLoansInput = {
@@ -52538,6 +59994,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLoansInput = {
@@ -52558,6 +60018,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -52588,6 +60049,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLoansInput = {
@@ -52610,6 +60073,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -52633,6 +60097,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLoansInput = {
@@ -52705,6 +60171,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLoansInput = {
@@ -52735,6 +60205,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLoansInput = {
@@ -52761,6 +60235,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52791,6 +60266,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLoansInput = {
@@ -52813,6 +60290,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -52836,6 +60314,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutLoanInput = {
@@ -53122,6 +60602,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobsInput = {
@@ -53152,6 +60636,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobsInput = {
@@ -53244,6 +60732,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobsInput = {
@@ -53274,6 +60766,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithWhereUniqueWithoutJobOpeningInput = {
@@ -53320,6 +60816,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidatesInput = {
@@ -53350,6 +60850,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidatesInput = {
@@ -53431,6 +60935,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidatesInput = {
@@ -53461,6 +60969,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobOpeningUpsertWithoutCandidatesInput = {
@@ -53532,6 +61044,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutExpensesInput = {
@@ -53562,6 +61078,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutExpensesInput = {
@@ -53582,6 +61102,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -53612,6 +61133,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutExpensesInput = {
@@ -53634,6 +61157,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -53657,6 +61181,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutExpensesInput = {
@@ -53703,6 +61229,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutExpensesInput = {
@@ -53733,6 +61263,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutExpensesInput = {
@@ -53759,6 +61293,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53789,6 +61324,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutExpensesInput = {
@@ -53811,6 +61348,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -53834,6 +61372,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutAssetsInput = {
@@ -53864,6 +61404,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAssetsInput = {
@@ -53894,6 +61438,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAssetsInput = {
@@ -53914,6 +61462,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -53944,6 +61493,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssetsInput = {
@@ -53966,6 +61517,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -53989,6 +61541,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssetsInput = {
@@ -54035,6 +61589,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAssetsInput = {
@@ -54065,6 +61623,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssetsInput = {
@@ -54091,6 +61653,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54121,6 +61684,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssetsInput = {
@@ -54143,6 +61708,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54166,6 +61732,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutTasksInput = {
@@ -54196,6 +61764,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutTasksInput = {
@@ -54226,6 +61798,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutTasksInput = {
@@ -54246,6 +61822,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -54276,6 +61853,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedTasksInput = {
@@ -54298,6 +61877,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -54321,6 +61901,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedTasksInput = {
@@ -54393,6 +61975,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutTasksInput = {
@@ -54423,6 +62009,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssignedTasksInput = {
@@ -54449,6 +62039,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54479,6 +62070,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedTasksInput = {
@@ -54501,6 +62094,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -54524,6 +62118,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type SubtaskUpsertWithWhereUniqueWithoutTaskInput = {
@@ -54670,6 +62266,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAuditLogsInput = {
@@ -54700,6 +62300,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAuditLogsInput = {
@@ -54787,6 +62391,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAuditLogsInput = {
@@ -54817,6 +62425,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutAuditLogsInput = {
@@ -54894,6 +62506,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBranchesInput = {
@@ -54924,6 +62540,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBranchesInput = {
@@ -54944,6 +62564,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -54974,6 +62595,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBranchRelInput = {
@@ -54995,6 +62618,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -55019,6 +62643,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBranchRelInput = {
@@ -55028,6 +62654,46 @@ export namespace Prisma {
 
   export type EmployeeCreateManyBranchRelInputEnvelope = {
     data: EmployeeCreateManyBranchRelInput | EmployeeCreateManyBranchRelInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type HolidayCreateWithoutBranchInput = {
+    id?: string
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutHolidaysInput
+  }
+
+  export type HolidayUncheckedCreateWithoutBranchInput = {
+    id?: string
+    companyId: string
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type HolidayCreateOrConnectWithoutBranchInput = {
+    where: HolidayWhereUniqueInput
+    create: XOR<HolidayCreateWithoutBranchInput, HolidayUncheckedCreateWithoutBranchInput>
+  }
+
+  export type HolidayCreateManyBranchInputEnvelope = {
+    data: HolidayCreateManyBranchInput | HolidayCreateManyBranchInput[]
     skipDuplicates?: boolean
   }
 
@@ -55070,6 +62736,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBranchesInput = {
@@ -55100,6 +62770,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutBranchRelInput = {
@@ -55116,6 +62790,22 @@ export namespace Prisma {
   export type EmployeeUpdateManyWithWhereWithoutBranchRelInput = {
     where: EmployeeScalarWhereInput
     data: XOR<EmployeeUpdateManyMutationInput, EmployeeUncheckedUpdateManyWithoutBranchRelInput>
+  }
+
+  export type HolidayUpsertWithWhereUniqueWithoutBranchInput = {
+    where: HolidayWhereUniqueInput
+    update: XOR<HolidayUpdateWithoutBranchInput, HolidayUncheckedUpdateWithoutBranchInput>
+    create: XOR<HolidayCreateWithoutBranchInput, HolidayUncheckedCreateWithoutBranchInput>
+  }
+
+  export type HolidayUpdateWithWhereUniqueWithoutBranchInput = {
+    where: HolidayWhereUniqueInput
+    data: XOR<HolidayUpdateWithoutBranchInput, HolidayUncheckedUpdateWithoutBranchInput>
+  }
+
+  export type HolidayUpdateManyWithWhereWithoutBranchInput = {
+    where: HolidayScalarWhereInput
+    data: XOR<HolidayUpdateManyMutationInput, HolidayUncheckedUpdateManyWithoutBranchInput>
   }
 
   export type CompanyCreateWithoutWorkingSitesInput = {
@@ -55146,6 +62836,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutWorkingSitesInput = {
@@ -55176,6 +62870,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutWorkingSitesInput = {
@@ -55196,6 +62894,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -55226,6 +62925,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutWorkingSiteRelInput = {
@@ -55247,6 +62948,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -55271,6 +62973,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutWorkingSiteRelInput = {
@@ -55322,6 +63026,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutWorkingSitesInput = {
@@ -55352,6 +63060,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutWorkingSiteRelInput = {
@@ -55398,6 +63110,10 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDesignationsInput = {
@@ -55428,6 +63144,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDesignationsInput = {
@@ -55442,6 +63162,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -55457,6 +63178,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -55481,6 +63203,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -55511,6 +63234,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDesignationRelInput = {
@@ -55532,6 +63257,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -55556,6 +63282,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDesignationRelInput = {
@@ -55607,6 +63335,10 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDesignationsInput = {
@@ -55637,6 +63369,10 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type DepartmentUpsertWithoutDesignationsInput = {
@@ -55657,6 +63393,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -55672,6 +63409,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -55722,6 +63460,10 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -55752,6 +63494,10 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -55772,6 +63518,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -55802,6 +63549,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDocumentsInput = {
@@ -55824,6 +63573,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -55847,6 +63597,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDocumentsInput = {
@@ -55893,6 +63645,10 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -55923,6 +63679,10 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDocumentsInput = {
@@ -55949,6 +63709,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -55979,6 +63740,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDocumentsInput = {
@@ -56001,6 +63764,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56024,6 +63788,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLifecycleEventsInput = {
@@ -56054,6 +63820,10 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLifecycleEventsInput = {
@@ -56084,6 +63854,10 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLifecycleEventsInput = {
@@ -56104,6 +63878,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -56134,6 +63909,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLifecycleEventsInput = {
@@ -56156,6 +63933,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -56179,6 +63957,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLifecycleEventsInput = {
@@ -56225,6 +64005,10 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -56255,6 +64039,10 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLifecycleEventsInput = {
@@ -56281,6 +64069,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56311,6 +64100,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -56333,6 +64124,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56356,6 +64148,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type UserCreateWithoutPreferenceInput = {
@@ -56474,6 +64268,10 @@ export namespace Prisma {
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutShiftsInput = {
@@ -56504,6 +64302,10 @@ export namespace Prisma {
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutShiftsInput = {
@@ -56524,6 +64326,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -56554,6 +64357,8 @@ export namespace Prisma {
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutShiftRelInput = {
@@ -56575,6 +64380,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -56599,6 +64405,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutShiftRelInput = {
@@ -56650,6 +64458,10 @@ export namespace Prisma {
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutShiftsInput = {
@@ -56680,6 +64492,10 @@ export namespace Prisma {
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutShiftRelInput = {
@@ -56711,6 +64527,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -56741,6 +64558,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutMasterInput = {
@@ -56763,6 +64582,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -56786,6 +64606,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutMasterInput = {
@@ -56817,6 +64639,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56847,6 +64670,8 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutMasterInput = {
@@ -56869,6 +64694,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56892,6 +64718,1124 @@ export namespace Prisma {
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutHolidaysInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutHolidaysInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutHolidaysInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutHolidaysInput, CompanyUncheckedCreateWithoutHolidaysInput>
+  }
+
+  export type BranchCreateWithoutHolidaysInput = {
+    id?: string
+    code: string
+    name: string
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    country?: string
+    timezone?: string
+    geofenceLat?: number | null
+    geofenceLng?: number | null
+    geofenceRadius?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBranchesInput
+    employees?: EmployeeCreateNestedManyWithoutBranchRelInput
+  }
+
+  export type BranchUncheckedCreateWithoutHolidaysInput = {
+    id?: string
+    companyId: string
+    code: string
+    name: string
+    address?: string | null
+    city?: string | null
+    state?: string | null
+    country?: string
+    timezone?: string
+    geofenceLat?: number | null
+    geofenceLng?: number | null
+    geofenceRadius?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employees?: EmployeeUncheckedCreateNestedManyWithoutBranchRelInput
+  }
+
+  export type BranchCreateOrConnectWithoutHolidaysInput = {
+    where: BranchWhereUniqueInput
+    create: XOR<BranchCreateWithoutHolidaysInput, BranchUncheckedCreateWithoutHolidaysInput>
+  }
+
+  export type CompanyUpsertWithoutHolidaysInput = {
+    update: XOR<CompanyUpdateWithoutHolidaysInput, CompanyUncheckedUpdateWithoutHolidaysInput>
+    create: XOR<CompanyCreateWithoutHolidaysInput, CompanyUncheckedCreateWithoutHolidaysInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutHolidaysInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutHolidaysInput, CompanyUncheckedUpdateWithoutHolidaysInput>
+  }
+
+  export type CompanyUpdateWithoutHolidaysInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutHolidaysInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type BranchUpsertWithoutHolidaysInput = {
+    update: XOR<BranchUpdateWithoutHolidaysInput, BranchUncheckedUpdateWithoutHolidaysInput>
+    create: XOR<BranchCreateWithoutHolidaysInput, BranchUncheckedCreateWithoutHolidaysInput>
+    where?: BranchWhereInput
+  }
+
+  export type BranchUpdateToOneWithWhereWithoutHolidaysInput = {
+    where?: BranchWhereInput
+    data: XOR<BranchUpdateWithoutHolidaysInput, BranchUncheckedUpdateWithoutHolidaysInput>
+  }
+
+  export type BranchUpdateWithoutHolidaysInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    geofenceLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    geofenceRadius?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBranchesNestedInput
+    employees?: EmployeeUpdateManyWithoutBranchRelNestedInput
+  }
+
+  export type BranchUncheckedUpdateWithoutHolidaysInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    state?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    geofenceLat?: NullableFloatFieldUpdateOperationsInput | number | null
+    geofenceLng?: NullableFloatFieldUpdateOperationsInput | number | null
+    geofenceRadius?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employees?: EmployeeUncheckedUpdateManyWithoutBranchRelNestedInput
+  }
+
+  export type CompanyCreateWithoutDailyActivityReportsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutDailyActivityReportsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutDailyActivityReportsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutDailyActivityReportsInput, CompanyUncheckedCreateWithoutDailyActivityReportsInput>
+  }
+
+  export type EmployeeCreateWithoutDailyActivityReportsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutDailyActivityReportsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutDailyActivityReportsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutDailyActivityReportsInput, EmployeeUncheckedCreateWithoutDailyActivityReportsInput>
+  }
+
+  export type CompanyUpsertWithoutDailyActivityReportsInput = {
+    update: XOR<CompanyUpdateWithoutDailyActivityReportsInput, CompanyUncheckedUpdateWithoutDailyActivityReportsInput>
+    create: XOR<CompanyCreateWithoutDailyActivityReportsInput, CompanyUncheckedCreateWithoutDailyActivityReportsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutDailyActivityReportsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutDailyActivityReportsInput, CompanyUncheckedUpdateWithoutDailyActivityReportsInput>
+  }
+
+  export type CompanyUpdateWithoutDailyActivityReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutDailyActivityReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutDailyActivityReportsInput = {
+    update: XOR<EmployeeUpdateWithoutDailyActivityReportsInput, EmployeeUncheckedUpdateWithoutDailyActivityReportsInput>
+    create: XOR<EmployeeCreateWithoutDailyActivityReportsInput, EmployeeUncheckedCreateWithoutDailyActivityReportsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutDailyActivityReportsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutDailyActivityReportsInput, EmployeeUncheckedUpdateWithoutDailyActivityReportsInput>
+  }
+
+  export type EmployeeUpdateWithoutDailyActivityReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutDailyActivityReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutCompanyEventsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutCompanyEventsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutCompanyEventsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutCompanyEventsInput, CompanyUncheckedCreateWithoutCompanyEventsInput>
+  }
+
+  export type CompanyUpsertWithoutCompanyEventsInput = {
+    update: XOR<CompanyUpdateWithoutCompanyEventsInput, CompanyUncheckedUpdateWithoutCompanyEventsInput>
+    create: XOR<CompanyCreateWithoutCompanyEventsInput, CompanyUncheckedCreateWithoutCompanyEventsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutCompanyEventsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutCompanyEventsInput, CompanyUncheckedUpdateWithoutCompanyEventsInput>
+  }
+
+  export type CompanyUpdateWithoutCompanyEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutCompanyEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyCreateWithoutEmployeeAchievementsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutEmployeeAchievementsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutEmployeeAchievementsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutEmployeeAchievementsInput, CompanyUncheckedCreateWithoutEmployeeAchievementsInput>
+  }
+
+  export type EmployeeCreateWithoutAchievementsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutAchievementsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutAchievementsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutAchievementsInput, EmployeeUncheckedCreateWithoutAchievementsInput>
+  }
+
+  export type CompanyUpsertWithoutEmployeeAchievementsInput = {
+    update: XOR<CompanyUpdateWithoutEmployeeAchievementsInput, CompanyUncheckedUpdateWithoutEmployeeAchievementsInput>
+    create: XOR<CompanyCreateWithoutEmployeeAchievementsInput, CompanyUncheckedCreateWithoutEmployeeAchievementsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutEmployeeAchievementsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutEmployeeAchievementsInput, CompanyUncheckedUpdateWithoutEmployeeAchievementsInput>
+  }
+
+  export type CompanyUpdateWithoutEmployeeAchievementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutEmployeeAchievementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutAchievementsInput = {
+    update: XOR<EmployeeUpdateWithoutAchievementsInput, EmployeeUncheckedUpdateWithoutAchievementsInput>
+    create: XOR<EmployeeCreateWithoutAchievementsInput, EmployeeUncheckedCreateWithoutAchievementsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutAchievementsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutAchievementsInput, EmployeeUncheckedUpdateWithoutAchievementsInput>
+  }
+
+  export type EmployeeUpdateWithoutAchievementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutAchievementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type UserCreateManyCompanyInput = {
@@ -56928,6 +65872,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -56949,6 +65894,7 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
+    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -57262,6 +66208,82 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type HolidayCreateManyCompanyInput = {
+    id?: string
+    branchId?: string | null
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DailyActivityReportCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompanyEventCreateManyCompanyInput = {
+    id?: string
+    title: string
+    description?: string | null
+    eventType?: string
+    eventDate: Date | string
+    startTime?: string | null
+    endTime?: string | null
+    isAllDay?: boolean
+    venue?: string | null
+    targetAudience?: string
+    branchId?: string | null
+    departmentId?: string | null
+    bannerUrl?: string | null
+    themeColor?: string | null
+    organizer?: string | null
+    dressCode?: string | null
+    status?: string
+    createdById?: string | null
+    createdByName?: string | null
+    rsvpCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeAchievementCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type UserUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -57326,6 +66348,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57356,6 +66379,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCompanyInput = {
@@ -57377,6 +66402,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57401,6 +66427,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutCompanyInput = {
@@ -57422,6 +66450,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57443,6 +66472,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -57457,6 +66487,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -57471,6 +66502,7 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
+    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -58169,6 +67201,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employees?: EmployeeUpdateManyWithoutBranchRelNestedInput
+    holidays?: HolidayUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateWithoutCompanyInput = {
@@ -58187,6 +67220,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employees?: EmployeeUncheckedUpdateManyWithoutBranchRelNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutBranchNestedInput
   }
 
   export type BranchUncheckedUpdateManyWithoutCompanyInput = {
@@ -58416,6 +67450,234 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type HolidayUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    branch?: BranchUpdateOneWithoutHolidaysNestedInput
+  }
+
+  export type HolidayUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HolidayUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DailyActivityReportUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutDailyActivityReportsNestedInput
+  }
+
+  export type DailyActivityReportUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DailyActivityReportUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyEventUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: StringFieldUpdateOperationsInput | string
+    eventDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    isAllDay?: BoolFieldUpdateOperationsInput | boolean
+    venue?: NullableStringFieldUpdateOperationsInput | string | null
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    organizer?: NullableStringFieldUpdateOperationsInput | string | null
+    dressCode?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rsvpCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyEventUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: StringFieldUpdateOperationsInput | string
+    eventDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    isAllDay?: BoolFieldUpdateOperationsInput | boolean
+    venue?: NullableStringFieldUpdateOperationsInput | string | null
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    organizer?: NullableStringFieldUpdateOperationsInput | string | null
+    dressCode?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rsvpCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyEventUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    eventType?: StringFieldUpdateOperationsInput | string
+    eventDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    startTime?: NullableStringFieldUpdateOperationsInput | string | null
+    endTime?: NullableStringFieldUpdateOperationsInput | string | null
+    isAllDay?: BoolFieldUpdateOperationsInput | boolean
+    venue?: NullableStringFieldUpdateOperationsInput | string | null
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    bannerUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    themeColor?: NullableStringFieldUpdateOperationsInput | string | null
+    organizer?: NullableStringFieldUpdateOperationsInput | string | null
+    dressCode?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rsvpCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeAchievementUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutAchievementsNestedInput
+  }
+
+  export type EmployeeAchievementUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeAchievementUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyRoleInput = {
     id?: string
     companyId: string
@@ -58541,6 +67803,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -58580,6 +67843,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -58610,6 +67874,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDepartmentRelInput = {
@@ -58631,6 +67897,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -58655,6 +67922,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDepartmentRelInput = {
@@ -58676,6 +67945,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -58906,6 +68176,42 @@ export namespace Prisma {
     reason?: string | null
     approvedById?: string | null
     createdAt?: Date | string
+  }
+
+  export type DailyActivityReportCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    date: Date | string
+    tasksCompleted: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: number
+    summary: string
+    challenges?: string | null
+    nextDayPlan?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: string
+    submittedAt?: Date | string
+    reviewedById?: string | null
+    reviewedByName?: string | null
+    reviewedAt?: Date | string | null
+    reviewRemarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EmployeeAchievementCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    employeeCode?: string | null
+    employeeName: string
+    department?: string | null
+    title: string
+    category?: string
+    description?: string | null
+    awardDate: Date | string
+    badgeIcon?: string | null
+    awardedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type AttendanceUpdateWithoutEmployeeInput = {
@@ -59454,6 +68760,114 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DailyActivityReportUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutDailyActivityReportsNestedInput
+  }
+
+  export type DailyActivityReportUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DailyActivityReportUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    tasksCompleted?: JsonNullValueInput | InputJsonValue
+    totalHoursWorked?: FloatFieldUpdateOperationsInput | number
+    summary?: StringFieldUpdateOperationsInput | string
+    challenges?: NullableStringFieldUpdateOperationsInput | string | null
+    nextDayPlan?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    submittedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeAchievementUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeeAchievementsNestedInput
+  }
+
+  export type EmployeeAchievementUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeAchievementUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeName?: StringFieldUpdateOperationsInput | string
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    awardDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    badgeIcon?: NullableStringFieldUpdateOperationsInput | string | null
+    awardedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type LoanRepaymentCreateManyPayslipInput = {
     id?: string
     loanId: string
@@ -59641,6 +69055,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -59651,6 +69066,21 @@ export namespace Prisma {
     kycStatus?: string
     kycVerifiedAt?: Date | string | null
     kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type HolidayCreateManyBranchInput = {
+    id?: string
+    companyId: string
+    branchName?: string | null
+    name: string
+    date: Date | string
+    dayOfWeek?: string | null
+    type?: string
+    description?: string | null
+    year?: number
+    status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -59668,6 +69098,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59698,6 +69129,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBranchRelInput = {
@@ -59719,6 +69152,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59743,6 +69177,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutBranchRelInput = {
@@ -59764,6 +69200,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59774,6 +69211,51 @@ export namespace Prisma {
     kycStatus?: StringFieldUpdateOperationsInput | string
     kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HolidayUpdateWithoutBranchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutHolidaysNestedInput
+  }
+
+  export type HolidayUncheckedUpdateWithoutBranchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HolidayUncheckedUpdateManyWithoutBranchInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    branchName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    dayOfWeek?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    year?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -59797,6 +69279,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -59824,6 +69307,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59854,6 +69338,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutWorkingSiteRelInput = {
@@ -59875,6 +69361,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59899,6 +69386,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutWorkingSiteRelInput = {
@@ -59920,6 +69409,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59953,6 +69443,7 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -59980,6 +69471,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60010,6 +69502,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDesignationRelInput = {
@@ -60031,6 +69525,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60055,6 +69550,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDesignationRelInput = {
@@ -60076,6 +69573,7 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60109,6 +69607,7 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
+    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -60136,6 +69635,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60166,6 +69666,8 @@ export namespace Prisma {
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutShiftRelInput = {
@@ -60187,6 +69689,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60211,6 +69714,8 @@ export namespace Prisma {
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutShiftRelInput = {
@@ -60232,6 +69737,7 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60411,6 +69917,22 @@ export namespace Prisma {
      * @deprecated Use EmployeeMasterDefaultArgs instead
      */
     export type EmployeeMasterArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = EmployeeMasterDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use HolidayDefaultArgs instead
+     */
+    export type HolidayArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = HolidayDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use DailyActivityReportDefaultArgs instead
+     */
+    export type DailyActivityReportArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = DailyActivityReportDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use CompanyEventDefaultArgs instead
+     */
+    export type CompanyEventArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = CompanyEventDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use EmployeeAchievementDefaultArgs instead
+     */
+    export type EmployeeAchievementArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = EmployeeAchievementDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

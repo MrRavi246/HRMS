@@ -28,6 +28,7 @@ import {
   GitFork,
   Lock,
   Key,
+  Smartphone,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
@@ -309,6 +310,16 @@ export const AdminDashboard: React.FC = () => {
                 <GitFork className="w-3.5 h-3.5 text-[#65A30D]" />
                 <span>Hierarchy Tree ↗</span>
               </button>
+              {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                <button
+                  onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+                  className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#111214] text-[#A3E635] hover:bg-slate-800 flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+                  title="Add employee via UI form or bulk Excel upload"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>+ Add Employee</span>
+                </button>
+              )}
             </>
           )}
         </div>
@@ -386,6 +397,17 @@ export const AdminDashboard: React.FC = () => {
               >
                 <RefreshCw className={`w-3.5 h-3.5 mr-1 ${isLoading ? 'animate-spin' : ''}`} /> Refresh
               </Button>
+
+              {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                <button
+                  onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+                  className="py-2 px-3.5 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
+                  title="Add employee via UI form or bulk Excel upload"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
+                  <span>+ Add Employee</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -477,6 +499,40 @@ export const AdminDashboard: React.FC = () => {
                       >
                         <Key className="w-3.5 h-3.5" />
                         <span>Rights</span>
+                      </button>
+                    )}
+                    {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                      <button
+                        onClick={async () => {
+                          try {
+                            const newStatus = !emp.allowMobilePunch;
+                            setEmployees((prev) =>
+                              prev.map((e) => (e.id === emp.id ? { ...e, allowMobilePunch: newStatus } : e))
+                            );
+                            await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
+                            showToast(
+                              newStatus
+                                ? `TopCrane mobile check-in authorized for ${emp.name}`
+                                : `TopCrane mobile check-in revoked for ${emp.name}`
+                            );
+                          } catch (err: any) {
+                            showToast(err.message || 'Failed to update mobile permission');
+                            fetchEmployees();
+                          }
+                        }}
+                        className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer active:scale-95 ${
+                          emp.allowMobilePunch
+                            ? 'bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-700 border-emerald-200 hover:border-rose-200'
+                            : 'bg-slate-100 hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border-slate-200 hover:border-emerald-200'
+                        }`}
+                        title={
+                          emp.allowMobilePunch
+                            ? `TopCrane mobile check-in is ACTIVE for ${emp.name}. Click to revoke.`
+                            : `TopCrane mobile check-in is LOCKED for ${emp.name}. Click to authorize.`
+                        }
+                      >
+                        <Smartphone className="w-3.5 h-3.5" />
+                        <span>{emp.allowMobilePunch ? 'Mobile: On' : 'Mobile: Off'}</span>
                       </button>
                     )}
                     {canViewEmployeeProfile(currentUser, emp) ? (

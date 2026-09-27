@@ -24,6 +24,7 @@ export declare class AuthService {
             reportingManager: string;
             joiningDate: string;
             shift: string;
+            allowMobilePunch: boolean;
             company: {
                 id: string;
                 name: string;
@@ -44,6 +45,7 @@ export declare class AuthService {
         reportingManager: string;
         joiningDate: string;
         shift: string;
+        allowMobilePunch: boolean;
         company: {
             id: string;
             name: string;
@@ -67,6 +69,7 @@ export declare class AuthService {
         reportingManager: string;
         joiningDate: string;
         shift: string;
+        allowMobilePunch: boolean;
         company: {
             id: string;
             name: string;

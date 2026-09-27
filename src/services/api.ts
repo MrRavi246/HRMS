@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics } from '../types/hrms';
+import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem } from '../types/hrms';
 
 // In production, default to relative '/api/v1' to work seamlessly across domains (e.g. https://cmkhr.com)
 export const API_BASE_URL =
@@ -71,6 +71,7 @@ export interface BackendEmployee {
   shift: string;
   shiftId?: string;
   status: string;
+  allowMobilePunch?: boolean;
   role: string;
   workingSite?: string;
   workingSiteId?: string;
@@ -220,6 +221,7 @@ export const adminService = {
     designation?: string;
     branch?: string;
     reporting_manager?: string;
+    allowMobilePunch?: boolean;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/admin/users', payload);
     return response.data;
@@ -285,6 +287,76 @@ export const adminService = {
 
   async updateSettings(payload: any): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/admin/settings', payload);
+    return response.data;
+  },
+
+  // Multi-campus Branch Management
+  async getBranches(): Promise<ApiResponse<BranchItem[]>> {
+    const response = await api.get<ApiResponse<BranchItem[]>>('/admin/branches');
+    return response.data;
+  },
+
+  async createBranch(payload: {
+    code: string;
+    name: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    timezone?: string;
+    geofenceLat?: number;
+    geofenceLng?: number;
+    geofenceRadius?: number;
+  }): Promise<ApiResponse<BranchItem>> {
+    const response = await api.post<ApiResponse<BranchItem>>('/admin/branches', payload);
+    return response.data;
+  },
+
+  async deleteBranch(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/admin/branches/${id}`);
+    return response.data;
+  },
+
+  async getBranchEmployees(branchId: string): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>(`/admin/branches/${branchId}/employees`);
+    return response.data;
+  },
+};
+
+export const holidayService = {
+  async getHolidays(params?: {
+    branchId?: string;
+    year?: number;
+  }): Promise<ApiResponse<HolidayItem[]>> {
+    const response = await api.get<ApiResponse<HolidayItem[]>>('/holidays', { params });
+    return response.data;
+  },
+
+  async createHoliday(payload: {
+    name: string;
+    date: string;
+    type?: string;
+    description?: string;
+    branchId?: string | null;
+    branchName?: string;
+    year?: number;
+  }): Promise<ApiResponse<HolidayItem>> {
+    const response = await api.post<ApiResponse<HolidayItem>>('/holidays', payload);
+    return response.data;
+  },
+
+  async deleteHoliday(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/holidays/${id}`);
+    return response.data;
+  },
+
+  async bulkImportHolidays(
+    rows: Array<{ date: string; name: string; type?: string; description?: string; branch?: string }>,
+    branchId?: string
+  ): Promise<ApiResponse<{ createdCount: number }>> {
+    const response = await api.post<ApiResponse<{ createdCount: number }>>('/holidays/bulk', {
+      rows,
+      branchId,
+    });
     return response.data;
   },
 };
@@ -865,6 +937,124 @@ export const employeeMasterService = {
       `/employee-masters/${encodeURIComponent(idOrCode)}/remind`,
       { note }
     );
+    return response.data;
+  },
+};
+
+export const darApi = {
+  async submitDAR(payload: any): Promise<ApiResponse<DailyActivityReport>> {
+    const response = await api.post<ApiResponse<DailyActivityReport>>('/dar/submit', payload);
+    return response.data;
+  },
+
+  async getDARs(params?: { date?: string; department?: string; employeeId?: string; status?: string }): Promise<ApiResponse<DailyActivityReport[]>> {
+    const response = await api.get<ApiResponse<DailyActivityReport[]>>('/dar', { params });
+    return response.data;
+  },
+
+  async getPendingDARs(date?: string, department?: string): Promise<ApiResponse<PendingDARRecord[]>> {
+    const response = await api.get<ApiResponse<PendingDARRecord[]>>('/dar/pending', { params: { date, department } });
+    return response.data;
+  },
+
+  async getDARSummary(date?: string): Promise<ApiResponse<DARSummaryMetrics>> {
+    const response = await api.get<ApiResponse<DARSummaryMetrics>>('/dar/summary', { params: { date } });
+    return response.data;
+  },
+
+  async reviewDAR(id: string, payload: { status?: string; remarks?: string }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/dar/${id}/review`, payload);
+    return response.data;
+  },
+
+  async sendReminder(employeeId: string, date?: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/dar/remind', { employeeId, date });
+    return response.data;
+  },
+};
+
+export const eventService = {
+  async getEvents(params?: { eventType?: string; status?: string; search?: string }): Promise<ApiResponse<CompanyEvent[]>> {
+    const response = await api.get<ApiResponse<CompanyEvent[]>>('/events', { params });
+    return response.data;
+  },
+
+  async createEvent(payload: Partial<CompanyEvent>): Promise<ApiResponse<CompanyEvent>> {
+    const response = await api.post<ApiResponse<CompanyEvent>>('/events', payload);
+    return response.data;
+  },
+
+  async updateEvent(id: string, payload: Partial<CompanyEvent>): Promise<ApiResponse<CompanyEvent>> {
+    const response = await api.put<ApiResponse<CompanyEvent>>(`/events/${id}`, payload);
+    return response.data;
+  },
+
+  async deleteEvent(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/events/${id}`);
+    return response.data;
+  },
+
+  async rsvpEvent(id: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/events/${id}/rsvp`);
+    return response.data;
+  },
+
+  async getCelebrationsSummary(): Promise<ApiResponse<CelebrationsSummary>> {
+    const response = await api.get<ApiResponse<CelebrationsSummary>>('/events/celebrations/summary');
+    return response.data;
+  },
+
+  async getAchievements(params?: { employeeId?: string; category?: string }): Promise<ApiResponse<EmployeeAchievement[]>> {
+    const response = await api.get<ApiResponse<EmployeeAchievement[]>>('/events/achievements', { params });
+    return response.data;
+  },
+
+  async createAchievement(payload: Partial<EmployeeAchievement>): Promise<ApiResponse<EmployeeAchievement>> {
+    const response = await api.post<ApiResponse<EmployeeAchievement>>('/events/achievements', payload);
+    return response.data;
+  },
+};
+
+export const personalTodoService = {
+  async getTodos(params?: { status?: string; category?: string; priority?: string }): Promise<ApiResponse<PersonalTodoItem[]>> {
+    const response = await api.get<ApiResponse<PersonalTodoItem[]>>('/personal-todos', { params });
+    return response.data;
+  },
+
+  async createTodo(payload: {
+    title: string;
+    description?: string;
+    category?: string;
+    priority?: string;
+    dueDate?: string;
+    dueTime?: string;
+  }): Promise<ApiResponse<PersonalTodoItem>> {
+    const response = await api.post<ApiResponse<PersonalTodoItem>>('/personal-todos', payload);
+    return response.data;
+  },
+
+  async updateTodo(id: string, payload: Partial<PersonalTodoItem>): Promise<ApiResponse<PersonalTodoItem>> {
+    const response = await api.patch<ApiResponse<PersonalTodoItem>>(`/personal-todos/${id}`, payload);
+    return response.data;
+  },
+
+  async toggleTodo(id: string): Promise<ApiResponse<PersonalTodoItem>> {
+    const response = await api.patch<ApiResponse<PersonalTodoItem>>(`/personal-todos/${id}/toggle`);
+    return response.data;
+  },
+
+  async deleteTodo(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/personal-todos/${id}`);
+    return response.data;
+  },
+
+  async clearCompleted(): Promise<ApiResponse<{ deletedCount: number }>> {
+    const response = await api.post<ApiResponse<{ deletedCount: number }>>('/personal-todos/clear-completed');
+    return response.data;
+  },
+
+  async reorderTodos(items: { id: string; order: number }[]): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/personal-todos/reorder', { items });
     return response.data;
   },
 };

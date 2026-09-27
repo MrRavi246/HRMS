@@ -9,6 +9,7 @@ export declare const createUserSchema: z.ZodObject<{
     designation: z.ZodOptional<z.ZodString>;
     branch: z.ZodOptional<z.ZodString>;
     reporting_manager: z.ZodOptional<z.ZodString>;
+    allowMobilePunch: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     name: string;
     email: string;
@@ -18,6 +19,7 @@ export declare const createUserSchema: z.ZodObject<{
     department?: string | undefined;
     designation?: string | undefined;
     branch?: string | undefined;
+    allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;
 }, {
     name: string;
@@ -28,5 +30,6 @@ export declare const createUserSchema: z.ZodObject<{
     department?: string | undefined;
     designation?: string | undefined;
     branch?: string | undefined;
+    allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;
 }>;

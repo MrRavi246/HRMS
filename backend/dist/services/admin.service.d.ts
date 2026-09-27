@@ -26,6 +26,7 @@ export declare class AdminService {
         designation?: string;
         branch?: string;
         reporting_manager?: string;
+        allowMobilePunch?: boolean;
     }, adminUser: {
         id: string;
         email: string;
@@ -70,6 +71,7 @@ export declare class AdminService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
+            allowMobilePunch: boolean;
             panNumber: string | null;
             aadharNumber: string | null;
             uanNumber: string | null;
@@ -94,6 +96,7 @@ export declare class AdminService {
         branch?: string;
         reporting_manager?: string;
         employee_code?: string;
+        allowMobilePunch?: boolean;
     }>, adminUser: {
         id: string;
         email: string;
@@ -131,6 +134,7 @@ export declare class AdminService {
         hodName: string | null;
         hodDesignation: string | null;
         membersCount: number;
+        budget: string | null;
     }>;
     static toggleUserStatus(companyId: string, targetUserId: string, adminUserId: string, meta: {
         ipAddress?: string;
@@ -243,6 +247,7 @@ export declare class AdminService {
         geofenceRadius: number;
         status: string;
         employeeCount: number;
+        holidayCount: number;
         createdAt: string;
     }[]>;
     static createBranch(companyId: string, payload: {
@@ -272,6 +277,27 @@ export declare class AdminService {
         geofenceLng: number | null;
         geofenceRadius: number;
     }>;
+    static deleteBranch(companyId: string, branchId: string): Promise<{
+        success: boolean;
+        message: string;
+    }>;
+    static getBranchEmployees(companyId: string, branchId: string): Promise<{
+        id: string;
+        employee_code: string;
+        name: string;
+        email: string;
+        avatar: string;
+        department: string;
+        designation: string;
+        branch: string;
+        branchId: string;
+        phone: string;
+        shift: string;
+        status: string;
+        allowMobilePunch: boolean;
+        role: string;
+        joining_date: string;
+    }[]>;
     static getDesignations(companyId: string): Promise<{
         id: string;
         code: string;

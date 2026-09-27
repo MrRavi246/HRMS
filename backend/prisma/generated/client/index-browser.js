@@ -166,6 +166,7 @@ exports.Prisma.DepartmentScalarFieldEnum = {
   hodName: 'hodName',
   hodDesignation: 'hodDesignation',
   membersCount: 'membersCount',
+  budget: 'budget',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -191,6 +192,7 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   shift: 'shift',
   shiftId: 'shiftId',
   status: 'status',
+  allowMobilePunch: 'allowMobilePunch',
   panNumber: 'panNumber',
   aadharNumber: 'aadharNumber',
   uanNumber: 'uanNumber',
@@ -571,6 +573,7 @@ exports.Prisma.EmployeeMasterScalarFieldEnum = {
   age: 'age',
   bloodGroup: 'bloodGroup',
   maritalStatus: 'maritalStatus',
+  marriageAnniversaryDate: 'marriageAnniversaryDate',
   nationality: 'nationality',
   personalMobile: 'personalMobile',
   personalEmail: 'personalEmail',
@@ -660,6 +663,103 @@ exports.Prisma.EmployeeMasterScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.HolidayScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  branchId: 'branchId',
+  branchName: 'branchName',
+  name: 'name',
+  date: 'date',
+  dayOfWeek: 'dayOfWeek',
+  type: 'type',
+  description: 'description',
+  year: 'year',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DailyActivityReportScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  date: 'date',
+  tasksCompleted: 'tasksCompleted',
+  totalHoursWorked: 'totalHoursWorked',
+  summary: 'summary',
+  challenges: 'challenges',
+  nextDayPlan: 'nextDayPlan',
+  attachments: 'attachments',
+  status: 'status',
+  submittedAt: 'submittedAt',
+  reviewedById: 'reviewedById',
+  reviewedByName: 'reviewedByName',
+  reviewedAt: 'reviewedAt',
+  reviewRemarks: 'reviewRemarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CompanyEventScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  title: 'title',
+  description: 'description',
+  eventType: 'eventType',
+  eventDate: 'eventDate',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  isAllDay: 'isAllDay',
+  venue: 'venue',
+  targetAudience: 'targetAudience',
+  branchId: 'branchId',
+  departmentId: 'departmentId',
+  bannerUrl: 'bannerUrl',
+  themeColor: 'themeColor',
+  organizer: 'organizer',
+  dressCode: 'dressCode',
+  status: 'status',
+  createdById: 'createdById',
+  createdByName: 'createdByName',
+  rsvpCount: 'rsvpCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EmployeeAchievementScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  employeeCode: 'employeeCode',
+  employeeName: 'employeeName',
+  department: 'department',
+  title: 'title',
+  category: 'category',
+  description: 'description',
+  awardDate: 'awardDate',
+  badgeIcon: 'badgeIcon',
+  awardedBy: 'awardedBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PersonalTodoScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  category: 'category',
+  priority: 'priority',
+  dueDate: 'dueDate',
+  dueTime: 'dueTime',
+  completed: 'completed',
+  completedAt: 'completedAt',
+  order: 'order',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -667,6 +767,10 @@ exports.Prisma.SortOrder = {
 
 exports.Prisma.NullableJsonNullValueInput = {
   DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
   JsonNull: Prisma.JsonNull
 };
 
@@ -709,7 +813,12 @@ exports.Prisma.ModelName = {
   EmployeeLifecycleEvent: 'EmployeeLifecycleEvent',
   UserPreference: 'UserPreference',
   Shift: 'Shift',
-  EmployeeMaster: 'EmployeeMaster'
+  EmployeeMaster: 'EmployeeMaster',
+  Holiday: 'Holiday',
+  DailyActivityReport: 'DailyActivityReport',
+  CompanyEvent: 'CompanyEvent',
+  EmployeeAchievement: 'EmployeeAchievement',
+  PersonalTodo: 'PersonalTodo'
 };
 
 /**
