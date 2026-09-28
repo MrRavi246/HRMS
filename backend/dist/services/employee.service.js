@@ -46,7 +46,7 @@ export class EmployeeService {
             phone: emp.phone || emp.user.phone || '+91 98765 43210',
             shift: emp.shift,
             status: emp.status,
-            allowMobilePunch: Boolean(emp.allowMobilePunch),
+            allowMobilePunch: false, // Column not yet in production DB
             role: emp.user.role.name,
             salaryStructure: emp.salaryStructure,
             activeLoan: emp.loans?.[0] || null,
@@ -97,7 +97,7 @@ export class EmployeeService {
             phone: emp.phone || emp.user.phone || '+91 98765 43210',
             shift: emp.shift,
             status: emp.status,
-            allowMobilePunch: Boolean(emp.allowMobilePunch),
+            allowMobilePunch: false, // Column not yet in production DB
             role: emp.user.role.name,
             panNumber: emp.panNumber,
             aadharNumber: emp.aadharNumber,
@@ -150,7 +150,7 @@ export class EmployeeService {
                 shift: data.shift || undefined,
                 shiftId: data.shiftId || undefined,
                 status: data.status || undefined,
-                allowMobilePunch: data.allowMobilePunch !== undefined ? Boolean(data.allowMobilePunch) : undefined,
+                // allowMobilePunch: data.allowMobilePunch !== undefined ? Boolean(data.allowMobilePunch) : undefined, // Column not yet in production DB
                 reportingManagerName: newManager || undefined,
                 reportingManagerId: data.reportingManagerId || undefined,
                 workingSite: data.workingSite || undefined,

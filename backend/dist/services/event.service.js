@@ -180,7 +180,7 @@ export class EventService {
                 master: {
                     select: {
                         dateOfBirth: true,
-                        marriageAnniversaryDate: true,
+                        // marriageAnniversaryDate: true, // Column not yet in production DB
                         maritalStatus: true,
                     },
                 },
@@ -261,7 +261,7 @@ export class EventService {
                 }
             }
             // 3. Marriage Anniversary
-            const mDate = emp.master?.marriageAnniversaryDate;
+            const mDate = emp.master?.marriageAnniversaryDate; // May be undefined if column not yet in production
             if (mDate) {
                 const occ = getNextOccurrence(mDate);
                 if (occ && occ.daysLeft <= 90) {

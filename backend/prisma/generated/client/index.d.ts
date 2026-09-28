@@ -7727,7 +7727,6 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number | null
-    budget: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7741,7 +7740,6 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number | null
-    budget: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7755,7 +7753,6 @@ export namespace Prisma {
     hodName: number
     hodDesignation: number
     membersCount: number
-    budget: number
     status: number
     createdAt: number
     updatedAt: number
@@ -7779,7 +7776,6 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
-    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7793,7 +7789,6 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
-    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7807,7 +7802,6 @@ export namespace Prisma {
     hodName?: true
     hodDesignation?: true
     membersCount?: true
-    budget?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -7908,7 +7902,6 @@ export namespace Prisma {
     hodName: string | null
     hodDesignation: string | null
     membersCount: number
-    budget: string | null
     status: string
     createdAt: Date
     updatedAt: Date
@@ -7941,7 +7934,6 @@ export namespace Prisma {
     hodName?: boolean
     hodDesignation?: boolean
     membersCount?: boolean
-    budget?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7960,7 +7952,6 @@ export namespace Prisma {
     hodName?: boolean
     hodDesignation?: boolean
     membersCount?: boolean
-    budget?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7988,7 +7979,6 @@ export namespace Prisma {
       hodName: string | null
       hodDesignation: string | null
       membersCount: number
-      budget: string | null
       status: string
       createdAt: Date
       updatedAt: Date
@@ -8371,7 +8361,6 @@ export namespace Prisma {
     readonly hodName: FieldRef<"Department", 'String'>
     readonly hodDesignation: FieldRef<"Department", 'String'>
     readonly membersCount: FieldRef<"Department", 'Int'>
-    readonly budget: FieldRef<"Department", 'String'>
     readonly status: FieldRef<"Department", 'String'>
     readonly createdAt: FieldRef<"Department", 'DateTime'>
     readonly updatedAt: FieldRef<"Department", 'DateTime'>
@@ -8758,7 +8747,6 @@ export namespace Prisma {
     shift: string | null
     shiftId: string | null
     status: string | null
-    allowMobilePunch: boolean | null
     panNumber: string | null
     aadharNumber: string | null
     uanNumber: string | null
@@ -8793,7 +8781,6 @@ export namespace Prisma {
     shift: string | null
     shiftId: string | null
     status: string | null
-    allowMobilePunch: boolean | null
     panNumber: string | null
     aadharNumber: string | null
     uanNumber: string | null
@@ -8828,7 +8815,6 @@ export namespace Prisma {
     shift: number
     shiftId: number
     status: number
-    allowMobilePunch: number
     panNumber: number
     aadharNumber: number
     uanNumber: number
@@ -8865,7 +8851,6 @@ export namespace Prisma {
     shift?: true
     shiftId?: true
     status?: true
-    allowMobilePunch?: true
     panNumber?: true
     aadharNumber?: true
     uanNumber?: true
@@ -8900,7 +8885,6 @@ export namespace Prisma {
     shift?: true
     shiftId?: true
     status?: true
-    allowMobilePunch?: true
     panNumber?: true
     aadharNumber?: true
     uanNumber?: true
@@ -8935,7 +8919,6 @@ export namespace Prisma {
     shift?: true
     shiftId?: true
     status?: true
-    allowMobilePunch?: true
     panNumber?: true
     aadharNumber?: true
     uanNumber?: true
@@ -9043,7 +9026,6 @@ export namespace Prisma {
     shift: string
     shiftId: string | null
     status: string
-    allowMobilePunch: boolean
     panNumber: string | null
     aadharNumber: string | null
     uanNumber: string | null
@@ -9095,7 +9077,6 @@ export namespace Prisma {
     shift?: boolean
     shiftId?: boolean
     status?: boolean
-    allowMobilePunch?: boolean
     panNumber?: boolean
     aadharNumber?: boolean
     uanNumber?: boolean
@@ -9153,7 +9134,6 @@ export namespace Prisma {
     shift?: boolean
     shiftId?: boolean
     status?: boolean
-    allowMobilePunch?: boolean
     panNumber?: boolean
     aadharNumber?: boolean
     uanNumber?: boolean
@@ -9238,7 +9218,6 @@ export namespace Prisma {
       shift: string
       shiftId: string | null
       status: string
-      allowMobilePunch: boolean
       panNumber: string | null
       aadharNumber: string | null
       uanNumber: string | null
@@ -9660,7 +9639,6 @@ export namespace Prisma {
     readonly shift: FieldRef<"Employee", 'String'>
     readonly shiftId: FieldRef<"Employee", 'String'>
     readonly status: FieldRef<"Employee", 'String'>
-    readonly allowMobilePunch: FieldRef<"Employee", 'Boolean'>
     readonly panNumber: FieldRef<"Employee", 'String'>
     readonly aadharNumber: FieldRef<"Employee", 'String'>
     readonly uanNumber: FieldRef<"Employee", 'String'>
@@ -31852,7 +31830,6 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
-    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -31950,7 +31927,6 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
-    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -32048,7 +32024,6 @@ export namespace Prisma {
     age: number
     bloodGroup: number
     maritalStatus: number
-    marriageAnniversaryDate: number
     nationality: number
     personalMobile: number
     personalEmail: number
@@ -32163,7 +32138,6 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
-    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -32261,7 +32235,6 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
-    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -32359,7 +32332,6 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
-    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -32549,7 +32521,6 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
-    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -32671,7 +32642,6 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
-    marriageAnniversaryDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -32776,7 +32746,6 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
-    marriageAnniversaryDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -32888,7 +32857,6 @@ export namespace Prisma {
       age: number | null
       bloodGroup: string | null
       maritalStatus: string | null
-      marriageAnniversaryDate: Date | null
       nationality: string | null
       personalMobile: string | null
       personalEmail: string | null
@@ -33358,7 +33326,6 @@ export namespace Prisma {
     readonly age: FieldRef<"EmployeeMaster", 'Int'>
     readonly bloodGroup: FieldRef<"EmployeeMaster", 'String'>
     readonly maritalStatus: FieldRef<"EmployeeMaster", 'String'>
-    readonly marriageAnniversaryDate: FieldRef<"EmployeeMaster", 'DateTime'>
     readonly nationality: FieldRef<"EmployeeMaster", 'String'>
     readonly personalMobile: FieldRef<"EmployeeMaster", 'String'>
     readonly personalEmail: FieldRef<"EmployeeMaster", 'String'>
@@ -39007,7 +38974,6 @@ export namespace Prisma {
     hodName: 'hodName',
     hodDesignation: 'hodDesignation',
     membersCount: 'membersCount',
-    budget: 'budget',
     status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -39036,7 +39002,6 @@ export namespace Prisma {
     shift: 'shift',
     shiftId: 'shiftId',
     status: 'status',
-    allowMobilePunch: 'allowMobilePunch',
     panNumber: 'panNumber',
     aadharNumber: 'aadharNumber',
     uanNumber: 'uanNumber',
@@ -39483,7 +39448,6 @@ export namespace Prisma {
     age: 'age',
     bloodGroup: 'bloodGroup',
     maritalStatus: 'maritalStatus',
-    marriageAnniversaryDate: 'marriageAnniversaryDate',
     nationality: 'nationality',
     personalMobile: 'personalMobile',
     personalEmail: 'personalEmail',
@@ -40108,7 +40072,6 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
-    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -40125,7 +40088,6 @@ export namespace Prisma {
     hodName?: SortOrderInput | SortOrder
     hodDesignation?: SortOrderInput | SortOrder
     membersCount?: SortOrder
-    budget?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -40145,7 +40107,6 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
-    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -40162,7 +40123,6 @@ export namespace Prisma {
     hodName?: SortOrderInput | SortOrder
     hodDesignation?: SortOrderInput | SortOrder
     membersCount?: SortOrder
-    budget?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -40184,7 +40144,6 @@ export namespace Prisma {
     hodName?: StringNullableWithAggregatesFilter<"Department"> | string | null
     hodDesignation?: StringNullableWithAggregatesFilter<"Department"> | string | null
     membersCount?: IntWithAggregatesFilter<"Department"> | number
-    budget?: StringNullableWithAggregatesFilter<"Department"> | string | null
     status?: StringWithAggregatesFilter<"Department"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Department"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Department"> | Date | string
@@ -40213,7 +40172,6 @@ export namespace Prisma {
     shift?: StringFilter<"Employee"> | string
     shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
-    allowMobilePunch?: BoolFilter<"Employee"> | boolean
     panNumber?: StringNullableFilter<"Employee"> | string | null
     aadharNumber?: StringNullableFilter<"Employee"> | string | null
     uanNumber?: StringNullableFilter<"Employee"> | string | null
@@ -40269,7 +40227,6 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrderInput | SortOrder
     status?: SortOrder
-    allowMobilePunch?: SortOrder
     panNumber?: SortOrderInput | SortOrder
     aadharNumber?: SortOrderInput | SortOrder
     uanNumber?: SortOrderInput | SortOrder
@@ -40328,7 +40285,6 @@ export namespace Prisma {
     shift?: StringFilter<"Employee"> | string
     shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
-    allowMobilePunch?: BoolFilter<"Employee"> | boolean
     panNumber?: StringNullableFilter<"Employee"> | string | null
     aadharNumber?: StringNullableFilter<"Employee"> | string | null
     uanNumber?: StringNullableFilter<"Employee"> | string | null
@@ -40384,7 +40340,6 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrderInput | SortOrder
     status?: SortOrder
-    allowMobilePunch?: SortOrder
     panNumber?: SortOrderInput | SortOrder
     aadharNumber?: SortOrderInput | SortOrder
     uanNumber?: SortOrderInput | SortOrder
@@ -40425,7 +40380,6 @@ export namespace Prisma {
     shift?: StringWithAggregatesFilter<"Employee"> | string
     shiftId?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     status?: StringWithAggregatesFilter<"Employee"> | string
-    allowMobilePunch?: BoolWithAggregatesFilter<"Employee"> | boolean
     panNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     aadharNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     uanNumber?: StringNullableWithAggregatesFilter<"Employee"> | string | null
@@ -42640,7 +42594,6 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
-    marriageAnniversaryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -42744,7 +42697,6 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
-    marriageAnniversaryDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -42851,7 +42803,6 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
-    marriageAnniversaryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -42955,7 +42906,6 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
-    marriageAnniversaryDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -43066,7 +43016,6 @@ export namespace Prisma {
     age?: IntNullableWithAggregatesFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
-    marriageAnniversaryDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
@@ -44115,7 +44064,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44132,7 +44080,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44147,7 +44094,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44164,7 +44110,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44180,7 +44125,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44193,7 +44137,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44207,7 +44150,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44226,7 +44168,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -44282,7 +44223,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -44324,7 +44264,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44380,7 +44319,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44429,7 +44367,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -44457,7 +44394,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44492,7 +44428,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46990,7 +46925,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -47094,7 +47028,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -47196,7 +47129,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -47300,7 +47232,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -47403,7 +47334,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -47505,7 +47435,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -47608,7 +47537,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -48967,7 +48895,6 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
-    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -48985,7 +48912,6 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
-    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -48999,7 +48925,6 @@ export namespace Prisma {
     hodName?: SortOrder
     hodDesignation?: SortOrder
     membersCount?: SortOrder
-    budget?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -49007,11 +48932,6 @@ export namespace Prisma {
 
   export type DepartmentSumOrderByAggregateInput = {
     membersCount?: SortOrder
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type UserRelationFilter = {
@@ -49074,7 +48994,6 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrder
     status?: SortOrder
-    allowMobilePunch?: SortOrder
     panNumber?: SortOrder
     aadharNumber?: SortOrder
     uanNumber?: SortOrder
@@ -49109,7 +49028,6 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrder
     status?: SortOrder
-    allowMobilePunch?: SortOrder
     panNumber?: SortOrder
     aadharNumber?: SortOrder
     uanNumber?: SortOrder
@@ -49144,7 +49062,6 @@ export namespace Prisma {
     shift?: SortOrder
     shiftId?: SortOrder
     status?: SortOrder
-    allowMobilePunch?: SortOrder
     panNumber?: SortOrder
     aadharNumber?: SortOrder
     uanNumber?: SortOrder
@@ -49159,12 +49076,9 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type EmployeeRelationFilter = {
@@ -49226,6 +49140,14 @@ export namespace Prisma {
     regularizationReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type FloatFilter<$PrismaModel = never> = {
@@ -50573,7 +50495,6 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
-    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -50681,7 +50602,6 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
-    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -50779,7 +50699,6 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
-    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -52922,10 +52841,6 @@ export namespace Prisma {
     connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
   }
 
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
-  }
-
   export type CompanyUpdateOneRequiredWithoutEmployeesNestedInput = {
     create?: XOR<CompanyCreateWithoutEmployeesInput, CompanyUncheckedCreateWithoutEmployeesInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutEmployeesInput
@@ -53378,6 +53293,10 @@ export namespace Prisma {
     create?: XOR<EmployeeCreateWithoutAttendancesInput, EmployeeUncheckedCreateWithoutAttendancesInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutAttendancesInput
     connect?: EmployeeWhereUniqueInput
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type CompanyUpdateOneRequiredWithoutAttendancesNestedInput = {
@@ -54766,7 +54685,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -54820,7 +54738,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -54866,7 +54783,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -54881,7 +54797,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -56021,7 +55936,6 @@ export namespace Prisma {
     shift?: StringFilter<"Employee"> | string
     shiftId?: StringNullableFilter<"Employee"> | string | null
     status?: StringFilter<"Employee"> | string
-    allowMobilePunch?: BoolFilter<"Employee"> | boolean
     panNumber?: StringNullableFilter<"Employee"> | string | null
     aadharNumber?: StringNullableFilter<"Employee"> | string | null
     uanNumber?: StringNullableFilter<"Employee"> | string | null
@@ -56063,7 +55977,6 @@ export namespace Prisma {
     hodName?: StringNullableFilter<"Department"> | string | null
     hodDesignation?: StringNullableFilter<"Department"> | string | null
     membersCount?: IntFilter<"Department"> | number
-    budget?: StringNullableFilter<"Department"> | string | null
     status?: StringFilter<"Department"> | string
     createdAt?: DateTimeFilter<"Department"> | Date | string
     updatedAt?: DateTimeFilter<"Department"> | Date | string
@@ -57105,7 +57018,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -57159,7 +57071,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -57421,7 +57332,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57475,7 +57385,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57651,7 +57560,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -57705,7 +57613,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -58018,7 +57925,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58034,7 +57940,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -58731,7 +58636,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -58833,7 +58737,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -59168,7 +59071,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59184,7 +59086,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59611,7 +59512,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59713,7 +59613,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -59923,7 +59822,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -59978,7 +59876,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -60116,7 +60013,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60171,7 +60067,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60287,7 +60182,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -60342,7 +60236,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -60480,7 +60373,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60535,7 +60427,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60651,7 +60542,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -60706,7 +60596,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -60844,7 +60733,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -60899,7 +60787,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -61015,7 +60902,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -61070,7 +60956,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -61234,7 +61119,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -61289,7 +61173,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -61433,7 +61316,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -61488,7 +61370,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -61626,7 +61507,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -61681,7 +61561,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -61797,7 +61676,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -61852,7 +61730,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -62016,7 +61893,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62071,7 +61947,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62893,7 +62768,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -62948,7 +62822,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -63086,7 +62959,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63141,7 +63013,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63257,7 +63128,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -63312,7 +63182,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -63450,7 +63319,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63505,7 +63373,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63621,7 +63488,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -63676,7 +63542,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -63840,7 +63705,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63895,7 +63759,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64375,7 +64238,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -64429,7 +64291,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -64709,7 +64570,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -64763,7 +64623,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -64981,7 +64840,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -64997,7 +64855,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -65022,7 +64879,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -65076,7 +64932,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -65214,7 +65069,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -65230,7 +65084,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -65341,7 +65194,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -65396,7 +65248,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -65534,7 +65385,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65589,7 +65439,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65705,7 +65554,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -65760,7 +65608,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -65898,7 +65745,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -65953,7 +65799,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66161,7 +66006,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -66215,7 +66059,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -66364,7 +66207,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -66419,7 +66261,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -66476,7 +66317,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66531,7 +66371,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -66895,7 +66734,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -66950,7 +66788,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -67088,7 +66925,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67143,7 +66979,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67415,7 +67250,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -67470,7 +67304,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -67608,7 +67441,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67663,7 +67495,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67973,7 +67804,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -67995,7 +67825,6 @@ export namespace Prisma {
     hodName?: string | null
     hodDesignation?: string | null
     membersCount?: number
-    budget?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -68467,7 +68296,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68521,7 +68349,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68569,7 +68396,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68591,7 +68417,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -68606,7 +68431,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -68621,7 +68445,6 @@ export namespace Prisma {
     hodName?: NullableStringFieldUpdateOperationsInput | string | null
     hodDesignation?: NullableStringFieldUpdateOperationsInput | string | null
     membersCount?: IntFieldUpdateOperationsInput | number
-    budget?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70036,7 +69859,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -70076,7 +69898,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -70130,7 +69951,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -70178,7 +69998,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71288,7 +71107,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -71331,7 +71149,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71385,7 +71202,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71433,7 +71249,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71512,7 +71327,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -71540,7 +71354,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71594,7 +71407,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71642,7 +71454,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71676,7 +71487,6 @@ export namespace Prisma {
     shift?: string
     shiftId?: string | null
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -71704,7 +71514,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71758,7 +71567,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71806,7 +71614,6 @@ export namespace Prisma {
     shift?: StringFieldUpdateOperationsInput | string
     shiftId?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71840,7 +71647,6 @@ export namespace Prisma {
     phone?: string | null
     shift?: string
     status?: string
-    allowMobilePunch?: boolean
     panNumber?: string | null
     aadharNumber?: string | null
     uanNumber?: string | null
@@ -71868,7 +71674,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71922,7 +71727,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
@@ -71970,7 +71774,6 @@ export namespace Prisma {
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     shift?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
     panNumber?: NullableStringFieldUpdateOperationsInput | string | null
     aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
     uanNumber?: NullableStringFieldUpdateOperationsInput | string | null

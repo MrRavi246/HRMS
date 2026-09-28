@@ -150,5 +150,13 @@ try {
   console.log(`📁 File: cmk-hrms-hostinger-deploy.zip (${(stats.size / 1024 / 1024).toFixed(2)} MB)`);
   console.log(`🎉 Ready for direct upload to Hostinger File Manager!`);
 } catch (err) {
-  console.error('Failed to create zip file:', err.message);
+  try {
+    console.log('Zip command not found, using PowerShell Compress-Archive...');
+    execSync(`powershell -NoProfile -Command "Compress-Archive -Path '${deployDir}/*' -DestinationPath '${zipFile}' -Force"`, { cwd: rootDir, stdio: 'inherit' });
+    const stats = fs.statSync(zipFile);
+    console.log(`✅ Deployment zip created successfully via PowerShell!`);
+    console.log(`📁 File: cmk-hrms-hostinger-deploy.zip (${(stats.size / 1024 / 1024).toFixed(2)} MB)`);
+  } catch (psErr) {
+    console.error('Failed to create zip file:', psErr.message);
+  }
 }

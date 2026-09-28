@@ -98,7 +98,7 @@ model Department {
   hodName        String?    @db.VarChar(100)
   hodDesignation String?    @db.VarChar(100)
   membersCount   Int        @default(0)
-  budget         String?    @db.VarChar(100)
+  // budget         String?    @db.VarChar(100) // TODO: uncomment after running hostinger_quick_patch_v4.sql
   status         String     @default("active") @db.VarChar(50)
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
@@ -131,7 +131,7 @@ model Employee {
   shift               String         @default("General Shift (09:30 AM - 06:30 PM)") @db.VarChar(100)
   shiftId             String?
   status              String         @default("active") @db.VarChar(50) // active, on_leave, probation, terminated
-  allowMobilePunch    Boolean        @default(false)
+  // allowMobilePunch    Boolean        @default(false) // TODO: uncomment after running hostinger_quick_patch_v4.sql
   panNumber           String?        @db.VarChar(30)
   aadharNumber        String?        @db.VarChar(30)
   uanNumber           String?        @db.VarChar(30)
@@ -699,7 +699,7 @@ model EmployeeMaster {
   age                         Int?
   bloodGroup                  String?   @db.VarChar(10)
   maritalStatus               String?   @db.VarChar(30)
-  marriageAnniversaryDate     DateTime? @db.Date
+  // marriageAnniversaryDate     DateTime? @db.Date // TODO: uncomment after running hostinger_quick_patch_v4.sql
   nationality                 String?   @default("Indian") @db.VarChar(50)
   personalMobile              String?   @db.VarChar(30)
   personalEmail               String?   @db.VarChar(150)

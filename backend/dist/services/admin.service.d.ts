@@ -71,7 +71,6 @@ export declare class AdminService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
-            allowMobilePunch: boolean;
             panNumber: string | null;
             aadharNumber: string | null;
             uanNumber: string | null;
@@ -134,7 +133,6 @@ export declare class AdminService {
         hodName: string | null;
         hodDesignation: string | null;
         membersCount: number;
-        budget: string | null;
     }>;
     static toggleUserStatus(companyId: string, targetUserId: string, adminUserId: string, meta: {
         ipAddress?: string;
