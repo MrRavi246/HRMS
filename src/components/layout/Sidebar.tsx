@@ -66,7 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
   const todayStr = new Date().toISOString().split('T')[0];
   const submittedEmployeeCodes = new Set(
     (dailyActivityReports || [])
-      .filter((r) => r.reportDate === todayStr)
+      .filter((r) => (r.reportDate || r.date) === todayStr)
       .map((r) => r.employeeId)
   );
 
@@ -80,7 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
 
   const currentEmpCode = currentUser.employeeCode || currentUser.id;
   const isMyDARSubmittedToday = (dailyActivityReports || []).some(
-    (r) => (r.employeeId === currentEmpCode || r.employeeId === currentUser.employeeCode || r.employeeId === currentUser.id) && r.reportDate === todayStr
+    (r) => (r.employeeId === currentEmpCode || r.employeeId === currentUser.employeeCode || r.employeeId === currentUser.id) && (r.reportDate || r.date) === todayStr
   );
 
   const upcomingEventsCount = (companyEvents || []).filter((e) => e.status !== 'cancelled').length;
@@ -249,16 +249,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
         </div>
 
         {/* Authenticated User Identity Card */}
-        <div className="mb-5 p-3 rounded-2xl bg-white/90 dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between gap-3 shadow-xs glass-card">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="mb-4 p-2.5 rounded-2xl bg-white/90 dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between gap-2.5 shadow-xs glass-card">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <img
               src={currentUser.avatar}
               alt={currentUser.name}
-              className="w-9 h-9 rounded-full object-cover ring-2 ring-white dark:ring-[var(--surface-3)] shadow-xs"
+              className="w-9 h-9 rounded-full object-cover ring-2 ring-white dark:ring-[var(--surface-3)] shadow-xs shrink-0"
             />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#111318] dark:text-[#F5F5F7] truncate">{currentUser.name}</p>
-              <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] font-medium truncate capitalize">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-[#111318] dark:text-[#F5F5F7] truncate leading-tight" title={currentUser.name}>
+                {currentUser.name}
+              </p>
+              <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] font-medium truncate capitalize mt-0.5">
                 {activeRole === 'super_admin'
                   ? 'Super Admin'
                   : activeRole === 'hr_manager'
@@ -270,7 +272,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
             </div>
           </div>
           <span
-            className="text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0"
+            className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
             style={{ backgroundColor: 'var(--surface-3, #F1F3F6)', color: 'var(--color-text-secondary, #64748B)' }}
           >
             {activeRole === 'super_admin' ? 'Root' : activeRole === 'hr_manager' ? 'HR' : activeRole === 'department_manager' ? 'Mgr' : 'Staff'}
@@ -291,10 +293,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
                   <button
                     key={item.id}
                     onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-150 tap-spring cursor-pointer group ${
+                    title={item.label}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer group sidebar-nav-btn overflow-hidden ${
                       isActive
-                        ? 'bg-[#111214] dark:bg-[var(--sidebar-active,#2C2C2E)] text-white shadow-sm'
-                        : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)]'
+                        ? 'is-active bg-[#111214] dark:bg-[var(--sidebar-active,#2C2C2E)] text-white shadow-xs'
+                        : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)] active:bg-slate-200/80 dark:active:bg-[var(--surface-3,#3A3A3C)]'
                     }`}
                     style={
                       isActive
@@ -304,21 +307,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
                         : undefined
                     }
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
                       <Icon
-                        className={`w-4 h-4 shrink-0 transition-colors ${
+                        className={`w-4 h-4 shrink-0 transition-colors duration-120 ease-out ${
                           isActive
                             ? 'text-white'
                             : 'text-slate-400 dark:text-[#8E8E93] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7]'
                         }`}
                       />
-                      <span className="truncate">
+                      <span className="truncate leading-tight">
                         {item.label}
                       </span>
                     </div>
                     {item.badge && (
                       <span
-                        className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-md transition-colors ${
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap ml-2 transition-colors duration-120 ease-out ${
                           isActive
                             ? 'bg-white/20 text-white'
                             : 'bg-slate-100 dark:bg-[var(--surface-3,#3A3A3C)] text-slate-600 dark:text-[#A1A1A6] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7]'
@@ -341,10 +344,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
             <nav className="space-y-1">
               <button
                 onClick={() => handleNavClick('settings')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all tap-spring cursor-pointer group ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold cursor-pointer group sidebar-nav-btn overflow-hidden ${
                   activeTab === 'settings'
-                    ? 'bg-[#111214] dark:bg-[var(--sidebar-active,#2C2C2E)] text-white shadow-sm'
-                    : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)]'
+                    ? 'is-active bg-[#111214] dark:bg-[var(--sidebar-active,#2C2C2E)] text-white shadow-sm'
+                    : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)] active:bg-slate-200/80 dark:active:bg-[var(--surface-3,#3A3A3C)]'
                 }`}
                 style={
                   activeTab === 'settings'
@@ -353,7 +356,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
                 }
               >
                 <Settings
-                  className={`w-4 h-4 transition-colors ${
+                  className={`w-4 h-4 transition-colors duration-120 ease-out ${
                     activeTab === 'settings'
                       ? 'text-white'
                       : 'text-slate-400 dark:text-[#8E8E93] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7]'
@@ -367,9 +370,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
                   showToast('CMK HRMS Enterprise v2.6 Knowledge Base: All compliance, attendance, and payroll guides active.');
                   if (onCloseMobile) onCloseMobile();
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)] transition-all tap-spring cursor-pointer group"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)] active:bg-slate-200/80 dark:active:bg-[var(--surface-3,#3A3A3C)] cursor-pointer group sidebar-nav-btn overflow-hidden"
               >
-                <HelpCircle className="w-4 h-4 text-slate-400 dark:text-[#8E8E93] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7] transition-colors" />
+                <HelpCircle className="w-4 h-4 text-slate-400 dark:text-[#8E8E93] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7] transition-colors duration-120 ease-out" />
                 <span>Help & Docs</span>
               </button>
 
@@ -378,9 +381,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
                   if (onCloseMobile) onCloseMobile();
                   logout();
                 }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-600 dark:text-[#FF453A] hover:bg-rose-50 dark:hover:bg-[var(--color-destructive-muted)] transition-colors mt-1 tap-spring cursor-pointer group"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-600 dark:text-[#FF453A] hover:bg-rose-50 dark:hover:bg-[var(--color-destructive-muted)] active:bg-rose-100 dark:active:bg-rose-900/30 transition-colors duration-120 ease-out mt-1 cursor-pointer group sidebar-nav-btn overflow-hidden"
               >
-                <LogOut className="w-4 h-4 text-rose-500 dark:text-[#FF453A] transition-colors" />
+                <LogOut className="w-4 h-4 text-rose-500 dark:text-[#FF453A] transition-colors duration-120 ease-out" />
                 <span>Sign Out Workspace</span>
               </button>
             </nav>
@@ -403,8 +406,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:flex w-64 bg-white/95 dark:bg-[var(--sidebar-bg)] border-r border-slate-200/80 dark:border-[var(--color-border)] min-h-screen flex-col justify-between p-5 shrink-0 select-none glass-surface">
+      {/* Desktop Persistent Sidebar - Pinned */}
+      <aside className="hidden lg:flex w-[295px] xl:w-[315px] bg-white/95 dark:bg-[var(--sidebar-bg)] border-r border-slate-200/80 dark:border-[var(--color-border)] h-screen sticky top-0 flex-col justify-between p-3.5 sm:p-4 shrink-0 select-none glass-surface z-30 overflow-y-auto">
         {sidebarContent}
       </aside>
 
@@ -418,7 +421,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
           />
 
           {/* Drawer Panel */}
-          <div className="relative w-72 max-w-[85vw] bg-white dark:bg-[var(--sidebar-bg)] border-r border-slate-200/80 dark:border-[var(--color-border)] h-full shadow-2xl p-5 z-10 flex flex-col justify-between animate-in slide-in-from-left duration-200 glass-surface">
+          <div className="relative w-[310px] max-w-[88vw] bg-white dark:bg-[var(--sidebar-bg)] border-r border-slate-200/80 dark:border-[var(--color-border)] h-full shadow-2xl p-4 z-10 flex flex-col justify-between animate-in slide-in-from-left duration-200 glass-surface">
             {sidebarContent}
           </div>
         </div>

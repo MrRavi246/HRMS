@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useHRMS } from '../../context/HRMSContext';
+import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
 import {
   Search,
   Settings,
@@ -23,6 +23,18 @@ interface HeaderProps {
   onOpenCommandPalette?: () => void;
 }
 
+const LiveClockText: React.FC<{ isCheckedIn: boolean; formatTimer: (s: number) => string }> = React.memo(
+  ({ isCheckedIn, formatTimer }) => {
+    const seconds = useLiveWorkingSeconds(isCheckedIn);
+    return (
+      <span className="font-mono font-bold text-[#111318] dark:text-[var(--color-text-primary)] text-xs tabular-nums">
+        {isCheckedIn ? formatTimer(seconds) : 'Shift Offline'}
+      </span>
+    );
+  }
+);
+LiveClockText.displayName = 'LiveClockText';
+
 export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandPalette }) => {
   const {
     currentUser,
@@ -31,7 +43,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     activeRole,
     isCheckedIn,
     handleToggleCheckIn,
-    workingSeconds,
     logout,
     setModalState,
     personalTodos,
@@ -196,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
   const { title, subtitle } = getPageTitle();
 
   return (
-    <header className="px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b bg-white/75 dark:bg-[var(--header-bg)] backdrop-blur-xl sticky top-0 z-20 specular-top shadow-xs" style={{ borderColor: 'var(--color-border)' }}>
+    <header className="shrink-0 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b bg-white/75 dark:bg-[var(--header-bg)] backdrop-blur-xl sticky top-0 z-20 specular-top shadow-xs" style={{ borderColor: 'var(--color-border)' }}>
       {/* Page Title & Mobile Hamburger */}
       <div className="flex items-center gap-3">
         {onOpenMobileMenu && (
@@ -224,13 +235,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 isCheckedIn ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'
               }`}
             />
-            <span className="font-mono font-bold text-[#111318] dark:text-[var(--color-text-primary)] text-xs tabular-nums">
-              {isCheckedIn ? formatTimer(workingSeconds) : 'Shift Offline'}
-            </span>
+            <LiveClockText isCheckedIn={isCheckedIn} formatTimer={formatTimer} />
           </div>
           <button
             onClick={handleToggleCheckIn}
-            className="px-3 py-1 rounded-full text-xs font-black transition-all shadow-xs tap-spring cursor-pointer"
+            className="px-3 py-1 rounded-full text-xs font-black shadow-xs btn-tactile cursor-pointer"
             style={
               isCheckedIn
                 ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
@@ -264,13 +273,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         <div ref={quickTodoRef} className="relative">
           <button
             onClick={() => setShowQuickTodos(!showQuickTodos)}
-            className="w-9 h-9 rounded-full bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-secondary)] transition-colors relative shadow-2xs tap-spring cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-secondary)] relative shadow-2xs topbar-icon-btn cursor-pointer"
             aria-label="Personal To-Do List"
             title="My Personal To-Do List"
           >
             <CheckSquare className="w-4 h-4 text-primaryText" />
             {personalTodos.filter((t) => !t.completed).length > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#A3E635] text-[#111214] font-black text-[10px] rounded-full ring-2 ring-white dark:ring-[var(--surface-1)] flex items-center justify-center shadow-xs">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#A3E635] text-[#111214] font-black text-[10px] rounded-full ring-2 ring-white dark:ring-[var(--surface-1)] flex items-center justify-center shadow-xs badge-pulse">
                 {personalTodos.filter((t) => !t.completed).length}
               </span>
             )}
@@ -386,11 +395,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         <div ref={notifRef} className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="w-9 h-9 rounded-full bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-secondary)] transition-colors relative shadow-2xs tap-spring cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-secondary)] relative shadow-2xs topbar-icon-btn cursor-pointer"
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white dark:ring-[var(--surface-1)]"></span>
+            <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white dark:ring-[var(--surface-1)] badge-pulse"></span>
           </button>
 
           {showNotifications && (
@@ -420,7 +429,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
 
         {/* Current User Profile Pill (Avatar + Name + Chevron in one pill) */}
         <div ref={roleMenuRef} className="relative">
-          <div className="flex items-center bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-all shadow-2xs pl-1 pr-2.5 py-1 gap-2">
+          <div className="flex items-center bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-[background-color,border-color] duration-140 shadow-2xs pl-1 pr-2.5 py-1 gap-2">
             {/* Click avatar directly to open Profile view & edit modal */}
             <button
               type="button"
@@ -435,7 +444,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               <img
                 src={currentUser.avatar}
                 alt={currentUser.name}
-                className="w-7 h-7 rounded-full object-cover ring-2 ring-slate-200 dark:ring-[var(--surface-4)] group-hover/avatar:scale-105 transition-transform"
+                className="w-7 h-7 rounded-full object-cover ring-2 ring-slate-200 dark:ring-[var(--surface-4)] group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
               />
             </button>
 

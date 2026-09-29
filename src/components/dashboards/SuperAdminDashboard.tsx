@@ -256,7 +256,7 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* Direct Open Add Employee Modal */}
             <button
               onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-              className="py-3 px-5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-[0.98]"
+              className="py-3 px-5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs flex items-center gap-2 shadow-md btn-tactile cursor-pointer"
             >
               <UserPlus className="w-4 h-4 text-[#A3E635]" />
               <span>+ Add Employee (UI / Bulk Excel)</span>
@@ -265,7 +265,7 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* Quick Download Format File */}
             <button
               onClick={handleDownloadTemplate}
-              className="py-3 px-4 rounded-full bg-white/80 hover:bg-white text-[#111214] font-black text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98]"
+              className="py-3 px-4 rounded-full bg-white/80 hover:bg-white text-[#111214] font-black text-xs flex items-center gap-1.5 shadow-sm btn-tactile cursor-pointer"
               title="Download Pre-written Sample Format File (.CSV)"
             >
               <Download className="w-3.5 h-3.5 text-[#111214]" />
@@ -275,7 +275,7 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* New Department Modal */}
             <button
               onClick={() => setModalState((prev) => ({ ...prev, createDepartment: true }))}
-              className="py-3 px-4 rounded-full bg-white/40 hover:bg-white/60 text-[#111214] font-black text-xs flex items-center gap-1.5 transition-all"
+              className="py-3 px-4 rounded-full bg-white/40 hover:bg-white/60 text-[#111214] font-black text-xs flex items-center gap-1.5 btn-tactile cursor-pointer"
             >
               <Building2 className="w-3.5 h-3.5" />
               <span>+ New Department</span>
@@ -347,10 +347,10 @@ export const SuperAdminDashboard: React.FC = () => {
       <div className="flex items-center gap-2 p-1.5 bg-white border border-[#E8EAEF] rounded-2xl shadow-xs overflow-x-auto">
         <button
           onClick={() => setActiveViewTab('overview')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shrink-0 ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
             activeViewTab === 'overview'
               ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
           }`}
         >
           <Activity className="w-4 h-4" />
@@ -359,25 +359,25 @@ export const SuperAdminDashboard: React.FC = () => {
 
         <button
           onClick={() => setActiveViewTab('employees')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shrink-0 ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
             activeViewTab === 'employees'
               ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
           }`}
         >
           <Users className="w-4 h-4" />
           <span>Employee Directory & Bulk Add</span>
-          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#A3E635] text-[#111214]">
+          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#A3E635] text-[#111214] transition-colors duration-180">
             {filteredUsers.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveViewTab('hierarchy')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shrink-0 ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
             activeViewTab === 'hierarchy'
               ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
           }`}
         >
           <FolderTree className="w-4 h-4" />
@@ -386,15 +386,15 @@ export const SuperAdminDashboard: React.FC = () => {
 
         <button
           onClick={() => setActiveViewTab('departments')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all shrink-0 ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
             activeViewTab === 'departments'
               ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
           }`}
         >
           <Building2 className="w-4 h-4" />
           <span>Departments Management</span>
-          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 transition-colors duration-180">
             {departmentsList.length}
           </span>
         </button>

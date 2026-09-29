@@ -223,7 +223,7 @@ export function generateUpcomingCelebrations(): {
 
     return {
       id: `bday-${emp.employee_code}-${idx}`,
-      type: 'birthday',
+      type: 'birthday' as const,
       employeeId: emp.id,
       employeeCode: emp.employee_code,
       name: emp.name,
@@ -246,7 +246,7 @@ export function generateUpcomingCelebrations(): {
 
     return {
       id: `work-anniv-${emp.employee_code}-${idx}`,
-      type: 'work_anniversary',
+      type: 'work_anniversary' as const,
       employeeId: emp.id,
       employeeCode: emp.employee_code,
       name: emp.name,
@@ -270,7 +270,7 @@ export function generateUpcomingCelebrations(): {
 
     return {
       id: `marriage-anniv-${emp.employee_code}-${idx}`,
-      type: 'marriage_anniversary',
+      type: 'marriage_anniversary' as const,
       employeeId: emp.id,
       employeeCode: emp.employee_code,
       name: emp.name,

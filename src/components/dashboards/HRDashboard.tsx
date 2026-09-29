@@ -152,7 +152,7 @@ export const HRDashboard: React.FC = () => {
   // DAR (Daily Activity Reports) Tracking for Today
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const todaySubmittedDARs = useMemo(() => {
-    return (dailyActivityReports || []).filter((r) => r.reportDate === todayStr);
+    return (dailyActivityReports || []).filter((r) => (r.reportDate || r.date) === todayStr);
   }, [dailyActivityReports, todayStr]);
 
   const submittedCodes = useMemo(() => {
@@ -308,7 +308,7 @@ export const HRDashboard: React.FC = () => {
           <div className="flex items-center gap-2.5 shrink-0 self-start md:self-auto">
             <button
               onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-              className="py-2.5 px-4 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              className="py-2.5 px-4 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm btn-tactile cursor-pointer"
               title="Add a new employee via interactive UI form or bulk Excel upload"
             >
               <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />

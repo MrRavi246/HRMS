@@ -2,7 +2,7 @@ import React from 'react';
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'success' | 'warning' | 'pending' | 'error' | 'info' | 'purple' | 'neutral' | 'brand';
+  variant?: 'success' | 'warning' | 'pending' | 'error' | 'info' | 'purple' | 'neutral' | 'brand' | 'rose';
   className?: string;
   dot?: boolean;
 }
@@ -19,6 +19,7 @@ export const Badge: React.FC<BadgeProps> = ({
     warning: 'bg-amber-50 text-amber-700 border-amber-200/60',
     pending: 'bg-orange-50 text-orange-700 border-orange-200/60',
     error: 'bg-rose-50 text-rose-700 border-rose-200/60',
+    rose: 'bg-rose-50 text-rose-700 border-rose-200/60',
     info: 'bg-sky-50 text-sky-700 border-sky-200/60',
     purple: 'bg-purple-50 text-purple-700 border-purple-200/60',
     neutral: 'bg-slate-50 text-slate-700 border-slate-200/60',
@@ -30,6 +31,7 @@ export const Badge: React.FC<BadgeProps> = ({
     warning: 'bg-amber-500',
     pending: 'bg-orange-500',
     error: 'bg-rose-500',
+    rose: 'bg-rose-500',
     info: 'bg-sky-500',
     purple: 'bg-purple-500',
     neutral: 'bg-slate-400',

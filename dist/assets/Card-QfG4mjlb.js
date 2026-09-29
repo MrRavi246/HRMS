@@ -1,1 +1,0 @@
-import{j as t}from"./index-ClztyGHD.js";const d=({children:r,className:o="",hover:e=!1,onClick:s})=>t.jsx("div",{onClick:s,className:`bg-white rounded-2xl border border-border p-5 lg:p-6 shadow-soft transition-all duration-200 ${e?"hover:shadow-soft-hover hover:border-slate-300/80 cursor-pointer":""} ${o}`,children:r});export{d as C};

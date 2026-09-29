@@ -706,6 +706,29 @@ const initialAIInsights: AIInsight[] = [
 
 const HRMSContext = createContext<HRMSContextType | undefined>(undefined);
 
+type ClockListener = (seconds: number) => void;
+const clockListeners = new Set<ClockListener>();
+
+export const subscribeLiveClock = (listener: ClockListener) => {
+  clockListeners.add(listener);
+  return () => {
+    clockListeners.delete(listener);
+  };
+};
+
+let liveWorkingSecondsHolder = 5 * 3600 + 42 * 60;
+export const getLiveWorkingSeconds = () => liveWorkingSecondsHolder;
+
+export const useLiveWorkingSeconds = (isCheckedIn: boolean = true) => {
+  const [seconds, setSeconds] = useState<number>(getLiveWorkingSeconds);
+  useEffect(() => {
+    if (!isCheckedIn) return;
+    const unsub = subscribeLiveClock((sec) => setSeconds(sec));
+    return unsub;
+  }, [isCheckedIn]);
+  return seconds;
+};
+
 export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -1452,12 +1475,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
 
-  // Working timer effect
+  // Working timer effect — isolated from Provider state to avoid tree re-rendering every second
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
     if (isCheckedIn) {
       interval = setInterval(() => {
-        setWorkingSeconds((prev) => prev + 1);
+        liveWorkingSecondsHolder += 1;
+        clockListeners.forEach((fn) => fn(liveWorkingSecondsHolder));
       }, 1000);
     }
     return () => {
@@ -1577,8 +1601,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsCheckedIn(false);
       showToast(`Clocked Out successfully at ${timeStr}. Total working hours recorded.`);
 
-      const hours = Math.floor(workingSeconds / 3600);
-      const mins = Math.floor((workingSeconds % 3600) / 60);
+      const currentSecs = liveWorkingSecondsHolder;
+      const hours = Math.floor(currentSecs / 3600);
+      const mins = Math.floor((currentSecs % 3600) / 60);
       const dur = `${hours.toString().padStart(2, '0')}h ${mins.toString().padStart(2, '0')}m`;
 
       setAttendanceRecords((prev) => {

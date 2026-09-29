@@ -12,7 +12,7 @@ interface MetricCardProps {
     isPositive: boolean;
   };
   badge?: string;
-  accentColor?: 'brand' | 'purple' | 'amber' | 'blue';
+  accentColor?: 'brand' | 'purple' | 'amber' | 'blue' | 'rose';
   onClick?: () => void;
 }
 
@@ -31,6 +31,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     purple: 'bg-purple-50 text-purple-700 border-purple-200/60 shadow-2xs',
     amber: 'bg-amber-50 text-amber-700 border-amber-200/60 shadow-2xs',
     blue: 'bg-blue-50 text-blue-700 border-blue-200/60 shadow-2xs',
+    rose: 'bg-rose-50 text-rose-700 border-rose-200/60 shadow-2xs',
   };
 
   const renderIcon = () => {
