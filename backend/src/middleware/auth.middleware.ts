@@ -106,8 +106,14 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
       }
     } else {
       // Production & standard flow: Strictly verify cryptographic JWT signature
+      let payload: TokenPayload;
       try {
-        const payload = verifyToken(token) as TokenPayload;
+        payload = verifyToken(token) as TokenPayload;
+      } catch (tokenErr: any) {
+        return sendUnauthorized(res, 'Session expired or invalid authentication token');
+      }
+
+      try {
         user = await prisma.user.findUnique({
           where: { id: payload.userId },
           include: {
@@ -115,8 +121,9 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
             employee: true,
           },
         });
-      } catch (tokenErr: any) {
-        return sendUnauthorized(res, 'Session expired or invalid authentication token');
+      } catch (dbErr: any) {
+        console.error('[AUTH_MIDDLEWARE] Database error resolving user from token:', dbErr);
+        return sendUnauthorized(res, 'Authentication service temporarily unavailable');
       }
     }
 

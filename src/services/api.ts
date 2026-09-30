@@ -35,6 +35,9 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('hrms_auth_token');
       localStorage.removeItem('hrms_user_data');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('hrms:session-expired'));
+      }
     }
     return Promise.reject(error);
   }

@@ -54,6 +54,13 @@ export const AttendanceSyncView: React.FC = () => {
 
   // Fetch all integration data
   const loadData = useCallback(async (quiet = false) => {
+    const token = localStorage.getItem('hrms_auth_token');
+    if (!token) {
+      setIsLoading(false);
+      setIsRefreshing(false);
+      return;
+    }
+
     if (!quiet) setIsLoading(true);
     else setIsRefreshing(true);
 
@@ -68,6 +75,9 @@ export const AttendanceSyncView: React.FC = () => {
       if (logsRes.success) setSyncLogs(logsRes.data?.logs || []);
       if (errorsRes.success) setSyncErrors(errorsRes.data?.errors || []);
     } catch (err: any) {
+      if (err?.response?.status === 401 || err?.response?.status === 403) {
+        return;
+      }
       if (!quiet) {
         showToast(`Failed to load integration data: ${err.message || 'Server error'}`);
       }
@@ -78,10 +88,21 @@ export const AttendanceSyncView: React.FC = () => {
   }, [showToast]);
 
   useEffect(() => {
+    const token = localStorage.getItem('hrms_auth_token');
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
+
     loadData();
-    // Auto-refresh status every 30 seconds
+    // Auto-refresh status every 30 seconds only while authenticated
     const interval = setInterval(() => {
-      loadData(true);
+      const currentToken = localStorage.getItem('hrms_auth_token');
+      if (currentToken) {
+        loadData(true);
+      } else {
+        clearInterval(interval);
+      }
     }, 30000);
     return () => clearInterval(interval);
   }, [loadData]);

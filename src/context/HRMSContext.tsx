@@ -2124,6 +2124,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else {
       setIsAuthenticated(false);
     }
+
+    const handleSessionExpired = () => {
+      setIsAuthenticated(false);
+    };
+    window.addEventListener('hrms:session-expired', handleSessionExpired);
+    return () => {
+      window.removeEventListener('hrms:session-expired', handleSessionExpired);
+    };
   }, []);
 
   // Synchronize live operational data across modules when authenticated
