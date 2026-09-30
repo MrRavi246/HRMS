@@ -166,7 +166,6 @@ exports.Prisma.DepartmentScalarFieldEnum = {
   hodName: 'hodName',
   hodDesignation: 'hodDesignation',
   membersCount: 'membersCount',
-  budget: 'budget',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -192,7 +191,6 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   shift: 'shift',
   shiftId: 'shiftId',
   status: 'status',
-  allowMobilePunch: 'allowMobilePunch',
   panNumber: 'panNumber',
   aadharNumber: 'aadharNumber',
   uanNumber: 'uanNumber',
@@ -573,7 +571,6 @@ exports.Prisma.EmployeeMasterScalarFieldEnum = {
   age: 'age',
   bloodGroup: 'bloodGroup',
   maritalStatus: 'maritalStatus',
-  marriageAnniversaryDate: 'marriageAnniversaryDate',
   nationality: 'nationality',
   personalMobile: 'personalMobile',
   personalEmail: 'personalEmail',

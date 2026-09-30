@@ -205,6 +205,174 @@ html.dark {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Sidebar Navigation Item — 120ms fade, pseudo-element accent bar, pointer-down active */
+  .sidebar-nav-btn {
+    position: relative;
+    transition-property: background-color, color, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sidebar-nav-btn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background-color: currentColor;
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-nav-btn:hover::before {
+      opacity: 0.6;
+      transform: scaleY(1);
+    }
+  }
+  .sidebar-nav-btn.is-active::before {
+    opacity: 1;
+    transform: scaleY(1);
+    background-color: #FFFFFF;
+  }
+  .sidebar-nav-btn:active {
+    transition-duration: 0ms !important;
+  }
+
+  /* KPI Stat Card — Hardware-accelerated lift + opacity pseudo-element shadow swap */
+  .kpi-metric-card {
+    position: relative;
+    transform: translateY(0);
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+                border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .kpi-metric-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.08), 0 4px 8px -2px rgba(15, 23, 42, 0.03);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .kpi-metric-card-dark::after {
+    box-shadow: 0 16px 32px -4px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .kpi-metric-card:hover {
+      transform: translateY(-3px);
+      will-change: transform;
+    }
+    .kpi-metric-card:hover::after {
+      opacity: 1;
+    }
+  }
+  .kpi-metric-card:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 100ms;
+  }
+
+  /* Tactile Action Button — 100ms ease-out pointer-down response with brightness hover */
+  .btn-tactile {
+    position: relative;
+    transform: scale(1);
+    transition: transform 100ms cubic-bezier(0.23, 1, 0.32, 1),
+                opacity 100ms ease-out,
+                filter 100ms ease-out,
+                background-color 100ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-tactile:hover {
+      filter: brightness(1.08);
+      will-change: transform;
+    }
+  }
+  .btn-tactile:active {
+    transform: scale(0.97);
+    filter: brightness(0.95);
+    transition-duration: 60ms !important;
+  }
+
+  /* Top Bar Icon Button — subtle scale (1.0 to 1.04) and background fade */
+  .topbar-icon-btn {
+    position: relative;
+    transform: scale(1);
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+                background-color 140ms ease-out,
+                border-color 140ms ease-out,
+                color 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .topbar-icon-btn:hover {
+      transform: scale(1.04);
+      will-change: transform;
+    }
+  }
+  .topbar-icon-btn:active {
+    transform: scale(0.96);
+    transition-duration: 60ms !important;
+  }
+
+  /* Subtle unread badge pulse — slow and non-distracting (3s ease-in-out) */
+  .badge-pulse {
+    animation: badge-pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  @keyframes badge-pulse-subtle {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.65;
+      transform: scale(0.92);
+    }
+  }
+
+  /* Tab Switcher Button — 180ms smooth background/color/shadow transition */
+  .tab-pill-btn {
+    position: relative;
+    transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+                color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+                box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
+                border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.dark .tab-pill-btn:not(.is-active):hover {
+    color: #F5F5F7;
+  }
+  .tab-pill-btn:active {
+    transform: scale(0.98);
+    transition-duration: 60ms !important;
+  }
+
+  /* Card Entrance — subtle 4px translate + fade on initial mount, staggered under 200ms total */
+  .kpi-card-enter {
+    animation: kpi-card-entrance 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .kpi-card-enter:nth-child(1) { animation-delay: 0ms; }
+  .kpi-card-enter:nth-child(2) { animation-delay: 30ms; }
+  .kpi-card-enter:nth-child(3) { animation-delay: 60ms; }
+  .kpi-card-enter:nth-child(4) { animation-delay: 90ms; }
+  .kpi-card-enter:nth-child(5) { animation-delay: 120ms; }
+  .kpi-card-enter:nth-child(6) { animation-delay: 150ms; }
+
+  @keyframes kpi-card-entrance {
+    from {
+      opacity: 0.7;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 /* Accessibility: Reduced Motion — opacity-only fallback */
@@ -219,6 +387,33 @@ html.dark {
   .interactive-card:active {
     transform: none !important;
     opacity: 0.85;
+  }
+  .sidebar-nav-btn::before {
+    transform: none !important;
+  }
+  .kpi-metric-card,
+  .kpi-metric-card:hover,
+  .kpi-metric-card:active {
+    transform: none !important;
+  }
+  .btn-tactile,
+  .btn-tactile:active {
+    transform: none !important;
+  }
+  .topbar-icon-btn,
+  .topbar-icon-btn:hover,
+  .topbar-icon-btn:active {
+    transform: none !important;
+  }
+  .badge-pulse {
+    animation: none !important;
+  }
+  .tab-pill-btn:active {
+    transform: none !important;
+  }
+  .kpi-card-enter {
+    animation: none !important;
+    transform: none !important;
   }
 }
 

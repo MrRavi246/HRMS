@@ -44,28 +44,31 @@ const MainContent: React.FC = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-canvas text-primaryText font-sans">
-      {/* Left Navigation Sidebar (Desktop + Responsive Mobile Drawer) */}
+    <div className="flex h-screen w-full overflow-hidden bg-canvas text-primaryText font-sans">
+      {/* Left Navigation Sidebar (Desktop + Responsive Mobile Drawer) - PINNED */}
       <Sidebar
         isOpenMobile={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
       />
 
-      {/* Main App Content */}
-      <div className="flex-1 flex flex-col min-w-0 bg-background overflow-y-auto">
+      {/* Main App Content Container */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background">
+        {/* Header - PINNED */}
         <Header
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         />
-        <main className="p-4 sm:p-6 lg:p-8 flex-1 w-full mx-auto animate-in fade-in duration-200">
+        {/* Main Content - Independent Scrollable Area */}
+        <main className="p-4 sm:p-6 lg:p-8 flex-1 w-full mx-auto overflow-y-auto animate-in fade-in duration-200">
           <AppRouter />
         </main>
       </div>
 
-      {/* Global ⌘K Command Palette */}
+      {/* Global ⌘K / Ctrl+K Command Palette */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
+        onOpen={() => setIsCommandPaletteOpen(true)}
       />
 
       {/* Global Toast Notification - Liquid Glass Capsule */}

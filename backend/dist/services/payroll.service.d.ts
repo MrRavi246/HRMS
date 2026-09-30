@@ -271,7 +271,6 @@ export declare class PayrollService {
             reportingManagerName: string | null;
             joiningDate: Date;
             shiftId: string | null;
-            allowMobilePunch: boolean;
             panNumber: string | null;
             aadharNumber: string | null;
             uanNumber: string | null;

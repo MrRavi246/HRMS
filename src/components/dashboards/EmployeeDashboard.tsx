@@ -141,7 +141,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         (r.employeeId === empCode ||
           r.employeeId === currentUser.employeeCode ||
           r.employeeId === currentUser.id) &&
-        r.reportDate === todayStr
+        (r.reportDate || r.date) === todayStr
     );
   }, [dailyActivityReports, currentUser, todayStr]);
 

@@ -591,13 +591,14 @@ export interface DailyActivityReport {
   branch?: string;
   avatar?: string;
   date: string; // YYYY-MM-DD
+  reportDate?: string;
   tasksCompleted: DARTaskItem[];
   totalHoursWorked: number;
   summary: string;
   challenges?: string;
   nextDayPlan?: string;
   attachments?: string[];
-  status: 'submitted' | 'pending' | 'reviewed' | 'late';
+  status: 'submitted' | 'pending' | 'reviewed' | 'late' | 'approved';
   submittedAt: string; // ISO string
   reviewedById?: string;
   reviewedByName?: string;
