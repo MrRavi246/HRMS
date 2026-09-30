@@ -153,34 +153,34 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200">
       <div
-        className="bg-white rounded-[32px] border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden text-slate-800"
+        className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-slate-200 dark:border-[var(--color-border)] shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden text-slate-800 dark:text-[var(--color-text-primary)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ======================================================== */}
         {/* MODAL HEADER                                             */}
         {/* ======================================================== */}
-        <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 via-white to-slate-50">
+        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 via-white to-slate-50 dark:from-[var(--surface-2)] dark:via-[var(--surface-1)] dark:to-[var(--surface-2)]">
           <div>
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#65A30D] animate-ping" />
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
                 Live Attendance & Workforce Roster
               </h2>
             </div>
-            <p className="text-xs sm:text-sm font-semibold text-slate-500 mt-1 flex items-center gap-2">
+            <p className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-[var(--color-text-muted)] mt-1 flex items-center gap-2">
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               <span>{todayFormatted}</span>
               <span>•</span>
-              <span className="text-[#65A30D] font-bold">Shift: 09:30 AM – 06:30 PM</span>
+              <span className="text-[#65A30D] dark:text-[#A3E635] font-bold">Shift: 09:30 AM – 06:30 PM</span>
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 self-end sm:self-center">
             <button
               onClick={handleExportCsv}
-              className="py-2 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors border border-slate-200 shadow-xs"
+              className="py-2 px-3.5 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-[var(--color-text-secondary)] font-bold text-xs flex items-center gap-1.5 transition-colors border border-slate-200 dark:border-[var(--color-border)] shadow-xs"
               title="Export this list to CSV"
             >
               <Download className="w-3.5 h-3.5" />
@@ -188,7 +188,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors border border-slate-200"
+              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-[var(--color-text-secondary)] flex items-center justify-center transition-colors border border-slate-200 dark:border-[var(--color-border)]"
               title="Close dialog"
             >
               <X className="w-5 h-5" />
@@ -199,7 +199,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
         {/* ======================================================== */}
         {/* TAB BAR (LATE, ON LEAVE, ABSENT, PRESENT, ALL)           */}
         {/* ======================================================== */}
-        <div className="px-5 pt-3 border-b border-slate-100 bg-white">
+        <div className="px-5 pt-3 border-b border-slate-100 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)]">
           <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none">
             {/* LATE TAB */}
             <button
@@ -312,7 +312,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
         {/* ======================================================== */}
         {/* SEARCH, DEPARTMENT FILTER & CONTEXT BANNER               */}
         {/* ======================================================== */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/60 space-y-3">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[var(--color-border)] bg-slate-50/60 dark:bg-[var(--surface-2)]/60 space-y-3">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             {/* Live Search */}
             <div className="relative flex-1">
@@ -322,12 +322,12 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search staff by name, code (e.g. 12, 2002), designation..."
-                className="w-full bg-white text-xs pl-10 pr-9 py-2.5 rounded-2xl border border-slate-200 focus:border-[#111214] outline-none font-medium transition-all shadow-2xs"
+                className="w-full bg-white dark:bg-[var(--surface-1)] text-xs text-slate-900 dark:text-[var(--color-text-primary)] pl-10 pr-9 py-2.5 rounded-2xl border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-[var(--surface-4)] outline-none font-medium transition-all shadow-2xs"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold"
                 >
                   Clear
                 </button>
@@ -340,7 +340,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
               <select
                 value={selectedDept}
                 onChange={(e) => setSelectedDept(e.target.value)}
-                className="bg-white border border-slate-200 text-xs font-bold px-3 py-2.5 rounded-2xl text-slate-700 outline-none cursor-pointer shadow-2xs min-w-[170px]"
+                className="bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-bold px-3 py-2.5 rounded-2xl text-slate-700 dark:text-[var(--color-text-secondary)] outline-none cursor-pointer shadow-2xs min-w-[170px]"
               >
                 <option value="all">All Departments ({allDepartments.length})</option>
                 {allDepartments.map((dept) => (
@@ -356,27 +356,27 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
           <div className="flex items-center justify-between text-xs font-medium px-1">
             <div className="flex items-center gap-2">
               {activeTab === 'late' && (
-                <span className="text-amber-800 bg-amber-100/70 border border-amber-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                <span className="text-amber-800 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
                   Shift punch-in after 09:30 AM cutoff • {filteredList.length} staff displayed
                 </span>
               )}
               {activeTab === 'on_leave' && (
-                <span className="text-sky-800 bg-sky-100/70 border border-sky-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                <span className="text-sky-800 dark:text-sky-300 bg-sky-100/70 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
                   Approved leaves for today • {filteredList.length} staff displayed
                 </span>
               )}
               {activeTab === 'absent' && (
-                <span className="text-rose-800 bg-rose-100/70 border border-rose-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                <span className="text-rose-800 dark:text-rose-300 bg-rose-100/70 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
                   No biometric or app punch recorded • {filteredList.length} staff displayed
                 </span>
               )}
               {activeTab === 'present' && (
-                <span className="text-emerald-800 bg-emerald-100/70 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                <span className="text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
                   Punched in on-time before 09:30 AM • {filteredList.length} staff displayed
                 </span>
               )}
               {activeTab === 'total' && (
-                <span className="text-slate-800 bg-slate-200/70 border border-slate-300 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                <span className="text-slate-800 dark:text-slate-200 bg-slate-200/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
                   Complete workforce roster • {filteredList.length} staff displayed
                 </span>
               )}
@@ -388,7 +388,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                   onClose();
                   onNavigateTab('attendance');
                 }}
-                className="text-[11px] font-bold text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors"
+                className="text-[11px] font-bold text-slate-500 dark:text-[var(--color-text-muted)] hover:text-slate-900 dark:hover:text-[var(--color-text-primary)] flex items-center gap-1 transition-colors"
               >
                 <span>View Full Attendance Register</span>
                 <ChevronRight className="w-3 h-3" />
@@ -400,7 +400,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
         {/* ======================================================== */}
         {/* EMPLOYEE LIST / CARDS CONTAINER                          */}
         {/* ======================================================== */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-white">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-white dark:bg-[var(--surface-1)]">
           {filteredList.length > 0 ? (
             filteredList.map((item) => {
               const emp = item.employee;
@@ -414,12 +414,12 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                   key={emp.id || emp.employee_code}
                   className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:shadow-md ${
                     isLate
-                      ? 'bg-amber-50/20 border-amber-200/80 hover:border-amber-300'
+                      ? 'bg-amber-50/20 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-800/60 hover:border-amber-300'
                       : isOnLeave
-                      ? 'bg-sky-50/20 border-sky-200/80 hover:border-sky-300'
+                      ? 'bg-sky-50/20 dark:bg-sky-950/20 border-sky-200/80 dark:border-sky-800/60 hover:border-sky-300'
                       : isAbsent
-                      ? 'bg-rose-50/20 border-rose-200/80 hover:border-rose-300'
-                      : 'bg-emerald-50/10 border-emerald-200/60 hover:border-emerald-300'
+                      ? 'bg-rose-50/20 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-800/60 hover:border-rose-300'
+                      : 'bg-emerald-50/10 dark:bg-emerald-950/10 border-emerald-200/60 dark:border-emerald-800/60 hover:border-emerald-300'
                   }`}
                 >
                   {/* Left: Staff Avatar & Basic Info */}
@@ -428,7 +428,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                       <img
                         src={emp.avatar}
                         alt={emp.name}
-                        className="w-12 h-12 rounded-2xl object-cover ring-2 ring-white shadow-xs"
+                        className="w-12 h-12 rounded-2xl object-cover ring-2 ring-white dark:ring-[var(--surface-3)] shadow-xs"
                       />
                       <span
                         className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center ${
@@ -468,22 +468,22 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                   </div>
 
                   {/* Middle: Attendance / Leave Contextual Badge */}
-                  <div className="shrink-0 bg-white p-3 rounded-xl border border-slate-200/80 shadow-2xs min-w-[200px]">
+                  <div className="shrink-0 bg-white dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700 shadow-2xs min-w-[200px]">
                     {isLate && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 font-bold">Punch In:</span>
-                          <span className="font-black font-mono text-amber-700 text-sm">
+                          <span className="text-slate-500 dark:text-slate-400 font-bold">Punch In:</span>
+                          <span className="font-black font-mono text-amber-700 dark:text-amber-300 text-sm">
                             {item.punchIn || '09:45 AM'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400">Shift Cutoff:</span>
-                          <span className="font-bold text-slate-600">09:30 AM</span>
+                          <span className="text-slate-400 dark:text-slate-500">Shift Cutoff:</span>
+                          <span className="font-bold text-slate-600 dark:text-slate-300">09:30 AM</span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400">Delay:</span>
-                          <span className="font-black text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                          <span className="text-slate-400 dark:text-slate-500">Delay:</span>
+                          <span className="font-black text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.2 rounded border border-amber-200 dark:border-amber-800/60">
                             +{item.lateMinutes || 18} mins late
                           </span>
                         </div>
@@ -493,16 +493,16 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     {isOnLeave && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 font-bold">Leave Type:</span>
-                          <span className="font-black text-sky-700 text-xs">
+                          <span className="text-slate-500 dark:text-slate-400 font-bold">Leave Type:</span>
+                          <span className="font-black text-sky-700 dark:text-sky-300 text-xs">
                             {item.leaveType || 'Casual Leave (CL)'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400">Duration:</span>
-                          <span className="font-bold text-slate-600">Full Day (Approved)</span>
+                          <span className="text-slate-400 dark:text-slate-500">Duration:</span>
+                          <span className="font-bold text-slate-600 dark:text-slate-300">Full Day (Approved)</span>
                         </div>
-                        <p className="text-[10px] text-slate-500 italic truncate max-w-[190px]">
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[190px]">
                           "{item.leaveReason || 'Family & personal leave'}"
                         </p>
                       </div>
@@ -511,36 +511,36 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     {isAbsent && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 font-bold">Status:</span>
-                          <span className="font-black text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">
+                          <span className="text-slate-500 dark:text-slate-400 font-bold">Status:</span>
+                          <span className="font-black text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.2 rounded border border-rose-200 dark:border-rose-800/60">
                             Absent / Unpunched
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400">Shift:</span>
-                          <span className="font-bold text-slate-600">09:30 AM - 06:30 PM</span>
+                          <span className="text-slate-400 dark:text-slate-500">Shift:</span>
+                          <span className="font-bold text-slate-600 dark:text-slate-300">09:30 AM - 06:30 PM</span>
                         </div>
-                        <p className="text-[10px] text-slate-400">No punch registered today</p>
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500">No punch registered today</p>
                       </div>
                     )}
 
                     {isPresent && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 font-bold">Punch In:</span>
-                          <span className="font-black font-mono text-emerald-700 text-sm">
+                          <span className="text-slate-500 dark:text-slate-400 font-bold">Punch In:</span>
+                          <span className="font-black font-mono text-emerald-700 dark:text-emerald-300 text-sm">
                             {item.punchIn || '09:15 AM'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400">Punctuality:</span>
-                          <span className="font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                          <span className="text-slate-400 dark:text-slate-500">Punctuality:</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded border border-emerald-200 dark:border-emerald-800/60">
                             On-Time (Pre-09:30 AM)
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400">Working Hours:</span>
-                          <span className="font-bold text-slate-700">{item.workingHours || '09h 15m'}</span>
+                          <span className="text-slate-400 dark:text-slate-500">Working Hours:</span>
+                          <span className="font-bold text-slate-700 dark:text-slate-300">{item.workingHours || '09h 15m'}</span>
                         </div>
                       </div>
                     )}
@@ -551,7 +551,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     {emp.phone && (
                       <a
                         href={`tel:${emp.phone}`}
-                        className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors border border-slate-200"
+                        className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center transition-colors border border-slate-200 dark:border-slate-700"
                         title={`Call ${emp.name} (${emp.phone})`}
                       >
                         <Phone className="w-4 h-4" />
@@ -564,7 +564,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                           onViewEmployeeDetail(emp);
                           onClose();
                         }}
-                        className="py-2 px-3.5 rounded-xl bg-[#111214] hover:bg-slate-800 text-white font-black text-xs flex items-center gap-1.5 transition-colors shadow-xs"
+                        className="py-2 px-3.5 rounded-xl bg-[#111214] dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-black text-xs flex items-center gap-1.5 transition-colors shadow-xs border border-transparent dark:border-slate-700"
                       >
                         <span>View Dossier</span>
                         <ChevronRight className="w-3.5 h-3.5 text-[#A3E635]" />
@@ -575,12 +575,12 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
               );
             })
           ) : (
-            <div className="py-12 px-4 text-center space-y-3 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mx-auto">
+            <div className="py-12 px-4 text-center space-y-3 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800">
+              <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 flex items-center justify-center mx-auto">
                 <Search className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-bold text-slate-700">No personnel found</h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200">No personnel found</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 No employees match the filter criteria in "{activeTab.toUpperCase()}" category.
               </p>
               {(searchQuery || selectedDept !== 'all') && (
@@ -589,7 +589,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     setSearchQuery('');
                     setSelectedDept('all');
                   }}
-                  className="py-1.5 px-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-700 transition-colors"
+                  className="py-1.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
                 >
                   Reset Search & Filters
                 </button>
@@ -601,8 +601,8 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
         {/* ======================================================== */}
         {/* MODAL FOOTER                                             */}
         {/* ======================================================== */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-4 text-slate-600 font-medium">
+        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-4 text-slate-600 dark:text-slate-300 font-medium">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
               <strong>{metrics.lateEmployees}</strong> Late
@@ -628,7 +628,7 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="py-2 px-5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition-colors"
+              className="py-2 px-5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors"
             >
               Close
             </button>

@@ -284,18 +284,18 @@ export const SuperAdminDashboard: React.FC = () => {
         </div>
 
         {/* Security & System Health Card */}
-        <div className="lg:col-span-4 bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-[#A3E635]/20 text-[#2E5E0B] flex items-center justify-center font-bold">
+              <div className="w-9 h-9 rounded-2xl bg-[#A3E635]/20 text-[#2E5E0B] dark:text-[#A3E635] flex items-center justify-center font-bold">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-[#111318]">Enterprise Governance</h3>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Audit & Compliance</p>
+                <h3 className="text-sm font-black text-[#111318] dark:text-white">Enterprise Governance</h3>
+                <p className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase tracking-wider">Audit & Compliance</p>
               </div>
             </div>
-            <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-1 rounded-full">
+            <span className="text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 px-2.5 py-1 rounded-full">
               Grade A+
             </span>
           </div>
@@ -303,40 +303,40 @@ export const SuperAdminDashboard: React.FC = () => {
           <div className="my-4 space-y-3">
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-600">SOC2 Type II Compliance</span>
-                <span className="text-[#111318]">100% Certified</span>
+                <span className="text-slate-600 dark:text-slate-400">SOC2 Type II Compliance</span>
+                <span className="text-[#111318] dark:text-white">100% Certified</span>
               </div>
-              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                <div className="h-full bg-[#111214] rounded-full" style={{ width: '100%' }} />
+              <div className="w-full h-2.5 bg-slate-100 dark:bg-[#2C2C2E] rounded-full overflow-hidden">
+                <div className="h-full bg-[#111214] dark:bg-white rounded-full" style={{ width: '100%' }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-600">Data Encryption (AES-256)</span>
-                <span className="text-[#111318]">Enforced</span>
+                <span className="text-slate-600 dark:text-slate-400">Data Encryption (AES-256)</span>
+                <span className="text-[#111318] dark:text-white">Enforced</span>
               </div>
-              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-slate-100 dark:bg-[#2C2C2E] rounded-full overflow-hidden">
                 <div className="h-full bg-[#A3E635] rounded-full" style={{ width: '100%' }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-600">RBAC Token Security (JWT)</span>
-                <span className="text-emerald-600 font-black">Active</span>
+                <span className="text-slate-600 dark:text-slate-400">RBAC Token Security (JWT)</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-black">Active</span>
               </div>
-              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-2.5 bg-slate-100 dark:bg-[#2C2C2E] rounded-full overflow-hidden">
                 <div className="h-full bg-emerald-500 rounded-full" style={{ width: '98%' }} />
               </div>
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs font-bold">
-            <span className="text-slate-600 flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-[#65A30D]" /> MySQL Pool
+          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-100 dark:border-[#38383A] flex items-center justify-between text-xs font-bold">
+            <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-[#65A30D] dark:text-[#A3E635]" /> MySQL Pool
             </span>
-            <span className="text-[#111318]">Connected (Port 3306)</span>
+            <span className="text-[#111318] dark:text-white">Connected (Port 3306)</span>
           </div>
         </div>
       </div>
@@ -344,13 +344,13 @@ export const SuperAdminDashboard: React.FC = () => {
       {/* ======================================================== */}
       {/* 2. SUB-NAVIGATION TABS FOR SUPER ADMIN SUITE             */}
       {/* ======================================================== */}
-      <div className="flex items-center gap-2 p-1.5 bg-white border border-[#E8EAEF] rounded-2xl shadow-xs overflow-x-auto">
+      <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-[#1C1C1E] border border-[#E8EAEF] dark:border-[#2C2C2E] rounded-2xl shadow-xs overflow-x-auto">
         <button
           onClick={() => setActiveViewTab('overview')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
             activeViewTab === 'overview'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
+              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
           }`}
         >
           <Activity className="w-4 h-4" />
@@ -359,10 +359,10 @@ export const SuperAdminDashboard: React.FC = () => {
 
         <button
           onClick={() => setActiveViewTab('employees')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
             activeViewTab === 'employees'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
+              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -374,10 +374,10 @@ export const SuperAdminDashboard: React.FC = () => {
 
         <button
           onClick={() => setActiveViewTab('hierarchy')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
             activeViewTab === 'hierarchy'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
+              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
           }`}
         >
           <FolderTree className="w-4 h-4" />
@@ -386,15 +386,15 @@ export const SuperAdminDashboard: React.FC = () => {
 
         <button
           onClick={() => setActiveViewTab('departments')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer ${
+          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
             activeViewTab === 'departments'
-              ? 'bg-[#111214] text-white shadow-xs'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
+              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
           }`}
         >
           <Building2 className="w-4 h-4" />
           <span>Departments Management</span>
-          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 transition-colors duration-180">
+          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 transition-colors duration-180">
             {departmentsList.length}
           </span>
         </button>
@@ -424,19 +424,19 @@ export const SuperAdminDashboard: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className="bg-white rounded-[26px] border border-[#E8EAEF] p-5 shadow-sm hover:shadow-md transition-shadow"
+                  className="bg-white dark:bg-[#1C1C1E] rounded-[26px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-5 shadow-sm hover:shadow-md transition-all"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-9 h-9 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-center text-[#111214]">
+                    <div className="w-9 h-9 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-[#38383A] flex items-center justify-center text-[#111214] dark:text-white">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#ECFCCB] text-[#0F281E]">
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#ECFCCB] dark:bg-[#A3E635]/20 text-[#0F281E] dark:text-[#A3E635]">
                       {kpi.badge}
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{kpi.title}</p>
-                  <h3 className="text-2xl font-black text-[#111318] tracking-tight mt-0.5">{kpi.value}</h3>
-                  <p className="text-[11px] font-bold text-emerald-600 flex items-center gap-1 mt-1">
+                  <p className="text-xs font-bold text-slate-400 dark:text-[#8E8E93] uppercase tracking-wider">{kpi.title}</p>
+                  <h3 className="text-2xl font-black text-[#111318] dark:text-white tracking-tight mt-0.5">{kpi.value}</h3>
+                  <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-1">
                     <TrendingUp className="w-3 h-3" />
                     {kpi.change}
                   </p>
@@ -448,15 +448,15 @@ export const SuperAdminDashboard: React.FC = () => {
           {/* MIDDLE ROW: DEPARTMENTS BREAKDOWN + LIVE AUDIT LOGS */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Department Structures & Headcount Distribution (Col span 7) */}
-            <div className="lg:col-span-7 bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm">
+            <div className="lg:col-span-7 bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-base font-black text-[#111318]">Department Headcount & Workforce Ratios</h3>
-                  <p className="text-xs text-slate-400 font-medium">Departmental headcount distribution and manpower split</p>
+                  <h3 className="text-base font-black text-[#111318] dark:text-white">Department Headcount & Workforce Ratios</h3>
+                  <p className="text-xs text-slate-400 dark:text-[#8E8E93] font-medium">Departmental headcount distribution and manpower split</p>
                 </div>
                 <button
                   onClick={() => setActiveViewTab('departments')}
-                  className="text-xs font-bold text-[#111318] hover:text-[#65A30D] flex items-center gap-1 transition-colors"
+                  className="text-xs font-bold text-[#111318] dark:text-white hover:text-[#65A30D] dark:hover:text-[#A3E635] flex items-center gap-1 transition-colors"
                 >
                   <span>View All {departmentsList.length}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -467,22 +467,22 @@ export const SuperAdminDashboard: React.FC = () => {
                 {departmentsList.map((dept: any, i: number) => {
                   const pct = Math.min(100, Math.round(((dept.membersCount || 20) / 428) * 100));
                   return (
-                    <div key={i} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100/60 transition-colors">
+                    <div key={i} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-100 dark:border-[#38383A] hover:bg-slate-100/60 dark:hover:bg-[#2C2C2E] transition-colors">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2.5">
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#111214] text-white font-mono">
+                          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#111214] dark:bg-white text-white dark:text-[#111214] font-mono">
                             {dept.code}
                           </span>
-                          <span className="text-xs font-bold text-[#111318]">{dept.name}</span>
+                          <span className="text-xs font-bold text-[#111318] dark:text-white">{dept.name}</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-xs font-black text-[#111318]">{dept.membersCount || 0} Staff</span>
-                          <span className="text-[10px] text-slate-400 font-bold block">{pct}% of Workforce</span>
+                          <span className="text-xs font-black text-[#111318] dark:text-white">{dept.membersCount || 0} Staff</span>
+                          <span className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold block">{pct}% of Workforce</span>
                         </div>
                       </div>
-                      <div className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-slate-200/80 dark:bg-[#38383A] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#111214] rounded-full"
+                          className="h-full rounded-full transition-all"
                           style={{
                             width: `${pct}%`,
                             backgroundColor: i === 0 ? '#111214' : i === 1 ? '#65A30D' : '#84CC16',
@@ -496,16 +496,16 @@ export const SuperAdminDashboard: React.FC = () => {
             </div>
 
             {/* Real-time Enterprise Audit Trail (Col span 5) */}
-            <div className="lg:col-span-5 bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-2xl bg-slate-100 text-[#111214] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-2xl bg-slate-100 dark:bg-[#2C2C2E] text-[#111214] dark:text-white flex items-center justify-center font-bold">
                       <Clock className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-black text-[#111318]">Enterprise Security Audit Log</h3>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Live tamper-proof events</p>
+                      <h3 className="text-sm font-black text-[#111318] dark:text-white">Enterprise Security Audit Log</h3>
+                      <p className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase tracking-wider">Live tamper-proof events</p>
                     </div>
                   </div>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
@@ -521,14 +521,14 @@ export const SuperAdminDashboard: React.FC = () => {
                         { event: 'department.created', user_name: 'Ghanshyambhai Chovatiya', ip_address: '127.0.0.1', created_at: '2 hours ago' },
                       ]
                   ).map((log: any, i: number) => (
-                    <div key={i} className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between">
+                    <div key={i} className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-100 dark:border-[#38383A] text-xs flex items-center justify-between">
                       <div className="min-w-0 pr-2">
-                        <p className="font-mono text-[11px] font-bold text-[#111318] truncate">{log.event}</p>
-                        <p className="text-[10px] text-slate-500 truncate">
-                          by <strong className="text-slate-700">{log.user_name}</strong> • IP: {log.ip_address}
+                        <p className="font-mono text-[11px] font-bold text-[#111318] dark:text-white truncate">{log.event}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-[#8E8E93] truncate">
+                          by <strong className="text-slate-700 dark:text-slate-300">{log.user_name}</strong> • IP: {log.ip_address}
                         </p>
                       </div>
-                      <span className="text-[9px] font-bold text-slate-400 shrink-0 font-mono">
+                      <span className="text-[9px] font-bold text-slate-400 dark:text-[#8E8E93] shrink-0 font-mono">
                         {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) !== 'Invalid Date'
                           ? new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                           : log.created_at}
@@ -538,11 +538,11 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-400">SOC2 Type II Verified</span>
+              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between text-xs font-bold">
+                <span className="text-slate-400 dark:text-[#8E8E93]">SOC2 Type II Verified</span>
                 <button
                   onClick={() => showToast('Exporting security audit trail to CSV...')}
-                  className="text-[#111318] hover:underline flex items-center gap-1"
+                  className="text-[#111318] dark:text-[#A3E635] hover:underline flex items-center gap-1"
                 >
                   <span>Export Logs</span>
                   <Download className="w-3.5 h-3.5" />
@@ -557,12 +557,12 @@ export const SuperAdminDashboard: React.FC = () => {
       {/* TAB 2: EMPLOYEE DIRECTORY & BULK IMPORT MANAGEMENT       */}
       {/* ======================================================== */}
       {activeViewTab === 'employees' && (
-        <div className="bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm space-y-6">
+        <div className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm space-y-6">
           {/* Top Header & Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-[#111318]">Workforce Employee Directory</h2>
-              <p className="text-xs text-slate-400 font-medium">
+              <h2 className="text-lg font-black text-[#111318] dark:text-white">Workforce Employee Directory</h2>
+              <p className="text-xs text-slate-400 dark:text-[#8E8E93] font-medium">
                 Manage all active staff, provision single employee accounts, or bulk import via Excel file
               </p>
             </div>
@@ -571,7 +571,7 @@ export const SuperAdminDashboard: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={handleDownloadTemplate}
-                className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#111214] font-bold text-xs flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2.5 rounded-full bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-[#111214] dark:text-white font-bold text-xs flex items-center gap-1.5 transition-colors border border-transparent dark:border-[#38383A]"
                 title="Download Pre-written Sample Format File (.CSV)"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -580,9 +580,9 @@ export const SuperAdminDashboard: React.FC = () => {
 
               <button
                 onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-                className="px-5 py-2.5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-95"
+                className="px-5 py-2.5 rounded-full bg-[#111214] dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-[#111214] font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-95"
               >
-                <UserPlus className="w-4 h-4 text-[#A3E635]" />
+                <UserPlus className="w-4 h-4 text-[#A3E635] dark:text-[#111214]" />
                 <span>+ Add Employee / Bulk Import</span>
               </button>
             </div>
@@ -597,7 +597,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 placeholder="Search employee name, work email, code, department..."
                 value={employeeSearch}
                 onChange={(e) => setEmployeeSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs text-[#111318] outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#38383A] focus:border-[#111214] dark:focus:border-white focus:bg-white dark:focus:bg-[#1C1C1E] text-xs text-[#111318] dark:text-white placeholder:text-slate-400 outline-none transition-all"
               />
             </div>
 
@@ -605,7 +605,7 @@ export const SuperAdminDashboard: React.FC = () => {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-[#111214] focus:bg-white text-xs font-bold text-[#111318] outline-none transition-all"
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#38383A] focus:border-[#111214] dark:focus:border-white focus:bg-white dark:focus:bg-[#1C1C1E] text-xs font-bold text-[#111318] dark:text-white outline-none transition-all"
               >
                 <option value="all">All Roles</option>
                 <option value="super_admin">Super Admin</option>
@@ -617,10 +617,10 @@ export const SuperAdminDashboard: React.FC = () => {
           </div>
 
           {/* Employee Directory Data Grid */}
-          <div className="border border-slate-200/90 rounded-2xl overflow-hidden">
+          <div className="border border-slate-200/90 dark:border-[#2C2C2E] rounded-2xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                <thead className="bg-slate-50 dark:bg-[#2C2C2E] border-b border-slate-200 dark:border-[#38383A] text-[10px] font-black uppercase text-slate-400 dark:text-[#8E8E93] tracking-wider">
                   <tr>
                     <th className="p-3.5">Employee</th>
                     <th className="p-3.5">Code</th>
@@ -631,56 +631,56 @@ export const SuperAdminDashboard: React.FC = () => {
                     <th className="p-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]">
                   {filteredUsers.map((user: any, idx: number) => {
                     const isSuper = user.role_name === 'super_admin' || user.role === 'super_admin';
                     const isHR = user.role_name === 'hr_manager' || user.role === 'hr_manager';
                     const isMgr = user.role_name === 'department_manager' || user.role === 'department_manager';
 
                     return (
-                      <tr key={idx} className="hover:bg-slate-50/70 transition-colors">
+                      <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-[#2C2C2E]/50 transition-colors">
                         <td className="p-3.5">
                           <div className="flex items-center gap-3">
                             <img
                               src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
                               alt={user.name}
-                              className="w-9 h-9 rounded-full object-cover ring-2 ring-white shadow-xs shrink-0"
+                              className="w-9 h-9 rounded-full object-cover ring-2 ring-white dark:ring-[#2C2C2E] shadow-xs shrink-0"
                             />
                             <div className="min-w-0">
-                              <p className="font-extrabold text-[#111318] text-xs truncate">{user.name}</p>
-                              <p className="text-[11px] text-slate-400 font-mono truncate">{user.email}</p>
+                              <p className="font-extrabold text-[#111318] dark:text-white text-xs truncate">{user.name}</p>
+                              <p className="text-[11px] text-slate-400 dark:text-[#8E8E93] font-mono truncate">{user.email}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="p-3.5 font-mono text-[11px] font-bold text-slate-700">
+                        <td className="p-3.5 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300">
                           {user.employee_code || `EMP-${2000 + idx}`}
                         </td>
-                        <td className="p-3.5 font-medium text-slate-700">{user.department}</td>
-                        <td className="p-3.5 text-slate-600 font-medium">{user.designation}</td>
+                        <td className="p-3.5 font-medium text-slate-700 dark:text-slate-300">{user.department}</td>
+                        <td className="p-3.5 text-slate-600 dark:text-slate-400 font-medium">{user.designation}</td>
                         <td className="p-3.5">
                           <span
                             className={`text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
                               isSuper
-                                ? 'bg-[#111214] text-white'
+                                ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214]'
                                 : isHR
                                 ? 'bg-[#A3E635] text-[#111214]'
                                 : isMgr
-                                ? 'bg-blue-100 text-blue-800'
-                                : 'bg-slate-100 text-slate-600'
+                                ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300'
+                                : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             {user.role_display || user.role_name || 'Employee'}
                           </span>
                         </td>
                         <td className="p-3.5">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Active
                           </span>
                         </td>
                         <td className="p-3.5 text-right">
                           <button
                             onClick={() => showToast(`Access permissions inspected for ${user.name}`)}
-                            className="px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-[#111214] hover:bg-slate-100 transition-colors"
+                            className="px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-[#111214] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#2C2C2E] transition-colors"
                           >
                             Edit Roles
                           </button>
@@ -704,20 +704,20 @@ export const SuperAdminDashboard: React.FC = () => {
       {/* TAB 4: DEPARTMENTS DIRECTORY MANAGEMENT                  */}
       {/* ======================================================== */}
       {activeViewTab === 'departments' && (
-        <div className="bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-[#111318]">Corporate Departments Directory</h2>
-              <p className="text-xs text-slate-400 font-medium">
+              <h2 className="text-lg font-black text-[#111318] dark:text-white">Corporate Departments Directory</h2>
+              <p className="text-xs text-slate-400 dark:text-[#8E8E93] font-medium">
                 Operational leadership, departmental heads, and headcount distribution
               </p>
             </div>
 
             <button
               onClick={() => setModalState((prev) => ({ ...prev, createDepartment: true }))}
-              className="px-5 py-2.5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-95"
+              className="px-5 py-2.5 rounded-full bg-[#111214] dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-[#111214] font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-95"
             >
-              <Building2 className="w-4 h-4 text-[#A3E635]" />
+              <Building2 className="w-4 h-4 text-[#A3E635] dark:text-[#111214]" />
               <span>+ Create Department</span>
             </button>
           </div>
@@ -730,44 +730,44 @@ export const SuperAdminDashboard: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-[26px] bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-all flex flex-col justify-between"
+                  className="p-5 rounded-[26px] bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-200/80 dark:border-[#38383A] hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-[#111214] text-white font-mono">
+                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-[#111214] dark:bg-white text-white dark:text-[#111214] font-mono">
                         {dept.code}
                       </span>
-                      <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
                         Active
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-black text-[#111318] mb-1">{dept.name}</h3>
-                    <p className="text-xs text-slate-500 font-medium">
-                      HOD: <strong className="text-slate-800">{dept.hod || 'Appointed Director'}</strong>
+                    <h3 className="text-sm font-black text-[#111318] dark:text-white mb-1">{dept.name}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      HOD: <strong className="text-slate-800 dark:text-slate-200">{dept.hod || 'Appointed Director'}</strong>
                     </p>
-                    <p className="text-[11px] text-slate-400 font-medium">{dept.hodDesignation || 'Department Head'}</p>
+                    <p className="text-[11px] text-slate-400 dark:text-[#8E8E93] font-medium">{dept.hodDesignation || 'Department Head'}</p>
 
-                    <div className="my-4 p-3 rounded-2xl bg-white border border-slate-100 flex items-center justify-between text-xs">
+                    <div className="my-4 p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-100 dark:border-[#38383A] flex items-center justify-between text-xs">
                       <div>
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Headcount</span>
-                        <span className="font-black text-[#111318] text-sm">{headcount} Staff</span>
+                        <span className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase block">Headcount</span>
+                        <span className="font-black text-[#111318] dark:text-white text-sm">{headcount} Staff</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Status</span>
-                        <span className="font-black text-emerald-600 text-sm">Active</span>
+                        <span className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase block">Status</span>
+                        <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">Active</span>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <div className="flex justify-between text-[10px] font-bold text-slate-400 mb-1">
+                    <div className="flex justify-between text-[10px] font-bold text-slate-400 dark:text-[#8E8E93] mb-1">
                       <span>Workforce Share</span>
-                      <span className="text-slate-700">{pct}% of Company</span>
+                      <span className="text-slate-700 dark:text-slate-300">{pct}% of Company</span>
                     </div>
-                    <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-slate-200 dark:bg-[#38383A] rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full"
+                        className="h-full rounded-full transition-all"
                         style={{
                           width: `${pct}%`,
                           backgroundColor: idx % 2 === 0 ? '#111214' : '#65A30D',

@@ -62,10 +62,11 @@ const MainContent: React.FC = () => {
         </main>
       </div>
 
-      {/* Global ⌘K Command Palette */}
+      {/* Global ⌘K / Ctrl+K Command Palette */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
+        onOpen={() => setIsCommandPaletteOpen(true)}
       />
 
       {/* Global Toast Notification - Liquid Glass Capsule */}

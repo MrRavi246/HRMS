@@ -54,16 +54,16 @@ export const Modal: React.FC<ModalProps> = ({
 
       {/* Modal Dialog */}
       <div
-        className={`relative w-full ${maxWidths[maxWidth]} bg-white rounded-3xl border border-border shadow-dropdown p-6 lg:p-7 z-10 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
+        className={`relative w-full ${maxWidths[maxWidth]} bg-white dark:bg-[#1C1C1E] rounded-3xl border border-border dark:border-[var(--color-border)] shadow-dropdown p-6 lg:p-7 z-10 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150 specular-top`}
       >
-        <div className="flex items-start justify-between pb-4 mb-4 border-b border-slate-100">
+        <div className="flex items-start justify-between pb-4 mb-4 border-b border-slate-100 dark:border-[var(--color-border)]">
           <div>
-            <h3 className="text-lg font-semibold text-primaryText">{title}</h3>
-            {subtitle && <p className="text-xs text-secondaryText mt-0.5">{subtitle}</p>}
+            <h3 className="text-lg font-semibold text-primaryText dark:text-[var(--color-text-primary)]">{title}</h3>
+            {subtitle && <p className="text-xs text-secondaryText dark:text-[var(--color-text-muted)] mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-secondaryText hover:text-primaryText hover:bg-slate-100 transition-colors"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-secondaryText dark:text-[var(--color-text-muted)] hover:text-primaryText dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
+import { useTheme } from '../../context/ThemeContext';
 import {
   Search,
   Settings,
@@ -16,6 +17,8 @@ import {
   CheckSquare,
   Check,
   Plus,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -54,6 +57,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
   const [showNotifications, setShowNotifications] = useState(false);
   const [showQuickTodos, setShowQuickTodos] = useState(false);
   const [quickTodoInput, setQuickTodoInput] = useState('');
+
+  const { isDark, setThemeMode } = useTheme();
+  const toggleTheme = () => setThemeMode(isDark ? 'light' : 'dark');
+
+  const isMac = typeof window !== 'undefined' && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform || navigator.userAgent || '');
 
   const roleMenuRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -196,6 +204,51 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               ? 'Schedule company events, monitor employee birthdays, marriage anniversaries, work service milestones & achievements.'
               : 'Company festivities, peer birthdays, marriage anniversaries, milestone achievements & celebratory cheers.',
         };
+      case 'employees':
+        return {
+          title: 'Employee Master Directory',
+          subtitle: 'Browse 106 organization personnel, designations, departments & employment statuses.',
+        };
+      case 'employee_master':
+        return {
+          title: 'Master Dossier Tracker',
+          subtitle: 'Comprehensive 8-section personnel files, statutory PF/ESI, bank credentials & KYC compliance.',
+        };
+      case 'my_master_profile':
+        return {
+          title: 'My Master Profile Dossier',
+          subtitle: 'Personal information, contact details, bank accounts, family background & statutory credentials.',
+        };
+      case 'hierarchy':
+        return {
+          title: 'Organizational Hierarchy Tree',
+          subtitle: 'Interactive enterprise reporting topology, executive structure, and department squad trees.',
+        };
+      case 'shifts':
+        return {
+          title: 'Shift Timings & Rotational Rosters',
+          subtitle: 'Configured working shifts, start/end windows, grace minutes, and departmental allocations.',
+        };
+      case 'employer_pf':
+        return {
+          title: 'Employer Side PF Statements',
+          subtitle: 'EPFO statutory contributions, admin charges, EDLI rates, and monthly compliance reconciliation.',
+        };
+      case 'moneed_view':
+        return {
+          title: 'Executive Financial Telemetry',
+          subtitle: 'Real-time operational cashflow, payroll reserve health, and enterprise budget analytics.',
+        };
+      case 'employee_detail':
+        return {
+          title: 'Employee Dossier & Performance Profile',
+          subtitle: 'Deep profile inspection, salary structure, document repository, and lifecycle history.',
+        };
+      case 'admin_detail':
+        return {
+          title: 'Administrator Profile & Audit Trail',
+          subtitle: 'System administrative credentials, security role matrix, and access logs.',
+        };
       default:
         return {
           title: 'Workforce Overview',
@@ -250,7 +303,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           </button>
         </div>
 
-        {/* Search Bar with ⌘ K Shortcut */}
+        {/* Search Bar with ⌘ K / Ctrl+K Shortcut */}
         <div
           onClick={onOpenCommandPalette}
           className="relative w-44 sm:w-56 cursor-pointer tap-spring group"
@@ -259,12 +312,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           <input
             type="text"
             readOnly
-            placeholder="Search or ⌘K..."
+            placeholder={isMac ? "Search or ⌘K..." : "Search or Ctrl+K..."}
             onClick={onOpenCommandPalette}
-            className="w-full bg-slate-100/80 hover:bg-slate-200/70 dark:bg-[var(--surface-1)] dark:hover:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-[var(--color-text-primary)] placeholder-slate-400 dark:placeholder-[var(--color-text-muted)] pl-9 pr-12 py-2 rounded-full border border-slate-200/80 dark:border-[var(--color-border)] focus:border-slate-400 dark:focus:border-[var(--surface-4)] outline-none transition-all shadow-2xs cursor-pointer select-none font-medium"
+            className="w-full bg-slate-100/80 hover:bg-slate-200/70 dark:bg-[var(--surface-1)] dark:hover:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-[var(--color-text-primary)] placeholder-slate-400 dark:placeholder-[var(--color-text-muted)] pl-9 pr-14 py-2 rounded-full border border-slate-200/80 dark:border-[var(--color-border)] focus:border-slate-400 dark:focus:border-[var(--surface-4)] outline-none transition-all shadow-2xs cursor-pointer select-none font-medium"
           />
           <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 text-[9px] text-slate-500 dark:text-[var(--color-text-muted)] font-bold bg-white dark:bg-[var(--surface-2)] px-1.5 py-0.5 rounded border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
-            <span>⌘</span>
+            <span>{isMac ? '⌘' : 'Ctrl'}</span>
             <span>K</span>
           </div>
         </div>
@@ -390,6 +443,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             </div>
           )}
         </div>
+
+        {/* Quick Theme Toggle (Light / Dark) */}
+        <button
+          onClick={toggleTheme}
+          className="w-9 h-9 rounded-full bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-secondary)] shadow-2xs topbar-icon-btn cursor-pointer tap-spring"
+          aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+          title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+        >
+          {isDark ? (
+            <Sun className="w-4 h-4 text-amber-400 hover:rotate-45 transition-transform" />
+          ) : (
+            <Moon className="w-4 h-4 text-slate-600 hover:-rotate-12 transition-transform" />
+          )}
+        </button>
 
         {/* Notifications Icon Button */}
         <div ref={notifRef} className="relative">
