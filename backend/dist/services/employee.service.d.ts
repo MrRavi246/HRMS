@@ -301,6 +301,7 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
         uanNumber: string | null;
@@ -334,6 +335,7 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
         uanNumber: string | null;
@@ -444,6 +446,7 @@ export declare class EmployeeService {
         reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
+        allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
         uanNumber: string | null;

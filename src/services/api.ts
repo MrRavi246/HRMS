@@ -1072,4 +1072,111 @@ export const personalTodoService = {
   },
 };
 
+export interface IntegrationDeviceItem {
+  id: string;
+  deviceId: string;
+  deviceName: string;
+  apiKeyPrefix: string;
+  status: string;
+  connectionState: 'online' | 'offline';
+  agentVersion: string;
+  hostname: string;
+  osInfo: string;
+  ipAddress: string;
+  lastSeenAt: string | null;
+  lastSuccessfulSyncAt: string | null;
+  recordsSynced: number;
+  pendingRecords: number;
+  unresolvedErrors: number;
+  totalRuns: number;
+  syncRequested: boolean;
+  createdAt: string;
+}
+
+export interface SyncLogItem {
+  id: string;
+  companyId: string;
+  deviceId: string;
+  integrationDeviceId?: string;
+  requestId: string;
+  startedAt: string;
+  completedAt?: string | null;
+  recordsReceived: number;
+  recordsInserted: number;
+  recordsDuplicate: number;
+  recordsRejected: number;
+  errorCount: number;
+  status: string;
+  errorMessage?: string | null;
+  cursorBefore?: string | null;
+  cursorAfter?: string | null;
+}
+
+export interface SyncErrorItem {
+  id: string;
+  companyId: string;
+  deviceId: string;
+  sourceRecordId?: string | null;
+  employeeCode?: string | null;
+  errorCode: string;
+  errorMessage: string;
+  rawData?: string | null;
+  receivedAt: string;
+  resolved: boolean;
+  resolvedAt?: string | null;
+  resolvedNotes?: string | null;
+}
+
+export const integrationService = {
+  async getDevices(): Promise<ApiResponse<IntegrationDeviceItem[]>> {
+    const response = await api.get<ApiResponse<IntegrationDeviceItem[]>>('/integrations/devices');
+    return response.data;
+  },
+
+  async getDevice(id: string): Promise<ApiResponse<IntegrationDeviceItem & { syncLogs: SyncLogItem[]; syncErrors: SyncErrorItem[] }>> {
+    const response = await api.get<ApiResponse<any>>(`/integrations/devices/${id}`);
+    return response.data;
+  },
+
+  async registerDevice(data: { deviceId: string; deviceName: string }): Promise<ApiResponse<IntegrationDeviceItem & { apiKey: string }>> {
+    const response = await api.post<ApiResponse<any>>('/integrations/devices', data);
+    return response.data;
+  },
+
+  async updateDevice(id: string, data: { deviceName?: string; status?: string }): Promise<ApiResponse<IntegrationDeviceItem>> {
+    const response = await api.patch<ApiResponse<IntegrationDeviceItem>>(`/integrations/devices/${id}`, data);
+    return response.data;
+  },
+
+  async deleteDevice(id: string): Promise<ApiResponse<null>> {
+    const response = await api.delete<ApiResponse<null>>(`/integrations/devices/${id}`);
+    return response.data;
+  },
+
+  async regenerateKey(id: string): Promise<ApiResponse<{ deviceId: string; apiKey: string; apiKeyPrefix: string; message: string }>> {
+    const response = await api.post<ApiResponse<any>>(`/integrations/devices/${id}/regenerate-key`);
+    return response.data;
+  },
+
+  async requestSync(id: string): Promise<ApiResponse<{ deviceId: string; syncRequested: boolean }>> {
+    const response = await api.post<ApiResponse<any>>(`/integrations/devices/${id}/sync-request`);
+    return response.data;
+  },
+
+  async getSyncLogs(params?: { deviceId?: string; status?: string; take?: number; skip?: number }): Promise<ApiResponse<{ total: number; logs: SyncLogItem[] }>> {
+    const response = await api.get<ApiResponse<{ total: number; logs: SyncLogItem[] }>>('/integrations/sync-logs', { params });
+    return response.data;
+  },
+
+  async getSyncErrors(params?: { deviceId?: string; resolved?: boolean; take?: number; skip?: number }): Promise<ApiResponse<{ total: number; errors: SyncErrorItem[] }>> {
+    const response = await api.get<ApiResponse<{ total: number; errors: SyncErrorItem[] }>>('/integrations/sync-errors', { params });
+    return response.data;
+  },
+
+  async resolveSyncError(id: string, notes?: string): Promise<ApiResponse<SyncErrorItem>> {
+    const response = await api.post<ApiResponse<SyncErrorItem>>(`/integrations/sync-errors/${id}/resolve`, { notes });
+    return response.data;
+  },
+};
+
 export default api;

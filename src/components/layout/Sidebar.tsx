@@ -26,6 +26,7 @@ import {
   User,
   FileText,
   PartyPopper,
+  Radio,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -94,6 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'employee_master', label: 'Master Dossier Tracker', icon: ClipboardCheck, badge: '8 Sec' },
     { id: 'hierarchy', label: 'Org Hierarchy Tree', icon: GitFork },
     { id: 'attendance', label: 'Attendance & Logs', icon: Clock },
+    { id: 'integrations', label: 'Biometric DB Sync', icon: Radio, badge: 'Agent' },
     { id: 'dar', label: 'Daily Activity Reports (DAR)', icon: FileText, badge: totalPendingDARs > 0 ? `${totalPendingDARs} Pending` : undefined },
     { id: 'shifts', label: 'Shift Timings', icon: Timer },
     { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
@@ -114,6 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
     { id: 'hierarchy', label: 'Company Hierarchy', icon: GitFork },
     { id: 'shifts', label: 'Shift Timings', icon: Timer, badge: '7 Shifts' },
     { id: 'attendance', label: 'Biometric Attendance', icon: Clock, badge: 'Live' },
+    { id: 'integrations', label: 'Biometric DB Sync', icon: Radio, badge: 'Agent' },
     { id: 'dar', label: 'Daily Activity Reports (DAR)', icon: FileText, badge: totalPendingDARs > 0 ? `${totalPendingDARs} Pending` : undefined },
     { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
     { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },

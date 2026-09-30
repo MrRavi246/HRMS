@@ -30,6 +30,7 @@ import {
   Building,
   Key,
   ShieldCheck,
+  Radio,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -37,10 +38,11 @@ import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
+import { AttendanceSyncView } from './AttendanceSyncView';
 
 export const AdminSuiteView: React.FC = () => {
   const { currentUser, activeRole, showToast, setModalState, openExitEmployeeModal, employees } = useHRMS();
-  const [activeTab, setActiveTab] = useState<'users' | 'hierarchy' | 'exits' | 'audit' | 'settings'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'hierarchy' | 'exits' | 'audit' | 'settings' | 'integrations'>('users');
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [selectedUserForRole, setSelectedUserForRole] = useState<any | null>(null);
@@ -80,6 +82,12 @@ export const AdminSuiteView: React.FC = () => {
         setUsers(res.data);
       }
     }).catch(() => {});
+
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (tabParam === 'integrations' || tabParam === 'sync' || tabParam === 'biometric') {
+      setActiveTab('integrations');
+    }
   }, []);
 
   // Departments State
@@ -437,6 +445,18 @@ export const AdminSuiteView: React.FC = () => {
           >
             <Clock className="w-3.5 h-3.5" />
             <span>Security Audit Trail</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('integrations')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === 'integrations'
+                ? 'bg-white dark:bg-white text-[#111214] shadow-xs'
+                : 'text-slate-500 dark:text-[#A1A1A6] hover:text-slate-800 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#2C2C2E]'
+            }`}
+          >
+            <Radio className="w-3.5 h-3.5 text-brand-500" />
+            <span>Biometric Sync & Integrations</span>
           </button>
         </div>
 
@@ -1011,6 +1031,9 @@ export const AdminSuiteView: React.FC = () => {
           </div>
         </Card>
       )}
+
+      {/* TAB 5: Biometric Sync & Integrations */}
+      {activeTab === 'integrations' && <AttendanceSyncView />}
 
       {/* Role & Permissions Assignment Modal */}
       <ManageUserRoleModal

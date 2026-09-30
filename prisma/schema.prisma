@@ -44,6 +44,10 @@ model Company {
   companyEvents        CompanyEvent[]
   employeeAchievements EmployeeAchievement[]
   personalTodos        PersonalTodo[]
+  integrationDevices   AttendanceIntegrationDevice[]
+  syncLogs             AttendanceSyncLog[]
+  syncErrors           AttendanceSyncError[]
+  punchLogs            AttendancePunchLog[]
 
   @@map("companies")
 }
@@ -166,6 +170,7 @@ model Employee {
   master              EmployeeMaster?
   dailyActivityReports DailyActivityReport[]
   achievements         EmployeeAchievement[]
+  punchLogs            AttendancePunchLog[]
 
   @@index([companyId])
   @@index([department])
@@ -699,7 +704,7 @@ model EmployeeMaster {
   age                         Int?
   bloodGroup                  String?   @db.VarChar(10)
   maritalStatus               String?   @db.VarChar(30)
-  marriageAnniversaryDate     DateTime? @db.Date
+  // marriageAnniversaryDate     DateTime? @db.Date // TODO: uncomment after running hostinger_quick_patch_v4.sql
   nationality                 String?   @default("Indian") @db.VarChar(50)
   personalMobile              String?   @db.VarChar(30)
   personalEmail               String?   @db.VarChar(150)
@@ -950,3 +955,119 @@ model PersonalTodo {
   @@index([completed])
   @@map("personal_todos")
 }
+
+model AttendanceIntegrationDevice {
+  id                    String                @id @default(uuid())
+  companyId             String
+  deviceId              String                @db.VarChar(100)
+  deviceName            String                @db.VarChar(150)
+  apiKeyHash            String                @db.VarChar(255)
+  apiKeyPrefix          String                @db.VarChar(20)
+  status                String                @default("active") @db.VarChar(50) // active, inactive, revoked
+  agentVersion          String?               @db.VarChar(50)
+  hostname              String?               @db.VarChar(150)
+  osInfo                String?               @db.VarChar(150)
+  ipAddress             String?               @db.VarChar(64)
+  lastSeenAt            DateTime?
+  lastSuccessfulSyncAt  DateTime?
+  recordsSynced         Int                   @default(0)
+  pendingRecords        Int                   @default(0)
+  lastError             String?               @db.Text
+  syncRequested         Boolean               @default(false)
+  syncRequestedAt       DateTime?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  company               Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  syncLogs              AttendanceSyncLog[]
+  syncErrors            AttendanceSyncError[]
+  punchLogs             AttendancePunchLog[]
+
+  @@unique([companyId, deviceId])
+  @@index([companyId])
+  @@index([status])
+  @@map("attendance_integration_devices")
+}
+
+model AttendanceSyncLog {
+  id                  String                      @id @default(uuid())
+  companyId           String
+  deviceId            String                      @db.VarChar(100)
+  integrationDeviceId String?
+  requestId           String                      @db.VarChar(100)
+  startedAt           DateTime                    @default(now())
+  completedAt         DateTime?
+  recordsReceived     Int                         @default(0)
+  recordsInserted     Int                         @default(0)
+  recordsDuplicate    Int                         @default(0)
+  recordsRejected     Int                         @default(0)
+  errorCount          Int                         @default(0)
+  status              String                      @default("SUCCESS") @db.VarChar(30) // SUCCESS, PARTIAL, FAILED
+  errorMessage        String?                     @db.Text
+  cursorBefore        String?                     @db.VarChar(191)
+  cursorAfter         String?                     @db.VarChar(191)
+  createdAt           DateTime                    @default(now())
+
+  company             Company                     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  integrationDevice   AttendanceIntegrationDevice? @relation(fields: [integrationDeviceId], references: [id], onDelete: SetNull)
+  syncErrors          AttendanceSyncError[]
+
+  @@index([companyId])
+  @@index([deviceId])
+  @@index([startedAt])
+  @@map("attendance_sync_logs")
+}
+
+model AttendanceSyncError {
+  id                  String                      @id @default(uuid())
+  companyId           String
+  deviceId            String                      @db.VarChar(100)
+  integrationDeviceId String?
+  syncLogId           String?
+  sourceRecordId      String?                     @db.VarChar(191)
+  employeeCode        String?                     @db.VarChar(100)
+  errorCode           String                      @db.VarChar(100)
+  errorMessage        String                      @db.Text
+  rawData             String?                     @db.Text
+  receivedAt          DateTime                    @default(now())
+  resolved            Boolean                     @default(false)
+  resolvedAt          DateTime?
+  resolvedNotes       String?                     @db.Text
+
+  company             Company                     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  integrationDevice   AttendanceIntegrationDevice? @relation(fields: [integrationDeviceId], references: [id], onDelete: SetNull)
+  syncLog             AttendanceSyncLog?          @relation(fields: [syncLogId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([deviceId])
+  @@index([employeeCode])
+  @@index([receivedAt])
+  @@map("attendance_sync_errors")
+}
+
+model AttendancePunchLog {
+  id                  String                      @id @default(uuid())
+  companyId           String
+  employeeId          String?
+  employeeCode        String                      @db.VarChar(100)
+  deviceId            String                      @db.VarChar(100)
+  integrationDeviceId String?
+  sourceRecordId      String                      @db.VarChar(191)
+  punchDateTime       DateTime
+  direction           String                      @default("In") @db.VarChar(30) // In, Out, Unknown
+  deviceSerialNumber  String?                     @db.VarChar(100)
+  deviceIpAddress     String?                     @db.VarChar(64)
+  rawPayload          String?                     @db.Text
+  attendanceId        String?
+  createdAt           DateTime                    @default(now())
+
+  company             Company                     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee            Employee?                   @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  integrationDevice   AttendanceIntegrationDevice? @relation(fields: [integrationDeviceId], references: [id], onDelete: SetNull)
+
+  @@unique([companyId, sourceRecordId])
+  @@index([companyId, employeeCode])
+  @@index([punchDateTime])
+  @@map("attendance_punch_logs")
+}
+

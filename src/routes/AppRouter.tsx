@@ -27,6 +27,7 @@ const EmployeeMasterTrackerView = lazy(() => import('../components/dashboards/Em
 const BranchManagementView = lazy(() => import('../components/dashboards/BranchManagementView').then((m) => ({ default: m.BranchManagementView })));
 const DARView = lazy(() => import('../components/dashboards/DARView').then((m) => ({ default: m.DARView })));
 const UpcomingEventsView = lazy(() => import('../components/dashboards/UpcomingEventsView').then((m) => ({ default: m.UpcomingEventsView })));
+const AttendanceSyncView = lazy(() => import('../components/dashboards/AttendanceSyncView').then((m) => ({ default: m.AttendanceSyncView })));
 
 const ViewLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px]">
@@ -62,6 +63,7 @@ export const TAB_ROUTES: Record<string, string> = {
   my_master_profile: '/my-master-profile',
   dar: '/dar',
   upcoming_events: '/upcoming-events',
+  integrations: '/integrations',
 };
 
 // Path to Tab mapping
@@ -90,6 +92,7 @@ export const PATH_TO_TAB: Record<string, string> = {
   '/my-master-profile': 'my_master_profile',
   '/dar': 'dar',
   '/upcoming-events': 'upcoming_events',
+  '/integrations': 'integrations',
 };
 
 export const AppRouter: React.FC = () => {
@@ -127,6 +130,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/assets" element={<AssetsView />} />
         <Route path="/tasks" element={<TasksView />} />
         <Route path="/admin" element={<AdminSuiteView />} />
+        <Route path="/integrations" element={<AttendanceSyncView />} />
         <Route path="/branches" element={<BranchManagementView />} />
         <Route path="/settings" element={<SuperAdminSettingsView />} />
         <Route path="/ai-insights" element={<AIPanel />} />

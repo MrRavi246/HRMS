@@ -166,6 +166,7 @@ exports.Prisma.DepartmentScalarFieldEnum = {
   hodName: 'hodName',
   hodDesignation: 'hodDesignation',
   membersCount: 'membersCount',
+  budget: 'budget',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -191,6 +192,7 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   shift: 'shift',
   shiftId: 'shiftId',
   status: 'status',
+  allowMobilePunch: 'allowMobilePunch',
   panNumber: 'panNumber',
   aadharNumber: 'aadharNumber',
   uanNumber: 'uanNumber',
@@ -757,6 +759,83 @@ exports.Prisma.PersonalTodoScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AttendanceIntegrationDeviceScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  deviceId: 'deviceId',
+  deviceName: 'deviceName',
+  apiKeyHash: 'apiKeyHash',
+  apiKeyPrefix: 'apiKeyPrefix',
+  status: 'status',
+  agentVersion: 'agentVersion',
+  hostname: 'hostname',
+  osInfo: 'osInfo',
+  ipAddress: 'ipAddress',
+  lastSeenAt: 'lastSeenAt',
+  lastSuccessfulSyncAt: 'lastSuccessfulSyncAt',
+  recordsSynced: 'recordsSynced',
+  pendingRecords: 'pendingRecords',
+  lastError: 'lastError',
+  syncRequested: 'syncRequested',
+  syncRequestedAt: 'syncRequestedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AttendanceSyncLogScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  deviceId: 'deviceId',
+  integrationDeviceId: 'integrationDeviceId',
+  requestId: 'requestId',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  recordsReceived: 'recordsReceived',
+  recordsInserted: 'recordsInserted',
+  recordsDuplicate: 'recordsDuplicate',
+  recordsRejected: 'recordsRejected',
+  errorCount: 'errorCount',
+  status: 'status',
+  errorMessage: 'errorMessage',
+  cursorBefore: 'cursorBefore',
+  cursorAfter: 'cursorAfter',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AttendanceSyncErrorScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  deviceId: 'deviceId',
+  integrationDeviceId: 'integrationDeviceId',
+  syncLogId: 'syncLogId',
+  sourceRecordId: 'sourceRecordId',
+  employeeCode: 'employeeCode',
+  errorCode: 'errorCode',
+  errorMessage: 'errorMessage',
+  rawData: 'rawData',
+  receivedAt: 'receivedAt',
+  resolved: 'resolved',
+  resolvedAt: 'resolvedAt',
+  resolvedNotes: 'resolvedNotes'
+};
+
+exports.Prisma.AttendancePunchLogScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  employeeCode: 'employeeCode',
+  deviceId: 'deviceId',
+  integrationDeviceId: 'integrationDeviceId',
+  sourceRecordId: 'sourceRecordId',
+  punchDateTime: 'punchDateTime',
+  direction: 'direction',
+  deviceSerialNumber: 'deviceSerialNumber',
+  deviceIpAddress: 'deviceIpAddress',
+  rawPayload: 'rawPayload',
+  attendanceId: 'attendanceId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -815,7 +894,11 @@ exports.Prisma.ModelName = {
   DailyActivityReport: 'DailyActivityReport',
   CompanyEvent: 'CompanyEvent',
   EmployeeAchievement: 'EmployeeAchievement',
-  PersonalTodo: 'PersonalTodo'
+  PersonalTodo: 'PersonalTodo',
+  AttendanceIntegrationDevice: 'AttendanceIntegrationDevice',
+  AttendanceSyncLog: 'AttendanceSyncLog',
+  AttendanceSyncError: 'AttendanceSyncError',
+  AttendancePunchLog: 'AttendancePunchLog'
 };
 
 /**
