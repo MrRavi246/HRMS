@@ -36,6 +36,8 @@ import {
   Receipt,
   Paperclip,
   Eye,
+  UserMinus,
+  Lock,
 } from 'lucide-react';
 import { employeeService } from '../../services/api';
 import {
@@ -73,10 +75,12 @@ export const HRDashboard: React.FC = () => {
     approveLeaveRequest,
     hrApproveLeave,
     rejectLeaveRequest,
+    openRejectLeaveModal,
     approveExpenseClaim,
     approveRegularization,
     rejectRegularization,
     viewEmployeeDetail,
+    openExitEmployeeModal,
     employees: contextEmployees,
     setActiveTab,
     dailyActivityReports,
@@ -359,7 +363,13 @@ export const HRDashboard: React.FC = () => {
                       alt={staff.name}
                       className="w-11 h-11 rounded-full object-cover ring-2 ring-white shadow-xs"
                     />
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+                    {staff.status === 'resigned' ? (
+                      <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-500 ring-2 ring-white" title="Resigned (Exited)" />
+                    ) : staff.status === 'terminated' ? (
+                      <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-600 ring-2 ring-white" title="Terminated (Exited)" />
+                    ) : (
+                      <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
@@ -370,9 +380,19 @@ export const HRDashboard: React.FC = () => {
                         {staff.employee_code}
                       </span>
                     </div>
-                    <p className="text-[11px] text-secondaryText truncate font-medium">
-                      {staff.designation} • <strong className="text-slate-700">{staff.department}</strong>
-                    </p>
+                    <div className="text-[11px] text-secondaryText truncate font-medium flex items-center gap-1.5">
+                      <span>{staff.designation} • <strong className="text-slate-700">{staff.department}</strong></span>
+                      {staff.status === 'resigned' && (
+                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 uppercase">
+                          Resigned
+                        </span>
+                      )}
+                      {staff.status === 'terminated' && (
+                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 uppercase">
+                          Terminated
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -409,6 +429,29 @@ export const HRDashboard: React.FC = () => {
                     <Smartphone className="w-3 h-3" />
                     <span>{(staff as any).allowMobilePunch ? 'Mobile: On' : 'Mobile: Off'}</span>
                   </button>
+                  {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                    staff.status === 'resigned' || staff.status === 'terminated' ? (
+                      <span
+                        className="px-2 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black flex items-center gap-1 shrink-0"
+                        title="Account deactivated. Historical data preserved."
+                      >
+                        <Lock className="w-3 h-3 text-rose-500" />
+                        <span>Exited</span>
+                      </span>
+                    ) : (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openExitEmployeeModal(staff);
+                        }}
+                        className="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer active:scale-95 shrink-0"
+                        title={`Process exit (resignation / termination) for ${staff.name}`}
+                      >
+                        <UserMinus className="w-3 h-3 text-rose-600" />
+                        <span>Exit</span>
+                      </button>
+                    )
+                  )}
                   <button
                     onClick={() => viewEmployeeDetail(staff)}
                     className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold shrink-0 flex items-center gap-1 transition-all shadow-xs"
@@ -1077,11 +1120,8 @@ export const HRDashboard: React.FC = () => {
                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                       </button>
                       <button
-                        onClick={() => {
-                          rejectLeaveRequest(leave.id);
-                          showToast(`Declined leave request for ${leave.employeeName}`);
-                        }}
-                        title="Decline leave"
+                        onClick={() => openRejectLeaveModal(leave)}
+                        title="Decline leave with remarks"
                         className="w-7 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
                       >
                         <X className="w-3.5 h-3.5 stroke-[3]" />

@@ -180,7 +180,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   // Default Salary Calculation from verified CTC Master or fallback benchmark
   let grossSalary = raw.grossSalary !== undefined ? raw.grossSalary : 35000;
   if (raw.grossSalary === undefined) {
-    if (designation.toLowerCase().includes('director')) grossSalary = 175000;
+    if (designation.toLowerCase().includes('director') || designation.toLowerCase().includes('ceo')) grossSalary = 175000;
     else if (designation.toLowerCase().includes('manager')) grossSalary = 85000;
     else if (designation.toLowerCase().includes('sr executive') || designation.toLowerCase().includes('senior')) grossSalary = 52000;
     else if (designation.toLowerCase().includes('executive')) grossSalary = 38000;
@@ -408,7 +408,14 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       sickLeave: 0,
       privilegeLeave: 10.5,
       tenureYears: tenure,
-      confirmationStatus: 'Confirmed Permanent',
+      confirmationStatus:
+        emp?.status === 'resigned'
+          ? 'Resigned'
+          : emp?.status === 'terminated'
+          ? 'Terminated'
+          : emp?.status === 'probation'
+          ? 'Probation'
+          : 'Confirmed Permanent',
     },
 
     assets: [
@@ -431,6 +438,31 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     ],
 
     lifecycleEvents: [
+      ...(emp?.status === 'resigned'
+        ? [
+            {
+              title: 'Employee Resignation Formalized',
+              type: 'Resignation',
+              date: (emp as any).updated_at ? new Date((emp as any).updated_at).toLocaleDateString() : 'Recent',
+              description: `Voluntary resignation recorded. Web portal and mobile app access permanently disabled. All employee records & historical payslips preserved for HR/Audit. ${(emp as any).notes || ''}`,
+            },
+          ]
+        : emp?.status === 'terminated'
+        ? [
+            {
+              title: 'Employment Termination Order',
+              type: 'Termination',
+              date: (emp as any).updated_at ? new Date((emp as any).updated_at).toLocaleDateString() : 'Recent',
+              description: `Employment terminated by organization. Web portal and mobile app credentials immediately revoked. All records retained. ${(emp as any).notes || ''}`,
+            },
+          ]
+        : []),
+      ...(((emp as any)?.lifecycleEvents || []).map((ev: any) => ({
+        title: ev.title || (ev.type === 'resignation' ? 'Resignation Formalized' : ev.type === 'exit_clearance' ? 'Separation & Clearance' : ev.type),
+        type: ev.type || 'Milestone',
+        date: ev.effectiveDate ? new Date(ev.effectiveDate).toLocaleDateString() : new Date(ev.createdAt).toLocaleDateString(),
+        description: ev.description || (ev.metadata ? JSON.stringify(ev.metadata) : 'Official employee separation record.'),
+      }))),
       {
         title: 'Probation Confirmation & Permanent Appointment',
         type: 'Confirmation',

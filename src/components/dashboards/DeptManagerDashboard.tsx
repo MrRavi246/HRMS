@@ -34,6 +34,7 @@ export const DeptManagerDashboard: React.FC = () => {
     employees,
     approveLeaveRequest,
     rejectLeaveRequest,
+    openRejectLeaveModal,
     toggleTaskCompletion,
     updateTaskReviewStatus,
     setModalState,
@@ -458,9 +459,9 @@ export const DeptManagerDashboard: React.FC = () => {
                         <Check className="w-3.5 h-3.5 stroke-[3]" />
                       </button>
                       <button
-                        onClick={() => rejectLeaveRequest(l.id)}
-                        className="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center"
-                        title="Reject"
+                        onClick={() => openRejectLeaveModal(l)}
+                        className="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center cursor-pointer"
+                        title="Reject with remarks"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>

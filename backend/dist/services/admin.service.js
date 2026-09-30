@@ -388,11 +388,37 @@ export class AdminService {
     static async getOrgHierarchy(companyId) {
         return {
             id: 'node-root',
-            name: 'Ghanshyambhai Chovatiya',
-            title: 'Director & Executive Leadership',
+            name: 'Ghanshyambhai Chovatiya, Maru Rahul Nanjibhai, Chetanbhai Kothiya',
+            title: 'Top Level Executive Leadership Board',
             department: 'MANAGEMENT',
             avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
             teamSize: 106,
+            topLevelLeaders: [
+                {
+                    id: 'leader-ghanshyam',
+                    code: 'DIR-111',
+                    name: 'Ghanshyambhai Chovatiya',
+                    title: 'Director & Super Administrator',
+                    department: 'MANAGEMENT',
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+                },
+                {
+                    id: 'leader-rahul',
+                    code: '1001',
+                    name: 'Maru Rahul Nanjibhai',
+                    title: 'Chief Executive Officer (CEO)',
+                    department: 'MANAGEMENT',
+                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+                },
+                {
+                    id: 'leader-chetan',
+                    code: '112',
+                    name: 'Chetanbhai Kothiya',
+                    title: 'Director',
+                    department: 'MANAGEMENT',
+                    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+                },
+            ],
             children: [
                 {
                     id: 'node-prod',

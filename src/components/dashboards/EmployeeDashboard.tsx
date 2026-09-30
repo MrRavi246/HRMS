@@ -1764,24 +1764,35 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                       )}
                     </td>
                     <td className="py-3 text-right">
-                      <Badge
-                        variant={
-                          leave.status === 'approved'
-                            ? 'success'
+                      <div className="flex flex-col items-end">
+                        <Badge
+                          variant={
+                            leave.status === 'approved'
+                              ? 'success'
+                              : leave.status === 'pending_hr'
+                              ? 'info'
+                              : leave.status === 'pending_manager' || leave.status === 'pending'
+                              ? 'warning'
+                              : 'error'
+                          }
+                          dot
+                        >
+                          {leave.status === 'pending_manager'
+                            ? 'PENDING MGR'
                             : leave.status === 'pending_hr'
-                            ? 'info'
-                            : leave.status === 'pending_manager' || leave.status === 'pending'
-                            ? 'warning'
-                            : 'error'
-                        }
-                        dot
-                      >
-                        {leave.status === 'pending_manager'
-                          ? 'PENDING MGR'
-                          : leave.status === 'pending_hr'
-                          ? 'PENDING HR'
-                          : leave.status.toUpperCase()}
-                      </Badge>
+                            ? 'PENDING HR'
+                            : leave.status.toUpperCase()}
+                        </Badge>
+                        {leave.status === 'rejected' && leave.rejectionReason && (
+                          <div
+                            className="mt-1.5 flex items-start gap-1 text-[10px] text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200/80 max-w-[220px] text-left shadow-2xs"
+                            title={`Rejection Remarks: ${leave.rejectionReason}`}
+                          >
+                            <span className="font-bold shrink-0 text-rose-800">Remarks:</span>
+                            <span className="truncate italic text-rose-700">{leave.rejectionReason}</span>
+                          </div>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

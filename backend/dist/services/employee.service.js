@@ -208,22 +208,111 @@ export class EmployeeService {
         return updated;
     }
     static async deleteEmployee(companyId, id, updaterId) {
+        const emp = await prisma.employee.findFirst({
+            where: { id, companyId },
+            include: { user: true },
+        });
+        if (!emp)
+            throw new Error('EMPLOYEE_NOT_FOUND');
         const updated = await prisma.employee.update({
             where: { id },
             data: { status: 'terminated' },
         });
+        if (emp.userId) {
+            await prisma.user.update({
+                where: { id: emp.userId },
+                data: { status: 'suspended' },
+            });
+        }
         await prisma.employeeLifecycleEvent.create({
             data: {
                 companyId,
                 employeeId: id,
                 eventType: 'exit_clearance',
-                previousValue: { status: 'active' },
-                newValue: { status: 'terminated' },
+                previousValue: { status: emp.status, userStatus: emp.user?.status || 'active' },
+                newValue: { status: 'terminated', userStatus: 'suspended' },
                 reason: 'Employee deactivation / offboarding clearance',
                 approvedById: updaterId || null,
             },
         });
         return updated;
+    }
+    static async exitEmployee(companyId, id, data) {
+        const emp = await prisma.employee.findFirst({
+            where: {
+                companyId,
+                OR: [{ id }, { employeeCode: id }],
+            },
+            include: { user: true },
+        });
+        if (!emp)
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        const targetStatus = data.exitType === 'termination' ? 'terminated' : 'resigned';
+        const effectiveDate = data.lastWorkingDate ? new Date(data.lastWorkingDate) : new Date();
+        // 1. Update Employee status (resigned or terminated)
+        const updated = await prisma.employee.update({
+            where: { id: emp.id },
+            data: {
+                status: targetStatus,
+            },
+            include: {
+                user: {
+                    include: { role: true },
+                },
+            },
+        });
+        // 2. Suspend/Deactivate associated User account so they cannot log in to web or mobile app
+        if (emp.userId) {
+            await prisma.user.update({
+                where: { id: emp.userId },
+                data: {
+                    status: 'suspended',
+                },
+            });
+        }
+        // 3. Record official audit lifecycle event
+        await prisma.employeeLifecycleEvent.create({
+            data: {
+                companyId,
+                employeeId: emp.id,
+                eventType: data.exitType === 'resignation' ? 'resignation' : 'exit_clearance',
+                previousValue: {
+                    status: emp.status,
+                    userStatus: emp.user?.status || 'active',
+                },
+                newValue: {
+                    status: targetStatus,
+                    userStatus: 'suspended',
+                    exitType: data.exitType,
+                    remarks: data.remarks,
+                    noticePeriod: data.noticePeriod || 'Immediate / Waived',
+                    lastWorkingDate: data.lastWorkingDate || new Date().toISOString().split('T')[0],
+                    exitedBy: data.updaterName || 'HR Administration',
+                    exitedAt: new Date().toISOString(),
+                },
+                effectiveDate,
+                reason: `${data.exitType.toUpperCase()}: ${data.remarks} (Notice: ${data.noticePeriod || 'N/A'})`,
+                approvedById: data.updaterId || null,
+            },
+        });
+        // 4. Update EmployeeMaster notes if available
+        await prisma.employeeMaster.updateMany({
+            where: { employeeId: emp.id, companyId },
+            data: {
+                notes: `[EXIT - ${data.exitType.toUpperCase()} on ${new Date().toISOString().split('T')[0]}]: ${data.remarks} (Notice: ${data.noticePeriod || 'N/A'})`,
+            },
+        }).catch(() => { });
+        return {
+            id: updated.id,
+            employeeCode: updated.employeeCode,
+            name: updated.user.name,
+            status: targetStatus,
+            userStatus: 'suspended',
+            exitType: data.exitType,
+            remarks: data.remarks,
+            noticePeriod: data.noticePeriod,
+            lastWorkingDate: data.lastWorkingDate,
+        };
     }
     static async updateCompensation(companyId, id, data, updaterId) {
         const emp = await prisma.employee.findFirst({

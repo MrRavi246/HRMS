@@ -12,5 +12,6 @@ router.get('/:id/master', EmployeeMasterController.show);
 router.put('/:id/master', EmployeeMasterController.update);
 router.put('/:id/compensation', authorize(['super_admin', 'hr_manager']), EmployeeController.updateCompensation);
 router.put('/:id/workplace', authorize(['super_admin', 'hr_manager']), EmployeeController.updateWorkingSite);
+router.post('/:id/exit', authorize(['super_admin', 'hr_manager']), EmployeeController.exitEmployee);
 router.delete('/:id', authorize(['super_admin', 'hr_manager']), EmployeeController.delete);
 export default router;

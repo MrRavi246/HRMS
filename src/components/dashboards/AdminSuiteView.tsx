@@ -39,7 +39,7 @@ import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
 export const AdminSuiteView: React.FC = () => {
-  const { currentUser, activeRole, showToast, setModalState } = useHRMS();
+  const { currentUser, activeRole, showToast, setModalState, openExitEmployeeModal, employees } = useHRMS();
   const [activeTab, setActiveTab] = useState<'users' | 'hierarchy' | 'exits' | 'audit' | 'settings'>('users');
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
@@ -711,37 +711,88 @@ export const AdminSuiteView: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-base font-black text-primaryText">Enterprise Reporting Hierarchy Tree</h3>
-                <p className="text-xs text-secondaryText">Organizational chart from Chief Executive down to functional squads</p>
+                <p className="text-xs text-secondaryText">Organizational chart from Executive Leadership (Ghanshyam, Rahul, Chetan - Top Level) down to functional squads</p>
               </div>
               <Badge variant="purple">Live Org Chart</Badge>
             </div>
 
             {/* Visual Tree Component */}
             <div className="p-6 bg-slate-50 rounded-3xl border border-slate-200/80 space-y-6">
-              {/* Level 1: Executive Node */}
-              <div className="flex justify-center">
-                <div className="p-4 rounded-2xl bg-white border-2 border-[#111214] shadow-md text-center max-w-xs w-full">
-                  <span className="text-[9px] font-black uppercase tracking-wider bg-[#111214] text-white px-2 py-0.5 rounded-full">
-                    Executive Leadership
+              {/* Level 1: Executive Nodes (Ghanshyam, Rahul & Chetan on same top level) */}
+              <div className="space-y-3">
+                <div className="text-center">
+                  <span className="text-[9px] font-black uppercase tracking-wider bg-[#111214] text-[#A3E635] px-3 py-1 rounded-full shadow-xs">
+                    LEVEL 1: EXECUTIVE CO-GOVERNANCE • TOP LEVEL (GHANSHYAM • RAHUL • CHETAN)
                   </span>
-                  <div className="flex items-center justify-center gap-2 mt-2">
-                    <img
-                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                      className="w-10 h-10 rounded-full object-cover ring-2 ring-[#A3E635]"
-                      alt="Ghanshyambhai Chovatiya"
-                    />
-                    <div className="text-left">
-                      <h4 className="text-xs font-black text-primaryText leading-tight">Ghanshyambhai Chovatiya</h4>
-                      <p className="text-[10px] text-slate-500">Director & Managing Head</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                  {/* Director Card - Ghanshyam */}
+                  <div className="p-4 rounded-2xl bg-white border-2 border-[#111214] shadow-md text-left">
+                    <span className="text-[8px] font-black uppercase tracking-wider bg-[#A3E635] text-[#111214] px-2 py-0.5 rounded-full">
+                      DIRECTOR • APEX
+                    </span>
+                    <div className="flex items-center gap-3 mt-2">
+                      <img
+                        src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
+                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-[#A3E635]"
+                        alt="Ghanshyambhai Chovatiya"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-black text-primaryText leading-tight truncate">Ghanshyambhai Chovatiya</h4>
+                        <p className="text-[10px] text-slate-500 font-medium truncate">Director & Super Administrator</p>
+                        <p className="text-[9px] font-mono text-slate-400">#DIR-111 • Management</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* CEO Card - Rahul */}
+                  <div className="p-4 rounded-2xl bg-white border-2 border-[#111214] shadow-md text-left">
+                    <span className="text-[8px] font-black uppercase tracking-wider bg-blue-600 text-white px-2 py-0.5 rounded-full">
+                      CEO • APEX
+                    </span>
+                    <div className="flex items-center gap-3 mt-2">
+                      <img
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
+                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-blue-500"
+                        alt="Maru Rahul Nanjibhai"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-black text-primaryText leading-tight truncate">Maru Rahul Nanjibhai</h4>
+                        <p className="text-[10px] text-slate-500 font-medium truncate">Chief Executive Officer (CEO)</p>
+                        <p className="text-[9px] font-mono text-slate-400">#1001 • Management</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Director Card - Chetan */}
+                  <div className="p-4 rounded-2xl bg-white border-2 border-[#111214] shadow-md text-left">
+                    <span className="text-[8px] font-black uppercase tracking-wider bg-purple-600 text-white px-2 py-0.5 rounded-full">
+                      DIRECTOR • APEX
+                    </span>
+                    <div className="flex items-center gap-3 mt-2">
+                      <img
+                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80"
+                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-purple-500"
+                        alt="Chetanbhai Kothiya"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-black text-primaryText leading-tight truncate">Chetanbhai Kothiya</h4>
+                        <p className="text-[10px] text-slate-500 font-medium truncate">Director</p>
+                        <p className="text-[9px] font-mono text-slate-400">#112 • Management</p>
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Horizontal link & vertical connecting line */}
+                <div className="relative max-w-md mx-auto pt-1">
+                  <div className="w-full h-0.5 bg-gradient-to-r from-[#A3E635] via-blue-500 to-purple-500" />
+                  <div className="w-0.5 h-6 bg-slate-300 mx-auto" />
+                </div>
               </div>
 
-              {/* Connecting Line */}
-              <div className="w-0.5 h-6 bg-slate-300 mx-auto" />
-
-              {/* Level 2: Directors & Department Heads */}
+              {/* Level 2: Department Heads & Functional Squads */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   {
@@ -807,11 +858,14 @@ export const AdminSuiteView: React.FC = () => {
             <Button
               size="sm"
               variant="primary"
-              onClick={() => showToast('Opening Employee Resignation Entry Form')}
+              onClick={() => {
+                const target = (employees && employees.length > 0) ? employees[0] : MASTER_EMPLOYEES[0];
+                if (target) openExitEmployeeModal(target);
+              }}
               icon={<Plus className="w-3.5 h-3.5" />}
               className="text-xs"
             >
-              Record Resignation Entry
+              + Initiate Employee Exit
             </Button>
           </div>
 

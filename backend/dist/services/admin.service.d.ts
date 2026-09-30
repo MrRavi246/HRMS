@@ -215,6 +215,14 @@ export declare class AdminService {
         department: string;
         avatar: string;
         teamSize: number;
+        topLevelLeaders: {
+            id: string;
+            code: string;
+            name: string;
+            title: string;
+            department: string;
+            avatar: string;
+        }[];
         children: {
             id: string;
             name: string;

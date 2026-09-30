@@ -152,6 +152,19 @@ export const employeeService = {
     return response.data;
   },
 
+  async exitEmployee(
+    id: string,
+    payload: {
+      exitType: 'resignation' | 'termination';
+      remarks: string;
+      noticePeriod?: string;
+      lastWorkingDate?: string;
+    }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/employees/${id}/exit`, payload);
+    return response.data;
+  },
+
   async updateCompensation(id: string, data: any): Promise<ApiResponse<any>> {
     const response = await api.put<ApiResponse<any>>(`/employees/${id}/compensation`, data);
     return response.data;

@@ -18,6 +18,38 @@ export const MASTER_EMPLOYEES: BackendEmployee[] = [
     "role": "super_admin"
   },
   {
+    "id": "emp-1001",
+    "employee_code": "1001",
+    "name": "Maru Rahul Nanjibhai",
+    "email": "rahulmaru193@gmail.com",
+    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+    "department": "MANAGEMENT",
+    "designation": "Chief Executive Officer (CEO)",
+    "branch": "Head Office",
+    "reporting_manager": "Board of Directors",
+    "joining_date": "2019-08-27",
+    "phone": "+91 98765 43210",
+    "shift": "General Shift (09:30 AM - 06:30 PM)",
+    "status": "active",
+    "role": "super_admin"
+  },
+  {
+    "id": "emp-112",
+    "employee_code": "112",
+    "name": "Chetanbhai Kothiya",
+    "email": "chetanbhai@cmkindia.com",
+    "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    "department": "MANAGEMENT",
+    "designation": "DIRECTOR",
+    "branch": "Head Office",
+    "reporting_manager": "Board of Directors",
+    "joining_date": "2019-01-01",
+    "phone": "+91 98765 43210",
+    "shift": "General Shift (09:30 AM - 06:30 PM)",
+    "status": "active",
+    "role": "super_admin"
+  },
+  {
     "id": "emp-12",
     "employee_code": "12",
     "name": "Ronak Rajeshbhai Chavda",

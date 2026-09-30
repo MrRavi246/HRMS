@@ -190,7 +190,7 @@ export interface DepartmentGroup {
 export const getApexAuthority = (employees: BackendEmployee[]): BackendEmployee => {
   if (!Array.isArray(employees) || employees.length === 0) {
     return {
-      id: 'apex-director',
+      id: 'emp-admin-master',
       employee_code: 'DIR-111',
       name: 'Ghanshyambhai Chovatiya',
       email: 'admin@cmkindia.com',
@@ -208,7 +208,11 @@ export const getApexAuthority = (employees: BackendEmployee[]): BackendEmployee 
   }
 
   const director = employees.find(
-    (e) => e.employee_code === 'DIR-111' || e.employee_code === '111' || e.name.toLowerCase().includes('ghanshyam')
+    (e) =>
+      e.employee_code === 'DIR-111' ||
+      e.employee_code === '111' ||
+      (e.designation && e.designation.toLowerCase().includes('director') && !e.designation.toLowerCase().includes('assistant')) ||
+      e.name.toLowerCase().includes('ghanshyam')
   );
   if (director) return director;
 
@@ -219,6 +223,113 @@ export const getApexAuthority = (employees: BackendEmployee[]): BackendEmployee 
 };
 
 /**
+ * Returns the Chief Executive Officer (CEO) authority at the same apex level as Director
+ */
+export const getCeoAuthority = (employees: BackendEmployee[]): BackendEmployee => {
+  const defaultCeo: BackendEmployee = {
+    id: 'emp-1001',
+    employee_code: '1001',
+    name: 'Maru Rahul Nanjibhai',
+    email: 'rahulmaru193@gmail.com',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    department: 'MANAGEMENT',
+    designation: 'Chief Executive Officer (CEO)',
+    branch: 'Head Office',
+    reporting_manager: 'Board of Directors',
+    joining_date: '2019-08-27',
+    phone: '+91 98765 43210',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+    status: 'active',
+    role: 'super_admin',
+  };
+
+  if (!Array.isArray(employees) || employees.length === 0) {
+    return defaultCeo;
+  }
+
+  const ceo = employees.find(
+    (e) =>
+      e.employee_code === '1001' ||
+      (e.designation && e.designation.toUpperCase().includes('CEO')) ||
+      (e.name && (e.name.toLowerCase().includes('rahul maru') || e.name.toLowerCase().includes('maru rahul')))
+  );
+
+  if (ceo) {
+    return {
+      ...ceo,
+      designation:
+        ceo.designation?.trim().toUpperCase() === 'CEO'
+          ? 'Chief Executive Officer (CEO)'
+          : ceo.designation,
+    };
+  }
+
+  return defaultCeo;
+};
+
+/**
+ * Returns Director Chetanbhai Kothiya at the same apex level
+ */
+export const getChetanAuthority = (employees: BackendEmployee[]): BackendEmployee => {
+  const defaultChetan: BackendEmployee = {
+    id: 'emp-112',
+    employee_code: '112',
+    name: 'Chetanbhai Kothiya',
+    email: 'chetanbhai@cmkindia.com',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    department: 'MANAGEMENT',
+    designation: 'Director',
+    branch: 'Head Office',
+    reporting_manager: 'Board of Directors',
+    joining_date: '2019-01-01',
+    phone: '+91 98765 43210',
+    shift: 'General Shift (09:30 AM - 06:30 PM)',
+    status: 'active',
+    role: 'super_admin',
+  };
+
+  if (!Array.isArray(employees) || employees.length === 0) {
+    return defaultChetan;
+  }
+
+  const chetan = employees.find(
+    (e) =>
+      e.employee_code === '112' ||
+      e.employee_code === 'DIR-112' ||
+      (e.name && e.name.toLowerCase().includes('chetan'))
+  );
+
+  if (chetan) {
+    return {
+      ...chetan,
+      designation: chetan.designation || 'Director',
+    };
+  }
+
+  return defaultChetan;
+};
+
+/**
+ * Returns Director Ghanshyam, CEO Rahul, and Director Chetan who lead the organization together at Level 1 Apex
+ */
+export const getExecutiveLeaders = (employees: BackendEmployee[]): {
+  director: BackendEmployee;
+  ceo: BackendEmployee;
+  directorChetan: BackendEmployee;
+  allApex: BackendEmployee[];
+} => {
+  const director = getApexAuthority(employees);
+  const ceo = getCeoAuthority(employees);
+  const directorChetan = getChetanAuthority(employees);
+  return {
+    director,
+    ceo,
+    directorChetan,
+    allApex: [director, ceo, directorChetan],
+  };
+};
+
+/**
  * Known designated department head employee codes in CMK
  */
 const KNOWN_DEPT_HEAD_CODES: Record<string, string[]> = {
@@ -226,7 +337,7 @@ const KNOWN_DEPT_HEAD_CODES: Record<string, string[]> = {
   dispatch: ['71'], // Rathod Aavesh Sazidbhai
   hradmin: ['1045', '1101'], // Riddhi Yogesh Puranik, Sonalben Rahulbhai Maru
   it: ['10016'], // Jainish Khandhar
-  management: ['DIR-111', '10022'], // Ghanshyambhai Chovatiya, Yogesh Sangani
+  management: ['10022'], // Yogesh Sangani (Director DIR-111 & CEO 1001 lead Level 1 Apex)
   npd: ['86'], // Haresh Viradiya
   production: ['2', '4'], // Malaviya Nitinkumar Vishnubhai, Pipalava Achyut Jivrajbhai
   purchase: ['8'], // Deshani Nikunj Ashokbhai
@@ -287,9 +398,27 @@ export const getDepartmentHeads = (employees: BackendEmployee[], department: str
 export const buildEnterpriseHierarchy = (employees: BackendEmployee[]): DepartmentGroup[] => {
   if (!Array.isArray(employees)) return [];
 
-  // Group employees by normalized department
+  // Codes of Level 1 Apex Executive Leaders so they are not duplicated in Level 2 department lists
+  const apexCodes = new Set(['DIR-111', '111', '1001', '112', 'DIR-112']);
+
+  // Group employees by normalized department (excluding apex leaders from department level 2)
   const deptMap: Record<string, { rawDept: string; list: BackendEmployee[] }> = {};
   for (const emp of employees) {
+    const code = emp.employee_code || '';
+    const des = (emp.designation || '').toUpperCase();
+    const nameLower = (emp.name || '').toLowerCase();
+    const isApexLeader =
+      apexCodes.has(code) ||
+      des.includes('SUPER ADMINISTRATOR') ||
+      des === 'CHIEF EXECUTIVE OFFICER (CEO)' ||
+      des === 'CEO' ||
+      nameLower.includes('ghanshyam') ||
+      nameLower.includes('chetan') ||
+      nameLower.includes('rahul maru') ||
+      nameLower.includes('maru rahul');
+    if (isApexLeader) {
+      continue;
+    }
     const rawDept = emp.department || 'General';
     const norm = normalizeDeptName(rawDept);
     if (!deptMap[norm]) {
@@ -391,13 +520,20 @@ export const canViewEmployeeProfile = (
   if (role === 'department_manager') {
     if (isSelf) return true;
 
-    // Cannot view the Director / Super Admin
+    // Cannot view the Director / Super Admin / CEO
     if (
       targetEmployee.role === 'super_admin' ||
       targetEmployee.employee_code === 'DIR-111' ||
       targetEmployee.employee_code === '111' ||
-      (targetEmployee.designation && targetEmployee.designation.toLowerCase().includes('director')) ||
-      (targetEmployee.name && targetEmployee.name.toLowerCase().includes('ghanshyam'))
+      targetEmployee.employee_code === '1001' ||
+      targetEmployee.employee_code === '112' ||
+      (targetEmployee.designation &&
+        (targetEmployee.designation.toLowerCase().includes('director') ||
+          targetEmployee.designation.toUpperCase().includes('CEO'))) ||
+      (targetEmployee.name &&
+        (targetEmployee.name.toLowerCase().includes('ghanshyam') ||
+          targetEmployee.name.toLowerCase().includes('rahul maru') ||
+          targetEmployee.name.toLowerCase().includes('maru rahul')))
     ) {
       return false;
     }

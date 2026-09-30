@@ -75,10 +75,44 @@ export class EmployeeController {
       }
 
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-      await EmployeeService.deleteEmployee(companyId, id);
+      await EmployeeService.deleteEmployee(companyId, id, req.user!.id);
       return sendSuccess(res, null, 'Employee status marked as terminated');
     } catch (error: any) {
       return sendError(res, 'Failed to deactivate employee', 500, error.message);
+    }
+  }
+
+  static async exitEmployee(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const updaterId = req.user!.id;
+      const updaterName = req.user!.name;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const { exitType, remarks, noticePeriod, lastWorkingDate } = req.body;
+
+      if (!exitType || !['resignation', 'termination'].includes(exitType)) {
+        return sendError(res, 'Invalid exit type. Must be "resignation" or "termination".', 400);
+      }
+      if (!remarks || typeof remarks !== 'string' || remarks.trim().length === 0) {
+        return sendError(res, 'Exit remarks / justification are required.', 400);
+      }
+
+      const result = await EmployeeService.exitEmployee(companyId, id, {
+        exitType,
+        remarks: remarks.trim(),
+        noticePeriod: noticePeriod || 'Immediate / Waived',
+        lastWorkingDate: lastWorkingDate || new Date().toISOString().split('T')[0],
+        updaterId,
+        updaterName,
+      });
+
+      return sendSuccess(
+        res,
+        result,
+        `Employee separation recorded as ${exitType}. Web & App enterprise access revoked.`
+      );
+    } catch (error: any) {
+      return sendError(res, 'Failed to process employee exit', 500, error.message);
     }
   }
 

@@ -24,11 +24,16 @@ import {
   Building,
   ShieldCheck,
   UserPlus,
+  UserMinus,
   RefreshCw,
   GitFork,
   Lock,
   Key,
   Smartphone,
+  LayoutGrid,
+  List,
+  Calendar,
+  X,
 } from 'lucide-react';
 import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
@@ -40,6 +45,90 @@ import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 
 import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile } from '../../utils/employeeScoping';
 
+function formatJoinDate(dateStr?: string): string {
+  if (!dateStr) return 'Active';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  } catch {
+    return dateStr;
+  }
+}
+
+function formatDepartment(dept?: string): string {
+  if (!dept) return 'General';
+  return dept
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function getDeptTheme(dept?: string) {
+  const d = (dept || '').toUpperCase();
+  if (d.includes('MANAGEMENT') || d.includes('DIRECTOR') || d.includes('EXEC')) {
+    return {
+      bg: 'bg-purple-50 dark:bg-purple-950/30',
+      text: 'text-purple-700 dark:text-purple-300',
+      border: 'border-purple-200 dark:border-purple-800/60',
+      dot: 'bg-purple-500',
+      banner: 'from-purple-500/10 via-slate-50 to-white dark:from-purple-950/20 dark:via-transparent dark:to-transparent',
+    };
+  }
+  if (d.includes('SALES') || d.includes('MARKETING')) {
+    return {
+      bg: 'bg-amber-50 dark:bg-amber-950/30',
+      text: 'text-amber-700 dark:text-amber-300',
+      border: 'border-amber-200 dark:border-amber-800/60',
+      dot: 'bg-amber-500',
+      banner: 'from-amber-500/10 via-slate-50 to-white dark:from-amber-950/20 dark:via-transparent dark:to-transparent',
+    };
+  }
+  if (d.includes('PROD') || d.includes('PLANT') || d.includes('OPERATION')) {
+    return {
+      bg: 'bg-emerald-50 dark:bg-emerald-950/30',
+      text: 'text-emerald-700 dark:text-emerald-300',
+      border: 'border-emerald-200 dark:border-emerald-800/60',
+      dot: 'bg-emerald-500',
+      banner: 'from-emerald-500/10 via-slate-50 to-white dark:from-emerald-950/20 dark:via-transparent dark:to-transparent',
+    };
+  }
+  if (d.includes('IT') || d.includes('TECH') || d.includes('DEV') || d.includes('SUPPORT')) {
+    return {
+      bg: 'bg-sky-50 dark:bg-sky-950/30',
+      text: 'text-sky-700 dark:text-sky-300',
+      border: 'border-sky-200 dark:border-sky-800/60',
+      dot: 'bg-sky-500',
+      banner: 'from-sky-500/10 via-slate-50 to-white dark:from-sky-950/20 dark:via-transparent dark:to-transparent',
+    };
+  }
+  if (d.includes('FINANCE') || d.includes('ACCOUNT')) {
+    return {
+      bg: 'bg-teal-50 dark:bg-teal-950/30',
+      text: 'text-teal-700 dark:text-teal-300',
+      border: 'border-teal-200 dark:border-teal-800/60',
+      dot: 'bg-teal-500',
+      banner: 'from-teal-500/10 via-slate-50 to-white dark:from-teal-950/20 dark:via-transparent dark:to-transparent',
+    };
+  }
+  if (d.includes('HR') || d.includes('HUMAN')) {
+    return {
+      bg: 'bg-rose-50 dark:bg-rose-950/30',
+      text: 'text-rose-700 dark:text-rose-300',
+      border: 'border-rose-200 dark:border-rose-800/60',
+      dot: 'bg-rose-500',
+      banner: 'from-rose-500/10 via-slate-50 to-white dark:from-rose-950/20 dark:via-transparent dark:to-transparent',
+    };
+  }
+  return {
+    bg: 'bg-slate-100 dark:bg-white/5',
+    text: 'text-slate-700 dark:text-slate-300',
+    border: 'border-slate-200 dark:border-white/10',
+    dot: 'bg-slate-400',
+    banner: 'from-slate-500/10 via-slate-50 to-white dark:from-white/5 dark:via-transparent dark:to-transparent',
+  };
+}
+
 export const AdminDashboard: React.FC = () => {
   const {
     currentUser,
@@ -47,12 +136,14 @@ export const AdminDashboard: React.FC = () => {
     leaveRequests,
     approveLeaveRequest,
     rejectLeaveRequest,
+    openRejectLeaveModal,
     attendanceRecords,
     candidates,
     setActiveTab,
     setModalState,
     showToast,
     viewEmployeeDetail,
+    openExitEmployeeModal,
   } = useHRMS();
 
   const [activeSubTab, setActiveSubTab] = useState<'directory' | 'overview'>('directory');
@@ -61,6 +152,7 @@ export const AdminDashboard: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedUserForRole, setSelectedUserForRole] = useState<any | null>(null);
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 
@@ -362,205 +454,575 @@ export const AdminDashboard: React.FC = () => {
       {/* 3. Main Body */}
       {activeSubTab === 'directory' ? (
         <div className="space-y-5">
-          {/* Filter & Search Bar */}
-          <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <form onSubmit={handleSearch} className="flex-1 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search employees by name, code (e.g. 12, 8, 2002), department or designation..."
-                className="w-full bg-slate-50 text-xs pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium transition-all"
-              />
-            </form>
+          {/* Enhanced Filter & Search Bar */}
+          <div className="bg-white dark:bg-[#15171C] p-4 rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3.5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              {/* Search Form with Clear Button */}
+              <form onSubmit={handleSearch} className="flex-1 relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search staff by name, code (e.g. 12, 10003), department or designation..."
+                  className="w-full bg-slate-50 dark:bg-white/5 text-xs pl-10 pr-9 py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 text-primaryText focus:bg-white dark:focus:bg-white/10 focus:border-[#111214] dark:focus:border-lime-400 outline-none font-medium transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white p-0.5"
+                    title="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </form>
 
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-              <select
-                value={selectedDept}
-                onChange={(e) => setSelectedDept(e.target.value)}
-                className="bg-slate-50 text-xs py-2.5 px-3 rounded-2xl border border-slate-200 text-[#111214] font-semibold outline-none cursor-pointer"
-              >
-                <option value="all">All Departments ({departments.length - 1})</option>
-                {departments.filter(d => d !== 'all').map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={fetchEmployees}
-                className="text-xs shrink-0"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 mr-1 ${isLoading ? 'animate-spin' : ''}`} /> Refresh
-              </Button>
-
-              {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
-                <button
-                  onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-                  className="py-2 px-3.5 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
-                  title="Add employee via UI form or bulk Excel upload"
+              {/* Controls Toolbar */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+                {/* Department Dropdown */}
+                <select
+                  value={selectedDept}
+                  onChange={(e) => setSelectedDept(e.target.value)}
+                  className="bg-slate-50 dark:bg-white/5 text-xs py-2.5 px-3 rounded-2xl border border-slate-200 dark:border-white/10 text-primaryText font-semibold outline-none cursor-pointer"
                 >
-                  <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
-                  <span>+ Add Employee</span>
+                  <option value="all">All Departments ({departments.length - 1})</option>
+                  {departments.filter((d) => d !== 'all').map((d) => (
+                    <option key={d} value={d}>
+                      {formatDepartment(d)}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Status Dropdown */}
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  className="bg-slate-50 dark:bg-white/5 text-xs py-2.5 px-3 rounded-2xl border border-slate-200 dark:border-white/10 text-primaryText font-semibold outline-none cursor-pointer"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active Only</option>
+                  <option value="resigned">Resigned (Exited)</option>
+                  <option value="terminated">Terminated (Exited)</option>
+                  <option value="probation">Probation</option>
+                </select>
+
+                {/* View Mode Toggle: Grid vs Table */}
+                <div className="flex items-center p-1 bg-slate-100 dark:bg-white/5 rounded-2xl border border-slate-200/80 dark:border-white/10 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('grid')}
+                    className={`p-1.5 rounded-xl transition-all cursor-pointer ${
+                      viewMode === 'grid'
+                        ? 'bg-white dark:bg-slate-800 text-[#111214] dark:text-white shadow-xs'
+                        : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    }`}
+                    title="Grid Card View"
+                  >
+                    <LayoutGrid className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('table')}
+                    className={`p-1.5 rounded-xl transition-all cursor-pointer ${
+                      viewMode === 'table'
+                        ? 'bg-white dark:bg-slate-800 text-[#111214] dark:text-white shadow-xs'
+                        : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    }`}
+                    title="Data Table View"
+                  >
+                    <List className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={fetchEmployees}
+                  className="text-xs shrink-0 rounded-2xl"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 mr-1 ${isLoading ? 'animate-spin' : ''}`} /> Refresh
+                </Button>
+
+                {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                  <button
+                    onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+                    className="py-2.5 px-3.5 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer"
+                    title="Add employee via UI form or bulk Excel upload"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
+                    <span>+ Add Employee</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Quick Filter Chips & Results Count Bar */}
+            <div className="pt-2 border-t border-slate-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedStatus('all');
+                    setSelectedDept('all');
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    selectedStatus === 'all' && selectedDept === 'all'
+                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#111214] shadow-xs'
+                      : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
+                  }`}
+                >
+                  All Staff ({baseEmployees.length})
                 </button>
-              )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedStatus('active')}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    selectedStatus === 'active'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800/40'
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Active ({baseEmployees.filter((e) => e.status !== 'resigned' && e.status !== 'terminated').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStatus('resigned')}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    selectedStatus === 'resigned'
+                      ? 'bg-amber-600 text-white shadow-xs'
+                      : 'bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 hover:bg-amber-100 border border-amber-200 dark:border-amber-800/40'
+                  }`}
+                >
+                  Resigned ({baseEmployees.filter((e) => e.status === 'resigned').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStatus('terminated')}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    selectedStatus === 'terminated'
+                      ? 'bg-rose-600 text-white shadow-xs'
+                      : 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 hover:bg-rose-100 border border-rose-200 dark:border-rose-800/40'
+                  }`}
+                >
+                  Terminated ({baseEmployees.filter((e) => e.status === 'terminated').length})
+                </button>
+              </div>
+
+              <div className="text-[11px] font-bold text-slate-400">
+                Showing <strong className="text-slate-800 dark:text-slate-200">{filteredEmployees.length}</strong> of {baseEmployees.length} Personnel
+              </div>
             </div>
           </div>
 
-          {/* Employee Directory Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filteredEmployees.map((emp) => (
-              <div
-                key={emp.id}
-                className="p-5 rounded-3xl bg-white border border-slate-200/80 hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div>
-                  {/* Top Avatar & Status Badge */}
-                  <div className="flex items-start justify-between mb-3.5">
-                    <div className="relative">
-                      <img
-                        src={emp.avatar}
-                        alt={emp.name}
-                        className="w-13 h-13 rounded-2xl object-cover ring-2 ring-slate-100 shadow-xs"
-                      />
-                      <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white" title="Active Account" />
-                    </div>
-                    <span className="text-[10px] font-mono font-black bg-slate-100 text-slate-700 px-2.5 py-1 rounded-xl">
-                      {emp.employee_code}
-                    </span>
-                  </div>
+          {/* VIEW MODE 1: MODERN EXECUTIVE CARD GRID */}
+          {viewMode === 'grid' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4.5">
+              {filteredEmployees.map((emp) => {
+                const deptTheme = getDeptTheme(emp.department);
+                const isExited = emp.status === 'resigned' || emp.status === 'terminated';
 
-                  {/* Name & Title */}
-                  <div>
-                    <h4 className="text-sm font-black text-[#111318] group-hover:text-brand-600 transition-colors">
-                      {emp.name}
-                    </h4>
-                    <p className="text-xs font-semibold text-slate-500 mt-0.5 truncate">
-                      {emp.designation}
-                    </p>
-                  </div>
+                return (
+                  <div
+                    key={emp.id}
+                    className="relative rounded-3xl bg-white dark:bg-[#15171C] border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between overflow-hidden group"
+                  >
+                    <div>
+                      {/* Card Top Header Banner */}
+                      <div className={`h-14 px-5 pt-3 flex items-center justify-between border-b border-slate-100 dark:border-white/5 bg-linear-to-r ${deptTheme.banner}`}>
+                        <span className="font-mono text-[10px] font-black tracking-wider px-2 py-0.5 rounded-lg bg-white/95 dark:bg-black/40 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 shadow-2xs">
+                          {emp.employee_code}
+                        </span>
+                        {isExited ? (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-2xs ${
+                              emp.status === 'resigned'
+                                ? 'bg-amber-100/90 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60'
+                                : 'bg-rose-100/90 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300/60 dark:border-rose-700/60'
+                            }`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${emp.status === 'resigned' ? 'bg-amber-500' : 'bg-rose-500'}`} />
+                            <span>{emp.status === 'resigned' ? 'Resigned' : 'Terminated'}</span>
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100/90 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60 flex items-center gap-1.5 shadow-2xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>Active</span>
+                          </span>
+                        )}
+                      </div>
 
-                  {/* Department Pill */}
-                    <span
-                      className="text-[10px] font-bold px-2.5 py-1 rounded-full border"
-                      style={{
-                        backgroundColor: 'var(--accent-light)',
-                        borderColor: 'var(--accent-muted)',
-                        color: 'var(--accent)',
-                      }}
-                    >
-                      {emp.department}
-                    </span>
+                      {/* Card Body: Avatar & Identity */}
+                      <div className="p-5 pt-4">
+                        <div className="flex items-center gap-3.5 mb-3.5">
+                          <div className="relative shrink-0">
+                            <img
+                              src={emp.avatar}
+                              alt={emp.name}
+                              className="w-14 h-14 rounded-2xl object-cover ring-2 ring-slate-100 dark:ring-white/10 shadow-sm group-hover:scale-105 transition-transform duration-200"
+                            />
+                            <span
+                              className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ring-2 ring-white dark:ring-[#15171C] ${
+                                emp.status === 'resigned'
+                                  ? 'bg-amber-500'
+                                  : emp.status === 'terminated'
+                                  ? 'bg-rose-600'
+                                  : 'bg-emerald-500'
+                              }`}
+                              title={isExited ? `${emp.status?.toUpperCase()} (Access Revoked)` : 'Active Account'}
+                            />
+                          </div>
 
-                  {/* Key Metadata Details */}
-                  <div className="mt-4 pt-3.5 border-t border-slate-100 space-y-2 text-xs text-slate-600">
-                    <div className="flex items-center gap-2 text-[11px]">
-                      <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{emp.email}</span>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="text-[15px] font-black text-slate-900 dark:text-white tracking-tight group-hover:text-brand-600 dark:group-hover:text-lime-400 transition-colors truncate">
+                              {emp.name}
+                            </h4>
+                            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                              {emp.designation}
+                            </p>
+                            <div className="mt-1.5">
+                              <span
+                                className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${deptTheme.bg} ${deptTheme.text} ${deptTheme.border}`}
+                              >
+                                <span className={`w-1.5 h-1.5 rounded-full ${deptTheme.dot}`} />
+                                <span className="truncate max-w-[130px]">{formatDepartment(emp.department)}</span>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Metadata Details Box */}
+                        <div className="rounded-2xl bg-slate-50/80 dark:bg-white/3 border border-slate-100 dark:border-white/5 p-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                          <div className="flex items-center gap-2 text-[11px] truncate" title={emp.email}>
+                            <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate">{emp.email}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px] truncate" title={emp.branch || 'Head Office'}>
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate">{emp.branch || 'Head Office'}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px] truncate" title={emp.shift || 'General Shift'}>
+                            <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate">{emp.shift || 'General Shift'}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500 pt-1 border-t border-slate-100 dark:border-white/5">
+                            <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span>Joined {formatJoinDate(emp.joining_date)}</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 text-[11px]">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{emp.branch}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px]">
-                      <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{emp.shift}</span>
+
+                    {/* Card Action Footer */}
+                    <div className="p-3 px-5 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-transparent flex items-center justify-between gap-2">
+                      {/* Admin Quick Action Tools */}
+                      {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {/* Security Rights Button */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedUserForRole({
+                                id: (emp as any).userId || (emp as any).user_id || emp.id,
+                                name: emp.name,
+                                email: emp.email,
+                                role: emp.role || 'employee',
+                                role_name: emp.role || 'employee',
+                                status: emp.status || 'active',
+                                avatar: emp.avatar,
+                                department: emp.department,
+                                designation: emp.designation,
+                                employee_code: emp.employee_code,
+                              });
+                              setIsRoleModalOpen(true);
+                            }}
+                            className="w-8 h-8 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs"
+                            title={`Manage security roles & permissions for ${emp.name}`}
+                          >
+                            <Key className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* TopCrane Mobile Check-In Toggle */}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const newStatus = !emp.allowMobilePunch;
+                                setEmployees((prev) =>
+                                  prev.map((e) => (e.id === emp.id ? { ...e, allowMobilePunch: newStatus } : e))
+                                );
+                                await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
+                                showToast(
+                                  newStatus
+                                    ? `TopCrane mobile check-in authorized for ${emp.name}`
+                                    : `TopCrane mobile check-in revoked for ${emp.name}`
+                                );
+                              } catch (err: any) {
+                                showToast(err.message || 'Failed to update mobile permission');
+                                fetchEmployees();
+                              }
+                            }}
+                            className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs ${
+                              emp.allowMobilePunch
+                                ? 'bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-700 border-emerald-200 hover:border-rose-200 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                : 'bg-slate-100 hover:bg-emerald-50 text-slate-400 hover:text-emerald-700 border-slate-200 hover:border-emerald-200 dark:bg-white/5 dark:text-slate-400'
+                            }`}
+                            title={
+                              emp.allowMobilePunch
+                                ? `TopCrane mobile check-in is ACTIVE for ${emp.name}. Click to lock.`
+                                : `TopCrane mobile check-in is LOCKED for ${emp.name}. Click to authorize.`
+                            }
+                          >
+                            <Smartphone className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Exit Employee Separation Action */}
+                          {isExited ? (
+                            <span
+                              className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center justify-center shrink-0"
+                              title="Separated employee. Web & app access revoked."
+                            >
+                              <Lock className="w-3.5 h-3.5 text-rose-500" />
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openExitEmployeeModal(emp)}
+                              className="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs"
+                              title={`Initiate Exit (Resignation / Termination) for ${emp.name}`}
+                            >
+                              <UserMinus className="w-3.5 h-3.5 text-rose-600" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Primary View Profile CTA */}
+                      {canViewEmployeeProfile(currentUser, emp) ? (
+                        <button
+                          type="button"
+                          onClick={() => viewEmployeeDetail(emp)}
+                          className="flex-1 py-2 px-3 rounded-xl bg-[#111214] dark:bg-white text-white dark:text-[#111214] hover:bg-[#A3E635] hover:text-[#111214] dark:hover:bg-[#A3E635] dark:hover:text-[#111214] text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-xs group/btn cursor-pointer active:scale-98"
+                          title={`View comprehensive profile of ${emp.name}`}
+                        >
+                          <span>View Profile</span>
+                          <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                        </button>
+                      ) : (
+                        <span className="flex-1 py-2 px-3 text-[11px] font-bold text-slate-400 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-white/5 flex items-center justify-center gap-1">
+                          <Lock className="w-3 h-3 text-slate-400" />
+                          <span>Confidential</span>
+                        </span>
+                      )}
                     </div>
                   </div>
-                </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* VIEW MODE 2: HIGH-DENSITY ENTERPRISE TABLE VIEW */
+            <div className="bg-white dark:bg-[#15171C] rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 dark:border-white/5 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider bg-slate-50/70 dark:bg-white/2">
+                      <th className="py-3.5 pl-5">Staff Identity</th>
+                      <th className="py-3.5 px-3">Role & Title</th>
+                      <th className="py-3.5 px-3">Department</th>
+                      <th className="py-3.5 px-3">Branch & Shift</th>
+                      <th className="py-3.5 px-3">Contact</th>
+                      <th className="py-3.5 px-3">Status</th>
+                      <th className="py-3.5 px-3 text-center">Mobile Punch</th>
+                      <th className="py-3.5 pr-5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                    {filteredEmployees.map((emp) => {
+                      const deptTheme = getDeptTheme(emp.department);
+                      const isExited = emp.status === 'resigned' || emp.status === 'terminated';
 
-                {/* Card Footer with View Detail & Rights Buttons */}
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-slate-400 font-medium">Joined {emp.joining_date}</span>
-                  <div className="flex items-center gap-1.5">
-                    {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
-                      <button
-                        onClick={() => {
-                          setSelectedUserForRole({
-                            id: (emp as any).userId || (emp as any).user_id || emp.id,
-                            name: emp.name,
-                            email: emp.email,
-                            role: emp.role || 'employee',
-                            role_name: emp.role || 'employee',
-                            status: emp.status || 'active',
-                            avatar: emp.avatar,
-                            department: emp.department,
-                            designation: emp.designation,
-                            employee_code: emp.employee_code,
-                          });
-                          setIsRoleModalOpen(true);
-                        }}
-                        className="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer active:scale-95"
-                        title={`Manage roles & permissions for ${emp.name}`}
-                      >
-                        <Key className="w-3.5 h-3.5" />
-                        <span>Rights</span>
-                      </button>
-                    )}
-                    {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
-                      <button
-                        onClick={async () => {
-                          try {
-                            const newStatus = !emp.allowMobilePunch;
-                            setEmployees((prev) =>
-                              prev.map((e) => (e.id === emp.id ? { ...e, allowMobilePunch: newStatus } : e))
-                            );
-                            await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
-                            showToast(
-                              newStatus
-                                ? `TopCrane mobile check-in authorized for ${emp.name}`
-                                : `TopCrane mobile check-in revoked for ${emp.name}`
-                            );
-                          } catch (err: any) {
-                            showToast(err.message || 'Failed to update mobile permission');
-                            fetchEmployees();
-                          }
-                        }}
-                        className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer active:scale-95 ${
-                          emp.allowMobilePunch
-                            ? 'bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-700 border-emerald-200 hover:border-rose-200'
-                            : 'bg-slate-100 hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border-slate-200 hover:border-emerald-200'
-                        }`}
-                        title={
-                          emp.allowMobilePunch
-                            ? `TopCrane mobile check-in is ACTIVE for ${emp.name}. Click to revoke.`
-                            : `TopCrane mobile check-in is LOCKED for ${emp.name}. Click to authorize.`
-                        }
-                      >
-                        <Smartphone className="w-3.5 h-3.5" />
-                        <span>{emp.allowMobilePunch ? 'Mobile: On' : 'Mobile: Off'}</span>
-                      </button>
-                    )}
-                    {canViewEmployeeProfile(currentUser, emp) ? (
-                      <button
-                        onClick={() => viewEmployeeDetail(emp)}
-                        className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-brand-600 text-xs font-bold flex items-center gap-1 transition-all shadow-xs group/btn cursor-pointer"
-                        title={`View full details of ${emp.name}`}
-                      >
-                        <span>View Detail</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
-                      </button>
-                    ) : (
-                      <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100 flex items-center gap-1">
-                        <Lock className="w-3 h-3 text-slate-400" />
-                        <span>Confidential</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
+                      return (
+                        <tr
+                          key={emp.id}
+                          className="hover:bg-slate-50/80 dark:hover:bg-white/3 transition-colors group"
+                        >
+                          <td className="py-3 pl-5">
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={emp.avatar}
+                                alt={emp.name}
+                                className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-white/10"
+                              />
+                              <div>
+                                <p className="font-black text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-lime-400 transition-colors">
+                                  {emp.name}
+                                </p>
+                                <span className="font-mono text-[10px] text-slate-400">
+                                  {emp.employee_code}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3 px-3">
+                            <p className="font-bold text-slate-800 dark:text-slate-200">{emp.designation}</p>
+                            <p className="text-[10px] text-slate-400">Joined {formatJoinDate(emp.joining_date)}</p>
+                          </td>
+                          <td className="py-3 px-3">
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${deptTheme.bg} ${deptTheme.text} ${deptTheme.border}`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${deptTheme.dot}`} />
+                              <span>{formatDepartment(emp.department)}</span>
+                            </span>
+                          </td>
+                          <td className="py-3 px-3">
+                            <p className="font-semibold text-slate-700 dark:text-slate-300">{emp.branch || 'Head Office'}</p>
+                            <p className="text-[10px] text-slate-400 truncate max-w-[140px]">{emp.shift || 'General Shift'}</p>
+                          </td>
+                          <td className="py-3 px-3">
+                            <p className="font-mono text-slate-600 dark:text-slate-400 text-[11px] truncate max-w-[180px]">
+                              {emp.email}
+                            </p>
+                            <p className="text-[10px] text-slate-400">{emp.phone || '+91 98765 43210'}</p>
+                          </td>
+                          <td className="py-3 px-3">
+                            {isExited ? (
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1 ${
+                                  emp.status === 'resigned'
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/60'
+                                    : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300/60'
+                                }`}
+                              >
+                                {emp.status === 'resigned' ? 'Resigned' : 'Terminated'}
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 inline-flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                Active
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            {(activeRole === 'super_admin' || activeRole === 'hr_manager') ? (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    const newStatus = !emp.allowMobilePunch;
+                                    setEmployees((prev) =>
+                                      prev.map((e) => (e.id === emp.id ? { ...e, allowMobilePunch: newStatus } : e))
+                                    );
+                                    await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
+                                    showToast(
+                                      newStatus
+                                        ? `TopCrane mobile check-in authorized for ${emp.name}`
+                                        : `TopCrane mobile check-in revoked for ${emp.name}`
+                                    );
+                                  } catch (err: any) {
+                                    showToast(err.message || 'Failed to update mobile permission');
+                                    fetchEmployees();
+                                  }
+                                }}
+                                className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1 ${
+                                  emp.allowMobilePunch
+                                    ? 'bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-700 border-emerald-200'
+                                    : 'bg-slate-100 hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border-slate-200'
+                                }`}
+                                title={emp.allowMobilePunch ? 'Punch active. Click to lock' : 'Punch locked. Click to authorize'}
+                              >
+                                <Smartphone className="w-3 h-3" />
+                                <span>{emp.allowMobilePunch ? 'Allowed' : 'Locked'}</span>
+                              </button>
+                            ) : (
+                              <span className="text-[10px] text-slate-400">
+                                {emp.allowMobilePunch ? 'Allowed' : 'Locked'}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 pr-5 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedUserForRole({
+                                        id: (emp as any).userId || (emp as any).user_id || emp.id,
+                                        name: emp.name,
+                                        email: emp.email,
+                                        role: emp.role || 'employee',
+                                        role_name: emp.role || 'employee',
+                                        status: emp.status || 'active',
+                                        avatar: emp.avatar,
+                                        department: emp.department,
+                                        designation: emp.designation,
+                                        employee_code: emp.employee_code,
+                                      });
+                                      setIsRoleModalOpen(true);
+                                    }}
+                                    className="p-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition-all cursor-pointer"
+                                    title="Rights"
+                                  >
+                                    <Key className="w-3.5 h-3.5" />
+                                  </button>
+                                  {!isExited && (
+                                    <button
+                                      type="button"
+                                      onClick={() => openExitEmployeeModal(emp)}
+                                      className="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all cursor-pointer"
+                                      title="Exit Separation"
+                                    >
+                                      <UserMinus className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                              {canViewEmployeeProfile(currentUser, emp) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => viewEmployeeDetail(emp)}
+                                  className="px-3 py-1.5 rounded-xl bg-[#111214] text-white hover:bg-[#A3E635] hover:text-[#111214] text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <span>Profile</span>
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </button>
+                              ) : (
+                                <span className="text-[10px] text-slate-400">Restricted</span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
 
           {filteredEmployees.length === 0 && !isLoading && (
-            <div className="text-center py-12 bg-white rounded-3xl border border-slate-200 p-8">
-              <Users className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-              <h4 className="text-sm font-bold text-[#111318]">No employees found</h4>
-              <p className="text-xs text-slate-500 mt-1">Try adjusting your search query or department filter.</p>
+            <div className="text-center py-16 bg-white dark:bg-[#15171C] rounded-3xl border border-dashed border-slate-200 dark:border-white/10 p-8">
+              <div className="w-14 h-14 rounded-3xl bg-slate-100 dark:bg-white/5 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <Users className="w-7 h-7" />
+              </div>
+              <h4 className="text-base font-black text-slate-800 dark:text-white">No employees match criteria</h4>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                No personnel found matching "{searchQuery}" with the selected department or status filters.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedDept('all');
+                  setSelectedStatus('all');
+                }}
+                className="mt-4 px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 transition-all cursor-pointer"
+              >
+                Reset All Filters
+              </button>
             </div>
           )}
         </div>
@@ -619,7 +1081,7 @@ export const AdminDashboard: React.FC = () => {
                       <Button
                         size="sm"
                         variant="danger"
-                        onClick={() => rejectLeaveRequest(req.id)}
+                        onClick={() => openRejectLeaveModal(req)}
                         className="text-xs py-1 px-3"
                       >
                         Reject

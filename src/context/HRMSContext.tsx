@@ -151,6 +151,8 @@ interface HRMSContextType {
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
+    rejectLeave: LeaveRequest | null;
+    exitEmployee: BackendEmployee | null;
   };
   setModalState: React.Dispatch<React.SetStateAction<{
     applyLeave: boolean;
@@ -164,7 +166,22 @@ interface HRMSContextType {
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
+    rejectLeave: LeaveRequest | null;
+    exitEmployee: BackendEmployee | null;
   }>>;
+  openRejectLeaveModal: (leave: LeaveRequest) => void;
+  closeRejectLeaveModal: () => void;
+  openExitEmployeeModal: (emp: BackendEmployee) => void;
+  closeExitEmployeeModal: () => void;
+  processEmployeeExit: (
+    empId: string,
+    exitData: {
+      exitType: 'resignation' | 'termination';
+      remarks: string;
+      noticePeriod?: string;
+      lastWorkingDate?: string;
+    }
+  ) => Promise<void>;
 
   // User Profile
   updateCurrentUserData: (updated: Partial<User>) => Promise<void>;
@@ -1208,6 +1225,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     editCompensation: null,
     viewIdCard: null,
     viewProfile: false,
+    rejectLeave: null,
+    exitEmployee: null,
   });
 
   const [workingSites, setWorkingSites] = useState<WorkingSite[]>([
@@ -1778,6 +1797,54 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     leaveService.updateStatus(id, 'rejected', reason).catch(() => {});
   };
 
+  const openRejectLeaveModal = (leave: LeaveRequest) => {
+    setModalState((prev) => ({ ...prev, rejectLeave: leave }));
+  };
+
+  const closeRejectLeaveModal = () => {
+    setModalState((prev) => ({ ...prev, rejectLeave: null }));
+  };
+
+  const openExitEmployeeModal = (emp: BackendEmployee) => {
+    setModalState((prev) => ({ ...prev, exitEmployee: emp }));
+  };
+
+  const closeExitEmployeeModal = () => {
+    setModalState((prev) => ({ ...prev, exitEmployee: null }));
+  };
+
+  const processEmployeeExit = async (
+    empId: string,
+    exitData: {
+      exitType: 'resignation' | 'termination';
+      remarks: string;
+      noticePeriod?: string;
+      lastWorkingDate?: string;
+    }
+  ) => {
+    try {
+      const res = await employeeService.exitEmployee(empId, exitData);
+      const targetStatus = exitData.exitType === 'termination' ? 'terminated' : 'resigned';
+
+      setEmployees((prev) =>
+        prev.map((e) => (e.id === empId ? { ...e, status: targetStatus } : e))
+      );
+      if (selectedEmployee && selectedEmployee.id === empId) {
+        setSelectedEmployee((prev) => (prev ? { ...prev, status: targetStatus } : null));
+      }
+
+      showToast(
+        res?.message ||
+          `Employee marked as ${exitData.exitType}. Enterprise access revoked.`
+      );
+      closeExitEmployeeModal();
+      refreshEmployees();
+    } catch (err: any) {
+      showToast(`Exit processing failed: ${err?.message || 'Server error'}`);
+      throw err;
+    }
+  };
+
   const regularizeAttendance = (recordId: string, reason: string) => {
     setAttendanceRecords((prev) =>
       prev.map((rec) =>
@@ -2278,6 +2345,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         managerApproveLeave,
         hrApproveLeave,
         rejectLeaveRequest,
+        openRejectLeaveModal,
+        closeRejectLeaveModal,
+        openExitEmployeeModal,
+        closeExitEmployeeModal,
+        processEmployeeExit,
         regularizeAttendance,
         approveRegularization,
         rejectRegularization,

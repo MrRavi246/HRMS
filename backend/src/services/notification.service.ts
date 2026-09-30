@@ -108,10 +108,15 @@ export class NotificationService {
 
       const pushToken = this.getPushToken(employee.userId);
       if (pushToken) {
+        const notifBody =
+          newStatus === 'rejected' && leaveRequest.rejectionReason
+            ? `Your leave request for ${leaveRequest.days || 1} day(s) was declined. Remarks: "${leaveRequest.rejectionReason}".`
+            : `Your leave request for ${leaveRequest.days || 1} day(s) is now ${formattedStatus}.`;
+
         await this.sendExpoPushNotification({
           to: pushToken,
-          title: 'Leave Request Update',
-          body: `Your leave request for ${leaveRequest.days || 1} day(s) is now ${formattedStatus}.`,
+          title: newStatus === 'rejected' ? 'Leave Request Declined' : 'Leave Request Update',
+          body: notifBody,
           data: {
             type: 'leave_status',
             leaveId: leaveRequest.id,

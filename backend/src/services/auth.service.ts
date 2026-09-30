@@ -25,7 +25,7 @@ export class AuthService {
       throw new Error('INVALID_CREDENTIALS');
     }
 
-    if (user.status !== 'active') {
+    if (user.status !== 'active' || (user.employee && (user.employee.status === 'terminated' || user.employee.status === 'resigned'))) {
       throw new Error('ACCOUNT_SUSPENDED');
     }
 

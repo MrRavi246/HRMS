@@ -85,8 +85,10 @@ export const authenticate = async (req, res, next) => {
                 return sendUnauthorized(res, 'Session expired or invalid authentication token');
             }
         }
-        if (!user || user.status !== 'active') {
-            return sendUnauthorized(res, 'User not found or account is deactivated');
+        if (!user ||
+            user.status !== 'active' ||
+            (user.employee && (user.employee.status === 'terminated' || user.employee.status === 'resigned'))) {
+            return sendUnauthorized(res, 'User not found or account has been deactivated / exited');
         }
         req.user = {
             id: user.id,

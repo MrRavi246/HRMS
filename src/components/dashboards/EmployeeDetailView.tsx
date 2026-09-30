@@ -49,6 +49,7 @@ import {
   Plus,
   Image as ImageIcon,
   Smartphone,
+  UserMinus,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -92,6 +93,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     updateEmployeeShift,
     updateEmployeeManager,
     refreshEmployees,
+    openExitEmployeeModal,
   } = useHRMS();
 
   const canManage =
@@ -646,9 +648,21 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               <span className="font-mono text-xs font-bold bg-white/10 text-slate-200 px-2.5 py-0.5 rounded-full border border-white/20">
                 EMP-{details.employeeCode}
               </span>
-              <span className="text-[11px] font-black bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                {details.metrics.confirmationStatus}
-              </span>
+              {employee.status === 'resigned' ? (
+                <span className="text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
+                  <UserMinus className="w-3 h-3 text-amber-400" />
+                  <span>Resigned (Exited)</span>
+                </span>
+              ) : employee.status === 'terminated' ? (
+                <span className="text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
+                  <Lock className="w-3 h-3 text-rose-400" />
+                  <span>Terminated (Exited)</span>
+                </span>
+              ) : (
+                <span className="text-[11px] font-black bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+                  {details.metrics.confirmationStatus}
+                </span>
+              )}
               <span className="text-[11px] font-black bg-white/10 text-white border border-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
                 {details.workingSite?.toLowerCase().includes('plant') ? (
                   <Factory className="w-3 h-3 text-[#A3E635]" />
@@ -748,6 +762,23 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 <Users className="w-3.5 h-3.5 text-purple-400" />
                 <span>Change Manager</span>
               </button>
+            )}
+            {canManage && (
+              employee.status === 'resigned' || employee.status === 'terminated' ? (
+                <div className="px-4 py-2 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-black text-xs flex items-center gap-1.5 shadow-sm">
+                  <Lock className="w-3.5 h-3.5 text-rose-400" />
+                  <span>Access Revoked ({employee.status.toUpperCase()})</span>
+                </div>
+              ) : (
+                <button
+                  onClick={() => openExitEmployeeModal(employee)}
+                  className="px-4 py-2 rounded-2xl bg-rose-600/90 hover:bg-rose-600 text-white font-black text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border border-rose-500/40"
+                  title="Initiate Resignation or Termination and immediately revoke app & web login"
+                >
+                  <UserMinus className="w-3.5 h-3.5" />
+                  <span>Exit Employee</span>
+                </button>
+              )
             )}
             <button
               onClick={() => {
@@ -896,6 +927,43 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           </div>
         </div>
       </div>
+
+      {/* Exited Employee Status Banner for HR & Super Admin */}
+      {(employee.status === 'resigned' || employee.status === 'terminated') && (
+        <div className="p-4 sm:p-5 rounded-3xl bg-linear-to-r from-rose-950/40 via-amber-950/20 to-slate-900/40 border border-rose-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-in fade-in duration-200">
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                employee.status === 'resigned'
+                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                  : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+              }`}
+            >
+              <Lock className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-xs font-black uppercase tracking-wider text-rose-400">
+                  {employee.status === 'resigned'
+                    ? 'Separation: Voluntary Resignation'
+                    : 'Separation: Involuntary Termination'}
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                  Access Permanently Deactivated
+                </span>
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
+                This employee's web portal and mobile app login credentials have been revoked. As Super Admin / HR, you retain 100% full view of all historical records, statutory details, payrolls, documents, and audit logs.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            <span className="text-xs font-mono font-bold text-slate-400 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10">
+              Audit Verified
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* 4. DETAIL NAVIGATION TABS */}
       <div className="flex items-center gap-1.5 border-b border-slate-200 pb-1 overflow-x-auto">

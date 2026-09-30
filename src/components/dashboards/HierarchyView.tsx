@@ -3,6 +3,8 @@ import { useHRMS } from '../../context/HRMSContext';
 import { BackendEmployee } from '../../services/api';
 import {
   getApexAuthority,
+  getCeoAuthority,
+  getChetanAuthority,
   buildEnterpriseHierarchy,
   getDepartmentHeads,
   getEmployeesUnderManager,
@@ -46,8 +48,10 @@ export const HierarchyView: React.FC = () => {
   const [viewMode, setViewMode] = useState<'tree' | 'cards'>('tree');
   const [collapsedDepts, setCollapsedDepts] = useState<Record<string, boolean>>({});
 
-  // 1. Apex Authority (Director Ghanshyambhai Chovatiya)
+  // 1. Apex Authorities (Ghanshyam, Rahul, Chetan on the Same Top Level)
   const apexDirector = useMemo(() => getApexAuthority(employees), [employees]);
+  const apexCeo = useMemo(() => getCeoAuthority(employees), [employees]);
+  const apexChetan = useMemo(() => getChetanAuthority(employees), [employees]);
 
   // 2. Full Enterprise Hierarchy (for HR & Super Admin)
   const fullDepartmentGroups = useMemo(() => buildEnterpriseHierarchy(employees), [employees]);
@@ -86,10 +90,12 @@ export const HierarchyView: React.FC = () => {
       employeeCode: matchedMgr.employee_code,
     });
 
-    // Exclude director / apex and exclude the manager themselves from under-working reports
+    // Exclude director / ceo / chetan and exclude the manager themselves from under-working reports
     const directReports = squadAll.filter(
       (e) =>
         e.employee_code !== apexDirector.employee_code &&
+        e.employee_code !== apexCeo.employee_code &&
+        e.employee_code !== apexChetan.employee_code &&
         e.employee_code !== matchedMgr.employee_code &&
         e.name !== matchedMgr.name
     );
@@ -101,7 +107,7 @@ export const HierarchyView: React.FC = () => {
       directReports,
       totalSquadCount: directReports.length + 1, // Manager + reports
     };
-  }, [activeRole, currentUser, employees, apexDirector]);
+  }, [activeRole, currentUser, employees, apexDirector, apexCeo, apexChetan]);
 
   // 4. Employee (ESS) Hierarchy Calculation
   const employeeData = useMemo(() => {
@@ -160,7 +166,9 @@ export const HierarchyView: React.FC = () => {
       (e) =>
         e.employee_code !== matchedEmployee.employee_code &&
         !headCodes.has(e.employee_code) &&
-        e.employee_code !== apexDirector.employee_code
+        e.employee_code !== apexDirector.employee_code &&
+        e.employee_code !== apexCeo.employee_code &&
+        e.employee_code !== apexChetan.employee_code
     );
 
     return {
@@ -172,7 +180,7 @@ export const HierarchyView: React.FC = () => {
       peerColleagues,
       totalTeamCount: peerColleagues.length + 1 + deptHeads.length,
     };
-  }, [activeRole, currentUser, employees, apexDirector]);
+  }, [activeRole, currentUser, employees, apexDirector, apexCeo, apexChetan]);
 
   // Toggle department collapse state
   const toggleDept = (deptKey: string) => {
@@ -356,66 +364,106 @@ export const HierarchyView: React.FC = () => {
   };
 
   // ============================================================================
-  // RENDER: APEX DIRECTOR CARD (Level 1)
+  // RENDER: EXECUTIVE APEX CARD (Level 1 Peer Tier)
   // ============================================================================
-  const renderApexCard = (titleTag = 'EXECUTIVE GOVERNANCE • LEVEL 1') => (
-    <div className="flex flex-col items-center">
-      <div className="relative w-full max-w-xl rounded-3xl bg-gradient-to-br from-[#111214] via-[#1a1c22] to-[#111214] text-white p-6 shadow-2xl border-2 border-[#A3E635] group transition-all hover:shadow-[0_10px_35px_rgba(163,230,53,0.25)]">
-        {/* Top Floating Badge */}
-        <div className="absolute -top-3 left-6 flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#A3E635] text-[#111214] font-black text-[10px] tracking-wider uppercase shadow-md">
-          <Crown className="w-3.5 h-3.5 text-[#111214]" />
-          <span>{titleTag}</span>
+  const renderExecutiveCard = (
+    emp: BackendEmployee,
+    config: {
+      tierTitle: string;
+      roleSubtitle: string;
+      isSelf?: boolean;
+      crownColor: string;
+      badgeBg: string;
+      borderColor: string;
+      glowShadow: string;
+      scopeDescription: string;
+    }
+  ) => {
+    const isMatchesSearch =
+      searchQuery.trim().length > 0 &&
+      (emp.name.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
+        (emp.employee_code && emp.employee_code.toLowerCase().includes(searchQuery.toLowerCase().trim())) ||
+        (emp.designation && emp.designation.toLowerCase().includes(searchQuery.toLowerCase().trim())));
+
+    return (
+      <div
+        key={emp.id || emp.employee_code}
+        className={`relative w-full rounded-3xl bg-gradient-to-br from-[#111214] via-[#1a1c22] to-[#111214] text-white p-5 sm:p-6 shadow-2xl border-2 ${
+          isMatchesSearch ? 'border-amber-400 ring-4 ring-amber-400/30' : config.borderColor
+        } group transition-all ${config.glowShadow}`}
+      >
+        {/* Top Floating Tier Badge */}
+        <div
+          className={`absolute -top-3 left-6 flex items-center gap-1.5 px-3 py-1 rounded-full ${config.badgeBg} font-black text-[10px] tracking-wider uppercase shadow-md`}
+        >
+          <Crown className={`w-3.5 h-3.5 ${config.crownColor}`} />
+          <span>{config.tierTitle}</span>
         </div>
 
+        {config.isSelf && (
+          <div className="absolute -top-3 right-6 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#A3E635] text-[#111214] font-black text-[9px] uppercase shadow-md">
+            <span>YOU (LOGGED IN)</span>
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mt-2">
-          <div className="relative">
+          <div className="relative shrink-0">
             <img
-              src={apexDirector.avatar}
-              alt={apexDirector.name}
-              className="w-20 h-20 rounded-2xl object-cover ring-4 ring-[#A3E635]/40 shadow-md"
+              src={emp.avatar}
+              alt={emp.name}
+              className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-white/10 shadow-md"
             />
-            <span className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#A3E635] text-[#111214] rounded-full flex items-center justify-center text-[10px] font-black shadow">
+            <span
+              className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shadow ${
+                emp.status === 'active' ? 'bg-[#A3E635] text-[#111214]' : 'bg-amber-500 text-white'
+              }`}
+            >
               ✓
             </span>
           </div>
 
           <div className="flex-1 text-center sm:text-left min-w-0">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h2 className="text-lg sm:text-xl font-black tracking-tight">{apexDirector.name}</h2>
+              <h3 className="text-base sm:text-lg font-black tracking-tight text-white">{emp.name}</h3>
               <span className="text-[10px] font-mono font-black bg-white/10 px-2 py-0.5 rounded text-[#A3E635]">
-                {apexDirector.employee_code}
+                #{emp.employee_code}
               </span>
             </div>
 
-            <p className="text-xs font-bold text-[#A3E635] mt-0.5">{apexDirector.designation}</p>
-            <p className="text-[11px] text-slate-300 font-medium mt-0.5">
-              CMK Corporate Executive • Direct Workforce: {employees.length - 1} Personnel
-            </p>
+            <p className="text-xs font-bold text-[#A3E635] mt-0.5">{emp.designation}</p>
+            <p className="text-[11px] text-slate-300 font-medium mt-0.5">{config.roleSubtitle}</p>
+
+            <div className="mt-2.5 text-[10px] text-slate-300 bg-white/5 rounded-xl px-2.5 py-1.5 border border-white/5 text-left">
+              <span className="font-bold text-white uppercase text-[9px] tracking-wider">Mandate:</span>{' '}
+              {config.scopeDescription}
+            </div>
 
             {/* Micro Details Row */}
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3 pt-3 border-t border-white/10 text-[11px] text-slate-400">
               <span className="flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-[#A3E635]" />
-                {apexDirector.branch || 'Corporate HQ'}
+                {emp.branch || 'Head Office'}
               </span>
               <span className="flex items-center gap-1">
                 <Building2 className="w-3 h-3 text-[#A3E635]" />
-                {apexDirector.department}
+                {emp.department || 'MANAGEMENT'}
               </span>
-              <a
-                href={`mailto:${apexDirector.email}`}
-                className="flex items-center gap-1 hover:text-white transition-colors"
-              >
-                <Mail className="w-3 h-3 text-[#A3E635]" />
-                {apexDirector.email}
-              </a>
+              {emp.email && (
+                <a
+                  href={`mailto:${emp.email}`}
+                  className="flex items-center gap-1 hover:text-white transition-colors"
+                >
+                  <Mail className="w-3 h-3 text-[#A3E635]" />
+                  <span className="truncate max-w-[130px]">{emp.email}</span>
+                </a>
+              )}
             </div>
           </div>
 
-          {canViewEmployeeProfile(currentUser, apexDirector) ? (
+          {canViewEmployeeProfile(currentUser, emp) ? (
             <button
-              onClick={() => viewEmployeeDetail(apexDirector)}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#A3E635] hover:text-[#111214] text-white text-xs font-bold transition-all flex items-center gap-1.5 self-center sm:self-start shrink-0"
+              onClick={() => viewEmployeeDetail(emp)}
+              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#A3E635] hover:text-[#111214] text-white text-xs font-bold transition-all flex items-center gap-1.5 self-center sm:self-start shrink-0 cursor-pointer"
             >
               <span>Profile</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -428,13 +476,116 @@ export const HierarchyView: React.FC = () => {
           )}
         </div>
       </div>
+    );
+  };
 
-      {/* Vertical Connecting Stem */}
-      <div className="w-0.5 h-10 bg-gradient-to-b from-[#A3E635] to-slate-300" />
-      <div className="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-white" />
-      <div className="w-0.5 h-6 bg-slate-300" />
-    </div>
-  );
+  // ============================================================================
+  // RENDER: APEX LEVEL 1 (3 LEADERS AT TOP LEVEL: GHANSHYAM, RAHUL, CHETAN)
+  // ============================================================================
+  const renderApexLevel = (titleTag = 'EXECUTIVE CO-GOVERNANCE • LEVEL 1 APEX') => {
+    const isDirectorSelf = Boolean(
+      (currentUser.employeeCode && (currentUser.employeeCode === apexDirector.employee_code || currentUser.employeeCode === 'DIR-111' || currentUser.employeeCode === '111')) ||
+      (currentUser.name && currentUser.name.toLowerCase().includes('ghanshyam'))
+    );
+
+    const isCeoSelf = Boolean(
+      (currentUser.employeeCode && currentUser.employeeCode === apexCeo.employee_code) ||
+      (currentUser.name && (currentUser.name.toLowerCase().includes('rahul maru') || currentUser.name.toLowerCase().includes('maru rahul')))
+    );
+
+    const isChetanSelf = Boolean(
+      (currentUser.employeeCode && (currentUser.employeeCode === apexChetan.employee_code || currentUser.employeeCode === '112' || currentUser.employeeCode === 'DIR-112')) ||
+      (currentUser.name && currentUser.name.toLowerCase().includes('chetan'))
+    );
+
+    return (
+      <div className="flex flex-col items-center w-full">
+        {/* Tier Header Tag */}
+        <div className="mb-4 text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#111214] border border-[#A3E635]/40 text-[#A3E635] shadow-lg">
+            <Crown className="w-3.5 h-3.5 text-[#A3E635]" />
+            <span className="text-[10px] font-black uppercase tracking-widest">{titleTag}</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#A3E635] animate-pulse" />
+            <span className="text-[9px] font-bold text-white/80 uppercase">Top Level Hierarchy (3 Leaders)</span>
+          </div>
+          <p className="text-[11px] font-medium text-slate-500 mt-1">
+            Equal Apex Tier • Strategic Governance & Executive Management (Ghanshyam • Rahul • Chetan)
+          </p>
+        </div>
+
+        {/* All 3 Cards on the EXACT SAME LEVEL in 3-Column Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full max-w-7xl">
+          {/* Card 1: Director Ghanshyambhai Chovatiya */}
+          {renderExecutiveCard(apexDirector, {
+            tierTitle: 'DIRECTOR • LEVEL 1 APEX',
+            roleSubtitle: 'CMK Corporate Executive • Board & Super Administrator',
+            isSelf: isDirectorSelf,
+            crownColor: 'text-[#111214]',
+            badgeBg: 'bg-[#A3E635] text-[#111214]',
+            borderColor: 'border-[#A3E635]',
+            glowShadow: 'hover:shadow-[0_10px_35px_rgba(163,230,53,0.25)]',
+            scopeDescription: 'Enterprise Board Governance, Corporate Strategy & Capital Oversight',
+          })}
+
+          {/* Card 2: CEO Maru Rahul Nanjibhai */}
+          {renderExecutiveCard(apexCeo, {
+            tierTitle: 'CEO • LEVEL 1 APEX',
+            roleSubtitle: 'Chief Executive Officer • Executive Operations & Strategy',
+            isSelf: isCeoSelf,
+            crownColor: 'text-white',
+            badgeBg: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white',
+            borderColor: 'border-blue-400',
+            glowShadow: 'hover:shadow-[0_10px_35px_rgba(59,130,246,0.25)]',
+            scopeDescription: 'Operational Execution, Multi-Division Direction & Squad Performance',
+          })}
+
+          {/* Card 3: Director Chetanbhai Kothiya */}
+          {renderExecutiveCard(apexChetan, {
+            tierTitle: 'DIRECTOR • LEVEL 1 APEX',
+            roleSubtitle: 'CMK Corporate Executive • Director & Board Member',
+            isSelf: isChetanSelf,
+            crownColor: 'text-white',
+            badgeBg: 'bg-gradient-to-r from-purple-600 to-violet-600 text-white',
+            borderColor: 'border-purple-400',
+            glowShadow: 'hover:shadow-[0_10px_35px_rgba(168,85,247,0.25)]',
+            scopeDescription: 'Corporate Direction, Enterprise Growth, Strategic Alliances & Governance',
+          })}
+        </div>
+
+        {/* Tree Line Connector: Horizontal Link between the 3 Leaders, then vertical drop down */}
+        <div className="relative w-full max-w-5xl mt-4 flex flex-col items-center">
+          {/* Horizontal crossbar connecting Ghanshyam, Rahul, and Chetan as equal peers */}
+          <div className="hidden xl:flex items-center justify-between w-full relative h-6">
+            {/* Left drop stem from Director Ghanshyam (center of column 1: 16.66%) */}
+            <div className="w-0.5 h-6 bg-[#A3E635] absolute left-[16.66%] -translate-x-1/2 top-0" />
+
+            {/* Center drop stem from CEO Rahul (center of column 2: 50%) */}
+            <div className="w-0.5 h-6 bg-blue-400 absolute left-1/2 -translate-x-1/2 top-0" />
+
+            {/* Right drop stem from Director Chetan (center of column 3: 83.33%) */}
+            <div className="w-0.5 h-6 bg-purple-400 absolute left-[83.33%] -translate-x-1/2 top-0" />
+            
+            {/* Horizontal Bar linking all 3 stems */}
+            <div className="w-[66.66%] mx-auto h-0.5 bg-gradient-to-r from-[#A3E635] via-blue-400 to-purple-400 relative top-6">
+              {/* Center Co-Leadership Equal Level Badge */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 py-0.5 rounded-full border border-slate-300 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#A3E635]" />
+                <span className="text-[9px] font-black text-slate-700 uppercase tracking-wider">
+                  Top Executive Board (Ghanshyam • Rahul • Chetan)
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+              </div>
+            </div>
+          </div>
+
+          {/* Center Vertical Drop into Level 2 */}
+          <div className="w-0.5 h-8 bg-slate-300 mt-6 xl:mt-6" />
+          <div className="w-3.5 h-3.5 rounded-full bg-slate-700 ring-4 ring-white shadow-xs" />
+          <div className="w-0.5 h-6 bg-slate-300" />
+        </div>
+      </div>
+    );
+  };
 
   // ============================================================================
   // RENDER: INDIVIDUAL EMPLOYEE CARD
@@ -653,8 +804,8 @@ export const HierarchyView: React.FC = () => {
         </div>
       </div>
 
-      {/* LEVEL 1: APEX EXECUTIVE NODE */}
-      {renderApexCard('EXECUTIVE GOVERNANCE • LEVEL 1 APEX')}
+      {/* LEVEL 1: APEX EXECUTIVE NODES (DIRECTOR & CEO - SAME LEVEL) */}
+      {renderApexLevel('EXECUTIVE CO-GOVERNANCE • LEVEL 1 APEX')}
 
       {/* LEVEL 2: DEPARTMENT BRANCHES */}
       <div className="space-y-6">
@@ -836,14 +987,14 @@ export const HierarchyView: React.FC = () => {
           </button>
         </div>
 
-        {/* LEVEL 1: TOP AUTHORITY (Director Ghanshyambhai Chovatiya) */}
+        {/* LEVEL 1: TOP EXECUTIVE AUTHORITIES (Ghanshyam, Rahul & Chetan - Top Level) */}
         <div>
           <div className="text-center mb-3">
             <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 text-[#A3E635]">
-              STEP 1: YOUR TOP AUTHORITY / REPORTING HEAD
+              STEP 1: YOUR TOP EXECUTIVE AUTHORITIES (GHANSHYAM • RAHUL • CHETAN • TOP LEVEL)
             </span>
           </div>
-          {renderApexCard('TOP EXECUTIVE AUTHORITY')}
+          {renderApexLevel('TOP EXECUTIVE CO-AUTHORITY')}
         </div>
 
         {/* LEVEL 2: THE MANAGER THEMSELVES */}
@@ -1060,10 +1211,10 @@ export const HierarchyView: React.FC = () => {
           </h1>
           <p className="text-xs text-slate-500 font-medium mt-1 max-w-2xl">
             {activeRole === 'super_admin' || activeRole === 'hr_manager'
-              ? 'Complete top-to-bottom enterprise hierarchy: Director Ghanshyambhai Chovatiya → All 11 Department Heads → All 107 personnel across CMK.'
+              ? 'Complete top-to-bottom enterprise hierarchy: Top Level Leaders (Ghanshyam, Rahul, Chetan) → All 11 Department Heads → All 107 personnel across CMK.'
               : activeRole === 'department_manager'
-              ? 'Vertical reporting chain: Top Authority (Director) → You (Department Manager) → Under-working team personnel. Other departments strictly hidden.'
-              : 'Direct reporting chain: Your Department Manager at the apex, yourself highlighted, and all peer colleagues in your team.'}
+              ? 'Vertical reporting chain: Executive Leadership (Ghanshyam, Rahul, Chetan) → You (Department Manager) → Under-working team personnel. Other departments strictly hidden.'
+              : 'Direct reporting chain: Executive Leadership (Ghanshyam, Rahul, Chetan) → Department Manager at squad apex, yourself highlighted, and all peer colleagues.'}
           </p>
         </div>
 

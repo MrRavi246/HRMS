@@ -347,6 +347,24 @@ export declare class EmployeeService {
         kycVerifiedAt: Date | null;
         kycVerifiedBy: string | null;
     }>;
+    static exitEmployee(companyId: string, id: string, data: {
+        exitType: 'resignation' | 'termination';
+        remarks: string;
+        noticePeriod?: string;
+        lastWorkingDate?: string;
+        updaterId?: string;
+        updaterName?: string;
+    }): Promise<{
+        id: string;
+        employeeCode: string;
+        name: string;
+        status: string;
+        userStatus: string;
+        exitType: "resignation" | "termination";
+        remarks: string;
+        noticePeriod: string | undefined;
+        lastWorkingDate: string | undefined;
+    }>;
     static updateCompensation(companyId: string, id: string, data: {
         grossSalary: number;
         basicSalary: number;

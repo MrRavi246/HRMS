@@ -4,6 +4,7 @@ export declare class EmployeeController {
     static show(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static update(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static delete(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static exitEmployee(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateCompensation(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateWorkingSite(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }
