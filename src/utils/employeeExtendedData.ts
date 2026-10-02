@@ -227,7 +227,6 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     hra = struct.hra || Math.round(basicSalary * 0.4);
     conveyance = struct.conveyance ?? 1600;
     specialAllowance = struct.specialAllowance ?? Math.max(0, grossSalary - basicSalary - hra - conveyance);
-    annualCtc = struct.ctc || grossSalary * 12;
 
     pfApplicable = struct.pfApplicable ?? true;
     pfType = struct.pfType || 'percentage';
@@ -283,9 +282,12 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     } else {
       diwaliBonusSavings = 0;
     }
+
+    annualCtc = struct.ctc || (grossSalary + employerPfContribution) * 12;
   }
 
-  const totalDeductions = pfDeduction + esicDeduction + ptDeduction + diwaliBonusSavings;
+  // Both Employee PF and Employer PF are cut from gross salary alongside other deductions
+  const totalDeductions = pfDeduction + employerPfContribution + esicDeduction + ptDeduction + diwaliBonusSavings;
   const netSalary = Math.max(0, grossSalary - totalDeductions);
 
   // Personal Info

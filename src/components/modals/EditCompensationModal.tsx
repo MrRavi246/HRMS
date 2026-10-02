@@ -36,6 +36,11 @@ export const EditCompensationModal: React.FC = () => {
 
   const emp = modalState.editCompensation || selectedEmployee;
 
+  // Calculation Basis: 'ctc' (Employer PF cut from CTC) | 'gross'
+  const [calculationBasis, setCalculationBasis] = useState<'ctc' | 'gross'>('ctc');
+  const [monthlyCtc, setMonthlyCtc] = useState<number>(46800);
+  const [annualCtc, setAnnualCtc] = useState<number>(561600);
+
   // Gross and Wage breakdown
   const [grossSalary, setGrossSalary] = useState<number>(45000);
   const [basicSalary, setBasicSalary] = useState<number>(22500);
@@ -44,15 +49,17 @@ export const EditCompensationModal: React.FC = () => {
   const [specialAllowance, setSpecialAllowance] = useState<number>(11900);
   const [isCustomBreakdown, setIsCustomBreakdown] = useState<boolean>(false);
 
-  // Employee PF settings
+  // Employee PF settings - user can enter ANY custom amount or percentage
   const [pfApplicable, setPfApplicable] = useState<boolean>(true);
   const [pfType, setPfType] = useState<'percentage' | 'amount'>('percentage');
   const [pfValue, setPfValue] = useState<number>(12);
+  const [pfCapBasic, setPfCapBasic] = useState<boolean>(true);
 
-  // Employer PF settings
+  // Employer PF settings - user can enter ANY custom amount or percentage (CUT directly from CTC)
   const [employerPfApplicable, setEmployerPfApplicable] = useState<boolean>(true);
   const [employerPfType, setEmployerPfType] = useState<'percentage' | 'amount'>('percentage');
   const [employerPfValue, setEmployerPfValue] = useState<number>(12);
+  const [employerPfCapBasic, setEmployerPfCapBasic] = useState<boolean>(true);
 
   // Professional Tax (PT) settings - Default 200
   const [ptApplicable, setPtApplicable] = useState<boolean>(true);
@@ -93,21 +100,48 @@ export const EditCompensationModal: React.FC = () => {
     if (emp) {
       const struct = emp.salaryStructure;
       const gross = struct?.grossSalary || emp.grossSalary || 45000;
-      setGrossSalary(gross);
-      setBasicSalary(struct?.basicSalary || Math.round(gross * 0.5));
-      setHra(struct?.hra || Math.round(gross * 0.2));
-      setConveyance(struct?.conveyance || 1600);
-      setSpecialAllowance(struct?.specialAllowance || Math.max(0, gross - (Math.round(gross * 0.5) + Math.round(gross * 0.2) + 1600)));
+      const basic = struct?.basicSalary || Math.round(gross * 0.5);
 
       // Employee PF
-      setPfApplicable(struct?.pfApplicable ?? true);
-      setPfType((struct?.pfType as any) || 'percentage');
-      setPfValue(struct?.pfValue ?? 12);
+      const isEmpPf = struct?.pfApplicable ?? true;
+      const empPfT = (struct?.pfType as any) || 'percentage';
+      const empPfV = struct?.pfValue ?? 12;
 
       // Employer PF
-      setEmployerPfApplicable(struct?.employerPfApplicable ?? true);
-      setEmployerPfType((struct?.employerPfType as any) || 'percentage');
-      setEmployerPfValue(struct?.employerPfValue ?? 12);
+      const isErPf = struct?.employerPfApplicable ?? true;
+      const erPfT = (struct?.employerPfType as any) || 'percentage';
+      const erPfV = struct?.employerPfValue ?? 12;
+
+      let erPfAmt = 0;
+      if (isErPf) {
+        if (erPfT === 'amount') {
+          erPfAmt = Math.max(0, Math.round(erPfV));
+        } else {
+          erPfAmt = Math.round(Math.min(basic, 15000) * (erPfV / 100));
+        }
+      }
+
+      const aCtc = struct?.ctc && struct.ctc > 0 ? struct.ctc : gross * 12;
+      const mCtc = Math.round(aCtc / 12);
+
+      setMonthlyCtc(mCtc);
+      setAnnualCtc(aCtc);
+      setGrossSalary(gross);
+      setBasicSalary(basic);
+      setHra(struct?.hra || Math.round(gross * 0.2));
+      setConveyance(struct?.conveyance || 1600);
+      setSpecialAllowance(
+        struct?.specialAllowance ||
+          Math.max(0, gross - (basic + Math.round(gross * 0.2) + 1600))
+      );
+
+      setPfApplicable(isEmpPf);
+      setPfType(empPfT);
+      setPfValue(empPfV);
+
+      setEmployerPfApplicable(isErPf);
+      setEmployerPfType(erPfT);
+      setEmployerPfValue(erPfV);
 
       // Professional Tax (Default 200)
       setPtApplicable(struct?.ptApplicable ?? (gross >= 12000));
@@ -151,10 +185,62 @@ export const EditCompensationModal: React.FC = () => {
     }
   }, [emp]);
 
-  // Handle Gross Salary change & standard Indian auto-split
+  // Calculations for Employee PF (Allows any custom amount)
+  const calculatedEmployeePF = pfApplicable
+    ? pfType === 'amount'
+      ? Math.max(0, Math.round(pfValue))
+      : pfCapBasic
+        ? Math.round(Math.min(basicSalary, 15000) * (pfValue / 100))
+        : Math.round(basicSalary * (pfValue / 100))
+    : 0;
+
+  // Calculations for Employer PF (Allows any custom amount, CUT from CTC)
+  const calculatedEmployerPF = employerPfApplicable
+    ? employerPfType === 'amount'
+      ? Math.max(0, Math.round(employerPfValue))
+      : employerPfCapBasic
+        ? Math.round(Math.min(basicSalary, 15000) * (employerPfValue / 100))
+        : Math.round(basicSalary * (employerPfValue / 100))
+    : 0;
+
+  // Statutory apportionment of Employer PF (EPS 8.33% / EPF 3.67%)
+  const calculatedEmployerEpf = Math.round(calculatedEmployerPF * (3.67 / 12));
+  const calculatedEps = Math.max(0, calculatedEmployerPF - calculatedEmployerEpf);
+
+  // Handle Monthly CTC input change (Package gross where Employer PF is cut from Gross alongside Employee PF)
+  const handleMonthlyCtcChange = (val: number) => {
+    const mCtc = Math.max(0, val);
+    const aCtc = Math.round(mCtc * 12);
+    setMonthlyCtc(mCtc);
+    setAnnualCtc(aCtc);
+    setGrossSalary(mCtc);
+
+    if (!isCustomBreakdown) {
+      const basic = Math.round(mCtc * 0.5);
+      const computedHra = Math.round(basic * 0.4);
+      const conv = 1600;
+      const special = Math.max(0, mCtc - (basic + computedHra + conv));
+      setBasicSalary(basic);
+      setHra(computedHra);
+      setConveyance(conv);
+      setSpecialAllowance(special);
+    }
+  };
+
+  // Handle Annual CTC input change
+  const handleAnnualCtcChange = (val: number) => {
+    const aCtc = Math.max(0, val);
+    const mCtc = Math.round(aCtc / 12);
+    handleMonthlyCtcChange(mCtc);
+  };
+
+  // Handle Gross Salary change directly
   const handleGrossChange = (val: number) => {
     const gross = Math.max(0, val);
     setGrossSalary(gross);
+    setMonthlyCtc(gross);
+    setAnnualCtc(Math.round(gross * 12));
+
     if (!isCustomBreakdown) {
       const basic = Math.round(gross * 0.5);
       const computedHra = Math.round(basic * 0.4);
@@ -167,18 +253,18 @@ export const EditCompensationModal: React.FC = () => {
     }
   };
 
-  // Calculations
-  const calculatedEmployeePF = pfApplicable
-    ? pfType === 'amount'
-      ? Math.round(pfValue)
-      : Math.round(Math.min(basicSalary, 15000) * (pfValue / 100))
-    : 0;
-
-  const calculatedEmployerPF = employerPfApplicable
-    ? employerPfType === 'amount'
-      ? Math.round(employerPfValue)
-      : Math.round(Math.min(basicSalary, 15000) * (employerPfValue / 100))
-    : 0;
+  // Handle Employer PF update (allows ANY custom amount or percentage; cut from Gross Salary alongside Employee PF)
+  const handleEmployerPfChange = (
+    newType: 'percentage' | 'amount',
+    newVal: number,
+    isApplicable: boolean = true,
+    newCapBasic: boolean = employerPfCapBasic
+  ) => {
+    setEmployerPfType(newType);
+    setEmployerPfValue(newVal);
+    setEmployerPfApplicable(isApplicable);
+    setEmployerPfCapBasic(newCapBasic);
+  };
 
   const calculatedESIC = grossSalary <= 21000 ? Math.round(grossSalary * 0.0075) : 0;
   const calculatedPT = ptApplicable ? Math.round(ptAmount) : 0;
@@ -196,8 +282,9 @@ export const EditCompensationModal: React.FC = () => {
     : 0;
 
   const effectiveLoanEmi = activeLoan ? loanMonthlyEmi : 0;
+  // Both Employee PF and Employer PF are cut from Gross Salary alongside other deductions
   const totalMonthlyDeductions =
-    calculatedEmployeePF + calculatedESIC + calculatedPT + calculatedDiwaliBonus + effectiveLoanEmi;
+    calculatedEmployeePF + calculatedEmployerPF + calculatedESIC + calculatedPT + calculatedDiwaliBonus + effectiveLoanEmi;
   const estimatedNetPay = Math.max(0, grossSalary - totalMonthlyDeductions);
 
   // Total employer company cost for this employee
@@ -226,8 +313,10 @@ export const EditCompensationModal: React.FC = () => {
 
     setIsSaving(true);
     try {
-      // 1. Update Compensation Structure with Gratuity, PT, and Employer PF
+      // 1. Update Compensation Structure with CTC, Employer PF, and Gratuity
       await updateEmployeeCompensation(emp.id, {
+        ctc: annualCtc,
+        monthlyCtc,
         grossSalary,
         basicSalary,
         hra,
@@ -292,44 +381,160 @@ export const EditCompensationModal: React.FC = () => {
       maxWidth="2xl"
     >
       <form onSubmit={handleSave} className="space-y-5 text-xs max-h-[78vh] overflow-y-auto pr-1">
-        {/* 1. GROSS SALARY & BREAKDOWN SECTION */}
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-          <div className="flex items-center justify-between">
+        {/* 1. GROSS SALARY & WAGE BREAKDOWN (EMPLOYER PF CUT FROM GROSS SALARY) */}
+        <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-50 border border-slate-200/90 shadow-2xs space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-brandGreen-50 text-brandGreen-700 flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
                 <DollarSign className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="font-extrabold text-primaryText text-xs">Gross Salary & Wage Breakdown</h4>
-                <p className="text-[10px] text-secondaryText">Standard Indian wage formula (Basic 50%, HRA 40% of Basic, Allowances)</p>
+                <h4 className="font-extrabold text-primaryText text-xs flex items-center gap-1.5 flex-wrap">
+                  <span>Gross Salary & Wage Breakdown</span>
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-300">
+                    Employer PF Cut from Gross
+                  </span>
+                </h4>
+                <p className="text-[10px] text-secondaryText">
+                  Employer-side PF and Employee PF are both cut directly from Gross Salary (e.g. ₹25,000 − PF − Employer PF − Other Deductions = Net Take-Home)
+                </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsCustomBreakdown(!isCustomBreakdown)}
-              className="text-[11px] font-bold text-slate-700 hover:text-black flex items-center gap-1 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs"
-            >
-              <Sliders className="w-3 h-3 text-[#65A30D]" />
-              <span>{isCustomBreakdown ? 'Auto-Split Active' : 'Custom Override'}</span>
-            </button>
+
+            <div className="flex items-center gap-1.5 self-start sm:self-auto">
+              <div className="flex items-center gap-0.5 bg-white p-0.5 rounded-xl border border-slate-200 shadow-2xs text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => setCalculationBasis('gross')}
+                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                    calculationBasis === 'gross'
+                      ? 'bg-[#111214] text-[#A3E635] shadow-xs'
+                      : 'text-slate-600 hover:text-black'
+                  }`}
+                  title="Gross Salary is base, both Employee & Employer PF are cut from Gross"
+                >
+                  Gross Basis
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCalculationBasis('ctc')}
+                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                    calculationBasis === 'ctc'
+                      ? 'bg-[#111214] text-[#A3E635] shadow-xs'
+                      : 'text-slate-600 hover:text-black'
+                  }`}
+                  title="CTC Package basis"
+                >
+                  CTC Basis
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsCustomBreakdown(!isCustomBreakdown)}
+                className="text-[11px] font-bold text-slate-700 hover:text-black flex items-center gap-1 cursor-pointer bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs"
+              >
+                <Sliders className="w-3 h-3 text-[#65A30D]" />
+                <span>{isCustomBreakdown ? 'Auto-Split Active' : 'Custom Override'}</span>
+              </button>
+            </div>
           </div>
 
-          <div>
-            <label className="block font-bold text-primaryText mb-1">
-              Monthly Gross Salary (₹) <span className="text-rose-500">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400">₹</span>
-              <input
-                type="number"
-                min="0"
-                step="500"
-                value={grossSalary || ''}
-                onChange={(e) => handleGrossChange(Number(e.target.value))}
-                placeholder="e.g. 45000"
-                className="w-full pl-8 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl font-bold text-sm text-primaryText outline-none focus:border-[#111214] transition-colors"
-                required
-              />
+          {/* DUAL INPUTS: ANNUAL CTC, MONTHLY CTC & GROSS SALARY */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* Monthly Gross Salary */}
+            <div className={`p-2.5 rounded-xl border transition-all ${
+              calculationBasis === 'gross' ? 'bg-white border-emerald-300 ring-1 ring-emerald-400/40 shadow-xs' : 'bg-white border-slate-200'
+            }`}>
+              <label className="block text-[10px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+                <span>Monthly Gross Salary (₹) <span className="text-rose-500">*</span></span>
+                <span className="text-[9px] text-emerald-700 font-bold">Base Wage</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="500"
+                  value={grossSalary || ''}
+                  onChange={(e) => handleGrossChange(Number(e.target.value))}
+                  placeholder="e.g. 25000"
+                  className="w-full pl-6 pr-2 py-1.5 bg-transparent font-black text-sm text-primaryText outline-none"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Monthly CTC */}
+            <div className={`p-2.5 rounded-xl border transition-all ${
+              calculationBasis === 'ctc' ? 'bg-white border-blue-300 ring-1 ring-blue-400/40 shadow-xs' : 'bg-slate-100/60 border-slate-200'
+            }`}>
+              <label className="block text-[10px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+                <span>Monthly CTC Package (₹)</span>
+                <span className="text-[9px] text-slate-500 font-medium">Cost to Co.</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="500"
+                  value={monthlyCtc || ''}
+                  onChange={(e) => handleMonthlyCtcChange(Number(e.target.value))}
+                  placeholder="e.g. 25000"
+                  className="w-full pl-6 pr-2 py-1.5 bg-transparent font-black text-sm text-primaryText outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Annual CTC */}
+            <div className={`p-2.5 rounded-xl border transition-all ${
+              calculationBasis === 'ctc' ? 'bg-white border-blue-300 ring-1 ring-blue-400/40 shadow-xs' : 'bg-slate-100/60 border-slate-200'
+            }`}>
+              <label className="block text-[10px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+                <span>Annual CTC Package</span>
+                <span className="text-[9px] text-slate-500 font-medium">12 × PM</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1000"
+                  value={annualCtc || ''}
+                  onChange={(e) => handleAnnualCtcChange(Number(e.target.value))}
+                  placeholder="e.g. 300000"
+                  className="w-full pl-6 pr-2 py-1.5 bg-transparent font-black text-sm text-primaryText outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* VISUAL FORMULA WATERFALL PILL */}
+          <div className="p-2.5 rounded-xl bg-white border border-emerald-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-1.5 font-bold">
+              <span className="text-slate-600 text-[11px]">Gross Salary:</span>
+              <span className="font-extrabold text-primaryText">₹{grossSalary.toLocaleString('en-IN')}</span>
+            </div>
+            <span className="text-slate-400 font-black">−</span>
+            <div className="flex items-center gap-1.5 font-bold">
+              <span className="text-rose-600 text-[11px]">Employee PF:</span>
+              <span className="font-extrabold text-rose-700">−₹{calculatedEmployeePF.toLocaleString('en-IN')}</span>
+            </div>
+            <span className="text-slate-400 font-black">−</span>
+            <div className="flex items-center gap-1.5 font-bold">
+              <span className="text-amber-600 text-[11px]">Employer PF Cut:</span>
+              <span className="font-extrabold text-amber-700">−₹{calculatedEmployerPF.toLocaleString('en-IN')}</span>
+            </div>
+            <span className="text-slate-400 font-black">−</span>
+            <div className="flex items-center gap-1.5 font-bold">
+              <span className="text-purple-600 text-[11px]">PT / Other:</span>
+              <span className="font-extrabold text-purple-700">−₹{(totalMonthlyDeductions - calculatedEmployeePF - calculatedEmployerPF).toLocaleString('en-IN')}</span>
+            </div>
+            <span className="text-slate-400 font-black">=</span>
+            <div className="flex items-center gap-1.5 font-bold">
+              <span className="text-emerald-700 text-[11px]">Net In-Hand Pay:</span>
+              <span className="font-black text-emerald-800">₹{estimatedNetPay.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
@@ -425,8 +630,23 @@ export const EditCompensationModal: React.FC = () => {
                 </div>
 
                 {pfApplicable && (
-                  <div className="space-y-1.5 pt-1">
+                  <div className="space-y-2 pt-1">
                     <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPfType('amount');
+                          if (pfValue === 12) setPfValue(1800);
+                        }}
+                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
+                          pfType === 'amount'
+                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
+                            : 'text-slate-600 hover:text-black'
+                        }`}
+                      >
+                        <Coins className="w-2.5 h-2.5" />
+                        <span>Any Amount (₹)</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -442,36 +662,79 @@ export const EditCompensationModal: React.FC = () => {
                         <Percent className="w-2.5 h-2.5" />
                         <span>% Rate</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPfType('amount');
-                          setPfValue(1800);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          pfType === 'amount'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Coins className="w-2.5 h-2.5" />
-                        <span>Fixed ₹</span>
-                      </button>
                     </div>
 
-                    <div className="relative">
-                      <input
-                        type="number"
-                        step={pfType === 'percentage' ? '0.1' : '50'}
-                        min="0"
-                        value={pfValue}
-                        onChange={(e) => setPfValue(Number(e.target.value))}
-                        className="w-full bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
-                      />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-[10px]">
-                        {pfType === 'percentage' ? '%' : '₹'}
-                      </span>
+                    <div>
+                      <label className="block text-[10px] font-bold text-secondaryText mb-1">
+                        {pfType === 'amount' ? 'Custom PF Amount (₹/mo)' : 'PF Rate (% of Basic)'}
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">
+                          {pfType === 'amount' ? '₹' : '%'}
+                        </span>
+                        <input
+                          type="number"
+                          step={pfType === 'percentage' ? '0.1' : '10'}
+                          min="0"
+                          value={pfValue}
+                          onChange={(e) => setPfValue(Number(e.target.value))}
+                          placeholder={pfType === 'amount' ? 'e.g. 1800 or any amount' : '12'}
+                          className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
+                        />
+                      </div>
                     </div>
+
+                    {/* Quick fill presets */}
+                    {pfType === 'amount' ? (
+                      <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setPfValue(1800)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            pfValue === 1800 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹1,800 (Std)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPfValue(2500)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            pfValue === 2500 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹2,500
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPfValue(3000)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            pfValue === 3000 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹3,000
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPfValue(0)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            pfValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹0
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="flex items-center gap-1.5 text-[10px] text-slate-600 cursor-pointer pt-0.5">
+                        <input
+                          type="checkbox"
+                          checked={pfCapBasic}
+                          onChange={(e) => setPfCapBasic(e.target.checked)}
+                          className="w-3 h-3 accent-[#111214] rounded"
+                        />
+                        <span>Cap wage at ₹15,000 (Statutory max ₹1,800)</span>
+                      </label>
+                    )}
                   </div>
                 )}
               </div>
@@ -659,19 +922,24 @@ export const EditCompensationModal: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-            {/* EMPLOYER PF (Option for HR & Edit option in employee edit details) */}
+            {/* EMPLOYER PF (Option for HR & Edit option in employee edit details - CUT FROM CTC) */}
             <div className="p-3.5 rounded-xl bg-white border border-emerald-200 space-y-2 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-extrabold text-primaryText text-xs flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Employer Side PF</span>
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-extrabold text-primaryText text-xs flex items-center gap-1">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                      <span>Employer Side PF</span>
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      Cut from Gross Salary
+                    </span>
+                  </div>
                   <label className="flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-700">
                     <input
                       type="checkbox"
                       checked={employerPfApplicable}
-                      onChange={(e) => setEmployerPfApplicable(e.target.checked)}
+                      onChange={(e) => handleEmployerPfChange(employerPfType, employerPfValue, e.target.checked)}
                       className="w-3.5 h-3.5 accent-[#111214] rounded cursor-pointer"
                     />
                     <span>Applicable</span>
@@ -684,8 +952,22 @@ export const EditCompensationModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          setEmployerPfType('percentage');
-                          setEmployerPfValue(12);
+                          const val = employerPfType === 'percentage' ? 1800 : employerPfValue;
+                          handleEmployerPfChange('amount', val, true);
+                        }}
+                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
+                          employerPfType === 'amount'
+                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
+                            : 'text-slate-600 hover:text-black'
+                        }`}
+                      >
+                        <Coins className="w-3 h-3" />
+                        <span>Any Custom Amount (₹)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleEmployerPfChange('percentage', 12, true);
                         }}
                         className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
                           employerPfType === 'percentage'
@@ -696,53 +978,108 @@ export const EditCompensationModal: React.FC = () => {
                         <Percent className="w-3 h-3" />
                         <span>Percentage (12%)</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEmployerPfType('amount');
-                          setEmployerPfValue(1800);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          employerPfType === 'amount'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Coins className="w-3 h-3" />
-                        <span>Fixed Amount (₹)</span>
-                      </button>
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold text-secondaryText mb-1">
-                        {employerPfType === 'percentage'
-                          ? 'Employer PF Rate (% of Basic up to ₹15k wage ceiling)'
-                          : 'Fixed Monthly Employer PF Contribution (₹)'}
+                      <label className="block text-[10px] font-bold text-secondaryText mb-1 flex items-center justify-between">
+                        <span>
+                          {employerPfType === 'amount'
+                            ? 'Enter Any Employer PF Amount (₹)'
+                            : 'Employer PF Rate (% of Basic)'}
+                        </span>
+                        <span className="text-[9px] text-rose-600 font-semibold">
+                          Deducted from Gross Salary
+                        </span>
                       </label>
                       <div className="relative">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">
+                          {employerPfType === 'amount' ? '₹' : '%'}
+                        </span>
                         <input
                           type="number"
-                          step={employerPfType === 'percentage' ? '0.1' : '50'}
+                          step={employerPfType === 'percentage' ? '0.1' : '10'}
                           min="0"
                           value={employerPfValue}
-                          onChange={(e) => setEmployerPfValue(Number(e.target.value))}
-                          className="w-full bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
+                          onChange={(e) => handleEmployerPfChange(employerPfType, Number(e.target.value), true)}
+                          placeholder={employerPfType === 'amount' ? 'e.g. 1800, 2000, 2500 or any amount' : '12'}
+                          className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-xl border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
                         />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">
-                          {employerPfType === 'percentage' ? '%' : '₹'}
-                        </span>
                       </div>
                     </div>
+
+                    {/* Quick fill presets */}
+                    {employerPfType === 'amount' ? (
+                      <div className="flex flex-wrap items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleEmployerPfChange('amount', 1800, true)}
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            employerPfValue === 1800 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹1,800 (EPFO Std)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEmployerPfChange('amount', 1250, true)}
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            employerPfValue === 1250 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹1,250 (EPS Cap)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEmployerPfChange('amount', 2500, true)}
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            employerPfValue === 2500 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹2,500
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEmployerPfChange('amount', 3000, true)}
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            employerPfValue === 3000 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹3,000
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEmployerPfChange('amount', 0, true)}
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            employerPfValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹0 Exempt
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="flex items-center gap-1.5 text-[10px] text-slate-600 cursor-pointer pt-0.5">
+                        <input
+                          type="checkbox"
+                          checked={employerPfCapBasic}
+                          onChange={(e) => handleEmployerPfChange('percentage', employerPfValue, true, e.target.checked)}
+                          className="w-3 h-3 accent-[#111214] rounded"
+                        />
+                        <span>Cap wage at ₹15,000 (Statutory limit of ₹1,800)</span>
+                      </label>
+                    )}
 
                     {/* Statutory Split Preview: EPF 3.67% + EPS 8.33% */}
                     <div className="p-2 rounded-lg bg-emerald-50/70 border border-emerald-100 space-y-1 text-[10px]">
                       <div className="flex justify-between text-emerald-900 font-medium">
-                        <span>• EPF Share (3.67%):</span>
+                        <span>• Account 01: EPF Share (3.67%):</span>
                         <span className="font-bold">₹{Math.round(calculatedEmployerPF * (3.67 / 12)).toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-emerald-900 font-medium">
-                        <span>• EPS Pension (8.33%):</span>
-                        <span className="font-bold">₹{Math.round(calculatedEmployerPF * (8.33 / 12)).toLocaleString('en-IN')}</span>
+                        <span>• Account 10: EPS Pension (8.33%):</span>
+                        <span className="font-bold">₹{(calculatedEmployerPF - Math.round(calculatedEmployerPF * (3.67 / 12))).toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="pt-1 border-t border-emerald-200/60 text-[9px] text-emerald-800">
+                        ✂️ Deducted from Gross: Gross ₹{grossSalary.toLocaleString('en-IN')} − ₹{calculatedEmployerPF.toLocaleString('en-IN')} ER PF − ₹{calculatedEmployeePF.toLocaleString('en-IN')} EE PF = Net Pay
                       </div>
                     </div>
                   </div>
@@ -750,9 +1087,9 @@ export const EditCompensationModal: React.FC = () => {
               </div>
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-secondaryText font-medium">Total Employer PF:</span>
+                <span className="text-secondaryText font-medium">Employer PF Cut:</span>
                 <span className="font-extrabold text-emerald-800">
-                  {employerPfApplicable ? `₹${calculatedEmployerPF.toLocaleString('en-IN')}` : '₹0 (Exempt)'}
+                  {employerPfApplicable ? `₹${calculatedEmployerPF.toLocaleString('en-IN')}/mo (Cut from Gross)` : '₹0 (Exempt)'}
                 </span>
               </div>
             </div>
@@ -1144,28 +1481,62 @@ export const EditCompensationModal: React.FC = () => {
           )}
         </div>
 
-        {/* 6. LIVE SUMMARY BANNER: TAKE-HOME PAY & STATUTORY LIABILITY */}
-        <div className="p-4 rounded-2xl bg-[#111214] text-white border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center sm:text-left">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#A3E635]">
-              Projected Monthly Net In-Hand Pay
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-white">
-                ₹{estimatedNetPay.toLocaleString('en-IN')}
+        {/* 6. LIVE SUMMARY BANNER: CTC, EMPLOYER PF CUT, GROSS & TAKE-HOME PAY */}
+        <div className="p-4 rounded-2xl bg-[#111214] text-white border border-slate-800 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-[#A3E635] flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-[#A3E635]" />
+                Projected Monthly Net In-Hand Pay
               </span>
-              <span className="text-xs text-slate-400 font-medium">/ month</span>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-2xl sm:text-3xl font-black text-white">
+                  ₹{estimatedNetPay.toLocaleString('en-IN')}
+                </span>
+                <span className="text-xs text-slate-400 font-medium">/ month</span>
+              </div>
             </div>
-            <p className="text-[10px] text-slate-400">
-              Gross: ₹{grossSalary.toLocaleString('en-IN')} • Deductions: ₹{totalMonthlyDeductions.toLocaleString('en-IN')} (PF: ₹{calculatedEmployeePF}, PT: ₹{calculatedPT}, Diwali: ₹{calculatedDiwaliBonus}{activeLoan ? `, Loan EMI: ₹${loanMonthlyEmi}` : ''})
-            </p>
+
+            <div className="flex items-center gap-4 text-xs">
+              <div className="text-right">
+                <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">Annual CTC</span>
+                <span className="text-sm font-black text-emerald-400">₹{annualCtc.toLocaleString('en-IN')}</span>
+              </div>
+              <div className="h-7 w-px bg-white/15" />
+              <div className="text-right">
+                <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">Monthly CTC</span>
+                <span className="text-sm font-black text-white">₹{monthlyCtc.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="text-right space-y-1">
-            <span className="text-[10px] font-bold text-slate-400 block">Employer Company Contribution</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white font-bold text-xs border border-white/15">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#A3E635]" />
-              <span>PF: ₹{calculatedEmployerPF} • Gratuity: ₹{calculatedGratuity}</span>
+          {/* Waterfall Steps */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1">
+            <div className="bg-emerald-500/10 rounded-xl p-2 border border-emerald-500/20">
+              <span className="text-[9px] text-emerald-300 font-bold block uppercase">1. Gross Salary</span>
+              <span className="font-extrabold text-emerald-300">₹{grossSalary.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="bg-rose-500/10 rounded-xl p-2 border border-rose-500/20">
+              <span className="text-[9px] text-rose-300 font-bold block uppercase">2. Less Employee PF</span>
+              <span className="font-extrabold text-rose-400">-₹{calculatedEmployeePF.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="bg-amber-500/10 rounded-xl p-2 border border-amber-500/20">
+              <span className="text-[9px] text-amber-300 font-bold block uppercase">3. Less Employer PF Cut</span>
+              <span className="font-extrabold text-amber-400">-₹{calculatedEmployerPF.toLocaleString('en-IN')}</span>
+            </div>
+            <div className="bg-purple-500/10 rounded-xl p-2 border border-purple-500/20">
+              <span className="text-[9px] text-purple-300 font-bold block uppercase">4. Other (PT/Diwali/Loans)</span>
+              <span className="font-extrabold text-purple-400">-₹{(totalMonthlyDeductions - calculatedEmployeePF - calculatedEmployerPF).toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between text-[10px] text-slate-400 pt-1 gap-2 border-t border-white/5">
+            <span>
+              All Deductions: Employee PF ₹{calculatedEmployeePF.toLocaleString('en-IN')} • Employer PF ₹{calculatedEmployerPF.toLocaleString('en-IN')} • PT ₹{calculatedPT} • Diwali ₹{calculatedDiwaliBonus} {activeLoan ? `• Loan EMI ₹${loanMonthlyEmi}` : ''} = Total Deductions: ₹{totalMonthlyDeductions.toLocaleString('en-IN')}
+            </span>
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <ShieldCheck className="w-3 h-3 text-[#A3E635]" />
+              Employer PF Split: EPS ₹{calculatedEps} + EPF ₹{calculatedEmployerEpf} (Cut from Gross)
             </span>
           </div>
         </div>

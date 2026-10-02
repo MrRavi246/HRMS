@@ -149,6 +149,7 @@ export declare class PayrollService {
         overtimePay: number;
         totalEarnings: number;
         pf: number;
+        employerPf: number;
         esic: number;
         pt: number;
         tds: number;

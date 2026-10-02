@@ -81,9 +81,12 @@ export const PayslipModal: React.FC = () => {
     earningsList.push({ name: 'Overtime', amount: payslip.overtimePay });
   }
 
-  // Deductions items
+  // Deductions items (both Employee PF & Employer PF are cut from gross salary)
   const deductionsList: { name: string; amount: number }[] = [];
-  deductionsList.push({ name: 'PROV.FUND', amount: payslip.pf || 0 });
+  deductionsList.push({ name: 'PROV.FUND (EE)', amount: payslip.pf || 0 });
+  if (payslip.employerPf && payslip.employerPf > 0) {
+    deductionsList.push({ name: 'EMPLOYER PF (ER)', amount: payslip.employerPf });
+  }
   deductionsList.push({ name: 'P.Tax', amount: payslip.pt || 0 });
   if (payslip.esic && payslip.esic > 0) {
     deductionsList.push({ name: 'ESIC', amount: payslip.esic });
@@ -102,10 +105,11 @@ export const PayslipModal: React.FC = () => {
   }
 
   const earningsTotal = payslip.grossSalary || earningsList.reduce((s, e) => s + e.amount, 0);
-  const deductionsTotal = payslip.totalDeductions !== undefined
+  const calculatedDedsTotal = deductionsList.reduce((s, d) => s + d.amount, 0);
+  const deductionsTotal = payslip.totalDeductions !== undefined && payslip.totalDeductions >= calculatedDedsTotal
     ? payslip.totalDeductions
-    : deductionsList.reduce((s, d) => s + d.amount, 0);
-  const netPay = payslip.netSalary !== undefined ? payslip.netSalary : (earningsTotal - deductionsTotal);
+    : calculatedDedsTotal;
+  const netPay = Math.max(0, earningsTotal - deductionsTotal);
   const netPayWords = numberToIndianWords(netPay);
 
   // Maximum rows between earnings and deductions for balanced presentation

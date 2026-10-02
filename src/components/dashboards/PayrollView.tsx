@@ -298,10 +298,14 @@ export const PayrollView: React.FC = () => {
 
       if (existingSlip) {
         const grossSalary = Number(existingSlip.grossSalary) || 45000;
+        const slipEmployerPf =
+          existingSlip.employerPf !== undefined && existingSlip.employerPf !== null
+            ? Number(existingSlip.employerPf)
+            : (ext.employerPfContribution || 0);
         const annualCtc =
           Number(existingSlip.annualCtc) ||
           Number(existingSlip.salaryStructure?.ctc) ||
-          grossSalary * 12;
+          ((grossSalary + slipEmployerPf) * 12);
         const workingDays = existingSlip.workingDays || 30;
         const unpaidDays = existingSlip.unpaidDays || 0;
         const payableDays =
@@ -312,6 +316,36 @@ export const PayrollView: React.FC = () => {
           existingSlip.attendanceRate !== undefined
             ? existingSlip.attendanceRate
             : Math.round((payableDays / workingDays) * 100);
+
+        const slipPf = Number(existingSlip.pf || 0);
+        const slipEsic = Number(existingSlip.esic || 0);
+        const slipPt =
+          existingSlip.pt !== undefined && existingSlip.pt !== null
+            ? Number(existingSlip.pt)
+            : (ext.ptDeduction ?? 200);
+        const slipTds = Number(existingSlip.tds || 0);
+        const slipLoanEmi = Number(existingSlip.loanEmi) || ((emp as any).activeLoan?.monthlyEmi || 0);
+        const slipDiwaliBonus = Number(existingSlip.diwaliBonusDeduction) || 2499;
+        const slipLop = Number(existingSlip.lopDeduction) || 0;
+
+        // Employer-side PF is cut from gross salary alongside employee PF and other deductions
+        const calculatedTotalDeductions =
+          slipPf +
+          slipEmployerPf +
+          slipEsic +
+          slipPt +
+          slipTds +
+          slipLoanEmi +
+          slipDiwaliBonus +
+          slipLop;
+
+        const totalDeductions =
+          existingSlip.totalDeductions !== undefined &&
+          existingSlip.totalDeductions !== null &&
+          Number(existingSlip.totalDeductions) >= calculatedTotalDeductions
+            ? Number(existingSlip.totalDeductions)
+            : calculatedTotalDeductions;
+        const netSalary = Math.max(0, grossSalary - totalDeductions);
 
         return {
           ...existingSlip,
@@ -339,36 +373,20 @@ export const PayrollView: React.FC = () => {
                 (Number(existingSlip.hra) || Math.round(grossSalary * 0.25)) -
                 1600
             ),
-          pf: Number(existingSlip.pf) || 0,
-          employerPf:
-            existingSlip.employerPf !== undefined && existingSlip.employerPf !== null
-              ? Number(existingSlip.employerPf)
-              : ext.employerPfContribution,
+          pf: slipPf,
+          employerPf: slipEmployerPf,
           gratuity:
             existingSlip.gratuity !== undefined && existingSlip.gratuity !== null
               ? Number(existingSlip.gratuity)
               : ext.gratuityAccrual,
-          esic: Number(existingSlip.esic) || 0,
-          pt:
-            existingSlip.pt !== undefined && existingSlip.pt !== null
-              ? Number(existingSlip.pt)
-              : (ext.ptDeduction ?? 200),
-          tds: Number(existingSlip.tds) || 0,
-          loanEmi: Number(existingSlip.loanEmi) || ((emp as any).activeLoan?.monthlyEmi || 0),
-          diwaliBonusDeduction: Number(existingSlip.diwaliBonusDeduction) || 2499,
-          lopDeduction: Number(existingSlip.lopDeduction) || 0,
-          totalDeductions:
-            Number(existingSlip.totalDeductions) ||
-            Number(existingSlip.pf || 0) +
-              Number(existingSlip.esic || 0) +
-              (existingSlip.pt !== undefined ? Number(existingSlip.pt) : (ext.ptDeduction ?? 200)) +
-              Number(existingSlip.tds || 0) +
-              (Number(existingSlip.loanEmi) || ((emp as any).activeLoan?.monthlyEmi || 0)) +
-              (Number(existingSlip.diwaliBonusDeduction) || 2499) +
-              (Number(existingSlip.lopDeduction) || 0),
-          netSalary:
-            Number(existingSlip.netSalary) ||
-            Math.max(0, grossSalary - (Number(existingSlip.totalDeductions) || 0)),
+          esic: slipEsic,
+          pt: slipPt,
+          tds: slipTds,
+          loanEmi: slipLoanEmi,
+          diwaliBonusDeduction: slipDiwaliBonus,
+          lopDeduction: slipLop,
+          totalDeductions,
+          netSalary,
           workingDays,
           unpaidDays,
           payableDays,
@@ -855,8 +873,8 @@ export const PayrollView: React.FC = () => {
                               <span className="text-rose-600 font-semibold block">
                                 -₹{p.totalDeductions?.toLocaleString('en-IN')}
                               </span>
-                              <span className="text-[9px] text-slate-400 block font-sans">
-                                PF: ₹{p.pf} {p.loanEmi > 0 ? `• Ln: ₹${p.loanEmi}` : ''}
+                              <span className="text-[9px] text-slate-500 block font-sans font-medium">
+                                PF: ₹{p.pf}{p.employerPf > 0 ? ` + ER: ₹${p.employerPf}` : ''} {p.loanEmi > 0 ? `• Ln: ₹${p.loanEmi}` : ''}
                               </span>
                             </div>
                           </td>
@@ -1079,9 +1097,15 @@ export const PayrollView: React.FC = () => {
 
                                     <div className="space-y-1 text-[11px]">
                                       <div className="flex justify-between py-0.5">
-                                        <span className="text-secondaryText">Provident Fund (PF 12%):</span>
+                                        <span className="text-secondaryText">Provident Fund (PF EE):</span>
                                         <span className="font-mono text-rose-600 font-medium">₹{p.pf.toLocaleString('en-IN')}</span>
                                       </div>
+                                      {p.employerPf > 0 && (
+                                        <div className="flex justify-between py-0.5">
+                                          <span className="text-secondaryText">Employer PF (ER Cut):</span>
+                                          <span className="font-mono text-amber-700 font-medium">₹{p.employerPf.toLocaleString('en-IN')}</span>
+                                        </div>
+                                      )}
                                       {p.esic > 0 && (
                                         <div className="flex justify-between py-0.5">
                                           <span className="text-secondaryText">ESIC (0.75%):</span>
@@ -1203,6 +1227,8 @@ export const PayrollView: React.FC = () => {
                     <th className="pb-3 pl-2">Employee</th>
                     <th className="pb-3">Department</th>
                     <th className="pb-3">Annual CTC</th>
+                    <th className="pb-3">Monthly CTC</th>
+                    <th className="pb-3">ER PF (Cut from Gross)</th>
                     <th className="pb-3">Monthly Gross</th>
                     <th className="pb-3">Basic (50%)</th>
                     <th className="pb-3">HRA (25%)</th>
@@ -1217,6 +1243,8 @@ export const PayrollView: React.FC = () => {
                 <tbody className="divide-y divide-slate-100">
                   {filteredPayslips.map((p) => {
                     const allowancesSum = (Number(p.conveyance) || 0) + (Number(p.specialAllowance) || 0);
+                    const erPf = Number(p.employerPf) || 0;
+                    const monthlyCtc = Math.round(Number(p.annualCtc) / 12);
 
                     return (
                       <tr key={`ctc-row-${p.id || p.employeeCode}`} className="hover:bg-slate-50/70 transition-colors">
@@ -1247,6 +1275,25 @@ export const PayrollView: React.FC = () => {
                           <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-200 font-black text-[11px] whitespace-nowrap">
                             ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
                           </span>
+                        </td>
+
+                        <td className="py-3.5 font-mono font-bold text-slate-800">
+                          ₹{monthlyCtc.toLocaleString('en-IN')}
+                        </td>
+
+                        <td className="py-3.5">
+                          {erPf > 0 ? (
+                            <div className="flex flex-col">
+                              <span className="font-mono font-bold text-amber-700 text-xs">
+                                -₹{erPf.toLocaleString('en-IN')}
+                              </span>
+                              <span className="text-[9px] text-amber-800 font-semibold">
+                                Cut from Gross
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">₹0</span>
+                          )}
                         </td>
 
                         <td className="py-3.5 font-mono font-bold text-primaryText">

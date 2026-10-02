@@ -1214,7 +1214,18 @@ export class AttendanceService {
       }
     }
 
-    const totalDeductions = pfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
+    let employerPfDeduction = 0;
+    if (struct?.employerPfApplicable) {
+      if (struct.employerPfType === 'amount') {
+        employerPfDeduction = Math.round(struct.employerPfValue || 0);
+      } else {
+        const erRate = (struct.employerPfValue || 12) / 100;
+        employerPfDeduction = Math.round(Math.min(basicSalary, 15000) * erRate);
+      }
+    }
+
+    // Deduct both Employee PF & Employer PF from gross salary alongside other deductions
+    const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
     const netSalary = Math.max(0, earnedGross - totalDeductions);
 
     // Live Accrual: calculate payable days earned up to current day

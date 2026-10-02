@@ -1,5 +1,7 @@
 import { z } from 'zod';
 export const updateCompensationSchema = z.object({
+    ctc: z.number().min(0).optional(),
+    monthlyCtc: z.number().min(0).optional(),
     grossSalary: z.number().min(0, 'Gross salary must be positive'),
     basicSalary: z.number().min(0, 'Basic salary must be positive'),
     hra: z.number().min(0).default(0),

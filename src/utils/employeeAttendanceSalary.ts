@@ -262,8 +262,9 @@ export function calculateEmployeeAttendanceSalary(
   const lopDeduction = Math.round(absentDays * dailyWage);
   const earnedGross = Math.max(0, grossSalary - lopDeduction);
 
-  // 10. Deductions
+  // 10. Deductions (both Employee PF & Employer PF are cut from gross salary)
   let pfDeduction = ext.pfDeduction;
+  let employerPfDeduction = ext.employerPfContribution;
   let esicDeduction = ext.esicDeduction;
   let ptDeduction = ext.ptDeduction;
   let diwaliBonusDeduction = ext.diwaliBonusSavings;
@@ -271,13 +272,15 @@ export function calculateEmployeeAttendanceSalary(
 
   if (apiStats?.salary) {
     if (typeof apiStats.salary.pfDeduction === 'number') pfDeduction = apiStats.salary.pfDeduction;
+    if (typeof (apiStats.salary as any).employerPfDeduction === 'number') employerPfDeduction = (apiStats.salary as any).employerPfDeduction;
+    if (typeof (apiStats.salary as any).employerPf === 'number') employerPfDeduction = (apiStats.salary as any).employerPf;
     if (typeof apiStats.salary.esicDeduction === 'number') esicDeduction = apiStats.salary.esicDeduction;
     if (typeof apiStats.salary.ptDeduction === 'number') ptDeduction = apiStats.salary.ptDeduction;
     if (typeof apiStats.salary.diwaliBonusDeduction === 'number') diwaliBonusDeduction = apiStats.salary.diwaliBonusDeduction;
     if (typeof apiStats.salary.tdsMonthly === 'number') tdsMonthly = apiStats.salary.tdsMonthly;
   }
 
-  const totalDeductions = pfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
+  const totalDeductions = pfDeduction + employerPfDeduction + esicDeduction + ptDeduction + tdsMonthly + diwaliBonusDeduction;
   const netSalary = Math.max(0, earnedGross - totalDeductions);
 
   // 11. Live Accrual: Earned so far to date (Day 1 to daysElapsed)

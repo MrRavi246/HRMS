@@ -1,5 +1,7 @@
 import { z } from 'zod';
 export declare const updateCompensationSchema: z.ZodObject<{
+    ctc: z.ZodOptional<z.ZodNumber>;
+    monthlyCtc: z.ZodOptional<z.ZodNumber>;
     grossSalary: z.ZodNumber;
     basicSalary: z.ZodNumber;
     hra: z.ZodDefault<z.ZodNumber>;
@@ -47,13 +49,16 @@ export declare const updateCompensationSchema: z.ZodObject<{
     diwaliBonusApplicable: boolean;
     diwaliBonusType: "amount" | "percentage";
     diwaliBonusValue: number;
+    ctc?: number | undefined;
     bankName?: string | undefined;
     accountNumber?: string | undefined;
     ifscCode?: string | undefined;
+    monthlyCtc?: number | undefined;
     loanMonthlyEmi?: number | undefined;
 }, {
     grossSalary: number;
     basicSalary: number;
+    ctc?: number | undefined;
     hra?: number | undefined;
     conveyance?: number | undefined;
     specialAllowance?: number | undefined;
@@ -76,6 +81,7 @@ export declare const updateCompensationSchema: z.ZodObject<{
     bankName?: string | undefined;
     accountNumber?: string | undefined;
     ifscCode?: string | undefined;
+    monthlyCtc?: number | undefined;
     loanMonthlyEmi?: number | undefined;
 }>;
 export declare const updateWorkingSiteSchema: z.ZodObject<{

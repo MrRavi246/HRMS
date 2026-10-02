@@ -1225,6 +1225,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           salaryStructure: {
             ...(prev.salaryStructure || {}),
             ...data,
+            ctc: data.ctc !== undefined ? data.ctc : prev.salaryStructure?.ctc,
             basicSalary: data.basicSalary,
             grossSalary: data.grossSalary,
             hra: data.hra,

@@ -326,7 +326,23 @@ export class EmployeeService {
         const hra = data.hra ?? Math.round(basic * 0.4);
         const conveyance = data.conveyance ?? 1600;
         const special = data.specialAllowance ?? Math.max(0, data.grossSalary - (basic + hra + conveyance));
-        const ctc = data.grossSalary * 12;
+        // Calculate monthly Employer PF contribution
+        let employerPfMonthly = 0;
+        if (data.employerPfApplicable !== false) {
+            if (data.employerPfType === 'amount') {
+                employerPfMonthly = Math.round(data.employerPfValue || 0);
+            }
+            else {
+                const empPfRate = (data.employerPfValue || 12) / 100;
+                employerPfMonthly = Math.round(Math.min(basic, 15000) * empPfRate);
+            }
+        }
+        // Cost To Company (Annual): if explicitly provided use it; otherwise Gross + Employer PF * 12
+        const ctc = (data.ctc !== undefined && data.ctc > 0)
+            ? data.ctc
+            : (data.monthlyCtc !== undefined && data.monthlyCtc > 0)
+                ? data.monthlyCtc * 12
+                : (data.grossSalary + employerPfMonthly) * 12;
         // Calculate monthly Diwali bonus deduction
         let diwaliMonthly = 0;
         if (data.diwaliBonusApplicable !== false) {

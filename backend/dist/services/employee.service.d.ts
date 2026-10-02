@@ -366,6 +366,8 @@ export declare class EmployeeService {
         lastWorkingDate: string | undefined;
     }>;
     static updateCompensation(companyId: string, id: string, data: {
+        ctc?: number;
+        monthlyCtc?: number;
         grossSalary: number;
         basicSalary: number;
         hra?: number;

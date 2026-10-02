@@ -43,7 +43,8 @@ export class PayrollService {
         else if (des.includes('OPERATOR') || des.includes('WORKER') || des.includes('HELPER')) {
             gross = 26000;
         }
-        const ctc = gross * 12;
+        const employerPfMonthly = Math.round(Math.min(gross * 0.50, 15000) * 0.12);
+        const ctc = (gross + employerPfMonthly) * 12;
         const basicSalary = Math.round(gross * 0.50);
         const hra = Math.round(gross * 0.25);
         const specialAllowance = Math.round(gross * 0.25);
@@ -340,8 +341,8 @@ export class PayrollService {
                         diwaliBonusDeduction = Math.round(basicSalary * bonusRate);
                     }
                 }
-                // Net Salary
-                const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + lopDeduction;
+                // Net Salary (Employer-side PF is cut from gross salary alongside employee PF and other deductions)
+                const totalDeductions = pf + employerPf + esic + pt + tds + loanEmi + diwaliBonusDeduction + lopDeduction;
                 const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
                 const payslipData = {
                     companyId,
@@ -480,6 +481,7 @@ export class PayrollService {
             overtimePay: p.overtimePay,
             totalEarnings: p.totalEarnings,
             pf: p.pf,
+            employerPf: p.employerPf || 0,
             esic: p.esic,
             pt: p.pt,
             tds: p.tds,
@@ -492,7 +494,7 @@ export class PayrollService {
             unpaidDays: p.unpaidDays,
             payableDays: (p.workingDays || 30) - (p.unpaidDays || 0),
             attendanceRate: p.workingDays ? Math.round((((p.workingDays - (p.unpaidDays || 0)) / p.workingDays) * 100)) : 100,
-            annualCtc: p.employee.salaryStructure?.ctc || (p.grossSalary * 12),
+            annualCtc: p.employee.salaryStructure?.ctc || ((p.grossSalary + (p.employerPf || 0)) * 12),
             grade: p.employee.master?.grade || 'STAFF',
             branch: p.employee.branch || 'Head Office',
             division: p.employee.master?.division || 'Staff Bank Salary',
