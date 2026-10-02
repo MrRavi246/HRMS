@@ -35,9 +35,24 @@ import { FileSpreadsheet } from 'lucide-react';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
-import { payrollService, loanService, exportService } from '../../services/api';
+import { payrollService, loanService, exportService, attendanceService } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
+
+const PAYROLL_CYCLES = [
+  'October 2026',
+  'September 2026',
+  'August 2026',
+  'July 2026',
+  'June 2026',
+  'May 2026',
+  'April 2026',
+  'March 2026',
+  'February 2026',
+  'January 2026',
+  'November 2026',
+  'December 2026',
+];
 
 export const PayrollView: React.FC = () => {
   const navigate = useNavigate();
@@ -48,7 +63,8 @@ export const PayrollView: React.FC = () => {
   const [inspectAttendanceEmp, setInspectAttendanceEmp] = useState<any | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
-  const [selectedCycle, setSelectedCycle] = useState('September 2026');
+  const [selectedCycle, setSelectedCycle] = useState('October 2026');
+  const [cycleAttendanceSummary, setCycleAttendanceSummary] = useState<any>(null);
   const [expandedEmpCode, setExpandedEmpCode] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDisbursing, setIsDisbursing] = useState(false);
@@ -148,11 +164,24 @@ export const PayrollView: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
 
   const getCycleParts = () => {
-    const parts = selectedCycle === 'all' ? ['September', '2026'] : selectedCycle.split(' ');
-    const cycleMonth = parts[0] || 'September';
+    const parts = selectedCycle === 'all' ? ['October', '2026'] : selectedCycle.split(' ');
+    const cycleMonth = parts[0] || 'October';
     const cycleYear = parseInt(parts[1], 10) || 2026;
     return { cycleMonth, cycleYear };
   };
+
+  useEffect(() => {
+    const { cycleMonth, cycleYear } = getCycleParts();
+    attendanceService.getMonthlySummary({ month: cycleMonth, year: cycleYear })
+      .then((res: any) => {
+        if (res?.success && res?.data) {
+          setCycleAttendanceSummary(res.data);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load attendance summary for cycle:', err);
+      });
+  }, [selectedCycle]);
 
     const handleExportTally = () => {
     const [cycleMonth, cycleYearStr] = selectedCycle.split(' ');
@@ -227,7 +256,7 @@ export const PayrollView: React.FC = () => {
     return contextEmployees && contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
   }, [contextEmployees]);
 
-  // Unified Enterprise Workforce Payroll Register (covers all 107 staff with exact CTC & Attendance)
+  // Unified Enterprise Workforce Payroll Register (covers all staff with exact CTC & Biometric/Mobile Attendance)
   const allPayrollRecords = useMemo(() => {
     // Map existing backend payslips
     const cyclePayslipMap = new Map<string, any>();
@@ -241,6 +270,26 @@ export const PayrollView: React.FC = () => {
         if (p.employeeId) cyclePayslipMap.set(String(p.employeeId), p);
       }
     }
+
+    // Map monthly attendance summary for the cycle
+    const empAttendanceMap = new Map<string, any>();
+    if (cycleAttendanceSummary?.employees && Array.isArray(cycleAttendanceSummary.employees)) {
+      for (const e of cycleAttendanceSummary.employees) {
+        if (e.employeeCode) empAttendanceMap.set(String(e.employeeCode).trim().toLowerCase(), e);
+        if (e.id) empAttendanceMap.set(String(e.id), e);
+      }
+    }
+
+    const { cycleMonth, cycleYear } = getCycleParts();
+    const cycleMonthNames = [
+      'january', 'february', 'march', 'april', 'may', 'june',
+      'july', 'august', 'september', 'october', 'november', 'december'
+    ];
+    const cycleMonthIdx = cycleMonthNames.findIndex(m => m.startsWith(cycleMonth.toLowerCase().slice(0, 3)));
+    const now = new Date();
+    const isFutureCycle = cycleYear > now.getFullYear() ||
+      (cycleYear === now.getFullYear() && cycleMonthIdx > now.getMonth());
+    const hasCyclePunches = (cycleAttendanceSummary?.companyMetrics?.totalPresentDays || 0) > 0;
 
     return baseEmployees.map((emp) => {
       const ext = getExtendedEmployeeDetails(emp);
@@ -329,12 +378,39 @@ export const PayrollView: React.FC = () => {
         };
       }
 
-      // Compute standard salary figures from extended data model for prospective cycle view
+      // Compute live attendance figures from biometric and mobile punches for prospective cycle view
+      const attInfo = empAttendanceMap.get(cleanCode) || empAttendanceMap.get(String(emp.id));
       const workingDays = 30;
-      const unpaidDays = 0;
-      const payableDays = workingDays;
-      const attendanceRate = 100;
-      const lopDeduction = 0;
+      let payableDays = 30;
+      let unpaidDays = 0;
+      let attendanceRate = 100;
+      let remarks = 'Standard monthly payroll cycle';
+
+      if (attInfo?.stats) {
+        const presentDays = (attInfo.stats.present || 0) + (attInfo.stats.late || 0);
+        const halfDays = attInfo.stats.halfDay || 0;
+        const leaveDays = attInfo.stats.leave || 0;
+        const weeklyOffs = attInfo.stats.weeklyOff || 0;
+        const bioCount = attInfo.stats.biometricPunches || 0;
+        const mobCount = attInfo.stats.mobilePunches || 0;
+
+        if (hasCyclePunches && !isFutureCycle) {
+          const dutyCredits = presentDays + (halfDays * 0.5) + leaveDays + weeklyOffs;
+          payableDays = Math.max(0, Math.min(30, Math.round(dutyCredits)));
+          unpaidDays = Math.max(0, 30 - payableDays);
+        } else {
+          payableDays = 30;
+          unpaidDays = 0;
+        }
+
+        attendanceRate = attInfo.stats.attendanceRate ?? Math.round((payableDays / 30) * 100);
+        remarks = unpaidDays > 0
+          ? `${payableDays} Payable Days (${presentDays} Present [${bioCount} Bio, ${mobCount} Mob], ${halfDays} Half-Day, ${leaveDays} Leave, ${weeklyOffs} Offs). ${unpaidDays} day(s) LOP deduction applied.`
+          : `Full monthly attendance verified (${presentDays} Present [${bioCount} Bio, ${mobCount} Mob], ${leaveDays} Leave, ${weeklyOffs} Offs).`;
+      }
+
+      const perDayWage = ext.grossSalary / 30;
+      const lopDeduction = Math.round(perDayWage * unpaidDays);
       const totalDeductions = ext.totalDeductions + lopDeduction;
       const netSalary = Math.max(0, ext.grossSalary - totalDeductions);
 
@@ -364,21 +440,21 @@ export const PayrollView: React.FC = () => {
         tds: ext.grossSalary > 75000 ? Math.round(ext.grossSalary * 0.08) : 0,
         loanEmi: (emp as any).activeLoan?.monthlyEmi || 0,
         diwaliBonusDeduction: ext.diwaliBonusSavings,
-        lopDeduction: 0,
+        lopDeduction,
         totalDeductions,
         netSalary,
         workingDays,
-        unpaidDays: 0,
+        unpaidDays,
         payableDays,
         attendanceRate,
-        remarks: 'Standard monthly payroll cycle',
+        remarks,
         status: 'processed',
         paidOn: null,
         bankAccount: `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}`,
         backendEmployee: emp,
       };
     });
-  }, [baseEmployees, payslipsList, selectedCycle]);
+  }, [baseEmployees, payslipsList, selectedCycle, cycleAttendanceSummary]);
 
   // Filtered lists
   const filteredPayslips = allPayrollRecords.filter((p) => {
@@ -566,7 +642,7 @@ export const PayrollView: React.FC = () => {
               className="px-4 py-2 rounded-2xl bg-[#A3E635] text-[#111214] hover:bg-[#bef264] font-black text-xs flex items-center gap-2 shadow-xs transition-all disabled:opacity-50"
             >
               <RotateCw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
-              <span>{isGenerating ? 'Computing Payroll...' : 'Run September Payroll'}</span>
+              <span>{isGenerating ? 'Computing Payroll...' : `Run ${selectedCycle} Payroll`}</span>
             </button>
 
             <button
@@ -604,10 +680,13 @@ export const PayrollView: React.FC = () => {
                 <select
                   value={selectedCycle}
                   onChange={(e) => setSelectedCycle(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText font-medium outline-none focus:border-brand-500"
+                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText font-medium outline-none focus:border-brand-500 cursor-pointer"
                 >
-                  <option value="September 2026">Cycle: September 2026 (Active)</option>
-                  <option value="March 2026">Cycle: March 2026 (Audited)</option>
+                  {PAYROLL_CYCLES.map((cycle) => (
+                    <option key={cycle} value={cycle}>
+                      Cycle: {cycle} {cycle === 'October 2026' ? '(Active)' : ''}
+                    </option>
+                  ))}
                   <option value="all">All Cycles ({allPayrollRecords.length})</option>
                 </select>
 

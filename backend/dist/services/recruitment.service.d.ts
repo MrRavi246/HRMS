@@ -55,9 +55,9 @@ export declare class RecruitmentService {
         createdAt: Date;
         updatedAt: Date;
         role: string;
+        source: string;
         experience: string;
         jobOpeningId: string | null;
-        source: string;
         matchScore: number;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         aiRecommendation: string | null;
@@ -73,9 +73,9 @@ export declare class RecruitmentService {
         createdAt: Date;
         updatedAt: Date;
         role: string;
+        source: string;
         experience: string;
         jobOpeningId: string | null;
-        source: string;
         matchScore: number;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         aiRecommendation: string | null;

@@ -18,6 +18,7 @@ export class AttendanceController {
       const status = req.query.status as string;
       const search = req.query.search as string;
       const take = req.query.take ? Number(req.query.take) : undefined;
+      const source = req.query.source as string;
 
       const records = await AttendanceService.getAttendanceLogs(companyId, employeeId, {
         startDate,
@@ -28,6 +29,7 @@ export class AttendanceController {
         status,
         search,
         take,
+        source,
       });
       return sendSuccess(res, records, 'Attendance records retrieved successfully');
     } catch (error: any) {

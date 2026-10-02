@@ -7,6 +7,10 @@ export interface GeneratePayrollParams {
 }
 export declare class PayrollService {
     /**
+     * Resolve month index (0-11) from name or string
+     */
+    static parseMonthIndex(monthInput?: string | number): number;
+    /**
      * Helper to determine default salary benchmarks based on role/designation
      */
     static getDefaultSalaryForDesignation(designation?: string, department?: string): {

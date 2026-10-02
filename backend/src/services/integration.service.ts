@@ -309,7 +309,7 @@ export class IntegrationService {
         let isClockIn = rawDir === 'in' || rawDir === '1';
         let isClockOut = rawDir === 'out' || rawDir === '2';
 
-        const locationLabel = `${device.deviceName} (${item.deviceSerialNumber || device.deviceId})`;
+        const locationLabel = `Biometric Machine: ${device.deviceName} (${item.deviceSerialNumber || device.deviceId})`;
 
         // Find or create daily attendance record
         let attRecord = await prisma.attendance.findUnique({
@@ -325,6 +325,9 @@ export class IntegrationService {
           // First punch of the day: create attendance record
           const status = AttendanceService.determineStatusFromShift(timeFormatted, emp.shift);
           const meta = {
+            source: 'biometric',
+            deviceId: device.deviceId,
+            deviceName: device.deviceName,
             sessions: [{ in: timeFormatted }],
             breaks: [],
           };
@@ -375,6 +378,9 @@ export class IntegrationService {
               }
 
               const meta = AttendanceService.parseMetadata(attRecord.regularizationReason);
+              meta.source = 'biometric';
+              meta.deviceId = device.deviceId;
+              meta.deviceName = device.deviceName;
               if (!meta.sessions) meta.sessions = [];
               const lastSession = meta.sessions[meta.sessions.length - 1];
               if (lastSession && !lastSession.out) {

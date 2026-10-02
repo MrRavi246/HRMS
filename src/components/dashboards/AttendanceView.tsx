@@ -61,19 +61,31 @@ export const AttendanceView: React.FC = () => {
 
   // Month & Year Filter State
   const currentRealMonth = MONTH_NAMES[new Date().getMonth()];
-  const [filterMonth, setFilterMonth] = useState<string>('September');
-  const [filterYear, setFilterYear] = useState<number>(2026);
+  const [filterMonth, setFilterMonth] = useState<string>(currentRealMonth || 'October');
+  const [filterYear, setFilterYear] = useState<number>(new Date().getFullYear());
 
-  // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records) vs 'mobile_punches'
-  const [viewMode, setViewMode] = useState<'matrix' | 'logs' | 'mobile_punches'>('matrix');
+  // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records) vs 'mobile_punches' vs 'biometric_punches'
+  const [viewMode, setViewMode] = useState<'matrix' | 'logs' | 'mobile_punches' | 'biometric_punches'>('matrix');
 
-  // Mobile Punch Logs date filter
+  // Source Filter: 'all' | 'biometric' | 'mobile' | 'web'
+  const [filterSource, setFilterSource] = useState<'all' | 'biometric' | 'mobile' | 'web'>('all');
+
+  // Mobile Punch Logs filter state (supports both full month view and single-day filter)
+  const [mobileFilterScope, setMobileFilterScope] = useState<'month' | 'date'>('month');
   const [mobilePunchDate, setMobilePunchDate] = useState<string>(
-    new Date().toISOString().split('T')[0]
+    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
   );
   const [mobilePunchLogs, setMobilePunchLogs] = useState<any[]>([]);
   const [mobilePunchLoading, setMobilePunchLoading] = useState(false);
   const [mobilePunchPhotoModal, setMobilePunchPhotoModal] = useState<any | null>(null);
+
+  // Biometric Machine Punch Logs filter state (supports both full month view and single-day filter)
+  const [biometricFilterScope, setBiometricFilterScope] = useState<'month' | 'date'>('month');
+  const [biometricDate, setBiometricDate] = useState<string>(
+    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+  );
+  const [biometricLogs, setBiometricLogs] = useState<any[]>([]);
+  const [biometricLoading, setBiometricLoading] = useState(false);
 
   // Search & Filter State
   const [searchTerm, setSearchTerm] = useState('');
@@ -175,42 +187,61 @@ export const AttendanceView: React.FC = () => {
     fetchAttendanceData();
   }, [filterMonth, filterYear, filterDept]);
 
-  // Fetch mobile punch logs when date changes or tab is active
+  // Fetch mobile punch logs when month, date, or scope changes or tab is active (No mock fallbacks)
   useEffect(() => {
     if (viewMode !== 'mobile_punches' || !isHRorAdmin) return;
     setMobilePunchLoading(true);
-    // Try real API endpoint first, fall back to mocked data from liveLogs
-    attendanceService.getAttendance({ startDate: mobilePunchDate, endDate: mobilePunchDate, take: 200 })
+    const queryParams: any = { source: 'mobile' };
+    if (mobileFilterScope === 'month') {
+      queryParams.month = filterMonth;
+      queryParams.year = filterYear;
+      queryParams.take = 5000;
+    } else {
+      queryParams.startDate = mobilePunchDate;
+      queryParams.endDate = mobilePunchDate;
+      queryParams.take = 500;
+    }
+
+    attendanceService.getAttendance(queryParams)
       .then((res: any) => {
         const raw = res?.success && Array.isArray(res.data) ? res.data : [];
-        // Filter to only mobile-sourced punches that have selfieUrl
-        const filtered = raw.filter((r: any) => r.source === 'mobile' || r.selfieUrl || r.punchPhotoUrl);
-        if (filtered.length > 0) {
-          setMobilePunchLogs(filtered);
-        } else {
-          // Generate illustrative demo data from employees list
-          const demo = (employees || []).slice(0, 8).map((emp: any, i: number) => ({
-            id: `mplog-${i}`,
-            employeeName: emp.name || emp.employee_name,
-            employeeCode: emp.employee_code || emp.employeeCode,
-            department: emp.department,
-            avatar: emp.avatar,
-            punchType: i % 2 === 0 ? 'in' : 'out',
-            punchTime: i % 2 === 0 ? `0${8 + i}:${(i * 7) % 60 < 10 ? '0' : ''}${(i * 7) % 60} AM` : `0${6 + i}:${(i * 13) % 60 < 10 ? '0' : ''}${(i * 13) % 60} PM`,
-            latitude: 12.9716 + (Math.random() - 0.5) * 0.002,
-            longitude: 77.5946 + (Math.random() - 0.5) * 0.002,
-            locationName: i % 3 === 0 ? 'Remote / WFH (1.2km from HQ)' : 'Bengaluru HQ (Office Floor 3)',
-            geofenceValid: i % 3 !== 0,
-            selfieUrl: null, // No real photo available in demo
-            date: mobilePunchDate,
-            source: 'mobile',
-          }));
-          setMobilePunchLogs(demo);
-        }
+        const filtered = raw.filter((r: any) => {
+          const loc = (r.location || '').toLowerCase();
+          return r.source === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || r.selfieUrl || r.punchPhotoUrl;
+        });
+        setMobilePunchLogs(filtered);
       })
       .catch(() => setMobilePunchLogs([]))
       .finally(() => setMobilePunchLoading(false));
-  }, [viewMode, mobilePunchDate, isHRorAdmin, employees]);
+  }, [viewMode, mobileFilterScope, filterMonth, filterYear, mobilePunchDate, isHRorAdmin]);
+
+  // Fetch biometric hardware punch logs when month, date, or scope changes or tab is active
+  useEffect(() => {
+    if (viewMode !== 'biometric_punches' || !isHRorAdmin) return;
+    setBiometricLoading(true);
+    const queryParams: any = { source: 'biometric' };
+    if (biometricFilterScope === 'month') {
+      queryParams.month = filterMonth;
+      queryParams.year = filterYear;
+      queryParams.take = 5000;
+    } else {
+      queryParams.startDate = biometricDate;
+      queryParams.endDate = biometricDate;
+      queryParams.take = 500;
+    }
+
+    attendanceService.getAttendance(queryParams)
+      .then((res: any) => {
+        const raw = res?.success && Array.isArray(res.data) ? res.data : [];
+        const filtered = raw.filter((r: any) => {
+          const loc = (r.location || '').toLowerCase();
+          return r.source === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime');
+        });
+        setBiometricLogs(filtered);
+      })
+      .catch(() => setBiometricLogs([]))
+      .finally(() => setBiometricLoading(false));
+  }, [viewMode, biometricFilterScope, filterMonth, filterYear, biometricDate, isHRorAdmin]);
 
   // Re-filter logs when status or search changes locally or in backend
   const filteredEmployeesInMatrix = useMemo(() => {
@@ -236,21 +267,50 @@ export const AttendanceView: React.FC = () => {
     });
   }, [monthlyData, searchTerm, filterDept, filterStatus]);
 
+  // Punch source metrics for quick tally
+  const punchSourceCounts = useMemo(() => {
+    let biometric = 0;
+    let mobile = 0;
+    let web = 0;
+    liveLogs.forEach((log) => {
+      const loc = (log.location || '').toLowerCase();
+      const metaSrc = (log.source || '').toLowerCase();
+      if (metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime')) {
+        biometric++;
+      } else if (metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || log.geofenceValid) {
+        mobile++;
+      } else {
+        web++;
+      }
+    });
+    return { all: liveLogs.length, biometric, mobile, web };
+  }, [liveLogs]);
+
   const filteredLogsList = useMemo(() => {
     return liveLogs.filter((log) => {
       const name = (log.employeeName || log.name || '').toLowerCase();
       const code = (log.employeeCode || log.employee_code || '').toLowerCase();
       const dept = log.department || '';
       const status = log.status || 'present';
+      const loc = (log.location || '').toLowerCase();
+      const metaSrc = (log.source || '').toLowerCase();
+
+      let resolvedSource: 'biometric' | 'mobile' | 'web' = 'web';
+      if (metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime')) {
+        resolvedSource = 'biometric';
+      } else if (metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || log.geofenceValid) {
+        resolvedSource = 'mobile';
+      }
 
       const q = searchTerm.toLowerCase().trim();
       const matchesSearch = !q || name.includes(q) || code.includes(q);
       const matchesStatus = filterStatus === 'all' || status === filterStatus;
       const matchesDept = filterDept === 'all' || dept === filterDept;
+      const matchesSource = filterSource === 'all' || resolvedSource === filterSource;
 
-      return matchesSearch && matchesStatus && matchesDept;
+      return matchesSearch && matchesStatus && matchesDept && matchesSource;
     });
-  }, [liveLogs, searchTerm, filterStatus, filterDept]);
+  }, [liveLogs, searchTerm, filterStatus, filterDept, filterSource]);
 
   const formatTime = (secs: number) => {
     const hours = Math.floor(secs / 3600);
@@ -272,26 +332,59 @@ export const AttendanceView: React.FC = () => {
   const renderMatrixBadge = (cell: any, emp: any) => {
     if (!cell) return <span className="text-slate-300">-</span>;
 
-    const { status, punchIn, punchOut, leaveType, leaveReason, day } = cell;
+    const { status, punchIn, punchOut, leaveType, leaveReason, day, source } = cell;
 
-    if (status === 'present') {
+    if (status === 'upcoming') {
       return (
         <span
-          title={`Day ${day}: Present (${punchIn} - ${punchOut})`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          title={`Day ${day}: Upcoming / Scheduled Workday`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono text-[11px] text-slate-300 bg-slate-50/50 border border-slate-100"
+        >
+          -
+        </span>
+      );
+    } else if (status === 'present') {
+      const isBio = source === 'biometric';
+      const isMob = source === 'mobile';
+      const sourceTag = isBio ? ' [Biometric Machine]' : isMob ? ' [Mobile GPS]' : '';
+      return (
+        <span
+          title={`Day ${day}: Present${sourceTag} (${punchIn} - ${punchOut})`}
+          className={`inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] hover:scale-110 transition-transform cursor-pointer shadow-2xs relative ${
+            isBio
+              ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+              : isMob
+              ? 'bg-sky-50 text-sky-800 border border-sky-300'
+              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          }`}
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           P
+          {isBio && (
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-600 ring-1 ring-white" title="Biometric Machine Verified" />
+          )}
+          {isMob && (
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white" title="Mobile GPS Verified" />
+          )}
         </span>
       );
     } else if (status === 'late') {
+      const isBio = source === 'biometric';
+      const isMob = source === 'mobile';
+      const sourceTag = isBio ? ' [Biometric Machine]' : isMob ? ' [Mobile GPS]' : '';
       return (
         <span
-          title={`Day ${day}: Late Punch In (${punchIn})`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-amber-50 text-amber-700 border border-amber-300 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          title={`Day ${day}: Late Punch In${sourceTag} (${punchIn})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-amber-50 text-amber-700 border border-amber-300 hover:scale-110 transition-transform cursor-pointer shadow-2xs relative"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           L
+          {isBio && (
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-600 ring-1 ring-white" title="Biometric Machine Verified" />
+          )}
+          {isMob && (
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white" title="Mobile GPS Verified" />
+          )}
         </span>
       );
     } else if (status === 'on_leave') {
@@ -457,15 +550,15 @@ export const AttendanceView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <MetricCard
             title="Monitored Workforce"
-            value={`${monthlyData?.companyMetrics?.totalEmployees || employees?.length || 110} Staff`}
+            value={`${monthlyData?.companyMetrics?.totalEmployees ?? employees?.length ?? 110} Staff`}
             subtitle={`${filterMonth} ${filterYear} Master Roster`}
             icon={Users}
             accentColor="brand"
           />
           <MetricCard
             title="Monthly Attendance Rate"
-            value={`${monthlyData?.companyMetrics?.avgAttendancePercentage || 85}%`}
-            subtitle={`${monthlyData?.companyMetrics?.totalPresentDays || 2244} Duty days logged`}
+            value={`${monthlyData?.companyMetrics?.avgAttendancePercentage ?? 0}%`}
+            subtitle={`${monthlyData?.companyMetrics?.totalPresentDays ?? 0} Duty days logged`}
             icon={CheckCircle}
             accentColor="brand"
           />
@@ -476,7 +569,7 @@ export const AttendanceView: React.FC = () => {
           >
             <MetricCard
               title="Approved Leave Days"
-              value={`${monthlyData?.companyMetrics?.totalLeaveDays || 15} Days`}
+              value={`${monthlyData?.companyMetrics?.totalLeaveDays ?? 0} Days`}
               subtitle={filterStatus === 'on_leave' ? 'Active Filter: Showing Leaves' : 'Click to isolate leave days'}
               icon={CalendarDays}
               accentColor="blue"
@@ -484,15 +577,15 @@ export const AttendanceView: React.FC = () => {
           </div>
           <MetricCard
             title="Late Marks & Half Days"
-            value={`${monthlyData?.companyMetrics?.totalLateDays || 128} L / ${monthlyData?.companyMetrics?.totalHalfDays || 41} HD`}
+            value={`${monthlyData?.companyMetrics?.totalLateDays ?? 0} L / ${monthlyData?.companyMetrics?.totalHalfDays ?? 0} HD`}
             subtitle="Shift cutoff exceptions"
             icon={AlertTriangle}
             accentColor="amber"
           />
           <MetricCard
             title="Total Working Hours"
-            value={monthlyData?.companyMetrics?.totalWorkingHours || '22,066 hrs'}
-            subtitle="Verified biometric hours"
+            value={monthlyData?.companyMetrics?.totalWorkingHours ?? '0 hrs'}
+            subtitle={`${monthlyData?.companyMetrics?.totalBiometricPunches ?? 0} Bio • ${monthlyData?.companyMetrics?.totalMobilePunches ?? 0} Mobile`}
             icon={Clock}
             accentColor="purple"
           />
@@ -554,47 +647,58 @@ export const AttendanceView: React.FC = () => {
       <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* View Mode Toggle */}
         {isHRorAdmin && (
-          <div className="flex items-center bg-slate-100 p-1 rounded-2xl w-fit">
+          <div className="flex flex-wrap items-center bg-slate-100 p-1 rounded-2xl gap-1">
             <button
               onClick={() => setViewMode('matrix')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
                 viewMode === 'matrix'
                   ? 'bg-white text-[#111214] shadow-xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Grid3X3 className="w-4 h-4" />
-              <span>Monthly Muster Roll Grid</span>
+              <Grid3X3 className="w-3.5 h-3.5" />
+              <span>Muster Roll Grid</span>
             </button>
             <button
               onClick={() => setViewMode('logs')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
                 viewMode === 'logs'
                   ? 'bg-white text-[#111214] shadow-xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <ListOrdered className="w-4 h-4" />
-              <span>Detailed Punch Records ({filteredLogsList.length})</span>
+              <ListOrdered className="w-3.5 h-3.5" />
+              <span>Detailed Records ({filteredLogsList.length})</span>
+            </button>
+            <button
+              onClick={() => setViewMode('biometric_punches')}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                viewMode === 'biometric_punches'
+                  ? 'bg-white text-emerald-800 shadow-xs border border-emerald-200'
+                  : 'text-slate-600 hover:text-emerald-700'
+              }`}
+            >
+              <Fingerprint className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Biometric Machine ({punchSourceCounts.biometric})</span>
             </button>
             <button
               onClick={() => setViewMode('mobile_punches')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
                 viewMode === 'mobile_punches'
-                  ? 'bg-white text-[#111214] shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white text-sky-800 shadow-xs border border-sky-200'
+                  : 'text-slate-600 hover:text-sky-700'
               }`}
             >
-              <Smartphone className="w-4 h-4" />
-              <span>Mobile Punch Logs</span>
+              <Smartphone className="w-3.5 h-3.5 text-sky-600" />
+              <span>Mobile GPS ({punchSourceCounts.mobile})</span>
             </button>
           </div>
         )}
 
         {/* Search & Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Search Box */}
-          <div className="relative w-56">
+          <div className="relative w-52">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -613,14 +717,26 @@ export const AttendanceView: React.FC = () => {
             )}
           </div>
 
+          {/* Source Filter (Biometric vs Mobile vs Web) */}
+          <select
+            value={filterSource}
+            onChange={(e) => setFilterSource(e.target.value as any)}
+            className="bg-slate-50 border border-slate-200 text-xs px-3 py-2 rounded-2xl text-[#111214] outline-none focus:bg-white font-bold cursor-pointer"
+          >
+            <option value="all">All Sources ({punchSourceCounts.all})</option>
+            <option value="biometric">📟 Biometric Machine ({punchSourceCounts.biometric})</option>
+            <option value="mobile">📱 Mobile Punch ({punchSourceCounts.mobile})</option>
+            <option value="web">💻 Web Portal ({punchSourceCounts.web})</option>
+          </select>
+
           {/* Department Filter */}
           {isHRorAdmin && (
             <select
               value={filterDept}
               onChange={(e) => setFilterDept(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-xs px-3.5 py-2 rounded-2xl text-[#111214] outline-none focus:bg-white font-bold cursor-pointer"
+              className="bg-slate-50 border border-slate-200 text-xs px-3 py-2 rounded-2xl text-[#111214] outline-none focus:bg-white font-bold cursor-pointer"
             >
-              <option value="all">All Departments ({uniqueDepartments.length - 1})</option>
+              <option value="all">All Depts ({uniqueDepartments.length - 1})</option>
               {uniqueDepartments
                 .filter((d) => d !== 'all')
                 .map((dept) => (
@@ -635,7 +751,7 @@ export const AttendanceView: React.FC = () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="bg-slate-50 border border-slate-200 text-xs px-3.5 py-2 rounded-2xl text-[#111214] outline-none focus:bg-white font-bold cursor-pointer"
+            className="bg-slate-50 border border-slate-200 text-xs px-3 py-2 rounded-2xl text-[#111214] outline-none focus:bg-white font-bold cursor-pointer"
           >
             <option value="all">All Statuses</option>
             <option value="present">Present (On Time)</option>
@@ -647,11 +763,12 @@ export const AttendanceView: React.FC = () => {
           </select>
 
           {/* Reset Filters */}
-          {(searchTerm || filterStatus !== 'all' || (isHRorAdmin && filterDept !== 'all')) && (
+          {(searchTerm || filterStatus !== 'all' || filterSource !== 'all' || (isHRorAdmin && filterDept !== 'all')) && (
             <button
               onClick={() => {
                 setSearchTerm('');
                 setFilterStatus('all');
+                setFilterSource('all');
                 setFilterDept('all');
               }}
               className="text-xs text-rose-600 font-bold hover:underline cursor-pointer"
@@ -868,14 +985,15 @@ export const AttendanceView: React.FC = () => {
                   <th className="py-3 px-3">Punch Out</th>
                   <th className="py-3 px-3">Shift Duration</th>
                   <th className="py-3 px-3">Overtime</th>
-                  <th className="py-3 px-3">Punch Station & Device</th>
+                  <th className="py-3 px-3">Punch Source</th>
+                  <th className="py-3 px-3">Station & Device</th>
                   <th className="py-3 px-4 text-right">Audit</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredLogsList.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-12 text-center text-slate-400">
+                    <td colSpan={11} className="py-12 text-center text-slate-400">
                       <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
                       <p className="font-bold text-xs">No punch records found for this selection.</p>
                     </td>
@@ -883,6 +1001,11 @@ export const AttendanceView: React.FC = () => {
                 ) : (
                   filteredLogsList.map((log) => {
                     const isLeave = log.status === 'on_leave' || log.isLeaveDay;
+                    const loc = (log.location || '').toLowerCase();
+                    const metaSrc = (log.source || '').toLowerCase();
+                    const isBio = metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime');
+                    const isMob = metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || log.geofenceValid;
+
                     return (
                       <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
                         {/* Date */}
@@ -960,11 +1083,51 @@ export const AttendanceView: React.FC = () => {
                           {log.overtime || '0h 00m'}
                         </td>
 
-                        {/* Location */}
+                        {/* Punch Source (Differentiated: Biometric vs Mobile vs Web) */}
+                        <td className="py-3.5 px-3 whitespace-nowrap">
+                          {isBio ? (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
+                              <Fingerprint className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              <span>Biometric Machine</span>
+                            </span>
+                          ) : isMob ? (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-sky-50 text-sky-800 border border-sky-300 shadow-2xs">
+                              <Smartphone className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                              <span>Mobile Punch</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-100 text-slate-700 border border-slate-300 shadow-2xs">
+                              <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                              <span>Web Portal</span>
+                            </span>
+                          )}
+                        </td>
+
+                        {/* Location / Device Station */}
                         <td className="py-3.5 px-3">
-                          <div className="flex items-center gap-1.5 text-secondaryText">
-                            <MapPin className="w-3 h-3 text-[#65A30D] shrink-0" />
-                            <span className="truncate max-w-[150px]">{log.location}</span>
+                          <div className="flex flex-col text-xs max-w-[190px]">
+                            <div className="flex items-center gap-1.5 font-semibold text-slate-800 truncate" title={log.location}>
+                              {isBio ? (
+                                <ScanFace className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              ) : isMob ? (
+                                <MapPin className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                              ) : (
+                                <Building className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                              )}
+                              <span className="truncate">
+                                {log.sourceDetails?.deviceName || log.location || (isBio ? 'Realtime Device' : 'Office Station')}
+                              </span>
+                            </div>
+                            {isBio && log.sourceDetails?.deviceId && (
+                              <span className="text-[10px] text-emerald-700 font-mono">
+                                Machine ID: {log.sourceDetails.deviceId}
+                              </span>
+                            )}
+                            {isMob && (
+                              <span className="text-[10px] text-sky-700 font-medium flex items-center gap-0.5">
+                                {log.geofenceValid ? '✓ GPS Geofence Matched' : 'Remote / Mobile GPS'}
+                              </span>
+                            )}
                           </div>
                         </td>
 
@@ -988,11 +1151,214 @@ export const AttendanceView: React.FC = () => {
       )}
 
       {/* ========================================================
+          VIEW MODE 3: BIOMETRIC MACHINE SYNC (Hardware / Local Agent)
+          ======================================================== */}
+      {/* ========================================================
+          VIEW MODE 3: BIOMETRIC MACHINE SYNC (Hardware / Local Agent)
+          ======================================================== */}
+      {viewMode === 'biometric_punches' && isHRorAdmin && (
+        <div className="space-y-4">
+          {/* Header + Scope Filter */}
+          <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-950 text-emerald-400 flex items-center justify-center">
+                <Fingerprint className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-black text-[#111318]">Biometric Machine Sync</h3>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                    SQL Server Agent Live
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-medium">
+                  Direct hardware swipe events fetched from local biometric SQL database (Realtime / eSSL)
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center bg-slate-100 p-1 rounded-2xl gap-1">
+                <button
+                  onClick={() => setBiometricFilterScope('month')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    biometricFilterScope === 'month'
+                      ? 'bg-white text-emerald-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  All {filterMonth} {filterYear}
+                </button>
+                <button
+                  onClick={() => setBiometricFilterScope('date')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    biometricFilterScope === 'date'
+                      ? 'bg-white text-emerald-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Specific Date
+                </button>
+              </div>
+
+              {biometricFilterScope === 'date' && (
+                <input
+                  type="date"
+                  value={biometricDate}
+                  onChange={(e) => setBiometricDate(e.target.value)}
+                  className="bg-slate-50 border border-slate-200 text-xs px-3.5 py-1.5 rounded-2xl text-[#111318] outline-none focus:bg-white font-bold cursor-pointer"
+                />
+              )}
+
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                {biometricLogs.length} hardware sync records
+              </span>
+            </div>
+          </div>
+
+          {/* Biometric Status Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <ScanFace className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Device Source</p>
+                <p className="text-sm font-black text-slate-900">Realtime Biometric Device</p>
+                <p className="text-[10px] text-emerald-700 font-medium">Tran_MachineRawPunch Identity</p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+                <RefreshCw className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sync Pipeline</p>
+                <p className="text-sm font-black text-slate-900">CMK Local Sync Agent</p>
+                <p className="text-[10px] text-blue-700 font-medium">Batch Ingestion Active</p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Verification</p>
+                <p className="text-sm font-black text-slate-900">Hardware Fingerprint / Face</p>
+                <p className="text-[10px] text-purple-700 font-medium">Tamper-Proof Device Timestamps</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Biometric Punch Logs Grid / Table */}
+          {biometricLoading ? (
+            <div className="flex items-center justify-center py-16 bg-white rounded-3xl border border-slate-200/80">
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                <p className="text-sm font-bold text-slate-500">Querying biometric sync records…</p>
+              </div>
+            </div>
+          ) : biometricLogs.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 bg-white rounded-3xl border border-slate-200/80 gap-3">
+              <Fingerprint className="w-12 h-12 text-slate-300" />
+              <p className="text-sm font-black text-slate-700">
+                No biometric sync punches found for {biometricFilterScope === 'month' ? `${filterMonth} ${filterYear}` : biometricDate}
+              </p>
+              <p className="text-xs text-slate-400 max-w-md text-center">
+                Punches logged on your office biometric machine and pushed by the CMK HRMS Local Sync Agent will appear here in real-time.
+              </p>
+            </div>
+          ) : (
+            <Card className="p-0 overflow-hidden border border-slate-200/80 shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-emerald-50/60 text-emerald-950 uppercase text-[10px] font-black tracking-wider border-b border-emerald-100">
+                    <tr>
+                      <th className="py-3 px-4">Date</th>
+                      <th className="py-3 px-3">Punch In</th>
+                      <th className="py-3 px-3">Punch Out</th>
+                      <th className="py-3 px-3">Employee</th>
+                      <th className="py-3 px-3">Department</th>
+                      <th className="py-3 px-3">Hardware Machine</th>
+                      <th className="py-3 px-3">Verification</th>
+                      <th className="py-3 px-3">Status</th>
+                      <th className="py-3 px-4 text-right">Audit</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {biometricLogs.map((log) => (
+                      <tr key={log.id} className="hover:bg-emerald-50/20 transition-colors">
+                        <td className="py-3.5 px-4 font-mono font-bold text-slate-800 whitespace-nowrap">
+                          {log.date}
+                        </td>
+                        <td className="py-3.5 px-3 font-mono font-bold text-emerald-800">
+                          {log.punchIn || '--:--'}
+                        </td>
+                        <td className="py-3.5 px-3 font-mono text-slate-600">
+                          {log.punchOut || '--:--'}
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <img
+                              src={log.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
+                              alt={log.employeeName}
+                              className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200"
+                            />
+                            <div>
+                              <p className="font-bold text-primaryText leading-tight">{log.employeeName}</p>
+                              <p className="text-[10px] text-slate-400 font-mono">{log.employeeCode}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-3 text-slate-600 font-medium">{log.department}</td>
+                        <td className="py-3.5 px-3">
+                          <div className="flex items-center gap-1.5 text-slate-800 font-semibold">
+                            <ScanFace className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span>{log.sourceDetails?.deviceName || log.location || 'Realtime Biometric Device'}</span>
+                          </div>
+                          {log.sourceDetails?.deviceId && (
+                            <span className="text-[10px] text-slate-400 font-mono">
+                              Device ID: {log.sourceDetails.deviceId}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <Fingerprint className="w-3 h-3 text-emerald-600" /> Hardware Matched
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <Badge variant={log.status === 'present' ? 'success' : log.status === 'late' ? 'warning' : 'brand'} dot>
+                            {(log.status || 'present').toUpperCase()}
+                          </Badge>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => setAuditLog(log)}
+                            className="text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer"
+                          >
+                            Audit ↗
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================
           VIEW MODE 3: MOBILE PUNCH LOGS (Selfie + GPS)
           ======================================================== */}
       {viewMode === 'mobile_punches' && isHRorAdmin && (
         <div className="space-y-4">
-          {/* Header + Date Filter */}
+          {/* Header + Scope Filter */}
           <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-[#111214] text-[#A3E635] flex items-center justify-center">
@@ -1005,16 +1371,42 @@ export const AttendanceView: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <label className="text-xs font-bold text-slate-500">Date:</label>
-              <input
-                type="date"
-                value={mobilePunchDate}
-                onChange={(e) => setMobilePunchDate(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-xs px-3.5 py-2 rounded-2xl text-[#111318] outline-none focus:bg-white font-bold cursor-pointer"
-              />
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
-                {mobilePunchLogs.length} records
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center bg-slate-100 p-1 rounded-2xl gap-1">
+                <button
+                  onClick={() => setMobileFilterScope('month')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    mobileFilterScope === 'month'
+                      ? 'bg-white text-sky-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  All {filterMonth} {filterYear}
+                </button>
+                <button
+                  onClick={() => setMobileFilterScope('date')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    mobileFilterScope === 'date'
+                      ? 'bg-white text-sky-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Specific Date
+                </button>
+              </div>
+
+              {mobileFilterScope === 'date' && (
+                <input
+                  type="date"
+                  value={mobilePunchDate}
+                  onChange={(e) => setMobilePunchDate(e.target.value)}
+                  className="bg-slate-50 border border-slate-200 text-xs px-3.5 py-1.5 rounded-2xl text-[#111318] outline-none focus:bg-white font-bold cursor-pointer"
+                />
+              )}
+
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
+                {mobilePunchLogs.length} mobile punches
               </span>
             </div>
           </div>
@@ -1030,7 +1422,9 @@ export const AttendanceView: React.FC = () => {
           ) : mobilePunchLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 bg-white rounded-3xl border border-slate-200/80 gap-3">
               <Smartphone className="w-10 h-10 text-slate-300" />
-              <p className="text-sm font-bold text-slate-500">No mobile punch records for {mobilePunchDate}</p>
+              <p className="text-sm font-black text-slate-700">
+                No mobile punch records for {mobileFilterScope === 'month' ? `${filterMonth} ${filterYear}` : mobilePunchDate}
+              </p>
               <p className="text-xs text-slate-400">Mobile punches from the Topcrane app will appear here with selfie + GPS data</p>
             </div>
           ) : (
@@ -1430,24 +1824,82 @@ export const AttendanceView: React.FC = () => {
             </div>
 
             {/* Hardware & Terminal Trace */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 font-medium">Terminal Device:</span>
+                <span className="text-slate-500 font-medium">Punch Source:</span>
+                {(() => {
+                  const loc = (auditLog.location || '').toLowerCase();
+                  const metaSrc = (auditLog.source || '').toLowerCase();
+                  const isBio = metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('realtime') || loc.includes('zkteco');
+                  const isMob = metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || auditLog.geofenceValid;
+
+                  if (isBio) {
+                    return (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-emerald-800 bg-emerald-50 border border-emerald-300 text-[10px]">
+                        <Fingerprint className="w-3.5 h-3.5 text-emerald-600" /> Biometric Hardware Sync
+                      </span>
+                    );
+                  }
+                  if (isMob) {
+                    return (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-sky-800 bg-sky-50 border border-sky-300 text-[10px]">
+                        <Smartphone className="w-3.5 h-3.5 text-sky-600" /> Mobile GPS Punch
+                      </span>
+                    );
+                  }
+                  return (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-slate-700 bg-slate-100 border border-slate-300 text-[10px]">
+                      <Clock className="w-3.5 h-3.5 text-slate-500" /> Web Self-Service
+                    </span>
+                  );
+                })()}
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-medium">Terminal / Device:</span>
                 <span className="font-mono font-bold text-slate-800 flex items-center gap-1">
-                  <ScanFace className="w-3.5 h-3.5 text-brand-600" /> {auditLog.terminal || 'Biometric Gate 01'}
+                  {auditLog.source === 'biometric' || (auditLog.location || '').toLowerCase().includes('biometric') ? (
+                    <>
+                      <ScanFace className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>{auditLog.sourceDetails?.deviceName || auditLog.terminal || 'Realtime Biometric Device #1'}</span>
+                    </>
+                  ) : auditLog.source === 'mobile' || (auditLog.location || '').toLowerCase().includes('mobile') ? (
+                    <>
+                      <Smartphone className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Topcrane Mobile Client</span>
+                    </>
+                  ) : (
+                    <>
+                      <Building className="w-3.5 h-3.5 text-slate-600" />
+                      <span>Web Browser Client</span>
+                    </>
+                  )}
                 </span>
               </div>
+
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 font-medium">Location Station:</span>
-                <span className="font-semibold text-slate-800 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#65A30D]" /> {auditLog.location || 'Head Office Plant'}
+                <span className="font-semibold text-slate-800 flex items-center gap-1 truncate max-w-[260px]">
+                  <MapPin className="w-3.5 h-3.5 text-[#65A30D] shrink-0" />
+                  <span className="truncate">{auditLog.location || 'Head Office Plant'}</span>
                 </span>
               </div>
+
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 font-medium">GPS Geofence Status:</span>
-                <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 text-[10px]">
-                  ✓ Coordinates Verified Within 50m
-                </span>
+                <span className="text-slate-500 font-medium">Verification Status:</span>
+                {auditLog.source === 'biometric' || (auditLog.location || '').toLowerCase().includes('biometric') ? (
+                  <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 text-[10px] flex items-center gap-1">
+                    <Check className="w-3 h-3 text-emerald-600" /> Hardware Biometric Match (SQL Server Synced)
+                  </span>
+                ) : auditLog.geofenceValid ? (
+                  <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 text-[10px] flex items-center gap-1">
+                    <Check className="w-3 h-3 text-emerald-600" /> GPS Geofence Verified Within Perimeter
+                  </span>
+                ) : (
+                  <span className="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 text-[10px]">
+                    Remote / Outside Geofence
+                  </span>
+                )}
               </div>
             </div>
 

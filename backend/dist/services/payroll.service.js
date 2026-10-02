@@ -2,6 +2,23 @@ import { prisma } from '../config/prisma.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
 export class PayrollService {
     /**
+     * Resolve month index (0-11) from name or string
+     */
+    static parseMonthIndex(monthInput) {
+        if (monthInput === undefined || monthInput === null || monthInput === '')
+            return new Date().getMonth();
+        const mStr = String(monthInput).toLowerCase().trim();
+        const num = parseInt(mStr, 10);
+        if (!isNaN(num) && num >= 1 && num <= 12)
+            return num - 1;
+        const monthNames = [
+            'january', 'february', 'march', 'april', 'may', 'june',
+            'july', 'august', 'september', 'october', 'november', 'december'
+        ];
+        const found = monthNames.findIndex((m) => m.startsWith(mStr.slice(0, 3)));
+        return found >= 0 ? found : new Date().getMonth();
+    }
+    /**
      * Helper to determine default salary benchmarks based on role/designation
      */
     static getDefaultSalaryForDesignation(designation = '', department = '') {
@@ -108,6 +125,10 @@ export class PayrollService {
     static async generateMonthlyPayroll(companyId, params) {
         const { month, year, diwaliBonusPercent = 8.33, diwaliBonusFixedCut, disburseNow = false } = params;
         const formattedMonth = month.includes(year.toString()) ? month : `${month} ${year}`;
+        const monthIdx = this.parseMonthIndex(month);
+        const startOfMonth = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0));
+        const endOfMonth = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
+        const totalDaysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
         // 1. Fetch all active employees
         const employees = await prisma.employee.findMany({
             where: { companyId, status: 'active' },
@@ -116,38 +137,66 @@ export class PayrollService {
             },
         });
         const empIds = employees.map((e) => e.id);
-        // 2. Batch pre-fetch salary structures, active loans, and unapproved absences (O(1) lookups)
-        const existingStructures = await prisma.salaryStructure.findMany({
-            where: { companyId, employeeId: { in: empIds } },
-        });
-        const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
-        const activeLoans = await prisma.loan.findMany({
-            where: { companyId, status: 'active', balanceAmount: { gt: 0 } },
-        });
-        const loanMap = new Map(activeLoans.map((l) => [l.employeeId, l]));
-        const absences = await prisma.attendance.findMany({
-            where: {
-                companyId,
-                status: 'absent',
-                regularizationStatus: { not: 'approved' },
-                employeeId: { in: empIds },
-            },
-            select: { employeeId: true },
-        });
-        const absenceCountMap = new Map();
-        for (const a of absences) {
-            absenceCountMap.set(a.employeeId, (absenceCountMap.get(a.employeeId) || 0) + 1);
+        // 2. Count Sundays (statutory paid weekly offs)
+        let weeklyOffDays = 0;
+        for (let d = 1; d <= totalDaysInMonth; d++) {
+            const dt = new Date(Date.UTC(year, monthIdx, d));
+            if (dt.getUTCDay() === 0)
+                weeklyOffDays++;
         }
-        const existingPayslips = await prisma.payslip.findMany({
-            where: {
-                companyId,
-                month: formattedMonth,
-                year,
-                employeeId: { in: empIds },
-            },
-        });
+        // 3. Batch pre-fetch salary structures, active loans, attendances, and approved leaves
+        const [existingStructures, activeLoans, monthAttendances, monthLeaves, existingPayslips] = await Promise.all([
+            prisma.salaryStructure.findMany({
+                where: { companyId, employeeId: { in: empIds } },
+            }),
+            prisma.loan.findMany({
+                where: { companyId, status: 'active', balanceAmount: { gt: 0 } },
+            }),
+            prisma.attendance.findMany({
+                where: {
+                    companyId,
+                    date: { gte: startOfMonth, lte: endOfMonth },
+                    employeeId: { in: empIds },
+                },
+            }),
+            prisma.leaveRequest.findMany({
+                where: {
+                    companyId,
+                    status: 'approved',
+                    employeeId: { in: empIds },
+                    OR: [
+                        { startDate: { gte: startOfMonth, lte: endOfMonth } },
+                        { endDate: { gte: startOfMonth, lte: endOfMonth } },
+                        { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] },
+                    ],
+                },
+            }),
+            prisma.payslip.findMany({
+                where: {
+                    companyId,
+                    month: formattedMonth,
+                    year,
+                    employeeId: { in: empIds },
+                },
+            }),
+        ]);
+        const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
+        const loanMap = new Map(activeLoans.map((l) => [l.employeeId, l]));
         const payslipMap = new Map(existingPayslips.map((p) => [p.employeeId, p]));
-        // 3. Execute all writes inside an atomic database transaction
+        // Group attendances and leaves by employeeId
+        const attByEmp = new Map();
+        for (const a of monthAttendances) {
+            if (!attByEmp.has(a.employeeId))
+                attByEmp.set(a.employeeId, []);
+            attByEmp.get(a.employeeId).push(a);
+        }
+        const leavesByEmp = new Map();
+        for (const l of monthLeaves) {
+            if (!leavesByEmp.has(l.employeeId))
+                leavesByEmp.set(l.employeeId, []);
+            leavesByEmp.get(l.employeeId).push(l);
+        }
+        // 4. Execute all writes inside an atomic database transaction
         return await prisma.$transaction(async (tx) => {
             const generatedPayslips = [];
             const loanDeductionsProcessed = [];
@@ -170,11 +219,64 @@ export class PayrollService {
                     generatedPayslips.push(existingSlip);
                     continue; // Respect immutability of finalized salary runs
                 }
-                // Attendance & LOP calculation
-                const unpaidAttendanceCount = absenceCountMap.get(emp.id) || 0;
-                const workingDays = 30;
-                const unpaidDays = Math.min(10, unpaidAttendanceCount);
-                const perDayWage = structure.grossSalary / workingDays;
+                // Attendance & LOP calculation using actual Biometric and Mobile punches
+                const empAtts = attByEmp.get(emp.id) || [];
+                const empLeaves = leavesByEmp.get(emp.id) || [];
+                let presentDays = 0;
+                let lateDays = 0;
+                let halfDays = 0;
+                let biometricPunchCount = 0;
+                let mobilePunchCount = 0;
+                for (const a of empAtts) {
+                    const loc = (a.location || '').toLowerCase();
+                    const metaStr = (a.regularizationReason || '').toLowerCase();
+                    if (metaStr.includes('"source":"biometric"') || loc.includes('biometric') || loc.includes('machine') || loc.includes('realtime') || loc.includes('office-pc')) {
+                        biometricPunchCount++;
+                    }
+                    else if (metaStr.includes('"source":"mobile"') || loc.includes('mobile') || loc.includes('gps') || a.geofenceValid) {
+                        mobilePunchCount++;
+                    }
+                    if (a.status === 'present')
+                        presentDays++;
+                    else if (a.status === 'late')
+                        lateDays++;
+                    else if (a.status === 'half_day')
+                        halfDays++;
+                }
+                // Count approved paid leave days within this month (excluding Sundays)
+                let paidLeaveDays = 0;
+                for (const l of empLeaves) {
+                    const cur = new Date(Math.max(new Date(l.startDate).getTime(), startOfMonth.getTime()));
+                    const end = new Date(Math.min(new Date(l.endDate).getTime(), endOfMonth.getTime()));
+                    while (cur <= end) {
+                        if (cur.getUTCDay() !== 0) {
+                            paidLeaveDays++;
+                        }
+                        cur.setUTCDate(cur.getUTCDate() + 1);
+                    }
+                }
+                const workingDays = 30; // Statutory Indian payroll calculation basis
+                let payableDays = 30;
+                let unpaidDays = 0;
+                const isFutureCycle = (year > new Date().getFullYear()) ||
+                    (year === new Date().getFullYear() && monthIdx > new Date().getMonth());
+                if (monthAttendances.length > 0 && !isFutureCycle) {
+                    // Attendance data exists in the database for this month: Calculate duty credit
+                    const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + paidLeaveDays + weeklyOffDays;
+                    payableDays = Math.max(0, Math.min(30, Math.round(dutyCredits)));
+                    unpaidDays = Math.max(0, 30 - payableDays);
+                }
+                else if (isFutureCycle) {
+                    // Prospective upcoming cycle: Full attendance provision
+                    payableDays = 30;
+                    unpaidDays = 0;
+                }
+                else {
+                    // Cycle with no punches logged yet: default full
+                    payableDays = 30;
+                    unpaidDays = 0;
+                }
+                const perDayWage = structure.grossSalary / 30;
                 const lopDeduction = Math.round(perDayWage * unpaidDays);
                 // Earnings
                 const basicSalary = structure.basicSalary;
@@ -267,7 +369,9 @@ export class PayrollService {
                     netSalary,
                     workingDays,
                     unpaidDays,
-                    remarks: unpaidDays > 0 ? `${unpaidDays} day(s) LOP deduction applied` : 'Standard monthly payroll cycle',
+                    remarks: unpaidDays > 0
+                        ? `${payableDays} Payable Days (${presentDays + lateDays} Present [${biometricPunchCount} Biometric, ${mobilePunchCount} Mobile], ${halfDays} Half-Day, ${paidLeaveDays} Leave, ${weeklyOffDays} Offs). ${unpaidDays} day(s) LOP deduction applied.`
+                        : `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Biometric, ${mobilePunchCount} Mobile], ${paidLeaveDays} Leave, ${weeklyOffDays} Offs).`,
                     status: disburseNow ? 'paid' : 'processed',
                     paidOn: disburseNow ? new Date().toISOString().split('T')[0] : null,
                 };

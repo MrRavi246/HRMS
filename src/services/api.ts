@@ -388,6 +388,7 @@ export const attendanceService = {
     department?: string;
     status?: string;
     search?: string;
+    source?: string;
   }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/attendance', { params: filters });
     return response.data;

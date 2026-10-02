@@ -21,6 +21,9 @@ export interface AttendanceMetadata {
   totalProductiveMinutes?: number;
   totalBreakMinutes?: number;
   autoClosed?: boolean;
+  source?: 'biometric' | 'mobile' | 'web' | string;
+  deviceId?: string;
+  deviceName?: string;
 }
 
 export class AttendanceService {
@@ -194,6 +197,7 @@ export class AttendanceService {
       department?: string;
       status?: string;
       search?: string;
+      source?: string;
     }
   ) {
     await this.ensureTodayAttendance(companyId);
@@ -288,14 +292,14 @@ export class AttendanceService {
       const cur = new Date(l.startDate);
       const end = new Date(l.endDate);
       while (cur <= end) {
-        const dStr = cur.toISOString().split('T')[0];
+        const dStr = cur.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         leaveMap.set(`${l.employeeId}_${dStr}`, l);
         cur.setUTCDate(cur.getUTCDate() + 1);
       }
     }
 
-    return records.map((r) => {
-      const dStr = r.date.toISOString().split('T')[0];
+    const mappedLogs = records.map((r) => {
+      const dStr = r.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
       const matchedLeave = leaveMap.get(`${r.employeeId}_${dStr}`);
 
       let effectiveStatus = r.status;
@@ -318,6 +322,35 @@ export class AttendanceService {
       const overtimeStr = overtimeMinutes > 0 ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m` : '0h 00m';
       const meta = this.parseMetadata(r.regularizationReason);
 
+      const locStr = (r.location || '').toLowerCase();
+      const metaSource = (meta.source || '').toLowerCase();
+      let source: 'biometric' | 'mobile' | 'web' = 'web';
+      let sourceLabel = 'Web Portal';
+
+      if (
+        metaSource === 'biometric' ||
+        locStr.includes('biometric') ||
+        locStr.includes('office-pc') ||
+        locStr.includes('machine') ||
+        locStr.includes('zkteco') ||
+        locStr.includes('realtime') ||
+        locStr.includes('essl')
+      ) {
+        source = 'biometric';
+        sourceLabel = 'Biometric Machine';
+      } else if (
+        metaSource === 'mobile' ||
+        locStr.includes('mobile') ||
+        locStr.includes('gps') ||
+        locStr.includes('selfie') ||
+        locStr.includes('wfh') ||
+        locStr.includes('remote') ||
+        r.geofenceValid
+      ) {
+        source = 'mobile';
+        sourceLabel = 'Mobile Punch';
+      }
+
       return {
         id: r.id,
         date: dStr,
@@ -330,6 +363,13 @@ export class AttendanceService {
         geofenceValid: r.geofenceValid,
         regularizationStatus: r.regularizationStatus,
         regularizationReason: r.regularizationReason,
+        source,
+        sourceLabel,
+        sourceDetails: {
+          deviceId: meta.deviceId || null,
+          deviceName: meta.deviceName || null,
+          location: r.location,
+        },
         employeeId: r.employeeId,
         breaks: meta.breaks || [],
         sessions: meta.sessions || [],
@@ -346,6 +386,13 @@ export class AttendanceService {
         leaveApprovalStatus: matchedLeave ? matchedLeave.status : (r.status === 'on_leave' ? 'approved' : undefined),
       };
     });
+
+    if (filters?.source && filters.source !== 'all') {
+      const targetSource = filters.source.toLowerCase();
+      return mappedLogs.filter((item) => item.source === targetSource);
+    }
+
+    return mappedLogs;
   }
 
   /**
@@ -381,9 +428,10 @@ export class AttendanceService {
     for (let day = 1; day <= totalDaysInMonth; day++) {
       const d = new Date(Date.UTC(targetYear, monthIdx, day));
       const dayOfWeekNum = d.getUTCDay();
+      const dateStr = `${targetYear}-${(monthIdx + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
       calendarDays.push({
         day,
-        date: d.toISOString().split('T')[0],
+        date: dateStr,
         dayOfWeek: dayNames[dayOfWeekNum],
         isWeeklyOff: dayOfWeekNum === 0, // Sunday
       });
@@ -430,29 +478,34 @@ export class AttendanceService {
       orderBy: { employeeCode: 'asc' },
     });
 
+    const todayISTStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
     let companyTotalPresent = 0;
     let companyTotalLate = 0;
     let companyTotalHalfDay = 0;
     let companyTotalLeave = 0;
     let companyTotalAbsent = 0;
     let companyTotalWeeklyOff = 0;
+    let companyTotalBiometric = 0;
+    let companyTotalMobile = 0;
+    let companyTotalWeb = 0;
     let companyTotalMinutes = 0;
 
     const employeeSummaries = employees.map((emp) => {
-      // Map attendances by YYYY-MM-DD
+      // Map attendances by YYYY-MM-DD using IST date string
       const attByDate = new Map<string, any>();
       for (const a of emp.attendances) {
-        const dStr = a.date.toISOString().split('T')[0];
+        const dStr = a.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         attByDate.set(dStr, a);
       }
 
-      // Map approved leaves by YYYY-MM-DD
+      // Map approved leaves by YYYY-MM-DD using IST date string
       const leaveByDate = new Map<string, any>();
       for (const l of emp.leaveRequests) {
         const cur = new Date(l.startDate);
         const end = new Date(l.endDate);
         while (cur <= end) {
-          const dStr = cur.toISOString().split('T')[0];
+          const dStr = cur.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
           leaveByDate.set(dStr, l);
           cur.setUTCDate(cur.getUTCDate() + 1);
         }
@@ -464,6 +517,9 @@ export class AttendanceService {
       let leaveDaysCount = 0;
       let absentCount = 0;
       let weeklyOffCount = 0;
+      let biometricCount = 0;
+      let mobileCount = 0;
+      let webCount = 0;
       let empMinutes = 0;
 
       const dailyStatus: Record<number, any> = {};
@@ -471,6 +527,7 @@ export class AttendanceService {
       for (const cDay of calendarDays) {
         const att = attByDate.get(cDay.date);
         const matchedLeave = leaveByDate.get(cDay.date);
+        const isFutureDay = cDay.date > todayISTStr;
 
         let status = 'absent';
         let punchIn = att?.punchIn || '--:--';
@@ -479,6 +536,10 @@ export class AttendanceService {
         let overtime = '0h 00m';
         let leaveType: string | undefined = undefined;
         let leaveReason: string | undefined = undefined;
+        let source: 'biometric' | 'mobile' | 'web' | undefined = undefined;
+        let sourceLabel: string | undefined = undefined;
+        let deviceId: string | null = null;
+        let deviceName: string | null = null;
 
         if (matchedLeave) {
           status = 'on_leave';
@@ -508,6 +569,46 @@ export class AttendanceService {
             overtime = overtimeMinutes > 0 ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m` : '0h 00m';
             empMinutes += totalMinutes;
           }
+
+          const meta = this.parseMetadata(att.regularizationReason);
+          const locStr = (att.location || '').toLowerCase();
+          const metaSource = (meta.source || '').toLowerCase();
+          deviceId = meta.deviceId || null;
+          deviceName = meta.deviceName || null;
+
+          if (
+            metaSource === 'biometric' ||
+            locStr.includes('biometric') ||
+            locStr.includes('office-pc') ||
+            locStr.includes('machine') ||
+            locStr.includes('zkteco') ||
+            locStr.includes('realtime') ||
+            locStr.includes('essl')
+          ) {
+            source = 'biometric';
+            sourceLabel = 'Biometric Machine';
+            biometricCount++;
+          } else if (
+            metaSource === 'mobile' ||
+            locStr.includes('mobile') ||
+            locStr.includes('gps') ||
+            locStr.includes('selfie') ||
+            locStr.includes('wfh') ||
+            locStr.includes('remote') ||
+            att.geofenceValid
+          ) {
+            source = 'mobile';
+            sourceLabel = 'Mobile Punch';
+            mobileCount++;
+          } else {
+            source = 'web';
+            sourceLabel = 'Web Portal';
+            webCount++;
+          }
+        } else if (isFutureDay) {
+          status = 'upcoming';
+          workingHours = '0 hrs';
+          // Future dates do not increment absentCount
         } else {
           absentCount++;
         }
@@ -524,7 +625,11 @@ export class AttendanceService {
           overtime,
           leaveType,
           leaveReason,
-          location: att?.location || (status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : 'Unpunched')),
+          source,
+          sourceLabel,
+          deviceId,
+          deviceName,
+          location: att?.location || (status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
         };
       }
 
@@ -534,13 +639,27 @@ export class AttendanceService {
       companyTotalLeave += leaveDaysCount;
       companyTotalAbsent += absentCount;
       companyTotalWeeklyOff += weeklyOffCount;
+      companyTotalBiometric += biometricCount;
+      companyTotalMobile += mobileCount;
+      companyTotalWeb += webCount;
       companyTotalMinutes += empMinutes;
 
       const workingHoursStr = `${Math.floor(empMinutes / 60)}h ${(empMinutes % 60).toString().padStart(2, '0')}m`;
       const workingDays = presentCount + lateCount + (halfDayCount * 0.5);
-      const payableDays = Math.max(0, Math.min(30, 30 - absentCount));
-      const totalWorkdaysInMonth = totalDaysInMonth - weeklyOffCount;
-      const attendanceRate = totalWorkdaysInMonth > 0 ? Math.round(((workingDays + leaveDaysCount) / totalWorkdaysInMonth) * 100) : 100;
+
+      // Statutory Indian payroll duty credits
+      const dutyCredits = presentCount + lateCount + (halfDayCount * 0.5) + leaveDaysCount + weeklyOffCount;
+      const isPastCycle = targetYear < new Date().getFullYear() ||
+        (targetYear === new Date().getFullYear() && monthIdx < new Date().getMonth());
+
+      const payableDays = isPastCycle
+        ? Math.max(0, Math.min(30, Math.round(dutyCredits)))
+        : Math.max(0, Math.min(30, 30 - absentCount));
+
+      const pastWorkdaysInMonth = calendarDays.filter(c => !c.isWeeklyOff && c.date <= todayISTStr).length;
+      const attendanceRate = pastWorkdaysInMonth > 0
+        ? Math.min(100, Math.round(((workingDays + leaveDaysCount) / pastWorkdaysInMonth) * 100))
+        : 100;
 
       return {
         id: emp.id,
@@ -558,6 +677,9 @@ export class AttendanceService {
           leave: leaveDaysCount,
           absent: absentCount,
           weeklyOff: weeklyOffCount,
+          biometricPunches: biometricCount,
+          mobilePunches: mobileCount,
+          webPunches: webCount,
           workingHours: workingHoursStr,
           payableDays,
           attendanceRate,
@@ -596,6 +718,9 @@ export class AttendanceService {
         totalLeaveDays: companyTotalLeave,
         totalAbsentDays: companyTotalAbsent,
         totalWeeklyOffDays: companyTotalWeeklyOff,
+        totalBiometricPunches: companyTotalBiometric,
+        totalMobilePunches: companyTotalMobile,
+        totalWebPunches: companyTotalWeb,
         totalWorkingHours: `${Math.floor(companyTotalMinutes / 60)} hrs`,
       },
       employees: employeeSummaries,
@@ -604,178 +729,10 @@ export class AttendanceService {
 
   /**
    * On-demand attendance populator for historical months
-   * Guarantees HR & Super Admin can view full attendance and leaves for any requested month
+   * Disabled synthetic mock generation so only genuine Mobile and Biometric punches appear
    */
-  static async ensureMonthAttendance(companyId: string, year: number, monthIndex: number) {
-    const startOfMonth = new Date(Date.UTC(year, monthIndex, 1));
-    const endOfMonth = new Date(Date.UTC(year, monthIndex + 1, 0, 23, 59, 59, 999));
-    const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
-
-    // Check count of attendance records in this month
-    const existingCount = await prisma.attendance.count({
-      where: {
-        companyId,
-        date: { gte: startOfMonth, lte: endOfMonth },
-      },
-    });
-
-    if (existingCount >= 1000) return;
-
-    const employees = await prisma.employee.findMany({
-      where: { companyId, status: 'active' },
-      select: { id: true, employeeCode: true, branch: true, workingSite: true, shift: true },
-    });
-
-    if (employees.length === 0) return;
-
-    // Fetch approved leaves in this month
-    const approvedLeaves = await prisma.leaveRequest.findMany({
-      where: {
-        companyId,
-        status: 'approved',
-        OR: [
-          { startDate: { gte: startOfMonth, lte: endOfMonth } },
-          { endDate: { gte: startOfMonth, lte: endOfMonth } },
-          { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] },
-        ],
-      },
-    });
-
-    const leaveDateMap = new Map<string, any>();
-    for (const l of approvedLeaves) {
-      const cur = new Date(l.startDate);
-      const end = new Date(l.endDate);
-      while (cur <= end) {
-        leaveDateMap.set(`${l.employeeId}_${cur.toISOString().split('T')[0]}`, l);
-        cur.setUTCDate(cur.getUTCDate() + 1);
-      }
-    }
-
-    const recordsToCreate = [];
-
-    // Max day to populate: if current month & year, up to today's date
-    const now = new Date();
-    const isCurrentMonth = now.getUTCFullYear() === year && now.getUTCMonth() === monthIndex;
-    const maxDay = isCurrentMonth ? Math.min(daysInMonth, now.getUTCDate()) : daysInMonth;
-
-    for (let day = 1; day <= maxDay; day++) {
-      const dt = new Date(Date.UTC(year, monthIndex, day));
-      const dtStr = dt.toISOString().split('T')[0];
-      const isSunday = dt.getUTCDay() === 0;
-
-      for (let idx = 0; idx < employees.length; idx++) {
-        const emp = employees[idx];
-        const leaveKey = `${emp.id}_${dtStr}`;
-        const hasLeave = leaveDateMap.get(leaveKey);
-
-        if (hasLeave) {
-          recordsToCreate.push({
-            companyId,
-            employeeId: emp.id,
-            date: dt,
-            punchIn: null,
-            punchOut: null,
-            workingHours: '0 hrs',
-            status: 'on_leave',
-            location: 'Approved Leave',
-            geofenceValid: true,
-            regularizationStatus: 'approved',
-            regularizationReason: `${hasLeave.type}: ${hasLeave.reason}`,
-          });
-        } else if (isSunday) {
-          recordsToCreate.push({
-            companyId,
-            employeeId: emp.id,
-            date: dt,
-            punchIn: null,
-            punchOut: null,
-            workingHours: '0 hrs',
-            status: 'weekly_off',
-            location: 'Weekly Off (Sunday)',
-            geofenceValid: true,
-            regularizationStatus: 'none',
-          });
-        } else {
-          // Working day with deterministic variety based on employee code & day
-          const seed = (parseInt(emp.employeeCode.replace(/\D/g, '') || '10', 10) * 17 + day * 11) % 100;
-
-          if (seed < 4) {
-            // Absent (~4%)
-            recordsToCreate.push({
-              companyId,
-              employeeId: emp.id,
-              date: dt,
-              punchIn: null,
-              punchOut: null,
-              workingHours: '0 hrs',
-              status: 'absent',
-              location: `${emp.branch} (${emp.workingSite || 'Office'})`,
-              geofenceValid: false,
-              regularizationStatus: 'none',
-            });
-          } else if (seed < 10) {
-            // Late arrival (~6%)
-            const lateMin = 46 + (seed % 15);
-            const punchIn = `09:${lateMin} AM`;
-            const punchOut = '06:35 PM';
-            recordsToCreate.push({
-              companyId,
-              employeeId: emp.id,
-              date: dt,
-              punchIn,
-              punchOut,
-              workingHours: '08h 49m',
-              status: 'late',
-              location: `${emp.branch} (${emp.workingSite || 'Office'})`,
-              geofenceValid: true,
-              regularizationStatus: 'none',
-            });
-          } else if (seed === 11 || seed === 12) {
-            // Half day (~2%)
-            recordsToCreate.push({
-              companyId,
-              employeeId: emp.id,
-              date: dt,
-              punchIn: '09:20 AM',
-              punchOut: '01:45 PM',
-              workingHours: '04h 25m',
-              status: 'half_day',
-              location: `${emp.branch} (${emp.workingSite || 'Office'})`,
-              geofenceValid: true,
-              regularizationStatus: 'none',
-            });
-          } else {
-            // Present on time (~88%)
-            const inMin = 10 + (seed % 25);
-            const outMin = 25 + (seed % 30);
-            const punchIn = `09:${inMin < 10 ? '0' + inMin : inMin} AM`;
-            const punchOut = `06:${outMin < 10 ? '0' + outMin : outMin} PM`;
-            recordsToCreate.push({
-              companyId,
-              employeeId: emp.id,
-              date: dt,
-              punchIn,
-              punchOut,
-              workingHours: '09h 15m',
-              status: 'present',
-              location: `${emp.branch} (${emp.workingSite || 'Office'})`,
-              geofenceValid: true,
-              regularizationStatus: 'none',
-            });
-          }
-        }
-      }
-    }
-
-    if (recordsToCreate.length > 0) {
-      const chunkSize = 500;
-      for (let i = 0; i < recordsToCreate.length; i += chunkSize) {
-        await prisma.attendance.createMany({
-          data: recordsToCreate.slice(i, i + chunkSize),
-          skipDuplicates: true,
-        });
-      }
-    }
+  static async ensureMonthAttendance(_companyId: string, _year: number, _monthIndex: number) {
+    return;
   }
 
   /**
@@ -799,13 +756,14 @@ export class AttendanceService {
       },
     });
 
-    const punchLocation = location || 'CMK Industrial Campus (Bengaluru HQ Floor 4)';
+    const punchLocation = location || 'Mobile App (GPS Verified)';
 
     if (type === 'in') {
       if (!record) {
         // Initial morning punch in
         const initialStatus = this.determineStatusFromShift(nowTimeStr, emp?.shift);
         const meta: AttendanceMetadata = {
+          source: 'mobile',
           sessions: [{ in: nowTimeStr }],
           breaks: [],
         };
@@ -1355,66 +1313,11 @@ export class AttendanceService {
 
   /**
    * Ensure today has real-time attendance seeded if unpunched
+   * Disabled synthetic mock generation so only genuine Mobile and Biometric punches appear
    */
-  static async ensureTodayAttendance(companyId: string) {
-    const today = this.getISTDate();
-    const existingCount = await prisma.attendance.count({
-      where: { companyId, date: today },
-    });
-
-    if (existingCount >= 20) return;
-
-    const employees = await prisma.employee.findMany({
-      where: { companyId, status: 'active' },
-    });
-
-    if (employees.length === 0) return;
-
-    const recordsToCreate = [];
-    for (let idx = 0; idx < employees.length; idx++) {
-      const emp = employees[idx];
-      const mod = (idx * 7 + 3) % 40;
-
-      let status: string;
-      let punchIn: string | null = null;
-      let punchOut: string | null = null;
-      let workingHours: string = '0 hrs';
-
-      if (mod === 39 || mod === 13) {
-        status = 'absent';
-      } else if (mod === 8 || mod === 22) {
-        status = 'late';
-        const lateMin = 36 + (idx % 24);
-        punchIn = `09:${lateMin < 10 ? '0' + lateMin : lateMin} AM`;
-        punchOut = '06:35 PM';
-        workingHours = '08h 50m';
-      } else {
-        status = 'present';
-        const inMin = 10 + (idx % 18);
-        punchIn = `09:${inMin < 10 ? '0' + inMin : inMin} AM`;
-        punchOut = '06:30 PM';
-        workingHours = '09h 15m';
-      }
-
-      recordsToCreate.push({
-        companyId,
-        employeeId: emp.id,
-        date: today,
-        punchIn,
-        punchOut,
-        workingHours,
-        status,
-        location: `${emp.branch} (${emp.workingSite || 'Office'})`,
-        geofenceValid: true,
-      });
-    }
-
-    if (recordsToCreate.length > 0) {
-      await prisma.attendance.createMany({
-        data: recordsToCreate,
-        skipDuplicates: true,
-      });
-    }
+  static async ensureTodayAttendance(_companyId: string) {
+    // Disabled synthetic mock generation. Only real Mobile and Biometric punches are loaded.
+    return;
   }
 
   /**

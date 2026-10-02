@@ -15,6 +15,9 @@ export interface AttendanceMetadata {
     totalProductiveMinutes?: number;
     totalBreakMinutes?: number;
     autoClosed?: boolean;
+    source?: 'biometric' | 'mobile' | 'web' | string;
+    deviceId?: string;
+    deviceName?: string;
 }
 export declare class AttendanceService {
     /**
@@ -69,6 +72,7 @@ export declare class AttendanceService {
         department?: string;
         status?: string;
         search?: string;
+        source?: string;
     }): Promise<{
         id: string;
         date: string;
@@ -81,6 +85,13 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
+        source: "biometric" | "mobile" | "web";
+        sourceLabel: string;
+        sourceDetails: {
+            deviceId: string | null;
+            deviceName: string | null;
+            location: string;
+        };
         employeeId: string;
         breaks: AttendanceBreakSession[];
         sessions: AttendancePunchSession[];
@@ -126,6 +137,9 @@ export declare class AttendanceService {
             totalLeaveDays: number;
             totalAbsentDays: number;
             totalWeeklyOffDays: number;
+            totalBiometricPunches: number;
+            totalMobilePunches: number;
+            totalWebPunches: number;
             totalWorkingHours: string;
         };
         employees: {
@@ -144,6 +158,9 @@ export declare class AttendanceService {
                 leave: number;
                 absent: number;
                 weeklyOff: number;
+                biometricPunches: number;
+                mobilePunches: number;
+                webPunches: number;
                 workingHours: string;
                 payableDays: number;
                 attendanceRate: number;
@@ -163,9 +180,9 @@ export declare class AttendanceService {
     }>;
     /**
      * On-demand attendance populator for historical months
-     * Guarantees HR & Super Admin can view full attendance and leaves for any requested month
+     * Disabled synthetic mock generation so only genuine Mobile and Biometric punches appear
      */
-    static ensureMonthAttendance(companyId: string, year: number, monthIndex: number): Promise<void>;
+    static ensureMonthAttendance(_companyId: string, _year: number, _monthIndex: number): Promise<void>;
     /**
      * Clock In or Clock Out with Multi-Punch (Breaks/Lunch) and Half-Day evaluation (Upgrades 3 & 4)
      */
@@ -318,8 +335,9 @@ export declare class AttendanceService {
     }): number;
     /**
      * Ensure today has real-time attendance seeded if unpunched
+     * Disabled synthetic mock generation so only genuine Mobile and Biometric punches appear
      */
-    static ensureTodayAttendance(companyId: string): Promise<void>;
+    static ensureTodayAttendance(_companyId: string): Promise<void>;
     /**
      * Real-time executive attendance statistics & that day's working payroll (Upgraded for Half-Day tracking)
      */

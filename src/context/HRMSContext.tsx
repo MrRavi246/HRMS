@@ -215,87 +215,7 @@ const defaultUser: User = {
   shift: masterAdminEmployee.shift,
 };
 
-const initialAttendance: AttendanceRecord[] = [
-  {
-    id: 'att-1',
-    date: '2026-09-25 (Today)',
-    punchIn: '09:28 AM',
-    punchOut: '--:--',
-    workingHours: 'Active',
-    status: 'present',
-    location: 'Bangalore Office (Geofence Verified)',
-    geofenceValid: true,
-    regularizationStatus: 'none',
-    employeeCode: '12',
-    employeeName: 'Ronak Rajeshbhai Chavda',
-  },
-  {
-    id: 'att-2',
-    date: '2026-09-24',
-    punchIn: '09:49 AM',
-    punchOut: '06:35 PM',
-    workingHours: '08h 50m',
-    status: 'late',
-    location: 'Bangalore Office',
-    geofenceValid: true,
-    regularizationStatus: 'none',
-    employeeCode: '12',
-    employeeName: 'Ronak Rajeshbhai Chavda',
-  },
-  {
-    id: 'att-3',
-    date: '2026-09-23',
-    punchIn: '09:28 AM',
-    punchOut: '06:32 PM',
-    workingHours: '09h 04m',
-    status: 'present',
-    location: 'Bangalore Office',
-    geofenceValid: true,
-    regularizationStatus: 'approved',
-    regularizationReason: 'Client site visit in morning',
-    employeeCode: '12',
-    employeeName: 'Ronak Rajeshbhai Chavda',
-  },
-  {
-    id: 'att-4',
-    date: '2026-09-22',
-    punchIn: '09:20 AM',
-    punchOut: '06:35 PM',
-    workingHours: '09h 15m',
-    status: 'present',
-    location: 'Bangalore Office',
-    geofenceValid: true,
-    regularizationStatus: 'none',
-    employeeCode: '12',
-    employeeName: 'Ronak Rajeshbhai Chavda',
-  },
-  {
-    id: 'att-5',
-    date: '2026-09-21',
-    punchIn: '09:25 AM',
-    punchOut: '06:30 PM',
-    workingHours: '09h 05m',
-    status: 'present',
-    location: 'Bangalore Office',
-    geofenceValid: true,
-    regularizationStatus: 'none',
-    employeeCode: '12',
-    employeeName: 'Ronak Rajeshbhai Chavda',
-  },
-  {
-    id: 'att-6',
-    date: '2026-09-18',
-    punchIn: '09:30 AM',
-    punchOut: '06:30 PM',
-    workingHours: '09h 00m',
-    status: 'present',
-    location: 'Remote Work (Approved)',
-    geofenceValid: true,
-    regularizationStatus: 'none',
-    employeeCode: 'DIR-111',
-    employeeName: 'Ghanshyambhai Chovatiya',
-  },
-];
+const initialAttendance: AttendanceRecord[] = [];
 
 const initialLeaveBalances: LeaveBalance[] = [
   {
@@ -774,9 +694,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // Clock-in State
-  const [isCheckedIn, setIsCheckedIn] = useState<boolean>(true);
-  const [checkInTime, setCheckInTime] = useState<string | null>('09:28 AM');
-  const [workingSeconds, setWorkingSeconds] = useState<number>(5 * 3600 + 42 * 60);
+  const [isCheckedIn, setIsCheckedIn] = useState<boolean>(false);
+  const [checkInTime, setCheckInTime] = useState<string | null>(null);
+  const [workingSeconds, setWorkingSeconds] = useState<number>(0);
 
   // Data Stores
   const [employees, setEmployees] = useState<BackendEmployee[]>(MASTER_EMPLOYEES);
