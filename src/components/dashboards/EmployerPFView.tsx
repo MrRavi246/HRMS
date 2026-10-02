@@ -244,9 +244,9 @@ export const EmployerPFView: React.FC = () => {
       const newMonthlyCtc = Math.round(newAnnualCtc / 12);
 
       const newBasic = struct?.basicSalary || Math.round(currentGross * 0.6);
-      const newHra = struct?.hra || Math.round(newBasic * 0.4);
-      const newConveyance = struct?.conveyance ?? 1600;
-      const newSpecialAllowance = struct?.specialAllowance ?? Math.max(0, currentGross - newBasic - newHra - newConveyance);
+      const newHra = struct?.hra || Math.round(currentGross * 0.4);
+      const newConveyance = struct?.conveyance ?? 0;
+      const newSpecialAllowance = struct?.specialAllowance ?? 0;
 
       await updateEmployeeCompensation(emp.id, {
         ctc: newAnnualCtc,
@@ -268,8 +268,8 @@ export const EmployerPFView: React.FC = () => {
         gratuityType: struct?.gratuityType || 'percentage',
         gratuityValue: struct?.gratuityValue || 4.81,
         diwaliBonusApplicable: struct?.diwaliBonusApplicable ?? true,
-        diwaliBonusType: struct?.diwaliBonusType || 'fixed',
-        diwaliBonusValue: struct?.diwaliBonusValue || 2499,
+        diwaliBonusType: (struct?.diwaliBonusType as any) === 'amount' || (struct?.diwaliBonusType as any) === 'percentage' ? struct.diwaliBonusType : 'amount',
+        diwaliBonusValue: struct?.diwaliBonusValue || 2000,
       });
 
       showToast(`PF configuration updated for ${emp.name}!`);

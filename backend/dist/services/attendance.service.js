@@ -1043,9 +1043,9 @@ export class AttendanceService {
         }
         const grossSalary = struct?.grossSalary || 35000;
         const basicSalary = struct?.basicSalary || Math.round(grossSalary * 0.6);
-        const hra = struct?.hra || Math.round(basicSalary * 0.4);
+        const hra = struct?.hra || Math.round(grossSalary * 0.4);
         const conveyance = struct?.conveyance || 0;
-        const specialAllowance = struct?.specialAllowance || Math.max(0, grossSalary - basicSalary - hra - conveyance);
+        const specialAllowance = struct?.specialAllowance || 0;
         const dailyWage = Math.round(grossSalary / totalMonthDays);
         const lopDeduction = Math.round(unpaidDays * dailyWage);
         const earnedGross = Math.max(0, grossSalary - lopDeduction);

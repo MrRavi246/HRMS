@@ -85,9 +85,9 @@ export const BulkSalaryUploadModal: React.FC<BulkSalaryUploadModalProps> = ({
         const code = parts[0];
         const gross = Number(parts[1]) || 0;
         const basic = Number(parts[2]) || Math.round(gross * 0.6);
-        const hra = Number(parts[3]) || Math.round(basic * 0.4);
-        const conveyance = Number(parts[4]) || 1600;
-        const special = Number(parts[5]) || Math.max(0, gross - basic - hra - conveyance);
+        const hra = Number(parts[3]) || Math.round(gross * 0.4);
+        const conveyance = Number(parts[4]) || 0;
+        const special = Number(parts[5]) || 0;
 
         const matchedEmp = employees.find(
           (e) =>

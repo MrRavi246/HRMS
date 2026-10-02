@@ -41,12 +41,12 @@ export const EditCompensationModal: React.FC = () => {
   const [monthlyCtc, setMonthlyCtc] = useState<number>(46800);
   const [annualCtc, setAnnualCtc] = useState<number>(561600);
 
-  // Gross and Wage breakdown
+  // Gross and Wage breakdown (Strict 60% Basic Salary & 40% HRA, nothing else)
   const [grossSalary, setGrossSalary] = useState<number>(45000);
-  const [basicSalary, setBasicSalary] = useState<number>(22500);
-  const [hra, setHra] = useState<number>(9000);
-  const [conveyance, setConveyance] = useState<number>(1600);
-  const [specialAllowance, setSpecialAllowance] = useState<number>(11900);
+  const [basicSalary, setBasicSalary] = useState<number>(27000);
+  const [hra, setHra] = useState<number>(18000);
+  const [conveyance, setConveyance] = useState<number>(0);
+  const [specialAllowance, setSpecialAllowance] = useState<number>(0);
   const [isCustomBreakdown, setIsCustomBreakdown] = useState<boolean>(false);
 
   // Employee PF settings - user can enter ANY custom amount or percentage
@@ -100,7 +100,10 @@ export const EditCompensationModal: React.FC = () => {
     if (emp) {
       const struct = emp.salaryStructure;
       const gross = struct?.grossSalary || emp.grossSalary || 45000;
-      const basic = struct?.basicSalary || Math.round(gross * 0.6);
+      // Wage breakdown: 60% Basic Salary, 40% HRA (nothing else)
+      const hasStrictSplit = struct?.basicSalary && struct?.hra && !struct?.conveyance && !struct?.specialAllowance && (struct.basicSalary + struct.hra === gross);
+      const basic = hasStrictSplit ? struct.basicSalary : Math.round(gross * 0.6);
+      const computedHra = hasStrictSplit ? struct.hra : Math.round(gross * 0.4);
 
       // Employee PF
       const isEmpPf = struct?.pfApplicable ?? true;
@@ -130,12 +133,9 @@ export const EditCompensationModal: React.FC = () => {
       setAnnualCtc(aCtc);
       setGrossSalary(gross);
       setBasicSalary(basic);
-      setHra(struct?.hra || Math.round(gross * 0.2));
-      setConveyance(struct?.conveyance || 1600);
-      setSpecialAllowance(
-        struct?.specialAllowance ||
-          Math.max(0, gross - (basic + Math.round(gross * 0.2) + 1600))
-      );
+      setHra(computedHra);
+      setConveyance(0);
+      setSpecialAllowance(0);
 
       setPfApplicable(isEmpPf);
       setPfType(empPfT);
@@ -154,10 +154,15 @@ export const EditCompensationModal: React.FC = () => {
       setGratuityType((struct?.gratuityType as any) || 'percentage');
       setGratuityValue(struct?.gratuityValue !== undefined ? Number(struct.gratuityValue) : 4.81);
 
-      // Diwali Bonus
+      // Diwali Bonus (allows ANY custom amount or percentage)
       setDiwaliBonusApplicable(struct?.diwaliBonusApplicable ?? true);
-      setDiwaliBonusType((struct?.diwaliBonusType as any) || 'percentage');
-      setDiwaliBonusValue(struct?.diwaliBonusValue ?? 8.33);
+      const savedBonusType = (struct?.diwaliBonusType as any) || (struct?.diwaliBonusMonthlyDeduction ? 'amount' : 'amount');
+      setDiwaliBonusType(savedBonusType);
+      setDiwaliBonusValue(
+        struct?.diwaliBonusValue !== undefined
+          ? Number(struct.diwaliBonusValue)
+          : (savedBonusType === 'amount' ? (struct?.diwaliBonusMonthlyDeduction || 2000) : 8.33)
+      );
 
       // Working Site
       setSelectedSite(emp.workingSite || 'Office');
@@ -219,13 +224,11 @@ export const EditCompensationModal: React.FC = () => {
 
     if (!isCustomBreakdown) {
       const basic = Math.round(mCtc * 0.6);
-      const computedHra = Math.round(basic * 0.4);
-      const conv = 1600;
-      const special = Math.max(0, mCtc - (basic + computedHra + conv));
+      const computedHra = Math.round(mCtc * 0.4);
       setBasicSalary(basic);
       setHra(computedHra);
-      setConveyance(conv);
-      setSpecialAllowance(special);
+      setConveyance(0);
+      setSpecialAllowance(0);
     }
   };
 
@@ -245,13 +248,11 @@ export const EditCompensationModal: React.FC = () => {
 
     if (!isCustomBreakdown) {
       const basic = Math.round(gross * 0.6);
-      const computedHra = Math.round(basic * 0.4);
-      const conv = 1600;
-      const special = Math.max(0, gross - (basic + computedHra + conv));
+      const computedHra = Math.round(gross * 0.4);
       setBasicSalary(basic);
       setHra(computedHra);
-      setConveyance(conv);
-      setSpecialAllowance(special);
+      setConveyance(0);
+      setSpecialAllowance(0);
     }
   };
 
@@ -540,63 +541,70 @@ export const EditCompensationModal: React.FC = () => {
             </div>
           </div>
 
-          {/* Breakdown items */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-            <div className="bg-white p-2.5 rounded-xl border border-slate-100">
-              <span className="text-[10px] font-bold text-secondaryText block">Basic (60%)</span>
+          {/* Breakdown items: 60% Basic Salary & 40% HRA (Nothing else) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-2xs">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[11px] font-extrabold text-slate-700">Basic Salary (60%)</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  60% of Gross
+                </span>
+              </div>
               {isCustomBreakdown ? (
-                <input
-                  type="number"
-                  value={basicSalary}
-                  onChange={(e) => setBasicSalary(Number(e.target.value))}
-                  className="w-full font-bold text-xs border border-slate-200 rounded p-1 mt-0.5 outline-none"
-                />
+                <div className="relative mt-1">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
+                  <input
+                    type="number"
+                    value={basicSalary || ''}
+                    onChange={(e) => {
+                      const b = Number(e.target.value) || 0;
+                      setBasicSalary(b);
+                      setHra(Math.max(0, grossSalary - b));
+                    }}
+                    className="w-full pl-6 pr-2 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#111214]"
+                  />
+                </div>
               ) : (
-                <p className="font-extrabold text-primaryText text-xs mt-0.5">₹{basicSalary.toLocaleString('en-IN')}</p>
+                <p className="font-extrabold text-primaryText text-sm mt-0.5">₹{basicSalary.toLocaleString('en-IN')}</p>
               )}
+              <p className="text-[9px] text-slate-400 mt-1">Statutory calculation wage base (PF & ESIC)</p>
             </div>
 
-            <div className="bg-white p-2.5 rounded-xl border border-slate-100">
-              <span className="text-[10px] font-bold text-secondaryText block">HRA (40% Basic)</span>
+            <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-2xs">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[11px] font-extrabold text-slate-700">House Rent Allowance (HRA 40%)</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                  40% of Gross
+                </span>
+              </div>
               {isCustomBreakdown ? (
-                <input
-                  type="number"
-                  value={hra}
-                  onChange={(e) => setHra(Number(e.target.value))}
-                  className="w-full font-bold text-xs border border-slate-200 rounded p-1 mt-0.5 outline-none"
-                />
+                <div className="relative mt-1">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
+                  <input
+                    type="number"
+                    value={hra || ''}
+                    onChange={(e) => {
+                      const h = Number(e.target.value) || 0;
+                      setHra(h);
+                      setBasicSalary(Math.max(0, grossSalary - h));
+                    }}
+                    className="w-full pl-6 pr-2 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#111214]"
+                  />
+                </div>
               ) : (
-                <p className="font-extrabold text-primaryText text-xs mt-0.5">₹{hra.toLocaleString('en-IN')}</p>
+                <p className="font-extrabold text-primaryText text-sm mt-0.5">₹{hra.toLocaleString('en-IN')}</p>
               )}
+              <p className="text-[9px] text-slate-400 mt-1">40% of Gross wage (Exempt house allowance)</p>
             </div>
+          </div>
 
-            <div className="bg-white p-2.5 rounded-xl border border-slate-100">
-              <span className="text-[10px] font-bold text-secondaryText block">Conveyance</span>
-              {isCustomBreakdown ? (
-                <input
-                  type="number"
-                  value={conveyance}
-                  onChange={(e) => setConveyance(Number(e.target.value))}
-                  className="w-full font-bold text-xs border border-slate-200 rounded p-1 mt-0.5 outline-none"
-                />
-              ) : (
-                <p className="font-extrabold text-primaryText text-xs mt-0.5">₹{conveyance.toLocaleString('en-IN')}</p>
-              )}
-            </div>
-
-            <div className="bg-white p-2.5 rounded-xl border border-slate-100">
-              <span className="text-[10px] font-bold text-secondaryText block">Special Allowance</span>
-              {isCustomBreakdown ? (
-                <input
-                  type="number"
-                  value={specialAllowance}
-                  onChange={(e) => setSpecialAllowance(Number(e.target.value))}
-                  className="w-full font-bold text-xs border border-slate-200 rounded p-1 mt-0.5 outline-none"
-                />
-              ) : (
-                <p className="font-extrabold text-primaryText text-xs mt-0.5">₹{specialAllowance.toLocaleString('en-IN')}</p>
-              )}
-            </div>
+          <div className="px-2.5 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200/70 flex items-center justify-between text-[10px]">
+            <span className="font-bold text-emerald-800">
+              Wage Structure: 60% Basic (₹{basicSalary.toLocaleString('en-IN')}) + 40% HRA (₹{hra.toLocaleString('en-IN')})
+            </span>
+            <span className="font-black text-emerald-900">
+              100% Total Gross • Nothing Else
+            </span>
           </div>
         </div>
 
@@ -820,7 +828,7 @@ export const EditCompensationModal: React.FC = () => {
               </div>
             </div>
 
-            {/* DIWALI BONUS RESERVE */}
+            {/* DIWALI BONUS RESERVE - USER CAN ENTER ANY AMOUNT OR PERCENTAGE */}
             <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
@@ -839,8 +847,25 @@ export const EditCompensationModal: React.FC = () => {
                 </div>
 
                 {diwaliBonusApplicable && (
-                  <div className="space-y-1.5 pt-1">
+                  <div className="space-y-2 pt-1">
                     <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDiwaliBonusType('amount');
+                          if (diwaliBonusType !== 'amount') {
+                            setDiwaliBonusValue(diwaliBonusValue > 100 ? diwaliBonusValue : 2000);
+                          }
+                        }}
+                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
+                          diwaliBonusType === 'amount'
+                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
+                            : 'text-slate-600 hover:text-black'
+                        }`}
+                      >
+                        <Coins className="w-2.5 h-2.5" />
+                        <span>Any Amount (₹)</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -854,44 +879,93 @@ export const EditCompensationModal: React.FC = () => {
                         }`}
                       >
                         <Percent className="w-2.5 h-2.5" />
-                        <span>8.33%</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDiwaliBonusType('amount');
-                          setDiwaliBonusValue(2499);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          diwaliBonusType === 'amount'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Coins className="w-2.5 h-2.5" />
-                        <span>Fixed ₹</span>
+                        <span>8.33% Rate</span>
                       </button>
                     </div>
 
-                    <div className="relative">
-                      <input
-                        type="number"
-                        step={diwaliBonusType === 'percentage' ? '0.01' : '50'}
-                        min="0"
-                        value={diwaliBonusValue}
-                        onChange={(e) => setDiwaliBonusValue(Number(e.target.value))}
-                        className="w-full bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
-                      />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-[10px]">
-                        {diwaliBonusType === 'percentage' ? '%' : '₹'}
-                      </span>
+                    <div>
+                      <label className="block text-[10px] font-bold text-secondaryText mb-1">
+                        {diwaliBonusType === 'amount' ? 'Any Custom Bonus Amount (₹/mo)' : 'Bonus Rate (% of Basic)'}
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">
+                          {diwaliBonusType === 'amount' ? '₹' : '%'}
+                        </span>
+                        <input
+                          type="number"
+                          step={diwaliBonusType === 'percentage' ? '0.01' : '1'}
+                          min="0"
+                          value={diwaliBonusValue === 0 ? '0' : (diwaliBonusValue ?? '')}
+                          onChange={(e) => {
+                            const val = e.target.value === '' ? 0 : Number(e.target.value);
+                            setDiwaliBonusValue(isNaN(val) ? 0 : Math.max(0, val));
+                          }}
+                          placeholder={diwaliBonusType === 'amount' ? 'Enter any amount (e.g. 2000)' : '8.33'}
+                          className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
+                        />
+                      </div>
                     </div>
+
+                    {/* Quick fill presets */}
+                    {diwaliBonusType === 'amount' ? (
+                      <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setDiwaliBonusValue(2000)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
+                            diwaliBonusValue === 2000 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹2,000
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiwaliBonusValue(2500)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
+                            diwaliBonusValue === 2500 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹2,500
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiwaliBonusValue(3000)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
+                            diwaliBonusValue === 3000 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹3,000
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiwaliBonusValue(1500)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
+                            diwaliBonusValue === 1500 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹1,500
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiwaliBonusValue(0)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
+                            diwaliBonusValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹0
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-[10px] text-slate-500 pt-0.5">
+                        Statutory 8.33% of Basic Salary (Equivalent to 1 month salary saved over 12 months)
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                <span className="text-secondaryText font-medium">Monthly Reserve:</span>
+                <span className="text-secondaryText font-medium">Monthly Bonus Reserve:</span>
                 <span className="font-extrabold text-amber-700">
                   {diwaliBonusApplicable ? `₹${calculatedDiwaliBonus.toLocaleString('en-IN')}` : '₹0'}
                 </span>

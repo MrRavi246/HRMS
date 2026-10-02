@@ -190,9 +190,9 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   }
 
   let basicSalary = raw.basicSalary !== undefined ? raw.basicSalary : Math.round(grossSalary * 0.6);
-  let hra = raw.hra !== undefined ? raw.hra : Math.round(basicSalary * 0.4);
+  let hra = raw.hra !== undefined ? raw.hra : Math.round(grossSalary * 0.4);
   let conveyance = 0;
-  let specialAllowance = raw.specialAllowance !== undefined ? raw.specialAllowance : Math.max(0, grossSalary - basicSalary - hra - conveyance);
+  let specialAllowance = raw.specialAllowance !== undefined ? raw.specialAllowance : 0;
   let annualCtc = raw.annualCtc || grossSalary * 12;
 
   // Statutory Calculations (Basic >= 25,000: fixed ₹3,000 EE & ₹3,250 ER; Basic < 25,000: 12% EE & 13% ER; Diwali: 8.33% Basic)
@@ -226,9 +226,9 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   if (struct) {
     grossSalary = struct.grossSalary || grossSalary;
     basicSalary = struct.basicSalary || Math.round(grossSalary * 0.6);
-    hra = struct.hra || Math.round(basicSalary * 0.4);
-    conveyance = struct.conveyance ?? 1600;
-    specialAllowance = struct.specialAllowance ?? Math.max(0, grossSalary - basicSalary - hra - conveyance);
+    hra = struct.hra || Math.round(grossSalary * 0.4);
+    conveyance = struct.conveyance ?? 0;
+    specialAllowance = struct.specialAllowance ?? 0;
 
     pfApplicable = struct.pfApplicable ?? true;
     pfType = struct.pfType || (basicSalary >= 25000 ? 'amount' : 'percentage');

@@ -46,8 +46,8 @@ export class PayrollService {
         const basicSalary = Math.round(gross * 0.60);
         const employerPfMonthly = basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13);
         const ctc = gross * 12;
-        const hra = Math.round(gross * 0.20);
-        const specialAllowance = Math.max(0, gross - basicSalary - hra);
+        const hra = Math.round(gross * 0.40);
+        const specialAllowance = 0;
         const diwaliBonusMonthlyDeduction = Math.round(basicSalary * 0.0833);
         return {
             ctc,

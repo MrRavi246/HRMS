@@ -238,9 +238,9 @@ export function calculateEmployeeAttendanceSalary(
   const ext = getExtendedEmployeeDetails(employee as any);
   let grossSalary = ext.grossSalary || 35000;
   let basicSalary = ext.basicSalary || Math.round(grossSalary * 0.6);
-  let hra = ext.hra || Math.round(basicSalary * 0.4);
+  let hra = ext.hra || Math.round(grossSalary * 0.4);
   let conveyance = ext.conveyance || 0;
-  let specialAllowance = ext.specialAllowance || Math.max(0, grossSalary - basicSalary - hra - conveyance);
+  let specialAllowance = ext.specialAllowance || 0;
   let bankName = ext.bankName || (employee as any)?.salaryStructure?.bankName || null;
   let accountNumber = (employee as any)?.salaryStructure?.accountNumber || null;
   let ifscCode = (employee as any)?.salaryStructure?.ifscCode || null;

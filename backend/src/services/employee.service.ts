@@ -397,8 +397,8 @@ export class EmployeeService {
     }
 
     const basic = data.basicSalary || Math.round(data.grossSalary * 0.6);
-    const hra = data.hra ?? Math.round(basic * 0.4);
-    const conveyance = data.conveyance ?? 1600;
+    const hra = data.hra ?? Math.round(data.grossSalary * 0.4);
+    const conveyance = data.conveyance ?? 0;
     const special = data.specialAllowance ?? Math.max(0, data.grossSalary - (basic + hra + conveyance));
 
     // Calculate monthly Employer PF contribution

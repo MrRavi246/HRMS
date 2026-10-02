@@ -1097,7 +1097,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                       <span className="text-secondaryText block">Diwali Bonus Reserve:</span>
                       <span className="text-[10px] font-bold text-slate-500">
                         {details.diwaliBonusType === 'amount'
-                          ? `Fixed Amount (₹${details.diwaliBonusValue}/mo)`
+                          ? `Custom Amount (₹${(details.diwaliBonusValue || 0).toLocaleString('en-IN')}/mo)`
                           : `${details.diwaliBonusValue || 8.33}% of Basic`}
                       </span>
                     </div>
