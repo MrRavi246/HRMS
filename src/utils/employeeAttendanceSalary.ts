@@ -237,7 +237,7 @@ export function calculateEmployeeAttendanceSalary(
   // 8. Fetch employee salary structure
   const ext = getExtendedEmployeeDetails(employee as any);
   let grossSalary = ext.grossSalary || 35000;
-  let basicSalary = ext.basicSalary || Math.round(grossSalary * 0.5);
+  let basicSalary = ext.basicSalary || Math.round(grossSalary * 0.6);
   let hra = ext.hra || Math.round(basicSalary * 0.4);
   let conveyance = ext.conveyance || 0;
   let specialAllowance = ext.specialAllowance || Math.max(0, grossSalary - basicSalary - hra - conveyance);

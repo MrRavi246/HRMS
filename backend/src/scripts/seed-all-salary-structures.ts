@@ -130,9 +130,9 @@ async function main() {
       }
 
       const ctc = gross * 12;
-      const basicSalary = Math.round(gross * 0.50);
-      const hra = Math.round(gross * 0.25);
-      const specialAllowance = Math.round(gross * 0.25);
+      const basicSalary = Math.round(gross * 0.60);
+      const hra = Math.round(gross * 0.20);
+      const specialAllowance = Math.max(0, gross - basicSalary - hra);
       const diwaliBonusMonthlyDeduction = Math.round(basicSalary * 0.0833);
 
       structureData = {

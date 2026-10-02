@@ -322,19 +322,23 @@ export class EmployeeService {
         if (!emp) {
             throw new Error('EMPLOYEE_NOT_FOUND');
         }
-        const basic = data.basicSalary || Math.round(data.grossSalary * 0.5);
+        const basic = data.basicSalary || Math.round(data.grossSalary * 0.6);
         const hra = data.hra ?? Math.round(basic * 0.4);
         const conveyance = data.conveyance ?? 1600;
         const special = data.specialAllowance ?? Math.max(0, data.grossSalary - (basic + hra + conveyance));
         // Calculate monthly Employer PF contribution
+        // Calculate monthly Employer PF contribution (Basic >= 25,000: fixed ₹3,250; Basic < 25,000: 13%)
         let employerPfMonthly = 0;
         if (data.employerPfApplicable !== false) {
             if (data.employerPfType === 'amount') {
                 employerPfMonthly = Math.round(data.employerPfValue || 0);
             }
+            else if (basic >= 25000) {
+                employerPfMonthly = 3250;
+            }
             else {
-                const empPfRate = (data.employerPfValue || 12) / 100;
-                employerPfMonthly = Math.round(Math.min(basic, 15000) * empPfRate);
+                const empPfRate = (data.employerPfValue || 13) / 100;
+                employerPfMonthly = Math.round(basic * empPfRate);
             }
         }
         // Cost To Company (Annual): if explicitly provided use it; otherwise Gross + Employer PF * 12
@@ -366,11 +370,11 @@ export class EmployeeService {
                 specialAllowance: special,
                 ctc,
                 pfApplicable: data.pfApplicable ?? true,
-                pfType: data.pfType || 'percentage',
-                pfValue: data.pfValue ?? 12,
+                pfType: data.pfType || (basic >= 25000 ? 'amount' : 'percentage'),
+                pfValue: data.pfValue ?? (basic >= 25000 ? 3000 : 12),
                 employerPfApplicable: data.employerPfApplicable ?? true,
-                employerPfType: data.employerPfType || 'percentage',
-                employerPfValue: data.employerPfValue ?? 12,
+                employerPfType: data.employerPfType || (basic >= 25000 ? 'amount' : 'percentage'),
+                employerPfValue: data.employerPfValue ?? (basic >= 25000 ? 3250 : 13),
                 esicApplicable: data.esicApplicable ?? false,
                 ptApplicable: data.ptApplicable ?? true,
                 ptAmount: data.ptAmount ?? 200,
@@ -394,11 +398,11 @@ export class EmployeeService {
                 specialAllowance: special,
                 ctc,
                 pfApplicable: data.pfApplicable ?? true,
-                pfType: data.pfType || 'percentage',
-                pfValue: data.pfValue ?? 12,
+                pfType: data.pfType || (basic >= 25000 ? 'amount' : 'percentage'),
+                pfValue: data.pfValue ?? (basic >= 25000 ? 3000 : 12),
                 employerPfApplicable: data.employerPfApplicable ?? true,
-                employerPfType: data.employerPfType || 'percentage',
-                employerPfValue: data.employerPfValue ?? 12,
+                employerPfType: data.employerPfType || (basic >= 25000 ? 'amount' : 'percentage'),
+                employerPfValue: data.employerPfValue ?? (basic >= 25000 ? 3250 : 13),
                 esicApplicable: data.esicApplicable ?? false,
                 ptApplicable: data.ptApplicable ?? true,
                 ptAmount: data.ptAmount ?? 200,

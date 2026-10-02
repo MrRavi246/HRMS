@@ -100,24 +100,26 @@ export const EditCompensationModal: React.FC = () => {
     if (emp) {
       const struct = emp.salaryStructure;
       const gross = struct?.grossSalary || emp.grossSalary || 45000;
-      const basic = struct?.basicSalary || Math.round(gross * 0.5);
+      const basic = struct?.basicSalary || Math.round(gross * 0.6);
 
       // Employee PF
       const isEmpPf = struct?.pfApplicable ?? true;
-      const empPfT = (struct?.pfType as any) || 'percentage';
-      const empPfV = struct?.pfValue ?? 12;
+      const empPfT = (struct?.pfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
+      const empPfV = struct?.pfValue ?? (basic >= 25000 ? 3000 : 12);
 
       // Employer PF
       const isErPf = struct?.employerPfApplicable ?? true;
-      const erPfT = (struct?.employerPfType as any) || 'percentage';
-      const erPfV = struct?.employerPfValue ?? 12;
+      const erPfT = (struct?.employerPfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
+      const erPfV = struct?.employerPfValue ?? (basic >= 25000 ? 3250 : 13);
 
       let erPfAmt = 0;
       if (isErPf) {
         if (erPfT === 'amount') {
           erPfAmt = Math.max(0, Math.round(erPfV));
+        } else if (basic >= 25000) {
+          erPfAmt = 3250;
         } else {
-          erPfAmt = Math.round(Math.min(basic, 15000) * (erPfV / 100));
+          erPfAmt = Math.round(basic * (erPfV / 100));
         }
       }
 
@@ -185,21 +187,21 @@ export const EditCompensationModal: React.FC = () => {
     }
   }, [emp]);
 
-  // Calculations for Employee PF (Allows any custom amount)
+  // Calculations for Employee PF (Basic >= 25,000: fixed ₹3,000; Basic < 25,000: 12% on Basic; or custom amount)
   const calculatedEmployeePF = pfApplicable
     ? pfType === 'amount'
       ? Math.max(0, Math.round(pfValue))
-      : pfCapBasic
-        ? Math.round(Math.min(basicSalary, 15000) * (pfValue / 100))
+      : basicSalary >= 25000
+        ? 3000
         : Math.round(basicSalary * (pfValue / 100))
     : 0;
 
-  // Calculations for Employer PF (Allows any custom amount, CUT from CTC)
+  // Calculations for Employer PF (Basic >= 25,000: fixed ₹3,250; Basic < 25,000: 13% on Basic; or custom amount, CUT from CTC/Gross)
   const calculatedEmployerPF = employerPfApplicable
     ? employerPfType === 'amount'
       ? Math.max(0, Math.round(employerPfValue))
-      : employerPfCapBasic
-        ? Math.round(Math.min(basicSalary, 15000) * (employerPfValue / 100))
+      : basicSalary >= 25000
+        ? 3250
         : Math.round(basicSalary * (employerPfValue / 100))
     : 0;
 
@@ -216,7 +218,7 @@ export const EditCompensationModal: React.FC = () => {
     setGrossSalary(mCtc);
 
     if (!isCustomBreakdown) {
-      const basic = Math.round(mCtc * 0.5);
+      const basic = Math.round(mCtc * 0.6);
       const computedHra = Math.round(basic * 0.4);
       const conv = 1600;
       const special = Math.max(0, mCtc - (basic + computedHra + conv));
@@ -242,7 +244,7 @@ export const EditCompensationModal: React.FC = () => {
     setAnnualCtc(Math.round(gross * 12));
 
     if (!isCustomBreakdown) {
-      const basic = Math.round(gross * 0.5);
+      const basic = Math.round(gross * 0.6);
       const computedHra = Math.round(basic * 0.4);
       const conv = 1600;
       const special = Math.max(0, gross - (basic + computedHra + conv));
@@ -541,7 +543,7 @@ export const EditCompensationModal: React.FC = () => {
           {/* Breakdown items */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
             <div className="bg-white p-2.5 rounded-xl border border-slate-100">
-              <span className="text-[10px] font-bold text-secondaryText block">Basic (50%)</span>
+              <span className="text-[10px] font-bold text-secondaryText block">Basic (60%)</span>
               {isCustomBreakdown ? (
                 <input
                   type="number"
@@ -689,12 +691,21 @@ export const EditCompensationModal: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-1 pt-0.5">
                         <button
                           type="button"
+                          onClick={() => setPfValue(3000)}
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            pfValue === 3000 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹3,000 (Basic ≥25k)
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setPfValue(1800)}
                           className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
                             pfValue === 1800 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                           }`}
                         >
-                          ₹1,800 (Std)
+                          ₹1,800
                         </button>
                         <button
                           type="button"
@@ -707,15 +718,6 @@ export const EditCompensationModal: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setPfValue(3000)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            pfValue === 3000 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹3,000
-                        </button>
-                        <button
-                          type="button"
                           onClick={() => setPfValue(0)}
                           className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
                             pfValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -725,15 +727,9 @@ export const EditCompensationModal: React.FC = () => {
                         </button>
                       </div>
                     ) : (
-                      <label className="flex items-center gap-1.5 text-[10px] text-slate-600 cursor-pointer pt-0.5">
-                        <input
-                          type="checkbox"
-                          checked={pfCapBasic}
-                          onChange={(e) => setPfCapBasic(e.target.checked)}
-                          className="w-3 h-3 accent-[#111214] rounded"
-                        />
-                        <span>Cap wage at ₹15,000 (Statutory max ₹1,800)</span>
-                      </label>
+                      <p className="text-[10px] text-slate-500 pt-0.5">
+                        Rule: Basic ≥ ₹25,000: fixed ₹3,000 | Basic &lt; ₹25,000: 12% of Basic
+                      </p>
                     )}
                   </div>
                 )}
@@ -952,7 +948,7 @@ export const EditCompensationModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          const val = employerPfType === 'percentage' ? 1800 : employerPfValue;
+                          const val = employerPfType === 'percentage' ? (basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13)) : employerPfValue;
                           handleEmployerPfChange('amount', val, true);
                         }}
                         className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
@@ -967,7 +963,7 @@ export const EditCompensationModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          handleEmployerPfChange('percentage', 12, true);
+                          handleEmployerPfChange('percentage', 13, true);
                         }}
                         className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
                           employerPfType === 'percentage'
@@ -976,7 +972,7 @@ export const EditCompensationModal: React.FC = () => {
                         }`}
                       >
                         <Percent className="w-3 h-3" />
-                        <span>Percentage (12%)</span>
+                        <span>Percentage (13%)</span>
                       </button>
                     </div>
 
@@ -1001,7 +997,7 @@ export const EditCompensationModal: React.FC = () => {
                           min="0"
                           value={employerPfValue}
                           onChange={(e) => handleEmployerPfChange(employerPfType, Number(e.target.value), true)}
-                          placeholder={employerPfType === 'amount' ? 'e.g. 1800, 2000, 2500 or any amount' : '12'}
+                          placeholder={employerPfType === 'amount' ? 'e.g. 3250 or any amount' : '13'}
                           className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-xl border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
                         />
                       </div>
@@ -1012,30 +1008,12 @@ export const EditCompensationModal: React.FC = () => {
                       <div className="flex flex-wrap items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => handleEmployerPfChange('amount', 1800, true)}
+                          onClick={() => handleEmployerPfChange('amount', 3250, true)}
                           className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 1800 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                            employerPfValue === 3250 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                           }`}
                         >
-                          ₹1,800 (EPFO Std)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEmployerPfChange('amount', 1250, true)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 1250 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹1,250 (EPS Cap)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEmployerPfChange('amount', 2500, true)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 2500 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹2,500
+                          ₹3,250 (Basic ≥25k)
                         </button>
                         <button
                           type="button"
@@ -1048,6 +1026,24 @@ export const EditCompensationModal: React.FC = () => {
                         </button>
                         <button
                           type="button"
+                          onClick={() => handleEmployerPfChange('amount', 2500, true)}
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            employerPfValue === 2500 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹2,500
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEmployerPfChange('amount', 1800, true)}
+                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
+                            employerPfValue === 1800 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          ₹1,800
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleEmployerPfChange('amount', 0, true)}
                           className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
                             employerPfValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -1057,15 +1053,9 @@ export const EditCompensationModal: React.FC = () => {
                         </button>
                       </div>
                     ) : (
-                      <label className="flex items-center gap-1.5 text-[10px] text-slate-600 cursor-pointer pt-0.5">
-                        <input
-                          type="checkbox"
-                          checked={employerPfCapBasic}
-                          onChange={(e) => handleEmployerPfChange('percentage', employerPfValue, true, e.target.checked)}
-                          className="w-3 h-3 accent-[#111214] rounded"
-                        />
-                        <span>Cap wage at ₹15,000 (Statutory limit of ₹1,800)</span>
-                      </label>
+                      <p className="text-[10px] text-emerald-800 pt-0.5">
+                        Rule: Basic ≥ ₹25,000: fixed ₹3,250 | Basic &lt; ₹25,000: 13% of Basic
+                      </p>
                     )}
 
                     {/* Statutory Split Preview: EPF 3.67% + EPS 8.33% */}

@@ -1181,7 +1181,7 @@ export class AttendanceService {
     }
 
     const grossSalary = struct?.grossSalary || 35000;
-    const basicSalary = struct?.basicSalary || Math.round(grossSalary * 0.5);
+    const basicSalary = struct?.basicSalary || Math.round(grossSalary * 0.6);
     const hra = struct?.hra || Math.round(basicSalary * 0.4);
     const conveyance = struct?.conveyance || 0;
     const specialAllowance = struct?.specialAllowance || Math.max(0, grossSalary - basicSalary - hra - conveyance);
@@ -1189,14 +1189,16 @@ export class AttendanceService {
     const lopDeduction = Math.round(unpaidDays * dailyWage);
     const earnedGross = Math.max(0, grossSalary - lopDeduction);
 
-    // Statutory Indian Deductions
+    // Statutory Indian Deductions (Basic >= 25,000: fixed ₹3,000; Basic < 25,000: 12%)
     let pfDeduction = 0;
     if (struct?.pfApplicable) {
       if (struct.pfType === 'amount') {
         pfDeduction = Math.round(struct.pfValue || 0);
+      } else if (basicSalary >= 25000) {
+        pfDeduction = 3000;
       } else {
         const pfRate = (struct.pfValue || 12) / 100;
-        pfDeduction = Math.round(Math.min(basicSalary, 15000) * pfRate);
+        pfDeduction = Math.round(basicSalary * pfRate);
       }
     }
 
@@ -1204,6 +1206,7 @@ export class AttendanceService {
     const ptDeduction = PayrollConfigService.calculatePT(earnedGross, struct?.ptApplicable);
     const tdsMonthly = struct?.tdsMonthly || 0;
 
+    // Diwali Bonus (8.33% of Basic Salary)
     let diwaliBonusDeduction = 0;
     if (struct?.diwaliBonusApplicable !== false) {
       if (struct?.diwaliBonusType === 'amount') {
@@ -1214,13 +1217,16 @@ export class AttendanceService {
       }
     }
 
+    // Employer PF (Basic >= 25,000: fixed ₹3,250; Basic < 25,000: 13%)
     let employerPfDeduction = 0;
     if (struct?.employerPfApplicable) {
       if (struct.employerPfType === 'amount') {
         employerPfDeduction = Math.round(struct.employerPfValue || 0);
+      } else if (basicSalary >= 25000) {
+        employerPfDeduction = 3250;
       } else {
-        const erRate = (struct.employerPfValue || 12) / 100;
-        employerPfDeduction = Math.round(Math.min(basicSalary, 15000) * erRate);
+        const erRate = (struct.employerPfValue || 13) / 100;
+        employerPfDeduction = Math.round(basicSalary * erRate);
       }
     }
 

@@ -163,16 +163,39 @@ export class ExportService {
         const fallbackRows = employees.map((emp) => {
             const s = emp.salaryStructure;
             const gross = s?.grossSalary || 45000;
-            const basic = s?.basicSalary || Math.round(gross * 0.5);
+            const basic = s?.basicSalary || Math.round(gross * 0.6);
             const hra = s?.hra || Math.round(gross * 0.25);
             const conveyance = s?.conveyance || 0;
             const special = s?.specialAllowance || Math.max(0, gross - (basic + hra + conveyance));
-            const pf = s?.pfApplicable ? Math.round(Math.min(basic, 15000) * 0.12) : 0;
+            let pf = 0;
+            if (s?.pfApplicable) {
+                if (s?.pfType === 'amount') {
+                    pf = Math.round(s.pfValue || 0);
+                }
+                else if (basic >= 25000) {
+                    pf = 3000;
+                }
+                else {
+                    pf = Math.round(basic * ((s?.pfValue || 12) / 100));
+                }
+            }
+            let employerPf = 0;
+            if (s?.employerPfApplicable) {
+                if (s?.employerPfType === 'amount') {
+                    employerPf = Math.round(s.employerPfValue || 0);
+                }
+                else if (basic >= 25000) {
+                    employerPf = 3250;
+                }
+                else {
+                    employerPf = Math.round(basic * ((s?.employerPfValue || 13) / 100));
+                }
+            }
             const esic = gross <= 21000 ? Math.round(gross * 0.0075) : 0;
             const pt = 200;
             const tds = s?.tdsMonthly || 0;
             const diwali = Math.round(basic * 0.0833);
-            const totalDed = pf + esic + pt + tds + diwali;
+            const totalDed = pf + employerPf + esic + pt + tds + diwali;
             const net = Math.max(0, gross - totalDed);
             return [
                 emp.employeeCode,
@@ -269,15 +292,38 @@ export class ExportService {
         const fallbackRows = employees.map((emp, idx) => {
             const s = emp.salaryStructure;
             const gross = s?.grossSalary || 45000;
-            const basic = s?.basicSalary || Math.round(gross * 0.5);
+            const basic = s?.basicSalary || Math.round(gross * 0.6);
             const hra = s?.hra || Math.round(gross * 0.25);
             const conveyance = s?.conveyance || 0;
-            const pf = s?.pfApplicable ? Math.round(Math.min(basic, 15000) * 0.12) : 0;
+            let pf = 0;
+            if (s?.pfApplicable) {
+                if (s?.pfType === 'amount') {
+                    pf = Math.round(s.pfValue || 0);
+                }
+                else if (basic >= 25000) {
+                    pf = 3000;
+                }
+                else {
+                    pf = Math.round(basic * ((s?.pfValue || 12) / 100));
+                }
+            }
+            let employerPf = 0;
+            if (s?.employerPfApplicable) {
+                if (s?.employerPfType === 'amount') {
+                    employerPf = Math.round(s.employerPfValue || 0);
+                }
+                else if (basic >= 25000) {
+                    employerPf = 3250;
+                }
+                else {
+                    employerPf = Math.round(basic * ((s?.employerPfValue || 13) / 100));
+                }
+            }
             const esic = gross <= 21000 ? Math.round(gross * 0.0075) : 0;
             const pt = 200;
             const tds = s?.tdsMonthly || 0;
             const diwali = Math.round(basic * 0.0833);
-            const net = Math.max(0, gross - (pf + esic + pt + tds + diwali));
+            const net = Math.max(0, gross - (pf + employerPf + esic + pt + tds + diwali));
             const txRef = `CMK-NEFT-${year}${monthBase.substring(0, 3).toUpperCase()}-${String(idx + 1).padStart(4, '0')}`;
             const narration = `SAL-${monthBase.substring(0, 3).toUpperCase()}${year}-${emp.employeeCode}`;
             const bankAcc = s?.accountNumber || `50100${emp.employeeCode.replace(/\\D/g, '')}89`;

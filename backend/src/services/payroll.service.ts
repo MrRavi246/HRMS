@@ -49,12 +49,12 @@ export class PayrollService {
       gross = 26000;
     }
 
-    const employerPfMonthly = Math.round(Math.min(gross * 0.50, 15000) * 0.12);
-    const ctc = (gross + employerPfMonthly) * 12;
-    const basicSalary = Math.round(gross * 0.50);
-    const hra = Math.round(gross * 0.25);
-    const specialAllowance = Math.round(gross * 0.25);
-    const diwaliBonusMonthlyDeduction = PayrollConfigService.calculateDiwaliBonusDeduction(basicSalary);
+    const basicSalary = Math.round(gross * 0.60);
+    const employerPfMonthly = basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13);
+    const ctc = gross * 12;
+    const hra = Math.round(gross * 0.20);
+    const specialAllowance = Math.max(0, gross - basicSalary - hra);
+    const diwaliBonusMonthlyDeduction = Math.round(basicSalary * 0.0833);
 
     return {
       ctc,
@@ -65,11 +65,11 @@ export class PayrollService {
       specialAllowance,
       diwaliBonusMonthlyDeduction,
       pfApplicable: true,
-      pfType: 'percentage',
-      pfValue: 12.0,
+      pfType: basicSalary >= 25000 ? 'amount' : 'percentage',
+      pfValue: basicSalary >= 25000 ? 3000 : 12.0,
       employerPfApplicable: true,
-      employerPfType: 'percentage',
-      employerPfValue: 12.0,
+      employerPfType: basicSalary >= 25000 ? 'amount' : 'percentage',
+      employerPfValue: basicSalary >= 25000 ? 3250 : 13.0,
       esicApplicable: gross <= 21000,
       ptApplicable: true,
       ptAmount: 200,
@@ -320,25 +320,29 @@ export class PayrollService {
         const diwaliBonusPayout = 0;
         const totalEarnings = grossSalary + overtimePay + diwaliBonusPayout;
 
-        // Configurable Indian Statutory Deductions (respect individual employee pfType & pfValue)
+        // Configurable Indian Statutory Deductions (Basic >= 25,000: fixed ₹3,000; Basic < 25,000: 12%)
         let pf = 0;
         if (structure.pfApplicable) {
           if (structure.pfType === 'amount') {
             pf = Math.round(structure.pfValue || 0);
+          } else if (basicSalary >= 25000) {
+            pf = 3000;
           } else {
             const pfRate = (structure.pfValue || 12) / 100;
-            pf = Math.round(Math.min(basicSalary, 15000) * pfRate);
+            pf = Math.round(basicSalary * pfRate);
           }
         }
 
-        // Employer PF Contribution (EPF 3.67% + EPS 8.33% = 12% standard)
+        // Employer PF Contribution (Basic >= 25,000: fixed ₹3,250; Basic < 25,000: 13%)
         let employerPf = 0;
         if (structure.employerPfApplicable ?? true) {
           if (structure.employerPfType === 'amount') {
             employerPf = Math.round(structure.employerPfValue || 0);
+          } else if (basicSalary >= 25000) {
+            employerPf = 3250;
           } else {
-            const empPfRate = (structure.employerPfValue || 12) / 100;
-            employerPf = Math.round(Math.min(basicSalary, 15000) * empPfRate);
+            const empPfRate = (structure.employerPfValue || 13) / 100;
+            employerPf = Math.round(basicSalary * empPfRate);
           }
         }
 

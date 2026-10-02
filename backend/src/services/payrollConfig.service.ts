@@ -32,8 +32,8 @@ export interface StatutoryConfig {
 export class PayrollConfigService {
   private static config: StatutoryConfig = {
     pfEmployeeRate: 0.12,
-    pfEmployerRate: 0.12,
-    pfWageCeiling: 15000,
+    pfEmployerRate: 0.13,
+    pfWageCeiling: 25000,
     pfMinBasicToDeduct: 0,
 
     esicEmployeeRate: 0.0075,
@@ -67,14 +67,33 @@ export class PayrollConfigService {
   }
 
   /**
-   * Calculate Provident Fund (PF) with statutory rules & wage ceiling
+   * Calculate Provident Fund (PF):
+   * - Basic >= 25,000: fixed ₹3,000
+   * - Basic < 25,000: 12% of Basic
    */
   static calculatePF(basicSalary: number, isApplicable = true): number {
     if (!isApplicable || basicSalary <= this.config.pfMinBasicToDeduct) {
       return 0;
     }
-    // Standard rule: 12% on Basic
+    if (basicSalary >= 25000) {
+      return 3000;
+    }
     return Math.round(basicSalary * this.config.pfEmployeeRate);
+  }
+
+  /**
+   * Calculate Employer Provident Fund (ER PF):
+   * - Basic >= 25,000: fixed ₹3,250
+   * - Basic < 25,000: 13% of Basic
+   */
+  static calculateEmployerPF(basicSalary: number, isApplicable = true): number {
+    if (!isApplicable || basicSalary <= 0) {
+      return 0;
+    }
+    if (basicSalary >= 25000) {
+      return 3250;
+    }
+    return Math.round(basicSalary * this.config.pfEmployerRate);
   }
 
   /**
@@ -100,14 +119,13 @@ export class PayrollConfigService {
   }
 
   /**
-   * Calculate Diwali / Festive Bonus monthly savings deduction
+   * Calculate Diwali / Festive Bonus monthly savings deduction (8.33% of Basic Salary)
    */
   static calculateDiwaliBonusDeduction(basicSalary: number, customPercent?: number, fixedCut?: number): number {
     if (fixedCut !== undefined && fixedCut > 0) {
       return fixedCut;
     }
     const percent = customPercent !== undefined ? customPercent : this.config.diwaliBonusDefaultPercent;
-    const computed = Math.round(basicSalary * (percent / 100));
-    return Math.max(this.config.diwaliBonusMinMonthlyCut, Math.min(this.config.diwaliBonusMaxMonthlyCut, computed));
+    return Math.round(basicSalary * (percent / 100));
   }
 }

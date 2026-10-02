@@ -361,7 +361,7 @@ export const PayrollView: React.FC = () => {
             'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
           annualCtc,
           grossSalary,
-          basicSalary: Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.5),
+          basicSalary: Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.6),
           hra: Number(existingSlip.hra) || Math.round(grossSalary * 0.25),
           conveyance: Number(existingSlip.conveyance) || 1600,
           specialAllowance:
@@ -369,7 +369,7 @@ export const PayrollView: React.FC = () => {
             Math.max(
               0,
               grossSalary -
-                (Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.5)) -
+                (Number(existingSlip.basicSalary) || Math.round(grossSalary * 0.6)) -
                 (Number(existingSlip.hra) || Math.round(grossSalary * 0.25)) -
                 1600
             ),
@@ -766,7 +766,7 @@ export const PayrollView: React.FC = () => {
                     <th className="pb-3">Annual CTC</th>
                     <th className="pb-3">Monthly Gross</th>
                     <th className="pb-3">Attendance / Payable</th>
-                    <th className="pb-3">Basic (50%)</th>
+                    <th className="pb-3">Basic (60%)</th>
                     <th className="pb-3">Allowances</th>
                     <th className="pb-3">Deductions</th>
                     <th className="pb-3">Net Take-Home</th>
@@ -1001,7 +1001,7 @@ export const PayrollView: React.FC = () => {
                                         <span className="font-mono font-bold text-primaryText">₹{p.grossSalary.toLocaleString('en-IN')}</span>
                                       </div>
                                       <div className="flex justify-between py-1 border-b border-slate-200/50">
-                                        <span className="text-secondaryText">Basic Pay (50%):</span>
+                                        <span className="text-secondaryText">Basic Pay (60%):</span>
                                         <span className="font-mono font-medium text-slate-800">₹{p.basicSalary.toLocaleString('en-IN')}</span>
                                       </div>
                                       <div className="flex justify-between py-1 border-b border-slate-200/50">
@@ -1230,7 +1230,7 @@ export const PayrollView: React.FC = () => {
                     <th className="pb-3">Monthly CTC</th>
                     <th className="pb-3">ER PF (Cut from Gross)</th>
                     <th className="pb-3">Monthly Gross</th>
-                    <th className="pb-3">Basic (50%)</th>
+                    <th className="pb-3">Basic (60%)</th>
                     <th className="pb-3">HRA (25%)</th>
                     <th className="pb-3">Allowances</th>
                     <th className="pb-3">Statutory (PF/PT/ESIC)</th>
@@ -1550,7 +1550,7 @@ export const PayrollView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Basic Pay (50%)</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Basic Pay (60%)</span>
                 <p className="text-lg font-mono font-black text-[#111318] mt-1">₹30,000</p>
                 <span className="text-[10px] text-slate-500">PF Eligible Base</span>
               </div>

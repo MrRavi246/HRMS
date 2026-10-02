@@ -52,27 +52,29 @@ export const EmployerPFView: React.FC = () => {
       const ext = getExtendedEmployeeDetails(emp);
       const struct = emp.salaryStructure;
 
-      const basicSalary = struct?.basicSalary || ext.basicSalary || 22500;
       const grossSalary = struct?.grossSalary || ext.grossSalary || 45000;
+      const basicSalary = struct?.basicSalary || ext.basicSalary || Math.round(grossSalary * 0.6);
 
       // Employee PF
       const isEmployeePfApplicable = struct?.pfApplicable ?? ext.pfApplicable ?? true;
-      const employeePfType = struct?.pfType || ext.pfType || 'percentage';
-      const employeePfVal = struct?.pfValue ?? ext.pfValue ?? 12;
+      const employeePfType = struct?.pfType || ext.pfType || (basicSalary >= 25000 ? 'amount' : 'percentage');
+      const employeePfVal = struct?.pfValue ?? ext.pfValue ?? (basicSalary >= 25000 ? 3000 : 12);
 
       let employeePf = 0;
       if (isEmployeePfApplicable) {
         if (employeePfType === 'amount') {
           employeePf = Math.round(employeePfVal);
+        } else if (basicSalary >= 25000) {
+          employeePf = 3000;
         } else {
-          employeePf = Math.round(Math.min(basicSalary, 15000) * (employeePfVal / 100));
+          employeePf = Math.round(basicSalary * ((employeePfVal || 12) / 100));
         }
       }
 
       // Employer PF
       const isEmployerPfApplicable = struct?.employerPfApplicable ?? true;
-      const employerPfType = struct?.employerPfType || 'percentage';
-      const employerPfVal = struct?.employerPfValue ?? 12;
+      const employerPfType = struct?.employerPfType || (basicSalary >= 25000 ? 'amount' : 'percentage');
+      const employerPfVal = struct?.employerPfValue ?? (basicSalary >= 25000 ? 3250 : 13);
 
       let totalEmployerPf = 0;
       let epfShare = 0;
@@ -82,17 +84,20 @@ export const EmployerPFView: React.FC = () => {
       if (isEmployerPfApplicable) {
         if (employerPfType === 'amount') {
           totalEmployerPf = Math.round(employerPfVal);
-          // Split standard 3.67% / 8.33% ratio
-          epfShare = Math.round(totalEmployerPf * (3.67 / 12));
+          epfShare = Math.round(totalEmployerPf * (3.67 / 13));
           epsShare = totalEmployerPf - epfShare;
-          edliAdminShare = Math.round(totalEmployerPf * (1.0 / 12));
+          edliAdminShare = Math.round(totalEmployerPf * (1.0 / 13));
+        } else if (basicSalary >= 25000) {
+          totalEmployerPf = 3250;
+          epsShare = Math.round(basicSalary * 0.0833);
+          epfShare = Math.max(0, totalEmployerPf - epsShare);
+          edliAdminShare = Math.round(3250 * (1.0 / 13));
         } else {
-          // Standard EPFO formula: Basic capped at ₹15,000 for statutory splits
-          const pfWage = Math.min(basicSalary, 15000);
-          epfShare = Math.round(pfWage * 0.0367); // 3.67% to EPF
-          epsShare = Math.round(pfWage * 0.0833); // 8.33% to EPS Pension (max ₹1,250)
-          edliAdminShare = Math.round(pfWage * 0.01); // 0.5% EDLI + 0.5% Admin
-          totalEmployerPf = epfShare + epsShare;
+          const erRate = (employerPfVal || 13) / 100;
+          totalEmployerPf = Math.round(basicSalary * erRate);
+          epsShare = Math.round(basicSalary * 0.0833);
+          epfShare = Math.max(0, totalEmployerPf - epsShare);
+          edliAdminShare = Math.round(basicSalary * 0.01);
         }
       }
 
@@ -113,7 +118,7 @@ export const EmployerPFView: React.FC = () => {
         monthlyCtc,
         basicSalary,
         grossSalary,
-        pfWageBase: Math.min(basicSalary, 15000),
+        pfWageBase: basicSalary >= 25000 ? 25000 : basicSalary,
         isEmployeePfApplicable,
         employeePf,
         employeePfType,
@@ -183,11 +188,11 @@ export const EmployerPFView: React.FC = () => {
   const handleOpenQuickPf = (r: any) => {
     setQuickPfRecord(r);
     setQuickEeApplicable(r.isEmployeePfApplicable);
-    setQuickEePfType(r.employeePfType || 'amount');
-    setQuickEePfVal(r.employeePfVal ?? 1800);
+    setQuickEePfType(r.employeePfType || (r.basicSalary >= 25000 ? 'amount' : 'percentage'));
+    setQuickEePfVal(r.employeePfVal ?? (r.basicSalary >= 25000 ? 3000 : 12));
     setQuickErApplicable(r.isEmployerPfApplicable);
-    setQuickErPfType(r.employerPfType || 'amount');
-    setQuickErPfVal(r.employerPfVal ?? 1800);
+    setQuickErPfType(r.employerPfType || (r.basicSalary >= 25000 ? 'amount' : 'percentage'));
+    setQuickErPfVal(r.employerPfVal ?? (r.basicSalary >= 25000 ? 3250 : 13));
     setQuickKeepCtcConstant(true);
   };
 
@@ -197,8 +202,9 @@ export const EmployerPFView: React.FC = () => {
     if (quickEePfType === 'amount') {
       return Math.round(Number(quickEePfVal) || 0);
     }
-    const pfWage = Math.min(quickPfRecord?.basicSalary || 15000, 15000);
-    return Math.round(pfWage * ((Number(quickEePfVal) || 0) / 100));
+    const basic = quickPfRecord?.basicSalary || 0;
+    if (basic >= 25000) return 3000;
+    return Math.round(basic * ((Number(quickEePfVal) || 12) / 100));
   }, [quickEeApplicable, quickEePfType, quickEePfVal, quickPfRecord]);
 
   const calculatedQuickErPf = useMemo(() => {
@@ -206,8 +212,9 @@ export const EmployerPFView: React.FC = () => {
     if (quickErPfType === 'amount') {
       return Math.round(Number(quickErPfVal) || 0);
     }
-    const pfWage = Math.min(quickPfRecord?.basicSalary || 15000, 15000);
-    return Math.round(pfWage * ((Number(quickErPfVal) || 0) / 100));
+    const basic = quickPfRecord?.basicSalary || 0;
+    if (basic >= 25000) return 3250;
+    return Math.round(basic * ((Number(quickErPfVal) || 13) / 100));
   }, [quickErApplicable, quickErPfType, quickErPfVal, quickPfRecord]);
 
   const calculatedQuickEps = useMemo(() => {
@@ -236,8 +243,8 @@ export const EmployerPFView: React.FC = () => {
       const newAnnualCtc = struct?.ctc || (currentGross * 12);
       const newMonthlyCtc = Math.round(newAnnualCtc / 12);
 
-      const newBasic = struct?.basicSalary || Math.round(currentGross * 0.5);
-      const newHra = struct?.hra || Math.round(currentGross * 0.25);
+      const newBasic = struct?.basicSalary || Math.round(currentGross * 0.6);
+      const newHra = struct?.hra || Math.round(newBasic * 0.4);
       const newConveyance = struct?.conveyance ?? 1600;
       const newSpecialAllowance = struct?.specialAllowance ?? Math.max(0, currentGross - newBasic - newHra - newConveyance);
 
@@ -839,10 +846,10 @@ export const EmployerPFView: React.FC = () => {
                       <span className="block text-[10px] font-bold text-slate-500 mb-1">Quick Presets:</span>
                       <div className="flex flex-wrap gap-1.5">
                         {[
-                          { label: '₹1,800 (12% Cap)', val: 1800, type: 'amount' },
+                          { label: '₹3,000 (Basic ≥25k)', val: 3000, type: 'amount' },
+                          { label: '12% (Basic <25k)', val: 12, type: 'percentage' },
+                          { label: '₹1,800', val: 1800, type: 'amount' },
                           { label: '₹2,500', val: 2500, type: 'amount' },
-                          { label: '₹3,000', val: 3000, type: 'amount' },
-                          { label: '12%', val: 12, type: 'percentage' },
                         ].map((chip) => (
                           <button
                             key={chip.label}
@@ -949,10 +956,10 @@ export const EmployerPFView: React.FC = () => {
                       <span className="block text-[10px] font-bold text-slate-500 mb-1">Quick Presets:</span>
                       <div className="flex flex-wrap gap-1.5">
                         {[
-                          { label: '₹1,800 (12% Cap)', val: 1800, type: 'amount' },
-                          { label: '₹1,250 (EPS Cap)', val: 1250, type: 'amount' },
-                          { label: '₹2,500', val: 2500, type: 'amount' },
+                          { label: '₹3,250 (Basic ≥25k)', val: 3250, type: 'amount' },
+                          { label: '13% (Basic <25k)', val: 13, type: 'percentage' },
                           { label: '₹3,000', val: 3000, type: 'amount' },
+                          { label: '₹1,800', val: 1800, type: 'amount' },
                         ].map((chip) => (
                           <button
                             key={chip.label}

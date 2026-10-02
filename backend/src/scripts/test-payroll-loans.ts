@@ -77,7 +77,7 @@ async function main() {
   console.log('\n--- 📋 SALARY & DEDUCTIONS BREAKDOWN ---');
   console.log(`Employee:              ${employee.user.name}`);
   console.log(`Gross Salary:          ₹${payslip.grossSalary.toLocaleString('en-IN')}`);
-  console.log(`  - Basic (50%):       ₹${payslip.basicSalary.toLocaleString('en-IN')}`);
+  console.log(`  - Basic (60%):       ₹${payslip.basicSalary.toLocaleString('en-IN')}`);
   console.log(`  - HRA (25%):         ₹${payslip.hra.toLocaleString('en-IN')}`);
   console.log(`  - Special Allowance: ₹${payslip.specialAllowance.toLocaleString('en-IN')}`);
   console.log('-------------------------------------------');

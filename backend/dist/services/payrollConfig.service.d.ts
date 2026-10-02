@@ -35,9 +35,17 @@ export declare class PayrollConfigService {
      */
     static updateConfig(partial: Partial<StatutoryConfig>): StatutoryConfig;
     /**
-     * Calculate Provident Fund (PF) with statutory rules & wage ceiling
+     * Calculate Provident Fund (PF):
+     * - Basic >= 25,000: fixed ₹3,000
+     * - Basic < 25,000: 12% of Basic
      */
     static calculatePF(basicSalary: number, isApplicable?: boolean): number;
+    /**
+     * Calculate Employer Provident Fund (ER PF):
+     * - Basic >= 25,000: fixed ₹3,250
+     * - Basic < 25,000: 13% of Basic
+     */
+    static calculateEmployerPF(basicSalary: number, isApplicable?: boolean): number;
     /**
      * Calculate ESIC with statutory wage ceiling eligibility
      */
@@ -47,7 +55,7 @@ export declare class PayrollConfigService {
      */
     static calculatePT(grossSalary: number, isApplicable?: boolean): number;
     /**
-     * Calculate Diwali / Festive Bonus monthly savings deduction
+     * Calculate Diwali / Festive Bonus monthly savings deduction (8.33% of Basic Salary)
      */
     static calculateDiwaliBonusDeduction(basicSalary: number, customPercent?: number, fixedCut?: number): number;
 }

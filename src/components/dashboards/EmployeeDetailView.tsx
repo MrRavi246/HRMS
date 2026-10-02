@@ -1024,7 +1024,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 </div>
                 <div className="p-4 space-y-3 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-secondaryText">Basic Salary (50%):</span>
+                    <span className="text-secondaryText">Basic Salary (60%):</span>
                     <span className="font-bold text-primaryText">₹{details.basicSalary.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between">

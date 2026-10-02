@@ -189,17 +189,19 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     grossSalary += (seed % 10) * 1000;
   }
 
-  let basicSalary = raw.basicSalary !== undefined ? raw.basicSalary : Math.round(grossSalary * 0.5);
+  let basicSalary = raw.basicSalary !== undefined ? raw.basicSalary : Math.round(grossSalary * 0.6);
   let hra = raw.hra !== undefined ? raw.hra : Math.round(basicSalary * 0.4);
   let conveyance = 0;
   let specialAllowance = raw.specialAllowance !== undefined ? raw.specialAllowance : Math.max(0, grossSalary - basicSalary - hra - conveyance);
   let annualCtc = raw.annualCtc || grossSalary * 12;
 
-  // Statutory Calculations
+  // Statutory Calculations (Basic >= 25,000: fixed ₹3,000 EE & ₹3,250 ER; Basic < 25,000: 12% EE & 13% ER; Diwali: 8.33% Basic)
   let pfApplicable = raw.pfDeduction !== undefined ? raw.pfDeduction > 0 : true;
-  let pfType = 'amount';
-  let pfValue = raw.pfDeduction !== undefined ? raw.pfDeduction : (pfApplicable ? Math.round(basicSalary * 0.12) : 0);
-  let pfDeduction = pfValue;
+  let pfType = basicSalary >= 25000 ? 'amount' : 'percentage';
+  let pfValue = raw.pfDeduction !== undefined ? raw.pfDeduction : (basicSalary >= 25000 ? 3000 : 12);
+  let pfDeduction = raw.pfDeduction !== undefined
+    ? raw.pfDeduction
+    : (pfApplicable ? (basicSalary >= 25000 ? 3000 : Math.round(basicSalary * 0.12)) : 0);
   let esicApplicable = raw.esicDeduction !== undefined ? raw.esicDeduction > 0 : (grossSalary <= 21000);
   let esicDeduction = raw.esicDeduction !== undefined ? raw.esicDeduction : (esicApplicable ? Math.round(grossSalary * 0.0075) : 0);
   let ptApplicable = raw.ptDeduction !== undefined ? raw.ptDeduction > 0 : (grossSalary >= 12000);
@@ -210,9 +212,9 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   let diwaliBonusSavings = Math.round(basicSalary * 0.0833);
 
   let employerPfApplicable = true;
-  let employerPfType = 'percentage';
-  let employerPfValue = 12.0;
-  let employerPfContribution = Math.round(Math.min(basicSalary, 15000) * 0.12);
+  let employerPfType = basicSalary >= 25000 ? 'amount' : 'percentage';
+  let employerPfValue = basicSalary >= 25000 ? 3250 : 13.0;
+  let employerPfContribution = basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13);
 
   let gratuityApplicable = false;
   let gratuityType = 'percentage';
@@ -223,19 +225,21 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   const struct = emp?.salaryStructure;
   if (struct) {
     grossSalary = struct.grossSalary || grossSalary;
-    basicSalary = struct.basicSalary || Math.round(grossSalary * 0.5);
+    basicSalary = struct.basicSalary || Math.round(grossSalary * 0.6);
     hra = struct.hra || Math.round(basicSalary * 0.4);
     conveyance = struct.conveyance ?? 1600;
     specialAllowance = struct.specialAllowance ?? Math.max(0, grossSalary - basicSalary - hra - conveyance);
 
     pfApplicable = struct.pfApplicable ?? true;
-    pfType = struct.pfType || 'percentage';
-    pfValue = struct.pfValue ?? 12;
+    pfType = struct.pfType || (basicSalary >= 25000 ? 'amount' : 'percentage');
+    pfValue = struct.pfValue ?? (basicSalary >= 25000 ? 3000 : 12);
     if (pfApplicable) {
       if (pfType === 'amount') {
         pfDeduction = Math.round(pfValue || 0);
+      } else if (basicSalary >= 25000) {
+        pfDeduction = 3000;
       } else {
-        pfDeduction = Math.round(Math.min(basicSalary, 15000) * (pfValue / 100));
+        pfDeduction = Math.round(basicSalary * ((pfValue || 12) / 100));
       }
     } else {
       pfDeduction = 0;
@@ -246,13 +250,15 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     ptDeduction = ptApplicable ? ptAmount : 0;
 
     employerPfApplicable = struct.employerPfApplicable ?? true;
-    employerPfType = struct.employerPfType || 'percentage';
-    employerPfValue = struct.employerPfValue ?? 12.0;
+    employerPfType = struct.employerPfType || (basicSalary >= 25000 ? 'amount' : 'percentage');
+    employerPfValue = struct.employerPfValue ?? (basicSalary >= 25000 ? 3250 : 13.0);
     if (employerPfApplicable) {
       if (employerPfType === 'amount') {
         employerPfContribution = Math.round(employerPfValue || 0);
+      } else if (basicSalary >= 25000) {
+        employerPfContribution = 3250;
       } else {
-        employerPfContribution = Math.round(Math.min(basicSalary, 15000) * (employerPfValue / 100));
+        employerPfContribution = Math.round(basicSalary * ((employerPfValue || 13) / 100));
       }
     } else {
       employerPfContribution = 0;
@@ -277,7 +283,7 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
       if (diwaliBonusType === 'amount') {
         diwaliBonusSavings = Math.round(diwaliBonusValue || 0);
       } else {
-        diwaliBonusSavings = Math.round(basicSalary * (diwaliBonusValue / 100));
+        diwaliBonusSavings = Math.round(basicSalary * ((diwaliBonusValue || 8.33) / 100));
       }
     } else {
       diwaliBonusSavings = 0;

@@ -196,9 +196,9 @@ async function main() {
     // Seed salary structure if present in record
     const ctcPA = Number(empData.ctcPA || 0);
     const grossSalary = Number(empData.grossSalary || 0);
-    const basicSalary = empData.basic !== undefined ? Number(empData.basic) : Math.round(grossSalary * 0.5);
-    const hra = empData.hra !== undefined ? Number(empData.hra) : Math.round(grossSalary * 0.25);
-    const specialAllowance = empData.otherAllowance !== undefined ? Number(empData.otherAllowance) : Math.round(grossSalary * 0.25);
+    const basicSalary = empData.basic !== undefined ? Number(empData.basic) : Math.round(grossSalary * 0.6);
+    const hra = empData.hra !== undefined ? Number(empData.hra) : Math.round(grossSalary * 0.20);
+    const specialAllowance = empData.otherAllowance !== undefined ? Number(empData.otherAllowance) : Math.max(0, grossSalary - basicSalary - hra);
 
     await prisma.salaryStructure.create({
       data: {
