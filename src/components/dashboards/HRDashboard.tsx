@@ -149,8 +149,37 @@ export const HRDashboard: React.FC = () => {
   const distinctBranches = Array.from(new Set(allEmployees.map((e) => e.branch).filter(Boolean)));
   const branchCountDisplay = distinctBranches.length > 0 ? distinctBranches.length : 6;
 
-  // On-Duty Attendance Rate Today (100% dynamic from dbAttendanceStats or attendanceList)
-  const presentCount = dbAttendanceStats?.workingEmployeesCount ?? attendanceList.filter((a) => a.status === 'present' || a.status === 'late').length;
+  // Today's Date in IST
+  const todayStr = useMemo(
+    () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
+    []
+  );
+
+  const getLogDateStr = (dateVal: any): string => {
+    if (!dateVal) return '';
+    if (typeof dateVal === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}/.test(dateVal)) {
+        return dateVal.substring(0, 10);
+      }
+      const d = new Date(dateVal);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      }
+    } else if (dateVal instanceof Date && !isNaN(dateVal.getTime())) {
+      return dateVal.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    }
+    return '';
+  };
+
+  const todayAttendanceList = useMemo(() => {
+    return (attendanceList || []).filter((a: any) => {
+      const d = getLogDateStr(a.date || a.punchDate || a.createdAt);
+      return d === todayStr;
+    });
+  }, [attendanceList, todayStr]);
+
+  // On-Duty Attendance Rate Today (100% dynamic from dbAttendanceStats or dailyWorkforceMetrics)
+  const presentCount = dbAttendanceStats?.workingEmployeesCount ?? dailyWorkforceMetrics.workingEmployeesCount;
   const onDutyRate = totalStaffCount > 0
     ? Math.round((presentCount / totalStaffCount) * 100)
     : 0;
@@ -169,7 +198,6 @@ export const HRDashboard: React.FC = () => {
     : '98.6';
 
   // DAR (Daily Activity Reports) Tracking for Today
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const todaySubmittedDARs = useMemo(() => {
     return (dailyActivityReports || []).filter((r) => (r.reportDate || r.date) === todayStr);
   }, [dailyActivityReports, todayStr]);
@@ -291,7 +319,7 @@ export const HRDashboard: React.FC = () => {
     };
 
     let maxTraffic = 0;
-    attendanceList.forEach((att: any) => {
+    todayAttendanceList.forEach((att: any) => {
       const inMins = parseTimeToMins(att.punchIn);
       const outMins = parseTimeToMins(att.punchOut);
 
@@ -318,19 +346,14 @@ export const HRDashboard: React.FC = () => {
       if (total > maxTraffic) maxTraffic = total;
     });
 
-    // If no punches at all yet, show calibrated shift curve baseline
+    // If no punches recorded yet today, show 0 for all time slots
     if (maxTraffic === 0) {
-      return [
-        { time: '08:30', in: 6, out: 0, peak: false },
-        { time: '09:00', in: 42, out: 0, peak: true },
-        { time: '09:30', in: 54, out: 1, peak: true },
-        { time: '10:00', in: 4, out: 0, peak: false },
-        { time: '13:00', in: 2, out: 8, peak: false },
-        { time: '15:00', in: 1, out: 2, peak: false },
-        { time: '18:00', in: 0, out: 18, peak: false },
-        { time: '18:30', in: 0, out: 72, peak: true },
-        { time: '19:00', in: 0, out: 16, peak: false },
-      ];
+      return slots.map((s) => ({
+        time: s.time,
+        in: 0,
+        out: 0,
+        peak: false,
+      }));
     }
 
     return slots.map((s) => ({
@@ -339,11 +362,11 @@ export const HRDashboard: React.FC = () => {
       out: s.out,
       peak: maxTraffic > 0 && (s.in + s.out) === maxTraffic,
     }));
-  }, [attendanceList]);
+  }, [todayAttendanceList]);
 
-  // Real Recent Live Attendance Logs
+  // Real Recent Live Attendance Logs for Today
   const recentLogs = useMemo(() => {
-    return (attendanceList.length > 0 ? attendanceList : [])
+    return (todayAttendanceList.length > 0 ? todayAttendanceList : [])
       .filter((log: any) => log.punchIn && log.punchIn !== '--:--' && log.status !== 'absent')
       .slice(0, 5)
       .map((log: any) => {
@@ -368,7 +391,7 @@ export const HRDashboard: React.FC = () => {
           statusType: isLate ? 'late' : 'present',
         };
       });
-  }, [attendanceList, allEmployees]);
+  }, [todayAttendanceList, allEmployees]);
 
   // Real Pending Approvals Queue
   const pendingHrLeaves = leaveList.filter(

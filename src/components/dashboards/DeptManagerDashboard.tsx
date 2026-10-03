@@ -52,21 +52,49 @@ export const DeptManagerDashboard: React.FC = () => {
     return calculateDailyWorkforceMetrics(squadEmployees, attendanceRecords, null, leaveRequests);
   }, [squadEmployees, attendanceRecords, leaveRequests]);
 
-  const todayStr = new Date().toISOString().split('T')[0];
-  const squadAttendance = squadEmployees.map((member, idx) => {
+  const todayStr = useMemo(() => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), []);
+
+  const getLogDateStr = (dateVal: any): string => {
+    if (!dateVal) return '';
+    if (typeof dateVal === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}/.test(dateVal)) {
+        return dateVal.substring(0, 10);
+      }
+      const d = new Date(dateVal);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      }
+    } else if (dateVal instanceof Date && !isNaN(dateVal.getTime())) {
+      return dateVal.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    }
+    return '';
+  };
+
+  const squadAttendance = squadEmployees.map((member) => {
     const onLeave = leaveRequests.some(
       (l) =>
-        (l.employeeId === member.employee_code || l.employeeName === member.name) &&
+        (l.employeeId === member.employee_code || l.employeeId === member.id || l.employeeName === member.name) &&
         l.status === 'approved' &&
         ((l.startDate <= todayStr && l.endDate >= todayStr) || l.appliedOn === todayStr)
     );
 
-    const attRecord = attendanceRecords[idx % (attendanceRecords.length || 1)];
+    const attRecord = attendanceRecords.find((a: any) => {
+      const matchEmp = a.employeeId === member.id || a.employeeCode === member.employee_code || (a.employeeName && a.employeeName.toLowerCase() === member.name.toLowerCase());
+      if (!matchEmp) return false;
+      const d = getLogDateStr(a.date || a.punchDate || a.createdAt);
+      return !d || d === todayStr;
+    });
 
-    const status = onLeave ? 'On Leave' : (idx % 8 === 7 ? 'Remote WFH' : 'In Office');
-    const checkIn = onLeave
-      ? 'On Approved Leave'
-      : (attRecord?.punchIn || (idx % 2 === 0 ? '09:24 AM' : '09:31 AM'));
+    let status = 'Absent';
+    let checkIn = '--:--';
+
+    if (onLeave) {
+      status = 'On Leave';
+      checkIn = 'On Approved Leave';
+    } else if (attRecord && attRecord.status !== 'absent') {
+      status = attRecord.status === 'late' ? 'Late' : 'In Office';
+      checkIn = attRecord.punchIn || '--:--';
+    }
 
     return {
       id: member.id || `sq-${member.employee_code}`,
@@ -81,11 +109,11 @@ export const DeptManagerDashboard: React.FC = () => {
     };
   });
 
-  const inOfficeCount = squadAttendance.filter((s) => s.status === 'In Office').length;
+  const inOfficeCount = squadAttendance.filter((s) => s.status === 'In Office' || s.status === 'Late').length;
   const remoteCount = squadAttendance.filter((s) => s.status === 'Remote WFH').length;
   const onLeaveCount = squadAttendance.filter((s) => s.status === 'On Leave').length;
   const totalSquad = squadAttendance.length;
-  const activePercent = totalSquad > 0 ? Math.round(((inOfficeCount + remoteCount) / totalSquad) * 100) : 100;
+  const activePercent = totalSquad > 0 ? Math.round(((inOfficeCount + remoteCount) / totalSquad) * 100) : 0;
 
   const pendingSquadLeaves = leaveRequests.filter((l) => {
     const isPending = l.status === 'pending_manager' || l.status === 'pending';

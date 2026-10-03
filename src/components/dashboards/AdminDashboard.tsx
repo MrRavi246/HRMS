@@ -280,9 +280,9 @@ export const AdminDashboard: React.FC = () => {
     return calculateDailyWorkforceMetrics(baseEmployees, liveAttendanceList, dbAttendanceStats, leaveList);
   }, [baseEmployees, liveAttendanceList, dbAttendanceStats, leaveList]);
 
-  const presentCount = dbAttendanceStats?.presentCount ?? liveAttendanceList.filter((r) => r.status === 'present').length;
-  const lateCount = dbAttendanceStats?.lateCount ?? liveAttendanceList.filter((r) => r.status === 'late').length;
-  const workingCount = dbAttendanceStats?.workingEmployeesCount ?? (presentCount + lateCount);
+  const presentCount = dbAttendanceStats?.presentCount ?? dailyWorkforceMetrics.presentEmployees;
+  const lateCount = dbAttendanceStats?.lateCount ?? dailyWorkforceMetrics.lateEmployees;
+  const workingCount = dbAttendanceStats?.workingEmployeesCount ?? dailyWorkforceMetrics.workingEmployeesCount;
   const totalStaff = baseEmployees.length || 107;
   const attendancePercent = totalStaff > 0 ? Math.round((workingCount / Math.max(totalStaff, 1)) * 100) : 0;
   const activeDeptCount = departments.filter((d) => d !== 'all').length;
