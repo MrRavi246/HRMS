@@ -64,8 +64,8 @@ export class DocumentController {
       res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(doc.fileName)}"`);
       return res.sendFile(fullPath);
     } catch (error: any) {
-      if (error.message === 'DOCUMENT_NOT_FOUND') {
-        return sendError(res, 'Document not found', 404);
+      if (error.message === 'DOCUMENT_NOT_FOUND' || error.message === 'FILE_NOT_FOUND_ON_DISK') {
+        return sendError(res, error.message === 'FILE_NOT_FOUND_ON_DISK' ? 'Document file missing on disk' : 'Document not found', 404);
       }
       return sendError(res, 'Failed to download document', 500, error.message);
     }
@@ -90,8 +90,8 @@ export class DocumentController {
       res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(doc.fileName)}"`);
       return res.sendFile(fullPath);
     } catch (error: any) {
-      if (error.message === 'DOCUMENT_NOT_FOUND') {
-        return sendError(res, 'Document not found', 404);
+      if (error.message === 'DOCUMENT_NOT_FOUND' || error.message === 'FILE_NOT_FOUND_ON_DISK') {
+        return sendError(res, error.message === 'FILE_NOT_FOUND_ON_DISK' ? 'Document file missing on disk' : 'Document not found', 404);
       }
       return sendError(res, 'Failed to view document', 500, error.message);
     }

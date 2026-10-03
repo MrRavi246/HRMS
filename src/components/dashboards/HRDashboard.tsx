@@ -58,6 +58,7 @@ import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { HRWorkforceAnalytics } from './HRWorkforceAnalytics';
 import { PersonalTodoList } from '../common/PersonalTodoList';
 import { ExpenseProofModal } from '../modals/ExpenseProofModal';
+import { getBackendMediaUrl } from '../../services/api';
 
 
 export const HRDashboard: React.FC = () => {
@@ -1276,13 +1277,16 @@ export const HRDashboard: React.FC = () => {
                           title="Click to view uploaded proof"
                         >
                           <img
-                            src={exp.receiptUrl}
+                            src={getBackendMediaUrl(exp.receiptUrl)}
                             alt="Receipt"
                             className="w-full h-full object-cover group-hover/thumb:scale-110 transition-transform"
                             onError={(e) => {
                               (e.target as HTMLElement).style.display = 'none';
                             }}
                           />
+                          <div className="absolute inset-0 flex items-center justify-center text-slate-400 -z-10">
+                            <Receipt className="w-4 h-4" />
+                          </div>
                           <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center text-white transition-opacity">
                             <Eye className="w-3.5 h-3.5" />
                           </div>

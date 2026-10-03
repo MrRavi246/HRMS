@@ -1,10 +1,57 @@
 import axios from 'axios';
 import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem } from '../types/hrms';
 
-// In production, default to relative '/api/v1' to work seamlessly across domains (e.g. https://cmkhr.com)
+// Resolve base API URL: prioritize environment variable, otherwise auto-target live backend on cmkhr.com
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5001/api/v1');
+  (typeof window !== 'undefined' && (window.location.hostname === 'cmkhr.com' || window.location.hostname === 'www.cmkhr.com')
+    ? 'https://api.cmkhr.com/api/v1'
+    : import.meta.env.PROD ? '/api/v1' : 'http://localhost:5001/api/v1');
+
+/**
+ * Resolves any backend media, upload, or document URL to an absolute URL with authentication token attached
+ */
+export const getBackendMediaUrl = (pathOrUrl?: string | null): string => {
+  if (!pathOrUrl) return '';
+  if (pathOrUrl.startsWith('data:') || pathOrUrl.startsWith('blob:')) return pathOrUrl;
+
+  const token = typeof localStorage !== 'undefined' ? (localStorage.getItem('hrms_auth_token') || '') : '';
+  const tokenQuery = token ? `token=${encodeURIComponent(token)}` : '';
+
+  // Determine backend base origin
+  let backendOrigin = '';
+  if (API_BASE_URL.startsWith('http')) {
+    try {
+      const parsed = new URL(API_BASE_URL);
+      backendOrigin = parsed.origin;
+    } catch {
+      backendOrigin = '';
+    }
+  } else if (typeof window !== 'undefined') {
+    if (window.location.hostname === 'cmkhr.com' || window.location.hostname === 'www.cmkhr.com') {
+      backendOrigin = 'https://api.cmkhr.com';
+    } else {
+      backendOrigin = window.location.origin;
+    }
+  }
+
+  let finalUrl = pathOrUrl;
+  if (pathOrUrl.startsWith('/api/v1/')) {
+    finalUrl = `${backendOrigin}${pathOrUrl}`;
+  } else if (pathOrUrl.startsWith('/uploads/')) {
+    finalUrl = `${backendOrigin}${pathOrUrl}`;
+  } else if (!pathOrUrl.startsWith('http')) {
+    finalUrl = `${backendOrigin}/${pathOrUrl.replace(/^\/+/, '')}`;
+  }
+
+  // Attach token if routing through authenticated document download/view endpoint
+  if (tokenQuery && finalUrl.includes('/api/v1/documents/') && !finalUrl.includes('token=')) {
+    const separator = finalUrl.includes('?') ? '&' : '?';
+    finalUrl = `${finalUrl}${separator}${tokenQuery}`;
+  }
+
+  return finalUrl;
+};
 
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
 const api = axios.create({
@@ -722,11 +769,11 @@ export const documentService = {
   },
 
   getDownloadUrl(id: string): string {
-    return `${API_BASE_URL}/documents/${id}/download`;
+    return getBackendMediaUrl(`/api/v1/documents/${id}/download`);
   },
 
   getViewUrl(id: string): string {
-    return `${API_BASE_URL}/documents/${id}/view`;
+    return getBackendMediaUrl(`/api/v1/documents/${id}/view`);
   },
 };
 

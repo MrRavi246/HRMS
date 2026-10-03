@@ -62,6 +62,7 @@ import {
   payrollService,
   loanService,
   employeeMasterService,
+  getBackendMediaUrl,
 } from '../../services/api';
 import { EmployeeMasterData, ExpenseClaim } from '../../types/hrms';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
@@ -1942,13 +1943,16 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                           title="Click to view attached proof document"
                         >
                           <img
-                            src={exp.receiptUrl}
+                            src={getBackendMediaUrl(exp.receiptUrl)}
                             alt="Receipt proof"
                             className="w-full h-full object-cover transition-transform group-hover/thumb:scale-110"
                             onError={(e) => {
                               (e.target as HTMLElement).style.display = 'none';
                             }}
                           />
+                          <div className="absolute inset-0 flex items-center justify-center text-slate-400 -z-10">
+                            <Receipt className="w-5 h-5" />
+                          </div>
                           <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center text-white">
                             <Eye className="w-3.5 h-3.5" />
                           </div>

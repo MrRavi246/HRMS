@@ -1779,12 +1779,21 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                         className="relative h-36 bg-slate-100 flex items-center justify-center cursor-pointer overflow-hidden border-b border-slate-100"
                       >
                         {isImg ? (
-                          <img
-                            src={viewUrl}
-                            alt={doc.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            loading="lazy"
-                          />
+                          <>
+                            <img
+                              src={viewUrl}
+                              alt={doc.name || doc.title || 'Document Proof'}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              loading="lazy"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                            <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-slate-400 -z-10">
+                              <FileCheck className="w-8 h-8 mb-1 text-slate-300" />
+                              <span className="text-[10px] font-bold text-slate-400 tracking-wider">PROOF FILE</span>
+                            </div>
+                          </>
                         ) : isPdf ? (
                           <div className="flex flex-col items-center justify-center p-4 text-rose-600">
                             <FileText className="w-10 h-10 mb-1" />
@@ -2853,8 +2862,11 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 >
                   <img
                     src={documentService.getViewUrl(viewingDoc.id)}
-                    alt={viewingDoc.name}
+                    alt={viewingDoc.name || viewingDoc.title || 'Document preview'}
                     className="max-w-[75vw] max-h-[65vh] object-contain rounded-lg shadow-2xl pointer-events-none"
+                    onError={(e) => {
+                      (e.target as HTMLElement).style.display = 'none';
+                    }}
                   />
                 </div>
               ) : viewingDoc.mimeType?.includes('pdf') || viewingDoc.filePath?.endsWith('.pdf') ? (
