@@ -49,7 +49,7 @@ export class DocumentController {
       const companyId = req.user!.companyId;
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
-      const { doc, fullPath } = await DocumentService.getDocumentForDownload(companyId, id);
+      const { doc, fullPath, isFallback } = await DocumentService.getDocumentForDownload(companyId, id);
 
       // Ownership enforcement: regular employees cannot download other employees' confidential documents
       const isElevated = req.user!.role === 'super_admin' || req.user!.role === 'hr_manager';
@@ -60,10 +60,17 @@ export class DocumentController {
         return sendForbidden(res, 'Access denied: You are not authorized to download this document');
       }
 
-      res.setHeader('Content-Type', doc.fileType);
-      res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(doc.fileName)}"`);
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('Content-Type', isFallback ? 'image/svg+xml' : doc.fileType);
+
+      const isInline = req.query.inline === 'true' || req.headers.accept?.includes('image/');
+      const disposition = isInline ? 'inline' : 'attachment';
+      const downloadFileName = isFallback ? `archived-${doc.fileName || 'voucher'}.svg` : doc.fileName;
+      res.setHeader('Content-Disposition', `${disposition}; filename="${encodeURIComponent(downloadFileName)}"`);
+
       return res.sendFile(fullPath);
     } catch (error: any) {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       if (error.message === 'DOCUMENT_NOT_FOUND' || error.message === 'FILE_NOT_FOUND_ON_DISK') {
         return sendError(res, error.message === 'FILE_NOT_FOUND_ON_DISK' ? 'Document file missing on disk' : 'Document not found', 404);
       }
@@ -76,7 +83,7 @@ export class DocumentController {
       const companyId = req.user!.companyId;
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
-      const { doc, fullPath } = await DocumentService.getDocumentForDownload(companyId, id);
+      const { doc, fullPath, isFallback } = await DocumentService.getDocumentForDownload(companyId, id);
 
       const isElevated = req.user!.role === 'super_admin' || req.user!.role === 'hr_manager';
       const isOwner = doc.employeeId === req.user!.employee?.id;
@@ -86,10 +93,12 @@ export class DocumentController {
         return sendForbidden(res, 'Access denied: You are not authorized to view this document');
       }
 
-      res.setHeader('Content-Type', doc.fileType);
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('Content-Type', isFallback ? 'image/svg+xml' : doc.fileType);
       res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(doc.fileName)}"`);
       return res.sendFile(fullPath);
     } catch (error: any) {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       if (error.message === 'DOCUMENT_NOT_FOUND' || error.message === 'FILE_NOT_FOUND_ON_DISK') {
         return sendError(res, error.message === 'FILE_NOT_FOUND_ON_DISK' ? 'Document file missing on disk' : 'Document not found', 404);
       }

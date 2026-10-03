@@ -44,6 +44,11 @@ export const getBackendMediaUrl = (pathOrUrl?: string | null): string => {
     finalUrl = `${backendOrigin}/${pathOrUrl.replace(/^\/+/, '')}`;
   }
 
+  // If a document download URL is passed for media/image preview rendering, route to /view for inline display
+  if (finalUrl.includes('/api/v1/documents/') && finalUrl.includes('/download')) {
+    finalUrl = finalUrl.replace('/download', '/view');
+  }
+
   // Attach token if routing through authenticated document download/view endpoint
   if (tokenQuery && finalUrl.includes('/api/v1/documents/') && !finalUrl.includes('token=')) {
     const separator = finalUrl.includes('?') ? '&' : '?';

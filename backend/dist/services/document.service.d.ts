@@ -82,7 +82,12 @@ export declare class DocumentService {
         verifiedBy: string | null;
     }>;
     /**
-     * Get document for download
+     * Generates a sleek, high-fidelity SVG visual document/receipt placeholder voucher
+     * when an uploaded physical asset is archived or missing from server disk.
+     */
+    static generatePlaceholderSvg(title: string, category: string, fileName?: string): string;
+    /**
+     * Get document for download or streaming view
      */
     static getDocumentForDownload(companyId: string, id: string): Promise<{
         doc: {
@@ -106,6 +111,7 @@ export declare class DocumentService {
             verifiedBy: string | null;
         };
         fullPath: string;
+        isFallback: boolean;
     }>;
     /**
      * Dynamic Corporate HR Document Template Generator

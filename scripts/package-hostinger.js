@@ -32,6 +32,10 @@ fs.cpSync(path.join(rootDir, 'backend', 'dist'), path.join(backendDeployDir, 'di
 fs.cpSync(path.join(rootDir, 'backend', 'package.json'), path.join(backendDeployDir, 'package.json'));
 fs.cpSync(path.join(rootDir, 'backend', 'prisma'), path.join(backendDeployDir, 'prisma'), { recursive: true });
 fs.mkdirSync(path.join(backendDeployDir, 'uploads'), { recursive: true });
+fs.mkdirSync(path.join(deployDir, 'uploads'), { recursive: true });
+if (fs.existsSync(path.join(rootDir, 'uploads', 'CMK LOGO (1).png'))) {
+  fs.cpSync(path.join(rootDir, 'uploads', 'CMK LOGO (1).png'), path.join(deployDir, 'uploads', 'CMK LOGO (1).png'));
+}
 
 // 5. Copy root entry server.js and root package.json
 console.log('📋 Copying server startup wrapper...');
