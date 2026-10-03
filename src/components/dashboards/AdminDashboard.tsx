@@ -42,6 +42,16 @@ import { Badge } from '../common/Badge';
 import { employeeService, BackendEmployee } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  useAttendanceQuery,
+  useAttendanceStatsQuery,
+  useLeaveRequestsQuery,
+} from '../../hooks/useHRMSQueries';
+import { useLiveSocket } from '../../services/socket';
+import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
+import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
+
 
 import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile } from '../../utils/employeeScoping';
 
@@ -246,12 +256,37 @@ export const AdminDashboard: React.FC = () => {
     return matchesDept && matchesStatus && matchesSearch;
   });
 
-  const presentCount =
-    attendanceRecords.filter((r) => r.status === 'present').length ||
-    Math.round((baseEmployees.length || 107) * 0.95);
+  const queryClient = useQueryClient();
+  const { data: dbAttendance = [], refetch: refetchAttendance } = useAttendanceQuery();
+  const { data: dbAttendanceStats, refetch: refetchStats } = useAttendanceStatsQuery();
+  const { data: dbLeaves = [], refetch: refetchLeaves } = useLeaveRequestsQuery();
+
+  // Real-time socket punch synchronization
+  useLiveSocket((punchData) => {
+    if (punchData) {
+      refetchAttendance();
+      refetchStats();
+      refetchLeaves();
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['leaves'] });
+    }
+  });
+
+  const liveAttendanceList = dbAttendance.length > 0 ? dbAttendance : attendanceRecords;
+  const leaveList = dbLeaves.length > 0 ? dbLeaves : leaveRequests;
+
+  const dailyWorkforceMetrics = useMemo(() => {
+    return calculateDailyWorkforceMetrics(baseEmployees, liveAttendanceList, dbAttendanceStats, leaveList);
+  }, [baseEmployees, liveAttendanceList, dbAttendanceStats, leaveList]);
+
+  const presentCount = dbAttendanceStats?.presentCount ?? liveAttendanceList.filter((r) => r.status === 'present').length;
+  const lateCount = dbAttendanceStats?.lateCount ?? liveAttendanceList.filter((r) => r.status === 'late').length;
+  const workingCount = dbAttendanceStats?.workingEmployeesCount ?? (presentCount + lateCount);
   const totalStaff = baseEmployees.length || 107;
-  const attendancePercent = Math.round((presentCount / Math.max(totalStaff, 1)) * 100);
+  const attendancePercent = totalStaff > 0 ? Math.round((workingCount / Math.max(totalStaff, 1)) * 100) : 0;
   const activeDeptCount = departments.filter((d) => d !== 'all').length;
+
 
   const headerMeta = useMemo(() => {
     if (activeRole === 'super_admin' || activeRole === 'hr_manager') {
@@ -429,10 +464,10 @@ export const AdminDashboard: React.FC = () => {
         />
         <MetricCard
           title="Present Today"
-          value={`${presentCount} / ${totalStaff}`}
-          subtitle={`${attendancePercent}% attendance rate`}
+          value={`${workingCount} / ${totalStaff}`}
+          subtitle={`${attendancePercent}% attendance rate (${lateCount} late)`}
           icon={UserCheck}
-          badge="Verified"
+          badge={workingCount > 0 ? "Live Verified" : "Awaiting Punches"}
           accentColor="brand"
         />
         <MetricCard
@@ -1028,9 +1063,21 @@ export const AdminDashboard: React.FC = () => {
         </div>
       ) : (
         /* Operations & Approvals View */
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Pending Leave Requests */}
-          <Card className="lg:col-span-2">
+        <div className="space-y-6">
+          {/* Real-time Workforce Daily Attendance & Payroll Cockpit */}
+          <DailyWorkforcePayrollCards
+            metrics={dailyWorkforceMetrics}
+            scopeTitle="Enterprise Daily Attendance & That Day Payroll"
+            onViewEmployeeDetail={viewEmployeeDetail}
+            onNavigateTab={(tab) => {
+              if (tab === 'employees') setActiveSubTab('directory');
+              else setActiveTab(tab);
+            }}
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Pending Leave Requests */}
+            <Card className="lg:col-span-2">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold text-primaryText">Pending Leave Approval Queue</h3>
@@ -1152,7 +1199,9 @@ export const AdminDashboard: React.FC = () => {
             </div>
           </Card>
         </div>
+      </div>
       )}
+
 
       {/* Role & Permissions Assignment Modal */}
       <ManageUserRoleModal

@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLiveSocket } from '../services/socket';
 import { TAB_ROUTES, PATH_TO_TAB } from '../routes/AppRouter';
+
 import {
   User,
   Role,
@@ -698,9 +701,26 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [checkInTime, setCheckInTime] = useState<string | null>(null);
   const [workingSeconds, setWorkingSeconds] = useState<number>(0);
 
+  const queryClient = useQueryClient();
+
+  // Real-time live socket listener for instant attendance synchronization
+  useLiveSocket((punchData) => {
+    if (punchData) {
+      attendanceService.getAttendance().then((res) => {
+        if (res?.data && res.data.length > 0) {
+          setAttendanceRecords(res.data as any);
+        }
+      }).catch(() => {});
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-yearly-trends'] });
+    }
+  });
+
   // Data Stores
   const [employees, setEmployees] = useState<BackendEmployee[]>(MASTER_EMPLOYEES);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(initialAttendance);
+
   const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>(initialLeaveBalances);
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
   const [payslips, setPayslips] = useState<PayslipItem[]>(initialPayslips);
@@ -1156,7 +1176,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
+    rejectLeave: LeaveRequest | null;
+    exitEmployee: BackendEmployee | null;
   }>({
+
     applyLeave: false,
     regularize: null,
     claimExpense: false,
@@ -1564,7 +1587,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return prev;
       });
 
-      attendanceService.punch('out', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget).catch(() => {});
+      attendanceService.punch('out', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget)
+        .then(() => {
+          queryClient.invalidateQueries({ queryKey: ['attendance'] });
+          queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+          queryClient.invalidateQueries({ queryKey: ['attendance-yearly-trends'] });
+        })
+        .catch(() => {});
     } else {
       setIsCheckedIn(true);
       setCheckInTime(timeStr);
@@ -1597,9 +1626,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return [newRec, ...filtered];
       });
 
-      attendanceService.punch('in', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget).catch(() => {});
+      attendanceService.punch('in', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget)
+        .then(() => {
+          queryClient.invalidateQueries({ queryKey: ['attendance'] });
+          queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+          queryClient.invalidateQueries({ queryKey: ['attendance-yearly-trends'] });
+        })
+        .catch(() => {});
     }
   };
+
 
   const addLeaveRequest = (
     req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>

@@ -432,6 +432,14 @@ export const attendanceService = {
     return response.data;
   },
 
+  async getYearlyTrends(year?: number): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/attendance/yearly-trends', {
+      params: year ? { year } : undefined,
+    });
+    return response.data;
+  },
+
+
   async autoCloseDay(date?: string): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/attendance/auto-close-day', { date });
     return response.data;

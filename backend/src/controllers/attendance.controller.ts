@@ -225,6 +225,18 @@ export class AttendanceController {
     }
   }
 
+  static async getYearlyTrends(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const year = req.query.year ? Number(req.query.year) : new Date().getFullYear();
+      const trends = await AttendanceService.getYearlyTrends(companyId, year);
+      return sendSuccess(res, trends, 'Yearly attendance trends retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to fetch yearly attendance trends', 500, error.message);
+    }
+  }
+
+
   static async getMyStats(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;

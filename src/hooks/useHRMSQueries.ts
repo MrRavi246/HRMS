@@ -151,6 +151,18 @@ export const useAttendanceStatsQuery = () => {
   });
 };
 
+export const useYearlyAttendanceTrendsQuery = (year?: number) => {
+  return useQuery({
+    queryKey: ['attendance-yearly-trends', year],
+    queryFn: async () => {
+      const res = await attendanceService.getYearlyTrends(year);
+      return res.data || [];
+    },
+    staleTime: 60 * 1000,
+  });
+};
+
+
 export const usePunchMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({

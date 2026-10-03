@@ -50,8 +50,11 @@ import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { HierarchyView } from './HierarchyView';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLiveSocket } from '../../services/socket';
 
 export const SuperAdminDashboard: React.FC = () => {
+  const queryClient = useQueryClient();
   const {
     setActiveTab,
     setModalState,
@@ -63,11 +66,24 @@ export const SuperAdminDashboard: React.FC = () => {
   const { data: auditLogs = [] } = useAuditLogsQuery();
   const { data: dbDepartments = [], refetch: refetchDepts } = useDepartmentsQuery();
   const { data: dbAdminUsers = [], refetch: refetchUsers } = useAdminUsersQuery();
-  const { data: dbAttendance = [] } = useAttendanceQuery();
-  const { data: dbAttendanceStats } = useAttendanceStatsQuery();
-  const { data: dbLeaves = [] } = useLeaveRequestsQuery();
+  const { data: dbAttendance = [], refetch: refetchAttendance } = useAttendanceQuery();
+  const { data: dbAttendanceStats, refetch: refetchStats } = useAttendanceStatsQuery();
+  const { data: dbLeaves = [], refetch: refetchLeaves } = useLeaveRequestsQuery();
+
+  // Real-time socket sync
+  useLiveSocket((punchData) => {
+    if (punchData) {
+      refetchAttendance();
+      refetchStats();
+      refetchLeaves();
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['leaves'] });
+    }
+  });
 
   const leaveList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
+
 
   const dailyWorkforceMetrics = useMemo(() => {
     const roster =

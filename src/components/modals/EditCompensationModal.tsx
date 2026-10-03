@@ -691,7 +691,7 @@ export const EditCompensationModal: React.FC = () => {
                           placeholder={pfType === 'amount' ? 'e.g. 1800 or any amount' : '12'}
                           className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
                         />
-                      </div>
+                      </div> 
                     </div>
 
                     {/* Quick fill presets */}

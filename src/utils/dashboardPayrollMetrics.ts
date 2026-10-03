@@ -161,42 +161,17 @@ export function calculateDailyWorkforceMetrics(
       } else {
         status = 'present';
         punchIn = log.punchIn || '09:15 AM';
-        punchOut = log.punchOut || '06:30 PM';
-        workingHours = log.workingHours || '09h 15m';
+        punchOut = log.punchOut || 'In Office';
+        workingHours = log.workingHours || (log.punchOut ? '09h 15m' : 'Active');
       }
     } else {
-      // Deterministic fallback matching enterprise distribution
-      // ~90% present, ~3.5% late, ~3.5% on_leave, ~3% absent
-      const mod = (idx * 7 + 3) % 40;
-      if (mod === 39 || mod === 5) {
-        status = 'on_leave';
-        leaveType = idx % 2 === 0 ? 'Casual Leave (CL)' : 'Sick Leave (SL)';
-        leaveReason =
-          idx % 2 === 0
-            ? 'Family function & personal engagement'
-            : 'Medical recovery & health consultation';
-        leaveStartDate = todayStr;
-        leaveEndDate = todayStr;
-      } else if (mod === 13 || mod === 27) {
-        status = 'absent';
-        punchIn = null;
-        punchOut = null;
-        workingHours = '0 hrs';
-      } else if (mod === 8 || mod === 22) {
-        status = 'late';
-        const lateMin = 36 + (idx % 22);
-        punchIn = `09:${lateMin < 10 ? '0' + lateMin : lateMin} AM`;
-        punchOut = 'In Office';
-        workingHours = '08h 50m';
-        lateMinutes = lateMin - 30;
-      } else {
-        status = 'present';
-        const inMin = 10 + (idx % 18);
-        punchIn = `09:${inMin < 10 ? '0' + inMin : inMin} AM`;
-        punchOut = '06:30 PM';
-        workingHours = '09h 15m';
-      }
+      // Dynamic: employee has not clocked in yet today and has no approved leave
+      status = 'absent';
+      punchIn = null;
+      punchOut = null;
+      workingHours = '0 hrs';
     }
+
 
     const item: DailyEmployeeStatusItem = {
       employee: emp,

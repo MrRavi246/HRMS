@@ -7,6 +7,7 @@ export declare class AttendanceController {
     static updateRegularization(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getToday(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getStats(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static getYearlyTrends(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getMyStats(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static biometricSync(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static biometricWebhook(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;

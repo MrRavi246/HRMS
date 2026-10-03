@@ -377,4 +377,16 @@ export declare class AttendanceService {
         markedOnLeaveCount: number;
         autoClosedPunchesCount: number;
     }[]>;
+    /**
+     * Get 12-month attendance trends & overtime summary for a given year
+     */
+    static getYearlyTrends(companyId: string, year?: number): Promise<{
+        name: string;
+        monthIndex: number;
+        present: number;
+        overtime: number;
+        overtimeHours: number;
+        totalLogged: number;
+        active: boolean;
+    }[]>;
 }

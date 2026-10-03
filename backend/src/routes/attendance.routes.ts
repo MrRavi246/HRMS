@@ -18,6 +18,7 @@ router.patch('/regularize/:id', authorize(['super_admin', 'hr_manager', 'departm
 router.get('/today', AttendanceController.getToday);
 router.get('/my-stats', AttendanceController.getMyStats);
 router.get('/stats', authorize(['super_admin', 'hr_manager', 'department_manager']), AttendanceController.getStats);
+router.get('/yearly-trends', AttendanceController.getYearlyTrends);
 
 // Super Admin & HR Biometric Device Log Synchronization
 router.post('/biometric-sync', authorize(['super_admin', 'hr_manager']), AttendanceController.biometricSync);
