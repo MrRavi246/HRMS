@@ -51,7 +51,24 @@ export function calculateDailyWorkforceMetrics(
   leaveRequests: any[] = []
 ): DailyWorkforcePayrollMetrics {
   const totalEmployees = employees.length || 108;
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+  // Safe helper to extract YYYY-MM-DD in Asia/Kolkata timezone
+  const getLogDateStr = (dateVal: any): string => {
+    if (!dateVal) return '';
+    if (typeof dateVal === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}/.test(dateVal)) {
+        return dateVal.substring(0, 10);
+      }
+      const d = new Date(dateVal);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      }
+    } else if (dateVal instanceof Date && !isNaN(dateVal.getTime())) {
+      return dateVal.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    }
+    return '';
+  };
 
   // Build lookup map for approved leaves today
   const leaveMap: Record<string, any> = {};
@@ -71,10 +88,17 @@ export function calculateDailyWorkforceMetrics(
     }
   }
 
-  // Build a lookup map of attendance records for each employee
+  // Build a lookup map of attendance records for each employee ONLY FOR TODAY
   const attLogMap: Record<string, any> = {};
   if (Array.isArray(attendanceLogs) && attendanceLogs.length > 0) {
     for (const log of attendanceLogs) {
+      const rawDate = log.date || log.punchDate || log.createdAt;
+      const logDate = getLogDateStr(rawDate);
+      // Strictly ignore records from yesterday or previous dates!
+      if (logDate && logDate !== todayStr) {
+        continue;
+      }
+
       const key1 = log.employeeId || log.employee?.id;
       const key2 = log.employeeCode || log.employee?.employeeCode || log.employee_code;
       const key3 = (log.employeeName || log.name || '').toLowerCase().trim();
