@@ -154,6 +154,38 @@ class SocketManager {
     this.io.to(`company_${companyId}`).emit('attendance:stats_updated', statsData);
   }
 
+  /**
+   * Broadcast task created event to company
+   */
+  public emitTaskCreated(companyId: string, taskData: any) {
+    if (!this.io) return;
+    this.io.to(`company_${companyId}`).emit('task:created', taskData);
+  }
+
+  /**
+   * Broadcast task status change event
+   */
+  public emitTaskStatusChanged(companyId: string, taskData: any) {
+    if (!this.io) return;
+    this.io.to(`company_${companyId}`).emit('task:status_changed', taskData);
+  }
+
+  /**
+   * Broadcast task review decided event
+   */
+  public emitTaskReviewDecided(companyId: string, taskData: any) {
+    if (!this.io) return;
+    this.io.to(`company_${companyId}`).emit('task:review_decided', taskData);
+  }
+
+  /**
+   * Broadcast subtask toggle
+   */
+  public emitSubtaskToggled(companyId: string, subtaskData: any) {
+    if (!this.io) return;
+    this.io.to(`company_${companyId}`).emit('task:subtask_toggled', subtaskData);
+  }
+
   public getIO(): SocketIOServer | null {
     return this.io;
   }

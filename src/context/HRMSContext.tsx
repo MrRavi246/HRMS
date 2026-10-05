@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { TAB_ROUTES, PATH_TO_TAB } from '../routes/AppRouter';
+import { socketManager } from '../services/socket';
 import {
   User,
   Role,
@@ -709,6 +710,51 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [expenseClaims, setExpenseClaims] = useState<ExpenseClaim[]>(initialExpenses);
   const [assets, setAssets] = useState<CompanyAsset[]>(initialAssets);
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
+
+  // Real-time task synchronization via Socket.io, Window Focus & 12s Heartbeat Polling
+  useEffect(() => {
+    const socket = socketManager.getSocket();
+    const handleTaskSync = () => {
+      taskService.getTasks().then((res) => {
+        if (res?.data && Array.isArray(res.data)) {
+          setTasks(res.data as any);
+        }
+      }).catch(() => {});
+    };
+
+    // Initial fetch on mount
+    handleTaskSync();
+
+    // Socket.io real-time listeners
+    socket.on('task:created', handleTaskSync);
+    socket.on('task:status_changed', handleTaskSync);
+    socket.on('task:review_decided', handleTaskSync);
+    socket.on('task:subtask_toggled', handleTaskSync);
+
+    // 12s automatic polling heartbeat to sync with mobile creations
+    const syncInterval = setInterval(handleTaskSync, 12000);
+
+    // Sync on window focus and visibility change
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        handleTaskSync();
+      }
+    };
+    window.addEventListener('focus', handleTaskSync);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      clearInterval(syncInterval);
+      window.removeEventListener('focus', handleTaskSync);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      socket.off('task:created', handleTaskSync);
+      socket.off('task:status_changed', handleTaskSync);
+      socket.off('task:review_decided', handleTaskSync);
+      socket.off('task:subtask_toggled', handleTaskSync);
+    };
+  }, []);
+
+
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
   const [dailyActivityReports, setDailyActivityReports] = useState<DailyActivityReport[]>(() => {
     try {
@@ -1956,6 +2002,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       assignedToId: assignedId,
       taskType: task.taskType,
       subtasks: task.subtasks?.map((s) => s.title),
+    }).then(() => {
+      // Re-fetch authoritative tasks from server to keep ID and state in sync
+      taskService.getTasks().then((res) => {
+        if (res?.data && Array.isArray(res.data)) {
+          setTasks(res.data as any);
+        }
+      }).catch(() => {});
     }).catch((err) => {
       console.warn('Backend task create warning:', err);
     });

@@ -36,19 +36,28 @@ export const TasksView: React.FC = () => {
 
   const [taskMode, setTaskMode] = useState<'sprint_board' | 'personal_todos'>('sprint_board');
   const isHRorAdmin = activeRole !== 'employee';
-  const [filterTab, setFilterTab] = useState<'assigned_to_me' | 'delegated_by_me' | 'all'>('assigned_to_me');
+  const [filterTab, setFilterTab] = useState<'assigned_to_me' | 'delegated_by_me' | 'all'>(() =>
+    isHRorAdmin ? 'all' : 'assigned_to_me'
+  );
 
   // Filter tasks according to active tab and role
   const displayedTasks = tasks.filter((t) => {
     if (filterTab === 'assigned_to_me') {
+      const uName = (currentUser.name || '').toLowerCase().trim();
+      const uCode = (currentUser.employeeCode || '').toLowerCase().trim();
+      const assigned = (t.assignedTo || '').toLowerCase().trim();
+      const assignedId = ((t as any).assignedToId || '').toLowerCase().trim();
       return (
-        t.assignedTo === currentUser.name ||
-        t.assignedTo === currentUser.employeeCode ||
+        assigned === uName ||
+        (uName && (assigned.includes(uName) || uName.includes(assigned))) ||
+        (uCode && (assigned.includes(uCode) || assignedId === uCode || assignedId === `emp-cmk-${uCode}`)) ||
         t.assignedTo === 'Me'
       );
     }
     if (filterTab === 'delegated_by_me') {
-      return t.createdBy === currentUser.name;
+      const uName = (currentUser.name || '').toLowerCase().trim();
+      const created = (t.createdBy || '').toLowerCase().trim();
+      return created === uName || (uName && (created.includes(uName) || uName.includes(created)));
     }
     // 'all' view (available to leadership/HR or when toggled)
     return true;
