@@ -200,14 +200,14 @@ export const LeaveView: React.FC = () => {
           </div>
 
           {/* Quick Apply Banner */}
-          <div className="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-5 rounded-3xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#111214] text-white flex items-center justify-center font-black">
+              <div className="w-10 h-10 rounded-2xl bg-[#111214] dark:bg-[#2C2C2E] text-white flex items-center justify-center font-black">
                 <CalendarCheck className="w-5 h-5 text-[#A3E635]" />
               </div>
               <div>
-                <h4 className="text-sm font-black text-[#111318]">Need time off work?</h4>
-                <p className="text-xs text-slate-500">Apply for leave (Max 3 days per application • 1.5 days/mo accrual) • Reviewed by Dept Manager then authorized by HR</p>
+                <h4 className="text-sm font-black text-[#111318] dark:text-white">Need time off work?</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Apply for leave (Max 3 days per application • 1.5 days/mo accrual) • Reviewed by Dept Manager then authorized by HR</p>
               </div>
             </div>
             <Button
@@ -227,10 +227,10 @@ export const LeaveView: React.FC = () => {
       <Card>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
-            <h3 className="text-base font-extrabold text-primaryText">
+            <h3 className="text-base font-extrabold text-primaryText dark:text-white">
               {isHRorAdmin ? 'Leave Applications & Approval Pipeline' : 'My Leave Applications & Status'}
             </h3>
-            <p className="text-xs text-secondaryText mt-0.5">
+            <p className="text-xs text-secondaryText dark:text-slate-400 mt-0.5">
               {isHRorAdmin
                 ? 'Review employee time-off requests across Department Manager and HR approval stages'
                 : `Showing leave applications and balance history for ${currentUser.name} (${currentUser.employeeCode})`}
@@ -241,20 +241,20 @@ export const LeaveView: React.FC = () => {
             {isHRorAdmin ? (
               <>
                 <div className="relative w-48">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search employee..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-slate-50 text-xs pl-8 pr-3 py-1.5 rounded-full border border-slate-200 focus:bg-white focus:border-[#111214] outline-none"
+                    className="w-full bg-slate-50 dark:bg-[#2C2C2E] text-xs text-primaryText dark:text-white pl-8 pr-3 py-1.5 rounded-full border border-slate-200 dark:border-[#3A3A3C] focus:bg-white dark:focus:bg-[#1C1C1E] focus:border-[#111214] outline-none"
                   />
                 </div>
 
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none font-medium"
+                  className="bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs px-3 py-1.5 rounded-full text-primaryText dark:text-white outline-none font-medium cursor-pointer"
                 >
                   <option value="all">All Statuses</option>
                   <option value="pending">All Pending</option>

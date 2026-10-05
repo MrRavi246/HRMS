@@ -48,6 +48,19 @@
   --color-destructive: #DC2626;
   --color-destructive-muted: rgba(220, 38, 38, 0.10);
   --color-destructive-text: #B91C1C;
+
+  /* Skiper26 theme transition easing */
+  --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Disable theme transition animation for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
+    animation: none !important;
+    filter: none !important;
+  }
 }
 
 html.dark {
@@ -467,70 +480,308 @@ html.dark .bg-background {
   background-color: var(--color-bg) !important;
 }
 
-/* Cards & Elevated Containers */
+/* =======================================================
+   CARDS, CONTAINERS & ELEVATED SURFACES (DARK MODE)
+   ======================================================= */
 html.dark .bg-white,
+html.dark .bg-white\/50,
+html.dark .bg-white\/60,
 html.dark .bg-white\/70,
 html.dark .bg-white\/80,
-html.dark .bg-white\/90 {
+html.dark .bg-white\/90,
+html.dark .bg-white\/95,
+html.dark .bg-white\/\[0\.01\],
+html.dark .bg-white\/\[0\.02\],
+html.dark .bg-white\/\[0\.05\],
+html.dark .bg-white\/5,
+html.dark .bg-white\/10 {
   background-color: var(--color-card) !important;
 }
 
 html.dark .bg-slate-50,
+html.dark .bg-slate-50\/40,
+html.dark .bg-slate-50\/50,
 html.dark .bg-slate-50\/60,
-html.dark .bg-slate-50\/80 {
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/90,
+html.dark .bg-gray-50,
+html.dark .bg-gray-50\/50,
+html.dark .bg-gray-50\/80,
+html.dark .bg-zinc-50,
+html.dark .bg-neutral-50 {
   background-color: var(--color-card-secondary) !important;
 }
 
 html.dark .bg-slate-100,
-html.dark .bg-slate-100\/80 {
+html.dark .bg-slate-100\/50,
+html.dark .bg-slate-100\/60,
+html.dark .bg-slate-100\/70,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-100\/90,
+html.dark .bg-gray-100,
+html.dark .bg-gray-100\/50,
+html.dark .bg-gray-100\/80,
+html.dark .bg-zinc-100,
+html.dark .bg-neutral-100 {
   background-color: var(--surface-2) !important;
 }
 
 html.dark .bg-slate-200,
+html.dark .bg-slate-200\/50,
 html.dark .bg-slate-200\/60,
-html.dark .bg-slate-200\/90 {
+html.dark .bg-slate-200\/70,
+html.dark .bg-slate-200\/80,
+html.dark .bg-slate-200\/90,
+html.dark .bg-gray-200,
+html.dark .bg-gray-200\/60,
+html.dark .bg-gray-200\/80,
+html.dark .bg-zinc-200,
+html.dark .bg-neutral-200 {
   background-color: var(--surface-3) !important;
 }
 
-/* Emerald/success badges — dark mode override */
+html.dark .bg-slate-300,
+html.dark .bg-gray-300,
+html.dark .bg-zinc-300 {
+  background-color: var(--surface-3) !important;
+}
+
+/* Gradients in Dark Mode */
+html.dark .from-white {
+  --tw-gradient-from: #1C1C1E var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(28 28 30 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.dark .to-white {
+  --tw-gradient-to: #1C1C1E var(--tw-gradient-to-position) !important;
+}
+html.dark .from-slate-50,
+html.dark .from-slate-100 {
+  --tw-gradient-from: #2C2C2E var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(44 44 46 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+html.dark .to-slate-50,
+html.dark .to-slate-100 {
+  --tw-gradient-to: #2C2C2E var(--tw-gradient-to-position) !important;
+}
+
+/* =======================================================
+   BADGES & STATUS CHIPS (DARK MODE)
+   ======================================================= */
+/* Emerald / Success */
 html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/20,
+html.dark .bg-emerald-50\/30,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/50,
 html.dark .bg-emerald-50\/60,
 html.dark .bg-emerald-50\/70,
 html.dark .bg-emerald-50\/80,
-html.dark .bg-emerald-100 {
-  background-color: var(--color-success-muted) !important;
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-100\/50,
+html.dark .bg-emerald-950\/40,
+html.dark .bg-emerald-950\/50,
+html.dark .bg-emerald-950\/60 {
+  background-color: rgba(48, 209, 88, 0.16) !important;
 }
+html.dark .text-emerald-600,
 html.dark .text-emerald-700,
 html.dark .text-emerald-800,
-html.dark .text-emerald-900 {
-  color: var(--color-success-text) !important;
+html.dark .text-emerald-900,
+html.dark .text-emerald-950 {
+  color: #30D158 !important;
 }
+html.dark .border-emerald-100,
 html.dark .border-emerald-200,
 html.dark .border-emerald-200\/60,
-html.dark .border-emerald-200\/70 {
-  border-color: rgba(48, 209, 88, 0.2) !important;
+html.dark .border-emerald-200\/70,
+html.dark .border-emerald-300,
+html.dark .border-emerald-700,
+html.dark .border-emerald-800\/60 {
+  border-color: rgba(48, 209, 88, 0.3) !important;
 }
 
-/* Amber/warning badges — dark mode override */
-html.dark .bg-amber-50 {
-  background-color: var(--color-warning-muted) !important;
+/* Amber / Warning */
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/20,
+html.dark .bg-amber-50\/30,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-100,
+html.dark .bg-amber-950\/40,
+html.dark .bg-amber-950\/50,
+html.dark .bg-amber-950\/60 {
+  background-color: rgba(255, 214, 10, 0.16) !important;
 }
+html.dark .text-amber-600,
 html.dark .text-amber-700,
-html.dark .text-amber-800 {
-  color: var(--color-warning-text) !important;
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #FFD60A !important;
+}
+html.dark .border-amber-100,
+html.dark .border-amber-200,
+html.dark .border-amber-200\/60,
+html.dark .border-amber-300,
+html.dark .border-amber-700,
+html.dark .border-amber-800\/60 {
+  border-color: rgba(255, 214, 10, 0.3) !important;
 }
 
-/* Rose/red badges — dark mode override */
+/* Blue / Info & Leaves */
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/20,
+html.dark .bg-blue-50\/30,
+html.dark .bg-blue-50\/40,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/60,
+html.dark .bg-blue-100,
+html.dark .bg-blue-100\/50,
+html.dark .bg-blue-950\/30,
+html.dark .bg-blue-950\/40,
+html.dark .bg-blue-950\/50,
+html.dark .bg-blue-950\/60,
+html.dark .bg-blue-950\/70 {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+}
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-blue-900,
+html.dark .text-blue-950 {
+  color: #93C5FD !important;
+}
+html.dark .border-blue-100,
+html.dark .border-blue-200,
+html.dark .border-blue-200\/60,
+html.dark .border-blue-200\/80,
+html.dark .border-blue-300,
+html.dark .border-blue-700,
+html.dark .border-blue-800,
+html.dark .border-blue-900\/40 {
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+
+/* Purple & Violet */
+html.dark .bg-purple-50,
+html.dark .bg-purple-50\/20,
+html.dark .bg-purple-50\/30,
+html.dark .bg-purple-50\/40,
+html.dark .bg-purple-50\/50,
+html.dark .bg-purple-100,
+html.dark .bg-purple-950\/40,
+html.dark .bg-purple-950\/50,
+html.dark .bg-purple-950\/60,
+html.dark .bg-violet-50,
+html.dark .bg-violet-100 {
+  background-color: rgba(168, 85, 247, 0.18) !important;
+}
+html.dark .text-purple-600,
+html.dark .text-purple-700,
+html.dark .text-purple-800,
+html.dark .text-purple-900,
+html.dark .text-violet-700 {
+  color: #D8B4FE !important;
+}
+html.dark .border-purple-100,
+html.dark .border-purple-200,
+html.dark .border-purple-200\/60,
+html.dark .border-purple-300,
+html.dark .border-purple-700,
+html.dark .border-purple-800\/60 {
+  border-color: rgba(168, 85, 247, 0.3) !important;
+}
+
+/* Sky / Cyan / Mobile */
+html.dark .bg-sky-50,
+html.dark .bg-sky-50\/20,
+html.dark .bg-sky-50\/30,
+html.dark .bg-sky-50\/40,
+html.dark .bg-sky-50\/50,
+html.dark .bg-sky-100,
+html.dark .bg-sky-950\/40,
+html.dark .bg-sky-950\/50,
+html.dark .bg-sky-950\/60,
+html.dark .bg-cyan-50,
+html.dark .bg-cyan-100 {
+  background-color: rgba(14, 165, 233, 0.18) !important;
+}
+html.dark .text-sky-600,
+html.dark .text-sky-700,
+html.dark .text-sky-800,
+html.dark .text-sky-900,
+html.dark .text-cyan-700 {
+  color: #7DD3FC !important;
+}
+html.dark .border-sky-100,
+html.dark .border-sky-200,
+html.dark .border-sky-200\/60,
+html.dark .border-sky-300,
+html.dark .border-sky-700,
+html.dark .border-sky-800\/60 {
+  border-color: rgba(14, 165, 233, 0.3) !important;
+}
+
+/* Rose / Red / Destructive */
 html.dark .bg-rose-50,
-html.dark .bg-red-50 {
-  background-color: var(--color-destructive-muted) !important;
+html.dark .bg-rose-50\/20,
+html.dark .bg-rose-50\/30,
+html.dark .bg-rose-50\/40,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-100,
+html.dark .bg-rose-950\/40,
+html.dark .bg-rose-950\/50,
+html.dark .bg-rose-950\/60,
+html.dark .bg-rose-950\/80,
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  background-color: rgba(255, 69, 58, 0.16) !important;
 }
+html.dark .text-rose-600,
 html.dark .text-rose-700,
-html.dark .text-red-700 {
-  color: var(--color-destructive-text) !important;
+html.dark .text-rose-800,
+html.dark .text-red-600,
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  color: #FF453A !important;
+}
+html.dark .border-rose-100,
+html.dark .border-rose-200,
+html.dark .border-rose-200\/60,
+html.dark .border-rose-300,
+html.dark .border-rose-700,
+html.dark .border-rose-800\/60,
+html.dark .border-red-200 {
+  border-color: rgba(255, 69, 58, 0.3) !important;
 }
 
-/* Sidebar & Header */
+/* Indigo */
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/20,
+html.dark .bg-indigo-50\/30,
+html.dark .bg-indigo-100,
+html.dark .bg-indigo-950\/40 {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+}
+html.dark .text-indigo-600,
+html.dark .text-indigo-700,
+html.dark .text-indigo-800 {
+  color: #A5B4FC !important;
+}
+html.dark .border-indigo-100,
+html.dark .border-indigo-200,
+html.dark .border-indigo-700,
+html.dark .border-indigo-800\/60 {
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+
+/* =======================================================
+   SIDEBAR, HEADER & NAVIGATION
+   ======================================================= */
 html.dark aside {
   background-color: var(--sidebar-bg) !important;
   border-color: var(--color-border) !important;
@@ -541,43 +792,115 @@ html.dark header {
   border-color: var(--color-border) !important;
 }
 
-/* Text Overrides in Dark Mode */
+/* =======================================================
+   TYPOGRAPHY & TEXT OVERRIDES (DARK MODE)
+   ======================================================= */
 html.dark .text-primaryText,
 html.dark .text-\[\#111318\],
 html.dark .text-\[\#111214\],
 html.dark .text-slate-900,
-html.dark .text-slate-800 {
+html.dark .text-slate-800,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-zinc-900,
+html.dark .text-zinc-800,
+html.dark .text-black {
   color: var(--color-text-primary) !important;
 }
 
 html.dark .text-secondaryText,
+html.dark .text-slate-700,
 html.dark .text-slate-600,
-html.dark .text-slate-500 {
+html.dark .text-slate-500,
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-zinc-700,
+html.dark .text-zinc-600,
+html.dark .text-zinc-500 {
   color: var(--color-text-secondary) !important;
 }
 
-html.dark .text-slate-400 {
+html.dark .text-slate-400,
+html.dark .text-gray-400,
+html.dark .text-zinc-400 {
   color: var(--color-text-muted) !important;
 }
 
-/* Borders & Dividers */
+/* =======================================================
+   BORDERS, DIVIDERS & RINGS
+   ======================================================= */
 html.dark .border-border,
 html.dark .border-border\/60,
 html.dark .border-border\/80,
 html.dark .border-slate-100,
 html.dark .border-slate-200,
+html.dark .border-slate-200\/60,
 html.dark .border-slate-200\/80,
-html.dark .border-\[\#E8EAEF\] {
+html.dark .border-slate-300,
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-zinc-100,
+html.dark .border-zinc-200,
+html.dark .border-\[\#E8EAEF\],
+html.dark .border-white\/10,
+html.dark .border-white\/20 {
   border-color: var(--color-border) !important;
 }
 
 html.dark .divide-slate-100,
-html.dark .divide-slate-200 {
+html.dark .divide-slate-200,
+html.dark .divide-slate-300,
+html.dark .divide-gray-100,
+html.dark .divide-gray-200,
+html.dark .divide-white\/5,
+html.dark .divide-white\/10 {
   border-color: var(--color-border) !important;
 }
 
-/* Inputs & Form Elements */
-html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark .ring-slate-100,
+html.dark .ring-slate-200,
+html.dark .ring-gray-200,
+html.dark .ring-white {
+  --tw-ring-color: var(--color-border) !important;
+}
+
+/* =======================================================
+   TABLES & STICKY CELLS (DARK MODE)
+   ======================================================= */
+html.dark table thead {
+  background-color: var(--surface-2) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+html.dark table thead th {
+  border-color: var(--color-border) !important;
+}
+
+html.dark table tbody tr:hover {
+  background-color: rgba(44, 44, 46, 0.6) !important;
+}
+
+html.dark table td,
+html.dark table th {
+  border-color: var(--color-border) !important;
+}
+
+html.dark th.sticky,
+html.dark td.sticky {
+  background-color: var(--color-card) !important;
+  border-color: var(--color-border) !important;
+}
+
+html.dark thead th.sticky {
+  background-color: var(--surface-2) !important;
+}
+
+/* =======================================================
+   INPUTS & FORM CONTROLS (DARK MODE)
+   ======================================================= */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 html.dark select,
 html.dark textarea {
   background-color: var(--input-bg) !important;
@@ -585,19 +908,34 @@ html.dark textarea {
   border-color: var(--input-border) !important;
 }
 
+html.dark select option {
+  background-color: var(--color-card) !important;
+  color: var(--color-text-primary) !important;
+}
+
 html.dark input::placeholder,
 html.dark textarea::placeholder {
   color: var(--color-text-muted) !important;
 }
 
-/* Dark Mode Dropdowns, Modals, Popovers */
+/* =======================================================
+   DROPDOWNS, MODALS, POPOVERS & SHADOWS
+   ======================================================= */
 html.dark .shadow-dropdown,
 html.dark .shadow-2xl,
 html.dark .shadow-soft {
   box-shadow: 0 16px 48px -4px rgba(0, 0, 0, 0.8), 0 8px 20px -4px rgba(0, 0, 0, 0.6) !important;
 }
 
-/* Dark Mode Button Elements */
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: rgba(28, 28, 30, 0.96) !important;
+  border-color: var(--color-border) !important;
+}
+
+/* =======================================================
+   BUTTONS & HOVER STATES (DARK MODE)
+   ======================================================= */
 html.dark button.bg-\[\#111214\] {
   background-color: var(--surface-2) !important;
   color: #FFFFFF !important;
@@ -606,28 +944,26 @@ html.dark button.bg-\[\#111214\]:hover {
   background-color: var(--surface-3) !important;
 }
 
-/* Notification Dropdown — dark override */
-html.dark .bg-white\/95 {
-  background-color: rgba(28, 28, 30, 0.96) !important;
-  border-color: var(--color-border) !important;
-}
-
-/* Search / Command Palette — dark override */
-html.dark .bg-white\/90 {
-  background-color: rgba(28, 28, 30, 0.96) !important;
-}
-
-/* Dropdown hover states — dark mode */
-html.dark .hover\:bg-slate-50:hover {
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-50\/80:hover,
+html.dark .hover\:bg-gray-50:hover {
   background-color: var(--surface-2) !important;
 }
 html.dark .hover\:bg-slate-100:hover,
-html.dark .hover\:bg-slate-100\/80:hover {
+html.dark .hover\:bg-slate-100\/80:hover,
+html.dark .hover\:bg-gray-100:hover {
   background-color: var(--surface-2) !important;
 }
 html.dark .hover\:bg-slate-200:hover,
-html.dark .hover\:bg-slate-200\/60:hover {
+html.dark .hover\:bg-slate-200\/60:hover,
+html.dark .hover\:bg-gray-200:hover {
   background-color: var(--surface-3) !important;
+}
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover,
+html.dark .hover\:text-gray-900:hover {
+  color: #FFFFFF !important;
 }
 
 /* Apple-style focus ring */

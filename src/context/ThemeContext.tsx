@@ -8,6 +8,7 @@ import {
   isValidHex,
 } from '../utils/themeUtils';
 import { themeService, UserThemePreference } from '../services/themeService';
+import { withThemeTransition } from '../utils/themeTransition';
 
 interface ThemeContextType {
   themeMode: ThemeMode;
@@ -159,13 +160,24 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setTheme = useCallback((mode: ThemeMode, color: string) => {
     const safeColor = isValidHex(color) ? color : accentColor;
-    setThemeModeState(mode);
-    setAccentColorState(safeColor);
-    localStorage.setItem(STORAGE_MODE_KEY, mode);
-    localStorage.setItem(STORAGE_ACCENT_KEY, safeColor);
-    applyCurrentTheme(mode, safeColor);
-    syncToApi(mode, safeColor);
-  }, [accentColor, applyCurrentTheme, syncToApi]);
+    const isModeSwitch = resolveThemeMode(mode) !== resolveThemeMode(themeMode);
+
+    const apply = () => {
+      setThemeModeState(mode);
+      setAccentColorState(safeColor);
+      localStorage.setItem(STORAGE_MODE_KEY, mode);
+      localStorage.setItem(STORAGE_ACCENT_KEY, safeColor);
+      applyCurrentTheme(mode, safeColor);
+      syncToApi(mode, safeColor);
+    };
+
+    // Animate only when switching between light ↔ dark, not on accent-color-only changes
+    if (isModeSwitch) {
+      withThemeTransition(apply);
+    } else {
+      apply();
+    }
+  }, [accentColor, themeMode, applyCurrentTheme, syncToApi]);
 
   const setThemeMode = useCallback((mode: ThemeMode) => {
     setTheme(mode, accentColor);

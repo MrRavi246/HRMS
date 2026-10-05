@@ -1156,6 +1156,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
+    rejectLeave: LeaveRequest | null;
+    exitEmployee: BackendEmployee | null;
   }>({
     applyLeave: false,
     regularize: null,

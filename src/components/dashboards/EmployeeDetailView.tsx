@@ -1319,14 +1319,14 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                <span className="text-secondaryText text-[11px] font-bold block mb-1 flex items-center gap-1">
+                <span className="text-secondaryText text-[11px] font-bold mb-1 flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-slate-400" /> Permanent Residential Address
                 </span>
                 <p className="text-xs text-primaryText font-medium leading-relaxed">{details.permanentAddress}</p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                <span className="text-secondaryText text-[11px] font-bold block mb-1 flex items-center gap-1">
+                <span className="text-secondaryText text-[11px] font-bold mb-1 flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-slate-400" /> Current Residence / Living Address
                 </span>
                 <p className="text-xs text-primaryText font-medium leading-relaxed">{details.currentAddress}</p>

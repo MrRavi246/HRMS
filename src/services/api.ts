@@ -714,11 +714,13 @@ export const documentService = {
   },
 
   getDownloadUrl(id: string): string {
-    return `${API_BASE_URL}/documents/${id}/download`;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('hrms_auth_token') : '';
+    return `${API_BASE_URL}/documents/${id}/download${token ? `?token=${encodeURIComponent(token)}` : ''}`;
   },
 
   getViewUrl(id: string): string {
-    return `${API_BASE_URL}/documents/${id}/view`;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('hrms_auth_token') : '';
+    return `${API_BASE_URL}/documents/${id}/view${token ? `?token=${encodeURIComponent(token)}` : ''}`;
   },
 };
 

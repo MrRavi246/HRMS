@@ -262,64 +262,64 @@ export const EmployeeMasterTrackerView: React.FC = () => {
 
       {/* KPI METRIC CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-2xs space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
             <span>Total Workforce</span>
             <Users className="w-4 h-4 text-blue-500" />
           </div>
           <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.totalEmployees}</p>
-          <p className="text-[11px] font-semibold text-slate-500">Corporate Staff & Plant</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Corporate Staff & Plant</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-2xs space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
             <span>Fully Completed</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="flex items-baseline gap-2">
             <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{metrics.completedDossiers}</p>
-            <span className="text-xs font-bold text-emerald-600">
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
               ({Math.round((metrics.completedDossiers / (metrics.totalEmployees || 1)) * 100)}%)
             </span>
           </div>
-          <p className="text-[11px] font-semibold text-slate-500">100% Master Specification</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">100% Master Specification</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-2xs space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
             <span>Pending Action</span>
             <AlertCircle className="w-4 h-4 text-amber-500" />
           </div>
           <div className="flex items-baseline gap-2">
             <p className="text-2xl font-black text-amber-600 dark:text-amber-400">{metrics.pendingDossiers}</p>
-            <span className="text-xs font-bold text-amber-600">
+            <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
               ({Math.round((metrics.pendingDossiers / (metrics.totalEmployees || 1)) * 100)}%)
             </span>
           </div>
-          <p className="text-[11px] font-semibold text-slate-500">Missing Section Fields</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Missing Section Fields</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-2xs space-y-2">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
             <span>In Review Queue</span>
             <Clock className="w-4 h-4 text-purple-500" />
           </div>
           <p className="text-2xl font-black text-purple-600 dark:text-purple-400">{metrics.inReviewQueue}</p>
-          <p className="text-[11px] font-semibold text-slate-500">Awaiting HR Audit</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Awaiting HR Audit</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 shadow-2xs space-y-2 col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-bold">
+        <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-2xs space-y-2 col-span-2 sm:col-span-1">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
             <span>Average Health</span>
             <ShieldCheck className="w-4 h-4 text-brand-500" />
           </div>
           <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.averageCompletion}%</p>
-          <p className="text-[11px] font-semibold text-slate-500">Workforce-Wide Accuracy</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Workforce-Wide Accuracy</p>
         </div>
       </div>
 
       {/* FILTER CONTROLS TOOLBAR */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 shadow-2xs space-y-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-2xs space-y-3">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Search Box */}
           <div className="relative flex-1">
@@ -329,7 +329,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by Employee Code, Name, Designation, Department..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-[#3A3A3C] bg-slate-50/50 dark:bg-[#2C2C2E] text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             {searchQuery && (
               <button
@@ -346,7 +346,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#3A3A3C] bg-slate-50/50 dark:bg-[#2C2C2E] text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="all">All Departments ({departmentOptions.length})</option>
               {departmentOptions.map((dept) => (
@@ -360,7 +360,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#3A3A3C] bg-slate-50/50 dark:bg-[#2C2C2E] text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="all">All Statuses</option>
               <option value="complete">✓ Fully Completed (95%+)</option>
@@ -376,7 +376,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
             <select
               value={missingSectionFilter}
               onChange={(e) => setMissingSectionFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#3A3A3C] bg-slate-50/50 dark:bg-[#2C2C2E] text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="all">All Compliance Items</option>
               <option value="statutory">Missing Statutory (PAN / Aadhaar)</option>
@@ -405,13 +405,13 @@ export const EmployeeMasterTrackerView: React.FC = () => {
       </div>
 
       {/* WORKFORCE MASTER TABLE */}
-      <div className="rounded-2xl bg-white dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
-        <div className="px-6 py-3.5 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/50 dark:bg-white/[0.01]">
+      <div className="rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs overflow-hidden">
+        <div className="px-6 py-3.5 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-slate-50/50 dark:bg-[#222224]">
           <div className="flex items-center gap-2">
             <span className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
               Dossier Checklist Matrix
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-200">
               Showing {filteredRecords.length} Employees
             </span>
           </div>
@@ -421,7 +421,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 dark:border-white/10 text-[11px] font-black uppercase tracking-wider text-slate-400 bg-slate-50/30 dark:bg-white/[0.005]">
+              <tr className="border-b border-slate-100 dark:border-[#2C2C2E] text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-400 bg-slate-50/30 dark:bg-[#222224]">
                 <th className="py-3.5 px-6">Employee</th>
                 <th className="py-3.5 px-4">Contact & IDs</th>
                 <th className="py-3.5 px-4">Master Health</th>

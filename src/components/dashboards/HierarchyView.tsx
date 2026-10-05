@@ -207,73 +207,73 @@ export const HierarchyView: React.FC = () => {
     switch (normalizedDept) {
       case 'production':
         return {
-          bgBadge: 'bg-blue-50 text-blue-700 border-blue-200',
+          bgBadge: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60',
           accent: 'border-blue-500',
           dot: 'bg-blue-500',
-          line: 'border-blue-300',
+          line: 'border-blue-300 dark:border-blue-700',
         };
       case 'salesmarketing':
         return {
-          bgBadge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          bgBadge: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
           accent: 'border-emerald-500',
           dot: 'bg-emerald-500',
-          line: 'border-emerald-300',
+          line: 'border-emerald-300 dark:border-emerald-700',
         };
       case 'dispatch':
         return {
-          bgBadge: 'bg-amber-50 text-amber-700 border-amber-200',
+          bgBadge: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60',
           accent: 'border-amber-500',
           dot: 'bg-amber-500',
-          line: 'border-amber-300',
+          line: 'border-amber-300 dark:border-amber-700',
         };
       case 'account':
         return {
-          bgBadge: 'bg-purple-50 text-purple-700 border-purple-200',
+          bgBadge: 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/60',
           accent: 'border-purple-500',
           dot: 'bg-purple-500',
-          line: 'border-purple-300',
+          line: 'border-purple-300 dark:border-purple-700',
         };
       case 'management':
         return {
-          bgBadge: 'bg-slate-900 text-lime-400 border-slate-700',
+          bgBadge: 'bg-slate-900 dark:bg-lime-950/40 text-lime-400 dark:text-lime-300 border-slate-700 dark:border-lime-800/60',
           accent: 'border-lime-400',
           dot: 'bg-lime-400',
-          line: 'border-slate-300',
+          line: 'border-slate-300 dark:border-slate-700',
         };
       case 'purchase':
         return {
-          bgBadge: 'bg-rose-50 text-rose-700 border-rose-200',
+          bgBadge: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60',
           accent: 'border-rose-500',
           dot: 'bg-rose-500',
-          line: 'border-rose-300',
+          line: 'border-rose-300 dark:border-rose-700',
         };
       case 'qcqa':
         return {
-          bgBadge: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+          bgBadge: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/60',
           accent: 'border-cyan-500',
           dot: 'bg-cyan-500',
-          line: 'border-cyan-300',
+          line: 'border-cyan-300 dark:border-cyan-700',
         };
       case 'store':
         return {
-          bgBadge: 'bg-orange-50 text-orange-700 border-orange-200',
+          bgBadge: 'bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800/60',
           accent: 'border-orange-500',
           dot: 'bg-orange-500',
-          line: 'border-orange-300',
+          line: 'border-orange-300 dark:border-orange-700',
         };
       case 'hradmin':
         return {
-          bgBadge: 'bg-teal-50 text-teal-700 border-teal-200',
+          bgBadge: 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60',
           accent: 'border-teal-500',
           dot: 'bg-teal-500',
-          line: 'border-teal-300',
+          line: 'border-teal-300 dark:border-teal-700',
         };
       default:
         return {
-          bgBadge: 'bg-slate-100 text-slate-700 border-slate-200',
+          bgBadge: 'bg-slate-100 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/60',
           accent: 'border-slate-400',
           dot: 'bg-slate-500',
-          line: 'border-slate-300',
+          line: 'border-slate-300 dark:border-slate-700',
         };
     }
   };
@@ -508,7 +508,7 @@ export const HierarchyView: React.FC = () => {
             <span className="w-1.5 h-1.5 rounded-full bg-[#A3E635] animate-pulse" />
             <span className="text-[9px] font-bold text-white/80 uppercase">Top Level Hierarchy (3 Leaders)</span>
           </div>
-          <p className="text-[11px] font-medium text-slate-500 mt-1">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
             Equal Apex Tier • Strategic Governance & Executive Management (Ghanshyam • Rahul • Chetan)
           </p>
         </div>
@@ -568,9 +568,9 @@ export const HierarchyView: React.FC = () => {
             {/* Horizontal Bar linking all 3 stems */}
             <div className="w-[66.66%] mx-auto h-0.5 bg-gradient-to-r from-[#A3E635] via-blue-400 to-purple-400 relative top-6">
               {/* Center Co-Leadership Equal Level Badge */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 py-0.5 rounded-full border border-slate-300 shadow-xs flex items-center gap-1.5 whitespace-nowrap">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-[#1C1C1E] px-3 py-0.5 rounded-full border border-slate-300 dark:border-[#3A3A3C] shadow-xs flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#A3E635]" />
-                <span className="text-[9px] font-black text-slate-700 uppercase tracking-wider">
+                <span className="text-[9px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                   Top Executive Board (Ghanshyam • Rahul • Chetan)
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
@@ -579,9 +579,9 @@ export const HierarchyView: React.FC = () => {
           </div>
 
           {/* Center Vertical Drop into Level 2 */}
-          <div className="w-0.5 h-8 bg-slate-300 mt-6 xl:mt-6" />
-          <div className="w-3.5 h-3.5 rounded-full bg-slate-700 ring-4 ring-white shadow-xs" />
-          <div className="w-0.5 h-6 bg-slate-300" />
+          <div className="w-0.5 h-8 bg-slate-300 dark:bg-slate-600 mt-6 xl:mt-6" />
+          <div className="w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-slate-500 ring-4 ring-white dark:ring-[#111214] shadow-xs" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
         </div>
       </div>
     );
@@ -605,12 +605,12 @@ export const HierarchyView: React.FC = () => {
     return (
       <div
         key={emp.id || emp.employee_code}
-        className={`group relative p-4 rounded-2xl transition-all duration-200 bg-white border ${
+        className={`group relative p-4 rounded-2xl transition-all duration-200 bg-white dark:bg-[#1C1C1E] border ${
           isSelf
-            ? 'border-[#A3E635] ring-2 ring-[#A3E635]/30 shadow-md bg-lime-50/20'
+            ? 'border-[#A3E635] ring-2 ring-[#A3E635]/30 shadow-md bg-lime-50/20 dark:bg-lime-950/20'
             : isMgr
-            ? 'border-slate-300 shadow-sm hover:shadow-md hover:border-slate-400'
-            : 'border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300'
+            ? 'border-slate-300 dark:border-[#3A3A3C] shadow-sm hover:shadow-md hover:border-slate-400 dark:hover:border-[#48484A]'
+            : 'border-slate-200/80 dark:border-[#2C2C2E] shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-[#3A3A3C]'
         }`}
       >
         {/* Floating Role Tag */}
@@ -636,11 +636,11 @@ export const HierarchyView: React.FC = () => {
               src={emp.avatar}
               alt={emp.name}
               className={`w-11 h-11 rounded-xl object-cover ring-2 ${
-                isSelf ? 'ring-[#A3E635]' : 'ring-slate-100'
+                isSelf ? 'ring-[#A3E635]' : 'ring-slate-100 dark:ring-[#3A3A3C]'
               }`}
             />
             <span
-              className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ring-2 ring-white ${
+              className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ring-2 ring-white dark:ring-[#1C1C1E] ${
                 emp.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'
               }`}
             />
@@ -648,24 +648,24 @@ export const HierarchyView: React.FC = () => {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <h4 className="text-xs font-black text-[#111318] truncate group-hover:text-blue-600 transition-colors">
+              <h4 className="text-xs font-black text-[#111318] dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                 {emp.name}
               </h4>
-              <span className="text-[10px] font-mono font-bold text-slate-400">
+              <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500">
                 #{emp.employee_code}
               </span>
             </div>
 
-            <p className="text-[11px] font-semibold text-slate-600 truncate mt-0.5">
+            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 truncate mt-0.5">
               {emp.designation || 'Staff Member'}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] text-slate-500">
-              <span className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded border border-slate-100 font-medium">
-                <MapPin className="w-2.5 h-2.5 text-slate-400" />
+            <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] text-slate-500 dark:text-slate-400">
+              <span className="flex items-center gap-1 bg-slate-50 dark:bg-[#2C2C2E] px-2 py-0.5 rounded border border-slate-100 dark:border-[#3A3A3C] font-medium">
+                <MapPin className="w-2.5 h-2.5 text-slate-400 dark:text-slate-500" />
                 {emp.branch || 'Indore / Works'}
               </span>
-              <span className="bg-slate-50 px-2 py-0.5 rounded border border-slate-100 font-mono text-[9px] text-slate-500">
+              <span className="bg-slate-50 dark:bg-[#2C2C2E] px-2 py-0.5 rounded border border-slate-100 dark:border-[#3A3A3C] font-mono text-[9px] text-slate-500 dark:text-slate-400">
                 {emp.shift ? emp.shift.split('(')[0].trim() : 'General'}
               </span>
             </div>
@@ -673,12 +673,12 @@ export const HierarchyView: React.FC = () => {
         </div>
 
         {/* Footer Actions */}
-        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
-          <div className="flex items-center gap-2 text-slate-400">
+        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between text-[11px]">
+          <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500">
             {emp.phone && (
               <a
                 href={`tel:${emp.phone}`}
-                className="hover:text-blue-600 transition-colors p-1 hover:bg-slate-100 rounded"
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-1 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] rounded"
                 title={`Call ${emp.phone}`}
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -687,7 +687,7 @@ export const HierarchyView: React.FC = () => {
             {emp.email && (
               <a
                 href={`mailto:${emp.email}`}
-                className="hover:text-blue-600 transition-colors p-1 hover:bg-slate-100 rounded"
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-1 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] rounded"
                 title={`Email ${emp.email}`}
               >
                 <Mail className="w-3.5 h-3.5" />
@@ -698,14 +698,14 @@ export const HierarchyView: React.FC = () => {
           {canViewEmployeeProfile(currentUser, emp) ? (
             <button
               onClick={() => viewEmployeeDetail(emp)}
-              className="text-[10px] font-bold text-slate-700 hover:text-[#111214] flex items-center gap-1 hover:underline cursor-pointer bg-slate-50 hover:bg-slate-100 px-2.5 py-1 rounded-lg transition-colors"
+              className="text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:text-[#111214] dark:hover:text-white flex items-center gap-1 hover:underline cursor-pointer bg-slate-50 dark:bg-[#2C2C2E] hover:bg-slate-100 dark:hover:bg-[#3A3A3C] px-2.5 py-1 rounded-lg transition-colors"
             >
               <span>{isSelf ? 'My Dossier' : 'Details'}</span>
-              <ChevronDown className="w-3 h-3 -rotate-90 text-slate-500" />
+              <ChevronDown className="w-3 h-3 -rotate-90 text-slate-500 dark:text-slate-400" />
             </button>
           ) : (
-            <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
-              <Lock className="w-2.5 h-2.5 text-slate-400" />
+            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1 bg-slate-50 dark:bg-[#2C2C2E] px-2.5 py-1 rounded-lg border border-slate-100 dark:border-[#3A3A3C]">
+              <Lock className="w-2.5 h-2.5 text-slate-400 dark:text-slate-500" />
               <span>Confidential</span>
             </span>
           )}
@@ -720,7 +720,7 @@ export const HierarchyView: React.FC = () => {
   const renderHRFullHierarchy = () => (
     <div className="space-y-8">
       {/* Search & Department Filter Tabs Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/80 dark:border-[#2C2C2E] p-4 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           {/* Search Input */}
           <div className="relative flex-1 max-w-md">
@@ -730,12 +730,12 @@ export const HierarchyView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by employee name, code (#12), designation, branch..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 text-xs font-bold"
               >
                 ✕
               </button>
@@ -746,19 +746,19 @@ export const HierarchyView: React.FC = () => {
           <div className="flex items-center gap-2 self-end md:self-auto">
             <button
               onClick={expandAll}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#3A3A3C] hover:bg-slate-50 dark:hover:bg-[#2C2C2E] text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors"
             >
               Expand All
             </button>
             <button
               onClick={collapseAll}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#3A3A3C] hover:bg-slate-50 dark:hover:bg-[#2C2C2E] text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors"
             >
               Collapse All
             </button>
             <button
               onClick={handleExportChart}
-              className="px-3 py-1.5 rounded-xl bg-[#111214] hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
+              className="px-3 py-1.5 rounded-xl bg-[#111214] dark:bg-white/10 hover:bg-slate-800 dark:hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export</span>
@@ -772,8 +772,8 @@ export const HierarchyView: React.FC = () => {
             onClick={() => setSelectedDeptFilter('all')}
             className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition-all ${
               selectedDeptFilter === 'all'
-                ? 'bg-[#111214] text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-[#111214] dark:bg-white/15 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#3A3A3C]'
             }`}
           >
             All Departments ({employees.length})
@@ -786,14 +786,14 @@ export const HierarchyView: React.FC = () => {
                 onClick={() => setSelectedDeptFilter(d.normalizedDept)}
                 className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#111214] text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[#111214] dark:bg-white/15 text-white shadow-xs'
+                    : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#3A3A3C]'
                 }`}
               >
                 <span>{d.displayName.split('&')[0].trim()}</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-[#3A3A3C] text-slate-700 dark:text-slate-400'
                   }`}
                 >
                   {d.totalCount}
@@ -810,16 +810,16 @@ export const HierarchyView: React.FC = () => {
       {/* LEVEL 2: DEPARTMENT BRANCHES */}
       <div className="space-y-6">
         <div className="text-center">
-          <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+          <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#3A3A3C]">
             LEVEL 2: DEPARTMENTAL DIVISIONS & SQUAD HIERARCHIES ({filteredEnterpriseDepartments.length}{' '}
             DIVISIONS)
           </span>
         </div>
 
         {filteredEnterpriseDepartments.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
-            <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-800">No personnel match your filter</h3>
+          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-12 text-center border border-slate-200 dark:border-[#2C2C2E]">
+            <Users className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-slate-800 dark:text-white">No personnel match your filter</h3>
             <p className="text-xs text-slate-500 mt-1">
               Try resetting your search query or choosing "All Departments".
             </p>
@@ -828,7 +828,7 @@ export const HierarchyView: React.FC = () => {
                 setSearchQuery('');
                 setSelectedDeptFilter('all');
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-[#111214] text-white text-xs font-bold"
+              className="mt-4 px-4 py-2 rounded-xl bg-[#111214] dark:bg-white/10 hover:bg-slate-800 dark:hover:bg-white/20 text-white text-xs font-bold transition-all"
             >
               Reset Filters
             </button>
@@ -842,12 +842,12 @@ export const HierarchyView: React.FC = () => {
               return (
                 <div
                   key={group.normalizedDept}
-                  className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden transition-all"
+                  className="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/90 dark:border-[#2C2C2E] shadow-sm overflow-hidden transition-all"
                 >
                   {/* Department Group Header Card */}
                   <div
                     onClick={() => toggleDept(group.normalizedDept)}
-                    className="p-5 bg-gradient-to-r from-slate-50 via-white to-slate-50 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-100/60 transition-colors select-none"
+                    className="p-5 bg-gradient-to-r from-slate-50 via-white to-slate-50 dark:from-[#1C1C1E] dark:via-[#222224] dark:to-[#1C1C1E] border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between cursor-pointer hover:bg-slate-100/60 dark:hover:bg-[#2C2C2E]/60 transition-colors select-none"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -855,7 +855,7 @@ export const HierarchyView: React.FC = () => {
                       />
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-base font-black text-[#111318]">
+                          <h3 className="text-base font-black text-[#111318] dark:text-white">
                             {group.displayName}
                           </h3>
                           <span
@@ -864,7 +864,7 @@ export const HierarchyView: React.FC = () => {
                             {group.department}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 font-medium mt-0.5">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
                           {group.heads.length} Department Head{group.heads.length === 1 ? '' : 's'} •{' '}
                           {group.members.length} Direct Report
                           {group.members.length === 1 ? '' : 's'} • {group.totalCount} Total Workforce
@@ -873,11 +873,11 @@ export const HierarchyView: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+                      <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300">
                         {group.totalCount} Members
                       </span>
                       <button
-                        className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-600 dark:text-slate-400 transition-colors"
                         aria-label="Toggle section"
                       >
                         {isCollapsed ? (
@@ -896,7 +896,7 @@ export const HierarchyView: React.FC = () => {
                       <div>
                         <div className="flex items-center gap-2 mb-3">
                           <Crown className="w-3.5 h-3.5 text-amber-500" />
-                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             Department Head / Leadership
                           </span>
                         </div>
@@ -915,11 +915,11 @@ export const HierarchyView: React.FC = () => {
                       {group.members.length > 0 && (
                         <div className="pt-2">
                           <div className="flex items-center gap-3 mb-4">
-                            <div className="w-4 h-0.5 bg-slate-300" />
-                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                            <div className="w-4 h-0.5 bg-slate-300 dark:bg-slate-600" />
+                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                               Under-Working Staff & Operatives ({group.members.length})
                             </span>
-                            <div className="flex-1 h-px bg-slate-200" />
+                            <div className="flex-1 h-px bg-slate-200 dark:bg-[#2C2C2E]" />
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
@@ -948,14 +948,14 @@ export const HierarchyView: React.FC = () => {
     return (
       <div className="space-y-8">
         {/* Scoping Warning/Notice Pill */}
-        <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
             <div>
-              <p className="font-extrabold text-blue-950">
+              <p className="font-extrabold text-blue-950 dark:text-blue-200">
                 Department Manager Scoped Hierarchy: {managerData.departmentName}
               </p>
-              <p className="text-blue-700 text-[11px] mt-0.5">
+              <p className="text-blue-700 dark:text-blue-400 text-[11px] mt-0.5">
                 Displaying your vertical reporting chain: Top Authority (Director) → You (Department
                 Head) → Under-working team members. Other departments are strictly excluded.
               </p>
@@ -967,7 +967,7 @@ export const HierarchyView: React.FC = () => {
         </div>
 
         {/* Search within Squad */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/80 dark:border-[#2C2C2E] p-4 shadow-xs flex items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -975,12 +975,12 @@ export const HierarchyView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search within your squad members..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           <button
             onClick={handleExportChart}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-xs font-bold text-slate-800 dark:text-slate-300 flex items-center gap-1.5 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export View</span>
@@ -1014,29 +1014,29 @@ export const HierarchyView: React.FC = () => {
           </div>
 
           {/* Connector down to under-working staff */}
-          <div className="w-0.5 h-10 bg-slate-300 mt-2" />
-          <div className="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-white" />
-          <div className="w-0.5 h-6 bg-slate-300" />
+          <div className="w-0.5 h-10 bg-slate-300 dark:bg-slate-600 mt-2" />
+          <div className="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-white dark:ring-[#111214]" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
         </div>
 
         {/* LEVEL 3: UNDER-WORKING EMPLOYEES IN THIS DEPARTMENT */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200 dark:border-[#2C2C2E] p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2C2C2E]">
             <div>
-              <h3 className="text-base font-black text-[#111318]">
+              <h3 className="text-base font-black text-[#111318] dark:text-white">
                 Under-Working Squad Personnel
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Operatives and team members reporting directly under your departmental command
               </p>
             </div>
-            <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
+            <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50">
               {filteredManagerReports.length} Active Personnel
             </span>
           </div>
 
           {filteredManagerReports.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 text-xs">
+            <div className="py-10 text-center text-slate-400 dark:text-slate-500 text-xs font-medium">
               No squad personnel match your search term.
             </div>
           ) : (
@@ -1063,14 +1063,14 @@ export const HierarchyView: React.FC = () => {
     return (
       <div className="space-y-8">
         {/* Scoping Notice */}
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
             <div>
-              <p className="font-extrabold text-emerald-950">
+              <p className="font-extrabold text-emerald-950 dark:text-emerald-200">
                 Team Hierarchy & Reporting Chain: {employeeData.departmentName}
               </p>
-              <p className="text-emerald-700 text-[11px] mt-0.5">
+              <p className="text-emerald-700 dark:text-emerald-400 text-[11px] mt-0.5">
                 Displaying your reporting manager and all your peer colleagues in your department.
               </p>
             </div>
@@ -1081,7 +1081,7 @@ export const HierarchyView: React.FC = () => {
         </div>
 
         {/* Search Peer Colleagues */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/80 dark:border-[#2C2C2E] p-4 shadow-xs flex items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -1089,12 +1089,12 @@ export const HierarchyView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search your teammates by name or designation..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           <button
             onClick={handleExportChart}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-xs font-bold text-slate-800 dark:text-slate-300 flex items-center gap-1.5 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export</span>
@@ -1117,9 +1117,9 @@ export const HierarchyView: React.FC = () => {
           </div>
 
           {/* Connector down to You */}
-          <div className="w-0.5 h-10 bg-slate-300 mt-2" />
-          <div className="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-white" />
-          <div className="w-0.5 h-6 bg-slate-300" />
+          <div className="w-0.5 h-10 bg-slate-300 dark:bg-slate-600 mt-2" />
+          <div className="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-[#111214]" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
         </div>
 
         {/* LEVEL 2: THE EMPLOYEE (YOU) */}
@@ -1138,29 +1138,29 @@ export const HierarchyView: React.FC = () => {
           </div>
 
           {/* Connector down to Peer Colleagues */}
-          <div className="w-0.5 h-10 bg-slate-300 mt-2" />
-          <div className="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-white" />
-          <div className="w-0.5 h-6 bg-slate-300" />
+          <div className="w-0.5 h-10 bg-slate-300 dark:bg-slate-600 mt-2" />
+          <div className="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-white dark:ring-[#111214]" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
         </div>
 
         {/* LEVEL 3: ALL DEPARTMENT COLLEAGUES */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200 dark:border-[#2C2C2E] p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2C2C2E]">
             <div>
-              <h3 className="text-base font-black text-[#111318]">
+              <h3 className="text-base font-black text-[#111318] dark:text-white">
                 Your Department Colleagues & Peers
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Teammates working alongside you in {employeeData.departmentName}
               </p>
             </div>
-            <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+            <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300">
               {filteredEmployeeColleagues.length} Teammates
             </span>
           </div>
 
           {filteredEmployeeColleagues.length === 0 ? (
-            <div className="py-8 text-center text-slate-400 text-xs">
+            <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs font-medium">
               {searchQuery
                 ? 'No colleagues match your search query.'
                 : 'You are the sole team member under this reporting manager.'}
@@ -1182,7 +1182,7 @@ export const HierarchyView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-12 select-none">
       {/* 1. TOP HERO HEADER */}
-      <div className="bg-white rounded-[32px] border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-slate-200/80 dark:border-[#2C2C2E] p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span
@@ -1191,7 +1191,7 @@ export const HierarchyView: React.FC = () => {
             >
               <GitFork className="w-4 h-4 stroke-[2.5]" />
             </span>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#3A3A3C]">
               {activeRole === 'super_admin'
                 ? 'ROOT GOVERNANCE ARCHITECTURE'
                 : activeRole === 'hr_manager'
@@ -1202,14 +1202,14 @@ export const HierarchyView: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-[#111318] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#111318] dark:text-white tracking-tight">
             {activeRole === 'super_admin' || activeRole === 'hr_manager'
               ? 'Executive Organization Hierarchy Tree'
               : activeRole === 'department_manager'
               ? `${managerData?.departmentName || 'Department'} Reporting Hierarchy`
               : `${employeeData?.departmentName || 'My Team'} Hierarchy & Reporting Chain`}
           </h1>
-          <p className="text-xs text-slate-500 font-medium mt-1 max-w-2xl">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 max-w-2xl">
             {activeRole === 'super_admin' || activeRole === 'hr_manager'
               ? 'Complete top-to-bottom enterprise hierarchy: Top Level Leaders (Ghanshyam, Rahul, Chetan) → All 11 Department Heads → All 107 personnel across CMK.'
               : activeRole === 'department_manager'
@@ -1220,9 +1220,9 @@ export const HierarchyView: React.FC = () => {
 
         {/* Quick KPI Stat Chips */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <p className="text-[10px] font-bold text-slate-400 uppercase">Visible Workforce</p>
-            <p className="text-lg font-black text-[#111318]">
+          <div className="px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-[#3A3A3C]">
+            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Visible Workforce</p>
+            <p className="text-lg font-black text-[#111318] dark:text-white">
               {activeRole === 'super_admin' || activeRole === 'hr_manager'
                 ? `${employees.length} Personnel`
                 : activeRole === 'department_manager'
@@ -1230,9 +1230,9 @@ export const HierarchyView: React.FC = () => {
                 : `${employeeData?.totalTeamCount || 0} Members`}
             </p>
           </div>
-          <div className="px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <p className="text-[10px] font-bold text-slate-400 uppercase">Reporting Structure</p>
-            <p className="text-lg font-black text-[#111318]">
+          <div className="px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-[#3A3A3C]">
+            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Reporting Structure</p>
+            <p className="text-lg font-black text-[#111318] dark:text-white">
               {activeRole === 'super_admin' || activeRole === 'hr_manager'
                 ? '11 Divisions'
                 : activeRole === 'department_manager'

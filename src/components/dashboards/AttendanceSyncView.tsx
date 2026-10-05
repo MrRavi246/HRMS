@@ -256,7 +256,7 @@ export const AttendanceSyncView: React.FC = () => {
             <div>
               <h2 className="text-xl font-bold text-primaryText dark:text-white flex items-center gap-2">
                 Biometric Attendance SQL Sync
-                <Badge variant="lime">SQL Server Express</Badge>
+                <Badge variant="brand">SQL Server Express</Badge>
               </h2>
               <p className="text-xs text-slate-500 dark:text-[#A1A1A6]">
                 Secure outbound HTTPS synchronization agent connecting on-premise biometric database with HRMS
@@ -415,7 +415,7 @@ export const AttendanceSyncView: React.FC = () => {
                           <h3 className="text-sm font-bold text-primaryText dark:text-white">
                             {device.deviceName}
                           </h3>
-                          <Badge variant={isOnline ? 'emerald' : 'danger'}>
+                          <Badge variant={isOnline ? 'success' : 'error'}>
                             <span className="flex items-center gap-1.5">
                               <span
                                 className={`w-1.5 h-1.5 rounded-full ${
@@ -582,10 +582,10 @@ export const AttendanceSyncView: React.FC = () => {
                         <Badge
                           variant={
                             log.status === 'SUCCESS'
-                              ? 'emerald'
+                              ? 'success'
                               : log.status === 'PARTIAL'
-                              ? 'amber'
-                              : 'danger'
+                              ? 'warning'
+                              : 'error'
                           }
                         >
                           {log.status}
@@ -627,7 +627,7 @@ export const AttendanceSyncView: React.FC = () => {
             <div>
               <h3 className="text-sm font-bold text-primaryText dark:text-white flex items-center gap-2">
                 Unmapped Biometric Employee Codes & Failed Punches
-                {syncErrors.length > 0 && <Badge variant="danger">{syncErrors.length}</Badge>}
+                {syncErrors.length > 0 && <Badge variant="error">{syncErrors.length}</Badge>}
               </h3>
               <p className="text-xs text-slate-500 dark:text-[#A1A1A6]">
                 Punches logged by biometric terminal with employee codes that do not match existing employee records in HRMS
@@ -669,7 +669,7 @@ export const AttendanceSyncView: React.FC = () => {
                         {err.deviceId}
                       </td>
                       <td className="py-3 px-4">
-                        <Badge variant="danger">{err.errorCode}</Badge>
+                        <Badge variant="error">{err.errorCode}</Badge>
                       </td>
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-300 max-w-xs truncate" title={err.errorMessage}>
                         {err.errorMessage}
