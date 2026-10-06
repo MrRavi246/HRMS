@@ -89,7 +89,7 @@ export class AdminService {
           phone: payload.phone || '+91 98765 43210',
           shift: 'General Shift (09:30 AM - 06:30 PM)',
           status: 'active',
-          // allowMobilePunch: Boolean(payload.allowMobilePunch), // Column not yet in production DB
+          allowMobilePunch: Boolean(payload.allowMobilePunch),
         },
       });
 
@@ -184,7 +184,7 @@ export class AdminService {
               phone: emp.phone || '+91 98765 43210',
               shift: 'General Shift (09:30 AM - 06:30 PM)',
               status: 'active',
-              // allowMobilePunch: Boolean(emp.allowMobilePunch), // Column not yet in production DB
+              allowMobilePunch: Boolean(emp.allowMobilePunch),
             },
           });
         });
@@ -895,7 +895,7 @@ export class AdminService {
       phone: emp.phone || '+91 98765 43210',
       shift: emp.shift,
       status: emp.status,
-      allowMobilePunch: false, // Column not yet in production DB
+      allowMobilePunch: Boolean(emp.allowMobilePunch),
       role: emp.user.role.name,
       joining_date: emp.joiningDate.toISOString().split('T')[0],
     }));

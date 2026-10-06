@@ -109,17 +109,24 @@ export class AttendanceController {
         String(req.headers['x-app-source'] || '').toLowerCase() === 'topcrane';
 
       if (isMobile) {
-        // allowMobilePunch column not yet in production DB; skip mobile restriction until migration applied
-        // const empCheck = await prisma.employee.findUnique({
-        //   where: { id: employeeId },
-        //   select: { allowMobilePunch: true, user: { select: { name: true } } },
-        // });
-        // if (!empCheck?.allowMobilePunch) {
-        //   return sendForbidden(
-        //     res,
-        //     'Mobile punch is not authorized for your account by HR. Please use the office biometric device or contact HR to enable mobile check-in.'
-        //   );
-        // }
+        const empCheck = await prisma.employee.findUnique({
+          where: { id: employeeId },
+          select: {
+            allowMobilePunch: true,
+            user: { select: { name: true, role: { select: { name: true } } } },
+          },
+        });
+        const isElevated =
+          empCheck?.user?.role?.name === 'super_admin' ||
+          empCheck?.user?.role?.name === 'hr_manager' ||
+          empCheck?.user?.role?.name === 'department_manager';
+
+        if (!isElevated && !empCheck?.allowMobilePunch) {
+          return sendForbidden(
+            res,
+            'Mobile punch is not authorized for your account by HR. Please use the office biometric device or contact HR to enable mobile check-in.'
+          );
+        }
       }
 
       const typeRaw = req.body.type || req.body.punchType || 'in';

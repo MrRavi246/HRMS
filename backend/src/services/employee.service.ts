@@ -52,7 +52,7 @@ export class EmployeeService {
       phone: emp.phone || emp.user.phone || '+91 98765 43210',
       shift: emp.shift,
       status: emp.status,
-      allowMobilePunch: false, // Column not yet in production DB
+      allowMobilePunch: Boolean(emp.allowMobilePunch),
       role: emp.user.role.name,
       salaryStructure: emp.salaryStructure,
       activeLoan: emp.loans?.[0] || null,
@@ -108,7 +108,7 @@ export class EmployeeService {
       phone: emp.phone || emp.user.phone || '+91 98765 43210',
       shift: emp.shift,
       status: emp.status,
-      allowMobilePunch: false, // Column not yet in production DB
+      allowMobilePunch: Boolean(emp.allowMobilePunch),
       role: emp.user.role.name,
       panNumber: emp.panNumber,
       aadharNumber: emp.aadharNumber,
@@ -137,7 +137,10 @@ export class EmployeeService {
 
   static async updateEmployee(companyId: string, id: string, data: any, updaterId?: string) {
     const emp = await prisma.employee.findFirst({
-      where: { id, companyId },
+      where: {
+        companyId,
+        OR: [{ id }, { employeeCode: id }, { userId: id }],
+      },
       include: { user: true },
     });
     if (!emp) throw new Error('EMPLOYEE_NOT_FOUND');
@@ -155,7 +158,7 @@ export class EmployeeService {
 
     const newManager = data.reporting_manager || data.reportingManagerName;
     const updated = await prisma.employee.update({
-      where: { id },
+      where: { id: emp.id },
       data: {
         department: data.department || undefined,
         designation: data.designation || undefined,
@@ -163,7 +166,7 @@ export class EmployeeService {
         shift: data.shift || undefined,
         shiftId: data.shiftId || undefined,
         status: data.status || undefined,
-        // allowMobilePunch: data.allowMobilePunch !== undefined ? Boolean(data.allowMobilePunch) : undefined, // Column not yet in production DB
+        allowMobilePunch: data.allowMobilePunch !== undefined ? Boolean(data.allowMobilePunch) : undefined,
         reportingManagerName: newManager || undefined,
         reportingManagerId: data.reportingManagerId || undefined,
         workingSite: data.workingSite || undefined,
@@ -178,6 +181,13 @@ export class EmployeeService {
         kycStatus: data.kycStatus !== undefined ? data.kycStatus : undefined,
         kycVerifiedAt: data.kycStatus === 'verified' ? new Date() : (data.kycVerifiedAt !== undefined ? data.kycVerifiedAt : undefined),
         kycVerifiedBy: data.kycVerifiedBy !== undefined ? data.kycVerifiedBy : undefined,
+      },
+      include: {
+        user: {
+          include: {
+            role: true,
+          },
+        },
       },
     });
 

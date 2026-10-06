@@ -1,3 +1,4 @@
+import { SocketService } from './socket.service.js';
 import { prisma } from '../config/prisma.js';
 export class TaskService {
     static async getTasks(companyId, employeeId) {
@@ -52,6 +53,7 @@ export class TaskService {
             },
             include: { subtasks: true },
         });
+        SocketService.emitTaskCreated(companyId, task);
         return task;
     }
     static async toggleTaskCompletion(companyId, taskId) {
@@ -68,10 +70,11 @@ export class TaskService {
                 progress: !task.completed ? 100 : 50,
             },
         });
+        SocketService.emitTaskStatusChanged(companyId, updated);
         return updated;
     }
     static async updateReviewStatus(companyId, taskId, status) {
-        return await prisma.task.update({
+        const updated = await prisma.task.update({
             where: { id: taskId },
             data: {
                 reviewStatus: status,
@@ -79,6 +82,8 @@ export class TaskService {
                 progress: status === 'approved' ? 100 : 75,
             },
         });
+        SocketService.emitTaskReviewDecided(companyId, updated);
+        return updated;
     }
     static async toggleSubtask(companyId, subtaskId) {
         const subtask = await prisma.subtask.findUnique({
@@ -86,9 +91,11 @@ export class TaskService {
         });
         if (!subtask)
             throw new Error('SUBTASK_NOT_FOUND');
-        return await prisma.subtask.update({
+        const updated = await prisma.subtask.update({
             where: { id: subtaskId },
             data: { done: !subtask.done },
         });
+        SocketService.emitSubtaskToggled(companyId, updated);
+        return updated;
     }
 }

@@ -280,6 +280,32 @@ export declare class EmployeeService {
         }[];
     }>;
     static updateEmployee(companyId: string, id: string, data: any, updaterId?: string): Promise<{
+        user: {
+            role: {
+                description: string | null;
+                id: number;
+                name: string;
+                createdAt: Date;
+                updatedAt: Date;
+                displayName: string;
+                permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            };
+        } & {
+            status: string;
+            id: string;
+            companyId: string;
+            roleId: number;
+            name: string;
+            email: string;
+            password: string;
+            phone: string | null;
+            avatar: string | null;
+            customPermissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            lastLoginAt: Date | null;
+            createdAt: Date;
+            updatedAt: Date;
+        };
+    } & {
         shift: string;
         status: string;
         id: string;

@@ -4,13 +4,19 @@ import { prisma } from '../config/prisma.js';
 import { env } from '../config/env.js';
 export const authenticate = async (req, res, next) => {
     try {
+        let token;
         const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return sendUnauthorized(res, 'Authentication token required');
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            token = authHeader.split(' ')[1];
         }
-        const token = authHeader.split(' ')[1];
+        else if (typeof req.query.token === 'string' && req.query.token) {
+            token = req.query.token;
+        }
+        else if (typeof req.query.access_token === 'string' && req.query.access_token) {
+            token = req.query.access_token;
+        }
         if (!token) {
-            return sendUnauthorized(res, 'Invalid token format');
+            return sendUnauthorized(res, 'Authentication token required');
         }
         let user;
         // Gated development/demo fallback: allowed in non-production or when ALLOW_DEMO_AUTH is true

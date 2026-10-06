@@ -186,6 +186,17 @@ class SocketManager {
     this.io.to(`company_${companyId}`).emit('task:subtask_toggled', subtaskData);
   }
 
+  /**
+   * Broadcast employee updated event (e.g. mobile punch permission toggle)
+   */
+  public emitEmployeeUpdated(companyId: string, employeeData: any) {
+    if (!this.io) return;
+    if (employeeData?.userId) {
+      this.io.to(`user_${employeeData.userId}`).emit('employee:updated', employeeData);
+    }
+    this.io.to(`company_${companyId}`).emit('employee:updated', employeeData);
+  }
+
   public getIO(): SocketIOServer | null {
     return this.io;
   }

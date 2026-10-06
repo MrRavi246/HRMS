@@ -1,4 +1,5 @@
 import { EmployeeService } from '../services/employee.service.js';
+import { SocketService } from '../services/socket.service.js';
 import { sendSuccess, sendNotFound, sendError, sendForbidden } from '../utils/response.js';
 import { updateCompensationSchema, updateWorkingSiteSchema } from '../validators/compensation.validator.js';
 export class EmployeeController {
@@ -52,6 +53,7 @@ export class EmployeeController {
                 }
             }
             const updated = await EmployeeService.updateEmployee(companyId, id, updatePayload);
+            SocketService.emitEmployeeUpdated(companyId, updated);
             return sendSuccess(res, updated, 'Employee profile updated successfully');
         }
         catch (error) {

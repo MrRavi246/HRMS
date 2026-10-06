@@ -138,6 +138,49 @@ class SocketManager {
             return;
         this.io.to(`company_${companyId}`).emit('attendance:stats_updated', statsData);
     }
+    /**
+     * Broadcast task created event to company
+     */
+    emitTaskCreated(companyId, taskData) {
+        if (!this.io)
+            return;
+        this.io.to(`company_${companyId}`).emit('task:created', taskData);
+    }
+    /**
+     * Broadcast task status change event
+     */
+    emitTaskStatusChanged(companyId, taskData) {
+        if (!this.io)
+            return;
+        this.io.to(`company_${companyId}`).emit('task:status_changed', taskData);
+    }
+    /**
+     * Broadcast task review decided event
+     */
+    emitTaskReviewDecided(companyId, taskData) {
+        if (!this.io)
+            return;
+        this.io.to(`company_${companyId}`).emit('task:review_decided', taskData);
+    }
+    /**
+     * Broadcast subtask toggle
+     */
+    emitSubtaskToggled(companyId, subtaskData) {
+        if (!this.io)
+            return;
+        this.io.to(`company_${companyId}`).emit('task:subtask_toggled', subtaskData);
+    }
+    /**
+     * Broadcast employee updated event (e.g. mobile punch permission toggle)
+     */
+    emitEmployeeUpdated(companyId, employeeData) {
+        if (!this.io)
+            return;
+        if (employeeData?.userId) {
+            this.io.to(`user_${employeeData.userId}`).emit('employee:updated', employeeData);
+        }
+        this.io.to(`company_${companyId}`).emit('employee:updated', employeeData);
+    }
     getIO() {
         return this.io;
     }

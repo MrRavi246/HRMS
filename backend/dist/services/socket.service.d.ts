@@ -22,6 +22,26 @@ declare class SocketManager {
      * Broadcast real-time attendance stats update
      */
     emitStatsUpdate(companyId: string, statsData: any): void;
+    /**
+     * Broadcast task created event to company
+     */
+    emitTaskCreated(companyId: string, taskData: any): void;
+    /**
+     * Broadcast task status change event
+     */
+    emitTaskStatusChanged(companyId: string, taskData: any): void;
+    /**
+     * Broadcast task review decided event
+     */
+    emitTaskReviewDecided(companyId: string, taskData: any): void;
+    /**
+     * Broadcast subtask toggle
+     */
+    emitSubtaskToggled(companyId: string, subtaskData: any): void;
+    /**
+     * Broadcast employee updated event (e.g. mobile punch permission toggle)
+     */
+    emitEmployeeUpdated(companyId: string, employeeData: any): void;
     getIO(): SocketIOServer | null;
 }
 export declare const SocketService: SocketManager;
