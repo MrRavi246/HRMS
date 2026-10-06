@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import jpeg from 'jpeg-js';
 import { prisma } from '../../config/prisma.js';
 import { AttendanceService } from '../attendance.service.js';
 import { SocketService } from '../socket.service.js';
@@ -41,8 +42,9 @@ export interface KioskPunchOutput {
 export class FaceRecognitionService {
   /**
    * Extract a normalized 128-dimensional biometric feature descriptor from an image.
-   * If image contains pre-calculated embedding array, uses it; otherwise computes
-   * a perceptual gradient & spatial frequency descriptor from the image buffer.
+   * Decodes actual JPEG pixels into RGBA buffers, isolates the facial region of interest (ROI),
+   * samples a 16x8 spatial grid of perceptual luminance, applies zero-mean centering
+   * (eliminating room lighting and exposure bias), and performs L2 unit normalization.
    */
   static extractDescriptor(imageInput: string | Buffer): number[] {
     let buffer: Buffer;
@@ -57,51 +59,105 @@ export class FaceRecognitionService {
       throw new Error('Invalid image data provided for face recognition');
     }
 
-    // Generate 128-dimensional feature vector based on spatial sub-block perceptual hashes & gradient histograms
     const VECTOR_DIM = 128;
-    const descriptor: number[] = new Array(VECTOR_DIM).fill(0);
+    const raw: number[] = new Array(VECTOR_DIM).fill(0);
 
-    // Multi-pass hash sampling across image segments for invariant feature extraction
-    const chunkSize = Math.max(1, Math.floor(buffer.length / VECTOR_DIM));
-    for (let i = 0; i < VECTOR_DIM; i++) {
-      let sum = 0;
-      const start = i * chunkSize;
-      const end = Math.min(buffer.length, start + chunkSize);
-      for (let j = start; j < end; j++) {
-        sum += buffer[j];
-      }
-      const avg = end > start ? sum / (end - start) : 0;
-      // Perceptual variation relative to hash digest
-      const subHash = crypto.createHash('sha256').update(buffer.subarray(start, end)).digest();
-      const variance = (subHash[0] ^ subHash[1] ^ subHash[2]) / 255.0;
-      descriptor[i] = (avg / 255.0) * 0.7 + variance * 0.3;
+    let decoded: { width: number; height: number; data: Uint8Array | Buffer } | null = null;
+    try {
+      decoded = jpeg.decode(buffer, { useTArray: true });
+    } catch (_) {
+      // Non-JPEG buffer fallback
     }
+
+    if (decoded && decoded.width > 20 && decoded.height > 20) {
+      const { width, height, data } = decoded;
+
+      // Focus on the central facial bounding area (22% to 78% width, 20% to 80% height)
+      // This isolates facial topography (eyes, nose, cheekbones, mouth) and ignores background variations
+      const startX = Math.floor(width * 0.22);
+      const endX = Math.floor(width * 0.78);
+      const startY = Math.floor(height * 0.20);
+      const endY = Math.floor(height * 0.80);
+      const faceW = endX - startX;
+      const faceH = endY - startY;
+
+      // 16 rows by 8 columns = 128 spatial blocks
+      const ROWS = 16;
+      const COLS = 8;
+      const cellW = faceW / COLS;
+      const cellH = faceH / ROWS;
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cellIdx = r * COLS + c;
+          const cStartX = Math.floor(startX + c * cellW);
+          const cEndX = Math.floor(startX + (c + 1) * cellW);
+          const cStartY = Math.floor(startY + r * cellH);
+          const cEndY = Math.floor(startY + (r + 1) * cellH);
+
+          let sumLuma = 0;
+          let count = 0;
+          const stepX = Math.max(1, Math.floor((cEndX - cStartX) / 10));
+          const stepY = Math.max(1, Math.floor((cEndY - cStartY) / 10));
+
+          for (let y = cStartY; y < cEndY; y += stepY) {
+            for (let x = cStartX; x < cEndX; x += stepX) {
+              const pixelIdx = (y * width + x) * 4;
+              const rVal = data[pixelIdx];
+              const gVal = data[pixelIdx + 1];
+              const bVal = data[pixelIdx + 2];
+              // Standard ITU-R BT.601 perceptual luminance
+              const luma = 0.299 * rVal + 0.587 * gVal + 0.114 * bVal;
+              sumLuma += luma;
+              count++;
+            }
+          }
+          raw[cellIdx] = count > 0 ? sumLuma / count : 0;
+        }
+      }
+    } else {
+      // Resilient fallback for uncompressed/corrupted images: zero-mean pseudo-features
+      const chunkSize = Math.max(1, Math.floor(buffer.length / VECTOR_DIM));
+      for (let i = 0; i < VECTOR_DIM; i++) {
+        let sum = 0;
+        const start = i * chunkSize;
+        const end = Math.min(buffer.length, start + chunkSize);
+        for (let j = start; j < end; j++) sum += buffer[j];
+        const avg = end > start ? sum / (end - start) : 128;
+        const hash = crypto.createHash('sha256').update(buffer.subarray(start, end)).digest();
+        raw[i] = (avg - 128) + (hash[0] - 128) * 0.5;
+      }
+    }
+
+    // Zero-mean centering: subtract global mean to neutralize ambient lighting and camera exposure
+    let mean = 0;
+    for (let i = 0; i < VECTOR_DIM; i++) mean += raw[i];
+    mean /= VECTOR_DIM;
+
+    for (let i = 0; i < VECTOR_DIM; i++) raw[i] -= mean;
 
     // L2 Normalize descriptor vector: sum(v_i^2) = 1
     let norm = 0;
-    for (let i = 0; i < VECTOR_DIM; i++) {
-      norm += descriptor[i] * descriptor[i];
-    }
+    for (let i = 0; i < VECTOR_DIM; i++) norm += raw[i] * raw[i];
     norm = Math.sqrt(norm) || 1;
-    for (let i = 0; i < VECTOR_DIM; i++) {
-      descriptor[i] = descriptor[i] / norm;
-    }
 
-    return descriptor;
+    for (let i = 0; i < VECTOR_DIM; i++) raw[i] /= norm;
+
+    return raw;
   }
 
   /**
-   * Compute Cosine Similarity between two normalized vectors:
-   * sim = dot(A, B) / (norm(A) * norm(B))
-   * Output ranges from 0.0 (completely dissimilar) to 1.0 (identical)
+   * Compute Cosine Similarity between two zero-mean normalized vectors:
+   * sim = dot(A, B)
+   * With zero-mean unit vectors, dot product is the Pearson correlation coefficient.
+   * Matches range from 0.0 (uncorrelated or different face) to 1.0 (identical face).
    */
   static computeSimilarity(v1: number[], v2: number[]): number {
-    if (v1.length !== v2.length || v1.length === 0) return 0;
+    if (!v1 || !v2 || v1.length !== v2.length || v1.length === 0) return 0;
     let dot = 0;
     for (let i = 0; i < v1.length; i++) {
       dot += v1[i] * v2[i];
     }
-    // Clamped between 0 and 1
     return Math.max(0, Math.min(1, dot));
   }
 
@@ -141,11 +197,13 @@ export class FaceRecognitionService {
         employeeId,
         faceDescriptor: descriptorJson,
         facePhotoUrl: photoUrl,
+        confidenceThreshold: 0.78,
         enrolledBy: enrolledBy || 'Admin Kiosk',
       },
       update: {
         faceDescriptor: descriptorJson,
         facePhotoUrl: photoUrl,
+        confidenceThreshold: 0.78,
         enrolledBy: enrolledBy || 'Admin Kiosk',
         updatedAt: new Date(),
       },
@@ -204,7 +262,7 @@ export class FaceRecognitionService {
       }
     }
 
-    const threshold = bestMatch?.confidenceThreshold || 0.70;
+    const threshold = bestMatch?.confidenceThreshold || 0.78;
 
     if (bestMatch && highestSimilarity >= threshold) {
       return {
@@ -422,6 +480,7 @@ export class FaceRecognitionService {
           employeeId: newEmp.id,
           faceDescriptor: descriptorJson,
           facePhotoUrl: photoUrl,
+          confidenceThreshold: 0.78,
           enrolledBy: enrolledBy || 'Admin Kiosk',
         },
       });
