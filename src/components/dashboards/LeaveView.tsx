@@ -513,7 +513,7 @@ export const LeaveView: React.FC = () => {
                 2026 Statutory Holiday Calendar
               </h3>
               {!isHRorAdmin && (
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] uppercase tracking-wide">
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] dark:bg-emerald-950/40 dark:text-emerald-400 uppercase tracking-wide">
                   📍 {currentUser.branch || 'Head Office'}
                 </span>
               )}
@@ -528,16 +528,16 @@ export const LeaveView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5">
             {isHRorAdmin && (
               <div className="flex items-center gap-1.5">
-                <label className="text-[11px] font-bold text-slate-500 whitespace-nowrap">Campus:</label>
+                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Campus:</label>
                 <select
                   value={selectedHolidayBranch}
                   onChange={(e) => setSelectedHolidayBranch(e.target.value)}
-                  className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#111318] outline-none"
+                  className="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-bold text-[#111318] dark:text-slate-100 outline-none"
                 >
-                  <option value="all">All Campuses</option>
-                  <option value="corporate">Corporate / National Only</option>
+                  <option value="all" className="dark:bg-[#1C1C1E] dark:text-white">All Campuses</option>
+                  <option value="corporate" className="dark:bg-[#1C1C1E] dark:text-white">Corporate / National Only</option>
                   {branches.map((b) => (
-                    <option key={b.id} value={b.id}>
+                    <option key={b.id} value={b.id} className="dark:bg-[#1C1C1E] dark:text-white">
                       {b.name}
                     </option>
                   ))}
@@ -549,7 +549,7 @@ export const LeaveView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setGlobalActiveTab('branches')}
-                className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#111214] text-slate-700 hover:text-white text-xs font-extrabold transition-colors flex items-center gap-1"
+                className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#111214] text-slate-700 hover:text-white dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white dark:hover:text-black text-xs font-extrabold transition-colors flex items-center gap-1"
               >
                 <span>Branch Hub & Upload</span>
                 <ChevronDown className="w-3.5 h-3.5 -rotate-90" />
@@ -566,25 +566,25 @@ export const LeaveView: React.FC = () => {
           {(liveHolidays.length > 0 ? liveHolidays : upcomingHolidays).map((h: any) => (
             <div
               key={h.id || h.name}
-              className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between hover:border-slate-200 transition-colors"
+              className="p-4 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] flex flex-col justify-between hover:border-slate-200 dark:hover:border-slate-600 transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase">{h.type}</span>
                   {h.branchName && (
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 truncate max-w-[130px]">
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 truncate max-w-[130px]">
                       {h.branchName}
                     </span>
                   )}
                 </div>
-                <h4 className="text-xs font-bold text-[#111318] mt-1">{h.name}</h4>
+                <h4 className="text-xs font-bold text-[#111318] dark:text-white mt-1">{h.name}</h4>
                 {h.description && (
-                  <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">{h.description}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">{h.description}</p>
                 )}
               </div>
-              <div className="mt-3 pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs font-mono font-bold text-slate-700">
+              <div className="mt-3 pt-2 border-t border-slate-200/60 dark:border-white/10 flex items-center justify-between text-xs font-mono font-bold text-slate-700 dark:text-slate-200 tabular-nums">
                 <span>{h.date}</span>
-                <span className="text-[11px] font-sans font-bold text-[#65A30D]">{h.dayOfWeek || h.day}</span>
+                <span className="text-[11px] font-sans font-bold text-[#65A30D] dark:text-emerald-400">{h.dayOfWeek || h.day}</span>
               </div>
             </div>
           ))}

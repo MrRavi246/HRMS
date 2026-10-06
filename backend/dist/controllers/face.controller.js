@@ -220,4 +220,61 @@ export class FaceController {
             return sendError(res, 'Kiosk registration failed', 500, error.message);
         }
     }
+    /**
+     * GET /api/v1/face/employees
+     * List company employees for kiosk directory selection and face linking
+     */
+    static async listEmployees(req, res) {
+        try {
+            const companyId = await FaceController.resolveCompanyId(req);
+            const search = req.query.search?.trim();
+            const take = req.query.take ? Math.min(parseInt(req.query.take, 10), 100) : 50;
+            const where = {
+                companyId,
+                status: 'active',
+            };
+            if (search) {
+                where.OR = [
+                    { employeeCode: { contains: search } },
+                    { department: { contains: search } },
+                    { designation: { contains: search } },
+                    { user: { name: { contains: search } } },
+                    { user: { email: { contains: search } } },
+                ];
+            }
+            const employees = await prisma.employee.findMany({
+                where,
+                take,
+                include: {
+                    user: {
+                        select: { name: true, email: true, avatar: true },
+                    },
+                    faceEnrollment: {
+                        select: { id: true, enrolledAt: true, totalPunches: true },
+                    },
+                },
+                orderBy: { employeeCode: 'asc' },
+            });
+            const formatted = employees.map((emp) => ({
+                id: emp.id,
+                employeeId: emp.employeeCode,
+                employeeCode: emp.employeeCode,
+                name: emp.user?.name || 'Unnamed',
+                email: emp.user?.email || '',
+                phone: emp.phone || '',
+                department: emp.department,
+                designation: emp.designation,
+                avatar: emp.user?.avatar || null,
+                profileImage: emp.user?.avatar || null,
+                hasFaceLinked: !!emp.faceEnrollment,
+                faceEmbeddingId: emp.faceEnrollment?.id || null,
+                totalPunches: emp.faceEnrollment?.totalPunches || 0,
+                enrolledAt: emp.faceEnrollment?.enrolledAt || null,
+            }));
+            return sendSuccess(res, formatted, 'Employees retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to retrieve employees', 500, error.message);
+        }
+    }
 }

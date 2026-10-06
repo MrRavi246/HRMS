@@ -185,47 +185,47 @@ export const DeptManagerDashboard: React.FC = () => {
         </div>
 
         {/* Squad Attendance Live Status */}
-        <div className="lg:col-span-4 bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-[var(--surface-1)] rounded-[32px] border border-[#E8EAEF] dark:border-[var(--color-border)] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-[#A3E635]/20 text-[#2E5E0B] flex items-center justify-center font-bold">
+              <div className="w-9 h-9 rounded-2xl bg-[#A3E635]/20 text-[#2E5E0B] dark:text-emerald-400 flex items-center justify-center font-bold">
                 <Users className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-[#111318]">My Squad Roster</h3>
+                <h3 className="text-sm font-black text-[#111318] dark:text-white">My Squad Roster</h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                   {totalSquad} Team Member{totalSquad === 1 ? '' : 's'} ({currentUser.department || 'Department'})
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-1 rounded-full">
+            <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 px-2.5 py-1 rounded-full">
               {activePercent}% Active
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 my-4 text-center">
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)]">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">In Office</span>
-              <p className="text-2xl font-black text-emerald-600 mt-0.5">{inOfficeCount}</p>
-              <span className="text-[9px] text-slate-500">On Premises</span>
+              <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">{inOfficeCount}</p>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400">On Premises</span>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)]">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">Remote WFH</span>
-              <p className="text-2xl font-black text-[#111318] mt-0.5">{remoteCount}</p>
-              <span className="text-[9px] text-slate-500">Approved</span>
+              <p className="text-2xl font-black text-[#111318] dark:text-white mt-0.5 tabular-nums">{remoteCount}</p>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400">Approved</span>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)]">
               <span className="text-[9px] font-bold text-slate-400 uppercase block">On Leave</span>
-              <p className="text-2xl font-black text-amber-600 mt-0.5">{onLeaveCount}</p>
-              <span className="text-[9px] text-slate-500">Monthly Leave</span>
+              <p className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">{onLeaveCount}</p>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400">Monthly Leave</span>
             </div>
           </div>
 
           <button
             onClick={() => setActiveTab('attendance')}
-            className="w-full py-2.5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#111318] transition-colors"
+            className="w-full py-2.5 rounded-2xl border border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] text-xs font-bold text-[#111318] dark:text-slate-100 transition-colors"
           >
             Check Squad Attendance Logs ↗
           </button>
@@ -237,15 +237,15 @@ export const DeptManagerDashboard: React.FC = () => {
       {/* ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Live Squad Member Status (Col span 5) */}
-        <div className="lg:col-span-5 bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white dark:bg-[var(--surface-1)] rounded-[32px] border border-[#E8EAEF] dark:border-[var(--color-border)] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-2xl bg-slate-100 text-[#111214] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-2xl bg-slate-100 dark:bg-white/10 text-[#111214] dark:text-white flex items-center justify-center font-bold">
                   <Clock className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-[#111318]">Today's Squad Activity</h3>
+                  <h3 className="text-sm font-black text-[#111318] dark:text-white">Today's Squad Activity</h3>
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Punch-In Timestamps</p>
                 </div>
               </div>
@@ -256,24 +256,24 @@ export const DeptManagerDashboard: React.FC = () => {
               {squadAttendance.map((member) => (
                 <div
                   key={member.id}
-                  className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-100/60 transition-colors"
+                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between gap-3 hover:bg-slate-100/60 dark:hover:bg-white/[0.04] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={member.avatar}
                       alt={member.name}
-                      className="w-9 h-9 rounded-full object-cover ring-2 ring-white shrink-0"
+                      className="w-9 h-9 rounded-full object-cover ring-2 ring-white dark:ring-white/10 shrink-0"
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-bold text-[#111318] truncate">{member.name}</p>
-                        <span className="text-[9px] font-mono text-slate-500 bg-white px-1 rounded border border-slate-200">
+                        <p className="text-xs font-bold text-[#111318] dark:text-white truncate">{member.name}</p>
+                        <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400 bg-white dark:bg-white/10 px-1 rounded border border-slate-200 dark:border-white/10">
                           {member.employeeCode}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500 truncate">{member.role}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{member.role}</p>
                       <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5 truncate">
-                        <MapPin className="w-3 h-3 text-[#65A30D]" />
+                        <MapPin className="w-3 h-3 text-[#65A30D] dark:text-emerald-400" />
                         {member.location}
                       </p>
                     </div>
@@ -283,15 +283,15 @@ export const DeptManagerDashboard: React.FC = () => {
                     <span
                       className={`text-[9px] font-black px-2 py-0.5 rounded-full ${
                         member.status === 'In Office'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60'
                           : member.status === 'Remote WFH'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60'
+                          : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60'
                       }`}
                     >
                       {member.status}
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-slate-400 block mt-1">
+                    <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 block mt-1 tabular-nums">
                       {member.checkIn}
                     </span>
                   </div>
@@ -306,11 +306,11 @@ export const DeptManagerDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-xs font-bold">
             <span className="text-slate-400">{totalSquad} Team Member{totalSquad === 1 ? '' : 's'} Reporting</span>
             <button
               onClick={() => setActiveTab('employees')}
-              className="text-[#111318] hover:underline"
+              className="text-[#111318] dark:text-slate-200 hover:underline"
             >
               Squad Directory ↗
             </button>
@@ -318,23 +318,23 @@ export const DeptManagerDashboard: React.FC = () => {
         </div>
 
         {/* Squad Deliverables & Sprint Tasks (Col span 7) */}
-        <div className="lg:col-span-7 bg-white rounded-[32px] border border-[#E8EAEF] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-white dark:bg-[var(--surface-1)] rounded-[32px] border border-[#E8EAEF] dark:border-[var(--color-border)] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-2xl bg-[#A3E635]/20 text-[#2E5E0B] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-2xl bg-[#A3E635]/20 text-[#2E5E0B] dark:text-emerald-400 flex items-center justify-center font-bold">
                   <CheckSquare className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-[#111318]">Active Sprint Deliverables</h3>
+                  <h3 className="text-sm font-black text-[#111318] dark:text-white">Active Sprint Deliverables</h3>
                   <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Milestones & Task Progress</p>
                 </div>
               </div>
               <button
                 onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-                className="text-[11px] font-black py-1.5 px-3 rounded-full bg-[#111214] text-white hover:bg-slate-800 transition-colors flex items-center gap-1"
+                className="text-[11px] font-black py-1.5 px-3 rounded-full bg-[#111214] dark:bg-emerald-500 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-emerald-400 transition-colors flex items-center gap-1"
               >
-                <Plus className="w-3 h-3 text-[#A3E635]" /> Delegate Task
+                <Plus className="w-3 h-3 text-[#A3E635] dark:text-slate-950" /> Delegate Task
               </button>
             </div>
 
@@ -342,35 +342,35 @@ export const DeptManagerDashboard: React.FC = () => {
               {displayTasks.slice(0, 4).map((t) => (
                 <div
                   key={t.id}
-                  className="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100/60 transition-colors"
+                  className="p-4 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-100/60 dark:hover:bg-white/[0.04] transition-colors"
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2">
                       <span
                         className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${
                           t.priority === 'urgent'
-                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60'
                             : t.priority === 'high'
-                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                            : 'bg-blue-50 text-blue-700 border border-blue-200'
+                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60'
+                            : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60'
                         }`}
                       >
                         {t.priority}
                       </span>
-                      <h4 className="text-xs font-bold text-[#111318]">{t.title}</h4>
+                      <h4 className="text-xs font-bold text-[#111318] dark:text-white">{t.title}</h4>
                     </div>
                     <span className="text-[10px] font-bold text-slate-400">Due {t.dueDate}</span>
                   </div>
 
-                  <p className="text-[11px] text-slate-500 mb-2.5 leading-relaxed">{t.description}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5 leading-relaxed">{t.description}</p>
 
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] text-slate-400 font-medium">
-                        Assignee: <strong className="text-slate-700">{t.assignedTo}</strong>
+                        Assignee: <strong className="text-slate-700 dark:text-slate-300">{t.assignedTo}</strong>
                       </span>
                       <span className="text-[10px] text-slate-400">•</span>
-                      <span className="text-[10px] text-slate-400 font-medium">
+                      <span className="text-[10px] text-slate-400 font-medium tabular-nums">
                         {t.subtasks.filter((s) => s.done).length}/{t.subtasks.length} Subtasks
                       </span>
                     </div>
@@ -380,8 +380,8 @@ export const DeptManagerDashboard: React.FC = () => {
                         onClick={() => toggleTaskCompletion(t.id)}
                         className={`text-[10px] font-black px-2.5 py-1 rounded-full transition-colors ${
                           t.completed
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                            ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/20'
                         }`}
                       >
                         {t.completed ? '✓ Completed' : 'Mark Done'}
@@ -402,9 +402,9 @@ export const DeptManagerDashboard: React.FC = () => {
                   </div>
 
                   {/* Progress Bar */}
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full mt-3 overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-200 dark:bg-white/10 rounded-full mt-3 overflow-hidden">
                     <div
-                      className="h-full bg-[#111214] rounded-full transition-all"
+                      className="h-full bg-[#111214] dark:bg-emerald-400 rounded-full transition-all"
                       style={{ width: `${t.progress}%` }}
                     />
                   </div>
@@ -413,11 +413,11 @@ export const DeptManagerDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-xs font-bold">
             <span className="text-slate-400">85% Sprint Completion</span>
             <button
               onClick={() => setActiveTab('tasks')}
-              className="text-[#111318] hover:underline"
+              className="text-[#111318] dark:text-slate-200 hover:underline"
             >
               Open Full Kanban Board ↗
             </button>
@@ -430,14 +430,14 @@ export const DeptManagerDashboard: React.FC = () => {
       {/* ======================================================== */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Pending Squad Leave & Regularization Approvals */}
-        <div className="bg-white rounded-[32px] border border-[#E8EAEF] p-6 shadow-sm flex flex-col justify-between">
+        <div className="bg-white dark:bg-[var(--surface-1)] rounded-[32px] border border-[#E8EAEF] dark:border-[var(--color-border)] p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <CalendarCheck className="w-5 h-5 text-[#65A30D]" />
-                <h3 className="text-sm font-black text-[#111318]">Squad Approval Queue</h3>
+                <CalendarCheck className="w-5 h-5 text-[#65A30D] dark:text-emerald-400" />
+                <h3 className="text-sm font-black text-[#111318] dark:text-white">Squad Approval Queue</h3>
               </div>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#111214] text-white">
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#111214] dark:bg-emerald-500/20 text-white dark:text-emerald-400">
                 {pendingSquadLeaves.length} Requests
               </span>
             </div>
@@ -445,10 +445,10 @@ export const DeptManagerDashboard: React.FC = () => {
             <div className="space-y-2.5">
               {pendingSquadLeaves.length > 0 ? (
                 pendingSquadLeaves.map((l) => (
-                  <div key={l.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                  <div key={l.id} className="p-3 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between">
                     <div className="min-w-0 pr-2">
-                      <p className="text-xs font-bold text-[#111318] truncate">{l.employeeName}</p>
-                      <p className="text-[10px] text-slate-500 truncate">{l.type} • {l.days} Day(s) • "{l.reason}"</p>
+                      <p className="text-xs font-bold text-[#111318] dark:text-white truncate">{l.employeeName}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{l.type} • {l.days} Day(s) • "{l.reason}"</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -469,7 +469,7 @@ export const DeptManagerDashboard: React.FC = () => {
                   </div>
                 ))
               ) : (
-                <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl">
+                <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-[var(--surface-2)] rounded-2xl">
                   <CheckCircle2 className="w-5 h-5 text-emerald-500 mx-auto mb-1" />
                   No pending squad leave requests.
                 </div>
@@ -479,33 +479,33 @@ export const DeptManagerDashboard: React.FC = () => {
         </div>
 
         {/* Squad Claims & Reimbursements */}
-        <div className="bg-white rounded-[32px] border border-[#E8EAEF] p-6 shadow-sm flex flex-col justify-between">
+        <div className="bg-white dark:bg-[var(--surface-1)] rounded-[32px] border border-[#E8EAEF] dark:border-[var(--color-border)] p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#111318]" />
-                <h3 className="text-sm font-black text-[#111318]">Squad Expense Claims</h3>
+                <CreditCard className="w-5 h-5 text-[#111318] dark:text-white" />
+                <h3 className="text-sm font-black text-[#111318] dark:text-white">Squad Expense Claims</h3>
               </div>
-              <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-black bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
                 Active
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-3 space-y-2">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] mb-3 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-600">Pending Squad Reimbursements</span>
-                <span className="text-[#111318] font-black text-sm">₹24,500</span>
+                <span className="text-slate-600 dark:text-slate-400">Pending Squad Reimbursements</span>
+                <span className="text-[#111318] dark:text-white font-black text-sm tabular-nums">₹24,500</span>
               </div>
               <p className="text-[11px] text-slate-400 font-medium">
                 Claims submitted by squad members awaiting review and sign-off.
               </p>
             </div>
 
-            <div className="flex items-center justify-between text-xs font-bold p-2 text-slate-600">
+            <div className="flex items-center justify-between text-xs font-bold p-2 text-slate-600 dark:text-slate-400">
               <span>Review submitted receipts and claims</span>
               <button
                 onClick={() => setActiveTab('expenses')}
-                className="text-[#111318] hover:text-[#65A30D] font-bold transition-colors"
+                className="text-[#111318] dark:text-emerald-400 hover:text-[#65A30D] font-bold transition-colors"
               >
                 Review Claims ↗
               </button>

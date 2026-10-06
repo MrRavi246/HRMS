@@ -107,6 +107,13 @@ html.dark {
     border-color: var(--color-border);
   }
 
+  html {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
   body {
     background-color: var(--color-bg);
     color: var(--color-text-primary);
@@ -114,6 +121,46 @@ html.dark {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Optical heading wrapping and typography hierarchy */
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+
+  /* Paragraphs and descriptions: eliminate single-word orphans */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Tables: numbers line up vertically by decimal and digit width */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Underlines: skip descender ink cleanly without cutting through characters */
+  a, [class*="underline"] {
+    text-decoration-skip-ink: auto;
+    text-underline-offset: 3px;
+  }
+
+  /* Selection styling aligned with theme */
+  ::selection {
+    background-color: rgba(0, 72, 130, 0.22);
+    color: inherit;
+  }
+  html.dark ::selection {
+    background-color: rgba(59, 130, 246, 0.35);
+    color: #FFFFFF;
+  }
+
+  /* Mobile viewport zoom prevention: iOS Safari requires 16px minimum on input focus */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 
   html.dark body {
@@ -216,6 +263,18 @@ html.dark {
 
   /* Tabular numbers — prevents layout shift on timers, counters, prices */
   .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Optical uppercase tracking: gives capitalized badges, headers, and codes room to breathe */
+  .uppercase {
+    letter-spacing: 0.04em;
+  }
+
+  /* KPI metric card numbers always tabular */
+  .kpi-metric-card h3,
+  .kpi-metric-card [class*="text-2xl"],
+  .kpi-metric-card [class*="text-3xl"] {
     font-variant-numeric: tabular-nums;
   }
 
@@ -470,6 +529,15 @@ html.dark {
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.01em;
+}
+.type-body-sm {
+  font-size: 0.75rem;        /* 12px */
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.measure-prose {
+  max-width: 65ch;
 }
 
 html.dark .bg-canvas {
@@ -1027,6 +1095,32 @@ html.dark .bg-glass {
 .border-brandLime-200,
 .border-brandLime-300 {
   border-color: var(--accent-light) !important;
+}
+
+/* Dark mode specific overrides for lime tints and custom status badges */
+html.dark .bg-\[\#F4F9EB\],
+html.dark .bg-\[\#ECFCCB\],
+html.dark .bg-brandLime-50,
+html.dark .bg-brandLime-100 {
+  background-color: var(--surface-2) !important;
+}
+
+html.dark .border-\[\#D5EFA0\],
+html.dark .border-brandLime-200,
+html.dark .border-brandLime-300 {
+  border-color: var(--color-border) !important;
+}
+
+html.dark .text-\[\#3F6212\],
+html.dark .text-\[\#4d7c0f\],
+html.dark .text-brandLime-700,
+html.dark .text-brandLime-800 {
+  color: #30D158 !important;
+}
+
+html.dark .text-\[\#65A30D\],
+html.dark .text-brandLime-600 {
+  color: #30D158 !important;
 }
 
 .bg-accent {

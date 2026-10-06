@@ -102,7 +102,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
             <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
               Total Employees
             </p>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5">
+            <h3 className="text-2xl font-black text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
               {metrics.totalEmployees}{' '}
               <span className="text-[11px] font-extrabold text-slate-400 dark:text-[var(--color-text-muted)] uppercase">Staff</span>
             </h3>
@@ -110,7 +110,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
 
           <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
             <span className="text-slate-500 dark:text-[var(--color-text-muted)]">Active roster</span>
-            <span className="text-[#65A30D] dark:text-[#A3E635] flex items-center gap-1">
+            <span className="text-[#65A30D] dark:text-[#A3E635] flex items-center gap-1 tabular-nums">
               <ShieldCheck className="w-3 h-3" />
               100% Enrolled
             </span>
@@ -136,7 +136,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
             <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
               Present Today
             </p>
-            <h3 className="text-2xl font-black text-emerald-700 dark:text-emerald-400 tracking-tight mt-0.5">
+            <h3 className="text-2xl font-black text-emerald-700 dark:text-emerald-400 tracking-tight mt-0.5 tabular-nums">
               {metrics.presentEmployees}{' '}
               <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-500 uppercase">Staff</span>
             </h3>
@@ -144,7 +144,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
 
           <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
             <span className="text-slate-500 dark:text-[var(--color-text-muted)]">On-time duty</span>
-            <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+            <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1 tabular-nums">
               <CheckCircle2 className="w-3 h-3" />
               {presentPct}% On-Time
             </span>
@@ -170,7 +170,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
             <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
               Late Arrivals
             </p>
-            <h3 className="text-2xl font-black text-amber-800 dark:text-amber-400 tracking-tight mt-0.5">
+            <h3 className="text-2xl font-black text-amber-800 dark:text-amber-400 tracking-tight mt-0.5 tabular-nums">
               {metrics.lateEmployees}{' '}
               <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-500 uppercase">Staff</span>
             </h3>
@@ -178,7 +178,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
 
           <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
             <span className="text-slate-500 dark:text-[var(--color-text-muted)]">After 09:30 AM</span>
-            <span className="text-amber-700 dark:text-amber-400 flex items-center gap-1">
+            <span className="text-amber-700 dark:text-amber-400 flex items-center gap-1 tabular-nums">
               <AlertCircle className="w-3 h-3" />
               {latePct}% Late
             </span>
@@ -204,7 +204,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
             <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
               On Leave Today
             </p>
-            <h3 className="text-2xl font-black text-sky-700 dark:text-sky-400 tracking-tight mt-0.5">
+            <h3 className="text-2xl font-black text-sky-700 dark:text-sky-400 tracking-tight mt-0.5 tabular-nums">
               {metrics.onLeaveEmployees}{' '}
               <span className="text-[11px] font-extrabold text-sky-600 dark:text-sky-500 uppercase">Staff</span>
             </h3>
@@ -212,7 +212,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
 
           <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
             <span className="text-slate-500 dark:text-[var(--color-text-muted)]">Approved leaves</span>
-            <span className="text-sky-700 dark:text-sky-400 flex items-center gap-1">
+            <span className="text-sky-700 dark:text-sky-400 flex items-center gap-1 tabular-nums">
               <CheckCircle2 className="w-3 h-3" />
               {onLeavePct}% Off
             </span>
@@ -238,7 +238,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
             <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
               Absent Today
             </p>
-            <h3 className="text-2xl font-black text-rose-700 dark:text-rose-400 tracking-tight mt-0.5">
+            <h3 className="text-2xl font-black text-rose-700 dark:text-rose-400 tracking-tight mt-0.5 tabular-nums">
               {metrics.absentEmployees}{' '}
               <span className="text-[11px] font-extrabold text-rose-600 dark:text-rose-500 uppercase">Staff</span>
             </h3>
@@ -246,7 +246,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
 
           <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
             <span className="text-slate-500 dark:text-[var(--color-text-muted)]">Unpunched / Off</span>
-            <span className="text-rose-600 dark:text-rose-400 flex items-center gap-1">
+            <span className="text-rose-600 dark:text-rose-400 flex items-center gap-1 tabular-nums">
               <AlertCircle className="w-3 h-3" />
               {absentPct}% Off
             </span>
@@ -276,7 +276,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
               Today's Payroll
             </p>
-            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5 font-mono">
+            <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-0.5 font-mono tabular-nums">
               {metrics.dailyWorkingPayrollFormatted}
             </h3>
           </div>

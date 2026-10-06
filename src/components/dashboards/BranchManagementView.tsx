@@ -486,14 +486,14 @@ export const BranchManagementView: React.FC = () => {
       </div>
 
       {/* 3. Navigation Sub-Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
-        <div className="flex items-center gap-2 p-1.5 bg-slate-100 rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-[var(--color-border)] pb-3">
+        <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-[var(--surface-2)] rounded-2xl">
           <button
             onClick={() => setActiveTab('branches')}
             className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 ${
               activeTab === 'branches'
-                ? 'bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-[#111318] dark:text-[var(--color-text-primary)] shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 dark:text-[var(--color-text-muted)] dark:hover:text-white'
             }`}
           >
             <Building2 className="w-3.5 h-3.5" />
@@ -504,8 +504,8 @@ export const BranchManagementView: React.FC = () => {
             onClick={() => setActiveTab('workforce')}
             className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 ${
               activeTab === 'workforce'
-                ? 'bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-[#111318] dark:text-[var(--color-text-primary)] shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 dark:text-[var(--color-text-muted)] dark:hover:text-white'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -516,13 +516,13 @@ export const BranchManagementView: React.FC = () => {
             onClick={() => setActiveTab('holidays')}
             className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 ${
               activeTab === 'holidays'
-                ? 'bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-[#111318] dark:text-[var(--color-text-primary)] shadow-xs'
+                : 'text-slate-500 hover:text-slate-800 dark:text-[var(--color-text-muted)] dark:hover:text-white'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5 text-[#65A30D]" />
+            <Calendar className="w-3.5 h-3.5 text-[#65A30D] dark:text-emerald-400" />
             <span>Branch Holiday Calendar & Excel Upload</span>
-            <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212]">
+            <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] dark:bg-[var(--surface-3)] dark:text-[#30D158]">
               EXCEL
             </span>
           </button>
@@ -538,30 +538,30 @@ export const BranchManagementView: React.FC = () => {
             {branches.map((branch) => (
               <div
                 key={branch.id}
-                className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 hover:shadow-lg transition-all flex flex-col justify-between group"
+                className="bg-white dark:bg-[var(--surface-1)] rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-[var(--color-border)] hover:shadow-lg transition-all flex flex-col justify-between group"
               >
                 <div>
                   {/* Top Bar with Badge & Menu */}
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[10px] font-mono font-black text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                      <span className="text-[10px] font-mono font-black text-slate-500 dark:text-[var(--color-text-muted)] bg-slate-100 dark:bg-[var(--surface-2)] px-2 py-0.5 rounded-md uppercase tracking-wider">
                         {branch.code}
                       </span>
-                      <h3 className="text-base font-black text-[#111318] mt-1.5 group-hover:text-brand-600 transition-colors">
+                      <h3 className="text-base font-black text-[#111318] dark:text-[var(--color-text-primary)] mt-1.5 group-hover:text-brand-600 dark:group-hover:text-sky-400 transition-colors">
                         {branch.name}
                       </h3>
-                      <p className="text-xs text-slate-500 font-medium">
+                      <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-medium">
                         {branch.city ? `${branch.city}, ` : ''}{branch.state || 'India'}
                       </p>
                     </div>
 
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 shrink-0">
                       Active
                     </span>
                   </div>
 
                   {/* Physical Address */}
-                  <div className="mt-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-600 space-y-1">
+                  <div className="mt-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] text-xs text-slate-600 dark:text-[var(--color-text-secondary)] space-y-1">
                     <div className="flex items-start gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
                       <span className="text-[11px] leading-relaxed line-clamp-2">
@@ -569,7 +569,7 @@ export const BranchManagementView: React.FC = () => {
                       </span>
                     </div>
                     {branch.geofenceRadius && (
-                      <div className="flex items-center gap-2 pt-1 border-t border-slate-200/50 text-[10px] text-slate-500 font-medium">
+                      <div className="flex items-center gap-2 pt-1 border-t border-slate-200/50 dark:border-[var(--color-border)] text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] font-medium">
                         <span>Geofence Radius: <strong>{branch.geofenceRadius}m</strong></span>
                         <span>•</span>
                         <span>Timezone: {branch.timezone || 'Asia/Kolkata'}</span>
@@ -579,20 +579,20 @@ export const BranchManagementView: React.FC = () => {
 
                   {/* Headcount & Holidays Stats */}
                   <div className="grid grid-cols-2 gap-2 mt-3 text-center">
-                    <div className="p-2.5 rounded-2xl bg-[#F4F9EB] border border-[#D5EFA0]">
-                      <span className="text-[10px] font-bold text-[#3F6212] uppercase tracking-wide block">
+                    <div className="p-2.5 rounded-2xl bg-[#F4F9EB] dark:bg-[var(--surface-2)] border border-[#D5EFA0] dark:border-[var(--color-border)]">
+                      <span className="text-[10px] font-bold text-[#3F6212] dark:text-emerald-400 uppercase tracking-wide block">
                         Workforce
                       </span>
-                      <strong className="text-sm font-black text-[#111214]">
+                      <strong className="text-sm font-black text-[#111214] dark:text-[var(--color-text-primary)] tabular-nums">
                         {branch.employeeCount} Staff
                       </strong>
                     </div>
 
-                    <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">
+                    <div className="p-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)]">
+                      <span className="text-[10px] font-bold text-slate-500 dark:text-[var(--color-text-muted)] uppercase tracking-wide block">
                         Holidays
                       </span>
-                      <strong className="text-sm font-black text-[#111214]">
+                      <strong className="text-sm font-black text-[#111214] dark:text-[var(--color-text-primary)] tabular-nums">
                         {branch.holidayCount || 0} Scheduled
                       </strong>
                     </div>
@@ -600,14 +600,14 @@ export const BranchManagementView: React.FC = () => {
                 </div>
 
                 {/* Card Action Bar */}
-                <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => {
                         setSelectedBranchId(branch.id);
                         setActiveTab('workforce');
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#111214] text-slate-700 hover:text-white text-xs font-extrabold transition-all flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-[#111214] dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-[var(--color-text-primary)] hover:text-white text-xs font-extrabold transition-all flex items-center gap-1"
                     >
                       <Users className="w-3.5 h-3.5" />
                       <span>Workforce ({branch.employeeCount})</span>
@@ -618,7 +618,7 @@ export const BranchManagementView: React.FC = () => {
                         setSelectedHolidayBranch(branch.id);
                         setActiveTab('holidays');
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#65A30D] text-slate-700 hover:text-white text-xs font-extrabold transition-all flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-[#65A30D] dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-[var(--color-text-primary)] hover:text-white text-xs font-extrabold transition-all flex items-center gap-1"
                     >
                       <Calendar className="w-3.5 h-3.5" />
                       <span>Calendar</span>
@@ -627,7 +627,7 @@ export const BranchManagementView: React.FC = () => {
 
                   <button
                     onClick={() => handleDeleteBranch(branch)}
-                    className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                    className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                     title={`Delete ${branch.name}`}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -643,8 +643,8 @@ export const BranchManagementView: React.FC = () => {
       {/* TAB 2: BRANCH WORKFORCE EXPLORER                                         */}
       {/* ========================================================================= */}
       {activeTab === 'workforce' && (
-        <Card>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+        <Card className="dark:bg-[var(--surface-1)] dark:border-[var(--color-border)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-white/10">
             <div>
               <h3 className="text-base font-black text-primaryText">
                 Stationed Branch Workforce
@@ -656,14 +656,14 @@ export const BranchManagementView: React.FC = () => {
 
             {/* Branch Switcher Select */}
             <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-slate-500 whitespace-nowrap">Filter Location:</label>
+              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Filter Location:</label>
               <select
                 value={selectedBranchId}
                 onChange={(e) => setSelectedBranchId(e.target.value)}
-                className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#111318] outline-none focus:border-[#111214]"
+                className="px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-bold text-[#111318] dark:text-slate-100 outline-none focus:border-[#111214] dark:focus:border-slate-500"
               >
                 {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
+                  <option key={b.id} value={b.id} className="dark:bg-[#1C1C1E] dark:text-white">
                     {b.name} ({b.code}) — {b.employeeCount} Employees
                   </option>
                 ))}
@@ -680,7 +680,7 @@ export const BranchManagementView: React.FC = () => {
                 placeholder="Search staff by name, employee code, department..."
                 value={employeeSearch}
                 onChange={(e) => setEmployeeSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:bg-white focus:border-[#111214]"
+                className="w-full pl-10 pr-4 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-medium text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
           </div>
@@ -689,7 +689,7 @@ export const BranchManagementView: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+                <tr className="border-b border-slate-100 dark:border-white/10 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
                   <th className="pb-3 pl-3">Employee</th>
                   <th className="pb-3">Department</th>
                   <th className="pb-3">Designation</th>
@@ -698,33 +698,33 @@ export const BranchManagementView: React.FC = () => {
                   <th className="pb-3 text-right pr-3">Dossier</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/10">
                 {filteredBranchEmployees.map((emp) => (
-                  <tr key={emp.id} className="hover:bg-slate-50/70 transition-colors">
+                  <tr key={emp.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
                     <td className="py-3 pl-3">
                       <div className="flex items-center gap-3">
                         <img
                           src={emp.avatar}
                           alt={emp.name}
-                          className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200"
+                          className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-white/10"
                         />
                         <div>
                           <strong className="text-primaryText font-bold block">{emp.name}</strong>
-                          <span className="text-[10px] font-mono text-slate-500 font-semibold">
+                          <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-semibold">
                             {emp.employee_code} • {emp.email}
                           </span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 font-semibold text-slate-700">{emp.department}</td>
-                    <td className="py-3 font-medium text-slate-600">{emp.designation}</td>
-                    <td className="py-3 text-[11px] font-mono text-slate-500">{emp.shift}</td>
+                    <td className="py-3 font-semibold text-slate-700 dark:text-slate-200">{emp.department}</td>
+                    <td className="py-3 font-medium text-slate-600 dark:text-slate-300">{emp.designation}</td>
+                    <td className="py-3 text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">{emp.shift}</td>
                     <td className="py-3 text-center">
                       <span
                         className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider inline-flex items-center gap-1 ${
                           emp.allowMobilePunch
-                            ? 'bg-[#ECFCCB] text-[#3F6212] border border-[#D5EFA0]'
-                            : 'bg-slate-100 text-slate-600'
+                            ? 'bg-[#ECFCCB] text-[#3F6212] border border-[#D5EFA0] dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/60'
+                            : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
                         }`}
                       >
                         <Smartphone className="w-2.5 h-2.5" />
@@ -737,7 +737,7 @@ export const BranchManagementView: React.FC = () => {
                           setSelectedEmployee(emp);
                           setMainTab('employee_detail');
                         }}
-                        className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#111214] text-slate-700 hover:text-white font-extrabold text-[11px] transition-colors"
+                        className="px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#111214] text-slate-700 hover:text-white dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white dark:hover:text-black font-extrabold text-[11px] transition-colors"
                       >
                         Inspect →
                       </button>
@@ -763,21 +763,21 @@ export const BranchManagementView: React.FC = () => {
       {activeTab === 'holidays' && (
         <div className="space-y-6">
           {/* Top Banner: Excel Bulk Upload and Template Download */}
-          <div className="p-6 rounded-3xl bg-[#F4F9EB] border border-[#D5EFA0] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="p-6 rounded-3xl bg-[#F4F9EB] dark:bg-[var(--surface-2)] border border-[#D5EFA0] dark:border-[var(--color-border)] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-2xl bg-[#A3E635] text-[#111214] flex items-center justify-center shrink-0 shadow-sm">
                 <FileSpreadsheet className="w-6 h-6 stroke-[2.5]" />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-black text-[#111318]">
+                  <h3 className="text-sm font-black text-[#111318] dark:text-white">
                     Branch Holiday Calendar Excel / CSV Bulk Uploader
                   </h3>
-                  <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#111214] text-[#A3E635] uppercase tracking-wide">
+                  <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-[#111214] dark:bg-emerald-500/20 text-[#A3E635] dark:text-emerald-400 uppercase tracking-wide">
                     Multi-Branch Ready
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 max-w-2xl font-medium">
+                <p className="text-xs text-slate-600 dark:text-slate-300 max-w-2xl font-medium">
                   Upload an Excel or CSV schedule containing regional, gazetted, or company-wide holidays. The system automatically associates each date with the employee's respective branch.
                 </p>
               </div>
@@ -788,7 +788,7 @@ export const BranchManagementView: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleDownloadTemplate}
-                className="rounded-2xl text-xs font-bold border-[#65A30D]/40 text-[#3F6212] hover:bg-[#A3E635]/20 bg-white"
+                className="rounded-2xl text-xs font-bold border-[#65A30D]/40 text-[#3F6212] hover:bg-[#A3E635]/20 bg-white dark:bg-transparent dark:border-emerald-600/50 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
                 icon={<Download className="w-3.5 h-3.5" />}
               >
                 Download CSV Template
@@ -804,8 +804,8 @@ export const BranchManagementView: React.FC = () => {
                 variant="primary"
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
-                className="rounded-2xl text-xs font-black shadow-md bg-[#111214] text-white hover:bg-slate-800"
-                icon={<UploadCloud className="w-3.5 h-3.5 text-[#A3E635]" />}
+                className="rounded-2xl text-xs font-black shadow-md bg-[#111214] text-white hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                icon={<UploadCloud className="w-3.5 h-3.5 text-[#A3E635] dark:text-slate-950" />}
               >
                 Choose Excel / CSV File
               </Button>
@@ -814,29 +814,29 @@ export const BranchManagementView: React.FC = () => {
 
           {/* Parsed Rows Preview Banner (If File Loaded) */}
           {parsedHolidayRows.length > 0 && (
-            <Card className="border-2 border-[#A3E635] bg-white">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 mb-4">
+            <Card className="border-2 border-[#A3E635] dark:border-emerald-600 bg-white dark:bg-[var(--surface-2)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/10 mb-4">
                 <div>
-                  <h4 className="text-sm font-black text-[#111318] flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#65A30D]" />
+                  <h4 className="text-sm font-black text-[#111318] dark:text-white flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#65A30D] dark:text-emerald-400" />
                     <span>Parsed {parsedHolidayRows.length} Holidays from "{uploadFileName}"</span>
                   </h4>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                     Review parsed rows below before committing to the enterprise MySQL holiday database.
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-[11px] font-bold text-slate-500">Fallback Branch:</label>
+                    <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Fallback Branch:</label>
                     <select
                       value={uploadTargetBranchId}
                       onChange={(e) => setUploadTargetBranchId(e.target.value)}
-                      className="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold outline-none"
+                      className="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-bold text-slate-900 dark:text-slate-100 outline-none"
                     >
-                      <option value="all">Use Branch column from CSV / All Branches</option>
+                      <option value="all" className="dark:bg-[#1C1C1E] dark:text-white">Use Branch column from CSV / All Branches</option>
                       {branches.map((b) => (
-                        <option key={b.id} value={b.id}>
+                        <option key={b.id} value={b.id} className="dark:bg-[#1C1C1E] dark:text-white">
                           Assign to: {b.name}
                         </option>
                       ))}
@@ -848,7 +848,7 @@ export const BranchManagementView: React.FC = () => {
                     size="sm"
                     onClick={handleCommitBulkHolidays}
                     disabled={isUploadingHolidays}
-                    className="rounded-2xl text-xs font-black bg-[#A3E635] hover:bg-[#86efac] text-[#111214]"
+                    className="rounded-2xl text-xs font-black bg-[#A3E635] hover:bg-[#86efac] text-[#111214] dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950"
                     icon={<ArrowRight className="w-3.5 h-3.5" />}
                   >
                     {isUploadingHolidays ? 'Importing...' : 'Commit to Database'}
@@ -859,21 +859,21 @@ export const BranchManagementView: React.FC = () => {
               <div className="overflow-x-auto max-h-60">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-slate-400 uppercase text-[10px] font-extrabold">
+                    <tr className="border-b border-slate-100 dark:border-white/10 text-slate-400 dark:text-slate-400 uppercase text-[10px] font-extrabold">
                       <th className="pb-2">Date</th>
                       <th className="pb-2">Holiday Name</th>
                       <th className="pb-2">Category</th>
                       <th className="pb-2">Target Branch</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 font-medium">
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/10 font-medium">
                     {parsedHolidayRows.map((r, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50/70">
-                        <td className="py-2 font-mono font-bold text-slate-700">{r.date}</td>
-                        <td className="py-2 font-bold text-[#111318]">{r.name}</td>
-                        <td className="py-2 text-[11px] text-slate-500">{r.type || 'Gazetted'}</td>
+                      <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04]">
+                        <td className="py-2 font-mono font-bold text-slate-700 dark:text-slate-200 tabular-nums">{r.date}</td>
+                        <td className="py-2 font-bold text-[#111318] dark:text-white">{r.name}</td>
+                        <td className="py-2 text-[11px] text-slate-500 dark:text-slate-400">{r.type || 'Gazetted'}</td>
                         <td className="py-2">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200">
                             {r.branch || 'All Branches'}
                           </span>
                         </td>
@@ -886,8 +886,8 @@ export const BranchManagementView: React.FC = () => {
           )}
 
           {/* Holiday Schedule Card */}
-          <Card>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+          <Card className="dark:bg-[var(--surface-1)] dark:border-[var(--color-border)]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-white/10">
               <div>
                 <h3 className="text-base font-black text-primaryText">Enterprise Statutory Holiday Schedule</h3>
                 <p className="text-xs text-secondaryText">
@@ -898,16 +898,16 @@ export const BranchManagementView: React.FC = () => {
               <div className="flex flex-wrap items-center gap-3">
                 {/* Branch Filter Dropdown */}
                 <div className="flex items-center gap-1.5">
-                  <label className="text-xs font-bold text-slate-500 whitespace-nowrap">Campus:</label>
+                  <label className="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Campus:</label>
                   <select
                     value={selectedHolidayBranch}
                     onChange={(e) => setSelectedHolidayBranch(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#111318] outline-none"
+                    className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-bold text-[#111318] dark:text-slate-100 outline-none"
                   >
-                    <option value="all">All Campuses & National</option>
-                    <option value="corporate">All Branches (Corporate / National Only)</option>
+                    <option value="all" className="dark:bg-[#1C1C1E] dark:text-white">All Campuses & National</option>
+                    <option value="corporate" className="dark:bg-[#1C1C1E] dark:text-white">All Branches (Corporate / National Only)</option>
                     {branches.map((b) => (
-                      <option key={b.id} value={b.id}>
+                      <option key={b.id} value={b.id} className="dark:bg-[#1C1C1E] dark:text-white">
                         {b.name}
                       </option>
                     ))}
@@ -918,8 +918,8 @@ export const BranchManagementView: React.FC = () => {
                   variant="primary"
                   size="sm"
                   onClick={() => setIsAddHolidayModalOpen(true)}
-                  className="rounded-2xl text-xs font-black shadow-sm bg-[#111214] text-white"
-                  icon={<Plus className="w-3.5 h-3.5 text-[#A3E635]" />}
+                  className="rounded-2xl text-xs font-black shadow-sm bg-[#111214] text-white dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+                  icon={<Plus className="w-3.5 h-3.5 text-[#A3E635] dark:text-slate-950" />}
                 >
                   + Add Single Holiday
                 </Button>
@@ -931,45 +931,45 @@ export const BranchManagementView: React.FC = () => {
               {holidays.map((h) => (
                 <div
                   key={h.id}
-                  className="p-4 rounded-3xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                  className="p-4 rounded-3xl bg-white dark:bg-[var(--surface-2)] border border-slate-200/90 dark:border-[var(--color-border)] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider">
                         {h.type}
                       </span>
                       <button
                         onClick={() => handleDeleteHoliday(h)}
-                        className="text-slate-300 hover:text-rose-500 transition-colors"
+                        className="text-slate-300 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
                         title="Delete Holiday"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    <h4 className="text-sm font-black text-[#111318] mt-1 line-clamp-1">{h.name}</h4>
+                    <h4 className="text-sm font-black text-[#111318] dark:text-white mt-1 line-clamp-1">{h.name}</h4>
                     {h.description && (
-                      <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{h.description}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5">{h.description}</p>
                     )}
 
                     <div className="mt-2.5">
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200">
                         📍 {h.branchName || 'All Branches'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-mono font-bold text-[#111318]">
+                  <div className="mt-4 pt-2.5 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-xs font-mono font-bold text-[#111318] dark:text-slate-100 tabular-nums">
                     <span>{h.date}</span>
-                    <span className="text-[11px] font-sans font-bold text-[#65A30D]">{h.dayOfWeek}</span>
+                    <span className="text-[11px] font-sans font-bold text-[#65A30D] dark:text-emerald-400">{h.dayOfWeek}</span>
                   </div>
                 </div>
               ))}
             </div>
 
             {holidays.length === 0 && !loadingHolidays && (
-              <div className="text-center py-12 text-slate-400 text-xs">
-                <Calendar className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+              <div className="text-center py-12 text-slate-400 dark:text-slate-500 text-xs">
+                <Calendar className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
                 No holidays recorded for this branch filter.
               </div>
             )}
@@ -982,20 +982,20 @@ export const BranchManagementView: React.FC = () => {
       {/* ========================================================================= */}
       {isAddBranchModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-lg p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-3xl border border-slate-200/90 dark:border-[var(--color-border)] shadow-2xl w-full max-w-lg p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-black">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-[#111318]">Create Enterprise Campus / Branch</h3>
-                  <p className="text-xs text-slate-500 font-medium">Provision a new physical workplace facility</p>
+                  <h3 className="text-base font-black text-[#111318] dark:text-white">Create Enterprise Campus / Branch</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Provision a new physical workplace facility</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAddBranchModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1004,7 +1004,7 @@ export const BranchManagementView: React.FC = () => {
             <form onSubmit={handleCreateBranch} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
                     Branch Code <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1013,11 +1013,11 @@ export const BranchManagementView: React.FC = () => {
                     placeholder="e.g. SUR-RH"
                     value={newBranchData.code}
                     onChange={(e) => setNewBranchData({ ...newBranchData, code: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 uppercase font-mono font-bold outline-none focus:bg-white focus:border-[#111214]"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] uppercase font-mono font-bold text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
                     Branch Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1026,85 +1026,85 @@ export const BranchManagementView: React.FC = () => {
                     placeholder="e.g. Surat Regional Hub"
                     value={newBranchData.name}
                     onChange={(e) => setNewBranchData({ ...newBranchData, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-bold outline-none focus:bg-white focus:border-[#111214]"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-bold text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">City</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">City</label>
                   <input
                     type="text"
                     placeholder="e.g. Surat"
                     value={newBranchData.city}
                     onChange={(e) => setNewBranchData({ ...newBranchData, city: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none focus:bg-white focus:border-[#111214]"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">State</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">State</label>
                   <input
                     type="text"
                     placeholder="e.g. Gujarat"
                     value={newBranchData.state}
                     onChange={(e) => setNewBranchData({ ...newBranchData, state: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none focus:bg-white focus:border-[#111214]"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Full Physical Address</label>
+                <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Full Physical Address</label>
                 <textarea
                   rows={2}
                   placeholder="Plot No., Industrial Area, City, Pin Code"
                   value={newBranchData.address}
                   onChange={(e) => setNewBranchData({ ...newBranchData, address: e.target.value })}
-                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none focus:bg-white focus:border-[#111214]"
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Geofence Lat</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Geofence Lat</label>
                   <input
                     type="text"
                     placeholder="21.1702"
                     value={newBranchData.geofenceLat}
                     onChange={(e) => setNewBranchData({ ...newBranchData, geofenceLat: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-[11px] outline-none"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-mono text-[11px] text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Geofence Lng</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Geofence Lng</label>
                   <input
                     type="text"
                     placeholder="72.8311"
                     value={newBranchData.geofenceLng}
                     onChange={(e) => setNewBranchData({ ...newBranchData, geofenceLng: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-[11px] outline-none"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-mono text-[11px] text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Radius (Meters)</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Radius (Meters)</label>
                   <input
                     type="number"
                     placeholder="300"
                     value={newBranchData.geofenceRadius}
                     onChange={(e) => setNewBranchData({ ...newBranchData, geofenceRadius: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-bold outline-none"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-bold text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+              <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-end gap-2.5">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setIsAddBranchModalOpen(false)}
-                  className="rounded-full text-xs font-bold"
+                  className="rounded-full text-xs font-bold dark:border-[var(--color-border)] dark:text-slate-200"
                 >
                   Cancel
                 </Button>
@@ -1113,7 +1113,7 @@ export const BranchManagementView: React.FC = () => {
                   variant="primary"
                   size="sm"
                   disabled={isSubmittingBranch}
-                  className="rounded-full text-xs font-black bg-[#111214] text-white"
+                  className="rounded-full text-xs font-black bg-[#111214] text-white dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                 >
                   {isSubmittingBranch ? 'Creating...' : 'Provision Branch'}
                 </Button>
@@ -1128,20 +1128,20 @@ export const BranchManagementView: React.FC = () => {
       {/* ========================================================================= */}
       {isAddHolidayModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xl w-full max-w-lg p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-3xl border border-slate-200/90 dark:border-[var(--color-border)] shadow-2xl w-full max-w-lg p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-black">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-[#111318]">Add Branch Holiday</h3>
-                  <p className="text-xs text-slate-500 font-medium">Record a gazetted, national, or regional holiday</p>
+                  <h3 className="text-base font-black text-[#111318] dark:text-white">Add Branch Holiday</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Record a gazetted, national, or regional holiday</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAddHolidayModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 flex items-center justify-center"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1149,7 +1149,7 @@ export const BranchManagementView: React.FC = () => {
 
             <form onSubmit={handleCreateHoliday} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
                   Holiday Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -1158,13 +1158,13 @@ export const BranchManagementView: React.FC = () => {
                   placeholder="e.g. Navratri Maha Ashtami"
                   value={newHolidayData.name}
                   onChange={(e) => setNewHolidayData({ ...newHolidayData, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-bold outline-none focus:bg-white focus:border-[#111214]"
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-bold text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
                     Date <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1172,34 +1172,34 @@ export const BranchManagementView: React.FC = () => {
                     required
                     value={newHolidayData.date}
                     onChange={(e) => setNewHolidayData({ ...newHolidayData, date: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-mono font-bold outline-none focus:bg-white focus:border-[#111214]"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-[#111214] dark:focus:border-slate-500 tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Category / Type</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Category / Type</label>
                   <select
                     value={newHolidayData.type}
                     onChange={(e) => setNewHolidayData({ ...newHolidayData, type: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-bold outline-none"
+                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-bold text-slate-900 dark:text-slate-100 outline-none"
                   >
-                    <option value="National Holiday">National Holiday</option>
-                    <option value="Gazetted Holiday">Gazetted Holiday</option>
-                    <option value="Regional Holiday">Regional Holiday</option>
-                    <option value="Optional Holiday">Optional Holiday</option>
+                    <option value="National Holiday" className="dark:bg-[#1C1C1E] dark:text-white">National Holiday</option>
+                    <option value="Gazetted Holiday" className="dark:bg-[#1C1C1E] dark:text-white">Gazetted Holiday</option>
+                    <option value="Regional Holiday" className="dark:bg-[#1C1C1E] dark:text-white">Regional Holiday</option>
+                    <option value="Optional Holiday" className="dark:bg-[#1C1C1E] dark:text-white">Optional Holiday</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Assigned Campus / Location</label>
+                <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Assigned Campus / Location</label>
                 <select
                   value={newHolidayData.branchId}
                   onChange={(e) => setNewHolidayData({ ...newHolidayData, branchId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-bold outline-none focus:border-[#111214]"
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-bold text-slate-900 dark:text-slate-100 outline-none focus:border-[#111214] dark:focus:border-slate-500"
                 >
-                  <option value="all">All Branches (Corporate / National Holiday)</option>
+                  <option value="all" className="dark:bg-[#1C1C1E] dark:text-white">All Branches (Corporate / National Holiday)</option>
                   {branches.map((b) => (
-                    <option key={b.id} value={b.id}>
+                    <option key={b.id} value={b.id} className="dark:bg-[#1C1C1E] dark:text-white">
                       {b.name} ({b.code})
                     </option>
                   ))}
@@ -1207,23 +1207,23 @@ export const BranchManagementView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Description / Notes</label>
+                <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1">Description / Notes</label>
                 <input
                   type="text"
                   placeholder="Optional context about this statutory holiday"
                   value={newHolidayData.description}
                   onChange={(e) => setNewHolidayData({ ...newHolidayData, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none"
+                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+              <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-end gap-2.5">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setIsAddHolidayModalOpen(false)}
-                  className="rounded-full text-xs font-bold"
+                  className="rounded-full text-xs font-bold dark:border-[var(--color-border)] dark:text-slate-200"
                 >
                   Cancel
                 </Button>
@@ -1232,7 +1232,7 @@ export const BranchManagementView: React.FC = () => {
                   variant="primary"
                   size="sm"
                   disabled={isSubmittingHoliday}
-                  className="rounded-full text-xs font-black bg-[#111214] text-white"
+                  className="rounded-full text-xs font-black bg-[#111214] text-white dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                 >
                   {isSubmittingHoliday ? 'Saving...' : 'Save Holiday'}
                 </Button>

@@ -895,7 +895,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/ravi/Desktop/Clients/Websites/HRMS copy/backend/prisma/generated/client",
+      "value": "D:\\Work\\HRMS\\backend\\prisma\\generated\\client",
       "fromEnvVar": null
     },
     "config": {
@@ -904,7 +904,7 @@ const config = {
     "binaryTargets": [
       {
         "fromEnvVar": null,
-        "value": "darwin-arm64",
+        "value": "windows",
         "native": true
       },
       {
@@ -929,12 +929,11 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/ravi/Desktop/Clients/Websites/HRMS copy/backend/prisma/schema.prisma",
+    "sourceFilePath": "D:\\Work\\HRMS\\backend\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../..",
   "clientVersion": "5.22.0",
@@ -943,6 +942,7 @@ const config = {
     "db"
   ],
   "activeProvider": "mysql",
+  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {

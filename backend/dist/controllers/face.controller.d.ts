@@ -43,4 +43,9 @@ export declare class FaceController {
      * Register tablet / phone as an authorized office kiosk device
      */
     static registerKiosk(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * GET /api/v1/face/employees
+     * List company employees for kiosk directory selection and face linking
+     */
+    static listEmployees(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

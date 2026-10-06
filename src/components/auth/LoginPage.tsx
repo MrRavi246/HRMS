@@ -123,10 +123,10 @@ export const LoginPage: React.FC = () => {
 
             {/* Headline */}
             <div className="space-y-2 pt-2">
-              <h2 className="text-2xl lg:text-3xl font-black tracking-tight text-white leading-snug">
+              <h2 className="text-2xl lg:text-3xl font-black tracking-tight text-white leading-snug text-balance">
                 Next-Generation Workforce & HR Intelligence
               </h2>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-400 leading-relaxed text-pretty max-w-sm">
                 Unified biometric attendance, automated salary disbursement, and AI hiring operations in one modern ecosystem.
               </p>
             </div>
