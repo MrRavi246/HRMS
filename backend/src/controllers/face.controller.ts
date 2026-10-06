@@ -262,7 +262,7 @@ export class FaceController {
     try {
       const companyId = await FaceController.resolveCompanyId(req);
       const search = (req.query.search as string)?.trim();
-      const take = req.query.take ? Math.min(parseInt(req.query.take as string, 10), 100) : 50;
+      const take = req.query.take ? Math.min(parseInt(req.query.take as string, 10), 500) : 150;
 
       const where: any = {
         companyId,
