@@ -42,6 +42,10 @@ declare class SocketManager {
      * Broadcast employee updated event (e.g. mobile punch permission toggle)
      */
     emitEmployeeUpdated(companyId: string, employeeData: any): void;
+    /**
+     * Broadcast face biometric enrollment update
+     */
+    emitFaceEnrollmentUpdated(companyId: string, enrollmentData: any): void;
     getIO(): SocketIOServer | null;
 }
 export declare const SocketService: SocketManager;

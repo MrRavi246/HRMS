@@ -181,6 +181,14 @@ class SocketManager {
         }
         this.io.to(`company_${companyId}`).emit('employee:updated', employeeData);
     }
+    /**
+     * Broadcast face biometric enrollment update
+     */
+    emitFaceEnrollmentUpdated(companyId, enrollmentData) {
+        if (!this.io)
+            return;
+        this.io.to(`company_${companyId}`).emit('face:enrolled', enrollmentData);
+    }
     getIO() {
         return this.io;
     }

@@ -48,6 +48,7 @@ model Company {
   syncLogs             AttendanceSyncLog[]
   syncErrors           AttendanceSyncError[]
   punchLogs            AttendancePunchLog[]
+  faceEnrollments      FaceEnrollment[]
 
   @@map("companies")
 }
@@ -171,6 +172,7 @@ model Employee {
   dailyActivityReports DailyActivityReport[]
   achievements         EmployeeAchievement[]
   punchLogs            AttendancePunchLog[]
+  faceEnrollment       FaceEnrollment?
 
   @@index([companyId])
   @@index([department])
@@ -1070,4 +1072,26 @@ model AttendancePunchLog {
   @@index([punchDateTime])
   @@map("attendance_punch_logs")
 }
+
+model FaceEnrollment {
+  id                  String    @id @default(uuid())
+  companyId           String
+  employeeId          String    @unique
+  faceDescriptor      String    @db.LongText // JSON array of float features / embedding vector
+  facePhotoUrl        String?   @db.LongText // Base64 data URI or image URL
+  confidenceThreshold Float     @default(0.70)
+  totalPunches        Int       @default(0)
+  lastPunchAt         DateTime?
+  lastMatchedAt       DateTime?
+  enrolledAt          DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  enrolledBy          String?   @db.VarChar(100)
+
+  company             Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee            Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("face_enrollments")
+}
+
 

@@ -193,6 +193,11 @@ export type AttendanceSyncError = $Result.DefaultSelection<Prisma.$AttendanceSyn
  * 
  */
 export type AttendancePunchLog = $Result.DefaultSelection<Prisma.$AttendancePunchLogPayload>
+/**
+ * Model FaceEnrollment
+ * 
+ */
+export type FaceEnrollment = $Result.DefaultSelection<Prisma.$FaceEnrollmentPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -676,6 +681,16 @@ export class PrismaClient<
     * ```
     */
   get attendancePunchLog(): Prisma.AttendancePunchLogDelegate<ExtArgs>;
+
+  /**
+   * `prisma.faceEnrollment`: Exposes CRUD operations for the **FaceEnrollment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FaceEnrollments
+    * const faceEnrollments = await prisma.faceEnrollment.findMany()
+    * ```
+    */
+  get faceEnrollment(): Prisma.FaceEnrollmentDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -1152,7 +1167,8 @@ export namespace Prisma {
     AttendanceIntegrationDevice: 'AttendanceIntegrationDevice',
     AttendanceSyncLog: 'AttendanceSyncLog',
     AttendanceSyncError: 'AttendanceSyncError',
-    AttendancePunchLog: 'AttendancePunchLog'
+    AttendancePunchLog: 'AttendancePunchLog',
+    FaceEnrollment: 'FaceEnrollment'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1168,7 +1184,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3548,6 +3564,72 @@ export namespace Prisma {
           }
         }
       }
+      FaceEnrollment: {
+        payload: Prisma.$FaceEnrollmentPayload<ExtArgs>
+        fields: Prisma.FaceEnrollmentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FaceEnrollmentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FaceEnrollmentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload>
+          }
+          findFirst: {
+            args: Prisma.FaceEnrollmentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FaceEnrollmentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload>
+          }
+          findMany: {
+            args: Prisma.FaceEnrollmentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload>[]
+          }
+          create: {
+            args: Prisma.FaceEnrollmentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload>
+          }
+          createMany: {
+            args: Prisma.FaceEnrollmentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.FaceEnrollmentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload>
+          }
+          update: {
+            args: Prisma.FaceEnrollmentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload>
+          }
+          deleteMany: {
+            args: Prisma.FaceEnrollmentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FaceEnrollmentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.FaceEnrollmentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FaceEnrollmentPayload>
+          }
+          aggregate: {
+            args: Prisma.FaceEnrollmentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFaceEnrollment>
+          }
+          groupBy: {
+            args: Prisma.FaceEnrollmentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FaceEnrollmentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FaceEnrollmentCountArgs<ExtArgs>
+            result: $Utils.Optional<FaceEnrollmentCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3739,6 +3821,7 @@ export namespace Prisma {
     syncLogs: number
     syncErrors: number
     punchLogs: number
+    faceEnrollments: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3772,6 +3855,7 @@ export namespace Prisma {
     syncLogs?: boolean | CompanyCountOutputTypeCountSyncLogsArgs
     syncErrors?: boolean | CompanyCountOutputTypeCountSyncErrorsArgs
     punchLogs?: boolean | CompanyCountOutputTypeCountPunchLogsArgs
+    faceEnrollments?: boolean | CompanyCountOutputTypeCountFaceEnrollmentsArgs
   }
 
   // Custom InputTypes
@@ -3993,6 +4077,13 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountPunchLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AttendancePunchLogWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountFaceEnrollmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FaceEnrollmentWhereInput
   }
 
 
@@ -4797,6 +4888,7 @@ export namespace Prisma {
     syncLogs?: boolean | Company$syncLogsArgs<ExtArgs>
     syncErrors?: boolean | Company$syncErrorsArgs<ExtArgs>
     punchLogs?: boolean | Company$punchLogsArgs<ExtArgs>
+    faceEnrollments?: boolean | Company$faceEnrollmentsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -4842,6 +4934,7 @@ export namespace Prisma {
     syncLogs?: boolean | Company$syncLogsArgs<ExtArgs>
     syncErrors?: boolean | Company$syncErrorsArgs<ExtArgs>
     punchLogs?: boolean | Company$punchLogsArgs<ExtArgs>
+    faceEnrollments?: boolean | Company$faceEnrollmentsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -4878,6 +4971,7 @@ export namespace Prisma {
       syncLogs: Prisma.$AttendanceSyncLogPayload<ExtArgs>[]
       syncErrors: Prisma.$AttendanceSyncErrorPayload<ExtArgs>[]
       punchLogs: Prisma.$AttendancePunchLogPayload<ExtArgs>[]
+      faceEnrollments: Prisma.$FaceEnrollmentPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -5257,6 +5351,7 @@ export namespace Prisma {
     syncLogs<T extends Company$syncLogsArgs<ExtArgs> = {}>(args?: Subset<T, Company$syncLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findMany"> | Null>
     syncErrors<T extends Company$syncErrorsArgs<ExtArgs> = {}>(args?: Subset<T, Company$syncErrorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findMany"> | Null>
     punchLogs<T extends Company$punchLogsArgs<ExtArgs> = {}>(args?: Subset<T, Company$punchLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findMany"> | Null>
+    faceEnrollments<T extends Company$faceEnrollmentsArgs<ExtArgs> = {}>(args?: Subset<T, Company$faceEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6189,6 +6284,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
+  }
+
+  /**
+   * Company.faceEnrollments
+   */
+  export type Company$faceEnrollmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    where?: FaceEnrollmentWhereInput
+    orderBy?: FaceEnrollmentOrderByWithRelationInput | FaceEnrollmentOrderByWithRelationInput[]
+    cursor?: FaceEnrollmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FaceEnrollmentScalarFieldEnum | FaceEnrollmentScalarFieldEnum[]
   }
 
   /**
@@ -9679,6 +9794,7 @@ export namespace Prisma {
     dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
     achievements?: boolean | Employee$achievementsArgs<ExtArgs>
     punchLogs?: boolean | Employee$punchLogsArgs<ExtArgs>
+    faceEnrollment?: boolean | Employee$faceEnrollmentArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -9741,6 +9857,7 @@ export namespace Prisma {
     dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
     achievements?: boolean | Employee$achievementsArgs<ExtArgs>
     punchLogs?: boolean | Employee$punchLogsArgs<ExtArgs>
+    faceEnrollment?: boolean | Employee$faceEnrollmentArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -9769,6 +9886,7 @@ export namespace Prisma {
       dailyActivityReports: Prisma.$DailyActivityReportPayload<ExtArgs>[]
       achievements: Prisma.$EmployeeAchievementPayload<ExtArgs>[]
       punchLogs: Prisma.$AttendancePunchLogPayload<ExtArgs>[]
+      faceEnrollment: Prisma.$FaceEnrollmentPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -10165,6 +10283,7 @@ export namespace Prisma {
     dailyActivityReports<T extends Employee$dailyActivityReportsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$dailyActivityReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findMany"> | Null>
     achievements<T extends Employee$achievementsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$achievementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findMany"> | Null>
     punchLogs<T extends Employee$punchLogsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$punchLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findMany"> | Null>
+    faceEnrollment<T extends Employee$faceEnrollmentArgs<ExtArgs> = {}>(args?: Subset<T, Employee$faceEnrollmentArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10887,6 +11006,21 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.faceEnrollment
+   */
+  export type Employee$faceEnrollmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    where?: FaceEnrollmentWhereInput
   }
 
   /**
@@ -43797,6 +43931,1004 @@ export namespace Prisma {
 
 
   /**
+   * Model FaceEnrollment
+   */
+
+  export type AggregateFaceEnrollment = {
+    _count: FaceEnrollmentCountAggregateOutputType | null
+    _avg: FaceEnrollmentAvgAggregateOutputType | null
+    _sum: FaceEnrollmentSumAggregateOutputType | null
+    _min: FaceEnrollmentMinAggregateOutputType | null
+    _max: FaceEnrollmentMaxAggregateOutputType | null
+  }
+
+  export type FaceEnrollmentAvgAggregateOutputType = {
+    confidenceThreshold: number | null
+    totalPunches: number | null
+  }
+
+  export type FaceEnrollmentSumAggregateOutputType = {
+    confidenceThreshold: number | null
+    totalPunches: number | null
+  }
+
+  export type FaceEnrollmentMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    faceDescriptor: string | null
+    facePhotoUrl: string | null
+    confidenceThreshold: number | null
+    totalPunches: number | null
+    lastPunchAt: Date | null
+    lastMatchedAt: Date | null
+    enrolledAt: Date | null
+    updatedAt: Date | null
+    enrolledBy: string | null
+  }
+
+  export type FaceEnrollmentMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    faceDescriptor: string | null
+    facePhotoUrl: string | null
+    confidenceThreshold: number | null
+    totalPunches: number | null
+    lastPunchAt: Date | null
+    lastMatchedAt: Date | null
+    enrolledAt: Date | null
+    updatedAt: Date | null
+    enrolledBy: string | null
+  }
+
+  export type FaceEnrollmentCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    faceDescriptor: number
+    facePhotoUrl: number
+    confidenceThreshold: number
+    totalPunches: number
+    lastPunchAt: number
+    lastMatchedAt: number
+    enrolledAt: number
+    updatedAt: number
+    enrolledBy: number
+    _all: number
+  }
+
+
+  export type FaceEnrollmentAvgAggregateInputType = {
+    confidenceThreshold?: true
+    totalPunches?: true
+  }
+
+  export type FaceEnrollmentSumAggregateInputType = {
+    confidenceThreshold?: true
+    totalPunches?: true
+  }
+
+  export type FaceEnrollmentMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    faceDescriptor?: true
+    facePhotoUrl?: true
+    confidenceThreshold?: true
+    totalPunches?: true
+    lastPunchAt?: true
+    lastMatchedAt?: true
+    enrolledAt?: true
+    updatedAt?: true
+    enrolledBy?: true
+  }
+
+  export type FaceEnrollmentMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    faceDescriptor?: true
+    facePhotoUrl?: true
+    confidenceThreshold?: true
+    totalPunches?: true
+    lastPunchAt?: true
+    lastMatchedAt?: true
+    enrolledAt?: true
+    updatedAt?: true
+    enrolledBy?: true
+  }
+
+  export type FaceEnrollmentCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    faceDescriptor?: true
+    facePhotoUrl?: true
+    confidenceThreshold?: true
+    totalPunches?: true
+    lastPunchAt?: true
+    lastMatchedAt?: true
+    enrolledAt?: true
+    updatedAt?: true
+    enrolledBy?: true
+    _all?: true
+  }
+
+  export type FaceEnrollmentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FaceEnrollment to aggregate.
+     */
+    where?: FaceEnrollmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FaceEnrollments to fetch.
+     */
+    orderBy?: FaceEnrollmentOrderByWithRelationInput | FaceEnrollmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FaceEnrollmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FaceEnrollments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FaceEnrollments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FaceEnrollments
+    **/
+    _count?: true | FaceEnrollmentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FaceEnrollmentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FaceEnrollmentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FaceEnrollmentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FaceEnrollmentMaxAggregateInputType
+  }
+
+  export type GetFaceEnrollmentAggregateType<T extends FaceEnrollmentAggregateArgs> = {
+        [P in keyof T & keyof AggregateFaceEnrollment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFaceEnrollment[P]>
+      : GetScalarType<T[P], AggregateFaceEnrollment[P]>
+  }
+
+
+
+
+  export type FaceEnrollmentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FaceEnrollmentWhereInput
+    orderBy?: FaceEnrollmentOrderByWithAggregationInput | FaceEnrollmentOrderByWithAggregationInput[]
+    by: FaceEnrollmentScalarFieldEnum[] | FaceEnrollmentScalarFieldEnum
+    having?: FaceEnrollmentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FaceEnrollmentCountAggregateInputType | true
+    _avg?: FaceEnrollmentAvgAggregateInputType
+    _sum?: FaceEnrollmentSumAggregateInputType
+    _min?: FaceEnrollmentMinAggregateInputType
+    _max?: FaceEnrollmentMaxAggregateInputType
+  }
+
+  export type FaceEnrollmentGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    faceDescriptor: string
+    facePhotoUrl: string | null
+    confidenceThreshold: number
+    totalPunches: number
+    lastPunchAt: Date | null
+    lastMatchedAt: Date | null
+    enrolledAt: Date
+    updatedAt: Date
+    enrolledBy: string | null
+    _count: FaceEnrollmentCountAggregateOutputType | null
+    _avg: FaceEnrollmentAvgAggregateOutputType | null
+    _sum: FaceEnrollmentSumAggregateOutputType | null
+    _min: FaceEnrollmentMinAggregateOutputType | null
+    _max: FaceEnrollmentMaxAggregateOutputType | null
+  }
+
+  type GetFaceEnrollmentGroupByPayload<T extends FaceEnrollmentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FaceEnrollmentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FaceEnrollmentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FaceEnrollmentGroupByOutputType[P]>
+            : GetScalarType<T[P], FaceEnrollmentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FaceEnrollmentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    faceDescriptor?: boolean
+    facePhotoUrl?: boolean
+    confidenceThreshold?: boolean
+    totalPunches?: boolean
+    lastPunchAt?: boolean
+    lastMatchedAt?: boolean
+    enrolledAt?: boolean
+    updatedAt?: boolean
+    enrolledBy?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["faceEnrollment"]>
+
+
+  export type FaceEnrollmentSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    faceDescriptor?: boolean
+    facePhotoUrl?: boolean
+    confidenceThreshold?: boolean
+    totalPunches?: boolean
+    lastPunchAt?: boolean
+    lastMatchedAt?: boolean
+    enrolledAt?: boolean
+    updatedAt?: boolean
+    enrolledBy?: boolean
+  }
+
+  export type FaceEnrollmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $FaceEnrollmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FaceEnrollment"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      faceDescriptor: string
+      facePhotoUrl: string | null
+      confidenceThreshold: number
+      totalPunches: number
+      lastPunchAt: Date | null
+      lastMatchedAt: Date | null
+      enrolledAt: Date
+      updatedAt: Date
+      enrolledBy: string | null
+    }, ExtArgs["result"]["faceEnrollment"]>
+    composites: {}
+  }
+
+  type FaceEnrollmentGetPayload<S extends boolean | null | undefined | FaceEnrollmentDefaultArgs> = $Result.GetResult<Prisma.$FaceEnrollmentPayload, S>
+
+  type FaceEnrollmentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<FaceEnrollmentFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: FaceEnrollmentCountAggregateInputType | true
+    }
+
+  export interface FaceEnrollmentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FaceEnrollment'], meta: { name: 'FaceEnrollment' } }
+    /**
+     * Find zero or one FaceEnrollment that matches the filter.
+     * @param {FaceEnrollmentFindUniqueArgs} args - Arguments to find a FaceEnrollment
+     * @example
+     * // Get one FaceEnrollment
+     * const faceEnrollment = await prisma.faceEnrollment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FaceEnrollmentFindUniqueArgs>(args: SelectSubset<T, FaceEnrollmentFindUniqueArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one FaceEnrollment that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {FaceEnrollmentFindUniqueOrThrowArgs} args - Arguments to find a FaceEnrollment
+     * @example
+     * // Get one FaceEnrollment
+     * const faceEnrollment = await prisma.faceEnrollment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FaceEnrollmentFindUniqueOrThrowArgs>(args: SelectSubset<T, FaceEnrollmentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first FaceEnrollment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FaceEnrollmentFindFirstArgs} args - Arguments to find a FaceEnrollment
+     * @example
+     * // Get one FaceEnrollment
+     * const faceEnrollment = await prisma.faceEnrollment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FaceEnrollmentFindFirstArgs>(args?: SelectSubset<T, FaceEnrollmentFindFirstArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first FaceEnrollment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FaceEnrollmentFindFirstOrThrowArgs} args - Arguments to find a FaceEnrollment
+     * @example
+     * // Get one FaceEnrollment
+     * const faceEnrollment = await prisma.faceEnrollment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FaceEnrollmentFindFirstOrThrowArgs>(args?: SelectSubset<T, FaceEnrollmentFindFirstOrThrowArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more FaceEnrollments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FaceEnrollmentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FaceEnrollments
+     * const faceEnrollments = await prisma.faceEnrollment.findMany()
+     * 
+     * // Get first 10 FaceEnrollments
+     * const faceEnrollments = await prisma.faceEnrollment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const faceEnrollmentWithIdOnly = await prisma.faceEnrollment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FaceEnrollmentFindManyArgs>(args?: SelectSubset<T, FaceEnrollmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a FaceEnrollment.
+     * @param {FaceEnrollmentCreateArgs} args - Arguments to create a FaceEnrollment.
+     * @example
+     * // Create one FaceEnrollment
+     * const FaceEnrollment = await prisma.faceEnrollment.create({
+     *   data: {
+     *     // ... data to create a FaceEnrollment
+     *   }
+     * })
+     * 
+     */
+    create<T extends FaceEnrollmentCreateArgs>(args: SelectSubset<T, FaceEnrollmentCreateArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many FaceEnrollments.
+     * @param {FaceEnrollmentCreateManyArgs} args - Arguments to create many FaceEnrollments.
+     * @example
+     * // Create many FaceEnrollments
+     * const faceEnrollment = await prisma.faceEnrollment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FaceEnrollmentCreateManyArgs>(args?: SelectSubset<T, FaceEnrollmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a FaceEnrollment.
+     * @param {FaceEnrollmentDeleteArgs} args - Arguments to delete one FaceEnrollment.
+     * @example
+     * // Delete one FaceEnrollment
+     * const FaceEnrollment = await prisma.faceEnrollment.delete({
+     *   where: {
+     *     // ... filter to delete one FaceEnrollment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FaceEnrollmentDeleteArgs>(args: SelectSubset<T, FaceEnrollmentDeleteArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one FaceEnrollment.
+     * @param {FaceEnrollmentUpdateArgs} args - Arguments to update one FaceEnrollment.
+     * @example
+     * // Update one FaceEnrollment
+     * const faceEnrollment = await prisma.faceEnrollment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FaceEnrollmentUpdateArgs>(args: SelectSubset<T, FaceEnrollmentUpdateArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more FaceEnrollments.
+     * @param {FaceEnrollmentDeleteManyArgs} args - Arguments to filter FaceEnrollments to delete.
+     * @example
+     * // Delete a few FaceEnrollments
+     * const { count } = await prisma.faceEnrollment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FaceEnrollmentDeleteManyArgs>(args?: SelectSubset<T, FaceEnrollmentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FaceEnrollments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FaceEnrollmentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FaceEnrollments
+     * const faceEnrollment = await prisma.faceEnrollment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FaceEnrollmentUpdateManyArgs>(args: SelectSubset<T, FaceEnrollmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one FaceEnrollment.
+     * @param {FaceEnrollmentUpsertArgs} args - Arguments to update or create a FaceEnrollment.
+     * @example
+     * // Update or create a FaceEnrollment
+     * const faceEnrollment = await prisma.faceEnrollment.upsert({
+     *   create: {
+     *     // ... data to create a FaceEnrollment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FaceEnrollment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FaceEnrollmentUpsertArgs>(args: SelectSubset<T, FaceEnrollmentUpsertArgs<ExtArgs>>): Prisma__FaceEnrollmentClient<$Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of FaceEnrollments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FaceEnrollmentCountArgs} args - Arguments to filter FaceEnrollments to count.
+     * @example
+     * // Count the number of FaceEnrollments
+     * const count = await prisma.faceEnrollment.count({
+     *   where: {
+     *     // ... the filter for the FaceEnrollments we want to count
+     *   }
+     * })
+    **/
+    count<T extends FaceEnrollmentCountArgs>(
+      args?: Subset<T, FaceEnrollmentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FaceEnrollmentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FaceEnrollment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FaceEnrollmentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FaceEnrollmentAggregateArgs>(args: Subset<T, FaceEnrollmentAggregateArgs>): Prisma.PrismaPromise<GetFaceEnrollmentAggregateType<T>>
+
+    /**
+     * Group by FaceEnrollment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FaceEnrollmentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FaceEnrollmentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FaceEnrollmentGroupByArgs['orderBy'] }
+        : { orderBy?: FaceEnrollmentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FaceEnrollmentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFaceEnrollmentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FaceEnrollment model
+   */
+  readonly fields: FaceEnrollmentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FaceEnrollment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FaceEnrollmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FaceEnrollment model
+   */ 
+  interface FaceEnrollmentFieldRefs {
+    readonly id: FieldRef<"FaceEnrollment", 'String'>
+    readonly companyId: FieldRef<"FaceEnrollment", 'String'>
+    readonly employeeId: FieldRef<"FaceEnrollment", 'String'>
+    readonly faceDescriptor: FieldRef<"FaceEnrollment", 'String'>
+    readonly facePhotoUrl: FieldRef<"FaceEnrollment", 'String'>
+    readonly confidenceThreshold: FieldRef<"FaceEnrollment", 'Float'>
+    readonly totalPunches: FieldRef<"FaceEnrollment", 'Int'>
+    readonly lastPunchAt: FieldRef<"FaceEnrollment", 'DateTime'>
+    readonly lastMatchedAt: FieldRef<"FaceEnrollment", 'DateTime'>
+    readonly enrolledAt: FieldRef<"FaceEnrollment", 'DateTime'>
+    readonly updatedAt: FieldRef<"FaceEnrollment", 'DateTime'>
+    readonly enrolledBy: FieldRef<"FaceEnrollment", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FaceEnrollment findUnique
+   */
+  export type FaceEnrollmentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FaceEnrollment to fetch.
+     */
+    where: FaceEnrollmentWhereUniqueInput
+  }
+
+  /**
+   * FaceEnrollment findUniqueOrThrow
+   */
+  export type FaceEnrollmentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FaceEnrollment to fetch.
+     */
+    where: FaceEnrollmentWhereUniqueInput
+  }
+
+  /**
+   * FaceEnrollment findFirst
+   */
+  export type FaceEnrollmentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FaceEnrollment to fetch.
+     */
+    where?: FaceEnrollmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FaceEnrollments to fetch.
+     */
+    orderBy?: FaceEnrollmentOrderByWithRelationInput | FaceEnrollmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FaceEnrollments.
+     */
+    cursor?: FaceEnrollmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FaceEnrollments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FaceEnrollments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FaceEnrollments.
+     */
+    distinct?: FaceEnrollmentScalarFieldEnum | FaceEnrollmentScalarFieldEnum[]
+  }
+
+  /**
+   * FaceEnrollment findFirstOrThrow
+   */
+  export type FaceEnrollmentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FaceEnrollment to fetch.
+     */
+    where?: FaceEnrollmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FaceEnrollments to fetch.
+     */
+    orderBy?: FaceEnrollmentOrderByWithRelationInput | FaceEnrollmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FaceEnrollments.
+     */
+    cursor?: FaceEnrollmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FaceEnrollments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FaceEnrollments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FaceEnrollments.
+     */
+    distinct?: FaceEnrollmentScalarFieldEnum | FaceEnrollmentScalarFieldEnum[]
+  }
+
+  /**
+   * FaceEnrollment findMany
+   */
+  export type FaceEnrollmentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FaceEnrollments to fetch.
+     */
+    where?: FaceEnrollmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FaceEnrollments to fetch.
+     */
+    orderBy?: FaceEnrollmentOrderByWithRelationInput | FaceEnrollmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FaceEnrollments.
+     */
+    cursor?: FaceEnrollmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FaceEnrollments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FaceEnrollments.
+     */
+    skip?: number
+    distinct?: FaceEnrollmentScalarFieldEnum | FaceEnrollmentScalarFieldEnum[]
+  }
+
+  /**
+   * FaceEnrollment create
+   */
+  export type FaceEnrollmentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FaceEnrollment.
+     */
+    data: XOR<FaceEnrollmentCreateInput, FaceEnrollmentUncheckedCreateInput>
+  }
+
+  /**
+   * FaceEnrollment createMany
+   */
+  export type FaceEnrollmentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FaceEnrollments.
+     */
+    data: FaceEnrollmentCreateManyInput | FaceEnrollmentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FaceEnrollment update
+   */
+  export type FaceEnrollmentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FaceEnrollment.
+     */
+    data: XOR<FaceEnrollmentUpdateInput, FaceEnrollmentUncheckedUpdateInput>
+    /**
+     * Choose, which FaceEnrollment to update.
+     */
+    where: FaceEnrollmentWhereUniqueInput
+  }
+
+  /**
+   * FaceEnrollment updateMany
+   */
+  export type FaceEnrollmentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FaceEnrollments.
+     */
+    data: XOR<FaceEnrollmentUpdateManyMutationInput, FaceEnrollmentUncheckedUpdateManyInput>
+    /**
+     * Filter which FaceEnrollments to update
+     */
+    where?: FaceEnrollmentWhereInput
+  }
+
+  /**
+   * FaceEnrollment upsert
+   */
+  export type FaceEnrollmentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FaceEnrollment to update in case it exists.
+     */
+    where: FaceEnrollmentWhereUniqueInput
+    /**
+     * In case the FaceEnrollment found by the `where` argument doesn't exist, create a new FaceEnrollment with this data.
+     */
+    create: XOR<FaceEnrollmentCreateInput, FaceEnrollmentUncheckedCreateInput>
+    /**
+     * In case the FaceEnrollment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FaceEnrollmentUpdateInput, FaceEnrollmentUncheckedUpdateInput>
+  }
+
+  /**
+   * FaceEnrollment delete
+   */
+  export type FaceEnrollmentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+    /**
+     * Filter which FaceEnrollment to delete.
+     */
+    where: FaceEnrollmentWhereUniqueInput
+  }
+
+  /**
+   * FaceEnrollment deleteMany
+   */
+  export type FaceEnrollmentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FaceEnrollments to delete
+     */
+    where?: FaceEnrollmentWhereInput
+  }
+
+  /**
+   * FaceEnrollment without action
+   */
+  export type FaceEnrollmentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FaceEnrollment
+     */
+    select?: FaceEnrollmentSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FaceEnrollmentInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -44632,6 +45764,24 @@ export namespace Prisma {
   export type AttendancePunchLogScalarFieldEnum = (typeof AttendancePunchLogScalarFieldEnum)[keyof typeof AttendancePunchLogScalarFieldEnum]
 
 
+  export const FaceEnrollmentScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    faceDescriptor: 'faceDescriptor',
+    facePhotoUrl: 'facePhotoUrl',
+    confidenceThreshold: 'confidenceThreshold',
+    totalPunches: 'totalPunches',
+    lastPunchAt: 'lastPunchAt',
+    lastMatchedAt: 'lastMatchedAt',
+    enrolledAt: 'enrolledAt',
+    updatedAt: 'updatedAt',
+    enrolledBy: 'enrolledBy'
+  };
+
+  export type FaceEnrollmentScalarFieldEnum = (typeof FaceEnrollmentScalarFieldEnum)[keyof typeof FaceEnrollmentScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -44763,6 +45913,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogListRelationFilter
     syncErrors?: AttendanceSyncErrorListRelationFilter
     punchLogs?: AttendancePunchLogListRelationFilter
+    faceEnrollments?: FaceEnrollmentListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -44803,6 +45954,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogOrderByRelationAggregateInput
     syncErrors?: AttendanceSyncErrorOrderByRelationAggregateInput
     punchLogs?: AttendancePunchLogOrderByRelationAggregateInput
+    faceEnrollments?: FaceEnrollmentOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -44846,6 +45998,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogListRelationFilter
     syncErrors?: AttendanceSyncErrorListRelationFilter
     punchLogs?: AttendancePunchLogListRelationFilter
+    faceEnrollments?: FaceEnrollmentListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -45204,6 +46357,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportListRelationFilter
     achievements?: EmployeeAchievementListRelationFilter
     punchLogs?: AttendancePunchLogListRelationFilter
+    faceEnrollment?: XOR<FaceEnrollmentNullableRelationFilter, FaceEnrollmentWhereInput> | null
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -45261,6 +46415,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportOrderByRelationAggregateInput
     achievements?: EmployeeAchievementOrderByRelationAggregateInput
     punchLogs?: AttendancePunchLogOrderByRelationAggregateInput
+    faceEnrollment?: FaceEnrollmentOrderByWithRelationInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -45321,6 +46476,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportListRelationFilter
     achievements?: EmployeeAchievementListRelationFilter
     punchLogs?: AttendancePunchLogListRelationFilter
+    faceEnrollment?: XOR<FaceEnrollmentNullableRelationFilter, FaceEnrollmentWhereInput> | null
   }, "id" | "userId" | "employeeCode">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -49169,6 +50325,101 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"AttendancePunchLog"> | Date | string
   }
 
+  export type FaceEnrollmentWhereInput = {
+    AND?: FaceEnrollmentWhereInput | FaceEnrollmentWhereInput[]
+    OR?: FaceEnrollmentWhereInput[]
+    NOT?: FaceEnrollmentWhereInput | FaceEnrollmentWhereInput[]
+    id?: StringFilter<"FaceEnrollment"> | string
+    companyId?: StringFilter<"FaceEnrollment"> | string
+    employeeId?: StringFilter<"FaceEnrollment"> | string
+    faceDescriptor?: StringFilter<"FaceEnrollment"> | string
+    facePhotoUrl?: StringNullableFilter<"FaceEnrollment"> | string | null
+    confidenceThreshold?: FloatFilter<"FaceEnrollment"> | number
+    totalPunches?: IntFilter<"FaceEnrollment"> | number
+    lastPunchAt?: DateTimeNullableFilter<"FaceEnrollment"> | Date | string | null
+    lastMatchedAt?: DateTimeNullableFilter<"FaceEnrollment"> | Date | string | null
+    enrolledAt?: DateTimeFilter<"FaceEnrollment"> | Date | string
+    updatedAt?: DateTimeFilter<"FaceEnrollment"> | Date | string
+    enrolledBy?: StringNullableFilter<"FaceEnrollment"> | string | null
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type FaceEnrollmentOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    faceDescriptor?: SortOrder
+    facePhotoUrl?: SortOrderInput | SortOrder
+    confidenceThreshold?: SortOrder
+    totalPunches?: SortOrder
+    lastPunchAt?: SortOrderInput | SortOrder
+    lastMatchedAt?: SortOrderInput | SortOrder
+    enrolledAt?: SortOrder
+    updatedAt?: SortOrder
+    enrolledBy?: SortOrderInput | SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type FaceEnrollmentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    employeeId?: string
+    AND?: FaceEnrollmentWhereInput | FaceEnrollmentWhereInput[]
+    OR?: FaceEnrollmentWhereInput[]
+    NOT?: FaceEnrollmentWhereInput | FaceEnrollmentWhereInput[]
+    companyId?: StringFilter<"FaceEnrollment"> | string
+    faceDescriptor?: StringFilter<"FaceEnrollment"> | string
+    facePhotoUrl?: StringNullableFilter<"FaceEnrollment"> | string | null
+    confidenceThreshold?: FloatFilter<"FaceEnrollment"> | number
+    totalPunches?: IntFilter<"FaceEnrollment"> | number
+    lastPunchAt?: DateTimeNullableFilter<"FaceEnrollment"> | Date | string | null
+    lastMatchedAt?: DateTimeNullableFilter<"FaceEnrollment"> | Date | string | null
+    enrolledAt?: DateTimeFilter<"FaceEnrollment"> | Date | string
+    updatedAt?: DateTimeFilter<"FaceEnrollment"> | Date | string
+    enrolledBy?: StringNullableFilter<"FaceEnrollment"> | string | null
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id" | "employeeId">
+
+  export type FaceEnrollmentOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    faceDescriptor?: SortOrder
+    facePhotoUrl?: SortOrderInput | SortOrder
+    confidenceThreshold?: SortOrder
+    totalPunches?: SortOrder
+    lastPunchAt?: SortOrderInput | SortOrder
+    lastMatchedAt?: SortOrderInput | SortOrder
+    enrolledAt?: SortOrder
+    updatedAt?: SortOrder
+    enrolledBy?: SortOrderInput | SortOrder
+    _count?: FaceEnrollmentCountOrderByAggregateInput
+    _avg?: FaceEnrollmentAvgOrderByAggregateInput
+    _max?: FaceEnrollmentMaxOrderByAggregateInput
+    _min?: FaceEnrollmentMinOrderByAggregateInput
+    _sum?: FaceEnrollmentSumOrderByAggregateInput
+  }
+
+  export type FaceEnrollmentScalarWhereWithAggregatesInput = {
+    AND?: FaceEnrollmentScalarWhereWithAggregatesInput | FaceEnrollmentScalarWhereWithAggregatesInput[]
+    OR?: FaceEnrollmentScalarWhereWithAggregatesInput[]
+    NOT?: FaceEnrollmentScalarWhereWithAggregatesInput | FaceEnrollmentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FaceEnrollment"> | string
+    companyId?: StringWithAggregatesFilter<"FaceEnrollment"> | string
+    employeeId?: StringWithAggregatesFilter<"FaceEnrollment"> | string
+    faceDescriptor?: StringWithAggregatesFilter<"FaceEnrollment"> | string
+    facePhotoUrl?: StringNullableWithAggregatesFilter<"FaceEnrollment"> | string | null
+    confidenceThreshold?: FloatWithAggregatesFilter<"FaceEnrollment"> | number
+    totalPunches?: IntWithAggregatesFilter<"FaceEnrollment"> | number
+    lastPunchAt?: DateTimeNullableWithAggregatesFilter<"FaceEnrollment"> | Date | string | null
+    lastMatchedAt?: DateTimeNullableWithAggregatesFilter<"FaceEnrollment"> | Date | string | null
+    enrolledAt?: DateTimeWithAggregatesFilter<"FaceEnrollment"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FaceEnrollment"> | Date | string
+    enrolledBy?: StringNullableWithAggregatesFilter<"FaceEnrollment"> | string | null
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -49207,6 +50458,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -49247,6 +50499,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -49287,6 +50540,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -49327,6 +50581,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -49709,6 +50964,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -49759,6 +51015,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -49809,6 +51066,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -49859,6 +51117,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -54359,6 +55618,109 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FaceEnrollmentCreateInput = {
+    id?: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+    company: CompanyCreateNestedOneWithoutFaceEnrollmentsInput
+    employee: EmployeeCreateNestedOneWithoutFaceEnrollmentInput
+  }
+
+  export type FaceEnrollmentUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+  }
+
+  export type FaceEnrollmentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: CompanyUpdateOneRequiredWithoutFaceEnrollmentsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutFaceEnrollmentNestedInput
+  }
+
+  export type FaceEnrollmentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FaceEnrollmentCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+  }
+
+  export type FaceEnrollmentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FaceEnrollmentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -54578,6 +55940,12 @@ export namespace Prisma {
     none?: AttendancePunchLogWhereInput
   }
 
+  export type FaceEnrollmentListRelationFilter = {
+    every?: FaceEnrollmentWhereInput
+    some?: FaceEnrollmentWhereInput
+    none?: FaceEnrollmentWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -54700,6 +56068,10 @@ export namespace Prisma {
   }
 
   export type AttendancePunchLogOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FaceEnrollmentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -55083,6 +56455,11 @@ export namespace Prisma {
   export type EmployeeMasterNullableRelationFilter = {
     is?: EmployeeMasterWhereInput | null
     isNot?: EmployeeMasterWhereInput | null
+  }
+
+  export type FaceEnrollmentNullableRelationFilter = {
+    is?: FaceEnrollmentWhereInput | null
+    isNot?: FaceEnrollmentWhereInput | null
   }
 
   export type EmployeeCountOrderByAggregateInput = {
@@ -57561,6 +58938,61 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type FaceEnrollmentCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    faceDescriptor?: SortOrder
+    facePhotoUrl?: SortOrder
+    confidenceThreshold?: SortOrder
+    totalPunches?: SortOrder
+    lastPunchAt?: SortOrder
+    lastMatchedAt?: SortOrder
+    enrolledAt?: SortOrder
+    updatedAt?: SortOrder
+    enrolledBy?: SortOrder
+  }
+
+  export type FaceEnrollmentAvgOrderByAggregateInput = {
+    confidenceThreshold?: SortOrder
+    totalPunches?: SortOrder
+  }
+
+  export type FaceEnrollmentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    faceDescriptor?: SortOrder
+    facePhotoUrl?: SortOrder
+    confidenceThreshold?: SortOrder
+    totalPunches?: SortOrder
+    lastPunchAt?: SortOrder
+    lastMatchedAt?: SortOrder
+    enrolledAt?: SortOrder
+    updatedAt?: SortOrder
+    enrolledBy?: SortOrder
+  }
+
+  export type FaceEnrollmentMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    faceDescriptor?: SortOrder
+    facePhotoUrl?: SortOrder
+    confidenceThreshold?: SortOrder
+    totalPunches?: SortOrder
+    lastPunchAt?: SortOrder
+    lastMatchedAt?: SortOrder
+    enrolledAt?: SortOrder
+    updatedAt?: SortOrder
+    enrolledBy?: SortOrder
+  }
+
+  export type FaceEnrollmentSumOrderByAggregateInput = {
+    confidenceThreshold?: SortOrder
+    totalPunches?: SortOrder
+  }
+
   export type UserCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -57771,6 +59203,13 @@ export namespace Prisma {
     connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
   }
 
+  export type FaceEnrollmentCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutCompanyInput, FaceEnrollmentUncheckedCreateWithoutCompanyInput> | FaceEnrollmentCreateWithoutCompanyInput[] | FaceEnrollmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutCompanyInput | FaceEnrollmentCreateOrConnectWithoutCompanyInput[]
+    createMany?: FaceEnrollmentCreateManyCompanyInputEnvelope
+    connect?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -57979,6 +59418,13 @@ export namespace Prisma {
     connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutCompanyInput | AttendancePunchLogCreateOrConnectWithoutCompanyInput[]
     createMany?: AttendancePunchLogCreateManyCompanyInputEnvelope
     connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+  }
+
+  export type FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutCompanyInput, FaceEnrollmentUncheckedCreateWithoutCompanyInput> | FaceEnrollmentCreateWithoutCompanyInput[] | FaceEnrollmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutCompanyInput | FaceEnrollmentCreateOrConnectWithoutCompanyInput[]
+    createMany?: FaceEnrollmentCreateManyCompanyInputEnvelope
+    connect?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -58413,6 +59859,20 @@ export namespace Prisma {
     deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
   }
 
+  export type FaceEnrollmentUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutCompanyInput, FaceEnrollmentUncheckedCreateWithoutCompanyInput> | FaceEnrollmentCreateWithoutCompanyInput[] | FaceEnrollmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutCompanyInput | FaceEnrollmentCreateOrConnectWithoutCompanyInput[]
+    upsert?: FaceEnrollmentUpsertWithWhereUniqueWithoutCompanyInput | FaceEnrollmentUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: FaceEnrollmentCreateManyCompanyInputEnvelope
+    set?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    disconnect?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    delete?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    connect?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    update?: FaceEnrollmentUpdateWithWhereUniqueWithoutCompanyInput | FaceEnrollmentUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: FaceEnrollmentUpdateManyWithWhereWithoutCompanyInput | FaceEnrollmentUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: FaceEnrollmentScalarWhereInput | FaceEnrollmentScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -58831,6 +60291,20 @@ export namespace Prisma {
     update?: AttendancePunchLogUpdateWithWhereUniqueWithoutCompanyInput | AttendancePunchLogUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutCompanyInput | AttendancePunchLogUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+  }
+
+  export type FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutCompanyInput, FaceEnrollmentUncheckedCreateWithoutCompanyInput> | FaceEnrollmentCreateWithoutCompanyInput[] | FaceEnrollmentUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutCompanyInput | FaceEnrollmentCreateOrConnectWithoutCompanyInput[]
+    upsert?: FaceEnrollmentUpsertWithWhereUniqueWithoutCompanyInput | FaceEnrollmentUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: FaceEnrollmentCreateManyCompanyInputEnvelope
+    set?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    disconnect?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    delete?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    connect?: FaceEnrollmentWhereUniqueInput | FaceEnrollmentWhereUniqueInput[]
+    update?: FaceEnrollmentUpdateWithWhereUniqueWithoutCompanyInput | FaceEnrollmentUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: FaceEnrollmentUpdateManyWithWhereWithoutCompanyInput | FaceEnrollmentUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: FaceEnrollmentScalarWhereInput | FaceEnrollmentScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutRoleInput = {
@@ -59306,6 +60780,12 @@ export namespace Prisma {
     connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
   }
 
+  export type FaceEnrollmentCreateNestedOneWithoutEmployeeInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutEmployeeInput, FaceEnrollmentUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutEmployeeInput
+    connect?: FaceEnrollmentWhereUniqueInput
+  }
+
   export type AttendanceUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -59407,6 +60887,12 @@ export namespace Prisma {
     connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutEmployeeInput | AttendancePunchLogCreateOrConnectWithoutEmployeeInput[]
     createMany?: AttendancePunchLogCreateManyEmployeeInputEnvelope
     connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+  }
+
+  export type FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutEmployeeInput, FaceEnrollmentUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutEmployeeInput
+    connect?: FaceEnrollmentWhereUniqueInput
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -59681,6 +61167,16 @@ export namespace Prisma {
     deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
   }
 
+  export type FaceEnrollmentUpdateOneWithoutEmployeeNestedInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutEmployeeInput, FaceEnrollmentUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutEmployeeInput
+    upsert?: FaceEnrollmentUpsertWithoutEmployeeInput
+    disconnect?: FaceEnrollmentWhereInput | boolean
+    delete?: FaceEnrollmentWhereInput | boolean
+    connect?: FaceEnrollmentWhereUniqueInput
+    update?: XOR<XOR<FaceEnrollmentUpdateToOneWithWhereWithoutEmployeeInput, FaceEnrollmentUpdateWithoutEmployeeInput>, FaceEnrollmentUncheckedUpdateWithoutEmployeeInput>
+  }
+
   export type AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -59881,6 +61377,16 @@ export namespace Prisma {
     update?: AttendancePunchLogUpdateWithWhereUniqueWithoutEmployeeInput | AttendancePunchLogUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutEmployeeInput | AttendancePunchLogUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+  }
+
+  export type FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput = {
+    create?: XOR<FaceEnrollmentCreateWithoutEmployeeInput, FaceEnrollmentUncheckedCreateWithoutEmployeeInput>
+    connectOrCreate?: FaceEnrollmentCreateOrConnectWithoutEmployeeInput
+    upsert?: FaceEnrollmentUpsertWithoutEmployeeInput
+    disconnect?: FaceEnrollmentWhereInput | boolean
+    delete?: FaceEnrollmentWhereInput | boolean
+    connect?: FaceEnrollmentWhereUniqueInput
+    update?: XOR<XOR<FaceEnrollmentUpdateToOneWithWhereWithoutEmployeeInput, FaceEnrollmentUpdateWithoutEmployeeInput>, FaceEnrollmentUncheckedUpdateWithoutEmployeeInput>
   }
 
   export type CompanyCreateNestedOneWithoutAttendancesInput = {
@@ -61247,6 +62753,34 @@ export namespace Prisma {
     update?: XOR<XOR<AttendanceIntegrationDeviceUpdateToOneWithWhereWithoutPunchLogsInput, AttendanceIntegrationDeviceUpdateWithoutPunchLogsInput>, AttendanceIntegrationDeviceUncheckedUpdateWithoutPunchLogsInput>
   }
 
+  export type CompanyCreateNestedOneWithoutFaceEnrollmentsInput = {
+    create?: XOR<CompanyCreateWithoutFaceEnrollmentsInput, CompanyUncheckedCreateWithoutFaceEnrollmentsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutFaceEnrollmentsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutFaceEnrollmentInput = {
+    create?: XOR<EmployeeCreateWithoutFaceEnrollmentInput, EmployeeUncheckedCreateWithoutFaceEnrollmentInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutFaceEnrollmentInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutFaceEnrollmentsNestedInput = {
+    create?: XOR<CompanyCreateWithoutFaceEnrollmentsInput, CompanyUncheckedCreateWithoutFaceEnrollmentsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutFaceEnrollmentsInput
+    upsert?: CompanyUpsertWithoutFaceEnrollmentsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutFaceEnrollmentsInput, CompanyUpdateWithoutFaceEnrollmentsInput>, CompanyUncheckedUpdateWithoutFaceEnrollmentsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutFaceEnrollmentNestedInput = {
+    create?: XOR<EmployeeCreateWithoutFaceEnrollmentInput, EmployeeUncheckedCreateWithoutFaceEnrollmentInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutFaceEnrollmentInput
+    upsert?: EmployeeUpsertWithoutFaceEnrollmentInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutFaceEnrollmentInput, EmployeeUpdateWithoutFaceEnrollmentInput>, EmployeeUncheckedUpdateWithoutFaceEnrollmentInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -61619,6 +63153,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCompanyInput = {
@@ -61668,6 +63203,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCompanyInput = {
@@ -62962,6 +64498,44 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FaceEnrollmentCreateWithoutCompanyInput = {
+    id?: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+    employee: EmployeeCreateNestedOneWithoutFaceEnrollmentInput
+  }
+
+  export type FaceEnrollmentUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+  }
+
+  export type FaceEnrollmentCreateOrConnectWithoutCompanyInput = {
+    where: FaceEnrollmentWhereUniqueInput
+    create: XOR<FaceEnrollmentCreateWithoutCompanyInput, FaceEnrollmentUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type FaceEnrollmentCreateManyCompanyInputEnvelope = {
+    data: FaceEnrollmentCreateManyCompanyInput | FaceEnrollmentCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutCompanyInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutCompanyInput, UserUncheckedUpdateWithoutCompanyInput>
@@ -64097,6 +65671,40 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AttendancePunchLog"> | Date | string
   }
 
+  export type FaceEnrollmentUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: FaceEnrollmentWhereUniqueInput
+    update: XOR<FaceEnrollmentUpdateWithoutCompanyInput, FaceEnrollmentUncheckedUpdateWithoutCompanyInput>
+    create: XOR<FaceEnrollmentCreateWithoutCompanyInput, FaceEnrollmentUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type FaceEnrollmentUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: FaceEnrollmentWhereUniqueInput
+    data: XOR<FaceEnrollmentUpdateWithoutCompanyInput, FaceEnrollmentUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type FaceEnrollmentUpdateManyWithWhereWithoutCompanyInput = {
+    where: FaceEnrollmentScalarWhereInput
+    data: XOR<FaceEnrollmentUpdateManyMutationInput, FaceEnrollmentUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type FaceEnrollmentScalarWhereInput = {
+    AND?: FaceEnrollmentScalarWhereInput | FaceEnrollmentScalarWhereInput[]
+    OR?: FaceEnrollmentScalarWhereInput[]
+    NOT?: FaceEnrollmentScalarWhereInput | FaceEnrollmentScalarWhereInput[]
+    id?: StringFilter<"FaceEnrollment"> | string
+    companyId?: StringFilter<"FaceEnrollment"> | string
+    employeeId?: StringFilter<"FaceEnrollment"> | string
+    faceDescriptor?: StringFilter<"FaceEnrollment"> | string
+    facePhotoUrl?: StringNullableFilter<"FaceEnrollment"> | string | null
+    confidenceThreshold?: FloatFilter<"FaceEnrollment"> | number
+    totalPunches?: IntFilter<"FaceEnrollment"> | number
+    lastPunchAt?: DateTimeNullableFilter<"FaceEnrollment"> | Date | string | null
+    lastMatchedAt?: DateTimeNullableFilter<"FaceEnrollment"> | Date | string | null
+    enrolledAt?: DateTimeFilter<"FaceEnrollment"> | Date | string
+    updatedAt?: DateTimeFilter<"FaceEnrollment"> | Date | string
+    enrolledBy?: StringNullableFilter<"FaceEnrollment"> | string | null
+  }
+
   export type UserCreateWithoutRoleInput = {
     id?: string
     name: string
@@ -64198,6 +65806,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -64237,6 +65846,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -64315,6 +65925,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -64364,6 +65975,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -64512,6 +66124,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -64551,6 +66164,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -64641,6 +66255,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -64690,6 +66305,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type AuditLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -64788,6 +66404,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDepartmentsInput = {
@@ -64827,6 +66444,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDepartmentsInput = {
@@ -64881,6 +66499,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDepartmentRelInput = {
@@ -64930,6 +66549,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDepartmentRelInput = {
@@ -65026,6 +66646,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDepartmentsInput = {
@@ -65065,6 +66686,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutDepartmentRelInput = {
@@ -65136,6 +66758,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeesInput = {
@@ -65175,6 +66798,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeesInput = {
@@ -66274,6 +67898,39 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FaceEnrollmentCreateWithoutEmployeeInput = {
+    id?: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+    company: CompanyCreateNestedOneWithoutFaceEnrollmentsInput
+  }
+
+  export type FaceEnrollmentUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+  }
+
+  export type FaceEnrollmentCreateOrConnectWithoutEmployeeInput = {
+    where: FaceEnrollmentWhereUniqueInput
+    create: XOR<FaceEnrollmentCreateWithoutEmployeeInput, FaceEnrollmentUncheckedCreateWithoutEmployeeInput>
+  }
+
   export type CompanyUpsertWithoutEmployeesInput = {
     update: XOR<CompanyUpdateWithoutEmployeesInput, CompanyUncheckedUpdateWithoutEmployeesInput>
     create: XOR<CompanyCreateWithoutEmployeesInput, CompanyUncheckedCreateWithoutEmployeesInput>
@@ -66322,6 +67979,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeesInput = {
@@ -66361,6 +68019,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -67111,6 +68770,45 @@ export namespace Prisma {
     data: XOR<AttendancePunchLogUpdateManyMutationInput, AttendancePunchLogUncheckedUpdateManyWithoutEmployeeInput>
   }
 
+  export type FaceEnrollmentUpsertWithoutEmployeeInput = {
+    update: XOR<FaceEnrollmentUpdateWithoutEmployeeInput, FaceEnrollmentUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<FaceEnrollmentCreateWithoutEmployeeInput, FaceEnrollmentUncheckedCreateWithoutEmployeeInput>
+    where?: FaceEnrollmentWhereInput
+  }
+
+  export type FaceEnrollmentUpdateToOneWithWhereWithoutEmployeeInput = {
+    where?: FaceEnrollmentWhereInput
+    data: XOR<FaceEnrollmentUpdateWithoutEmployeeInput, FaceEnrollmentUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type FaceEnrollmentUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: CompanyUpdateOneRequiredWithoutFaceEnrollmentsNestedInput
+  }
+
+  export type FaceEnrollmentUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type CompanyCreateWithoutAttendancesInput = {
     id?: string
     name: string
@@ -67148,6 +68846,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancesInput = {
@@ -67187,6 +68886,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancesInput = {
@@ -67241,6 +68941,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancesInput = {
@@ -67290,6 +68991,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancesInput = {
@@ -67345,6 +69047,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancesInput = {
@@ -67384,6 +69087,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancesInput = {
@@ -67444,6 +69148,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancesInput = {
@@ -67493,6 +69198,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeaveBalancesInput = {
@@ -67532,6 +69238,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveBalancesInput = {
@@ -67571,6 +69278,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveBalancesInput = {
@@ -67625,6 +69333,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
@@ -67674,6 +69383,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveBalancesInput = {
@@ -67729,6 +69439,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -67768,6 +69479,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveBalancesInput = {
@@ -67828,6 +69540,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -67877,6 +69590,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeavesInput = {
@@ -67916,6 +69630,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeavesInput = {
@@ -67955,6 +69670,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeavesInput = {
@@ -68009,6 +69725,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
@@ -68058,6 +69775,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveRequestsInput = {
@@ -68113,6 +69831,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeavesInput = {
@@ -68152,6 +69871,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveRequestsInput = {
@@ -68212,6 +69932,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -68261,6 +69982,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutPayslipsInput = {
@@ -68300,6 +70022,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPayslipsInput = {
@@ -68339,6 +70062,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPayslipsInput = {
@@ -68393,6 +70117,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayslipsInput = {
@@ -68442,6 +70167,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayslipsInput = {
@@ -68523,6 +70249,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPayslipsInput = {
@@ -68562,6 +70289,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPayslipsInput = {
@@ -68622,6 +70350,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
@@ -68671,6 +70400,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutPayslipInput = {
@@ -68738,6 +70468,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructuresInput = {
@@ -68777,6 +70508,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructuresInput = {
@@ -68831,6 +70563,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryStructureInput = {
@@ -68880,6 +70613,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryStructureInput = {
@@ -68935,6 +70669,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructuresInput = {
@@ -68974,6 +70709,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureInput = {
@@ -69034,6 +70770,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryStructureInput = {
@@ -69083,6 +70820,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLoansInput = {
@@ -69122,6 +70860,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLoansInput = {
@@ -69161,6 +70900,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLoansInput = {
@@ -69215,6 +70955,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLoansInput = {
@@ -69264,6 +71005,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLoansInput = {
@@ -69345,6 +71087,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLoansInput = {
@@ -69384,6 +71127,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLoansInput = {
@@ -69444,6 +71188,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLoansInput = {
@@ -69493,6 +71238,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutLoanInput = {
@@ -69788,6 +71534,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobsInput = {
@@ -69827,6 +71574,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobsInput = {
@@ -69928,6 +71676,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobsInput = {
@@ -69967,6 +71716,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithWhereUniqueWithoutJobOpeningInput = {
@@ -70022,6 +71772,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidatesInput = {
@@ -70061,6 +71812,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidatesInput = {
@@ -70151,6 +71903,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidatesInput = {
@@ -70190,6 +71943,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobOpeningUpsertWithoutCandidatesInput = {
@@ -70270,6 +72024,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutExpensesInput = {
@@ -70309,6 +72064,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutExpensesInput = {
@@ -70363,6 +72119,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutExpensesInput = {
@@ -70412,6 +72169,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutExpensesInput = {
@@ -70467,6 +72225,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutExpensesInput = {
@@ -70506,6 +72265,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutExpensesInput = {
@@ -70566,6 +72326,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutExpensesInput = {
@@ -70615,6 +72376,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutAssetsInput = {
@@ -70654,6 +72416,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAssetsInput = {
@@ -70693,6 +72456,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAssetsInput = {
@@ -70747,6 +72511,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssetsInput = {
@@ -70796,6 +72561,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssetsInput = {
@@ -70851,6 +72617,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAssetsInput = {
@@ -70890,6 +72657,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssetsInput = {
@@ -70950,6 +72718,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssetsInput = {
@@ -70999,6 +72768,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutTasksInput = {
@@ -71038,6 +72808,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutTasksInput = {
@@ -71077,6 +72848,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutTasksInput = {
@@ -71131,6 +72903,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedTasksInput = {
@@ -71180,6 +72953,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedTasksInput = {
@@ -71261,6 +73035,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutTasksInput = {
@@ -71300,6 +73075,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssignedTasksInput = {
@@ -71360,6 +73136,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedTasksInput = {
@@ -71409,6 +73186,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type SubtaskUpsertWithWhereUniqueWithoutTaskInput = {
@@ -71564,6 +73342,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAuditLogsInput = {
@@ -71603,6 +73382,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAuditLogsInput = {
@@ -71701,6 +73481,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAuditLogsInput = {
@@ -71740,6 +73521,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutAuditLogsInput = {
@@ -71828,6 +73610,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBranchesInput = {
@@ -71867,6 +73650,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBranchesInput = {
@@ -71921,6 +73705,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBranchRelInput = {
@@ -71970,6 +73755,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBranchRelInput = {
@@ -72070,6 +73856,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBranchesInput = {
@@ -72109,6 +73896,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutBranchRelInput = {
@@ -72180,6 +73968,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutWorkingSitesInput = {
@@ -72219,6 +74008,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutWorkingSitesInput = {
@@ -72273,6 +74063,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutWorkingSiteRelInput = {
@@ -72322,6 +74113,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutWorkingSiteRelInput = {
@@ -72382,6 +74174,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutWorkingSitesInput = {
@@ -72421,6 +74214,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutWorkingSiteRelInput = {
@@ -72476,6 +74270,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDesignationsInput = {
@@ -72515,6 +74310,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDesignationsInput = {
@@ -72604,6 +74400,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDesignationRelInput = {
@@ -72653,6 +74450,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDesignationRelInput = {
@@ -72713,6 +74511,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDesignationsInput = {
@@ -72752,6 +74551,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type DepartmentUpsertWithoutDesignationsInput = {
@@ -72848,6 +74648,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -72887,6 +74688,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -72941,6 +74743,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDocumentsInput = {
@@ -72990,6 +74793,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDocumentsInput = {
@@ -73045,6 +74849,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -73084,6 +74889,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDocumentsInput = {
@@ -73144,6 +74950,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDocumentsInput = {
@@ -73193,6 +75000,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLifecycleEventsInput = {
@@ -73232,6 +75040,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLifecycleEventsInput = {
@@ -73271,6 +75080,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLifecycleEventsInput = {
@@ -73325,6 +75135,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLifecycleEventsInput = {
@@ -73374,6 +75185,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLifecycleEventsInput = {
@@ -73429,6 +75241,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -73468,6 +75281,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLifecycleEventsInput = {
@@ -73528,6 +75342,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -73577,6 +75392,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type UserCreateWithoutPreferenceInput = {
@@ -73708,6 +75524,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutShiftsInput = {
@@ -73747,6 +75564,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutShiftsInput = {
@@ -73801,6 +75619,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutShiftRelInput = {
@@ -73850,6 +75669,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutShiftRelInput = {
@@ -73910,6 +75730,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutShiftsInput = {
@@ -73949,6 +75770,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutShiftRelInput = {
@@ -74014,6 +75836,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutMasterInput = {
@@ -74063,6 +75886,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutMasterInput = {
@@ -74128,6 +75952,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutMasterInput = {
@@ -74177,6 +76002,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutHolidaysInput = {
@@ -74216,6 +76042,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutHolidaysInput = {
@@ -74255,6 +76082,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutHolidaysInput = {
@@ -74353,6 +76181,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutHolidaysInput = {
@@ -74392,6 +76221,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type BranchUpsertWithoutHolidaysInput = {
@@ -74480,6 +76310,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDailyActivityReportsInput = {
@@ -74519,6 +76350,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDailyActivityReportsInput = {
@@ -74573,6 +76405,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDailyActivityReportsInput = {
@@ -74622,6 +76455,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDailyActivityReportsInput = {
@@ -74677,6 +76511,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDailyActivityReportsInput = {
@@ -74716,6 +76551,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDailyActivityReportsInput = {
@@ -74776,6 +76612,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDailyActivityReportsInput = {
@@ -74825,6 +76662,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutCompanyEventsInput = {
@@ -74864,6 +76702,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCompanyEventsInput = {
@@ -74903,6 +76742,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCompanyEventsInput = {
@@ -74958,6 +76798,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCompanyEventsInput = {
@@ -74997,6 +76838,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutEmployeeAchievementsInput = {
@@ -75036,6 +76878,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeeAchievementsInput = {
@@ -75075,6 +76918,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeeAchievementsInput = {
@@ -75129,6 +76973,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAchievementsInput = {
@@ -75178,6 +77023,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAchievementsInput = {
@@ -75233,6 +77079,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeeAchievementsInput = {
@@ -75272,6 +77119,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAchievementsInput = {
@@ -75332,6 +77180,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAchievementsInput = {
@@ -75381,6 +77230,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutPersonalTodosInput = {
@@ -75420,6 +77270,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPersonalTodosInput = {
@@ -75459,6 +77310,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPersonalTodosInput = {
@@ -75557,6 +77409,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPersonalTodosInput = {
@@ -75596,6 +77449,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutPersonalTodosInput = {
@@ -75684,6 +77538,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutIntegrationDevicesInput = {
@@ -75723,6 +77578,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutIntegrationDevicesInput = {
@@ -75912,6 +77768,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutIntegrationDevicesInput = {
@@ -75951,6 +77808,7 @@ export namespace Prisma {
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput = {
@@ -76038,6 +77896,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSyncLogsInput = {
@@ -76077,6 +77936,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSyncLogsInput = {
@@ -76229,6 +78089,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSyncLogsInput = {
@@ -76268,6 +78129,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutSyncLogsInput = {
@@ -76384,6 +78246,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSyncErrorsInput = {
@@ -76423,6 +78286,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSyncErrorsInput = {
@@ -76578,6 +78442,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSyncErrorsInput = {
@@ -76617,6 +78482,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutSyncErrorsInput = {
@@ -76768,6 +78634,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
     syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPunchLogsInput = {
@@ -76807,6 +78674,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
     syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
     syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPunchLogsInput = {
@@ -76861,6 +78729,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPunchLogsInput = {
@@ -76910,6 +78779,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPunchLogsInput = {
@@ -77020,6 +78890,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
     syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPunchLogsInput = {
@@ -77059,6 +78930,7 @@ export namespace Prisma {
     integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPunchLogsInput = {
@@ -77119,6 +78991,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPunchLogsInput = {
@@ -77168,6 +79041,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type AttendanceIntegrationDeviceUpsertWithoutPunchLogsInput = {
@@ -77229,6 +79103,398 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
     syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type CompanyCreateWithoutFaceEnrollmentsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutFaceEnrollmentsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutFaceEnrollmentsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutFaceEnrollmentsInput, CompanyUncheckedCreateWithoutFaceEnrollmentsInput>
+  }
+
+  export type EmployeeCreateWithoutFaceEnrollmentInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutFaceEnrollmentInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutFaceEnrollmentInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutFaceEnrollmentInput, EmployeeUncheckedCreateWithoutFaceEnrollmentInput>
+  }
+
+  export type CompanyUpsertWithoutFaceEnrollmentsInput = {
+    update: XOR<CompanyUpdateWithoutFaceEnrollmentsInput, CompanyUncheckedUpdateWithoutFaceEnrollmentsInput>
+    create: XOR<CompanyCreateWithoutFaceEnrollmentsInput, CompanyUncheckedCreateWithoutFaceEnrollmentsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutFaceEnrollmentsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutFaceEnrollmentsInput, CompanyUncheckedUpdateWithoutFaceEnrollmentsInput>
+  }
+
+  export type CompanyUpdateWithoutFaceEnrollmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutFaceEnrollmentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutFaceEnrollmentInput = {
+    update: XOR<EmployeeUpdateWithoutFaceEnrollmentInput, EmployeeUncheckedUpdateWithoutFaceEnrollmentInput>
+    create: XOR<EmployeeCreateWithoutFaceEnrollmentInput, EmployeeUncheckedCreateWithoutFaceEnrollmentInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutFaceEnrollmentInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutFaceEnrollmentInput, EmployeeUncheckedUpdateWithoutFaceEnrollmentInput>
+  }
+
+  export type EmployeeUpdateWithoutFaceEnrollmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutFaceEnrollmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type UserCreateManyCompanyInput = {
@@ -77766,6 +80032,20 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type FaceEnrollmentCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    faceDescriptor: string
+    facePhotoUrl?: string | null
+    confidenceThreshold?: number
+    totalPunches?: number
+    lastPunchAt?: Date | string | null
+    lastMatchedAt?: Date | string | null
+    enrolledAt?: Date | string
+    updatedAt?: Date | string
+    enrolledBy?: string | null
+  }
+
   export type UserUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -77866,6 +80146,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCompanyInput = {
@@ -77915,6 +80196,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutCompanyInput = {
@@ -79439,6 +81721,48 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FaceEnrollmentUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+    employee?: EmployeeUpdateOneRequiredWithoutFaceEnrollmentNestedInput
+  }
+
+  export type FaceEnrollmentUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FaceEnrollmentUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    faceDescriptor?: StringFieldUpdateOperationsInput | string
+    facePhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    confidenceThreshold?: FloatFieldUpdateOperationsInput | number
+    totalPunches?: IntFieldUpdateOperationsInput | number
+    lastPunchAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastMatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    enrolledAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    enrolledBy?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type UserCreateManyRoleInput = {
     id?: string
     companyId: string
@@ -79704,6 +82028,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDepartmentRelInput = {
@@ -79753,6 +82078,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDepartmentRelInput = {
@@ -81025,6 +83351,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBranchRelInput = {
@@ -81074,6 +83401,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutBranchRelInput = {
@@ -81236,6 +83564,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutWorkingSiteRelInput = {
@@ -81285,6 +83614,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutWorkingSiteRelInput = {
@@ -81402,6 +83732,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDesignationRelInput = {
@@ -81451,6 +83782,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDesignationRelInput = {
@@ -81568,6 +83900,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutShiftRelInput = {
@@ -81617,6 +83950,7 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutShiftRelInput = {
@@ -82132,6 +84466,10 @@ export namespace Prisma {
      * @deprecated Use AttendancePunchLogDefaultArgs instead
      */
     export type AttendancePunchLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AttendancePunchLogDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use FaceEnrollmentDefaultArgs instead
+     */
+    export type FaceEnrollmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = FaceEnrollmentDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

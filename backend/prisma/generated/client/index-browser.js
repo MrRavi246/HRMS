@@ -836,6 +836,21 @@ exports.Prisma.AttendancePunchLogScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FaceEnrollmentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  faceDescriptor: 'faceDescriptor',
+  facePhotoUrl: 'facePhotoUrl',
+  confidenceThreshold: 'confidenceThreshold',
+  totalPunches: 'totalPunches',
+  lastPunchAt: 'lastPunchAt',
+  lastMatchedAt: 'lastMatchedAt',
+  enrolledAt: 'enrolledAt',
+  updatedAt: 'updatedAt',
+  enrolledBy: 'enrolledBy'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -898,7 +913,8 @@ exports.Prisma.ModelName = {
   AttendanceIntegrationDevice: 'AttendanceIntegrationDevice',
   AttendanceSyncLog: 'AttendanceSyncLog',
   AttendanceSyncError: 'AttendanceSyncError',
-  AttendancePunchLog: 'AttendancePunchLog'
+  AttendancePunchLog: 'AttendancePunchLog',
+  FaceEnrollment: 'FaceEnrollment'
 };
 
 /**
