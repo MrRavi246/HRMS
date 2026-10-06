@@ -1,3 +1,23 @@
+export declare const SFACE_COSINE_THRESHOLD = 0.363;
+export interface FaceQualityResult {
+    isValid: boolean;
+    faceDetected: boolean;
+    faceCount: number;
+    qualityScore: number;
+    brightness: number;
+    feedback: string;
+    box?: {
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+    };
+}
+export interface ExtractedFaceResult {
+    embedding: number[];
+    quality: FaceQualityResult;
+    confidence: number;
+}
 export interface FaceMatchOutput {
     matched: boolean;
     employee?: {
@@ -10,7 +30,9 @@ export interface FaceMatchOutput {
         avatar?: string | null;
     };
     confidence?: number;
+    rawSimilarity?: number;
     message?: string;
+    quality?: FaceQualityResult;
 }
 export interface KioskPunchOutput {
     success: boolean;
@@ -28,30 +50,61 @@ export interface KioskPunchOutput {
     punchTime?: string;
     attendanceId?: string;
     confidence?: number;
+    rawSimilarity?: number;
     message: string;
 }
 export declare class FaceRecognitionService {
+    private static yunetSession;
+    private static sfaceSession;
+    private static initPromise;
     /**
-     * Extract a normalized 128-dimensional biometric feature descriptor from an image.
-     * Decodes actual JPEG pixels into RGBA buffers, isolates the facial region of interest (ROI),
-     * samples a 16x8 spatial grid of perceptual luminance, applies zero-mean centering
-     * (eliminating room lighting and exposure bias), and performs L2 unit normalization.
+     * Lazily loads and caches the production ONNX sessions (YuNet + SFace)
      */
-    static extractDescriptor(imageInput: string | Buffer): number[];
+    private static getSessions;
     /**
-     * Compute Cosine Similarity between two zero-mean normalized vectors:
+     * Estimates 2D similarity transform (Umeyama) from 5 detected facial landmarks
+     * to canonical reference landmarks at 112x112
+     */
+    private static estimateSimilarityTransform;
+    /**
+     * Warps image using affine inverse mapping to canonical 112x112 NCHW BGR tensor
+     */
+    private static warpAffine112;
+    /**
+     * Diagnostic logger: logs summary of embedding without leaking biometric data
+     */
+    private static logEmbeddingDiagnostics;
+    /**
+     * Parses stored faceDescriptor JSON from MySQL FaceEnrollment.faceDescriptor.
+     * Supports:
+     * 1. Single 128D array: [v0, v1, ...]
+     * 2. Multi-sample array: [[v0, ...], [v0, ...]]
+     * 3. Envelope object: { descriptors: [[...]], count: 3 }
+     */
+    static parseStoredDescriptors(rawJson: string): number[][];
+    /**
+     * Core detection, alignment, quality checking, and embedding pipeline
+     */
+    static extractFace(imageInput: string | Buffer): Promise<ExtractedFaceResult>;
+    /**
+     * Extract a normalized 128-dimensional biometric feature descriptor
+     */
+    static extractDescriptor(imageInput: string | Buffer): Promise<number[]>;
+    /**
+     * Compute Cosine Similarity between two L2-normalized vectors:
      * sim = dot(A, B)
-     * With zero-mean unit vectors, dot product is the Pearson correlation coefficient.
-     * Matches range from 0.0 (uncorrelated or different face) to 1.0 (identical face).
+     * Mathematical range: -1.0 to 1.0 (Identical face: ~1.0, Same person different captures: 0.65-0.95, Different: < 0.25)
      */
     static computeSimilarity(v1: number[], v2: number[]): number;
     /**
-     * Enroll or update face biometrics for an existing employee
+     * Enroll or update face biometrics for an existing employee.
+     * Supports multiple sample captures (Step 14).
      */
     static enrollFace(params: {
         companyId: string;
         employeeId: string;
         faceImage: string | Buffer;
+        additionalImages?: (string | Buffer)[];
         enrolledBy?: string;
     }): Promise<{
         success: boolean;
@@ -59,6 +112,7 @@ export declare class FaceRecognitionService {
         employeeId: string;
         employeeName: string;
         employeeCode: string;
+        samplesCount: number;
     }>;
     /**
      * Identify a face without marking attendance (used in Admin Enrollment to verify if face already exists)
@@ -76,7 +130,6 @@ export declare class FaceRecognitionService {
     }): Promise<KioskPunchOutput>;
     /**
      * Provision a new Employee and immediately link their Face in one single atomic transaction.
-     * Fulfills user requirement: "or if not found than create a new one"
      */
     static createEmployeeAndEnroll(params: {
         companyId: string;
@@ -87,6 +140,7 @@ export declare class FaceRecognitionService {
         designation?: string;
         branch?: string;
         faceImage: string | Buffer;
+        additionalImages?: (string | Buffer)[];
         enrolledBy?: string;
     }): Promise<{
         success: boolean;

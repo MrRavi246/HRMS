@@ -80,6 +80,32 @@ export class FaceController {
             return sendError(res, 'Face recognition failed', 500, error.message);
         }
     }
+    static extractAdditionalImagesFromRequest(req) {
+        const list = [];
+        const raw = req.body.additionalImages || req.body.additionalImagesBase64;
+        if (Array.isArray(raw)) {
+            for (const item of raw) {
+                if (typeof item === 'string' && item.length > 0)
+                    list.push(item);
+            }
+        }
+        else if (typeof raw === 'string') {
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    for (const item of parsed) {
+                        if (typeof item === 'string' && item.length > 0)
+                            list.push(item);
+                    }
+                }
+            }
+            catch (_) {
+                if (raw.length > 0)
+                    list.push(raw);
+            }
+        }
+        return list;
+    }
     /**
      * POST /api/v1/face/enroll
      * Link a face to an existing employee
@@ -96,10 +122,12 @@ export class FaceController {
                 return sendValidation(res, 'Face image is required for enrollment');
             }
             const enrolledBy = req.user?.name || req.body.enrolledBy || 'Admin Kiosk';
+            const additionalImages = FaceController.extractAdditionalImagesFromRequest(req);
             const result = await FaceRecognitionService.enrollFace({
                 companyId,
                 employeeId,
                 faceImage,
+                additionalImages,
                 enrolledBy,
             });
             return sendSuccess(res, result, 'Face successfully enrolled for employee', 201);
@@ -130,6 +158,7 @@ export class FaceController {
                 return sendValidation(res, 'Face image is required to complete enrollment');
             }
             const enrolledBy = req.user?.name || req.body.enrolledBy || 'Admin Kiosk';
+            const additionalImages = FaceController.extractAdditionalImagesFromRequest(req);
             const result = await FaceRecognitionService.createEmployeeAndEnroll({
                 companyId,
                 name: name.trim(),
@@ -139,6 +168,7 @@ export class FaceController {
                 designation,
                 branch,
                 faceImage,
+                additionalImages,
                 enrolledBy,
             });
             return sendSuccess(res, result, `Employee ${name} created and face enrolled successfully`, 201);

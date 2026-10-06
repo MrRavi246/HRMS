@@ -18,6 +18,7 @@ export declare class FaceController {
      * Scan & match face only without punching (used in Admin Enrollment to identify existing employee)
      */
     static match(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    private static extractAdditionalImagesFromRequest;
     /**
      * POST /api/v1/face/enroll
      * Link a face to an existing employee
