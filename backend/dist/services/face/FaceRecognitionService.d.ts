@@ -33,14 +33,16 @@ export interface KioskPunchOutput {
 export declare class FaceRecognitionService {
     /**
      * Extract a normalized 128-dimensional biometric feature descriptor from an image.
-     * If image contains pre-calculated embedding array, uses it; otherwise computes
-     * a perceptual gradient & spatial frequency descriptor from the image buffer.
+     * Decodes actual JPEG pixels into RGBA buffers, isolates the facial region of interest (ROI),
+     * samples a 16x8 spatial grid of perceptual luminance, applies zero-mean centering
+     * (eliminating room lighting and exposure bias), and performs L2 unit normalization.
      */
     static extractDescriptor(imageInput: string | Buffer): number[];
     /**
-     * Compute Cosine Similarity between two normalized vectors:
-     * sim = dot(A, B) / (norm(A) * norm(B))
-     * Output ranges from 0.0 (completely dissimilar) to 1.0 (identical)
+     * Compute Cosine Similarity between two zero-mean normalized vectors:
+     * sim = dot(A, B)
+     * With zero-mean unit vectors, dot product is the Pearson correlation coefficient.
+     * Matches range from 0.0 (uncorrelated or different face) to 1.0 (identical face).
      */
     static computeSimilarity(v1: number[], v2: number[]): number;
     /**

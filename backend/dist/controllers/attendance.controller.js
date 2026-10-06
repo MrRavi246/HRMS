@@ -93,12 +93,16 @@ export class AttendanceController {
                 return sendError(res, 'No associated employee record found for user', 400);
             }
             // Verify mobile punch permission if the request originated from the mobile app (TopCrane)
-            const isMobile = req.body.source === 'mobile' ||
-                req.body.isMobile === true ||
-                req.headers['x-client-platform'] === 'mobile' ||
-                String(req.headers['user-agent'] || '').toLowerCase().includes('topcrane') ||
-                String(req.headers['user-agent'] || '').toLowerCase().includes('expo') ||
-                String(req.headers['x-app-source'] || '').toLowerCase() === 'topcrane';
+            const isKiosk = req.body.source === 'kiosk' ||
+                req.headers['x-app-source'] === 'face-kiosk' ||
+                Boolean(req.headers['x-kiosk-device-id']);
+            const isMobile = !isKiosk &&
+                (req.body.source === 'mobile' ||
+                    req.body.isMobile === true ||
+                    req.headers['x-client-platform'] === 'mobile' ||
+                    String(req.headers['user-agent'] || '').toLowerCase().includes('topcrane') ||
+                    String(req.headers['user-agent'] || '').toLowerCase().includes('expo') ||
+                    String(req.headers['x-app-source'] || '').toLowerCase() === 'topcrane');
             if (isMobile) {
                 const empCheck = await prisma.employee.findUnique({
                     where: { id: employeeId },
@@ -114,14 +118,29 @@ export class AttendanceController {
                     return sendForbidden(res, 'Mobile punch is not authorized for your account by HR. Please use the office biometric device or contact HR to enable mobile check-in.');
                 }
             }
-            const typeRaw = req.body.type || req.body.punchType || 'in';
-            const type = String(typeRaw).replace('punch_', '').toLowerCase();
+            let type = 'in';
+            if (req.body.type || req.body.punchType) {
+                const typeRaw = req.body.type || req.body.punchType;
+                type = String(typeRaw).replace('punch_', '').toLowerCase();
+            }
+            else {
+                const todayRec = await prisma.attendance.findUnique({
+                    where: { employeeId_date: { employeeId, date: AttendanceService.getISTDate() } },
+                    select: { punchIn: true, punchOut: true },
+                });
+                if (todayRec?.punchIn && !todayRec?.punchOut) {
+                    type = 'out';
+                }
+            }
             let location = req.body.location;
             if (isMobile && location && !location.includes('Mobile App')) {
                 location = `${location} (Mobile App)`;
             }
             else if (isMobile && !location) {
                 location = 'TopCrane Mobile App';
+            }
+            else if (isKiosk && !location) {
+                location = 'Office Kiosk Terminal';
             }
             const record = await AttendanceService.punch(companyId, employeeId, type, location);
             SocketService.emitPunch(companyId, record);

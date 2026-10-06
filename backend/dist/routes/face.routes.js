@@ -29,4 +29,6 @@ router.post('/employee/create-and-enroll', upload.single('face'), FaceController
 router.delete('/enroll/:employeeId', FaceController.unenroll);
 // List all enrolled employees with face biometric status
 router.get('/enrolled', FaceController.getEnrolled);
+// List company employees for kiosk directory selection & face linking
+router.get('/employees', FaceController.listEmployees);
 export default router;
