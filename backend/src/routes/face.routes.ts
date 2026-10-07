@@ -62,7 +62,10 @@ router.post(
   faceEnrollLimiter,
   authenticateFaceClient,
   authorizeFaceRoles(...ALLOWED_FACE_ROLES),
-  upload.single('face'),
+  upload.fields([
+    { name: 'face', maxCount: 1 },
+    { name: 'additionalImages', maxCount: 4 },
+  ]),
   FaceController.enroll
 );
 
@@ -72,7 +75,10 @@ router.post(
   faceEnrollLimiter,
   authenticateFaceClient,
   authorizeFaceRoles(...ALLOWED_FACE_ROLES),
-  upload.single('face'),
+  upload.fields([
+    { name: 'face', maxCount: 1 },
+    { name: 'additionalImages', maxCount: 4 },
+  ]),
   FaceController.createEmployeeAndEnroll
 );
 

@@ -13,6 +13,7 @@ import { logger } from './utils/logger.js';
 import apiRoutes from './routes/index.js';
 import { AttendanceService } from './services/attendance.service.js';
 import { prisma } from './config/prisma.js';
+import { FaceRecognitionService } from './services/face/FaceRecognitionService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -160,6 +161,11 @@ const server = !isNaN(portNumber) && portNumber > 0
       logger.info(`🚀 CMK HRMS Express & WebSocket Server running on ${env.PORT}`);
       logger.info(`📋 Health check available at /api/v1/health`);
     });
+
+// Warm up ONNX Face Models on Startup for fast zero-delay enrollment & punching
+FaceRecognitionService.warmup().catch((warmupErr: any) => {
+  logger.warn(`[FaceEngine] Startup warmup notice: ${warmupErr.message}`);
+});
 
 
 

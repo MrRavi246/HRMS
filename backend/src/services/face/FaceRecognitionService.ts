@@ -30,10 +30,19 @@ export interface FaceQualityResult {
   box?: { x: number; y: number; w: number; h: number };
 }
 
+export interface ExtractedFaceTiming {
+  imageDecode: number;
+  yuNet: number;
+  alignment: number;
+  sFace: number;
+  total: number;
+}
+
 export interface ExtractedFaceResult {
   embedding: number[];
   quality: FaceQualityResult;
   confidence: number;
+  timing?: ExtractedFaceTiming;
 }
 
 export interface ServerFaceDiagnostics {
@@ -144,6 +153,40 @@ export class FaceRecognitionService {
 
     await this.initPromise;
     return { yunet: this.yunetSession!, sface: this.sfaceSession! };
+  }
+
+  /**
+   * Warm up ONNX runtime sessions at server startup
+   */
+  static async warmup(): Promise<void> {
+    const t0 = Date.now();
+    const { yunet, sface } = await this.getSessions();
+    const dummyYuNet = new ort.Tensor('float32', new Float32Array(1 * 3 * 640 * 640), [1, 3, 640, 640]);
+    await yunet.run({ input: dummyYuNet });
+    const dummySFace = new ort.Tensor('float32', new Float32Array(1 * 3 * 112 * 112), [1, 3, 112, 112]);
+    await sface.run({ data: dummySFace });
+    if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+      console.log(`[FaceEngine] Models warmed up in ${Date.now() - t0}ms (YuNet 2023Mar + SFace 2021Dec)`);
+    }
+  }
+
+  /**
+   * Enforces a strict server-side timeout on asynchronous face processing operations
+   */
+  public static async withTimeout<T>(promise: Promise<T>, timeoutMs: number, errorMsg: string): Promise<T> {
+    let timer: NodeJS.Timeout;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        const err: any = new Error(errorMsg);
+        err.code = 'FACE_PROCESSING_TIMEOUT';
+        reject(err);
+      }, timeoutMs);
+    });
+    try {
+      return await Promise.race([promise, timeoutPromise]);
+    } finally {
+      clearTimeout(timer!);
+    }
   }
 
   /**
@@ -330,11 +373,15 @@ export class FaceRecognitionService {
    * Core detection, alignment, quality checking, and embedding pipeline
    */
   static async extractFace(imageInput: string | Buffer): Promise<ExtractedFaceResult> {
+    const t0 = Date.now();
+    if (!imageInput) {
+      throw new Error('No image data provided for face recognition');
+    }
     let buffer: Buffer;
     if (Buffer.isBuffer(imageInput)) {
       buffer = imageInput;
     } else {
-      const cleanBase64 = imageInput.replace(/^data:image\/\w+;base64,/, '').trim();
+      const cleanBase64 = String(imageInput).replace(/^data:image\/\w+;base64,/, '').trim();
       buffer = Buffer.from(cleanBase64, 'base64');
     }
 
@@ -342,12 +389,14 @@ export class FaceRecognitionService {
       throw new Error('Invalid image data provided for face recognition');
     }
 
+    const tDecode0 = Date.now();
     let decoded: { width: number; height: number; data: Uint8Array | Buffer };
     try {
       decoded = this.decodeImageBuffer(buffer);
     } catch (err: any) {
       throw new Error(err?.message || 'Failed to decode image buffer');
     }
+    const tDecode1 = Date.now();
 
     if (!decoded || decoded.width < 30 || decoded.height < 30) {
       throw new Error('Image dimensions too small for facial recognition');
@@ -390,7 +439,9 @@ export class FaceRecognitionService {
     }
 
     const yunetTensor = new ort.Tensor('float32', inputData, [1, 3, inputH, inputW]);
+    const tYuNet0 = Date.now();
     const yunetOutputs = await yunet.run({ input: yunetTensor });
+    const tYuNet1 = Date.now();
 
     const strides = [8, 16, 32];
     const candidates: Array<{
@@ -618,12 +669,16 @@ export class FaceRecognitionService {
     }
 
     // Face alignment via 5-point Umeyama similarity transform
+    const tAlign0 = Date.now();
     const transform = this.estimateSimilarityTransform(primaryFace.landmarks);
     const alignedTensorData = this.warpAffine112(decoded, transform);
+    const tAlign1 = Date.now();
 
     // Deep Face Recognition via SFace ONNX
+    const tSFace0 = Date.now();
     const sfaceTensor = new ort.Tensor('float32', alignedTensorData, [1, 3, 112, 112]);
     const sfaceOutput = await sface.run({ data: sfaceTensor });
+    const tSFace1 = Date.now();
     const rawOutput = Array.from(sfaceOutput.fc1.data as Float32Array);
 
     // L2 Normalization (Step 5)
@@ -641,6 +696,14 @@ export class FaceRecognitionService {
 
     this.logEmbeddingDiagnostics('Extract', normalized, norm);
 
+    const timing: ExtractedFaceTiming = {
+      imageDecode: tDecode1 - tDecode0,
+      yuNet: tYuNet1 - tYuNet0,
+      alignment: tAlign1 - tAlign0,
+      sFace: tSFace1 - tSFace0,
+      total: Date.now() - t0,
+    };
+
     return {
       embedding: normalized,
       quality: {
@@ -654,6 +717,7 @@ export class FaceRecognitionService {
         box: { x: primaryFace.x, y: primaryFace.y, w: primaryFace.w, h: primaryFace.h },
       },
       confidence: primaryFace.score,
+      timing,
     };
   }
 
@@ -684,19 +748,57 @@ export class FaceRecognitionService {
 
   /**
    * Enroll or update face biometrics for an existing employee.
-   * Supports multiple sample captures (Step 14).
+   * Supports multiple sample captures (Step 14) with strict timeout guard.
    */
   static async enrollFace(params: {
-    companyId: string;
+    companyId?: string;
     employeeId: string;
-    faceImage: string | Buffer;
+    faceImage?: string | Buffer;
+    primaryImage?: string | Buffer;
     additionalImages?: (string | Buffer)[];
     enrolledBy?: string;
+    signal?: AbortSignal;
   }) {
-    const { companyId, employeeId, faceImage, additionalImages, enrolledBy } = params;
+    if (params.signal?.aborted) {
+      throw new Error('ENROLLMENT_CANCELLED');
+    }
+    return this.withTimeout(
+      this.doEnrollFace(params),
+      30000,
+      'Face biometric enrollment exceeded server timeout limit (30s)'
+    );
+  }
+
+  private static async doEnrollFace(params: {
+    companyId?: string;
+    employeeId: string;
+    faceImage?: string | Buffer;
+    primaryImage?: string | Buffer;
+    additionalImages?: (string | Buffer)[];
+    enrolledBy?: string;
+    signal?: AbortSignal;
+  }) {
+    if (params.signal?.aborted) {
+      throw new Error('ENROLLMENT_CANCELLED');
+    }
+
+    const requestReceived = Date.now();
+    const timing = {
+      imageDecode: 0,
+      yuNet: 0,
+      alignment: 0,
+      sFace: 0,
+      database: 0,
+    };
+
+    const { employeeId, additionalImages, enrolledBy } = params;
+    const actualFaceImage = params.faceImage || params.primaryImage;
+    if (!actualFaceImage) {
+      throw new Error('No face image provided for enrollment');
+    }
 
     const employee = await prisma.employee.findFirst({
-      where: { id: employeeId, companyId },
+      where: params.companyId ? { id: employeeId, companyId: params.companyId } : { id: employeeId },
       include: {
         user: { select: { name: true, email: true, avatar: true, status: true } },
         company: { select: { id: true, status: true } },
@@ -706,6 +808,8 @@ export class FaceRecognitionService {
     if (!employee) {
       throw new Error('EMPLOYEE_NOT_FOUND');
     }
+
+    const companyId = employee.companyId;
 
     if (
       employee.status !== 'active' ||
@@ -718,16 +822,31 @@ export class FaceRecognitionService {
     const descriptors: number[][] = [];
 
     // Primary sample
-    const primaryDesc = await this.extractDescriptor(faceImage);
-    descriptors.push(primaryDesc);
+    const primaryFaceRes = await this.extractFace(actualFaceImage);
+    if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
+      throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
+    }
+    descriptors.push(primaryFaceRes.embedding);
+    if (primaryFaceRes.timing) {
+      timing.imageDecode += primaryFaceRes.timing.imageDecode;
+      timing.yuNet += primaryFaceRes.timing.yuNet;
+      timing.alignment += primaryFaceRes.timing.alignment;
+      timing.sFace += primaryFaceRes.timing.sFace;
+    }
 
-    // Multi-angle / additional samples if provided (up to 5 total samples)
+    // Multi-angle / additional samples if provided (up to 4 additional samples)
     if (Array.isArray(additionalImages) && additionalImages.length > 0) {
       for (const img of additionalImages.slice(0, 4)) {
         try {
-          const desc = await this.extractDescriptor(img);
-          if (desc.length === 128) {
-            descriptors.push(desc);
+          const res = await this.extractFace(img);
+          if (res.quality.isValid && res.embedding.length === 128) {
+            descriptors.push(res.embedding);
+            if (res.timing) {
+              timing.imageDecode += res.timing.imageDecode;
+              timing.yuNet += res.timing.yuNet;
+              timing.alignment += res.timing.alignment;
+              timing.sFace += res.timing.sFace;
+            }
           }
         } catch (_) {
           // If an extra angle has poor quality, omit that sample without breaking enrollment
@@ -743,12 +862,13 @@ export class FaceRecognitionService {
     });
 
     let photoUrl: string | null = null;
-    if (typeof faceImage === 'string') {
-      photoUrl = faceImage.startsWith('data:')
-        ? faceImage.substring(0, 5000)
-        : `data:image/jpeg;base64,${faceImage.substring(0, 1000)}...`;
+    if (typeof actualFaceImage === 'string') {
+      photoUrl = actualFaceImage.startsWith('data:')
+        ? actualFaceImage.substring(0, 5000)
+        : `data:image/jpeg;base64,${actualFaceImage.substring(0, 1000)}...`;
     }
 
+    const dbStart = Date.now();
     const enrollment = await prisma.faceEnrollment.upsert({
       where: { employeeId },
       create: {
@@ -767,6 +887,22 @@ export class FaceRecognitionService {
         updatedAt: new Date(),
       },
     });
+    timing.database = Date.now() - dbStart;
+
+    const totalProcessingTime = Date.now() - requestReceived;
+
+    if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+      console.log(
+        `[Performance] Enrollment employee=${employee.employeeCode || employeeId}\n` +
+        `  samples: ${descriptors.length}\n` +
+        `  image decode: ${timing.imageDecode}ms\n` +
+        `  YuNet: ${timing.yuNet}ms\n` +
+        `  alignment: ${timing.alignment}ms\n` +
+        `  SFace: ${timing.sFace}ms\n` +
+        `  database: ${timing.database}ms\n` +
+        `  total: ${totalProcessingTime}ms`
+      );
+    }
 
     // Notify connected clients via Socket
     SocketService.emitFaceEnrollmentUpdated(companyId, {
@@ -781,7 +917,9 @@ export class FaceRecognitionService {
       employeeId: employee.id,
       employeeName: employee.user.name,
       employeeCode: employee.employeeCode,
-      samplesCount: descriptors.length,
+      samplesProcessed: descriptors.length,
+      processingTimeMs: totalProcessingTime,
+      modelVersion: 'yunet_2023mar+sface_2021dec',
     };
   }
 
@@ -1084,6 +1222,7 @@ export class FaceRecognitionService {
 
   /**
    * Provision a new Employee and immediately link their Face in one single atomic transaction.
+   * Enforces server timeout limit (30s) and logs timing profile.
    */
   static async createEmployeeAndEnroll(params: {
     companyId: string;
@@ -1097,6 +1236,34 @@ export class FaceRecognitionService {
     additionalImages?: (string | Buffer)[];
     enrolledBy?: string;
   }) {
+    return this.withTimeout(
+      this.doCreateEmployeeAndEnroll(params),
+      30000,
+      'Employee creation and face biometric enrollment exceeded server timeout limit (30s)'
+    );
+  }
+
+  private static async doCreateEmployeeAndEnroll(params: {
+    companyId: string;
+    name: string;
+    email: string;
+    phone?: string;
+    department?: string;
+    designation?: string;
+    branch?: string;
+    faceImage: string | Buffer;
+    additionalImages?: (string | Buffer)[];
+    enrolledBy?: string;
+  }) {
+    const requestReceived = Date.now();
+    const timing = {
+      imageDecode: 0,
+      yuNet: 0,
+      alignment: 0,
+      sFace: 0,
+      database: 0,
+    };
+
     const { companyId, name, email, phone, department, designation, branch, faceImage, additionalImages, enrolledBy } = params;
 
     const existingUser = await prisma.user.findUnique({
@@ -1115,14 +1282,31 @@ export class FaceRecognitionService {
     const empCode = 'EMP-' + Math.floor(1000 + Math.random() * 9000);
 
     const descriptors: number[][] = [];
-    const primaryDesc = await this.extractDescriptor(faceImage);
-    descriptors.push(primaryDesc);
+    const primaryFaceRes = await this.extractFace(faceImage);
+    if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
+      throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
+    }
+    descriptors.push(primaryFaceRes.embedding);
+    if (primaryFaceRes.timing) {
+      timing.imageDecode += primaryFaceRes.timing.imageDecode;
+      timing.yuNet += primaryFaceRes.timing.yuNet;
+      timing.alignment += primaryFaceRes.timing.alignment;
+      timing.sFace += primaryFaceRes.timing.sFace;
+    }
 
     if (Array.isArray(additionalImages) && additionalImages.length > 0) {
       for (const img of additionalImages.slice(0, 4)) {
         try {
-          const desc = await this.extractDescriptor(img);
-          if (desc.length === 128) descriptors.push(desc);
+          const res = await this.extractFace(img);
+          if (res.quality.isValid && res.embedding.length === 128) {
+            descriptors.push(res.embedding);
+            if (res.timing) {
+              timing.imageDecode += res.timing.imageDecode;
+              timing.yuNet += res.timing.yuNet;
+              timing.alignment += res.timing.alignment;
+              timing.sFace += res.timing.sFace;
+            }
+          }
         } catch (_) {}
       }
     }
@@ -1141,6 +1325,7 @@ export class FaceRecognitionService {
         : `data:image/jpeg;base64,${faceImage.substring(0, 1000)}...`;
     }
 
+    const dbStart = Date.now();
     const result = await prisma.$transaction(async (tx) => {
       const newUser = await tx.user.create({
         data: {
@@ -1183,6 +1368,22 @@ export class FaceRecognitionService {
 
       return { user: newUser, employee: newEmp, enrollment };
     });
+    timing.database = Date.now() - dbStart;
+
+    const totalProcessingTime = Date.now() - requestReceived;
+
+    if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+      console.log(
+        `[Performance] Fast Provision & Enroll employee=${result.employee.employeeCode}\n` +
+        `  samples: ${descriptors.length}\n` +
+        `  image decode: ${timing.imageDecode}ms\n` +
+        `  YuNet: ${timing.yuNet}ms\n` +
+        `  alignment: ${timing.alignment}ms\n` +
+        `  SFace: ${timing.sFace}ms\n` +
+        `  database: ${timing.database}ms\n` +
+        `  total: ${totalProcessingTime}ms`
+      );
+    }
 
     SocketService.emitFaceEnrollmentUpdated(companyId, {
       employeeId: result.employee.id,
@@ -1203,6 +1404,9 @@ export class FaceRecognitionService {
         avatar: result.user.avatar,
       },
       enrollmentId: result.enrollment.id,
+      samplesProcessed: descriptors.length,
+      processingTimeMs: totalProcessingTime,
+      modelVersion: 'yunet_2023mar+sface_2021dec',
     };
   }
 

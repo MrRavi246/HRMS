@@ -20,6 +20,10 @@ export class FaceController {
     if (req.file?.buffer) {
       return req.file.buffer;
     }
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+    if (files && files['face']?.[0]?.buffer) {
+      return files['face'][0].buffer;
+    }
     const bodyImg = req.body.face || req.body.faceImageBase64 || req.body.image || req.body.photo;
     if (typeof bodyImg === 'string' && bodyImg.length > 0) {
       return bodyImg;
@@ -40,6 +44,14 @@ export class FaceController {
    */
   private static extractAdditionalImagesFromRequest(req: Request): (string | Buffer)[] {
     const list: (string | Buffer)[] = [];
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+    if (files && Array.isArray(files['additionalImages'])) {
+      for (const item of files['additionalImages']) {
+        if (item.buffer && item.buffer.length > 0) {
+          list.push(item.buffer);
+        }
+      }
+    }
     const raw = req.body.additionalImages || req.body.additionalImagesBase64;
     if (Array.isArray(raw)) {
       for (const item of raw) {
@@ -155,6 +167,13 @@ export class FaceController {
 
       return sendSuccess(res, result, 'Face successfully enrolled for employee', 201);
     } catch (error: any) {
+      if (error.code === 'FACE_PROCESSING_TIMEOUT' || error.message?.includes('timeout')) {
+        return res.status(504).json({
+          success: false,
+          code: 'FACE_PROCESSING_TIMEOUT',
+          message: error.message || 'Face processing timed out',
+        });
+      }
       if (error.message === 'EMPLOYEE_NOT_FOUND') {
         return sendNotFound(res, 'Employee not found in organization');
       }
@@ -207,6 +226,13 @@ export class FaceController {
 
       return sendSuccess(res, result, `Employee ${name} created and face enrolled successfully`, 201);
     } catch (error: any) {
+      if (error.code === 'FACE_PROCESSING_TIMEOUT' || error.message?.includes('timeout')) {
+        return res.status(504).json({
+          success: false,
+          code: 'FACE_PROCESSING_TIMEOUT',
+          message: error.message || 'Face processing timed out',
+        });
+      }
       if (error.message === 'EMAIL_ALREADY_EXISTS') {
         return sendValidation(res, 'An employee with this email already exists', {
           email: ['Email already taken'],
