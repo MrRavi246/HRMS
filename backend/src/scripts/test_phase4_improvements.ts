@@ -14,7 +14,7 @@ interface BenchmarkSample {
 async function extractWithStretch(buf: Buffer) {
   return await FaceRecognitionService.extractFace(buf);
 }
-
+ 
 // Extract with letterboxed preprocessing
 async function extractWithLetterbox(buf: Buffer) {
   const decoded = jpeg.decode(buf, { useTArray: true });
