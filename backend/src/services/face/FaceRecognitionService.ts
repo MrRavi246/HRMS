@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import jpeg from 'jpeg-js';
+import { PNG } from 'pngjs';
 import * as ort from 'onnxruntime-node';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../config/prisma.js';
@@ -24,6 +25,7 @@ export interface FaceQualityResult {
   faceCount: number;
   qualityScore: number;
   brightness: number;
+  sharpness?: number;
   feedback: string;
   box?: { x: number; y: number; w: number; h: number };
 }
@@ -40,6 +42,7 @@ export interface ServerFaceDiagnostics {
   faceWidth: number;
   faceHeight: number;
   brightness: number;
+  sharpness?: number;
   similarityScore: number;
   configuredThreshold: number;
   matched: boolean;
@@ -269,6 +272,61 @@ export class FaceRecognitionService {
   }
 
   /**
+   * Robust multi-format image decoder supporting JPEG and PNG buffers
+   */
+  public static decodeImageBuffer(buffer: Buffer): {
+    width: number;
+    height: number;
+    data: Uint8Array | Buffer;
+  } {
+    if (!buffer || buffer.length < 8) {
+      throw new Error('Invalid image buffer size for decoding');
+    }
+
+    // PNG signature: 0x89 0x50 0x4E 0x47
+    const isPng =
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47;
+
+    // JPEG signature: 0xFF 0xD8 0xFF
+    const isJpeg =
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff;
+
+    if (isPng) {
+      try {
+        const png = PNG.sync.read(buffer);
+        return { width: png.width, height: png.height, data: png.data };
+      } catch (err: any) {
+        throw new Error(`Failed to decode PNG image buffer: ${err?.message || err}`);
+      }
+    }
+
+    if (isJpeg) {
+      try {
+        return jpeg.decode(buffer, { useTArray: true });
+      } catch (err: any) {
+        throw new Error(`Failed to decode JPEG image buffer: ${err?.message || err}`);
+      }
+    }
+
+    // Fallback: attempt JPEG then PNG
+    try {
+      return jpeg.decode(buffer, { useTArray: true });
+    } catch (_) {
+      try {
+        const png = PNG.sync.read(buffer);
+        return { width: png.width, height: png.height, data: png.data };
+      } catch (e: any) {
+        throw new Error('Unsupported image format. Please provide JPEG or PNG image.');
+      }
+    }
+  }
+
+  /**
    * Core detection, alignment, quality checking, and embedding pipeline
    */
   static async extractFace(imageInput: string | Buffer): Promise<ExtractedFaceResult> {
@@ -284,11 +342,11 @@ export class FaceRecognitionService {
       throw new Error('Invalid image data provided for face recognition');
     }
 
-    let decoded: { width: number; height: number; data: Uint8Array | Buffer } | null = null;
+    let decoded: { width: number; height: number; data: Uint8Array | Buffer };
     try {
-      decoded = jpeg.decode(buffer, { useTArray: true });
-    } catch (_) {
-      throw new Error('Failed to decode JPEG image buffer');
+      decoded = this.decodeImageBuffer(buffer);
+    } catch (err: any) {
+      throw new Error(err?.message || 'Failed to decode image buffer');
     }
 
     if (!decoded || decoded.width < 30 || decoded.height < 30) {
@@ -297,20 +355,37 @@ export class FaceRecognitionService {
 
     const { yunet, sface } = await this.getSessions();
 
-    // Prepare 640x640 BGR input tensor for YuNet
+    // Letterboxed aspect-preserving preprocessing for YuNet (640x640)
     const inputW = 640, inputH = 640;
     const inputData = new Float32Array(1 * 3 * inputH * inputW);
     const plane = inputH * inputW;
-    const scaleX = decoded.width / inputW, scaleY = decoded.height / inputH;
 
-    for (let y = 0; y < inputH; y++) {
-      const srcY = Math.min(decoded.height - 1, Math.floor(y * scaleY));
-      for (let x = 0; x < inputW; x++) {
-        const srcX = Math.min(decoded.width - 1, Math.floor(x * scaleX));
+    const scale = Math.min(inputW / decoded.width, inputH / decoded.height);
+    const padX = (inputW - decoded.width * scale) / 2;
+    const padY = (inputH - decoded.height * scale) / 2;
+
+    // Fill background with neutral gray (128)
+    inputData.fill(128);
+
+    const scaledW = Math.round(decoded.width * scale);
+    const scaledH = Math.round(decoded.height * scale);
+    const letterboxStartX = Math.round(padX);
+    const letterboxStartY = Math.round(padY);
+
+    for (let y = 0; y < scaledH; y++) {
+      const srcY = Math.min(decoded.height - 1, Math.floor(y / scale));
+      const targetY = letterboxStartY + y;
+      if (targetY < 0 || targetY >= inputH) continue;
+
+      for (let x = 0; x < scaledW; x++) {
+        const srcX = Math.min(decoded.width - 1, Math.floor(x / scale));
+        const targetX = letterboxStartX + x;
+        if (targetX < 0 || targetX >= inputW) continue;
+
         const idx = (srcY * decoded.width + srcX) * 4;
-        inputData[0 * plane + y * inputW + x] = decoded.data[idx + 2]; // B
-        inputData[1 * plane + y * inputW + x] = decoded.data[idx + 1]; // G
-        inputData[2 * plane + y * inputW + x] = decoded.data[idx];     // R
+        inputData[0 * plane + targetY * inputW + targetX] = decoded.data[idx + 2]; // B
+        inputData[1 * plane + targetY * inputW + targetX] = decoded.data[idx + 1]; // G
+        inputData[2 * plane + targetY * inputW + targetX] = decoded.data[idx];     // R
       }
     }
 
@@ -343,17 +418,17 @@ export class FaceRecognitionService {
             Math.max(0, Math.min(1, cls[idx])) * Math.max(0, Math.min(1, obj[idx]))
           );
           if (score > 0.6) {
-            const w = Math.exp(bbox[idx * 4 + 2]) * stride * scaleX;
-            const h = Math.exp(bbox[idx * 4 + 3]) * stride * scaleY;
-            const cx = (c + bbox[idx * 4 + 0]) * stride * scaleX;
-            const cy = (r + bbox[idx * 4 + 1]) * stride * scaleY;
+            const w = (Math.exp(bbox[idx * 4 + 2]) * stride) / scale;
+            const h = (Math.exp(bbox[idx * 4 + 3]) * stride) / scale;
+            const cx = ((c + bbox[idx * 4 + 0]) * stride - padX) / scale;
+            const cy = ((r + bbox[idx * 4 + 1]) * stride - padY) / scale;
             const x = cx - w / 2;
             const y = cy - h / 2;
             const landmarks: [number, number][] = [];
             for (let n = 0; n < 5; n++) {
               landmarks.push([
-                (c + kps[idx * 10 + 2 * n + 0]) * stride * scaleX,
-                (r + kps[idx * 10 + 2 * n + 1]) * stride * scaleY,
+                ((c + kps[idx * 10 + 2 * n + 0]) * stride - padX) / scale,
+                ((r + kps[idx * 10 + 2 * n + 1]) * stride - padY) / scale,
               ]);
             }
             candidates.push({ score, x, y, w, h, landmarks });
@@ -485,6 +560,63 @@ export class FaceRecognitionService {
       };
     }
 
+    // Discrete Laplacian variance check on facial ROI for motion-blur / focus gating
+    const lapBoxStartX = Math.max(1, Math.floor(primaryFace.x));
+    const lapBoxEndX = Math.min(decoded.width - 2, Math.floor(primaryFace.x + primaryFace.w));
+    const lapBoxStartY = Math.max(1, Math.floor(primaryFace.y));
+    const lapBoxEndY = Math.min(decoded.height - 2, Math.floor(primaryFace.y + primaryFace.h));
+
+    const laplacians: number[] = [];
+    let lapSum = 0;
+    const lapStep = Math.max(1, Math.floor((lapBoxEndX - lapBoxStartX) / 40));
+
+    for (let y = lapBoxStartY; y <= lapBoxEndY; y += lapStep) {
+      for (let x = lapBoxStartX; x <= lapBoxEndX; x += lapStep) {
+        const idxC = (y * decoded.width + x) * 4;
+        const idxL = (y * decoded.width + (x - 1)) * 4;
+        const idxR = (y * decoded.width + (x + 1)) * 4;
+        const idxU = ((y - 1) * decoded.width + x) * 4;
+        const idxD = ((y + 1) * decoded.width + x) * 4;
+
+        const lumC = 0.299 * decoded.data[idxC] + 0.587 * decoded.data[idxC + 1] + 0.114 * decoded.data[idxC + 2];
+        const lumL = 0.299 * decoded.data[idxL] + 0.587 * decoded.data[idxL + 1] + 0.114 * decoded.data[idxL + 2];
+        const lumR = 0.299 * decoded.data[idxR] + 0.587 * decoded.data[idxR + 1] + 0.114 * decoded.data[idxR + 2];
+        const lumU = 0.299 * decoded.data[idxU] + 0.587 * decoded.data[idxU + 1] + 0.114 * decoded.data[idxU + 2];
+        const lumD = 0.299 * decoded.data[idxD] + 0.587 * decoded.data[idxD + 1] + 0.114 * decoded.data[idxD + 2];
+
+        const lap = lumL + lumR + lumU + lumD - 4 * lumC;
+        laplacians.push(lap);
+        lapSum += lap;
+      }
+    }
+
+    let sharpness = 0;
+    if (laplacians.length > 0) {
+      const lapMean = lapSum / laplacians.length;
+      let varSum = 0;
+      for (const l of laplacians) {
+        varSum += (l - lapMean) * (l - lapMean);
+      }
+      sharpness = Math.round((varSum / laplacians.length) * 10) / 10;
+    }
+
+    if (sharpness < 35 && laplacians.length >= 20) {
+      return {
+        embedding: [],
+        quality: {
+          isValid: false,
+          faceDetected: true,
+          faceCount: 1,
+          qualityScore: 35,
+          brightness: avgBrightness,
+          sharpness,
+          feedback: 'Image is blurry. Please hold steady in front of camera.',
+          box: { x: primaryFace.x, y: primaryFace.y, w: primaryFace.w, h: primaryFace.h },
+        },
+        confidence: primaryFace.score,
+      };
+    }
+
     // Face alignment via 5-point Umeyama similarity transform
     const transform = this.estimateSimilarityTransform(primaryFace.landmarks);
     const alignedTensorData = this.warpAffine112(decoded, transform);
@@ -517,6 +649,7 @@ export class FaceRecognitionService {
         faceCount: 1,
         qualityScore: Math.round(primaryFace.score * 100),
         brightness: avgBrightness,
+        sharpness,
         feedback: 'Face clearly visible',
         box: { x: primaryFace.x, y: primaryFace.y, w: primaryFace.w, h: primaryFace.h },
       },
@@ -588,9 +721,9 @@ export class FaceRecognitionService {
     const primaryDesc = await this.extractDescriptor(faceImage);
     descriptors.push(primaryDesc);
 
-    // Multi-angle / additional samples if provided
+    // Multi-angle / additional samples if provided (up to 5 total samples)
     if (Array.isArray(additionalImages) && additionalImages.length > 0) {
-      for (const img of additionalImages) {
+      for (const img of additionalImages.slice(0, 4)) {
         try {
           const desc = await this.extractDescriptor(img);
           if (desc.length === 128) {
@@ -674,6 +807,7 @@ export class FaceRecognitionService {
           faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
           faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
           brightness: faceRes.quality.brightness,
+          sharpness: faceRes.quality.sharpness,
           similarityScore: 0,
           configuredThreshold: SFACE_COSINE_THRESHOLD,
           matched: false,
@@ -714,6 +848,7 @@ export class FaceRecognitionService {
           faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
           faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
           brightness: faceRes.quality.brightness,
+          sharpness: faceRes.quality.sharpness,
           similarityScore: 0,
           configuredThreshold: SFACE_COSINE_THRESHOLD,
           matched: false,
@@ -746,6 +881,7 @@ export class FaceRecognitionService {
       faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
       faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
       brightness: faceRes.quality.brightness,
+      sharpness: faceRes.quality.sharpness,
       similarityScore: Math.round(highestSimilarity * 10000) / 10000,
       configuredThreshold: threshold,
       matched: isMatch,
@@ -754,7 +890,7 @@ export class FaceRecognitionService {
 
     if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
       console.log(
-        `[FaceDiagnostics] Match - Conf: ${(diagnostics.detectionConfidence * 100).toFixed(1)}%, Box: ${diagnostics.faceWidth}x${diagnostics.faceHeight}px, Luma: ${diagnostics.brightness}, Sim: ${diagnostics.similarityScore.toFixed(4)}, Threshold: ${diagnostics.configuredThreshold}, Matched: ${diagnostics.matched ? 'YES' : 'NO'}, Time: ${diagnostics.processingTimeMs}ms`
+        `[FaceDiagnostics] Match - Conf: ${(diagnostics.detectionConfidence * 100).toFixed(1)}%, Box: ${diagnostics.faceWidth}x${diagnostics.faceHeight}px, Luma: ${diagnostics.brightness}, Sharpness: ${diagnostics.sharpness ?? 'N/A'}, Sim: ${diagnostics.similarityScore.toFixed(4)}, Threshold: ${diagnostics.configuredThreshold}, Matched: ${diagnostics.matched ? 'YES' : 'NO'}, Time: ${diagnostics.processingTimeMs}ms`
       );
     }
 
@@ -983,7 +1119,7 @@ export class FaceRecognitionService {
     descriptors.push(primaryDesc);
 
     if (Array.isArray(additionalImages) && additionalImages.length > 0) {
-      for (const img of additionalImages) {
+      for (const img of additionalImages.slice(0, 4)) {
         try {
           const desc = await this.extractDescriptor(img);
           if (desc.length === 128) descriptors.push(desc);
