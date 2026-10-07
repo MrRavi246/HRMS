@@ -51,6 +51,16 @@ router.post(
   FaceController.match
 );
 
+// Validate single face sample without enrolling (used during guided capture steps)
+router.post(
+  '/validate-sample',
+  faceMatchLimiter,
+  authenticateFaceClient,
+  authorizeFaceRoles(...ALLOWED_FACE_ROLES),
+  upload.single('face'),
+  FaceController.validateSample
+);
+
 /**
  * Face Enrollment & Management Endpoints
  * Authenticated via Kiosk Device Token (in admin mode) or Authorized HR/Admin JWT
@@ -64,6 +74,10 @@ router.post(
   authorizeFaceRoles(...ALLOWED_FACE_ROLES),
   upload.fields([
     { name: 'face', maxCount: 1 },
+    { name: 'front', maxCount: 1 },
+    { name: 'left', maxCount: 1 },
+    { name: 'right', maxCount: 1 },
+    { name: 'variation', maxCount: 1 },
     { name: 'additionalImages', maxCount: 4 },
   ]),
   FaceController.enroll
@@ -77,6 +91,10 @@ router.post(
   authorizeFaceRoles(...ALLOWED_FACE_ROLES),
   upload.fields([
     { name: 'face', maxCount: 1 },
+    { name: 'front', maxCount: 1 },
+    { name: 'left', maxCount: 1 },
+    { name: 'right', maxCount: 1 },
+    { name: 'variation', maxCount: 1 },
     { name: 'additionalImages', maxCount: 4 },
   ]),
   FaceController.createEmployeeAndEnroll

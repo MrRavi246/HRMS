@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import jpeg from 'jpeg-js';
+import { PNG } from 'pngjs';
 import * as ort from 'onnxruntime-node';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../config/prisma.js';
@@ -59,6 +60,39 @@ export class FaceRecognitionService {
         }
         await this.initPromise;
         return { yunet: this.yunetSession, sface: this.sfaceSession };
+    }
+    /**
+     * Warm up ONNX runtime sessions at server startup
+     */
+    static async warmup() {
+        const t0 = Date.now();
+        const { yunet, sface } = await this.getSessions();
+        const dummyYuNet = new ort.Tensor('float32', new Float32Array(1 * 3 * 640 * 640), [1, 3, 640, 640]);
+        await yunet.run({ input: dummyYuNet });
+        const dummySFace = new ort.Tensor('float32', new Float32Array(1 * 3 * 112 * 112), [1, 3, 112, 112]);
+        await sface.run({ data: dummySFace });
+        if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+            console.log(`[FaceEngine] Models warmed up in ${Date.now() - t0}ms (YuNet 2023Mar + SFace 2021Dec)`);
+        }
+    }
+    /**
+     * Enforces a strict server-side timeout on asynchronous face processing operations
+     */
+    static async withTimeout(promise, timeoutMs, errorMsg) {
+        let timer;
+        const timeoutPromise = new Promise((_, reject) => {
+            timer = setTimeout(() => {
+                const err = new Error(errorMsg);
+                err.code = 'FACE_PROCESSING_TIMEOUT';
+                reject(err);
+            }, timeoutMs);
+        });
+        try {
+            return await Promise.race([promise, timeoutPromise]);
+        }
+        finally {
+            clearTimeout(timer);
+        }
     }
     /**
      * Estimates 2D similarity transform (Umeyama) from 5 detected facial landmarks
@@ -144,8 +178,7 @@ export class FaceRecognitionService {
         if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
             const min = Math.min(...embedding);
             const max = Math.max(...embedding);
-            const sample = embedding.slice(0, 5).map((v) => v.toFixed(4));
-            console.log(`[Diagnostic] ${label} - Dim: ${embedding.length}, Norm: ${rawNorm.toFixed(4)}, Min: ${min.toFixed(4)}, Max: ${max.toFixed(4)}, First5: [${sample.join(', ')}]`);
+            console.log(`[Diagnostic] ${label} - Dim: ${embedding.length}, L2Norm: ${rawNorm.toFixed(4)}, Min: ${min.toFixed(4)}, Max: ${max.toFixed(4)}`);
         }
     }
     /**
@@ -176,48 +209,117 @@ export class FaceRecognitionService {
         return [];
     }
     /**
+     * Robust multi-format image decoder supporting JPEG and PNG buffers
+     */
+    static decodeImageBuffer(buffer) {
+        if (!buffer || buffer.length < 8) {
+            throw new Error('Invalid image buffer size for decoding');
+        }
+        // PNG signature: 0x89 0x50 0x4E 0x47
+        const isPng = buffer[0] === 0x89 &&
+            buffer[1] === 0x50 &&
+            buffer[2] === 0x4e &&
+            buffer[3] === 0x47;
+        // JPEG signature: 0xFF 0xD8 0xFF
+        const isJpeg = buffer[0] === 0xff &&
+            buffer[1] === 0xd8 &&
+            buffer[2] === 0xff;
+        if (isPng) {
+            try {
+                const png = PNG.sync.read(buffer);
+                return { width: png.width, height: png.height, data: png.data };
+            }
+            catch (err) {
+                throw new Error(`Failed to decode PNG image buffer: ${err?.message || err}`);
+            }
+        }
+        if (isJpeg) {
+            try {
+                return jpeg.decode(buffer, { useTArray: true });
+            }
+            catch (err) {
+                throw new Error(`Failed to decode JPEG image buffer: ${err?.message || err}`);
+            }
+        }
+        // Fallback: attempt JPEG then PNG
+        try {
+            return jpeg.decode(buffer, { useTArray: true });
+        }
+        catch (_) {
+            try {
+                const png = PNG.sync.read(buffer);
+                return { width: png.width, height: png.height, data: png.data };
+            }
+            catch (e) {
+                throw new Error('Unsupported image format. Please provide JPEG or PNG image.');
+            }
+        }
+    }
+    /**
      * Core detection, alignment, quality checking, and embedding pipeline
      */
     static async extractFace(imageInput) {
+        const t0 = Date.now();
+        if (!imageInput) {
+            throw new Error('No image data provided for face recognition');
+        }
         let buffer;
         if (Buffer.isBuffer(imageInput)) {
             buffer = imageInput;
         }
         else {
-            const cleanBase64 = imageInput.replace(/^data:image\/\w+;base64,/, '').trim();
+            const cleanBase64 = String(imageInput).replace(/^data:image\/\w+;base64,/, '').trim();
             buffer = Buffer.from(cleanBase64, 'base64');
         }
         if (buffer.length < 16) {
             throw new Error('Invalid image data provided for face recognition');
         }
-        let decoded = null;
+        const tDecode0 = Date.now();
+        let decoded;
         try {
-            decoded = jpeg.decode(buffer, { useTArray: true });
+            decoded = this.decodeImageBuffer(buffer);
         }
-        catch (_) {
-            throw new Error('Failed to decode JPEG image buffer');
+        catch (err) {
+            throw new Error(err?.message || 'Failed to decode image buffer');
         }
+        const tDecode1 = Date.now();
         if (!decoded || decoded.width < 30 || decoded.height < 30) {
             throw new Error('Image dimensions too small for facial recognition');
         }
         const { yunet, sface } = await this.getSessions();
-        // Prepare 640x640 BGR input tensor for YuNet
+        // Letterboxed aspect-preserving preprocessing for YuNet (640x640)
         const inputW = 640, inputH = 640;
         const inputData = new Float32Array(1 * 3 * inputH * inputW);
         const plane = inputH * inputW;
-        const scaleX = decoded.width / inputW, scaleY = decoded.height / inputH;
-        for (let y = 0; y < inputH; y++) {
-            const srcY = Math.min(decoded.height - 1, Math.floor(y * scaleY));
-            for (let x = 0; x < inputW; x++) {
-                const srcX = Math.min(decoded.width - 1, Math.floor(x * scaleX));
+        const scale = Math.min(inputW / decoded.width, inputH / decoded.height);
+        const padX = (inputW - decoded.width * scale) / 2;
+        const padY = (inputH - decoded.height * scale) / 2;
+        // Fill background with neutral gray (128)
+        inputData.fill(128);
+        const scaledW = Math.round(decoded.width * scale);
+        const scaledH = Math.round(decoded.height * scale);
+        const letterboxStartX = Math.round(padX);
+        const letterboxStartY = Math.round(padY);
+        for (let y = 0; y < scaledH; y++) {
+            const srcY = Math.min(decoded.height - 1, Math.floor(y / scale));
+            const targetY = letterboxStartY + y;
+            if (targetY < 0 || targetY >= inputH)
+                continue;
+            for (let x = 0; x < scaledW; x++) {
+                const srcX = Math.min(decoded.width - 1, Math.floor(x / scale));
+                const targetX = letterboxStartX + x;
+                if (targetX < 0 || targetX >= inputW)
+                    continue;
                 const idx = (srcY * decoded.width + srcX) * 4;
-                inputData[0 * plane + y * inputW + x] = decoded.data[idx + 2]; // B
-                inputData[1 * plane + y * inputW + x] = decoded.data[idx + 1]; // G
-                inputData[2 * plane + y * inputW + x] = decoded.data[idx]; // R
+                inputData[0 * plane + targetY * inputW + targetX] = decoded.data[idx + 2]; // B
+                inputData[1 * plane + targetY * inputW + targetX] = decoded.data[idx + 1]; // G
+                inputData[2 * plane + targetY * inputW + targetX] = decoded.data[idx]; // R
             }
         }
         const yunetTensor = new ort.Tensor('float32', inputData, [1, 3, inputH, inputW]);
+        const tYuNet0 = Date.now();
         const yunetOutputs = await yunet.run({ input: yunetTensor });
+        const tYuNet1 = Date.now();
         const strides = [8, 16, 32];
         const candidates = [];
         for (let s = 0; s < strides.length; s++) {
@@ -233,17 +335,17 @@ export class FaceRecognitionService {
                     const idx = r * cols + c;
                     const score = Math.sqrt(Math.max(0, Math.min(1, cls[idx])) * Math.max(0, Math.min(1, obj[idx])));
                     if (score > 0.6) {
-                        const w = Math.exp(bbox[idx * 4 + 2]) * stride * scaleX;
-                        const h = Math.exp(bbox[idx * 4 + 3]) * stride * scaleY;
-                        const cx = (c + bbox[idx * 4 + 0]) * stride * scaleX;
-                        const cy = (r + bbox[idx * 4 + 1]) * stride * scaleY;
+                        const w = (Math.exp(bbox[idx * 4 + 2]) * stride) / scale;
+                        const h = (Math.exp(bbox[idx * 4 + 3]) * stride) / scale;
+                        const cx = ((c + bbox[idx * 4 + 0]) * stride - padX) / scale;
+                        const cy = ((r + bbox[idx * 4 + 1]) * stride - padY) / scale;
                         const x = cx - w / 2;
                         const y = cy - h / 2;
                         const landmarks = [];
                         for (let n = 0; n < 5; n++) {
                             landmarks.push([
-                                (c + kps[idx * 10 + 2 * n + 0]) * stride * scaleX,
-                                (r + kps[idx * 10 + 2 * n + 1]) * stride * scaleY,
+                                ((c + kps[idx * 10 + 2 * n + 0]) * stride - padX) / scale,
+                                ((r + kps[idx * 10 + 2 * n + 1]) * stride - padY) / scale,
                             ]);
                         }
                         candidates.push({ score, x, y, w, h, landmarks });
@@ -366,12 +468,66 @@ export class FaceRecognitionService {
                 confidence: primaryFace.score,
             };
         }
+        // Discrete Laplacian variance check on facial ROI for motion-blur / focus gating
+        const lapBoxStartX = Math.max(1, Math.floor(primaryFace.x));
+        const lapBoxEndX = Math.min(decoded.width - 2, Math.floor(primaryFace.x + primaryFace.w));
+        const lapBoxStartY = Math.max(1, Math.floor(primaryFace.y));
+        const lapBoxEndY = Math.min(decoded.height - 2, Math.floor(primaryFace.y + primaryFace.h));
+        const laplacians = [];
+        let lapSum = 0;
+        const lapStep = Math.max(1, Math.floor((lapBoxEndX - lapBoxStartX) / 40));
+        for (let y = lapBoxStartY; y <= lapBoxEndY; y += lapStep) {
+            for (let x = lapBoxStartX; x <= lapBoxEndX; x += lapStep) {
+                const idxC = (y * decoded.width + x) * 4;
+                const idxL = (y * decoded.width + (x - 1)) * 4;
+                const idxR = (y * decoded.width + (x + 1)) * 4;
+                const idxU = ((y - 1) * decoded.width + x) * 4;
+                const idxD = ((y + 1) * decoded.width + x) * 4;
+                const lumC = 0.299 * decoded.data[idxC] + 0.587 * decoded.data[idxC + 1] + 0.114 * decoded.data[idxC + 2];
+                const lumL = 0.299 * decoded.data[idxL] + 0.587 * decoded.data[idxL + 1] + 0.114 * decoded.data[idxL + 2];
+                const lumR = 0.299 * decoded.data[idxR] + 0.587 * decoded.data[idxR + 1] + 0.114 * decoded.data[idxR + 2];
+                const lumU = 0.299 * decoded.data[idxU] + 0.587 * decoded.data[idxU + 1] + 0.114 * decoded.data[idxU + 2];
+                const lumD = 0.299 * decoded.data[idxD] + 0.587 * decoded.data[idxD + 1] + 0.114 * decoded.data[idxD + 2];
+                const lap = lumL + lumR + lumU + lumD - 4 * lumC;
+                laplacians.push(lap);
+                lapSum += lap;
+            }
+        }
+        let sharpness = 0;
+        if (laplacians.length > 0) {
+            const lapMean = lapSum / laplacians.length;
+            let varSum = 0;
+            for (const l of laplacians) {
+                varSum += (l - lapMean) * (l - lapMean);
+            }
+            sharpness = Math.round((varSum / laplacians.length) * 10) / 10;
+        }
+        if (sharpness < 35 && laplacians.length >= 20) {
+            return {
+                embedding: [],
+                quality: {
+                    isValid: false,
+                    faceDetected: true,
+                    faceCount: 1,
+                    qualityScore: 35,
+                    brightness: avgBrightness,
+                    sharpness,
+                    feedback: 'Image is blurry. Please hold steady in front of camera.',
+                    box: { x: primaryFace.x, y: primaryFace.y, w: primaryFace.w, h: primaryFace.h },
+                },
+                confidence: primaryFace.score,
+            };
+        }
         // Face alignment via 5-point Umeyama similarity transform
+        const tAlign0 = Date.now();
         const transform = this.estimateSimilarityTransform(primaryFace.landmarks);
         const alignedTensorData = this.warpAffine112(decoded, transform);
+        const tAlign1 = Date.now();
         // Deep Face Recognition via SFace ONNX
+        const tSFace0 = Date.now();
         const sfaceTensor = new ort.Tensor('float32', alignedTensorData, [1, 3, 112, 112]);
         const sfaceOutput = await sface.run({ data: sfaceTensor });
+        const tSFace1 = Date.now();
         const rawOutput = Array.from(sfaceOutput.fc1.data);
         // L2 Normalization (Step 5)
         let norm = 0;
@@ -386,6 +542,13 @@ export class FaceRecognitionService {
             }
         }
         this.logEmbeddingDiagnostics('Extract', normalized, norm);
+        const timing = {
+            imageDecode: tDecode1 - tDecode0,
+            yuNet: tYuNet1 - tYuNet0,
+            alignment: tAlign1 - tAlign0,
+            sFace: tSFace1 - tSFace0,
+            total: Date.now() - t0,
+        };
         return {
             embedding: normalized,
             quality: {
@@ -394,10 +557,12 @@ export class FaceRecognitionService {
                 faceCount: 1,
                 qualityScore: Math.round(primaryFace.score * 100),
                 brightness: avgBrightness,
+                sharpness,
                 feedback: 'Face clearly visible',
                 box: { x: primaryFace.x, y: primaryFace.y, w: primaryFace.w, h: primaryFace.h },
             },
             confidence: primaryFace.score,
+            timing,
         };
     }
     /**
@@ -425,48 +590,259 @@ export class FaceRecognitionService {
         return dot;
     }
     /**
+     * Validate a single face photo sample for guided enrollment.
+     * Checks decoding, single face, minimum size, lighting, and SFace embedding extractability.
+     * Does NOT query the database or perform company-wide matching.
+     */
+    static async validateSample(image) {
+        try {
+            const res = await this.extractFace(image);
+            const faceCount = res.quality.faceCount;
+            if (!res.quality.faceDetected || faceCount === 0) {
+                return {
+                    valid: false,
+                    reason: 'NO_FACE',
+                    message: 'No face detected. Please look directly at the camera.',
+                    faceCount: 0,
+                    quality: res.quality,
+                };
+            }
+            if (faceCount > 1) {
+                return {
+                    valid: false,
+                    reason: 'MULTIPLE_FACES',
+                    message: 'Only one person should be visible',
+                    faceCount,
+                    quality: res.quality,
+                };
+            }
+            const box = res.quality.box;
+            if (box && (box.w < 45 || box.h < 45)) {
+                return {
+                    valid: false,
+                    reason: 'FACE_TOO_SMALL',
+                    message: 'Face too small. Please move closer to the camera.',
+                    faceCount: 1,
+                    quality: res.quality,
+                };
+            }
+            if (res.quality.brightness < 30) {
+                return {
+                    valid: false,
+                    reason: 'IMAGE_TOO_DARK',
+                    message: 'Lighting is too dark. Please improve lighting.',
+                    faceCount: 1,
+                    quality: res.quality,
+                };
+            }
+            if (res.quality.brightness > 240) {
+                return {
+                    valid: false,
+                    reason: 'IMAGE_TOO_BRIGHT',
+                    message: 'Lighting is too bright. Avoid strong direct glare.',
+                    faceCount: 1,
+                    quality: res.quality,
+                };
+            }
+            if (!res.quality.isValid || res.embedding.length !== 128) {
+                return {
+                    valid: false,
+                    reason: 'POOR_QUALITY',
+                    message: res.quality.feedback || 'Face quality insufficient for recognition.',
+                    faceCount: 1,
+                    quality: res.quality,
+                };
+            }
+            return {
+                valid: true,
+                message: 'Face sample is valid',
+                faceCount: 1,
+                quality: res.quality,
+            };
+        }
+        catch (err) {
+            return {
+                valid: false,
+                reason: 'DECODE_ERROR',
+                message: err.message || 'Unable to decode image sample',
+                faceCount: 0,
+            };
+        }
+    }
+    /**
      * Enroll or update face biometrics for an existing employee.
-     * Supports multiple sample captures (Step 14).
+     * Supports multiple sample captures (Step 14) and guided multi-angle enrollment with strict timeout guard.
      */
     static async enrollFace(params) {
-        const { companyId, employeeId, faceImage, additionalImages, enrolledBy } = params;
+        if (params.signal?.aborted) {
+            throw new Error('ENROLLMENT_CANCELLED');
+        }
+        return this.withTimeout(this.doEnrollFace(params), 30000, 'Face biometric enrollment exceeded server timeout limit (30s)');
+    }
+    static async doEnrollFace(params) {
+        if (params.signal?.aborted) {
+            throw new Error('ENROLLMENT_CANCELLED');
+        }
+        const requestReceived = Date.now();
+        const timing = {
+            imageDecode: 0,
+            yuNet: 0,
+            alignment: 0,
+            sFace: 0,
+            database: 0,
+        };
+        const { employeeId, additionalImages, angles, enrolledBy } = params;
+        const actualFaceImage = angles?.front || params.faceImage || params.primaryImage;
+        if (!actualFaceImage && (!angles || Object.keys(angles).length === 0)) {
+            throw new Error('No face image provided for enrollment');
+        }
         const employee = await prisma.employee.findFirst({
-            where: { id: employeeId, companyId },
-            include: { user: { select: { name: true, email: true, avatar: true } } },
+            where: params.companyId ? { id: employeeId, companyId: params.companyId } : { id: employeeId },
+            include: {
+                user: { select: { name: true, email: true, avatar: true, status: true } },
+                company: { select: { id: true, status: true } },
+            },
         });
         if (!employee) {
             throw new Error('EMPLOYEE_NOT_FOUND');
         }
+        const companyId = employee.companyId;
+        if (employee.status !== 'active' ||
+            employee.company?.status !== 'active' ||
+            employee.user?.status !== 'active') {
+            throw new Error('EMPLOYEE_INACTIVE');
+        }
         const descriptors = [];
-        // Primary sample
-        const primaryDesc = await this.extractDescriptor(faceImage);
-        descriptors.push(primaryDesc);
-        // Multi-angle / additional samples if provided
-        if (Array.isArray(additionalImages) && additionalImages.length > 0) {
-            for (const img of additionalImages) {
+        const sampleResults = {};
+        const recordedAngles = [];
+        // If guided multi-angle payload is provided:
+        if (angles && (angles.front || angles.left || angles.right || angles.variation)) {
+            const angleKeys = ['front', 'left', 'right', 'variation'];
+            let hasValidationError = false;
+            let firstFailedAngle = '';
+            let firstFailedMessage = '';
+            for (const angle of angleKeys) {
+                const img = angles[angle];
+                if (!img)
+                    continue;
                 try {
-                    const desc = await this.extractDescriptor(img);
-                    if (desc.length === 128) {
-                        descriptors.push(desc);
+                    const res = await this.extractFace(img);
+                    if (res.timing) {
+                        timing.imageDecode += res.timing.imageDecode;
+                        timing.yuNet += res.timing.yuNet;
+                        timing.alignment += res.timing.alignment;
+                        timing.sFace += res.timing.sFace;
+                    }
+                    if (!res.quality.isValid || res.embedding.length !== 128) {
+                        let reason = 'POOR_QUALITY';
+                        let message = res.quality.feedback || 'Face quality insufficient';
+                        if (!res.quality.faceDetected || res.quality.faceCount === 0) {
+                            reason = 'NO_FACE';
+                            message = 'No face detected. Please look directly at the camera.';
+                        }
+                        else if (res.quality.faceCount > 1) {
+                            reason = 'MULTIPLE_FACES';
+                            message = 'Only one person should be visible';
+                        }
+                        else if (res.quality.box && (res.quality.box.w < 45 || res.quality.box.h < 45)) {
+                            reason = 'FACE_TOO_SMALL';
+                            message = 'Face too small. Please move closer to the camera.';
+                        }
+                        else if (res.quality.brightness < 30) {
+                            reason = 'IMAGE_TOO_DARK';
+                            message = 'Lighting is too dark. Please improve lighting.';
+                        }
+                        else if (res.quality.brightness > 240) {
+                            reason = 'IMAGE_TOO_BRIGHT';
+                            message = 'Lighting is too bright. Avoid strong direct glare.';
+                        }
+                        sampleResults[angle] = { success: false, reason, message };
+                        if (!hasValidationError) {
+                            hasValidationError = true;
+                            firstFailedAngle = angle;
+                            firstFailedMessage = message;
+                        }
+                    }
+                    else {
+                        sampleResults[angle] = { success: true };
+                        descriptors.push(res.embedding);
+                        recordedAngles.push(angle);
                     }
                 }
-                catch (_) {
-                    // If an extra angle has poor quality, omit that sample without breaking enrollment
+                catch (err) {
+                    sampleResults[angle] = {
+                        success: false,
+                        reason: 'DECODE_ERROR',
+                        message: err.message || 'Image decode failed',
+                    };
+                    if (!hasValidationError) {
+                        hasValidationError = true;
+                        firstFailedAngle = angle;
+                        firstFailedMessage = err.message || 'Image decode failed';
+                    }
+                }
+            }
+            if (hasValidationError) {
+                const valError = new Error(`Validation failed for ${firstFailedAngle} angle: ${firstFailedMessage}`);
+                valError.code = 'SAMPLE_VALIDATION_FAILED';
+                valError.samples = sampleResults;
+                throw valError;
+            }
+        }
+        else {
+            // Legacy / primary sample flow
+            const primaryFaceRes = await this.extractFace(actualFaceImage);
+            if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
+                throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
+            }
+            descriptors.push(primaryFaceRes.embedding);
+            recordedAngles.push('front');
+            sampleResults.front = { success: true };
+            if (primaryFaceRes.timing) {
+                timing.imageDecode += primaryFaceRes.timing.imageDecode;
+                timing.yuNet += primaryFaceRes.timing.yuNet;
+                timing.alignment += primaryFaceRes.timing.alignment;
+                timing.sFace += primaryFaceRes.timing.sFace;
+            }
+            // Multi-angle / additional samples if provided (up to 4 additional samples)
+            if (Array.isArray(additionalImages) && additionalImages.length > 0) {
+                let idx = 1;
+                for (const img of additionalImages.slice(0, 4)) {
+                    try {
+                        const res = await this.extractFace(img);
+                        if (res.quality.isValid && res.embedding.length === 128) {
+                            descriptors.push(res.embedding);
+                            recordedAngles.push(`angle_${idx}`);
+                            sampleResults[`angle_${idx}`] = { success: true };
+                            if (res.timing) {
+                                timing.imageDecode += res.timing.imageDecode;
+                                timing.yuNet += res.timing.yuNet;
+                                timing.alignment += res.timing.alignment;
+                                timing.sFace += res.timing.sFace;
+                            }
+                        }
+                    }
+                    catch (_) {
+                        // If an extra angle has poor quality in legacy mode, omit that sample without breaking enrollment
+                    }
+                    idx++;
                 }
             }
         }
         const descriptorJson = JSON.stringify({
             descriptors,
             count: descriptors.length,
+            angles: recordedAngles,
             model: 'sface_onnx_v1',
             updatedAt: new Date().toISOString(),
         });
         let photoUrl = null;
-        if (typeof faceImage === 'string') {
-            photoUrl = faceImage.startsWith('data:')
-                ? faceImage.substring(0, 5000)
-                : `data:image/jpeg;base64,${faceImage.substring(0, 1000)}...`;
+        if (typeof actualFaceImage === 'string') {
+            photoUrl = actualFaceImage.startsWith('data:')
+                ? actualFaceImage.substring(0, 5000)
+                : `data:image/jpeg;base64,${actualFaceImage.substring(0, 1000)}...`;
         }
+        const dbStart = Date.now();
         const enrollment = await prisma.faceEnrollment.upsert({
             where: { employeeId },
             create: {
@@ -478,6 +854,7 @@ export class FaceRecognitionService {
                 enrolledBy: enrolledBy || 'Admin Kiosk',
             },
             update: {
+                companyId,
                 faceDescriptor: descriptorJson,
                 facePhotoUrl: photoUrl,
                 confidenceThreshold: SFACE_COSINE_THRESHOLD,
@@ -485,6 +862,18 @@ export class FaceRecognitionService {
                 updatedAt: new Date(),
             },
         });
+        timing.database = Date.now() - dbStart;
+        const totalProcessingTime = Date.now() - requestReceived;
+        if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+            console.log(`[Performance] Enrollment employee=${employee.employeeCode || employeeId}\n` +
+                `  samples: ${descriptors.length}\n` +
+                `  image decode: ${timing.imageDecode}ms\n` +
+                `  YuNet: ${timing.yuNet}ms\n` +
+                `  alignment: ${timing.alignment}ms\n` +
+                `  SFace: ${timing.sFace}ms\n` +
+                `  database: ${timing.database}ms\n` +
+                `  total: ${totalProcessingTime}ms`);
+        }
         // Notify connected clients via Socket
         SocketService.emitFaceEnrollmentUpdated(companyId, {
             employeeId,
@@ -497,13 +886,17 @@ export class FaceRecognitionService {
             employeeId: employee.id,
             employeeName: employee.user.name,
             employeeCode: employee.employeeCode,
-            samplesCount: descriptors.length,
+            samplesProcessed: descriptors.length,
+            samples: sampleResults,
+            processingTimeMs: totalProcessingTime,
+            modelVersion: 'yunet_2023mar+sface_2021dec',
         };
     }
     /**
      * Identify a face without marking attendance (used in Admin Enrollment to verify if face already exists)
      */
     static async matchFace(companyId, faceImage) {
+        const startTime = Date.now();
         const faceRes = await this.extractFace(faceImage);
         if (!faceRes.quality.isValid || faceRes.embedding.length !== 128) {
             return {
@@ -512,11 +905,29 @@ export class FaceRecognitionService {
                 rawSimilarity: 0,
                 message: faceRes.quality.feedback || 'Face quality insufficient for recognition',
                 quality: faceRes.quality,
+                diagnostics: {
+                    modelVersion: 'yunet_2023mar+sface_2021dec',
+                    detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
+                    faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
+                    faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
+                    brightness: faceRes.quality.brightness,
+                    sharpness: faceRes.quality.sharpness,
+                    similarityScore: 0,
+                    configuredThreshold: SFACE_COSINE_THRESHOLD,
+                    matched: false,
+                    processingTimeMs: Date.now() - startTime,
+                },
             };
         }
         const candidateDescriptor = faceRes.embedding;
         const enrolledList = await prisma.faceEnrollment.findMany({
-            where: { companyId },
+            where: {
+                companyId,
+                employee: {
+                    companyId,
+                    status: 'active',
+                },
+            },
             include: {
                 employee: {
                     include: {
@@ -532,6 +943,18 @@ export class FaceRecognitionService {
                 rawSimilarity: 0,
                 message: 'No enrolled faces found in organization',
                 quality: faceRes.quality,
+                diagnostics: {
+                    modelVersion: 'yunet_2023mar+sface_2021dec',
+                    detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
+                    faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
+                    faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
+                    brightness: faceRes.quality.brightness,
+                    sharpness: faceRes.quality.sharpness,
+                    similarityScore: 0,
+                    configuredThreshold: SFACE_COSINE_THRESHOLD,
+                    matched: false,
+                    processingTimeMs: Date.now() - startTime,
+                },
             };
         }
         let bestMatch = null;
@@ -549,6 +972,22 @@ export class FaceRecognitionService {
             }
         }
         const threshold = SFACE_COSINE_THRESHOLD;
+        const isMatch = !!(bestMatch && highestSimilarity >= threshold);
+        const diagnostics = {
+            modelVersion: 'yunet_2023mar+sface_2021dec',
+            detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
+            faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
+            faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
+            brightness: faceRes.quality.brightness,
+            sharpness: faceRes.quality.sharpness,
+            similarityScore: Math.round(highestSimilarity * 10000) / 10000,
+            configuredThreshold: threshold,
+            matched: isMatch,
+            processingTimeMs: Date.now() - startTime,
+        };
+        if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+            console.log(`[FaceDiagnostics] Match - Conf: ${(diagnostics.detectionConfidence * 100).toFixed(1)}%, Box: ${diagnostics.faceWidth}x${diagnostics.faceHeight}px, Luma: ${diagnostics.brightness}, Sharpness: ${diagnostics.sharpness ?? 'N/A'}, Sim: ${diagnostics.similarityScore.toFixed(4)}, Threshold: ${diagnostics.configuredThreshold}, Matched: ${diagnostics.matched ? 'YES' : 'NO'}, Time: ${diagnostics.processingTimeMs}ms`);
+        }
         // Map raw cosine similarity [0.363, 1.0] to intuitive display percentage [50%, 99%]
         let displayConfidence = 0;
         if (highestSimilarity >= threshold) {
@@ -558,7 +997,7 @@ export class FaceRecognitionService {
         else if (highestSimilarity > 0) {
             displayConfidence = Math.max(0, Math.min(0.48, Math.round((highestSimilarity / threshold) * 0.48 * 100) / 100));
         }
-        if (bestMatch && highestSimilarity >= threshold) {
+        if (isMatch && bestMatch) {
             return {
                 matched: true,
                 employee: {
@@ -574,6 +1013,7 @@ export class FaceRecognitionService {
                 rawSimilarity: Math.round(highestSimilarity * 10000) / 10000,
                 message: `Recognized as ${bestMatch.employee.user.name}`,
                 quality: faceRes.quality,
+                diagnostics,
             };
         }
         return {
@@ -582,6 +1022,7 @@ export class FaceRecognitionService {
             rawSimilarity: Math.round(highestSimilarity * 10000) / 10000,
             message: 'No matching face found in directory',
             quality: faceRes.quality,
+            diagnostics,
         };
     }
     /**
@@ -597,9 +1038,35 @@ export class FaceRecognitionService {
                 confidence: match.confidence,
                 rawSimilarity: match.rawSimilarity,
                 message: match.message || 'Face not recognized. Please enroll or contact HR.',
+                diagnostics: match.diagnostics,
             };
         }
         const employeeId = match.employee.id;
+        // Strict tenant & status verification for matched employee
+        const activeEmp = await prisma.employee.findFirst({
+            where: {
+                id: employeeId,
+                companyId,
+                status: 'active',
+            },
+            include: {
+                company: { select: { id: true, status: true } },
+                user: { select: { id: true, status: true } },
+            },
+        });
+        if (!activeEmp ||
+            activeEmp.status !== 'active' ||
+            activeEmp.company?.status !== 'active' ||
+            activeEmp.user?.status !== 'active') {
+            return {
+                success: false,
+                matched: false,
+                confidence: match.confidence,
+                rawSimilarity: match.rawSimilarity,
+                message: 'Employee record is inactive, exited, or unauthorized for this organization',
+                diagnostics: match.diagnostics,
+            };
+        }
         // Check today's attendance to determine punch direction
         // IST Normalized Day Boundary (Asia/Kolkata)
         const now = new Date();
@@ -638,6 +1105,7 @@ export class FaceRecognitionService {
                     confidence: match.confidence,
                     rawSimilarity: match.rawSimilarity,
                     message: `Already recorded recently at ${todayRecord?.punchOut || todayRecord?.punchIn || punchTimeStr}`,
+                    diagnostics: match.diagnostics,
                 };
             }
         }
@@ -679,13 +1147,26 @@ export class FaceRecognitionService {
             confidence: match.confidence,
             rawSimilarity: match.rawSimilarity,
             message: `Welcome, ${match.employee.name}! Punch ${punchType.toUpperCase()} recorded at ${punchTimeFormatted}`,
+            diagnostics: match.diagnostics,
         };
     }
     /**
      * Provision a new Employee and immediately link their Face in one single atomic transaction.
+     * Enforces server timeout limit (30s) and logs timing profile.
      */
     static async createEmployeeAndEnroll(params) {
-        const { companyId, name, email, phone, department, designation, branch, faceImage, additionalImages, enrolledBy } = params;
+        return this.withTimeout(this.doCreateEmployeeAndEnroll(params), 30000, 'Employee creation and face biometric enrollment exceeded server timeout limit (30s)');
+    }
+    static async doCreateEmployeeAndEnroll(params) {
+        const requestReceived = Date.now();
+        const timing = {
+            imageDecode: 0,
+            yuNet: 0,
+            alignment: 0,
+            sFace: 0,
+            database: 0,
+        };
+        const { companyId, name, email, phone, department, designation, branch, faceImage, additionalImages, angles, enrolledBy } = params;
         const existingUser = await prisma.user.findUnique({
             where: { email: email.toLowerCase().trim() },
         });
@@ -699,30 +1180,136 @@ export class FaceRecognitionService {
         const defaultPassword = await bcrypt.hash('Cmk@' + Math.floor(1000 + Math.random() * 9000), 10);
         const empCode = 'EMP-' + Math.floor(1000 + Math.random() * 9000);
         const descriptors = [];
-        const primaryDesc = await this.extractDescriptor(faceImage);
-        descriptors.push(primaryDesc);
-        if (Array.isArray(additionalImages) && additionalImages.length > 0) {
-            for (const img of additionalImages) {
+        const sampleResults = {};
+        const recordedAngles = [];
+        if (angles && (angles.front || angles.left || angles.right || angles.variation)) {
+            const angleKeys = ['front', 'left', 'right', 'variation'];
+            let hasValidationError = false;
+            let firstFailedAngle = '';
+            let firstFailedMessage = '';
+            for (const angle of angleKeys) {
+                const img = angles[angle];
+                if (!img)
+                    continue;
                 try {
-                    const desc = await this.extractDescriptor(img);
-                    if (desc.length === 128)
-                        descriptors.push(desc);
+                    const res = await this.extractFace(img);
+                    if (res.timing) {
+                        timing.imageDecode += res.timing.imageDecode;
+                        timing.yuNet += res.timing.yuNet;
+                        timing.alignment += res.timing.alignment;
+                        timing.sFace += res.timing.sFace;
+                    }
+                    if (!res.quality.isValid || res.embedding.length !== 128) {
+                        let reason = 'POOR_QUALITY';
+                        let message = res.quality.feedback || 'Face quality insufficient';
+                        if (!res.quality.faceDetected || res.quality.faceCount === 0) {
+                            reason = 'NO_FACE';
+                            message = 'No face detected. Please look directly at the camera.';
+                        }
+                        else if (res.quality.faceCount > 1) {
+                            reason = 'MULTIPLE_FACES';
+                            message = 'Only one person should be visible';
+                        }
+                        else if (res.quality.box && (res.quality.box.w < 45 || res.quality.box.h < 45)) {
+                            reason = 'FACE_TOO_SMALL';
+                            message = 'Face too small. Please move closer to the camera.';
+                        }
+                        else if (res.quality.brightness < 30) {
+                            reason = 'IMAGE_TOO_DARK';
+                            message = 'Lighting is too dark. Please improve lighting.';
+                        }
+                        else if (res.quality.brightness > 240) {
+                            reason = 'IMAGE_TOO_BRIGHT';
+                            message = 'Lighting is too bright. Avoid strong direct glare.';
+                        }
+                        sampleResults[angle] = { success: false, reason, message };
+                        if (!hasValidationError) {
+                            hasValidationError = true;
+                            firstFailedAngle = angle;
+                            firstFailedMessage = message;
+                        }
+                    }
+                    else {
+                        sampleResults[angle] = { success: true };
+                        descriptors.push(res.embedding);
+                        recordedAngles.push(angle);
+                    }
                 }
-                catch (_) { }
+                catch (err) {
+                    sampleResults[angle] = {
+                        success: false,
+                        reason: 'DECODE_ERROR',
+                        message: err.message || 'Image decode failed',
+                    };
+                    if (!hasValidationError) {
+                        hasValidationError = true;
+                        firstFailedAngle = angle;
+                        firstFailedMessage = err.message || 'Image decode failed';
+                    }
+                }
+            }
+            if (hasValidationError) {
+                const valError = new Error(`Validation failed for ${firstFailedAngle} angle: ${firstFailedMessage}`);
+                valError.code = 'SAMPLE_VALIDATION_FAILED';
+                valError.samples = sampleResults;
+                throw valError;
+            }
+        }
+        else {
+            const actualFaceImage = faceImage;
+            if (!actualFaceImage) {
+                throw new Error('No face image provided for enrollment');
+            }
+            const primaryFaceRes = await this.extractFace(actualFaceImage);
+            if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
+                throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
+            }
+            descriptors.push(primaryFaceRes.embedding);
+            recordedAngles.push('front');
+            sampleResults.front = { success: true };
+            if (primaryFaceRes.timing) {
+                timing.imageDecode += primaryFaceRes.timing.imageDecode;
+                timing.yuNet += primaryFaceRes.timing.yuNet;
+                timing.alignment += primaryFaceRes.timing.alignment;
+                timing.sFace += primaryFaceRes.timing.sFace;
+            }
+            if (Array.isArray(additionalImages) && additionalImages.length > 0) {
+                let idx = 1;
+                for (const img of additionalImages.slice(0, 4)) {
+                    try {
+                        const res = await this.extractFace(img);
+                        if (res.quality.isValid && res.embedding.length === 128) {
+                            descriptors.push(res.embedding);
+                            recordedAngles.push(`angle_${idx}`);
+                            sampleResults[`angle_${idx}`] = { success: true };
+                            if (res.timing) {
+                                timing.imageDecode += res.timing.imageDecode;
+                                timing.yuNet += res.timing.yuNet;
+                                timing.alignment += res.timing.alignment;
+                                timing.sFace += res.timing.sFace;
+                            }
+                        }
+                    }
+                    catch (_) { }
+                    idx++;
+                }
             }
         }
         const descriptorJson = JSON.stringify({
             descriptors,
             count: descriptors.length,
+            angles: recordedAngles,
             model: 'sface_onnx_v1',
             updatedAt: new Date().toISOString(),
         });
         let photoUrl = null;
-        if (typeof faceImage === 'string') {
-            photoUrl = faceImage.startsWith('data:')
-                ? faceImage.substring(0, 5000)
-                : `data:image/jpeg;base64,${faceImage.substring(0, 1000)}...`;
+        const firstImg = angles?.front || faceImage;
+        if (typeof firstImg === 'string') {
+            photoUrl = firstImg.startsWith('data:')
+                ? firstImg.substring(0, 5000)
+                : `data:image/jpeg;base64,${firstImg.substring(0, 1000)}...`;
         }
+        const dbStart = Date.now();
         const result = await prisma.$transaction(async (tx) => {
             const newUser = await tx.user.create({
                 data: {
@@ -762,6 +1349,18 @@ export class FaceRecognitionService {
             });
             return { user: newUser, employee: newEmp, enrollment };
         });
+        timing.database = Date.now() - dbStart;
+        const totalProcessingTime = Date.now() - requestReceived;
+        if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+            console.log(`[Performance] Fast Provision & Enroll employee=${result.employee.employeeCode}\n` +
+                `  samples: ${descriptors.length}\n` +
+                `  image decode: ${timing.imageDecode}ms\n` +
+                `  YuNet: ${timing.yuNet}ms\n` +
+                `  alignment: ${timing.alignment}ms\n` +
+                `  SFace: ${timing.sFace}ms\n` +
+                `  database: ${timing.database}ms\n` +
+                `  total: ${totalProcessingTime}ms`);
+        }
         SocketService.emitFaceEnrollmentUpdated(companyId, {
             employeeId: result.employee.id,
             employeeName: result.user.name,
@@ -780,6 +1379,9 @@ export class FaceRecognitionService {
                 avatar: result.user.avatar,
             },
             enrollmentId: result.enrollment.id,
+            samplesProcessed: descriptors.length,
+            processingTimeMs: totalProcessingTime,
+            modelVersion: 'yunet_2023mar+sface_2021dec',
         };
     }
     /**
@@ -802,7 +1404,13 @@ export class FaceRecognitionService {
      */
     static async listEnrolledEmployees(companyId) {
         const enrollments = await prisma.faceEnrollment.findMany({
-            where: { companyId },
+            where: {
+                companyId,
+                employee: {
+                    companyId,
+                    status: 'active',
+                },
+            },
             include: {
                 employee: {
                     include: {

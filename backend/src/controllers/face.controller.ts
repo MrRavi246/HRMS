@@ -73,6 +73,53 @@ export class FaceController {
   }
 
   /**
+   * Helper to parse guided multi-angle images from request
+   */
+  private static extractAnglesFromRequest(req: Request): {
+    front?: Buffer;
+    left?: Buffer;
+    right?: Buffer;
+    variation?: Buffer;
+  } {
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+    const angles: { front?: Buffer; left?: Buffer; right?: Buffer; variation?: Buffer } = {};
+    if (files) {
+      if (files['front']?.[0]?.buffer) angles.front = files['front'][0].buffer;
+      if (files['left']?.[0]?.buffer) angles.left = files['left'][0].buffer;
+      if (files['right']?.[0]?.buffer) angles.right = files['right'][0].buffer;
+      if (files['variation']?.[0]?.buffer) angles.variation = files['variation'][0].buffer;
+    }
+    return angles;
+  }
+
+  /**
+   * POST /api/v1/face/validate-sample
+   * Validate a single face sample during guided enrollment before proceeding to next angle.
+   * Checks decoding, single face, size, brightness, and SFace embedding extractability.
+   */
+  static async validateSample(req: Request, res: Response) {
+    try {
+      const faceImage = FaceController.extractImageFromRequest(req);
+      if (!faceImage) {
+        return sendValidation(res, 'Face image sample is required');
+      }
+
+      const result = await FaceRecognitionService.validateSample(faceImage);
+      if (!result.valid) {
+        return res.status(400).json({
+          success: false,
+          data: result,
+          message: result.message,
+        });
+      }
+
+      return sendSuccess(res, result, result.message);
+    } catch (error: any) {
+      return sendError(res, 'Face sample validation failed', 500, error.message);
+    }
+  }
+
+  /**
    * POST /api/v1/face/match-punch
    * Main kiosk endpoint: recognizes face and immediately clocks employee IN/OUT
    */
@@ -135,7 +182,7 @@ export class FaceController {
 
   /**
    * POST /api/v1/face/enroll
-   * Link a face to an existing employee
+   * Link a face to an existing employee (supports guided multi-angle images)
    */
   static async enroll(req: Request, res: Response) {
     try {
@@ -144,29 +191,41 @@ export class FaceController {
         return sendUnauthorized(res, 'Organization company authentication required');
       }
 
-      const faceImage = FaceController.extractImageFromRequest(req);
+      const angles = FaceController.extractAnglesFromRequest(req);
+      const faceImage = FaceController.extractImageFromRequest(req) || angles.front;
       const employeeId = (req.body.employeeId as string)?.trim();
 
       if (!employeeId) {
         return sendValidation(res, 'employeeId is required');
       }
-      if (!faceImage) {
+      if (!faceImage && !angles.front && !angles.left) {
         return sendValidation(res, 'Face image is required for enrollment');
       }
 
       const enrolledBy = req.user?.name || req.kiosk?.deviceName || req.body.enrolledBy || 'Admin Kiosk';
       const additionalImages = FaceController.extractAdditionalImagesFromRequest(req);
 
+      const hasAngles = !!(angles.front || angles.left || angles.right || angles.variation);
+
       const result = await FaceRecognitionService.enrollFace({
         companyId,
         employeeId,
-        faceImage,
+        faceImage: faceImage || undefined,
         additionalImages,
+        angles: hasAngles ? angles : undefined,
         enrolledBy,
       });
 
       return sendSuccess(res, result, 'Face successfully enrolled for employee', 201);
     } catch (error: any) {
+      if (error.code === 'SAMPLE_VALIDATION_FAILED' || error.samples) {
+        return res.status(400).json({
+          success: false,
+          code: 'SAMPLE_VALIDATION_FAILED',
+          message: error.message,
+          samples: error.samples,
+        });
+      }
       if (error.code === 'FACE_PROCESSING_TIMEOUT' || error.message?.includes('timeout')) {
         return res.status(504).json({
           success: false,
@@ -195,7 +254,8 @@ export class FaceController {
         return sendUnauthorized(res, 'Organization company authentication required');
       }
 
-      const faceImage = FaceController.extractImageFromRequest(req);
+      const angles = FaceController.extractAnglesFromRequest(req);
+      const faceImage = FaceController.extractImageFromRequest(req) || angles.front;
       const { name, email, phone, department, designation, branch } = req.body;
 
       if (!name?.trim()) {
@@ -204,12 +264,13 @@ export class FaceController {
       if (!email?.trim()) {
         return sendValidation(res, 'Employee email address is required');
       }
-      if (!faceImage) {
+      if (!faceImage && !angles.front && !angles.left) {
         return sendValidation(res, 'Face image is required to complete enrollment');
       }
 
       const enrolledBy = req.user?.name || req.kiosk?.deviceName || req.body.enrolledBy || 'Admin Kiosk';
       const additionalImages = FaceController.extractAdditionalImagesFromRequest(req);
+      const hasAngles = !!(angles.front || angles.left || angles.right || angles.variation);
 
       const result = await FaceRecognitionService.createEmployeeAndEnroll({
         companyId,
@@ -219,13 +280,22 @@ export class FaceController {
         department,
         designation,
         branch,
-        faceImage,
+        faceImage: faceImage || undefined,
         additionalImages,
+        angles: hasAngles ? angles : undefined,
         enrolledBy,
       });
 
       return sendSuccess(res, result, `Employee ${name} created and face enrolled successfully`, 201);
     } catch (error: any) {
+      if (error.code === 'SAMPLE_VALIDATION_FAILED' || error.samples) {
+        return res.status(400).json({
+          success: false,
+          code: 'SAMPLE_VALIDATION_FAILED',
+          message: error.message,
+          samples: error.samples,
+        });
+      }
       if (error.code === 'FACE_PROCESSING_TIMEOUT' || error.message?.includes('timeout')) {
         return res.status(504).json({
           success: false,

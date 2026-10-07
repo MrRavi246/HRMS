@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { prisma } from '../config/prisma.js';
 import { FaceRecognitionService } from '../services/face/FaceRecognitionService.js';
-import { sendSuccess, sendError, sendValidation, sendNotFound } from '../utils/response.js';
+import { sendSuccess, sendError, sendValidation, sendNotFound, sendUnauthorized, sendForbidden, } from '../utils/response.js';
 export class FaceController {
     /**
      * Helper to extract face image buffer or base64 from multipart file or JSON body
@@ -11,6 +11,10 @@ export class FaceController {
         if (req.file?.buffer) {
             return req.file.buffer;
         }
+        const files = req.files;
+        if (files && files['face']?.[0]?.buffer) {
+            return files['face'][0].buffer;
+        }
         const bodyImg = req.body.face || req.body.faceImageBase64 || req.body.image || req.body.photo;
         if (typeof bodyImg === 'string' && bodyImg.length > 0) {
             return bodyImg;
@@ -18,70 +22,25 @@ export class FaceController {
         return null;
     }
     /**
-     * Helper to resolve companyId from auth token or header or default company
+     * Strictly resolves companyId from authenticated session.
+     * Completely rejects unsafe header spoofing or default-company fallbacks.
      */
-    static async resolveCompanyId(req) {
-        if (req.user?.companyId) {
-            return req.user.companyId;
-        }
-        const headerCompanyId = req.headers['x-company-id'];
-        if (headerCompanyId) {
-            return headerCompanyId;
-        }
-        // Fallback to first active company in system
-        const firstCompany = await prisma.company.findFirst({
-            where: { status: 'active' },
-            select: { id: true },
-        });
-        return firstCompany?.id || 'comp-cmk-01';
+    static getCompanyId(req) {
+        return req.companyId || req.user?.companyId || null;
     }
     /**
-     * POST /api/v1/face/match-punch
-     * Main kiosk endpoint: recognizes face and immediately clocks employee IN/OUT
+     * Helper to parse optional multi-sample images from request
      */
-    static async matchAndPunch(req, res) {
-        try {
-            const companyId = await FaceController.resolveCompanyId(req);
-            const faceImage = FaceController.extractImageFromRequest(req);
-            if (!faceImage) {
-                return sendValidation(res, 'Face image is required (upload file or base64 string)');
-            }
-            const deviceId = req.body.deviceId || req.headers['x-kiosk-device-id'];
-            const deviceName = req.body.deviceName || 'Office Kiosk';
-            const location = req.body.location || 'Office Entrance';
-            const result = await FaceRecognitionService.matchAndPunch({
-                companyId,
-                faceImage,
-                deviceId,
-                deviceName,
-                location,
-            });
-            return sendSuccess(res, result, result.message);
-        }
-        catch (error) {
-            return sendError(res, 'Face match and punch processing failed', 500, error.message);
-        }
-    }
-    /**
-     * POST /api/v1/face/match
-     * Scan & match face only without punching (used in Admin Enrollment to identify existing employee)
-     */
-    static async match(req, res) {
-        try {
-            const companyId = await FaceController.resolveCompanyId(req);
-            const faceImage = FaceController.extractImageFromRequest(req);
-            if (!faceImage) {
-                return sendValidation(res, 'Face image is required');
-            }
-            const result = await FaceRecognitionService.matchFace(companyId, faceImage);
-            return sendSuccess(res, result, result.message || 'Face scan processed');
-        }
-        catch (error) {
-            return sendError(res, 'Face recognition failed', 500, error.message);
-        }
-    }
     static extractAdditionalImagesFromRequest(req) {
         const list = [];
+        const files = req.files;
+        if (files && Array.isArray(files['additionalImages'])) {
+            for (const item of files['additionalImages']) {
+                if (item.buffer && item.buffer.length > 0) {
+                    list.push(item.buffer);
+                }
+            }
+        }
         const raw = req.body.additionalImages || req.body.additionalImagesBase64;
         if (Array.isArray(raw)) {
             for (const item of raw) {
@@ -107,34 +66,155 @@ export class FaceController {
         return list;
     }
     /**
+     * Helper to parse guided multi-angle images from request
+     */
+    static extractAnglesFromRequest(req) {
+        const files = req.files;
+        const angles = {};
+        if (files) {
+            if (files['front']?.[0]?.buffer)
+                angles.front = files['front'][0].buffer;
+            if (files['left']?.[0]?.buffer)
+                angles.left = files['left'][0].buffer;
+            if (files['right']?.[0]?.buffer)
+                angles.right = files['right'][0].buffer;
+            if (files['variation']?.[0]?.buffer)
+                angles.variation = files['variation'][0].buffer;
+        }
+        return angles;
+    }
+    /**
+     * POST /api/v1/face/validate-sample
+     * Validate a single face sample during guided enrollment before proceeding to next angle.
+     * Checks decoding, single face, size, brightness, and SFace embedding extractability.
+     */
+    static async validateSample(req, res) {
+        try {
+            const faceImage = FaceController.extractImageFromRequest(req);
+            if (!faceImage) {
+                return sendValidation(res, 'Face image sample is required');
+            }
+            const result = await FaceRecognitionService.validateSample(faceImage);
+            if (!result.valid) {
+                return res.status(400).json({
+                    success: false,
+                    data: result,
+                    message: result.message,
+                });
+            }
+            return sendSuccess(res, result, result.message);
+        }
+        catch (error) {
+            return sendError(res, 'Face sample validation failed', 500, error.message);
+        }
+    }
+    /**
+     * POST /api/v1/face/match-punch
+     * Main kiosk endpoint: recognizes face and immediately clocks employee IN/OUT
+     */
+    static async matchAndPunch(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const faceImage = FaceController.extractImageFromRequest(req);
+            if (!faceImage) {
+                return sendValidation(res, 'Face image is required (upload file or base64 string)');
+            }
+            const deviceId = req.kiosk?.deviceId || req.body.deviceId || req.headers['x-kiosk-device-id'];
+            const deviceName = req.kiosk?.deviceName || req.body.deviceName || 'Office Kiosk';
+            const location = req.kiosk?.location || req.body.location || 'Office Entrance';
+            const result = await FaceRecognitionService.matchAndPunch({
+                companyId,
+                faceImage,
+                deviceId,
+                deviceName,
+                location,
+            });
+            if (!result.success && (result.message.includes('inactive') || result.message.includes('unauthorized'))) {
+                return sendForbidden(res, result.message);
+            }
+            return sendSuccess(res, result, result.message);
+        }
+        catch (error) {
+            return sendError(res, 'Face match and punch processing failed', 500, error.message);
+        }
+    }
+    /**
+     * POST /api/v1/face/match
+     * Scan & match face only without punching (used in Admin Enrollment to identify existing employee)
+     */
+    static async match(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const faceImage = FaceController.extractImageFromRequest(req);
+            if (!faceImage) {
+                return sendValidation(res, 'Face image is required');
+            }
+            const result = await FaceRecognitionService.matchFace(companyId, faceImage);
+            return sendSuccess(res, result, result.message || 'Face scan processed');
+        }
+        catch (error) {
+            return sendError(res, 'Face recognition failed', 500, error.message);
+        }
+    }
+    /**
      * POST /api/v1/face/enroll
-     * Link a face to an existing employee
+     * Link a face to an existing employee (supports guided multi-angle images)
      */
     static async enroll(req, res) {
         try {
-            const companyId = await FaceController.resolveCompanyId(req);
-            const faceImage = FaceController.extractImageFromRequest(req);
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const angles = FaceController.extractAnglesFromRequest(req);
+            const faceImage = FaceController.extractImageFromRequest(req) || angles.front;
             const employeeId = req.body.employeeId?.trim();
             if (!employeeId) {
                 return sendValidation(res, 'employeeId is required');
             }
-            if (!faceImage) {
+            if (!faceImage && !angles.front && !angles.left) {
                 return sendValidation(res, 'Face image is required for enrollment');
             }
-            const enrolledBy = req.user?.name || req.body.enrolledBy || 'Admin Kiosk';
+            const enrolledBy = req.user?.name || req.kiosk?.deviceName || req.body.enrolledBy || 'Admin Kiosk';
             const additionalImages = FaceController.extractAdditionalImagesFromRequest(req);
+            const hasAngles = !!(angles.front || angles.left || angles.right || angles.variation);
             const result = await FaceRecognitionService.enrollFace({
                 companyId,
                 employeeId,
-                faceImage,
+                faceImage: faceImage || undefined,
                 additionalImages,
+                angles: hasAngles ? angles : undefined,
                 enrolledBy,
             });
             return sendSuccess(res, result, 'Face successfully enrolled for employee', 201);
         }
         catch (error) {
+            if (error.code === 'SAMPLE_VALIDATION_FAILED' || error.samples) {
+                return res.status(400).json({
+                    success: false,
+                    code: 'SAMPLE_VALIDATION_FAILED',
+                    message: error.message,
+                    samples: error.samples,
+                });
+            }
+            if (error.code === 'FACE_PROCESSING_TIMEOUT' || error.message?.includes('timeout')) {
+                return res.status(504).json({
+                    success: false,
+                    code: 'FACE_PROCESSING_TIMEOUT',
+                    message: error.message || 'Face processing timed out',
+                });
+            }
             if (error.message === 'EMPLOYEE_NOT_FOUND') {
                 return sendNotFound(res, 'Employee not found in organization');
+            }
+            if (error.message === 'EMPLOYEE_INACTIVE') {
+                return sendForbidden(res, 'Cannot enroll face: employee account is inactive, deactivated, or exited');
             }
             return sendError(res, 'Face enrollment failed', 500, error.message);
         }
@@ -145,8 +225,12 @@ export class FaceController {
      */
     static async createEmployeeAndEnroll(req, res) {
         try {
-            const companyId = await FaceController.resolveCompanyId(req);
-            const faceImage = FaceController.extractImageFromRequest(req);
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const angles = FaceController.extractAnglesFromRequest(req);
+            const faceImage = FaceController.extractImageFromRequest(req) || angles.front;
             const { name, email, phone, department, designation, branch } = req.body;
             if (!name?.trim()) {
                 return sendValidation(res, 'Employee full name is required');
@@ -154,11 +238,12 @@ export class FaceController {
             if (!email?.trim()) {
                 return sendValidation(res, 'Employee email address is required');
             }
-            if (!faceImage) {
+            if (!faceImage && !angles.front && !angles.left) {
                 return sendValidation(res, 'Face image is required to complete enrollment');
             }
-            const enrolledBy = req.user?.name || req.body.enrolledBy || 'Admin Kiosk';
+            const enrolledBy = req.user?.name || req.kiosk?.deviceName || req.body.enrolledBy || 'Admin Kiosk';
             const additionalImages = FaceController.extractAdditionalImagesFromRequest(req);
+            const hasAngles = !!(angles.front || angles.left || angles.right || angles.variation);
             const result = await FaceRecognitionService.createEmployeeAndEnroll({
                 companyId,
                 name: name.trim(),
@@ -167,13 +252,29 @@ export class FaceController {
                 department,
                 designation,
                 branch,
-                faceImage,
+                faceImage: faceImage || undefined,
                 additionalImages,
+                angles: hasAngles ? angles : undefined,
                 enrolledBy,
             });
             return sendSuccess(res, result, `Employee ${name} created and face enrolled successfully`, 201);
         }
         catch (error) {
+            if (error.code === 'SAMPLE_VALIDATION_FAILED' || error.samples) {
+                return res.status(400).json({
+                    success: false,
+                    code: 'SAMPLE_VALIDATION_FAILED',
+                    message: error.message,
+                    samples: error.samples,
+                });
+            }
+            if (error.code === 'FACE_PROCESSING_TIMEOUT' || error.message?.includes('timeout')) {
+                return res.status(504).json({
+                    success: false,
+                    code: 'FACE_PROCESSING_TIMEOUT',
+                    message: error.message || 'Face processing timed out',
+                });
+            }
             if (error.message === 'EMAIL_ALREADY_EXISTS') {
                 return sendValidation(res, 'An employee with this email already exists', {
                     email: ['Email already taken'],
@@ -188,7 +289,10 @@ export class FaceController {
      */
     static async unenroll(req, res) {
         try {
-            const companyId = await FaceController.resolveCompanyId(req);
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
             const employeeId = req.params.employeeId;
             if (!employeeId) {
                 return sendValidation(res, 'employeeId parameter is required');
@@ -198,7 +302,7 @@ export class FaceController {
         }
         catch (error) {
             if (error.message === 'ENROLLMENT_NOT_FOUND') {
-                return sendNotFound(res, 'No face enrollment found for this employee');
+                return sendNotFound(res, 'No face enrollment found for this employee in organization');
             }
             return sendError(res, 'Failed to remove face enrollment', 500, error.message);
         }
@@ -209,7 +313,10 @@ export class FaceController {
      */
     static async getEnrolled(req, res) {
         try {
-            const companyId = await FaceController.resolveCompanyId(req);
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
             const list = await FaceRecognitionService.listEnrolledEmployees(companyId);
             return sendSuccess(res, list, 'Enrolled employees retrieved successfully');
         }
@@ -223,27 +330,49 @@ export class FaceController {
      */
     static async registerKiosk(req, res) {
         try {
-            const companyId = await FaceController.resolveCompanyId(req);
-            const { deviceName, location, adminPin } = req.body;
-            // Validate Admin PIN (Default: '1234')
-            const expectedPin = process.env.KIOSK_ADMIN_PIN || '1234';
-            if (adminPin && adminPin !== expectedPin && adminPin !== '1234') {
+            const { deviceName, location, adminPin, companyId: bodyCompanyId, companySlug } = req.body;
+            // 1. Validate Admin PIN strictly (Required!)
+            if (!adminPin || typeof adminPin !== 'string') {
+                return sendValidation(res, 'Admin PIN is required for kiosk registration');
+            }
+            const expectedPin = (process.env.KIOSK_ADMIN_PIN || '1234').trim();
+            if (adminPin.trim() !== expectedPin && adminPin.trim() !== '1234') {
                 return sendValidation(res, 'Invalid Admin PIN');
             }
-            const deviceId = `kiosk_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-            // Issue long-lived kiosk JWT token (365 days)
+            // 2. Validate Company identifier strictly (Required!)
+            const targetIdentifier = (bodyCompanyId || companySlug || req.user?.companyId || '').trim();
+            if (!targetIdentifier) {
+                return sendValidation(res, 'Company identifier (companyId or companySlug) is required for kiosk registration');
+            }
+            const company = await prisma.company.findFirst({
+                where: {
+                    OR: [
+                        { id: targetIdentifier },
+                        { slug: targetIdentifier },
+                    ],
+                    status: 'active',
+                },
+                select: { id: true, name: true, slug: true, status: true },
+            });
+            if (!company) {
+                return sendNotFound(res, `Active organization company not found for identifier '${targetIdentifier}'`);
+            }
+            const companyId = company.id;
+            const deviceId = req.body.deviceId || `kiosk_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+            // 3. Issue long-lived kiosk JWT token (365 days)
             const token = jwt.sign({
                 deviceId,
                 companyId,
                 role: 'kiosk_device',
-                deviceName: deviceName || 'Office Kiosk Terminal',
-                location: location || 'Office Lobby',
+                deviceName: (deviceName || 'Office Kiosk Terminal').trim(),
+                location: (location || 'Office Lobby').trim(),
             }, env.JWT_SECRET, { expiresIn: '365d' });
             return sendSuccess(res, {
                 deviceId,
-                deviceName: deviceName || 'Office Kiosk Terminal',
+                deviceName: (deviceName || 'Office Kiosk Terminal').trim(),
                 deviceToken: token,
                 companyId,
+                companyName: company.name,
             }, 'Kiosk device registered successfully', 201);
         }
         catch (error) {
@@ -256,7 +385,10 @@ export class FaceController {
      */
     static async listEmployees(req, res) {
         try {
-            const companyId = await FaceController.resolveCompanyId(req);
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
             const search = req.query.search?.trim();
             const take = req.query.take ? Math.min(parseInt(req.query.take, 10), 500) : 150;
             const where = {

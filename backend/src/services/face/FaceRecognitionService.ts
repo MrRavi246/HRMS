@@ -747,8 +747,101 @@ export class FaceRecognitionService {
   }
 
   /**
+   * Validate a single face photo sample for guided enrollment.
+   * Checks decoding, single face, minimum size, lighting, and SFace embedding extractability.
+   * Does NOT query the database or perform company-wide matching.
+   */
+  static async validateSample(image: string | Buffer): Promise<{
+    valid: boolean;
+    reason?: string;
+    message: string;
+    faceCount: number;
+    quality?: FaceQualityResult;
+  }> {
+    try {
+      const res = await this.extractFace(image);
+      const faceCount = res.quality.faceCount;
+
+      if (!res.quality.faceDetected || faceCount === 0) {
+        return {
+          valid: false,
+          reason: 'NO_FACE',
+          message: 'No face detected. Please look directly at the camera.',
+          faceCount: 0,
+          quality: res.quality,
+        };
+      }
+
+      if (faceCount > 1) {
+        return {
+          valid: false,
+          reason: 'MULTIPLE_FACES',
+          message: 'Only one person should be visible',
+          faceCount,
+          quality: res.quality,
+        };
+      }
+
+      const box = res.quality.box;
+      if (box && (box.w < 45 || box.h < 45)) {
+        return {
+          valid: false,
+          reason: 'FACE_TOO_SMALL',
+          message: 'Face too small. Please move closer to the camera.',
+          faceCount: 1,
+          quality: res.quality,
+        };
+      }
+
+      if (res.quality.brightness < 30) {
+        return {
+          valid: false,
+          reason: 'IMAGE_TOO_DARK',
+          message: 'Lighting is too dark. Please improve lighting.',
+          faceCount: 1,
+          quality: res.quality,
+        };
+      }
+
+      if (res.quality.brightness > 240) {
+        return {
+          valid: false,
+          reason: 'IMAGE_TOO_BRIGHT',
+          message: 'Lighting is too bright. Avoid strong direct glare.',
+          faceCount: 1,
+          quality: res.quality,
+        };
+      }
+
+      if (!res.quality.isValid || res.embedding.length !== 128) {
+        return {
+          valid: false,
+          reason: 'POOR_QUALITY',
+          message: res.quality.feedback || 'Face quality insufficient for recognition.',
+          faceCount: 1,
+          quality: res.quality,
+        };
+      }
+
+      return {
+        valid: true,
+        message: 'Face sample is valid',
+        faceCount: 1,
+        quality: res.quality,
+      };
+    } catch (err: any) {
+      return {
+        valid: false,
+        reason: 'DECODE_ERROR',
+        message: err.message || 'Unable to decode image sample',
+        faceCount: 0,
+      };
+    }
+  }
+
+  /**
    * Enroll or update face biometrics for an existing employee.
-   * Supports multiple sample captures (Step 14) with strict timeout guard.
+   * Supports multiple sample captures (Step 14) and guided multi-angle enrollment with strict timeout guard.
    */
   static async enrollFace(params: {
     companyId?: string;
@@ -756,6 +849,12 @@ export class FaceRecognitionService {
     faceImage?: string | Buffer;
     primaryImage?: string | Buffer;
     additionalImages?: (string | Buffer)[];
+    angles?: {
+      front?: string | Buffer;
+      left?: string | Buffer;
+      right?: string | Buffer;
+      variation?: string | Buffer;
+    };
     enrolledBy?: string;
     signal?: AbortSignal;
   }) {
@@ -775,6 +874,12 @@ export class FaceRecognitionService {
     faceImage?: string | Buffer;
     primaryImage?: string | Buffer;
     additionalImages?: (string | Buffer)[];
+    angles?: {
+      front?: string | Buffer;
+      left?: string | Buffer;
+      right?: string | Buffer;
+      variation?: string | Buffer;
+    };
     enrolledBy?: string;
     signal?: AbortSignal;
   }) {
@@ -791,9 +896,9 @@ export class FaceRecognitionService {
       database: 0,
     };
 
-    const { employeeId, additionalImages, enrolledBy } = params;
-    const actualFaceImage = params.faceImage || params.primaryImage;
-    if (!actualFaceImage) {
+    const { employeeId, additionalImages, angles, enrolledBy } = params;
+    const actualFaceImage = angles?.front || params.faceImage || params.primaryImage;
+    if (!actualFaceImage && (!angles || Object.keys(angles).length === 0)) {
       throw new Error('No face image provided for enrollment');
     }
 
@@ -820,36 +925,120 @@ export class FaceRecognitionService {
     }
 
     const descriptors: number[][] = [];
+    const sampleResults: Record<string, { success: boolean; reason?: string; message?: string }> = {};
+    const recordedAngles: string[] = [];
 
-    // Primary sample
-    const primaryFaceRes = await this.extractFace(actualFaceImage);
-    if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
-      throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
-    }
-    descriptors.push(primaryFaceRes.embedding);
-    if (primaryFaceRes.timing) {
-      timing.imageDecode += primaryFaceRes.timing.imageDecode;
-      timing.yuNet += primaryFaceRes.timing.yuNet;
-      timing.alignment += primaryFaceRes.timing.alignment;
-      timing.sFace += primaryFaceRes.timing.sFace;
-    }
+    // If guided multi-angle payload is provided:
+    if (angles && (angles.front || angles.left || angles.right || angles.variation)) {
+      const angleKeys: (keyof typeof angles)[] = ['front', 'left', 'right', 'variation'];
+      let hasValidationError = false;
+      let firstFailedAngle = '';
+      let firstFailedMessage = '';
 
-    // Multi-angle / additional samples if provided (up to 4 additional samples)
-    if (Array.isArray(additionalImages) && additionalImages.length > 0) {
-      for (const img of additionalImages.slice(0, 4)) {
+      for (const angle of angleKeys) {
+        const img = angles[angle];
+        if (!img) continue;
+
         try {
           const res = await this.extractFace(img);
-          if (res.quality.isValid && res.embedding.length === 128) {
-            descriptors.push(res.embedding);
-            if (res.timing) {
-              timing.imageDecode += res.timing.imageDecode;
-              timing.yuNet += res.timing.yuNet;
-              timing.alignment += res.timing.alignment;
-              timing.sFace += res.timing.sFace;
-            }
+          if (res.timing) {
+            timing.imageDecode += res.timing.imageDecode;
+            timing.yuNet += res.timing.yuNet;
+            timing.alignment += res.timing.alignment;
+            timing.sFace += res.timing.sFace;
           }
-        } catch (_) {
-          // If an extra angle has poor quality, omit that sample without breaking enrollment
+
+          if (!res.quality.isValid || res.embedding.length !== 128) {
+            let reason = 'POOR_QUALITY';
+            let message = res.quality.feedback || 'Face quality insufficient';
+            if (!res.quality.faceDetected || res.quality.faceCount === 0) {
+              reason = 'NO_FACE';
+              message = 'No face detected. Please look directly at the camera.';
+            } else if (res.quality.faceCount > 1) {
+              reason = 'MULTIPLE_FACES';
+              message = 'Only one person should be visible';
+            } else if (res.quality.box && (res.quality.box.w < 45 || res.quality.box.h < 45)) {
+              reason = 'FACE_TOO_SMALL';
+              message = 'Face too small. Please move closer to the camera.';
+            } else if (res.quality.brightness < 30) {
+              reason = 'IMAGE_TOO_DARK';
+              message = 'Lighting is too dark. Please improve lighting.';
+            } else if (res.quality.brightness > 240) {
+              reason = 'IMAGE_TOO_BRIGHT';
+              message = 'Lighting is too bright. Avoid strong direct glare.';
+            }
+
+            sampleResults[angle] = { success: false, reason, message };
+            if (!hasValidationError) {
+              hasValidationError = true;
+              firstFailedAngle = angle;
+              firstFailedMessage = message;
+            }
+          } else {
+            sampleResults[angle] = { success: true };
+            descriptors.push(res.embedding);
+            recordedAngles.push(angle);
+          }
+        } catch (err: any) {
+          sampleResults[angle] = {
+            success: false,
+            reason: 'DECODE_ERROR',
+            message: err.message || 'Image decode failed',
+          };
+          if (!hasValidationError) {
+            hasValidationError = true;
+            firstFailedAngle = angle;
+            firstFailedMessage = err.message || 'Image decode failed';
+          }
+        }
+      }
+
+      if (hasValidationError) {
+        const valError: any = new Error(
+          `Validation failed for ${firstFailedAngle} angle: ${firstFailedMessage}`
+        );
+        valError.code = 'SAMPLE_VALIDATION_FAILED';
+        valError.samples = sampleResults;
+        throw valError;
+      }
+    } else {
+      // Legacy / primary sample flow
+      const primaryFaceRes = await this.extractFace(actualFaceImage!);
+      if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
+        throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
+      }
+      descriptors.push(primaryFaceRes.embedding);
+      recordedAngles.push('front');
+      sampleResults.front = { success: true };
+
+      if (primaryFaceRes.timing) {
+        timing.imageDecode += primaryFaceRes.timing.imageDecode;
+        timing.yuNet += primaryFaceRes.timing.yuNet;
+        timing.alignment += primaryFaceRes.timing.alignment;
+        timing.sFace += primaryFaceRes.timing.sFace;
+      }
+
+      // Multi-angle / additional samples if provided (up to 4 additional samples)
+      if (Array.isArray(additionalImages) && additionalImages.length > 0) {
+        let idx = 1;
+        for (const img of additionalImages.slice(0, 4)) {
+          try {
+            const res = await this.extractFace(img);
+            if (res.quality.isValid && res.embedding.length === 128) {
+              descriptors.push(res.embedding);
+              recordedAngles.push(`angle_${idx}`);
+              sampleResults[`angle_${idx}`] = { success: true };
+              if (res.timing) {
+                timing.imageDecode += res.timing.imageDecode;
+                timing.yuNet += res.timing.yuNet;
+                timing.alignment += res.timing.alignment;
+                timing.sFace += res.timing.sFace;
+              }
+            }
+          } catch (_) {
+            // If an extra angle has poor quality in legacy mode, omit that sample without breaking enrollment
+          }
+          idx++;
         }
       }
     }
@@ -857,6 +1046,7 @@ export class FaceRecognitionService {
     const descriptorJson = JSON.stringify({
       descriptors,
       count: descriptors.length,
+      angles: recordedAngles,
       model: 'sface_onnx_v1',
       updatedAt: new Date().toISOString(),
     });
@@ -880,6 +1070,7 @@ export class FaceRecognitionService {
         enrolledBy: enrolledBy || 'Admin Kiosk',
       },
       update: {
+        companyId,
         faceDescriptor: descriptorJson,
         facePhotoUrl: photoUrl,
         confidenceThreshold: SFACE_COSINE_THRESHOLD,
@@ -918,6 +1109,7 @@ export class FaceRecognitionService {
       employeeName: employee.user.name,
       employeeCode: employee.employeeCode,
       samplesProcessed: descriptors.length,
+      samples: sampleResults,
       processingTimeMs: totalProcessingTime,
       modelVersion: 'yunet_2023mar+sface_2021dec',
     };
@@ -1232,8 +1424,14 @@ export class FaceRecognitionService {
     department?: string;
     designation?: string;
     branch?: string;
-    faceImage: string | Buffer;
+    faceImage?: string | Buffer;
     additionalImages?: (string | Buffer)[];
+    angles?: {
+      front?: string | Buffer;
+      left?: string | Buffer;
+      right?: string | Buffer;
+      variation?: string | Buffer;
+    };
     enrolledBy?: string;
   }) {
     return this.withTimeout(
@@ -1251,8 +1449,14 @@ export class FaceRecognitionService {
     department?: string;
     designation?: string;
     branch?: string;
-    faceImage: string | Buffer;
+    faceImage?: string | Buffer;
     additionalImages?: (string | Buffer)[];
+    angles?: {
+      front?: string | Buffer;
+      left?: string | Buffer;
+      right?: string | Buffer;
+      variation?: string | Buffer;
+    };
     enrolledBy?: string;
   }) {
     const requestReceived = Date.now();
@@ -1264,7 +1468,7 @@ export class FaceRecognitionService {
       database: 0,
     };
 
-    const { companyId, name, email, phone, department, designation, branch, faceImage, additionalImages, enrolledBy } = params;
+    const { companyId, name, email, phone, department, designation, branch, faceImage, additionalImages, angles, enrolledBy } = params;
 
     const existingUser = await prisma.user.findUnique({
       where: { email: email.toLowerCase().trim() },
@@ -1282,47 +1486,137 @@ export class FaceRecognitionService {
     const empCode = 'EMP-' + Math.floor(1000 + Math.random() * 9000);
 
     const descriptors: number[][] = [];
-    const primaryFaceRes = await this.extractFace(faceImage);
-    if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
-      throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
-    }
-    descriptors.push(primaryFaceRes.embedding);
-    if (primaryFaceRes.timing) {
-      timing.imageDecode += primaryFaceRes.timing.imageDecode;
-      timing.yuNet += primaryFaceRes.timing.yuNet;
-      timing.alignment += primaryFaceRes.timing.alignment;
-      timing.sFace += primaryFaceRes.timing.sFace;
-    }
+    const sampleResults: Record<string, { success: boolean; reason?: string; message?: string }> = {};
+    const recordedAngles: string[] = [];
 
-    if (Array.isArray(additionalImages) && additionalImages.length > 0) {
-      for (const img of additionalImages.slice(0, 4)) {
+    if (angles && (angles.front || angles.left || angles.right || angles.variation)) {
+      const angleKeys: (keyof typeof angles)[] = ['front', 'left', 'right', 'variation'];
+      let hasValidationError = false;
+      let firstFailedAngle = '';
+      let firstFailedMessage = '';
+
+      for (const angle of angleKeys) {
+        const img = angles[angle];
+        if (!img) continue;
+
         try {
           const res = await this.extractFace(img);
-          if (res.quality.isValid && res.embedding.length === 128) {
-            descriptors.push(res.embedding);
-            if (res.timing) {
-              timing.imageDecode += res.timing.imageDecode;
-              timing.yuNet += res.timing.yuNet;
-              timing.alignment += res.timing.alignment;
-              timing.sFace += res.timing.sFace;
-            }
+          if (res.timing) {
+            timing.imageDecode += res.timing.imageDecode;
+            timing.yuNet += res.timing.yuNet;
+            timing.alignment += res.timing.alignment;
+            timing.sFace += res.timing.sFace;
           }
-        } catch (_) {}
+
+          if (!res.quality.isValid || res.embedding.length !== 128) {
+            let reason = 'POOR_QUALITY';
+            let message = res.quality.feedback || 'Face quality insufficient';
+            if (!res.quality.faceDetected || res.quality.faceCount === 0) {
+              reason = 'NO_FACE';
+              message = 'No face detected. Please look directly at the camera.';
+            } else if (res.quality.faceCount > 1) {
+              reason = 'MULTIPLE_FACES';
+              message = 'Only one person should be visible';
+            } else if (res.quality.box && (res.quality.box.w < 45 || res.quality.box.h < 45)) {
+              reason = 'FACE_TOO_SMALL';
+              message = 'Face too small. Please move closer to the camera.';
+            } else if (res.quality.brightness < 30) {
+              reason = 'IMAGE_TOO_DARK';
+              message = 'Lighting is too dark. Please improve lighting.';
+            } else if (res.quality.brightness > 240) {
+              reason = 'IMAGE_TOO_BRIGHT';
+              message = 'Lighting is too bright. Avoid strong direct glare.';
+            }
+
+            sampleResults[angle] = { success: false, reason, message };
+            if (!hasValidationError) {
+              hasValidationError = true;
+              firstFailedAngle = angle;
+              firstFailedMessage = message;
+            }
+          } else {
+            sampleResults[angle] = { success: true };
+            descriptors.push(res.embedding);
+            recordedAngles.push(angle);
+          }
+        } catch (err: any) {
+          sampleResults[angle] = {
+            success: false,
+            reason: 'DECODE_ERROR',
+            message: err.message || 'Image decode failed',
+          };
+          if (!hasValidationError) {
+            hasValidationError = true;
+            firstFailedAngle = angle;
+            firstFailedMessage = err.message || 'Image decode failed';
+          }
+        }
+      }
+
+      if (hasValidationError) {
+        const valError: any = new Error(
+          `Validation failed for ${firstFailedAngle} angle: ${firstFailedMessage}`
+        );
+        valError.code = 'SAMPLE_VALIDATION_FAILED';
+        valError.samples = sampleResults;
+        throw valError;
+      }
+    } else {
+      const actualFaceImage = faceImage;
+      if (!actualFaceImage) {
+        throw new Error('No face image provided for enrollment');
+      }
+      const primaryFaceRes = await this.extractFace(actualFaceImage);
+      if (!primaryFaceRes.quality.isValid || primaryFaceRes.embedding.length !== 128) {
+        throw new Error(primaryFaceRes.quality.feedback || 'Unable to extract valid face descriptor from primary image');
+      }
+      descriptors.push(primaryFaceRes.embedding);
+      recordedAngles.push('front');
+      sampleResults.front = { success: true };
+
+      if (primaryFaceRes.timing) {
+        timing.imageDecode += primaryFaceRes.timing.imageDecode;
+        timing.yuNet += primaryFaceRes.timing.yuNet;
+        timing.alignment += primaryFaceRes.timing.alignment;
+        timing.sFace += primaryFaceRes.timing.sFace;
+      }
+
+      if (Array.isArray(additionalImages) && additionalImages.length > 0) {
+        let idx = 1;
+        for (const img of additionalImages.slice(0, 4)) {
+          try {
+            const res = await this.extractFace(img);
+            if (res.quality.isValid && res.embedding.length === 128) {
+              descriptors.push(res.embedding);
+              recordedAngles.push(`angle_${idx}`);
+              sampleResults[`angle_${idx}`] = { success: true };
+              if (res.timing) {
+                timing.imageDecode += res.timing.imageDecode;
+                timing.yuNet += res.timing.yuNet;
+                timing.alignment += res.timing.alignment;
+                timing.sFace += res.timing.sFace;
+              }
+            }
+          } catch (_) {}
+          idx++;
+        }
       }
     }
 
     const descriptorJson = JSON.stringify({
       descriptors,
       count: descriptors.length,
+      angles: recordedAngles,
       model: 'sface_onnx_v1',
       updatedAt: new Date().toISOString(),
     });
 
     let photoUrl: string | null = null;
-    if (typeof faceImage === 'string') {
-      photoUrl = faceImage.startsWith('data:')
-        ? faceImage.substring(0, 5000)
-        : `data:image/jpeg;base64,${faceImage.substring(0, 1000)}...`;
+    const firstImg = angles?.front || faceImage;
+    if (typeof firstImg === 'string') {
+      photoUrl = firstImg.startsWith('data:')
+        ? firstImg.substring(0, 5000)
+        : `data:image/jpeg;base64,${firstImg.substring(0, 1000)}...`;
     }
 
     const dbStart = Date.now();

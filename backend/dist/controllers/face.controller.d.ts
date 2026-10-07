@@ -5,9 +5,24 @@ export declare class FaceController {
      */
     private static extractImageFromRequest;
     /**
-     * Helper to resolve companyId from auth token or header or default company
+     * Strictly resolves companyId from authenticated session.
+     * Completely rejects unsafe header spoofing or default-company fallbacks.
      */
-    private static resolveCompanyId;
+    private static getCompanyId;
+    /**
+     * Helper to parse optional multi-sample images from request
+     */
+    private static extractAdditionalImagesFromRequest;
+    /**
+     * Helper to parse guided multi-angle images from request
+     */
+    private static extractAnglesFromRequest;
+    /**
+     * POST /api/v1/face/validate-sample
+     * Validate a single face sample during guided enrollment before proceeding to next angle.
+     * Checks decoding, single face, size, brightness, and SFace embedding extractability.
+     */
+    static validateSample(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     /**
      * POST /api/v1/face/match-punch
      * Main kiosk endpoint: recognizes face and immediately clocks employee IN/OUT
@@ -18,10 +33,9 @@ export declare class FaceController {
      * Scan & match face only without punching (used in Admin Enrollment to identify existing employee)
      */
     static match(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
-    private static extractAdditionalImagesFromRequest;
     /**
      * POST /api/v1/face/enroll
-     * Link a face to an existing employee
+     * Link a face to an existing employee (supports guided multi-angle images)
      */
     static enroll(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     /**

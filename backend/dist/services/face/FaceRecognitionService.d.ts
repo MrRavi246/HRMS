@@ -5,6 +5,7 @@ export interface FaceQualityResult {
     faceCount: number;
     qualityScore: number;
     brightness: number;
+    sharpness?: number;
     feedback: string;
     box?: {
         x: number;
@@ -13,10 +14,30 @@ export interface FaceQualityResult {
         h: number;
     };
 }
+export interface ExtractedFaceTiming {
+    imageDecode: number;
+    yuNet: number;
+    alignment: number;
+    sFace: number;
+    total: number;
+}
 export interface ExtractedFaceResult {
     embedding: number[];
     quality: FaceQualityResult;
     confidence: number;
+    timing?: ExtractedFaceTiming;
+}
+export interface ServerFaceDiagnostics {
+    modelVersion: string;
+    detectionConfidence: number;
+    faceWidth: number;
+    faceHeight: number;
+    brightness: number;
+    sharpness?: number;
+    similarityScore: number;
+    configuredThreshold: number;
+    matched: boolean;
+    processingTimeMs: number;
 }
 export interface FaceMatchOutput {
     matched: boolean;
@@ -33,6 +54,7 @@ export interface FaceMatchOutput {
     rawSimilarity?: number;
     message?: string;
     quality?: FaceQualityResult;
+    diagnostics?: ServerFaceDiagnostics;
 }
 export interface KioskPunchOutput {
     success: boolean;
@@ -52,6 +74,7 @@ export interface KioskPunchOutput {
     confidence?: number;
     rawSimilarity?: number;
     message: string;
+    diagnostics?: ServerFaceDiagnostics;
 }
 export declare class FaceRecognitionService {
     private static yunetSession;
@@ -61,6 +84,14 @@ export declare class FaceRecognitionService {
      * Lazily loads and caches the production ONNX sessions (YuNet + SFace)
      */
     private static getSessions;
+    /**
+     * Warm up ONNX runtime sessions at server startup
+     */
+    static warmup(): Promise<void>;
+    /**
+     * Enforces a strict server-side timeout on asynchronous face processing operations
+     */
+    static withTimeout<T>(promise: Promise<T>, timeoutMs: number, errorMsg: string): Promise<T>;
     /**
      * Estimates 2D similarity transform (Umeyama) from 5 detected facial landmarks
      * to canonical reference landmarks at 112x112
@@ -83,6 +114,14 @@ export declare class FaceRecognitionService {
      */
     static parseStoredDescriptors(rawJson: string): number[][];
     /**
+     * Robust multi-format image decoder supporting JPEG and PNG buffers
+     */
+    static decodeImageBuffer(buffer: Buffer): {
+        width: number;
+        height: number;
+        data: Uint8Array | Buffer;
+    };
+    /**
      * Core detection, alignment, quality checking, and embedding pipeline
      */
     static extractFace(imageInput: string | Buffer): Promise<ExtractedFaceResult>;
@@ -97,23 +136,51 @@ export declare class FaceRecognitionService {
      */
     static computeSimilarity(v1: number[], v2: number[]): number;
     /**
+     * Validate a single face photo sample for guided enrollment.
+     * Checks decoding, single face, minimum size, lighting, and SFace embedding extractability.
+     * Does NOT query the database or perform company-wide matching.
+     */
+    static validateSample(image: string | Buffer): Promise<{
+        valid: boolean;
+        reason?: string;
+        message: string;
+        faceCount: number;
+        quality?: FaceQualityResult;
+    }>;
+    /**
      * Enroll or update face biometrics for an existing employee.
-     * Supports multiple sample captures (Step 14).
+     * Supports multiple sample captures (Step 14) and guided multi-angle enrollment with strict timeout guard.
      */
     static enrollFace(params: {
-        companyId: string;
+        companyId?: string;
         employeeId: string;
-        faceImage: string | Buffer;
+        faceImage?: string | Buffer;
+        primaryImage?: string | Buffer;
         additionalImages?: (string | Buffer)[];
+        angles?: {
+            front?: string | Buffer;
+            left?: string | Buffer;
+            right?: string | Buffer;
+            variation?: string | Buffer;
+        };
         enrolledBy?: string;
+        signal?: AbortSignal;
     }): Promise<{
         success: boolean;
         enrollmentId: string;
         employeeId: string;
         employeeName: string;
         employeeCode: string;
-        samplesCount: number;
+        samplesProcessed: number;
+        samples: Record<string, {
+            success: boolean;
+            reason?: string;
+            message?: string;
+        }>;
+        processingTimeMs: number;
+        modelVersion: string;
     }>;
+    private static doEnrollFace;
     /**
      * Identify a face without marking attendance (used in Admin Enrollment to verify if face already exists)
      */
@@ -130,6 +197,7 @@ export declare class FaceRecognitionService {
     }): Promise<KioskPunchOutput>;
     /**
      * Provision a new Employee and immediately link their Face in one single atomic transaction.
+     * Enforces server timeout limit (30s) and logs timing profile.
      */
     static createEmployeeAndEnroll(params: {
         companyId: string;
@@ -139,8 +207,14 @@ export declare class FaceRecognitionService {
         department?: string;
         designation?: string;
         branch?: string;
-        faceImage: string | Buffer;
+        faceImage?: string | Buffer;
         additionalImages?: (string | Buffer)[];
+        angles?: {
+            front?: string | Buffer;
+            left?: string | Buffer;
+            right?: string | Buffer;
+            variation?: string | Buffer;
+        };
         enrolledBy?: string;
     }): Promise<{
         success: boolean;
@@ -155,7 +229,11 @@ export declare class FaceRecognitionService {
             avatar: string | null;
         };
         enrollmentId: string;
+        samplesProcessed: number;
+        processingTimeMs: number;
+        modelVersion: string;
     }>;
+    private static doCreateEmployeeAndEnroll;
     /**
      * Delete face enrollment for an employee
      */
