@@ -1,10 +1,10 @@
 import axios from 'axios';
 import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem } from '../types/hrms';
 
-// In production, default to relative '/api/v1' to work seamlessly across domains (e.g. https://cmkhr.com)
+// Default to production API https://api.cmkhr.com/api/v1 to route to the backend server
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5001/api/v1');
+  (import.meta.env.PROD ? 'https://api.cmkhr.com/api/v1' : 'http://localhost:5001/api/v1');
 
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
 const api = axios.create({
@@ -106,6 +106,11 @@ export const authService = {
       user: any;
     }>>('/auth/login', payload);
 
+    if (process.env.NODE_ENV !== 'production' || import.meta.env.DEV) {
+      console.log(`[AUTH] login status: ${response.status}`);
+      console.log(`[AUTH] token received: ${Boolean(response.data?.data?.token)}`);
+    }
+
     if (response.data.success && response.data.data.token) {
       localStorage.setItem('hrms_auth_token', response.data.data.token);
       localStorage.setItem('hrms_user_data', JSON.stringify(response.data.data.user));
@@ -136,7 +141,16 @@ export const authService = {
 
 export const employeeService = {
   async getEmployees(params?: { department?: string; status?: string; search?: string }): Promise<ApiResponse<BackendEmployee[]>> {
+    if (process.env.NODE_ENV !== 'production' || import.meta.env.DEV) {
+      console.log('[EMPLOYEES] request started');
+    }
     const response = await api.get<ApiResponse<BackendEmployee[]>>('/employees', { params });
+    if (process.env.NODE_ENV !== 'production' || import.meta.env.DEV) {
+      console.log(`[EMPLOYEES] response status: ${response.status}`);
+      const count = Array.isArray(response.data?.data) ? response.data.data.length : 0;
+      console.log(`[EMPLOYEES] employee count: ${count}`);
+      console.log(`[EMPLOYEES] company context: authenticated-session`);
+    }
     return response.data;
   },
 

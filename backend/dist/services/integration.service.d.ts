@@ -128,6 +128,7 @@ export declare class IntegrationService {
             id: string;
             companyId: string;
             employeeCode: string | null;
+            resolved: boolean;
             deviceId: string;
             errorMessage: string;
             integrationDeviceId: string | null;
@@ -135,7 +136,6 @@ export declare class IntegrationService {
             errorCode: string;
             rawData: string | null;
             receivedAt: Date;
-            resolved: boolean;
             resolvedAt: Date | null;
             resolvedNotes: string | null;
             syncLogId: string | null;
@@ -283,6 +283,7 @@ export declare class IntegrationService {
             id: string;
             companyId: string;
             employeeCode: string | null;
+            resolved: boolean;
             deviceId: string;
             errorMessage: string;
             integrationDeviceId: string | null;
@@ -290,7 +291,6 @@ export declare class IntegrationService {
             errorCode: string;
             rawData: string | null;
             receivedAt: Date;
-            resolved: boolean;
             resolvedAt: Date | null;
             resolvedNotes: string | null;
             syncLogId: string | null;
@@ -303,6 +303,7 @@ export declare class IntegrationService {
         id: string;
         companyId: string;
         employeeCode: string | null;
+        resolved: boolean;
         deviceId: string;
         errorMessage: string;
         integrationDeviceId: string | null;
@@ -310,7 +311,6 @@ export declare class IntegrationService {
         errorCode: string;
         rawData: string | null;
         receivedAt: Date;
-        resolved: boolean;
         resolvedAt: Date | null;
         resolvedNotes: string | null;
         syncLogId: string | null;

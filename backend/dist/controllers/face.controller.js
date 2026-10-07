@@ -318,9 +318,16 @@ export class FaceController {
                 return sendUnauthorized(res, 'Organization company authentication required');
             }
             const list = await FaceRecognitionService.listEnrolledEmployees(companyId);
+            if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_FACE === 'true') {
+                console.log(`[EMPLOYEES:ENROLLED] response status: 200 count: ${list.length}`);
+                console.log(`[EMPLOYEES:ENROLLED] company context: ${companyId}`);
+            }
             return sendSuccess(res, list, 'Enrolled employees retrieved successfully');
         }
         catch (error) {
+            if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_FACE === 'true') {
+                console.log(`[EMPLOYEES:ENROLLED] response status: 500 error: ${error.message}`);
+            }
             return sendError(res, 'Failed to retrieve enrolled employees', 500, error.message);
         }
     }
@@ -433,9 +440,17 @@ export class FaceController {
                 totalPunches: emp.faceEnrollment?.totalPunches || 0,
                 enrolledAt: emp.faceEnrollment?.enrolledAt || null,
             }));
+            if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_FACE === 'true') {
+                console.log(`[EMPLOYEES] response status: 200`);
+                console.log(`[EMPLOYEES] employee count: ${formatted.length}`);
+                console.log(`[EMPLOYEES] company context: ${companyId}`);
+            }
             return sendSuccess(res, formatted, 'Employees retrieved successfully');
         }
         catch (error) {
+            if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_FACE === 'true') {
+                console.log(`[EMPLOYEES] response status: 500 error: ${error.message}`);
+            }
             return sendError(res, 'Failed to retrieve employees', 500, error.message);
         }
     }

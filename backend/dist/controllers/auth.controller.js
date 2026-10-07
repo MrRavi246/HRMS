@@ -9,9 +9,18 @@ export class AuthController {
                 userAgent: req.headers['user-agent'],
             };
             const result = await AuthService.login({ email, password, remember_me }, meta);
+            if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_AUTH === 'true') {
+                console.log('[AUTH] login status: 200');
+                console.log('[AUTH] token received: true');
+                console.log(`[AUTH] company context: ${result.user?.company?.id || 'resolved'}`);
+            }
             return sendSuccess(res, result, 'Authentication successful', 200);
         }
         catch (error) {
+            if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_AUTH === 'true') {
+                console.log(`[AUTH] login status: ${error.message === 'INVALID_CREDENTIALS' ? 401 : 500}`);
+                console.log('[AUTH] token received: false');
+            }
             if (error.message === 'INVALID_CREDENTIALS') {
                 return sendUnauthorized(res, 'Invalid work email or password');
             }
