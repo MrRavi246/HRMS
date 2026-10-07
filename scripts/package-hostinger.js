@@ -33,9 +33,15 @@ fs.cpSync(path.join(rootDir, 'backend', 'package.json'), path.join(backendDeploy
 fs.cpSync(path.join(rootDir, 'backend', 'prisma'), path.join(backendDeployDir, 'prisma'), { recursive: true });
 fs.mkdirSync(path.join(backendDeployDir, 'uploads'), { recursive: true });
 
-// 5. Copy root entry server.js and root package.json
-console.log('📋 Copying server startup wrapper...');
+// 5. Copy root entry server.js and root package.json, plus hardened .htaccess
+console.log('📋 Copying server startup wrapper and .htaccess files...');
 fs.cpSync(path.join(rootDir, 'server.js'), path.join(deployDir, 'server.js'));
+if (fs.existsSync(path.join(rootDir, '.htaccess'))) {
+  fs.cpSync(path.join(rootDir, '.htaccess'), path.join(deployDir, '.htaccess'));
+}
+if (fs.existsSync(path.join(rootDir, 'backend', 'api.htaccess'))) {
+  fs.cpSync(path.join(rootDir, 'backend', 'api.htaccess'), path.join(deployDir, 'api.htaccess'));
+}
 
 // Create a clean production package.json for root
 const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));

@@ -6,8 +6,13 @@
   RewriteEngine On
   RewriteBase /
 
-  # 1. Force HTTPS
+  # 1. Force HTTPS (Safe for Hostinger CDN, Reverse Proxies, and CORS Preflight)
+  # Never redirect OPTIONS requests, and never redirect if already HTTPS via proxy header
   RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{REQUEST_METHOD} !=OPTIONS
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteCond %{REQUEST_URI} !^/socket\.io/
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # 2. Prevent directory listing

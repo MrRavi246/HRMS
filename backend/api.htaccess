@@ -1,0 +1,28 @@
+# ==============================================================================
+# CMK HRMS - Dedicated API Subdomain Configuration (api.cmkhr.com)
+# ==============================================================================
+
+# 1. Disable Directory Browsing
+Options -Indexes
+
+# 2. NEVER Redirect API or Preflight OPTIONS requests
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # NEVER touch preflight OPTIONS requests — must reach Express without redirect
+  RewriteCond %{REQUEST_METHOD} =OPTIONS
+  RewriteRule ^ - [L]
+
+  # Never redirect /api/* or /socket.io/*
+  RewriteCond %{REQUEST_URI} ^/(api|socket\.io) [NC]
+  RewriteRule ^ - [L]
+</IfModule>
+
+# 3. Phusion Passenger Node.js Configuration (for Hostinger cPanel / CloudLinux Passenger)
+<IfModule mod_passenger.c>
+  PassengerAppRoot "."
+  PassengerBaseURI "/"
+  PassengerStartupFile server.js
+  PassengerAppType node
+</IfModule>

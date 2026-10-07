@@ -20,6 +20,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// Trust reverse proxy (Hostinger LiteSpeed / Nginx / CDN) for accurate client IP and protocol detection
+app.set('trust proxy', 1);
+
 // Security Headers via Helmet
 app.use(
   helmet({
