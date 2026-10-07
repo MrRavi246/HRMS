@@ -34,6 +34,18 @@ export interface ExtractedFaceResult {
   confidence: number;
 }
 
+export interface ServerFaceDiagnostics {
+  modelVersion: string;
+  detectionConfidence: number;
+  faceWidth: number;
+  faceHeight: number;
+  brightness: number;
+  similarityScore: number;
+  configuredThreshold: number;
+  matched: boolean;
+  processingTimeMs: number;
+}
+
 export interface FaceMatchOutput {
   matched: boolean;
   employee?: {
@@ -49,6 +61,7 @@ export interface FaceMatchOutput {
   rawSimilarity?: number;
   message?: string;
   quality?: FaceQualityResult;
+  diagnostics?: ServerFaceDiagnostics;
 }
 
 export interface KioskPunchOutput {
@@ -69,6 +82,7 @@ export interface KioskPunchOutput {
   confidence?: number;
   rawSimilarity?: number;
   message: string;
+  diagnostics?: ServerFaceDiagnostics;
 }
 
 export class FaceRecognitionService {
@@ -222,9 +236,8 @@ export class FaceRecognitionService {
     if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
       const min = Math.min(...embedding);
       const max = Math.max(...embedding);
-      const sample = embedding.slice(0, 5).map((v) => v.toFixed(4));
       console.log(
-        `[Diagnostic] ${label} - Dim: ${embedding.length}, Norm: ${rawNorm.toFixed(4)}, Min: ${min.toFixed(4)}, Max: ${max.toFixed(4)}, First5: [${sample.join(', ')}]`
+        `[Diagnostic] ${label} - Dim: ${embedding.length}, L2Norm: ${rawNorm.toFixed(4)}, Min: ${min.toFixed(4)}, Max: ${max.toFixed(4)}`
       );
     }
   }
@@ -551,11 +564,22 @@ export class FaceRecognitionService {
 
     const employee = await prisma.employee.findFirst({
       where: { id: employeeId, companyId },
-      include: { user: { select: { name: true, email: true, avatar: true } } },
+      include: {
+        user: { select: { name: true, email: true, avatar: true, status: true } },
+        company: { select: { id: true, status: true } },
+      },
     });
 
     if (!employee) {
       throw new Error('EMPLOYEE_NOT_FOUND');
+    }
+
+    if (
+      employee.status !== 'active' ||
+      employee.company?.status !== 'active' ||
+      employee.user?.status !== 'active'
+    ) {
+      throw new Error('EMPLOYEE_INACTIVE');
     }
 
     const descriptors: number[][] = [];
@@ -635,6 +659,7 @@ export class FaceRecognitionService {
     companyId: string,
     faceImage: string | Buffer
   ): Promise<FaceMatchOutput> {
+    const startTime = Date.now();
     const faceRes = await this.extractFace(faceImage);
     if (!faceRes.quality.isValid || faceRes.embedding.length !== 128) {
       return {
@@ -643,13 +668,30 @@ export class FaceRecognitionService {
         rawSimilarity: 0,
         message: faceRes.quality.feedback || 'Face quality insufficient for recognition',
         quality: faceRes.quality,
+        diagnostics: {
+          modelVersion: 'yunet_2023mar+sface_2021dec',
+          detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
+          faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
+          faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
+          brightness: faceRes.quality.brightness,
+          similarityScore: 0,
+          configuredThreshold: SFACE_COSINE_THRESHOLD,
+          matched: false,
+          processingTimeMs: Date.now() - startTime,
+        },
       };
     }
 
     const candidateDescriptor = faceRes.embedding;
 
     const enrolledList = await prisma.faceEnrollment.findMany({
-      where: { companyId },
+      where: {
+        companyId,
+        employee: {
+          companyId,
+          status: 'active',
+        },
+      },
       include: {
         employee: {
           include: {
@@ -666,6 +708,17 @@ export class FaceRecognitionService {
         rawSimilarity: 0,
         message: 'No enrolled faces found in organization',
         quality: faceRes.quality,
+        diagnostics: {
+          modelVersion: 'yunet_2023mar+sface_2021dec',
+          detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
+          faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
+          faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
+          brightness: faceRes.quality.brightness,
+          similarityScore: 0,
+          configuredThreshold: SFACE_COSINE_THRESHOLD,
+          matched: false,
+          processingTimeMs: Date.now() - startTime,
+        },
       };
     }
 
@@ -686,6 +739,24 @@ export class FaceRecognitionService {
     }
 
     const threshold = SFACE_COSINE_THRESHOLD;
+    const isMatch = !!(bestMatch && highestSimilarity >= threshold);
+    const diagnostics: ServerFaceDiagnostics = {
+      modelVersion: 'yunet_2023mar+sface_2021dec',
+      detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
+      faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
+      faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
+      brightness: faceRes.quality.brightness,
+      similarityScore: Math.round(highestSimilarity * 10000) / 10000,
+      configuredThreshold: threshold,
+      matched: isMatch,
+      processingTimeMs: Date.now() - startTime,
+    };
+
+    if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_BIOMETRICS === 'true') {
+      console.log(
+        `[FaceDiagnostics] Match - Conf: ${(diagnostics.detectionConfidence * 100).toFixed(1)}%, Box: ${diagnostics.faceWidth}x${diagnostics.faceHeight}px, Luma: ${diagnostics.brightness}, Sim: ${diagnostics.similarityScore.toFixed(4)}, Threshold: ${diagnostics.configuredThreshold}, Matched: ${diagnostics.matched ? 'YES' : 'NO'}, Time: ${diagnostics.processingTimeMs}ms`
+      );
+    }
 
     // Map raw cosine similarity [0.363, 1.0] to intuitive display percentage [50%, 99%]
     let displayConfidence = 0;
@@ -696,7 +767,7 @@ export class FaceRecognitionService {
       displayConfidence = Math.max(0, Math.min(0.48, Math.round((highestSimilarity / threshold) * 0.48 * 100) / 100));
     }
 
-    if (bestMatch && highestSimilarity >= threshold) {
+    if (isMatch && bestMatch) {
       return {
         matched: true,
         employee: {
@@ -712,6 +783,7 @@ export class FaceRecognitionService {
         rawSimilarity: Math.round(highestSimilarity * 10000) / 10000,
         message: `Recognized as ${bestMatch.employee.user.name}`,
         quality: faceRes.quality,
+        diagnostics,
       };
     }
 
@@ -721,6 +793,7 @@ export class FaceRecognitionService {
       rawSimilarity: Math.round(highestSimilarity * 10000) / 10000,
       message: 'No matching face found in directory',
       quality: faceRes.quality,
+      diagnostics,
     };
   }
 
@@ -745,10 +818,40 @@ export class FaceRecognitionService {
         confidence: match.confidence,
         rawSimilarity: match.rawSimilarity,
         message: match.message || 'Face not recognized. Please enroll or contact HR.',
+        diagnostics: match.diagnostics,
       };
     }
 
     const employeeId = match.employee.id;
+
+    // Strict tenant & status verification for matched employee
+    const activeEmp = await prisma.employee.findFirst({
+      where: {
+        id: employeeId,
+        companyId,
+        status: 'active',
+      },
+      include: {
+        company: { select: { id: true, status: true } },
+        user: { select: { id: true, status: true } },
+      },
+    });
+
+    if (
+      !activeEmp ||
+      activeEmp.status !== 'active' ||
+      activeEmp.company?.status !== 'active' ||
+      activeEmp.user?.status !== 'active'
+    ) {
+      return {
+        success: false,
+        matched: false,
+        confidence: match.confidence,
+        rawSimilarity: match.rawSimilarity,
+        message: 'Employee record is inactive, exited, or unauthorized for this organization',
+        diagnostics: match.diagnostics,
+      };
+    }
 
     // Check today's attendance to determine punch direction
     // IST Normalized Day Boundary (Asia/Kolkata)
@@ -791,6 +894,7 @@ export class FaceRecognitionService {
           confidence: match.confidence,
           rawSimilarity: match.rawSimilarity,
           message: `Already recorded recently at ${todayRecord?.punchOut || todayRecord?.punchIn || punchTimeStr}`,
+          diagnostics: match.diagnostics,
         };
       }
     }
@@ -838,6 +942,7 @@ export class FaceRecognitionService {
       confidence: match.confidence,
       rawSimilarity: match.rawSimilarity,
       message: `Welcome, ${match.employee.name}! Punch ${punchType.toUpperCase()} recorded at ${punchTimeFormatted}`,
+      diagnostics: match.diagnostics,
     };
   }
 
@@ -988,7 +1093,13 @@ export class FaceRecognitionService {
    */
   static async listEnrolledEmployees(companyId: string) {
     const enrollments = await prisma.faceEnrollment.findMany({
-      where: { companyId },
+      where: {
+        companyId,
+        employee: {
+          companyId,
+          status: 'active',
+        },
+      },
       include: {
         employee: {
           include: {

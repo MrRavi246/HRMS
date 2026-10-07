@@ -36,3 +36,65 @@ export const authLimiter = rateLimit({
     error: 'AUTH_RATE_LIMIT_EXCEEDED',
   },
 });
+
+// Face matching rate limiter (scan & match, match-punch)
+export const faceMatchLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  max: 60, // max 60 face scans per minute per device/token
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.split(' ')[1];
+      if (token) return `face_match_${token.slice(-24)}`;
+    }
+    return `face_match_${req.ip || req.socket.remoteAddress || 'unknown'}`;
+  },
+  message: {
+    success: false,
+    message: 'Too many face recognition requests, please slow down',
+    data: null,
+    error: 'FACE_RATE_LIMIT_EXCEEDED',
+  },
+});
+
+// Face enrollment rate limiter (enrollment, bulk/create-and-enroll)
+export const faceEnrollLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  max: 20, // max 20 enrollments per minute per admin/kiosk
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.split(' ')[1];
+      if (token) return `face_enroll_${token.slice(-24)}`;
+    }
+    return `face_enroll_${req.ip || req.socket.remoteAddress || 'unknown'}`;
+  },
+  message: {
+    success: false,
+    message: 'Too many face enrollment requests, please try again shortly',
+    data: null,
+    error: 'ENROLL_RATE_LIMIT_EXCEEDED',
+  },
+});
+
+// Kiosk device registration limiter (guards against brute-forcing admin PIN)
+export const kioskRegisterLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 15, // max 15 registration attempts per 15 minutes per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    return `kiosk_reg_${req.ip || req.socket.remoteAddress || 'unknown'}`;
+  },
+  message: {
+    success: false,
+    message: 'Too many kiosk registration attempts from this network, please try again later',
+    data: null,
+    error: 'KIOSK_REGISTRATION_RATE_LIMIT_EXCEEDED',
+  },
+});
+
