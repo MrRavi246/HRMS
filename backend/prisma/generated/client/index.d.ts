@@ -11044,8 +11044,18 @@ export namespace Prisma {
 
   export type AggregateAttendance = {
     _count: AttendanceCountAggregateOutputType | null
+    _avg: AttendanceAvgAggregateOutputType | null
+    _sum: AttendanceSumAggregateOutputType | null
     _min: AttendanceMinAggregateOutputType | null
     _max: AttendanceMaxAggregateOutputType | null
+  }
+
+  export type AttendanceAvgAggregateOutputType = {
+    lunchMinutes: number | null
+  }
+
+  export type AttendanceSumAggregateOutputType = {
+    lunchMinutes: number | null
   }
 
   export type AttendanceMinAggregateOutputType = {
@@ -11054,6 +11064,9 @@ export namespace Prisma {
     employeeId: string | null
     date: Date | null
     punchIn: string | null
+    lunchOut: string | null
+    lunchIn: string | null
+    lunchMinutes: number | null
     punchOut: string | null
     workingHours: string | null
     status: string | null
@@ -11071,6 +11084,9 @@ export namespace Prisma {
     employeeId: string | null
     date: Date | null
     punchIn: string | null
+    lunchOut: string | null
+    lunchIn: string | null
+    lunchMinutes: number | null
     punchOut: string | null
     workingHours: string | null
     status: string | null
@@ -11088,6 +11104,9 @@ export namespace Prisma {
     employeeId: number
     date: number
     punchIn: number
+    lunchOut: number
+    lunchIn: number
+    lunchMinutes: number
     punchOut: number
     workingHours: number
     status: number
@@ -11101,12 +11120,23 @@ export namespace Prisma {
   }
 
 
+  export type AttendanceAvgAggregateInputType = {
+    lunchMinutes?: true
+  }
+
+  export type AttendanceSumAggregateInputType = {
+    lunchMinutes?: true
+  }
+
   export type AttendanceMinAggregateInputType = {
     id?: true
     companyId?: true
     employeeId?: true
     date?: true
     punchIn?: true
+    lunchOut?: true
+    lunchIn?: true
+    lunchMinutes?: true
     punchOut?: true
     workingHours?: true
     status?: true
@@ -11124,6 +11154,9 @@ export namespace Prisma {
     employeeId?: true
     date?: true
     punchIn?: true
+    lunchOut?: true
+    lunchIn?: true
+    lunchMinutes?: true
     punchOut?: true
     workingHours?: true
     status?: true
@@ -11141,6 +11174,9 @@ export namespace Prisma {
     employeeId?: true
     date?: true
     punchIn?: true
+    lunchOut?: true
+    lunchIn?: true
+    lunchMinutes?: true
     punchOut?: true
     workingHours?: true
     status?: true
@@ -11191,6 +11227,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: AttendanceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AttendanceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: AttendanceMinAggregateInputType
@@ -11221,6 +11269,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: AttendanceCountAggregateInputType | true
+    _avg?: AttendanceAvgAggregateInputType
+    _sum?: AttendanceSumAggregateInputType
     _min?: AttendanceMinAggregateInputType
     _max?: AttendanceMaxAggregateInputType
   }
@@ -11231,6 +11281,9 @@ export namespace Prisma {
     employeeId: string
     date: Date
     punchIn: string | null
+    lunchOut: string | null
+    lunchIn: string | null
+    lunchMinutes: number | null
     punchOut: string | null
     workingHours: string | null
     status: string
@@ -11241,6 +11294,8 @@ export namespace Prisma {
     createdAt: Date
     updatedAt: Date
     _count: AttendanceCountAggregateOutputType | null
+    _avg: AttendanceAvgAggregateOutputType | null
+    _sum: AttendanceSumAggregateOutputType | null
     _min: AttendanceMinAggregateOutputType | null
     _max: AttendanceMaxAggregateOutputType | null
   }
@@ -11265,6 +11320,9 @@ export namespace Prisma {
     employeeId?: boolean
     date?: boolean
     punchIn?: boolean
+    lunchOut?: boolean
+    lunchIn?: boolean
+    lunchMinutes?: boolean
     punchOut?: boolean
     workingHours?: boolean
     status?: boolean
@@ -11285,6 +11343,9 @@ export namespace Prisma {
     employeeId?: boolean
     date?: boolean
     punchIn?: boolean
+    lunchOut?: boolean
+    lunchIn?: boolean
+    lunchMinutes?: boolean
     punchOut?: boolean
     workingHours?: boolean
     status?: boolean
@@ -11313,6 +11374,9 @@ export namespace Prisma {
       employeeId: string
       date: Date
       punchIn: string | null
+      lunchOut: string | null
+      lunchIn: string | null
+      lunchMinutes: number | null
       punchOut: string | null
       workingHours: string | null
       status: string
@@ -11698,6 +11762,9 @@ export namespace Prisma {
     readonly employeeId: FieldRef<"Attendance", 'String'>
     readonly date: FieldRef<"Attendance", 'DateTime'>
     readonly punchIn: FieldRef<"Attendance", 'String'>
+    readonly lunchOut: FieldRef<"Attendance", 'String'>
+    readonly lunchIn: FieldRef<"Attendance", 'String'>
+    readonly lunchMinutes: FieldRef<"Attendance", 'Int'>
     readonly punchOut: FieldRef<"Attendance", 'String'>
     readonly workingHours: FieldRef<"Attendance", 'String'>
     readonly status: FieldRef<"Attendance", 'String'>
@@ -42920,8 +42987,18 @@ export namespace Prisma {
 
   export type AggregateAttendancePunchLog = {
     _count: AttendancePunchLogCountAggregateOutputType | null
+    _avg: AttendancePunchLogAvgAggregateOutputType | null
+    _sum: AttendancePunchLogSumAggregateOutputType | null
     _min: AttendancePunchLogMinAggregateOutputType | null
     _max: AttendancePunchLogMaxAggregateOutputType | null
+  }
+
+  export type AttendancePunchLogAvgAggregateOutputType = {
+    punchNumber: number | null
+  }
+
+  export type AttendancePunchLogSumAggregateOutputType = {
+    punchNumber: number | null
   }
 
   export type AttendancePunchLogMinAggregateOutputType = {
@@ -42934,6 +43011,9 @@ export namespace Prisma {
     sourceRecordId: string | null
     punchDateTime: Date | null
     direction: string | null
+    punchType: string | null
+    punchNumber: number | null
+    source: string | null
     deviceSerialNumber: string | null
     deviceIpAddress: string | null
     rawPayload: string | null
@@ -42951,6 +43031,9 @@ export namespace Prisma {
     sourceRecordId: string | null
     punchDateTime: Date | null
     direction: string | null
+    punchType: string | null
+    punchNumber: number | null
+    source: string | null
     deviceSerialNumber: string | null
     deviceIpAddress: string | null
     rawPayload: string | null
@@ -42968,6 +43051,9 @@ export namespace Prisma {
     sourceRecordId: number
     punchDateTime: number
     direction: number
+    punchType: number
+    punchNumber: number
+    source: number
     deviceSerialNumber: number
     deviceIpAddress: number
     rawPayload: number
@@ -42976,6 +43062,14 @@ export namespace Prisma {
     _all: number
   }
 
+
+  export type AttendancePunchLogAvgAggregateInputType = {
+    punchNumber?: true
+  }
+
+  export type AttendancePunchLogSumAggregateInputType = {
+    punchNumber?: true
+  }
 
   export type AttendancePunchLogMinAggregateInputType = {
     id?: true
@@ -42987,6 +43081,9 @@ export namespace Prisma {
     sourceRecordId?: true
     punchDateTime?: true
     direction?: true
+    punchType?: true
+    punchNumber?: true
+    source?: true
     deviceSerialNumber?: true
     deviceIpAddress?: true
     rawPayload?: true
@@ -43004,6 +43101,9 @@ export namespace Prisma {
     sourceRecordId?: true
     punchDateTime?: true
     direction?: true
+    punchType?: true
+    punchNumber?: true
+    source?: true
     deviceSerialNumber?: true
     deviceIpAddress?: true
     rawPayload?: true
@@ -43021,6 +43121,9 @@ export namespace Prisma {
     sourceRecordId?: true
     punchDateTime?: true
     direction?: true
+    punchType?: true
+    punchNumber?: true
+    source?: true
     deviceSerialNumber?: true
     deviceIpAddress?: true
     rawPayload?: true
@@ -43067,6 +43170,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: AttendancePunchLogAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AttendancePunchLogSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: AttendancePunchLogMinAggregateInputType
@@ -43097,6 +43212,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: AttendancePunchLogCountAggregateInputType | true
+    _avg?: AttendancePunchLogAvgAggregateInputType
+    _sum?: AttendancePunchLogSumAggregateInputType
     _min?: AttendancePunchLogMinAggregateInputType
     _max?: AttendancePunchLogMaxAggregateInputType
   }
@@ -43111,12 +43228,17 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date
     direction: string
+    punchType: string | null
+    punchNumber: number | null
+    source: string | null
     deviceSerialNumber: string | null
     deviceIpAddress: string | null
     rawPayload: string | null
     attendanceId: string | null
     createdAt: Date
     _count: AttendancePunchLogCountAggregateOutputType | null
+    _avg: AttendancePunchLogAvgAggregateOutputType | null
+    _sum: AttendancePunchLogSumAggregateOutputType | null
     _min: AttendancePunchLogMinAggregateOutputType | null
     _max: AttendancePunchLogMaxAggregateOutputType | null
   }
@@ -43145,6 +43267,9 @@ export namespace Prisma {
     sourceRecordId?: boolean
     punchDateTime?: boolean
     direction?: boolean
+    punchType?: boolean
+    punchNumber?: boolean
+    source?: boolean
     deviceSerialNumber?: boolean
     deviceIpAddress?: boolean
     rawPayload?: boolean
@@ -43166,6 +43291,9 @@ export namespace Prisma {
     sourceRecordId?: boolean
     punchDateTime?: boolean
     direction?: boolean
+    punchType?: boolean
+    punchNumber?: boolean
+    source?: boolean
     deviceSerialNumber?: boolean
     deviceIpAddress?: boolean
     rawPayload?: boolean
@@ -43196,6 +43324,9 @@ export namespace Prisma {
       sourceRecordId: string
       punchDateTime: Date
       direction: string
+      punchType: string | null
+      punchNumber: number | null
+      source: string | null
       deviceSerialNumber: string | null
       deviceIpAddress: string | null
       rawPayload: string | null
@@ -43582,6 +43713,9 @@ export namespace Prisma {
     readonly sourceRecordId: FieldRef<"AttendancePunchLog", 'String'>
     readonly punchDateTime: FieldRef<"AttendancePunchLog", 'DateTime'>
     readonly direction: FieldRef<"AttendancePunchLog", 'String'>
+    readonly punchType: FieldRef<"AttendancePunchLog", 'String'>
+    readonly punchNumber: FieldRef<"AttendancePunchLog", 'Int'>
+    readonly source: FieldRef<"AttendancePunchLog", 'String'>
     readonly deviceSerialNumber: FieldRef<"AttendancePunchLog", 'String'>
     readonly deviceIpAddress: FieldRef<"AttendancePunchLog", 'String'>
     readonly rawPayload: FieldRef<"AttendancePunchLog", 'String'>
@@ -45048,6 +45182,9 @@ export namespace Prisma {
     employeeId: 'employeeId',
     date: 'date',
     punchIn: 'punchIn',
+    lunchOut: 'lunchOut',
+    lunchIn: 'lunchIn',
+    lunchMinutes: 'lunchMinutes',
     punchOut: 'punchOut',
     workingHours: 'workingHours',
     status: 'status',
@@ -45754,6 +45891,9 @@ export namespace Prisma {
     sourceRecordId: 'sourceRecordId',
     punchDateTime: 'punchDateTime',
     direction: 'direction',
+    punchType: 'punchType',
+    punchNumber: 'punchNumber',
+    source: 'source',
     deviceSerialNumber: 'deviceSerialNumber',
     deviceIpAddress: 'deviceIpAddress',
     rawPayload: 'rawPayload',
@@ -46564,6 +46704,9 @@ export namespace Prisma {
     employeeId?: StringFilter<"Attendance"> | string
     date?: DateTimeFilter<"Attendance"> | Date | string
     punchIn?: StringNullableFilter<"Attendance"> | string | null
+    lunchOut?: StringNullableFilter<"Attendance"> | string | null
+    lunchIn?: StringNullableFilter<"Attendance"> | string | null
+    lunchMinutes?: IntNullableFilter<"Attendance"> | number | null
     punchOut?: StringNullableFilter<"Attendance"> | string | null
     workingHours?: StringNullableFilter<"Attendance"> | string | null
     status?: StringFilter<"Attendance"> | string
@@ -46583,6 +46726,9 @@ export namespace Prisma {
     employeeId?: SortOrder
     date?: SortOrder
     punchIn?: SortOrderInput | SortOrder
+    lunchOut?: SortOrderInput | SortOrder
+    lunchIn?: SortOrderInput | SortOrder
+    lunchMinutes?: SortOrderInput | SortOrder
     punchOut?: SortOrderInput | SortOrder
     workingHours?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -46606,6 +46752,9 @@ export namespace Prisma {
     employeeId?: StringFilter<"Attendance"> | string
     date?: DateTimeFilter<"Attendance"> | Date | string
     punchIn?: StringNullableFilter<"Attendance"> | string | null
+    lunchOut?: StringNullableFilter<"Attendance"> | string | null
+    lunchIn?: StringNullableFilter<"Attendance"> | string | null
+    lunchMinutes?: IntNullableFilter<"Attendance"> | number | null
     punchOut?: StringNullableFilter<"Attendance"> | string | null
     workingHours?: StringNullableFilter<"Attendance"> | string | null
     status?: StringFilter<"Attendance"> | string
@@ -46625,6 +46774,9 @@ export namespace Prisma {
     employeeId?: SortOrder
     date?: SortOrder
     punchIn?: SortOrderInput | SortOrder
+    lunchOut?: SortOrderInput | SortOrder
+    lunchIn?: SortOrderInput | SortOrder
+    lunchMinutes?: SortOrderInput | SortOrder
     punchOut?: SortOrderInput | SortOrder
     workingHours?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -46635,8 +46787,10 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AttendanceCountOrderByAggregateInput
+    _avg?: AttendanceAvgOrderByAggregateInput
     _max?: AttendanceMaxOrderByAggregateInput
     _min?: AttendanceMinOrderByAggregateInput
+    _sum?: AttendanceSumOrderByAggregateInput
   }
 
   export type AttendanceScalarWhereWithAggregatesInput = {
@@ -46648,6 +46802,9 @@ export namespace Prisma {
     employeeId?: StringWithAggregatesFilter<"Attendance"> | string
     date?: DateTimeWithAggregatesFilter<"Attendance"> | Date | string
     punchIn?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    lunchOut?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    lunchIn?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    lunchMinutes?: IntNullableWithAggregatesFilter<"Attendance"> | number | null
     punchOut?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
     workingHours?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
     status?: StringWithAggregatesFilter<"Attendance"> | string
@@ -50231,6 +50388,9 @@ export namespace Prisma {
     sourceRecordId?: StringFilter<"AttendancePunchLog"> | string
     punchDateTime?: DateTimeFilter<"AttendancePunchLog"> | Date | string
     direction?: StringFilter<"AttendancePunchLog"> | string
+    punchType?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    punchNumber?: IntNullableFilter<"AttendancePunchLog"> | number | null
+    source?: StringNullableFilter<"AttendancePunchLog"> | string | null
     deviceSerialNumber?: StringNullableFilter<"AttendancePunchLog"> | string | null
     deviceIpAddress?: StringNullableFilter<"AttendancePunchLog"> | string | null
     rawPayload?: StringNullableFilter<"AttendancePunchLog"> | string | null
@@ -50251,6 +50411,9 @@ export namespace Prisma {
     sourceRecordId?: SortOrder
     punchDateTime?: SortOrder
     direction?: SortOrder
+    punchType?: SortOrderInput | SortOrder
+    punchNumber?: SortOrderInput | SortOrder
+    source?: SortOrderInput | SortOrder
     deviceSerialNumber?: SortOrderInput | SortOrder
     deviceIpAddress?: SortOrderInput | SortOrder
     rawPayload?: SortOrderInput | SortOrder
@@ -50275,6 +50438,9 @@ export namespace Prisma {
     sourceRecordId?: StringFilter<"AttendancePunchLog"> | string
     punchDateTime?: DateTimeFilter<"AttendancePunchLog"> | Date | string
     direction?: StringFilter<"AttendancePunchLog"> | string
+    punchType?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    punchNumber?: IntNullableFilter<"AttendancePunchLog"> | number | null
+    source?: StringNullableFilter<"AttendancePunchLog"> | string | null
     deviceSerialNumber?: StringNullableFilter<"AttendancePunchLog"> | string | null
     deviceIpAddress?: StringNullableFilter<"AttendancePunchLog"> | string | null
     rawPayload?: StringNullableFilter<"AttendancePunchLog"> | string | null
@@ -50295,14 +50461,19 @@ export namespace Prisma {
     sourceRecordId?: SortOrder
     punchDateTime?: SortOrder
     direction?: SortOrder
+    punchType?: SortOrderInput | SortOrder
+    punchNumber?: SortOrderInput | SortOrder
+    source?: SortOrderInput | SortOrder
     deviceSerialNumber?: SortOrderInput | SortOrder
     deviceIpAddress?: SortOrderInput | SortOrder
     rawPayload?: SortOrderInput | SortOrder
     attendanceId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: AttendancePunchLogCountOrderByAggregateInput
+    _avg?: AttendancePunchLogAvgOrderByAggregateInput
     _max?: AttendancePunchLogMaxOrderByAggregateInput
     _min?: AttendancePunchLogMinOrderByAggregateInput
+    _sum?: AttendancePunchLogSumOrderByAggregateInput
   }
 
   export type AttendancePunchLogScalarWhereWithAggregatesInput = {
@@ -50318,6 +50489,9 @@ export namespace Prisma {
     sourceRecordId?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
     punchDateTime?: DateTimeWithAggregatesFilter<"AttendancePunchLog"> | Date | string
     direction?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
+    punchType?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
+    punchNumber?: IntNullableWithAggregatesFilter<"AttendancePunchLog"> | number | null
+    source?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
     deviceSerialNumber?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
     deviceIpAddress?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
     rawPayload?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
@@ -51222,6 +51396,9 @@ export namespace Prisma {
     id?: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -51241,6 +51418,9 @@ export namespace Prisma {
     employeeId: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -51256,6 +51436,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -51275,6 +51458,9 @@ export namespace Prisma {
     employeeId?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -51292,6 +51478,9 @@ export namespace Prisma {
     employeeId: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -51307,6 +51496,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -51324,6 +51516,9 @@ export namespace Prisma {
     employeeId?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -55509,6 +55704,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -55529,6 +55727,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -55543,6 +55744,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -55563,6 +55767,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -55580,6 +55787,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -55594,6 +55804,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -55611,6 +55824,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -56575,6 +56791,17 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
   export type EmployeeRelationFilter = {
     is?: EmployeeWhereInput
     isNot?: EmployeeWhereInput
@@ -56591,6 +56818,9 @@ export namespace Prisma {
     employeeId?: SortOrder
     date?: SortOrder
     punchIn?: SortOrder
+    lunchOut?: SortOrder
+    lunchIn?: SortOrder
+    lunchMinutes?: SortOrder
     punchOut?: SortOrder
     workingHours?: SortOrder
     status?: SortOrder
@@ -56602,12 +56832,19 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type AttendanceAvgOrderByAggregateInput = {
+    lunchMinutes?: SortOrder
+  }
+
   export type AttendanceMaxOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
     employeeId?: SortOrder
     date?: SortOrder
     punchIn?: SortOrder
+    lunchOut?: SortOrder
+    lunchIn?: SortOrder
+    lunchMinutes?: SortOrder
     punchOut?: SortOrder
     workingHours?: SortOrder
     status?: SortOrder
@@ -56625,6 +56862,9 @@ export namespace Prisma {
     employeeId?: SortOrder
     date?: SortOrder
     punchIn?: SortOrder
+    lunchOut?: SortOrder
+    lunchIn?: SortOrder
+    lunchMinutes?: SortOrder
     punchOut?: SortOrder
     workingHours?: SortOrder
     status?: SortOrder
@@ -56634,6 +56874,26 @@ export namespace Prisma {
     regularizationReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type AttendanceSumOrderByAggregateInput = {
+    lunchMinutes?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type FloatFilter<$PrismaModel = never> = {
@@ -57957,17 +58217,6 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
   export type EmployeeMasterCountOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
@@ -58272,22 +58521,6 @@ export namespace Prisma {
   export type EmployeeMasterSumOrderByAggregateInput = {
     age?: SortOrder
     completionPercentage?: SortOrder
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type HolidayCountOrderByAggregateInput = {
@@ -58897,11 +59130,18 @@ export namespace Prisma {
     sourceRecordId?: SortOrder
     punchDateTime?: SortOrder
     direction?: SortOrder
+    punchType?: SortOrder
+    punchNumber?: SortOrder
+    source?: SortOrder
     deviceSerialNumber?: SortOrder
     deviceIpAddress?: SortOrder
     rawPayload?: SortOrder
     attendanceId?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type AttendancePunchLogAvgOrderByAggregateInput = {
+    punchNumber?: SortOrder
   }
 
   export type AttendancePunchLogMaxOrderByAggregateInput = {
@@ -58914,6 +59154,9 @@ export namespace Prisma {
     sourceRecordId?: SortOrder
     punchDateTime?: SortOrder
     direction?: SortOrder
+    punchType?: SortOrder
+    punchNumber?: SortOrder
+    source?: SortOrder
     deviceSerialNumber?: SortOrder
     deviceIpAddress?: SortOrder
     rawPayload?: SortOrder
@@ -58931,11 +59174,18 @@ export namespace Prisma {
     sourceRecordId?: SortOrder
     punchDateTime?: SortOrder
     direction?: SortOrder
+    punchType?: SortOrder
+    punchNumber?: SortOrder
+    source?: SortOrder
     deviceSerialNumber?: SortOrder
     deviceIpAddress?: SortOrder
     rawPayload?: SortOrder
     attendanceId?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type AttendancePunchLogSumOrderByAggregateInput = {
+    punchNumber?: SortOrder
   }
 
   export type FaceEnrollmentCountOrderByAggregateInput = {
@@ -61401,6 +61651,14 @@ export namespace Prisma {
     connect?: EmployeeWhereUniqueInput
   }
 
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type CompanyUpdateOneRequiredWithoutAttendancesNestedInput = {
     create?: XOR<CompanyCreateWithoutAttendancesInput, CompanyUncheckedCreateWithoutAttendancesInput>
     connectOrCreate?: CompanyCreateOrConnectWithoutAttendancesInput
@@ -62305,14 +62563,6 @@ export namespace Prisma {
     connect?: EmployeeWhereUniqueInput
   }
 
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
   export type EmployeeUpdateOneRequiredWithoutMasterNestedInput = {
     create?: XOR<EmployeeCreateWithoutMasterInput, EmployeeUncheckedCreateWithoutMasterInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutMasterInput
@@ -62977,6 +63227,33 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[]
@@ -62993,17 +63270,6 @@ export namespace Prisma {
     _max?: NestedFloatFilter<$PrismaModel>
   }
 
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
   export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
     in?: number[] | null
@@ -63018,22 +63284,6 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
-  }
-
-  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
   export type NestedJsonFilter<$PrismaModel = never> = 
     | PatchUndefined<
@@ -63260,6 +63510,9 @@ export namespace Prisma {
     id?: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -63277,6 +63530,9 @@ export namespace Prisma {
     employeeId: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -64463,6 +64719,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -64481,6 +64740,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -64683,6 +64945,9 @@ export namespace Prisma {
     employeeId?: StringFilter<"Attendance"> | string
     date?: DateTimeFilter<"Attendance"> | Date | string
     punchIn?: StringNullableFilter<"Attendance"> | string | null
+    lunchOut?: StringNullableFilter<"Attendance"> | string | null
+    lunchIn?: StringNullableFilter<"Attendance"> | string | null
+    lunchMinutes?: IntNullableFilter<"Attendance"> | number | null
     punchOut?: StringNullableFilter<"Attendance"> | string | null
     workingHours?: StringNullableFilter<"Attendance"> | string | null
     status?: StringFilter<"Attendance"> | string
@@ -65664,6 +65929,9 @@ export namespace Prisma {
     sourceRecordId?: StringFilter<"AttendancePunchLog"> | string
     punchDateTime?: DateTimeFilter<"AttendancePunchLog"> | Date | string
     direction?: StringFilter<"AttendancePunchLog"> | string
+    punchType?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    punchNumber?: IntNullableFilter<"AttendancePunchLog"> | number | null
+    source?: StringNullableFilter<"AttendancePunchLog"> | string | null
     deviceSerialNumber?: StringNullableFilter<"AttendancePunchLog"> | string | null
     deviceIpAddress?: StringNullableFilter<"AttendancePunchLog"> | string | null
     rawPayload?: StringNullableFilter<"AttendancePunchLog"> | string | null
@@ -67024,6 +67292,9 @@ export namespace Prisma {
     id?: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -67041,6 +67312,9 @@ export namespace Prisma {
     companyId: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -67863,6 +68137,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -67881,6 +68158,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -77685,6 +77965,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -77703,6 +77986,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -79564,6 +79850,9 @@ export namespace Prisma {
     employeeId: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -80025,6 +80314,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -80280,6 +80572,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -80297,6 +80592,9 @@ export namespace Prisma {
     employeeId?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -80313,6 +80611,9 @@ export namespace Prisma {
     employeeId?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -81680,6 +81981,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81698,6 +82002,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81714,6 +82021,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82158,6 +82468,9 @@ export namespace Prisma {
     companyId: string
     date: Date | string
     punchIn?: string | null
+    lunchOut?: string | null
+    lunchIn?: string | null
+    lunchMinutes?: number | null
     punchOut?: string | null
     workingHours?: string | null
     status?: string
@@ -82378,6 +82691,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -82389,6 +82705,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -82406,6 +82725,9 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -82422,6 +82744,9 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     punchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchOut?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchIn?: NullableStringFieldUpdateOperationsInput | string | null
+    lunchMinutes?: NullableIntFieldUpdateOperationsInput | number | null
     punchOut?: NullableStringFieldUpdateOperationsInput | string | null
     workingHours?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -83046,6 +83371,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -83064,6 +83392,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -83080,6 +83411,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -84031,6 +84365,9 @@ export namespace Prisma {
     sourceRecordId: string
     punchDateTime: Date | string
     direction?: string
+    punchType?: string | null
+    punchNumber?: number | null
+    source?: string | null
     deviceSerialNumber?: string | null
     deviceIpAddress?: string | null
     rawPayload?: string | null
@@ -84152,6 +84489,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -84170,6 +84510,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
@@ -84186,6 +84529,9 @@ export namespace Prisma {
     sourceRecordId?: StringFieldUpdateOperationsInput | string
     punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
     direction?: StringFieldUpdateOperationsInput | string
+    punchType?: NullableStringFieldUpdateOperationsInput | string | null
+    punchNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    source?: NullableStringFieldUpdateOperationsInput | string | null
     deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
     deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
     rawPayload?: NullableStringFieldUpdateOperationsInput | string | null

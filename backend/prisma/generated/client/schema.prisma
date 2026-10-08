@@ -187,6 +187,9 @@ model Attendance {
   employeeId           String
   date                 DateTime @db.Date
   punchIn              String?  @db.VarChar(30)
+  lunchOut             String?  @db.VarChar(30)
+  lunchIn              String?  @db.VarChar(30)
+  lunchMinutes         Int?
   punchOut             String?  @db.VarChar(30)
   workingHours         String?  @default("0 hrs") @db.VarChar(30)
   status               String   @default("present") @db.VarChar(50) // present, absent, late, half_day, on_leave, holiday, weekly_off
@@ -1057,6 +1060,9 @@ model AttendancePunchLog {
   sourceRecordId      String   @db.VarChar(191)
   punchDateTime       DateTime
   direction           String   @default("In") @db.VarChar(30) // In, Out, Unknown
+  punchType           String?  @db.VarChar(20) // CHECK_IN, LUNCH_OUT, LUNCH_IN, CHECK_OUT
+  punchNumber         Int?
+  source              String?  @db.VarChar(30) // face_kiosk, biometric, mobile, web
   deviceSerialNumber  String?  @db.VarChar(100)
   deviceIpAddress     String?  @db.VarChar(64)
   rawPayload          String?  @db.Text

@@ -1067,7 +1067,12 @@ export const AttendanceView: React.FC = () => {
 
                         {/* Punch In */}
                         <td className="py-3.5 px-3 font-mono font-bold text-primaryText dark:text-slate-200">
-                          {log.punchIn || '--:--'}
+                          <div>{log.punchIn || '--:--'}</div>
+                          {log.lunchOut && (
+                            <div className="text-[10px] font-sans font-normal text-amber-600 dark:text-amber-400">
+                              Lunch: {log.lunchOut} - {log.lunchIn || '--:--'}
+                            </div>
+                          )}
                         </td>
 
                         {/* Punch Out */}
@@ -1725,6 +1730,11 @@ export const AttendanceView: React.FC = () => {
                         {!isLv && !isSun && item.punchIn !== '--:--' && (
                           <span>
                             {item.punchIn} - {item.punchOut} ({item.workingHours})
+                            {item.lunchOut && (
+                              <span className="ml-2 text-amber-600 dark:text-amber-400 font-sans text-[10px]">
+                                • Lunch: {item.lunchOut} - {item.lunchIn || '--:--'}
+                              </span>
+                            )}
                           </span>
                         )}
                         <span className="text-slate-400 dark:text-slate-500 text-[10px]">{item.location}</span>

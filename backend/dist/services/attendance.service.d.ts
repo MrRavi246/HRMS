@@ -77,6 +77,9 @@ export declare class AttendanceService {
         id: string;
         date: string;
         punchIn: string;
+        lunchOut: string | null;
+        lunchIn: string | null;
+        lunchMinutes: number | null;
         punchOut: string;
         workingHours: string;
         overtime: string;
@@ -195,6 +198,9 @@ export declare class AttendanceService {
         updatedAt: Date;
         employeeId: string;
         punchIn: string | null;
+        lunchOut: string | null;
+        lunchIn: string | null;
+        lunchMinutes: number | null;
         punchOut: string | null;
         workingHours: string | null;
         location: string;
@@ -219,6 +225,9 @@ export declare class AttendanceService {
         updatedAt: Date;
         employeeId: string;
         punchIn: string | null;
+        lunchOut: string | null;
+        lunchIn: string | null;
+        lunchMinutes: number | null;
         punchOut: string | null;
         workingHours: string | null;
         location: string;
@@ -238,6 +247,9 @@ export declare class AttendanceService {
         updatedAt: Date;
         employeeId: string;
         punchIn: string | null;
+        lunchOut: string | null;
+        lunchIn: string | null;
+        lunchMinutes: number | null;
         punchOut: string | null;
         workingHours: string | null;
         location: string;

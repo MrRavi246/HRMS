@@ -81,6 +81,9 @@ export interface AttendanceRecord {
   id: string;
   date: string;
   punchIn: string;
+  lunchOut?: string | null;
+  lunchIn?: string | null;
+  lunchMinutes?: number | null;
   punchOut: string;
   workingHours: string;
   status: AttendanceStatus;

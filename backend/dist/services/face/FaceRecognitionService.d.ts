@@ -56,6 +56,10 @@ export interface FaceMatchOutput {
     quality?: FaceQualityResult;
     diagnostics?: ServerFaceDiagnostics;
 }
+export interface TodayPunchItem {
+    type: string;
+    time: string;
+}
 export interface KioskPunchOutput {
     success: boolean;
     matched: boolean;
@@ -68,8 +72,19 @@ export interface KioskPunchOutput {
         designation: string;
         avatar?: string | null;
     };
-    punchType?: 'in' | 'out';
+    punchType?: string;
+    punchNumber?: number;
     punchTime?: string;
+    punchTimeDisplay?: string;
+    todayPunches?: TodayPunchItem[];
+    shift?: {
+        name: string;
+        inTime: string;
+        outTime: string;
+    };
+    late?: boolean;
+    earlyLeave?: boolean;
+    alreadyCompleted?: boolean;
     attendanceId?: string;
     confidence?: number;
     rawSimilarity?: number;
@@ -199,7 +214,7 @@ export declare class FaceRecognitionService {
      */
     static matchFace(companyId: string, faceImage: string | Buffer): Promise<FaceMatchOutput>;
     /**
-     * Match face and automatically record attendance punch in HRMS
+     * Match face and automatically record attendance punch in HRMS with 4-punch automatic workflow
      */
     static matchAndPunch(params: {
         companyId: string;

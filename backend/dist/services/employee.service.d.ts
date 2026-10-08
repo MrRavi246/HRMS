@@ -177,6 +177,9 @@ export declare class EmployeeService {
             updatedAt: Date;
             employeeId: string;
             punchIn: string | null;
+            lunchOut: string | null;
+            lunchIn: string | null;
+            lunchMinutes: number | null;
             punchOut: string | null;
             workingHours: string | null;
             location: string;
