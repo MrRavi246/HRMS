@@ -1,11 +1,115 @@
 import { SocketService } from './socket.service.js';
 import { prisma } from '../config/prisma.js';
+import { AuthenticatedUser } from '../middleware/auth.middleware.js';
+import {
+  normalizeRole,
+  isAssignmentAllowed,
+  isStatusTransitionAllowed,
+  TASK_STATUS_FLOW,
+  TaskStatus,
+} from '../middleware/taskRbac.middleware.js';
+import crypto from 'crypto';
+
+export interface TaskFilterOptions {
+  role?: string;
+  employeeId?: string;
+  department?: string;
+  status?: string;
+  priority?: string;
+  search?: string;
+  assignedToMe?: boolean;
+}
 
 export class TaskService {
-  static async getTasks(companyId: string, employeeId?: string) {
-    const where: any = { companyId };
-    if (employeeId) {
-      where.assignedToId = employeeId;
+  /**
+   * Helper to format task data for client consumption
+   */
+  private static formatTask(t: any) {
+    const comments = Array.isArray(t.comments) ? t.comments : [];
+    const attachments = Array.isArray(t.attachments) ? t.attachments : [];
+    const status: TaskStatus = (t.status || 'todo') as TaskStatus;
+    const isCompleted = status === 'completed' || status === 'closed' || t.completed || t.progress === 100;
+
+    return {
+      id: t.id,
+      title: t.title,
+      description: t.description || '',
+      status: status,
+      priority: t.priority || 'medium',
+      deadline: t.deadline ? t.deadline.toISOString() : (t.dueDate ? t.dueDate.toISOString() : null),
+      dueDate: t.dueDate ? t.dueDate.toISOString().split('T')[0] : (t.deadline ? t.deadline.toISOString().split('T')[0] : null),
+      assignedTo: t.assignedTo?.user?.name || t.assignedTo?.name || 'Assignee',
+      assignedToId: t.assignedToId,
+      assignedBy: t.assignedBy?.name || t.createdBy?.name || 'Leadership',
+      assignedById: t.assignedById || t.createdById,
+      department: t.department || t.assignedTo?.department || 'Operations',
+      attachments,
+      comments,
+      progress: isCompleted ? 100 : (t.progress || 0),
+      completed: isCompleted,
+      isDeleted: !!t.isDeleted,
+      taskType: t.taskType || 'task',
+      subtasks: Array.isArray(t.subtasks)
+        ? t.subtasks.map((s: any) => ({
+            id: s.id,
+            title: s.title,
+            done: isCompleted ? true : !!s.done,
+          }))
+        : [],
+      createdAt: t.createdAt ? t.createdAt.toISOString() : new Date().toISOString(),
+      updatedAt: t.updatedAt ? t.updatedAt.toISOString() : new Date().toISOString(),
+    };
+  }
+
+  /**
+   * List tasks with filters and role visibility
+   */
+  static async getTasks(
+    companyId: string,
+    currentUser: AuthenticatedUser,
+    filters: TaskFilterOptions = {}
+  ) {
+    const userRoleNorm = normalizeRole(currentUser.role);
+    const where: any = {
+      companyId,
+      isDeleted: false,
+    };
+
+    // Filter by assigned to me
+    if (filters.assignedToMe) {
+      const empId = currentUser.employee?.id;
+      if (empId) {
+        where.assignedToId = empId;
+      } else {
+        where.OR = [
+          { assignedToId: currentUser.id },
+          { createdById: currentUser.id },
+        ];
+      }
+    } else if (filters.employeeId) {
+      where.assignedToId = filters.employeeId;
+    }
+
+    // Filter by department
+    if (filters.department && filters.department !== 'all') {
+      where.department = filters.department;
+    }
+
+    // Filter by status
+    if (filters.status && filters.status !== 'all') {
+      where.status = filters.status;
+    }
+
+    // Filter by priority
+    if (filters.priority && filters.priority !== 'all') {
+      where.priority = filters.priority;
+    }
+
+    // Search by title
+    if (filters.search && filters.search.trim()) {
+      where.title = {
+        contains: filters.search.trim(),
+      };
     }
 
     const tasks = await prisma.task.findMany({
@@ -19,52 +123,118 @@ export class TaskService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return tasks.map((t) => {
-      const isApproved = (t as any).reviewStatus === 'approved';
-      const isDone = t.completed || t.progress === 100 || isApproved;
-      return {
-        id: t.id,
-        title: t.title,
-        description: t.description || '',
-        priority: t.priority,
-        dueDate: t.dueDate ? t.dueDate.toISOString().split('T')[0] : '2026-09-30',
-        progress: isDone ? 100 : t.progress,
-        completed: isDone,
-        assignedTo: t.assignedTo?.user?.name || 'Me',
-        taskType: t.taskType,
-        reviewStatus: (t as any).reviewStatus || 'none',
-        subtasks: t.subtasks.map((s) => ({
-          id: s.id,
-          title: s.title,
-          done: isDone ? true : s.done,
-        })),
-      };
-    });
+    return tasks.map((t) => this.formatTask(t));
   }
 
+  /**
+   * Get single task by ID
+   */
+  static async getTaskById(companyId: string, taskId: string) {
+    const task = await prisma.task.findFirst({
+      where: {
+        id: taskId,
+        companyId,
+        isDeleted: false,
+      },
+      include: {
+        subtasks: true,
+        assignedTo: {
+          include: { user: true },
+        },
+      },
+    });
+
+    if (!task) return null;
+    return this.formatTask(task);
+  }
+
+  /**
+   * Create task with role and assignment validation
+   */
   static async createTask(
     companyId: string,
-    creatorId: string,
+    creatorUser: AuthenticatedUser,
     payload: {
       title: string;
       description?: string;
-      priority: string;
+      priority?: string;
+      deadline?: string;
       dueDate?: string;
-      assignedToId: string;
-      taskType?: string;
+      assignedTo: string; // Employee or User ID
+      attachments?: string[];
       subtasks?: string[];
     }
   ) {
+    const creatorRoleNorm = normalizeRole(creatorUser.role);
+    const creatorDept = creatorUser.employee?.department;
+
+    if (creatorRoleNorm === 'employee') {
+      throw new Error('Employees are not permitted to create or assign tasks.');
+    }
+
+    // Resolve assignee employee record
+    const targetIdentifier = payload.assignedTo;
+    let targetEmployee = await prisma.employee.findFirst({
+      where: {
+        companyId,
+        OR: [
+          { id: targetIdentifier },
+          { userId: targetIdentifier },
+          { employeeCode: targetIdentifier },
+        ],
+      },
+      include: { user: { include: { role: true } } },
+    });
+
+    if (!targetEmployee) {
+      // Look up in users if not direct employee record
+      const targetUser = await prisma.user.findFirst({
+        where: { id: targetIdentifier, companyId },
+        include: { role: true, employee: true },
+      });
+      if (targetUser && targetUser.employee) {
+        targetEmployee = { ...targetUser.employee, user: targetUser } as any;
+      }
+    }
+
+    if (!targetEmployee) {
+      throw new Error('Assignee employee not found.');
+    }
+
+    const targetRoleName = targetEmployee.user?.role?.name || (targetEmployee.user as any)?.role || 'employee';
+    const targetRoleNorm = normalizeRole(targetRoleName);
+    const targetDept = targetEmployee.department;
+
+    // Check assignment permission hierarchy
+    const validation = isAssignmentAllowed(
+      creatorRoleNorm,
+      creatorDept,
+      targetRoleNorm,
+      targetDept
+    );
+
+    if (!validation.allowed) {
+      throw new Error(validation.reason || 'Assignment forbidden by role hierarchy.');
+    }
+
+    const deadlineDate = payload.deadline ? new Date(payload.deadline) : payload.dueDate ? new Date(payload.dueDate) : null;
+
     const task = await prisma.task.create({
       data: {
         companyId,
-        title: payload.title,
-        description: payload.description || '',
-        priority: payload.priority,
-        dueDate: payload.dueDate ? new Date(payload.dueDate) : null,
-        assignedToId: payload.assignedToId,
-        createdById: creatorId,
-        taskType: payload.taskType || 'task',
+        title: payload.title.trim(),
+        description: payload.description?.trim() || '',
+        status: 'todo',
+        priority: payload.priority || 'medium',
+        deadline: deadlineDate,
+        dueDate: deadlineDate,
+        assignedToId: targetEmployee.id,
+        assignedById: creatorUser.id,
+        createdById: creatorUser.id,
+        department: targetDept || 'General',
+        attachments: payload.attachments || [],
+        comments: [],
+        isDeleted: false,
         subtasks: {
           create: (payload.subtasks || []).map((st) => ({
             title: st,
@@ -72,61 +242,359 @@ export class TaskService {
           })),
         },
       },
-      include: { subtasks: true },
+      include: {
+        subtasks: true,
+        assignedTo: {
+          include: { user: true },
+        },
+      },
     });
 
+    // Notify assigned user (in app, socket, and console)
+    console.log(`[TaskNotification] Task "${task.title}" assigned to ${targetEmployee.user?.name || targetEmployee.id} by ${creatorUser.name}`);
     SocketService.emitTaskCreated(companyId, task);
-    return task;
+
+    return this.formatTask(task);
   }
 
-  static async toggleTaskCompletion(companyId: string, taskId: string) {
-    const task = await prisma.task.findFirst({
-      where: { id: taskId, companyId },
+  /**
+   * Update task (role-validated)
+   */
+  static async updateTask(
+    companyId: string,
+    taskId: string,
+    user: AuthenticatedUser,
+    payload: {
+      title?: string;
+      description?: string;
+      priority?: string;
+      deadline?: string;
+      assignedTo?: string;
+      attachments?: string[];
+    }
+  ) {
+    const existing = await prisma.task.findFirst({
+      where: { id: taskId, companyId, isDeleted: false },
+      include: { assignedTo: { include: { user: true } } },
     });
-    if (!task) {
+
+    if (!existing) {
       throw new Error('TASK_NOT_FOUND');
     }
 
+    const userRoleNorm = normalizeRole(user.role);
+    const isCreator = existing.createdById === user.id || existing.assignedById === user.id;
+
+    if (userRoleNorm === 'employee') {
+      throw new Error('Employees are not permitted to edit tasks.');
+    }
+
+    if (userRoleNorm !== 'super_admin' && !isCreator) {
+      throw new Error('Only the task creator or a Super Admin can edit this task.');
+    }
+
+    const dataToUpdate: any = {};
+    if (payload.title) dataToUpdate.title = payload.title.trim();
+    if (payload.description !== undefined) dataToUpdate.description = payload.description.trim();
+    if (payload.priority) dataToUpdate.priority = payload.priority;
+    if (payload.deadline) {
+      const d = new Date(payload.deadline);
+      dataToUpdate.deadline = d;
+      dataToUpdate.dueDate = d;
+    }
+    if (payload.attachments) dataToUpdate.attachments = payload.attachments;
+
+    // Handle assignee change if provided
+    if (payload.assignedTo && payload.assignedTo !== existing.assignedToId) {
+      const targetEmp = await prisma.employee.findFirst({
+        where: {
+          companyId,
+          OR: [{ id: payload.assignedTo }, { userId: payload.assignedTo }],
+        },
+        include: { user: { include: { role: true } } },
+      });
+
+      if (!targetEmp) throw new Error('New assignee employee not found.');
+
+      const targetRoleNorm = normalizeRole(targetEmp.user?.role?.name || (targetEmp.user as any)?.role);
+      const validation = isAssignmentAllowed(
+        userRoleNorm,
+        user.employee?.department,
+        targetRoleNorm,
+        targetEmp.department
+      );
+
+      if (!validation.allowed) {
+        throw new Error(validation.reason || 'Assignment forbidden by role hierarchy.');
+      }
+
+      dataToUpdate.assignedToId = targetEmp.id;
+      dataToUpdate.department = targetEmp.department;
+    }
+
+    const updated = await prisma.task.update({
+      where: { id: taskId },
+      data: dataToUpdate,
+      include: {
+        subtasks: true,
+        assignedTo: { include: { user: true } },
+      },
+    });
+
+    SocketService.emitTaskStatusChanged(companyId, updated);
+    return this.formatTask(updated);
+  }
+
+  /**
+   * Soft delete task (role-validated)
+   */
+  static async softDeleteTask(companyId: string, taskId: string, user: AuthenticatedUser) {
+    const existing = await prisma.task.findFirst({
+      where: { id: taskId, companyId, isDeleted: false },
+    });
+
+    if (!existing) {
+      throw new Error('TASK_NOT_FOUND');
+    }
+
+    const userRoleNorm = normalizeRole(user.role);
+    const isCreator = existing.createdById === user.id || existing.assignedById === user.id;
+
+    if (userRoleNorm === 'employee') {
+      throw new Error('Employees are not permitted to delete tasks.');
+    }
+
+    if (userRoleNorm !== 'super_admin' && !isCreator) {
+      throw new Error('Only the task creator or a Super Admin can delete this task.');
+    }
+
+    const updated = await prisma.task.update({
+      where: { id: taskId },
+      data: { isDeleted: true },
+    });
+
+    SocketService.emitTaskDeleted(companyId, taskId);
+    return { id: taskId, isDeleted: true };
+  }
+
+  /**
+   * Update status with linear progression and role checks
+   */
+  static async updateStatus(
+    companyId: string,
+    taskId: string,
+    user: AuthenticatedUser,
+    newStatus: string
+  ) {
+    const existing = await prisma.task.findFirst({
+      where: { id: taskId, companyId, isDeleted: false },
+      include: { assignedTo: true },
+    });
+
+    if (!existing) {
+      throw new Error('TASK_NOT_FOUND');
+    }
+
+    const userRoleNorm = normalizeRole(user.role);
+    const isAssignee =
+      existing.assignedToId === user.employee?.id ||
+      existing.assignedToId === user.id ||
+      existing.assignedTo?.userId === user.id;
+
+    const currentStatus = (existing.status || 'todo') as string;
+
+    const validation = isStatusTransitionAllowed(
+      userRoleNorm,
+      isAssignee,
+      currentStatus,
+      newStatus
+    );
+
+    if (!validation.allowed) {
+      throw new Error(validation.reason || 'Status update not permitted.');
+    }
+
+    const isDone = newStatus === 'completed' || newStatus === 'closed';
+    const progress = isDone ? 100 : newStatus === 'under_review' ? 75 : newStatus === 'in_progress' ? 50 : 0;
+
+    const updated = await prisma.task.update({
+      where: { id: taskId },
+      data: {
+        status: newStatus,
+        completed: isDone,
+        progress,
+      },
+      include: {
+        subtasks: true,
+        assignedTo: { include: { user: true } },
+      },
+    });
+
+    SocketService.emitTaskStatusChanged(companyId, updated);
+    return this.formatTask(updated);
+  }
+
+  /**
+   * Add comment to task
+   */
+  static async addComment(
+    companyId: string,
+    taskId: string,
+    user: AuthenticatedUser,
+    message: string
+  ) {
+    if (!message || !message.trim()) {
+      throw new Error('Comment message is required.');
+    }
+
+    const existing = await prisma.task.findFirst({
+      where: { id: taskId, companyId, isDeleted: false },
+      include: { assignedTo: true },
+    });
+
+    if (!existing) throw new Error('TASK_NOT_FOUND');
+
+    const userRoleNorm = normalizeRole(user.role);
+    const isAssignee =
+      existing.assignedToId === user.employee?.id ||
+      existing.assignedToId === user.id ||
+      existing.assignedTo?.userId === user.id;
+
+    if (userRoleNorm === 'employee' && !isAssignee) {
+      throw new Error('Employees can only add comments on tasks assigned to them.');
+    }
+
+    const currentComments = Array.isArray(existing.comments) ? existing.comments : [];
+    const newComment = {
+      id: crypto.randomUUID(),
+      userId: user.id,
+      userName: user.name || 'User',
+      userAvatar: user.avatar || '',
+      message: message.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    const updatedComments = [...currentComments, newComment];
+
+    const updated = await prisma.task.update({
+      where: { id: taskId },
+      data: { comments: updatedComments },
+      include: {
+        subtasks: true,
+        assignedTo: { include: { user: true } },
+      },
+    });
+
+    SocketService.emitTaskStatusChanged(companyId, updated);
+    return {
+      comment: newComment,
+      comments: updatedComments,
+    };
+  }
+
+  /**
+   * Add file attachment URLs
+   */
+  static async addAttachments(
+    companyId: string,
+    taskId: string,
+    user: AuthenticatedUser,
+    fileUrls: string[]
+  ) {
+    if (!fileUrls || fileUrls.length === 0) {
+      throw new Error('No attachment files provided.');
+    }
+
+    const existing = await prisma.task.findFirst({
+      where: { id: taskId, companyId, isDeleted: false },
+      include: { assignedTo: true },
+    });
+
+    if (!existing) throw new Error('TASK_NOT_FOUND');
+
+    const userRoleNorm = normalizeRole(user.role);
+    const isAssignee =
+      existing.assignedToId === user.employee?.id ||
+      existing.assignedToId === user.id ||
+      existing.assignedTo?.userId === user.id;
+
+    if (userRoleNorm === 'employee' && !isAssignee) {
+      throw new Error('Employees can only attach files on tasks assigned to them.');
+    }
+
+    const currentAttachments = Array.isArray(existing.attachments) ? (existing.attachments as string[]) : [];
+    const updatedAttachments = Array.from(new Set([...currentAttachments, ...fileUrls]));
+
+    const updated = await prisma.task.update({
+      where: { id: taskId },
+      data: { attachments: updatedAttachments },
+      include: {
+        subtasks: true,
+        assignedTo: { include: { user: true } },
+      },
+    });
+
+    SocketService.emitTaskStatusChanged(companyId, updated);
+    return {
+      attachments: updatedAttachments,
+    };
+  }
+
+  /**
+   * Backward compatibility for toggle task completion
+   */
+  static async toggleTaskCompletion(companyId: string, taskId: string) {
+    const task = await prisma.task.findFirst({
+      where: { id: taskId, companyId, isDeleted: false },
+    });
+    if (!task) throw new Error('TASK_NOT_FOUND');
+
     const nextCompleted = !task.completed;
+    const nextStatus = nextCompleted ? 'completed' : 'todo';
+
     const updated = await prisma.task.update({
       where: { id: taskId },
       data: {
         completed: nextCompleted,
+        status: nextStatus,
         progress: nextCompleted ? 100 : 0,
+      },
+      include: {
+        subtasks: true,
+        assignedTo: { include: { user: true } },
       },
     });
 
-    await prisma.subtask.updateMany({
-      where: { taskId },
-      data: { done: nextCompleted },
-    }).catch(() => {});
-
     SocketService.emitTaskStatusChanged(companyId, updated);
-    return updated;
+    return this.formatTask(updated);
   }
 
+  /**
+   * Backward compatibility for review status
+   */
   static async updateReviewStatus(companyId: string, taskId: string, status: 'approved' | 'changes_requested') {
     const isApproved = status === 'approved';
     const updated = await prisma.task.update({
       where: { id: taskId },
       data: {
         reviewStatus: status,
+        status: isApproved ? 'completed' : 'in_progress',
         completed: isApproved,
         progress: isApproved ? 100 : 75,
       },
+      include: {
+        subtasks: true,
+        assignedTo: { include: { user: true } },
+      },
     });
 
-    if (isApproved) {
-      await prisma.subtask.updateMany({
-        where: { taskId },
-        data: { done: true },
-      }).catch(() => {});
-    }
-
     SocketService.emitTaskReviewDecided(companyId, updated);
-    return updated;
+    return this.formatTask(updated);
   }
 
+  /**
+   * Backward compatibility for subtasks toggle
+   */
   static async toggleSubtask(companyId: string, subtaskId: string) {
     const subtask = await prisma.subtask.findUnique({
       where: { id: subtaskId },
@@ -144,60 +612,18 @@ export class TaskService {
     if (allSubtasks.length > 0) {
       const doneCount = allSubtasks.filter((s) => s.done).length;
       const progress = Math.round((doneCount / allSubtasks.length) * 100);
+      const isAllDone = progress === 100;
       await prisma.task.update({
         where: { id: subtask.taskId },
         data: {
           progress,
-          completed: progress === 100,
+          completed: isAllDone,
+          status: isAllDone ? 'completed' : 'in_progress',
         },
       });
     }
 
     SocketService.emitSubtaskToggled(companyId, updated);
     return updated;
-  }
-
-  static async deleteTask(companyId: string, taskId: string) {
-    const task = await prisma.task.findFirst({
-      where: { id: taskId, companyId },
-    });
-    if (!task) {
-      return null;
-    }
-
-    await prisma.subtask.deleteMany({
-      where: { taskId },
-    }).catch(() => {});
-
-    await prisma.task.delete({
-      where: { id: taskId },
-    });
-
-    SocketService.emitTaskDeleted(companyId, taskId);
-    return taskId;
-  }
-
-  static async bulkDeleteTasks(companyId: string, taskIds: string[]) {
-    if (!taskIds || taskIds.length === 0) return [];
-
-    const existing = await prisma.task.findMany({
-      where: { id: { in: taskIds }, companyId },
-      select: { id: true },
-    });
-    const idsToDelete = existing.map((t) => t.id);
-    if (idsToDelete.length === 0) return [];
-
-    await prisma.subtask.deleteMany({
-      where: { taskId: { in: idsToDelete } },
-    }).catch(() => {});
-
-    await prisma.task.deleteMany({
-      where: { id: { in: idsToDelete }, companyId },
-    });
-
-    for (const id of idsToDelete) {
-      SocketService.emitTaskDeleted(companyId, id);
-    }
-    return idsToDelete;
   }
 }

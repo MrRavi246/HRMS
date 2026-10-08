@@ -128,17 +128,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         onClose();
       },
     },
-    {
-      id: 'action-task',
-      title: 'Create Sprint Deliverable',
-      subtitle: 'Assign new task with review sign-off',
-      icon: CheckSquare,
-      category: 'Actions',
-      action: () => {
-        setModalState((prev) => ({ ...prev, createTask: true }));
-        onClose();
-      },
-    },
+    ...(activeRole !== 'employee'
+      ? [
+          {
+            id: 'action-task',
+            title: 'Create Sprint Deliverable',
+            subtitle: 'Assign new task with review sign-off',
+            icon: CheckSquare,
+            category: 'Actions' as const,
+            action: () => {
+              setModalState((prev) => ({ ...prev, createTask: true }));
+              onClose();
+            },
+          },
+        ]
+      : []),
   ];
 
   // Employee matching

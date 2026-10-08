@@ -22770,12 +22770,17 @@ export namespace Prisma {
     companyId: string | null
     title: string | null
     description: string | null
+    status: string | null
     priority: string | null
     dueDate: Date | null
+    deadline: Date | null
     progress: number | null
     completed: boolean | null
     assignedToId: string | null
+    assignedById: string | null
     createdById: string | null
+    department: string | null
+    isDeleted: boolean | null
     taskType: string | null
     reviewerId: string | null
     reviewStatus: string | null
@@ -22788,12 +22793,17 @@ export namespace Prisma {
     companyId: string | null
     title: string | null
     description: string | null
+    status: string | null
     priority: string | null
     dueDate: Date | null
+    deadline: Date | null
     progress: number | null
     completed: boolean | null
     assignedToId: string | null
+    assignedById: string | null
     createdById: string | null
+    department: string | null
+    isDeleted: boolean | null
     taskType: string | null
     reviewerId: string | null
     reviewStatus: string | null
@@ -22806,12 +22816,19 @@ export namespace Prisma {
     companyId: number
     title: number
     description: number
+    status: number
     priority: number
     dueDate: number
+    deadline: number
     progress: number
     completed: number
     assignedToId: number
+    assignedById: number
     createdById: number
+    department: number
+    attachments: number
+    comments: number
+    isDeleted: number
     taskType: number
     reviewerId: number
     reviewStatus: number
@@ -22834,12 +22851,17 @@ export namespace Prisma {
     companyId?: true
     title?: true
     description?: true
+    status?: true
     priority?: true
     dueDate?: true
+    deadline?: true
     progress?: true
     completed?: true
     assignedToId?: true
+    assignedById?: true
     createdById?: true
+    department?: true
+    isDeleted?: true
     taskType?: true
     reviewerId?: true
     reviewStatus?: true
@@ -22852,12 +22874,17 @@ export namespace Prisma {
     companyId?: true
     title?: true
     description?: true
+    status?: true
     priority?: true
     dueDate?: true
+    deadline?: true
     progress?: true
     completed?: true
     assignedToId?: true
+    assignedById?: true
     createdById?: true
+    department?: true
+    isDeleted?: true
     taskType?: true
     reviewerId?: true
     reviewStatus?: true
@@ -22870,12 +22897,19 @@ export namespace Prisma {
     companyId?: true
     title?: true
     description?: true
+    status?: true
     priority?: true
     dueDate?: true
+    deadline?: true
     progress?: true
     completed?: true
     assignedToId?: true
+    assignedById?: true
     createdById?: true
+    department?: true
+    attachments?: true
+    comments?: true
+    isDeleted?: true
     taskType?: true
     reviewerId?: true
     reviewStatus?: true
@@ -22975,12 +23009,19 @@ export namespace Prisma {
     companyId: string
     title: string
     description: string | null
+    status: string
     priority: string
     dueDate: Date | null
+    deadline: Date | null
     progress: number
     completed: boolean
     assignedToId: string
+    assignedById: string | null
     createdById: string | null
+    department: string | null
+    attachments: JsonValue | null
+    comments: JsonValue | null
+    isDeleted: boolean
     taskType: string
     reviewerId: string | null
     reviewStatus: string
@@ -23012,12 +23053,19 @@ export namespace Prisma {
     companyId?: boolean
     title?: boolean
     description?: boolean
+    status?: boolean
     priority?: boolean
     dueDate?: boolean
+    deadline?: boolean
     progress?: boolean
     completed?: boolean
     assignedToId?: boolean
+    assignedById?: boolean
     createdById?: boolean
+    department?: boolean
+    attachments?: boolean
+    comments?: boolean
+    isDeleted?: boolean
     taskType?: boolean
     reviewerId?: boolean
     reviewStatus?: boolean
@@ -23035,12 +23083,19 @@ export namespace Prisma {
     companyId?: boolean
     title?: boolean
     description?: boolean
+    status?: boolean
     priority?: boolean
     dueDate?: boolean
+    deadline?: boolean
     progress?: boolean
     completed?: boolean
     assignedToId?: boolean
+    assignedById?: boolean
     createdById?: boolean
+    department?: boolean
+    attachments?: boolean
+    comments?: boolean
+    isDeleted?: boolean
     taskType?: boolean
     reviewerId?: boolean
     reviewStatus?: boolean
@@ -23067,12 +23122,19 @@ export namespace Prisma {
       companyId: string
       title: string
       description: string | null
+      status: string
       priority: string
       dueDate: Date | null
+      deadline: Date | null
       progress: number
       completed: boolean
       assignedToId: string
+      assignedById: string | null
       createdById: string | null
+      department: string | null
+      attachments: Prisma.JsonValue | null
+      comments: Prisma.JsonValue | null
+      isDeleted: boolean
       taskType: string
       reviewerId: string | null
       reviewStatus: string
@@ -23454,12 +23516,19 @@ export namespace Prisma {
     readonly companyId: FieldRef<"Task", 'String'>
     readonly title: FieldRef<"Task", 'String'>
     readonly description: FieldRef<"Task", 'String'>
+    readonly status: FieldRef<"Task", 'String'>
     readonly priority: FieldRef<"Task", 'String'>
     readonly dueDate: FieldRef<"Task", 'DateTime'>
+    readonly deadline: FieldRef<"Task", 'DateTime'>
     readonly progress: FieldRef<"Task", 'Int'>
     readonly completed: FieldRef<"Task", 'Boolean'>
     readonly assignedToId: FieldRef<"Task", 'String'>
+    readonly assignedById: FieldRef<"Task", 'String'>
     readonly createdById: FieldRef<"Task", 'String'>
+    readonly department: FieldRef<"Task", 'String'>
+    readonly attachments: FieldRef<"Task", 'Json'>
+    readonly comments: FieldRef<"Task", 'Json'>
+    readonly isDeleted: FieldRef<"Task", 'Boolean'>
     readonly taskType: FieldRef<"Task", 'String'>
     readonly reviewerId: FieldRef<"Task", 'String'>
     readonly reviewStatus: FieldRef<"Task", 'String'>
@@ -45295,12 +45364,19 @@ export namespace Prisma {
     companyId: 'companyId',
     title: 'title',
     description: 'description',
+    status: 'status',
     priority: 'priority',
     dueDate: 'dueDate',
+    deadline: 'deadline',
     progress: 'progress',
     completed: 'completed',
     assignedToId: 'assignedToId',
+    assignedById: 'assignedById',
     createdById: 'createdById',
+    department: 'department',
+    attachments: 'attachments',
+    comments: 'comments',
+    isDeleted: 'isDeleted',
     taskType: 'taskType',
     reviewerId: 'reviewerId',
     reviewStatus: 'reviewStatus',
@@ -47862,12 +47938,19 @@ export namespace Prisma {
     companyId?: StringFilter<"Task"> | string
     title?: StringFilter<"Task"> | string
     description?: StringNullableFilter<"Task"> | string | null
+    status?: StringFilter<"Task"> | string
     priority?: StringFilter<"Task"> | string
     dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    deadline?: DateTimeNullableFilter<"Task"> | Date | string | null
     progress?: IntFilter<"Task"> | number
     completed?: BoolFilter<"Task"> | boolean
     assignedToId?: StringFilter<"Task"> | string
+    assignedById?: StringNullableFilter<"Task"> | string | null
     createdById?: StringNullableFilter<"Task"> | string | null
+    department?: StringNullableFilter<"Task"> | string | null
+    attachments?: JsonNullableFilter<"Task">
+    comments?: JsonNullableFilter<"Task">
+    isDeleted?: BoolFilter<"Task"> | boolean
     taskType?: StringFilter<"Task"> | string
     reviewerId?: StringNullableFilter<"Task"> | string | null
     reviewStatus?: StringFilter<"Task"> | string
@@ -47883,12 +47966,19 @@ export namespace Prisma {
     companyId?: SortOrder
     title?: SortOrder
     description?: SortOrderInput | SortOrder
+    status?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrderInput | SortOrder
+    deadline?: SortOrderInput | SortOrder
     progress?: SortOrder
     completed?: SortOrder
     assignedToId?: SortOrder
+    assignedById?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
+    department?: SortOrderInput | SortOrder
+    attachments?: SortOrderInput | SortOrder
+    comments?: SortOrderInput | SortOrder
+    isDeleted?: SortOrder
     taskType?: SortOrder
     reviewerId?: SortOrderInput | SortOrder
     reviewStatus?: SortOrder
@@ -47907,12 +47997,19 @@ export namespace Prisma {
     companyId?: StringFilter<"Task"> | string
     title?: StringFilter<"Task"> | string
     description?: StringNullableFilter<"Task"> | string | null
+    status?: StringFilter<"Task"> | string
     priority?: StringFilter<"Task"> | string
     dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    deadline?: DateTimeNullableFilter<"Task"> | Date | string | null
     progress?: IntFilter<"Task"> | number
     completed?: BoolFilter<"Task"> | boolean
     assignedToId?: StringFilter<"Task"> | string
+    assignedById?: StringNullableFilter<"Task"> | string | null
     createdById?: StringNullableFilter<"Task"> | string | null
+    department?: StringNullableFilter<"Task"> | string | null
+    attachments?: JsonNullableFilter<"Task">
+    comments?: JsonNullableFilter<"Task">
+    isDeleted?: BoolFilter<"Task"> | boolean
     taskType?: StringFilter<"Task"> | string
     reviewerId?: StringNullableFilter<"Task"> | string | null
     reviewStatus?: StringFilter<"Task"> | string
@@ -47928,12 +48025,19 @@ export namespace Prisma {
     companyId?: SortOrder
     title?: SortOrder
     description?: SortOrderInput | SortOrder
+    status?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrderInput | SortOrder
+    deadline?: SortOrderInput | SortOrder
     progress?: SortOrder
     completed?: SortOrder
     assignedToId?: SortOrder
+    assignedById?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
+    department?: SortOrderInput | SortOrder
+    attachments?: SortOrderInput | SortOrder
+    comments?: SortOrderInput | SortOrder
+    isDeleted?: SortOrder
     taskType?: SortOrder
     reviewerId?: SortOrderInput | SortOrder
     reviewStatus?: SortOrder
@@ -47954,12 +48058,19 @@ export namespace Prisma {
     companyId?: StringWithAggregatesFilter<"Task"> | string
     title?: StringWithAggregatesFilter<"Task"> | string
     description?: StringNullableWithAggregatesFilter<"Task"> | string | null
+    status?: StringWithAggregatesFilter<"Task"> | string
     priority?: StringWithAggregatesFilter<"Task"> | string
     dueDate?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+    deadline?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
     progress?: IntWithAggregatesFilter<"Task"> | number
     completed?: BoolWithAggregatesFilter<"Task"> | boolean
     assignedToId?: StringWithAggregatesFilter<"Task"> | string
+    assignedById?: StringNullableWithAggregatesFilter<"Task"> | string | null
     createdById?: StringNullableWithAggregatesFilter<"Task"> | string | null
+    department?: StringNullableWithAggregatesFilter<"Task"> | string | null
+    attachments?: JsonNullableWithAggregatesFilter<"Task">
+    comments?: JsonNullableWithAggregatesFilter<"Task">
+    isDeleted?: BoolWithAggregatesFilter<"Task"> | boolean
     taskType?: StringWithAggregatesFilter<"Task"> | string
     reviewerId?: StringNullableWithAggregatesFilter<"Task"> | string | null
     reviewStatus?: StringWithAggregatesFilter<"Task"> | string
@@ -52718,11 +52829,18 @@ export namespace Prisma {
     id?: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -52738,12 +52856,19 @@ export namespace Prisma {
     companyId: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
     assignedToId: string
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -52756,11 +52881,18 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -52776,12 +52908,19 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
     assignedToId?: StringFieldUpdateOperationsInput | string
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -52795,12 +52934,19 @@ export namespace Prisma {
     companyId: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
     assignedToId: string
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -52812,11 +52958,18 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -52829,12 +52982,19 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
     assignedToId?: StringFieldUpdateOperationsInput | string
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -57461,12 +57621,19 @@ export namespace Prisma {
     companyId?: SortOrder
     title?: SortOrder
     description?: SortOrder
+    status?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrder
+    deadline?: SortOrder
     progress?: SortOrder
     completed?: SortOrder
     assignedToId?: SortOrder
+    assignedById?: SortOrder
     createdById?: SortOrder
+    department?: SortOrder
+    attachments?: SortOrder
+    comments?: SortOrder
+    isDeleted?: SortOrder
     taskType?: SortOrder
     reviewerId?: SortOrder
     reviewStatus?: SortOrder
@@ -57483,12 +57650,17 @@ export namespace Prisma {
     companyId?: SortOrder
     title?: SortOrder
     description?: SortOrder
+    status?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrder
+    deadline?: SortOrder
     progress?: SortOrder
     completed?: SortOrder
     assignedToId?: SortOrder
+    assignedById?: SortOrder
     createdById?: SortOrder
+    department?: SortOrder
+    isDeleted?: SortOrder
     taskType?: SortOrder
     reviewerId?: SortOrder
     reviewStatus?: SortOrder
@@ -57501,12 +57673,17 @@ export namespace Prisma {
     companyId?: SortOrder
     title?: SortOrder
     description?: SortOrder
+    status?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrder
+    deadline?: SortOrder
     progress?: SortOrder
     completed?: SortOrder
     assignedToId?: SortOrder
+    assignedById?: SortOrder
     createdById?: SortOrder
+    department?: SortOrder
+    isDeleted?: SortOrder
     taskType?: SortOrder
     reviewerId?: SortOrder
     reviewStatus?: SortOrder
@@ -63636,11 +63813,18 @@ export namespace Prisma {
     id?: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -63654,12 +63838,19 @@ export namespace Prisma {
     id?: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
     assignedToId: string
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -64988,12 +65179,19 @@ export namespace Prisma {
     companyId?: StringFilter<"Task"> | string
     title?: StringFilter<"Task"> | string
     description?: StringNullableFilter<"Task"> | string | null
+    status?: StringFilter<"Task"> | string
     priority?: StringFilter<"Task"> | string
     dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    deadline?: DateTimeNullableFilter<"Task"> | Date | string | null
     progress?: IntFilter<"Task"> | number
     completed?: BoolFilter<"Task"> | boolean
     assignedToId?: StringFilter<"Task"> | string
+    assignedById?: StringNullableFilter<"Task"> | string | null
     createdById?: StringNullableFilter<"Task"> | string | null
+    department?: StringNullableFilter<"Task"> | string | null
+    attachments?: JsonNullableFilter<"Task">
+    comments?: JsonNullableFilter<"Task">
+    isDeleted?: BoolFilter<"Task"> | boolean
     taskType?: StringFilter<"Task"> | string
     reviewerId?: StringNullableFilter<"Task"> | string | null
     reviewStatus?: StringFilter<"Task"> | string
@@ -67314,11 +67512,18 @@ export namespace Prisma {
     id?: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -67333,11 +67538,18 @@ export namespace Prisma {
     companyId: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -73221,11 +73433,18 @@ export namespace Prisma {
     id?: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -73240,12 +73459,19 @@ export namespace Prisma {
     companyId: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
     assignedToId: string
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -73273,11 +73499,18 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -73292,12 +73525,19 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
     assignedToId?: StringFieldUpdateOperationsInput | string
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -79709,12 +79949,19 @@ export namespace Prisma {
     id?: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
     assignedToId: string
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -80722,11 +80969,18 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -80740,12 +80994,19 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
     assignedToId?: StringFieldUpdateOperationsInput | string
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -80758,12 +81019,19 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
     assignedToId?: StringFieldUpdateOperationsInput | string
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -82272,11 +82540,18 @@ export namespace Prisma {
     companyId: string
     title: string
     description?: string | null
+    status?: string
     priority?: string
     dueDate?: Date | string | null
+    deadline?: Date | string | null
     progress?: number
     completed?: boolean
+    assignedById?: string | null
     createdById?: string | null
+    department?: string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: boolean
     taskType?: string
     reviewerId?: string | null
     reviewStatus?: string
@@ -82733,11 +83008,18 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -82752,11 +83034,18 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string
@@ -82770,11 +83059,18 @@ export namespace Prisma {
     companyId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deadline?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     progress?: IntFieldUpdateOperationsInput | number
     completed?: BoolFieldUpdateOperationsInput | boolean
+    assignedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    attachments?: NullableJsonNullValueInput | InputJsonValue
+    comments?: NullableJsonNullValueInput | InputJsonValue
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     taskType?: StringFieldUpdateOperationsInput | string
     reviewerId?: NullableStringFieldUpdateOperationsInput | string | null
     reviewStatus?: StringFieldUpdateOperationsInput | string

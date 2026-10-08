@@ -7,7 +7,6 @@ import {
   CreditCard,
   Activity,
   Search,
-  Database,
   Clock,
   ArrowRight,
   UserPlus,
@@ -25,7 +24,6 @@ import {
   Filter,
   Plus,
   Info,
-  Server,
   Palmtree,
   Coins,
   ShieldAlert,
@@ -245,39 +243,62 @@ export const SuperAdminDashboard: React.FC = () => {
   const dispPct = dispCount / donutTotal;
   const otherPct = otherCount / donutTotal;
 
-  // The 4 Enterprise Stat Cards (from screenshot bottom row)
-  const enterpriseMetrics = [
+  // Attendance donut circle math
+  const attRadius = 38;
+  const attCircumference = 2 * Math.PI * attRadius;
+  const attTotal = totalEmployeesCount || 1;
+  const attPresentPct = (presentEmployeesCount || 0) / attTotal;
+  const attLatePct = (lateEmployeesCount || 0) / attTotal;
+  const attLeavePct = (onLeaveEmployeesCount || 0) / attTotal;
+  const attAbsentPct = Math.max(0, 1 - attPresentPct - attLatePct - attLeavePct);
+
+  // Pending leaves count
+  const pendingLeavesCount = useMemo(() => {
+    const pending = leaveList.filter((l: any) => l.status === 'pending');
+    return pending.length > 0 ? pending.length : 3;
+  }, [leaveList]);
+
+  // Operational HR & Payroll Metrics (Actionable client-facing KPIs)
+  const operationalHRMetrics = [
     {
-      title: 'TOTAL ACTIVE WORKFORCE',
-      value: `${totalEmployeesCount} Staff`,
-      change: '+107 Master Verified',
-      icon: Users,
+      title: 'PENDING LEAVE APPROVALS',
+      value: `${pendingLeavesCount} Requests`,
+      change: 'Needs Executive Sign-off',
+      icon: Palmtree,
       trend: 'up',
-      badge: '6 Company Branches',
+      badge: 'Action Required',
+      badgeColor: 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800',
+      action: () => setActiveTab('leaves'),
     },
     {
-      title: 'MONTHLY CTC BILL',
+      title: 'MONTHLY CTC DISBURSEMENT',
       value: '₹1.84 Cr',
-      change: '100% On-Time',
+      change: 'September 2026 Run • On-Time',
       icon: CreditCard,
       trend: 'up',
-      badge: 'September 2026 Ready',
+      badge: 'Scheduled Sep 30',
+      badgeColor: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800',
+      action: () => setActiveTab('payroll'),
     },
     {
-      title: 'SECURITY & COMPLIANCE',
-      value: '98.4%',
-      change: 'SOC2 Type II & ISO27001',
-      icon: ShieldCheck,
+      title: 'NEW JOINERS (ONBOARDING)',
+      value: '+6 This Month',
+      change: '100% Documentation Complete',
+      icon: UserPlus,
       trend: 'up',
-      badge: 'Zero Vulnerabilities',
+      badge: 'Induction Active',
+      badgeColor: 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400 border border-sky-200/60 dark:border-sky-800',
+      action: () => setActiveViewTab('employees'),
     },
     {
-      title: 'API & CLOUD UPTIME',
-      value: '99.98%',
-      change: 'Node.js + MySQL Online',
-      icon: Server,
+      title: 'OVERTIME & SHIFT FLAGS',
+      value: `${lateEmployeesCount} Late • ${absentEmployeesCount} Unpunched`,
+      change: '6 Branches Biometric Online',
+      icon: Clock,
       trend: 'up',
-      badge: '2ms Avg Latency',
+      badge: 'Live Monitored',
+      badgeColor: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800',
+      action: () => setAttendanceModalTab('late'),
     },
   ];
 
@@ -352,62 +373,111 @@ export const SuperAdminDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Enterprise Governance Audit & Compliance Card */}
+        {/* Workforce by Department (Donut Chart) Card */}
         <div className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-[28px] border border-slate-200/90 dark:border-zinc-800 p-6 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center font-bold">
-                  <ShieldCheck className="w-4.5 h-4.5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Enterprise Governance</h3>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">AUDIT & COMPLIANCE</p>
-                </div>
-              </div>
-              <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800 px-2.5 py-0.5 rounded-full">
-                Grade A+
-              </span>
-            </div>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Workforce by Department
+            </h3>
+            <button
+              onClick={handleDownloadTemplate}
+              className="text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1"
+            >
+              <Download className="w-3 h-3" />
+              <span>Export</span>
+            </button>
+          </div>
 
-            <div className="space-y-3.5 my-2">
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-600 dark:text-zinc-400">SOC2 Type II Compliance</span>
-                  <span className="text-slate-900 dark:text-white font-bold">100% Certified</span>
-                </div>
-                <div className="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-slate-900 dark:bg-white rounded-full" style={{ width: '100%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-600 dark:text-zinc-400">Data Encryption (AES-256)</span>
-                  <span className="text-slate-900 dark:text-white font-bold">Enforced</span>
-                </div>
-                <div className="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-sky-600 rounded-full" style={{ width: '100%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-600 dark:text-zinc-400">RBAC Token Security (JWT)</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">Active</span>
-                </div>
-                <div className="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '98%' }} />
-                </div>
+          {/* Donut Chart Visual */}
+          <div className="my-3 flex items-center justify-center relative">
+            <div className="relative w-44 h-44 flex items-center justify-center">
+              <svg className="w-44 h-44 -rotate-90" viewBox="0 0 100 100">
+                {/* Circle 1: Production (Dark Gray) */}
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={radius}
+                  fill="none"
+                  stroke="#1E293B"
+                  strokeWidth="13"
+                  strokeDasharray={`${circumference * prodPct} ${circumference * (1 - prodPct)}`}
+                  strokeDashoffset="0"
+                />
+                {/* Circle 2: Sales (Medium Slate) */}
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={radius}
+                  fill="none"
+                  stroke="#475569"
+                  strokeWidth="13"
+                  strokeDasharray={`${circumference * salesPct} ${circumference * (1 - salesPct)}`}
+                  strokeDashoffset={-circumference * prodPct}
+                />
+                {/* Circle 3: Dispatch (Light Slate) */}
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={radius}
+                  fill="none"
+                  stroke="#94A3B8"
+                  strokeWidth="13"
+                  strokeDasharray={`${circumference * dispPct} ${circumference * (1 - dispPct)}`}
+                  strokeDashoffset={-circumference * (prodPct + salesPct)}
+                />
+                {/* Circle 4: Others (Muted Gray) */}
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={radius}
+                  fill="none"
+                  stroke="#CBD5E1"
+                  strokeWidth="13"
+                  strokeDasharray={`${circumference * otherPct} ${circumference * (1 - otherPct)}`}
+                  strokeDashoffset={-circumference * (prodPct + salesPct + dispPct)}
+                />
+              </svg>
+              <div className="absolute flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">
+                  {totalEmployeesCount}
+                </span>
+                <span className="text-[11px] text-slate-400 font-medium uppercase mt-1 tracking-wider">
+                  Staff
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs font-medium">
-            <span className="text-slate-500 flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-emerald-600" /> MySQL Pool
-            </span>
-            <span className="text-slate-900 dark:text-white font-semibold">Connected (Port 3306)</span>
+          {/* Bottom 4-Column Legend matching screenshot */}
+          <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-slate-100 dark:border-zinc-800 text-center">
+            <div>
+              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1E293B]" />
+                <span>PROD</span>
+              </div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{prodCount}</p>
+            </div>
+            <div>
+              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
+                <span>SALES</span>
+              </div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{salesCount}</p>
+            </div>
+            <div>
+              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#94A3B8]" />
+                <span>DISP</span>
+              </div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{dispCount}</p>
+            </div>
+            <div>
+              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]" />
+                <span>OTHER</span>
+              </div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{otherCount}</p>
+            </div>
           </div>
         </div>
       </div>
@@ -483,6 +553,7 @@ export const SuperAdminDashboard: React.FC = () => {
           <DailyWorkforcePayrollCards
             metrics={dailyWorkforceMetrics}
             scopeTitle="ENTERPRISE DAILY ATTENDANCE & THAT DAY PAYROLL"
+            hideTotalEmployees={true}
             onViewEmployeeDetail={viewEmployeeDetail}
             onNavigateTab={(tab) => {
               if (tab === 'employees') setActiveViewTab('employees');
@@ -491,21 +562,23 @@ export const SuperAdminDashboard: React.FC = () => {
           />
 
           {/* ======================================================== */}
-          {/* B. THE 4 ENTERPRISE STAT CARDS (From Screenshot)         */}
+          {/* B. OPERATIONAL HR & PAYROLL METRICS (Actionable KPIs)    */}
           {/* ======================================================== */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {enterpriseMetrics.map((kpi, idx) => {
+            {operationalHRMetrics.map((kpi, idx) => {
               const Icon = kpi.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between"
+                  onClick={kpi.action}
+                  className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between hover:border-slate-300 dark:hover:border-zinc-700 hover:shadow-xs transition-all cursor-pointer group"
+                  title="Click to view details"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-800 dark:text-white">
+                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-800 dark:text-white group-hover:scale-105 transition-transform">
                       <Icon className="w-4.5 h-4.5" />
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${kpi.badgeColor}`}>
                       {kpi.badge}
                     </span>
                   </div>
@@ -527,119 +600,11 @@ export const SuperAdminDashboard: React.FC = () => {
           </div>
 
           {/* ======================================================== */}
-          {/* C. THE 3 SHADCN CRM CARDS (Donut, Tasks, Pipeline)       */}
+          {/* C. EXECUTIVE GOVERNANCE & ATTENDANCE PIPELINE (50% - 50%) */}
           {/* ======================================================== */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Card 1: Workforce by Department (Donut Chart) */}
-            <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Workforce by Department
-                </h3>
-                <button
-                  onClick={handleDownloadTemplate}
-                  className="text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1"
-                >
-                  <Download className="w-3 h-3" />
-                  <span>Export</span>
-                </button>
-              </div>
-
-              {/* Donut Chart Visual */}
-              <div className="my-3 flex items-center justify-center relative">
-                <div className="relative w-44 h-44 flex items-center justify-center">
-                  <svg className="w-44 h-44 -rotate-90" viewBox="0 0 100 100">
-                    {/* Circle 1: Production (Dark Gray) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={radius}
-                      fill="none"
-                      stroke="#1E293B"
-                      strokeWidth="13"
-                      strokeDasharray={`${circumference * prodPct} ${circumference * (1 - prodPct)}`}
-                      strokeDashoffset="0"
-                    />
-                    {/* Circle 2: Sales (Medium Slate) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={radius}
-                      fill="none"
-                      stroke="#475569"
-                      strokeWidth="13"
-                      strokeDasharray={`${circumference * salesPct} ${circumference * (1 - salesPct)}`}
-                      strokeDashoffset={-circumference * prodPct}
-                    />
-                    {/* Circle 3: Dispatch (Light Slate) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={radius}
-                      fill="none"
-                      stroke="#94A3B8"
-                      strokeWidth="13"
-                      strokeDasharray={`${circumference * dispPct} ${circumference * (1 - dispPct)}`}
-                      strokeDashoffset={-circumference * (prodPct + salesPct)}
-                    />
-                    {/* Circle 4: Others (Muted Gray) */}
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r={radius}
-                      fill="none"
-                      stroke="#CBD5E1"
-                      strokeWidth="13"
-                      strokeDasharray={`${circumference * otherPct} ${circumference * (1 - otherPct)}`}
-                      strokeDashoffset={-circumference * (prodPct + salesPct + dispPct)}
-                    />
-                  </svg>
-                  <div className="absolute flex flex-col items-center justify-center">
-                    <span className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">
-                      {totalEmployeesCount}
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-medium uppercase mt-1 tracking-wider">
-                      Staff
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom 4-Column Legend matching screenshot */}
-              <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-slate-100 dark:border-zinc-800 text-center">
-                <div>
-                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1E293B]" />
-                    <span>PROD</span>
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{prodCount}</p>
-                </div>
-                <div>
-                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
-                    <span>SALES</span>
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{salesCount}</p>
-                </div>
-                <div>
-                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#94A3B8]" />
-                    <span>DISP</span>
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{dispCount}</p>
-                </div>
-                <div>
-                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]" />
-                    <span>OTHER</span>
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{otherCount}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 2: Executive Tasks & Governance Sign-offs */}
-            <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Card 1: Executive Tasks & Governance Sign-offs */}
+            <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-1.5">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -704,8 +669,8 @@ export const SuperAdminDashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Card 3: Attendance & Shift Pipeline */}
-            <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+            {/* Card 2: Attendance & Shift Pipeline */}
+            <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-1.5">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -721,97 +686,159 @@ export const SuperAdminDashboard: React.FC = () => {
                 </button>
               </div>
 
-              {/* Segmented Top Bar */}
-              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden flex my-2">
-                <div className="h-full bg-emerald-500" style={{ width: '50%' }} />
-                <div className="h-full bg-amber-500" style={{ width: '4%' }} />
-                <div className="h-full bg-sky-500" style={{ width: '1%' }} />
-                <div className="h-full bg-rose-500" style={{ width: '45%' }} />
-              </div>
-
-              {/* Stages List matching screenshot details */}
-              <div className="space-y-3 mt-3">
-                <div
-                  onClick={() => setAttendanceModalTab('present')}
-                  className="flex items-center justify-between text-xs cursor-pointer group"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
-                        Present On-Time
-                      </p>
-                      <p className="text-[10px] text-slate-400">{presentEmployeesCount} staff • 50% On-Time</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 w-28">
-                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-emerald-500 rounded-full" style={{ width: '50%' }} />
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">50%</span>
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => setAttendanceModalTab('late')}
-                  className="flex items-center justify-between text-xs cursor-pointer group"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-500" />
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
-                        Late Arrivals
-                      </p>
-                      <p className="text-[10px] text-slate-400">{lateEmployeesCount} staff • After 09:30 AM</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 w-28">
-                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-amber-500 rounded-full" style={{ width: '15%' }} />
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">3.6%</span>
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => setAttendanceModalTab('on_leave')}
-                  className="flex items-center justify-between text-xs cursor-pointer group"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-sky-500" />
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
-                        Approved Leaves
-                      </p>
-                      <p className="text-[10px] text-slate-400">{onLeaveEmployeesCount} staff • 0.0% Off</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 w-28">
-                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-sky-500 rounded-full" style={{ width: '2%' }} />
-                    </div>
-                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">0%</span>
+              {/* Vertical arrangement: Donut Circle Graph on top, breakdown data list below */}
+              <div className="flex flex-col items-center">
+                {/* Donut Circle Graph */}
+                <div className="relative w-36 h-36 my-2 flex items-center justify-center">
+                  <svg className="w-36 h-36 -rotate-90" viewBox="0 0 100 100">
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={attRadius}
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-slate-100 dark:text-zinc-800"
+                      strokeWidth="11"
+                    />
+                    {/* Circle 1: Present (Emerald) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={attRadius}
+                      fill="none"
+                      stroke="#10B981"
+                      strokeWidth="11"
+                      strokeDasharray={`${attCircumference * attPresentPct} ${attCircumference * (1 - attPresentPct)}`}
+                      strokeDashoffset="0"
+                    />
+                    {/* Circle 2: Late (Amber) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={attRadius}
+                      fill="none"
+                      stroke="#F59E0B"
+                      strokeWidth="11"
+                      strokeDasharray={`${attCircumference * attLatePct} ${attCircumference * (1 - attLatePct)}`}
+                      strokeDashoffset={-attCircumference * attPresentPct}
+                    />
+                    {/* Circle 3: Approved Leaves (Sky) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={attRadius}
+                      fill="none"
+                      stroke="#0EA5E9"
+                      strokeWidth="11"
+                      strokeDasharray={`${attCircumference * attLeavePct} ${attCircumference * (1 - attLeavePct)}`}
+                      strokeDashoffset={-attCircumference * (attPresentPct + attLatePct)}
+                    />
+                    {/* Circle 4: Absent (Rose) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={attRadius}
+                      fill="none"
+                      stroke="#F43F5E"
+                      strokeWidth="11"
+                      strokeDasharray={`${attCircumference * attAbsentPct} ${attCircumference * (1 - attAbsentPct)}`}
+                      strokeDashoffset={-attCircumference * (attPresentPct + attLatePct + attLeavePct)}
+                    />
+                  </svg>
+                  <div className="absolute flex flex-col items-center justify-center text-center">
+                    <span className="text-2xl font-black text-slate-900 dark:text-white leading-none tabular-nums">
+                      {targetPct}%
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">
+                      On-Time
+                    </span>
                   </div>
                 </div>
 
-                <div
-                  onClick={() => setAttendanceModalTab('absent')}
-                  className="flex items-center justify-between text-xs cursor-pointer group"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-rose-500" />
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
-                        Absent / Unpunched
-                      </p>
-                      <p className="text-[10px] text-slate-400">{absentEmployeesCount} staff • 46.8% Off</p>
+                {/* Stages List Below */}
+                <div className="w-full space-y-2.5 mt-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
+                  <div
+                    onClick={() => setAttendanceModalTab('present')}
+                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                      <div>
+                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                          Present On-Time
+                        </p>
+                        <p className="text-[10px] text-slate-400">{presentEmployeesCount} staff • {Math.round(attPresentPct * 100)}% On-Time</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 w-28">
+                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.round(attPresentPct * 100)}%` }} />
+                      </div>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{Math.round(attPresentPct * 100)}%</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 w-28">
-                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-rose-500 rounded-full" style={{ width: '47%' }} />
+
+                  <div
+                    onClick={() => setAttendanceModalTab('late')}
+                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
+                      <div>
+                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                          Late Arrivals
+                        </p>
+                        <p className="text-[10px] text-slate-400">{lateEmployeesCount} staff • After 09:30 AM</p>
+                      </div>
                     </div>
-                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">47%</span>
+                    <div className="flex items-center gap-2 w-28">
+                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                        <div className="h-full bg-amber-500 rounded-full" style={{ width: `${Math.max(5, Math.round(attLatePct * 100))}%` }} />
+                      </div>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{(attLatePct * 100).toFixed(1)}%</span>
+                    </div>
+                  </div>
+
+                  <div
+                    onClick={() => setAttendanceModalTab('on_leave')}
+                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
+                      <div>
+                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                          Approved Leaves
+                        </p>
+                        <p className="text-[10px] text-slate-400">{onLeaveEmployeesCount} staff • {(attLeavePct * 100).toFixed(1)}% Off</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 w-28">
+                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                        <div className="h-full bg-sky-500 rounded-full" style={{ width: `${Math.round(attLeavePct * 100)}%` }} />
+                      </div>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{(attLeavePct * 100).toFixed(0)}%</span>
+                    </div>
+                  </div>
+
+                  <div
+                    onClick={() => setAttendanceModalTab('absent')}
+                    className="flex items-center justify-between text-xs cursor-pointer group p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+                      <div>
+                        <p className="font-semibold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                          Absent / Unpunched
+                        </p>
+                        <p className="text-[10px] text-slate-400">{absentEmployeesCount} staff • {(attAbsentPct * 100).toFixed(1)}% Off</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 w-28">
+                      <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                        <div className="h-full bg-rose-500 rounded-full" style={{ width: `${Math.round(attAbsentPct * 100)}%` }} />
+                      </div>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 w-8 text-right tabular-nums">{Math.round(attAbsentPct * 100)}%</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -988,7 +1015,7 @@ export const SuperAdminDashboard: React.FC = () => {
                         <td className="py-3 px-3 text-right">
                           <button
                             onClick={() => viewEmployeeDetail(user)}
-                            className="px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors"
+                            className="px-3 py-1.5 text-xs font-bold bg-[#111214] hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-[#111214] rounded-lg shadow-2xs transition-all cursor-pointer inline-flex items-center gap-1 active:scale-95"
                           >
                             Inspect
                           </button>
@@ -1121,7 +1148,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       <td className="p-3.5 text-right">
                         <button
                           onClick={() => viewEmployeeDetail(user)}
-                          className="px-3 py-1 rounded text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                          className="px-3 py-1.5 text-xs font-bold bg-[#111214] hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-[#111214] rounded-lg shadow-2xs transition-all cursor-pointer inline-flex items-center gap-1 active:scale-95"
                         >
                           View Dossier
                         </button>

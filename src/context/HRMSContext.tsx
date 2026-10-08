@@ -25,6 +25,8 @@ import {
   PersonalTodoItem,
   PersonalTodoCategory,
   PersonalTodoPriority,
+  TaskStatus,
+  TaskComment,
 } from '../types/hrms';
 
 import {
@@ -110,6 +112,10 @@ interface HRMSContextType {
   toggleSubtask: (taskId: string, subtaskId: string) => void;
   addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => void;
   updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => void;
+  updateTaskStatus: (taskId: string, status: TaskStatus) => Promise<void>;
+  addTaskComment: (taskId: string, message: string) => Promise<void>;
+  uploadTaskAttachment: (taskId: string, file: File) => Promise<void>;
+  editTaskItem: (taskId: string, updates: Partial<TaskItem>) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
   clearCompletedTasks: () => Promise<void>;
 
@@ -147,6 +153,8 @@ interface HRMSContextType {
     regularize: AttendanceRecord | null;
     claimExpense: boolean;
     createTask: boolean;
+    taskDetail: TaskItem | null;
+    editTask: TaskItem | null;
     viewPayslip: PayslipItem | null;
     candidateProfile: Candidate | null;
     addEmployee: boolean;
@@ -162,6 +170,8 @@ interface HRMSContextType {
     regularize: AttendanceRecord | null;
     claimExpense: boolean;
     createTask: boolean;
+    taskDetail: TaskItem | null;
+    editTask: TaskItem | null;
     viewPayslip: PayslipItem | null;
     candidateProfile: Candidate | null;
     addEmployee: boolean;
@@ -771,12 +781,19 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const normalizeTask = (t: TaskItem): TaskItem => {
     const completed = isTaskCompleted(t);
     const hasSubtasks = Array.isArray(t.subtasks) && t.subtasks.length > 0;
+    const status: TaskStatus = t.status || (completed ? 'completed' : 'todo');
 
     if (completed) {
       return {
         ...t,
+        status: status === 'todo' || status === 'in_progress' ? 'completed' : status,
         completed: true,
         progress: 100,
+        priority: t.priority || 'medium',
+        deadline: t.deadline || t.dueDate || null,
+        department: t.department || 'Operations',
+        comments: Array.isArray(t.comments) ? t.comments : [],
+        attachments: Array.isArray(t.attachments) ? t.attachments : [],
         subtasks: hasSubtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : (t.subtasks || []),
       };
     }
@@ -786,15 +803,27 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const progress = Math.round((doneCount / t.subtasks.length) * 100);
       return {
         ...t,
+        status: progress === 100 ? 'completed' : status,
         progress,
         completed: progress === 100,
+        priority: t.priority || 'medium',
+        deadline: t.deadline || t.dueDate || null,
+        department: t.department || 'Operations',
+        comments: Array.isArray(t.comments) ? t.comments : [],
+        attachments: Array.isArray(t.attachments) ? t.attachments : [],
       };
     }
 
     return {
       ...t,
+      status,
       progress: t.progress ?? 0,
       completed: Boolean(t.completed),
+      priority: t.priority || 'medium',
+      deadline: t.deadline || t.dueDate || null,
+      department: t.department || 'Operations',
+      comments: Array.isArray(t.comments) ? t.comments : [],
+      attachments: Array.isArray(t.attachments) ? t.attachments : [],
       subtasks: t.subtasks || [],
     };
   };
@@ -1337,6 +1366,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     regularize: AttendanceRecord | null;
     claimExpense: boolean;
     createTask: boolean;
+    taskDetail: TaskItem | null;
+    editTask: TaskItem | null;
     viewPayslip: PayslipItem | null;
     candidateProfile: Candidate | null;
     addEmployee: boolean;
@@ -1351,6 +1382,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     regularize: null,
     claimExpense: false,
     createTask: false,
+    taskDetail: null,
+    editTask: null,
     viewPayslip: null,
     candidateProfile: null,
     addEmployee: false,
@@ -2114,34 +2147,48 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const newTask: TaskItem = {
       ...task,
       id: `tsk-${Date.now()}`,
+      status: task.status || 'todo',
+      priority: task.priority || 'medium',
       completed: false,
       progress: 0,
+      assignedBy: currentUser.name,
+      assignedById: currentUser.id,
       createdBy: currentUser.name,
+      createdById: currentUser.id,
+      department: task.department || 'Operations',
+      attachments: task.attachments || [],
+      comments: [],
+      isDeleted: false,
       taskType: task.taskType || 'task',
       reviewer: task.reviewer || (isReview ? task.assignedTo : undefined),
       reviewStatus: isReview ? 'pending_review' : 'none',
+      subtasks: task.subtasks || [],
     };
     setTasks([newTask, ...tasks]);
     if (isReview) {
       showToast(`Review & sign-off request dispatched to ${task.reviewer || task.assignedTo}.`);
     } else {
-      showToast(`Deliverable assigned to ${task.assignedTo} successfully.`);
+      showToast(`Task assigned to ${task.assignedTo} successfully.`);
     }
 
     const matchedEmployee = employees.find(
       (e) =>
         e.name.toLowerCase() === (task.assignedTo || '').toLowerCase() ||
         String(e.employee_code).toLowerCase() === (task.assignedTo || '').toLowerCase() ||
-        e.id === task.assignedTo
+        e.id === task.assignedTo ||
+        e.id === task.assignedToId
     );
-    const assignedId = matchedEmployee?.id || (employees.length > 0 ? employees[0].id : currentUser.id.replace('usr-', ''));
+    const assignedId = task.assignedToId || matchedEmployee?.id || (employees.length > 0 ? employees[0].id : currentUser.id.replace('usr-', ''));
 
     taskService.create({
       title: task.title,
       description: task.description,
       priority: task.priority,
-      dueDate: task.dueDate,
+      deadline: task.deadline || task.dueDate,
+      dueDate: task.dueDate || task.deadline || undefined,
+      assignedTo: assignedId,
       assignedToId: assignedId,
+      attachments: task.attachments,
       taskType: task.taskType,
       subtasks: task.subtasks?.map((s) => s.title),
     }).then(() => {
@@ -2167,6 +2214,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return {
             ...t,
             reviewStatus: status,
+            status: isApproved ? 'completed' : 'in_progress',
             completed: isApproved ? true : t.completed,
             progress: isApproved ? 100 : t.progress,
             subtasks: isApproved && t.subtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : t.subtasks,
@@ -2177,6 +2225,117 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
     showToast(status === 'approved' ? 'Deliverable approved & signed off by leadership.' : 'Changes requested on deliverable.');
     taskService.updateReview(taskId, status).catch(() => {});
+  };
+
+  const updateTaskStatus = async (taskId: string, newStatus: TaskStatus) => {
+    const isDone = newStatus === 'completed' || newStatus === 'closed';
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          const updated = {
+            ...t,
+            status: newStatus,
+            completed: isDone,
+            progress: isDone ? 100 : newStatus === 'under_review' ? 75 : newStatus === 'in_progress' ? 50 : 0,
+          };
+          if (modalState.taskDetail?.id === taskId) {
+            setModalState((ms) => ({ ...ms, taskDetail: updated }));
+          }
+          return updated;
+        }
+        return t;
+      })
+    );
+    showToast(`Status updated to ${newStatus.replace('_', ' ')}.`);
+
+    try {
+      await taskService.updateStatus(taskId, newStatus);
+    } catch (err: any) {
+      console.warn('Backend updateStatus error:', err?.message || err);
+    }
+  };
+
+  const addTaskComment = async (taskId: string, message: string) => {
+    if (!message || !message.trim()) return;
+    const newComment: TaskComment = {
+      id: `cmt-${Date.now()}`,
+      userId: currentUser.id,
+      userName: currentUser.name,
+      userAvatar: currentUser.avatar,
+      message: message.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          const currentComments = t.comments || [];
+          const updated = { ...t, comments: [...currentComments, newComment] };
+          if (modalState.taskDetail?.id === taskId) {
+            setModalState((ms) => ({ ...ms, taskDetail: updated }));
+          }
+          return updated;
+        }
+        return t;
+      })
+    );
+    showToast('Comment added.');
+
+    try {
+      await taskService.addComment(taskId, message);
+    } catch (err: any) {
+      console.warn('Backend addComment error:', err?.message || err);
+    }
+  };
+
+  const uploadTaskAttachment = async (taskId: string, file: File) => {
+    const formData = new FormData();
+    formData.append('files', file);
+
+    try {
+      const res = await taskService.uploadAttachments(taskId, formData);
+      const urls: string[] = res.data?.attachments || [];
+      if (urls.length > 0) {
+        setTasks((prev) =>
+          prev.map((t) => {
+            if (t.id === taskId) {
+              const updated = { ...t, attachments: urls };
+              if (modalState.taskDetail?.id === taskId) {
+                setModalState((ms) => ({ ...ms, taskDetail: updated }));
+              }
+              return updated;
+            }
+            return t;
+          })
+        );
+        showToast('Attachment uploaded.');
+      }
+    } catch (err: any) {
+      console.warn('Upload attachment error:', err);
+      showToast('Failed to upload attachment.');
+    }
+  };
+
+  const editTaskItem = async (taskId: string, updates: Partial<TaskItem>) => {
+    setTasks((prev) =>
+      prev.map((t) => {
+        if (t.id === taskId) {
+          const updated = { ...t, ...updates };
+          if (modalState.taskDetail?.id === taskId) {
+            setModalState((ms) => ({ ...ms, taskDetail: updated }));
+          }
+          return updated;
+        }
+        return t;
+      })
+    );
+    showToast('Task updated successfully.');
+
+    try {
+      await taskService.update(taskId, updates);
+    } catch (err: any) {
+      console.warn('Backend edit task error:', err?.message || err);
+    }
   };
 
   const deleteTask = async (taskId: string) => {
@@ -2590,6 +2749,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         toggleSubtask,
         addTask,
         updateTaskReviewStatus,
+        updateTaskStatus,
+        addTaskComment,
+        uploadTaskAttachment,
+        editTaskItem,
         deleteTask,
         clearCompletedTasks,
         modalState,

@@ -483,12 +483,19 @@ model Task {
   companyId    String
   title        String    @db.VarChar(200)
   description  String?   @db.Text
-  priority     String    @default("medium") @db.VarChar(30) // urgent, high, medium, low
+  status       String    @default("todo") @db.VarChar(30) // todo, in_progress, under_review, completed, closed
+  priority     String    @default("medium") @db.VarChar(30) // high, medium, low
   dueDate      DateTime? @db.Date
+  deadline     DateTime?
   progress     Int       @default(0)
   completed    Boolean   @default(false)
   assignedToId String
+  assignedById String?
   createdById  String?
+  department   String?   @db.VarChar(100)
+  attachments  Json?     // Array of file URLs
+  comments     Json?     // Array of { userId, userName, message, createdAt }
+  isDeleted    Boolean   @default(false)
   taskType     String    @default("task") @db.VarChar(50) // task, review_request, approval_request, delegation
   reviewerId   String?
   reviewStatus String    @default("none") @db.VarChar(50) // none, pending_review, approved, changes_requested
@@ -501,6 +508,8 @@ model Task {
 
   @@index([companyId])
   @@index([assignedToId])
+  @@index([status])
+  @@index([isDeleted])
   @@map("tasks")
 }
 

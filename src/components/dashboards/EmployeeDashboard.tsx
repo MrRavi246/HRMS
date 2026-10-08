@@ -1483,7 +1483,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               </button>
             </div>
 
-            {taskTab === 'sprint_tasks' && (
+            {taskTab === 'sprint_tasks' && currentUser.role !== 'employee' && (
               <button
                 onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
                 className="px-3 py-1.5 rounded-lg text-white font-medium text-xs flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors cursor-pointer shadow-2xs"
@@ -1504,13 +1504,15 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">My Sprint Deliverables</h3>
                   <p className="text-xs text-slate-500 dark:text-zinc-400">Active sprint checklist and project deliverables</p>
                 </div>
-                <button
-                  onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-                  className="px-3 py-1.5 rounded-lg text-white font-medium text-xs flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors cursor-pointer shadow-2xs"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>New Task</span>
-                </button>
+                {currentUser.role !== 'employee' && (
+                  <button
+                    onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
+                    className="px-3 py-1.5 rounded-lg text-white font-medium text-xs flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors cursor-pointer shadow-2xs"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>New Task</span>
+                  </button>
+                )}
               </div>
 
               <div className="space-y-3">
@@ -1572,7 +1574,11 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   <div className="text-center py-8 text-slate-400 dark:text-zinc-500 bg-slate-50 dark:bg-zinc-800/30 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800">
                     <CheckSquare className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
                     <p className="font-semibold text-slate-600 dark:text-zinc-300 text-xs">No active sprint deliverables assigned</p>
-                    <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">Click "+ New Task" above to log deliverables or create a task checklist.</p>
+                    <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
+                      {currentUser.role !== 'employee'
+                        ? 'Click "+ New Task" above to log deliverables or create a task checklist.'
+                        : 'Sprint deliverables assigned to you by leadership will appear here.'}
+                    </p>
                   </div>
                 )}
               </div>
