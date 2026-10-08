@@ -1,269 +1,315 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
-  LayoutDashboard,
-  Clock,
-  CalendarCheck,
-  CreditCard,
-  Users,
-  Receipt,
-  Laptop,
-  CheckSquare,
+  ChevronDown,
+  Pin,
+  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+  LogOut,
   Settings,
   HelpCircle,
-  Building2,
-  LogOut,
-  UserCheck,
-  Check,
-  GitFork,
-  X,
-  Sparkles,
-  Shield,
-  ShieldCheck,
-  Timer,
-  ClipboardCheck,
-  IdCard,
-  User,
-  FileText,
-  PartyPopper,
-  Radio,
 } from 'lucide-react';
-import { Role } from '../../types/hrms';
-
-import { getEmployeesUnderManager, getColleaguesForEmployee } from '../../utils/employeeScoping';
-
-interface MenuItem {
-  id: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-  badge?: string;
-}
+import { getEmployeesUnderManager } from '../../utils/employeeScoping';
+import {
+  SIDEBAR_GROUPS,
+  ALL_MENU_ITEMS,
+  MenuItemConfig,
+  getPins,
+  setPins,
+  getGroupState,
+  setGroupState,
+  getSidebarCollapsed,
+  setSidebarCollapsed,
+} from './sidebarConfig';
 
 interface SidebarProps {
   isOpenMobile?: boolean;
   onCloseMobile?: () => void;
+  onOpenCommandPalette?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseMobile }) => {
-  const { activeTab, setActiveTab, currentUser, activeRole, logout, employees, leaveRequests, showToast, dailyActivityReports, companyEvents } = useHRMS();
+export const Sidebar: React.FC<SidebarProps> = ({
+  isOpenMobile = false,
+  onCloseMobile,
+  onOpenCommandPalette,
+}) => {
+  const {
+    activeTab,
+    setActiveTab,
+    currentUser,
+    activeRole,
+    logout,
+    employees,
+    leaveRequests,
+    showToast,
+    dailyActivityReports,
+    companyEvents,
+  } = useHRMS();
 
-  const totalHeadcount = (employees?.length || 107).toString();
-  const pendingHrLeavesCount = leaveRequests.filter(
-    (r) => r.status === 'pending_hr' || r.status === 'pending'
-  ).length;
+  // Desktop rail collapsed state
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => getSidebarCollapsed());
 
-  const squadEmployees = getEmployeesUnderManager(employees, currentUser);
-  const colleagueEmployees = getColleaguesForEmployee(employees, currentUser, true);
-  const pendingSquadLeavesCount = leaveRequests.filter((l) => {
-    const isPending = l.status === 'pending_manager' || l.status === 'pending';
-    if (!isPending) return false;
-    return (
-      squadEmployees.some((e) => e.employee_code === l.employeeId || e.name === l.employeeName) ||
-      (currentUser.department && l.department?.toLowerCase() === currentUser.department.toLowerCase())
+  const handleToggleCollapse = () => {
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      setSidebarCollapsed(next);
+      return next;
+    });
+  };
+
+  // Group collapsed/expanded state
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
+    const saved = getGroupState(currentUser?.id || 'default');
+    const initial: Record<string, boolean> = {};
+    SIDEBAR_GROUPS.forEach((g) => {
+      initial[g.id] = saved[g.id] !== undefined ? saved[g.id] : g.defaultExpanded;
+    });
+    return initial;
+  });
+
+  // Pinned items state
+  const [pinnedItemIds, setPinnedItemIds] = useState<string[]>(() =>
+    getPins(currentUser?.id || 'default')
+  );
+
+  // Sync group collapse changes to localStorage
+  const toggleGroup = useCallback((groupId: string) => {
+    setExpandedGroups((prev) => {
+      const next = { ...prev, [groupId]: !prev[groupId] };
+      setGroupState(currentUser?.id || 'default', next);
+      return next;
+    });
+  }, [currentUser?.id]);
+
+  // Auto-expand group containing activeTab
+  useEffect(() => {
+    for (const group of SIDEBAR_GROUPS) {
+      if (group.items.some((item) => item.id === activeTab)) {
+        if (!expandedGroups[group.id]) {
+          setExpandedGroups((prev) => {
+            const next = { ...prev, [group.id]: true };
+            setGroupState(currentUser?.id || 'default', next);
+            return next;
+          });
+        }
+        break;
+      }
+    }
+  }, [activeTab, expandedGroups, currentUser?.id]);
+
+  // Pin toggling (max 5)
+  const handleTogglePin = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const isPinned = pinnedItemIds.includes(id);
+    if (isPinned) {
+      const next = pinnedItemIds.filter((p) => p !== id);
+      setPinnedItemIds(next);
+      setPins(currentUser?.id || 'default', next);
+      showToast('Shortcut removed from pinned.');
+    } else {
+      if (pinnedItemIds.length >= 5) {
+        showToast('Maximum 5 pinned shortcuts reached.');
+        return;
+      }
+      const next = [...pinnedItemIds, id];
+      setPinnedItemIds(next);
+      setPins(currentUser?.id || 'default', next);
+      showToast('Pinned to top shortcuts.');
+    }
+  };
+
+  // Actionable badge computation (pending counts capped at 99+)
+  const pendingHrLeavesCount = useMemo(() => {
+    const count = (leaveRequests || []).filter(
+      (r) => r.status === 'pending_hr' || r.status === 'pending'
+    ).length;
+    return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
+  }, [leaveRequests]);
+
+  const squadEmployees = useMemo(() => {
+    return getEmployeesUnderManager(employees, currentUser);
+  }, [employees, currentUser]);
+
+  const pendingSquadLeavesCount = useMemo(() => {
+    const count = (leaveRequests || []).filter((l) => {
+      const isPending = l.status === 'pending_manager' || l.status === 'pending';
+      if (!isPending) return false;
+      return (
+        squadEmployees.some((e) => e.employee_code === l.employeeId || e.name === l.employeeName) ||
+        (currentUser.department && l.department?.toLowerCase() === currentUser.department.toLowerCase())
+      );
+    }).length;
+    return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
+  }, [leaveRequests, squadEmployees, currentUser]);
+
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const pendingDARCount = useMemo(() => {
+    const submittedEmployeeCodes = new Set(
+      (dailyActivityReports || [])
+        .filter((r) => (r.reportDate || r.date) === todayStr)
+        .map((r) => r.employeeId)
     );
-  }).length;
 
-  // DAR status computations for today
-  const todayStr = new Date().toISOString().split('T')[0];
-  const submittedEmployeeCodes = new Set(
-    (dailyActivityReports || [])
-      .filter((r) => (r.reportDate || r.date) === todayStr)
-      .map((r) => r.employeeId)
-  );
-
-  const totalPendingDARs = (employees || []).filter(
-    (emp) => !submittedEmployeeCodes.has(emp.employee_code) && !submittedEmployeeCodes.has(emp.id)
-  ).length;
-
-  const squadPendingDARs = squadEmployees.filter(
-    (emp) => !submittedEmployeeCodes.has(emp.employee_code) && !submittedEmployeeCodes.has(emp.id)
-  ).length;
-
-  const currentEmpCode = currentUser.employeeCode || currentUser.id;
-  const isMyDARSubmittedToday = (dailyActivityReports || []).some(
-    (r) => (r.employeeId === currentEmpCode || r.employeeId === currentUser.employeeCode || r.employeeId === currentUser.id) && (r.reportDate || r.date) === todayStr
-  );
-
-  const upcomingEventsCount = (companyEvents || []).filter((e) => e.status !== 'cancelled').length;
-
-  const superAdminMenu: MenuItem[] = [
-    { id: 'overview', label: 'Executive Command', icon: LayoutDashboard },
-    { id: 'admin_suite', label: 'Super Admin Center', icon: Building2, badge: 'RBAC' },
-    { id: 'upcoming_events', label: 'Upcoming Events & Galas', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
-    { id: 'branches', label: 'Branch & Holiday Hub', icon: Building2, badge: 'Hub' },
-    { id: 'employees', label: 'All Employees Directory', icon: Users, badge: totalHeadcount },
-    { id: 'employee_master', label: 'Master Dossier Tracker', icon: ClipboardCheck, badge: '8 Sec' },
-    { id: 'hierarchy', label: 'Org Hierarchy Tree', icon: GitFork },
-    { id: 'attendance', label: 'Attendance & Logs', icon: Clock },
-    { id: 'integrations', label: 'Biometric DB Sync', icon: Radio, badge: 'Agent' },
-    { id: 'dar', label: 'Daily Activity Reports (DAR)', icon: FileText, badge: totalPendingDARs > 0 ? `${totalPendingDARs} Pending` : undefined },
-    { id: 'shifts', label: 'Shift Timings', icon: Timer },
-    { id: 'leaves', label: 'Leaves & Approvals', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
-    { id: 'payroll', label: 'Payroll & Compensation', icon: CreditCard, badge: '₹58.8L' },
-    { id: 'employer_pf', label: 'Employer Side PF', icon: ShieldCheck, badge: 'EPFO' },
-    { id: 'recruitment', label: 'Recruitment & ATS', icon: UserCheck },
-    { id: 'expenses', label: 'Expense Vouchers', icon: Receipt },
-    { id: 'assets', label: 'Asset Inventory', icon: Laptop },
-    { id: 'tasks', label: 'Task Management', icon: CheckSquare },
-  ];
-
-  const hrMenu: MenuItem[] = [
-    { id: 'overview', label: 'HR Operations Hub', icon: LayoutDashboard },
-    { id: 'upcoming_events', label: 'Upcoming Events & Hub', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
-    { id: 'branches', label: 'Branches & Holidays', icon: Building2, badge: 'Hub' },
-    { id: 'employees', label: 'Staff Directory', icon: Users, badge: totalHeadcount },
-    { id: 'employee_master', label: 'Pending Master Tracker', icon: ClipboardCheck, badge: 'Track & Add' },
-    { id: 'hierarchy', label: 'Company Hierarchy', icon: GitFork },
-    { id: 'shifts', label: 'Shift Timings', icon: Timer, badge: '7 Shifts' },
-    { id: 'attendance', label: 'Biometric Attendance', icon: Clock, badge: 'Live' },
-    { id: 'integrations', label: 'Biometric DB Sync', icon: Radio, badge: 'Agent' },
-    { id: 'dar', label: 'Daily Activity Reports (DAR)', icon: FileText, badge: totalPendingDARs > 0 ? `${totalPendingDARs} Pending` : undefined },
-    { id: 'leaves', label: 'Leave Approval Queue', icon: CalendarCheck, badge: pendingHrLeavesCount > 0 ? `${pendingHrLeavesCount}` : undefined },
-    { id: 'recruitment', label: 'ATS & Recruitment', icon: UserCheck, badge: 'AI' },
-    { id: 'payroll', label: 'Salary Processing', icon: CreditCard, badge: '₹58.8L' },
-    { id: 'employer_pf', label: 'Employer Side PF', icon: ShieldCheck, badge: 'EPFO' },
-    { id: 'admin_suite', label: 'User Roles & Permissions', icon: ShieldCheck, badge: 'RBAC' },
-    { id: 'expenses', label: 'Expense Claims', icon: Receipt },
-    { id: 'assets', label: 'Asset Custody', icon: Laptop },
-    { id: 'tasks', label: 'HR Task Tracker', icon: CheckSquare },
-  ];
-
-  const deptManagerMenu: MenuItem[] = [
-    { id: 'overview', label: 'Squad Dashboard', icon: LayoutDashboard },
-    { id: 'upcoming_events', label: 'Upcoming Events & Celebrations', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
-    { id: 'attendance', label: 'Squad Attendance', icon: Clock, badge: 'Active' },
-    { id: 'dar', label: 'Squad Activity Reports (DAR)', icon: FileText, badge: squadPendingDARs > 0 ? `${squadPendingDARs} Due` : undefined },
-    { id: 'tasks', label: 'Sprint Deliverables', icon: CheckSquare, badge: 'Active' },
-    { id: 'leaves', label: 'Squad Leave Sign-offs', icon: CalendarCheck, badge: pendingSquadLeavesCount > 0 ? `${pendingSquadLeavesCount}` : undefined },
-    { id: 'expenses', label: 'Department Claims', icon: Receipt },
-    { id: 'employees', label: 'Team Members Roster', icon: Users, badge: squadEmployees.length > 0 ? `${squadEmployees.length}` : undefined },
-    { id: 'employee_master', label: 'Team Master Dossiers', icon: ClipboardCheck },
-    { id: 'hierarchy', label: 'Department Hierarchy', icon: GitFork },
-  ];
-
-  const employeeMenu: MenuItem[] = [
-    { id: 'overview', label: 'My ESS Dashboard', icon: LayoutDashboard },
-    { id: 'upcoming_events', label: 'Upcoming Events & Celebrations', icon: PartyPopper, badge: upcomingEventsCount > 0 ? `${upcomingEventsCount}` : undefined },
-    { id: 'my_master_profile', label: 'My Master Profile', icon: IdCard, badge: '8 Sec' },
-    { id: 'dar', label: 'My Daily Work (DAR)', icon: FileText, badge: isMyDARSubmittedToday ? 'Submitted' : 'Due 11:59PM' },
-    { id: 'attendance', label: 'My Attendance Logs', icon: Clock },
-    { id: 'leaves', label: 'My Leave Balances', icon: CalendarCheck },
-    { id: 'payroll', label: 'My Payslips & Tax', icon: CreditCard },
-    { id: 'expenses', label: 'My Expense Claims', icon: Receipt },
-    { id: 'tasks', label: 'My Assigned Tasks', icon: CheckSquare },
-    { id: 'employees', label: 'Colleague Directory', icon: Users, badge: colleagueEmployees.length > 0 ? `${colleagueEmployees.length}` : undefined },
-    { id: 'hierarchy', label: 'Team Hierarchy', icon: GitFork },
-  ];
-
-  const getCurrentMenu = (): MenuItem[] => {
-    switch (activeRole) {
-      case 'super_admin':
-        return superAdminMenu;
-      case 'hr_manager':
-        return hrMenu;
-      case 'department_manager':
-        return deptManagerMenu;
-      case 'employee':
-        return employeeMenu;
-      default:
-        return superAdminMenu;
+    if (activeRole === 'department_manager') {
+      const count = squadEmployees.filter(
+        (emp) => !submittedEmployeeCodes.has(emp.employee_code) && !submittedEmployeeCodes.has(emp.id)
+      ).length;
+      return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
     }
-  };
 
-  const getRoleHeaderTag = () => {
-    switch (activeRole) {
-      case 'super_admin':
-        return 'Super Admin';
-      case 'hr_manager':
-        return 'HR Manager';
-      case 'department_manager':
-        return 'Dept Manager';
-      case 'employee':
-        return 'Employee ESS';
-      default:
-        return 'Enterprise';
+    if (activeRole === 'super_admin' || activeRole === 'hr_manager') {
+      const count = (employees || []).filter(
+        (emp) => !submittedEmployeeCodes.has(emp.employee_code) && !submittedEmployeeCodes.has(emp.id)
+      ).length;
+      return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
     }
-  };
 
-  const getSectionTitle = () => {
-    switch (activeRole) {
-      case 'super_admin':
-        return 'Enterprise modules';
-      case 'hr_manager':
-        return 'HR operations';
-      case 'department_manager':
-        return 'Squad management';
-      case 'employee':
-        return 'Employee self-service';
-      default:
-        return 'Main menu';
+    return undefined;
+  }, [dailyActivityReports, todayStr, activeRole, squadEmployees, employees]);
+
+  const upcomingEventsBadge = useMemo(() => {
+    const count = (companyEvents || []).filter((e) => e.status !== 'cancelled').length;
+    return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
+  }, [companyEvents]);
+
+  const getItemBadge = useCallback((item: MenuItemConfig): string | undefined => {
+    if (item.badgeType === 'dar') return pendingDARCount;
+    if (item.badgeType === 'leaves') {
+      return activeRole === 'department_manager' ? pendingSquadLeavesCount : pendingHrLeavesCount;
     }
-  };
+    if (item.badgeType === 'events') return upcomingEventsBadge;
+    return undefined;
+  }, [pendingDARCount, pendingSquadLeavesCount, pendingHrLeavesCount, activeRole, upcomingEventsBadge]);
 
-  const currentMenu = getCurrentMenu();
+  // Filter groups & items by activeRole (RBAC)
+  const visibleGroups = useMemo(() => {
+    return SIDEBAR_GROUPS.map((group) => {
+      const visibleItems = group.items.filter((item) => item.roles.includes(activeRole));
+      return {
+        ...group,
+        items: visibleItems,
+      };
+    }).filter((group) => group.items.length > 0);
+  }, [activeRole]);
+
+  // Visible pinned items (filtered by RBAC)
+  const visiblePinnedItems = useMemo(() => {
+    return pinnedItemIds
+      .map((id) => ALL_MENU_ITEMS[id])
+      .filter((item): item is MenuItemConfig => Boolean(item && item.roles.includes(activeRole)));
+  }, [pinnedItemIds, activeRole]);
 
   const handleNavClick = (id: string) => {
     setActiveTab(id);
     if (onCloseMobile) onCloseMobile();
   };
 
-  const sidebarContent = (
-    <div className="flex flex-col justify-between h-full">
-      <div>
-        {/* Brand Logo Header */}
-        <div className="flex items-center justify-between px-2 mb-5">
-          <div
-            className="flex items-center gap-3 cursor-pointer tap-spring group min-w-0"
-            onClick={() => handleNavClick('overview')}
-          >
-            <div className="h-11 w-11 rounded-2xl bg-white dark:bg-white/95 border border-slate-200/90 dark:border-slate-300 shadow-xs flex items-center justify-center p-1.5 shrink-0 transition-transform group-hover:scale-105">
-              <img
-                src="/cmk-logo.png"
-                alt="CMK Electro Power"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-lg font-black tracking-tight text-[#111318] dark:text-[#F5F5F7] font-sans truncate">
-                  CMK <span style={{ color: 'var(--accent)' }}>HRMS</span>
-                </span>
-              </div>
-              <p className="text-[10px] font-semibold text-slate-500 dark:text-[var(--color-text-muted)] truncate -mt-0.5">
-                Electro Power Pvt. Ltd.
-              </p>
-              <div className="mt-0.5">
-                <span className="inline-block text-[10px] font-bold bg-slate-100 dark:bg-[var(--surface-3)] text-[var(--color-text-secondary)] dark:text-[var(--color-text-muted)] px-1.5 py-0.5 rounded">
-                  {getRoleHeaderTag()}
-                </span>
-              </div>
-            </div>
+  const handleOpenSearch = () => {
+    if (onOpenCommandPalette) {
+      onOpenCommandPalette();
+    } else {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
+    }
+  };
+
+  const renderNavItem = (item: MenuItemConfig, isPinnedView = false) => {
+    const Icon = item.icon;
+    const isActive = activeTab === item.id;
+    const isPinned = pinnedItemIds.includes(item.id);
+    const badge = getItemBadge(item);
+    const displayLabel = item.shortLabel || item.label;
+
+    return (
+      <div
+        key={`${isPinnedView ? 'pin-' : ''}${item.id}`}
+        className="relative group/item flex items-center"
+      >
+        <button
+          type="button"
+          onClick={() => handleNavClick(item.id)}
+          title={item.label}
+          className={`w-full flex items-center h-[40px] pl-3 pr-2.5 rounded-[10px] text-[13.5px] transition-colors duration-150 cursor-pointer select-none ${
+            isCollapsed ? 'justify-center px-0' : 'justify-between'
+          } ${
+            isActive
+              ? 'bg-white dark:bg-zinc-800 text-[#0A0A0A] dark:text-zinc-100 font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)] border border-[#E8E8EA]/80 dark:border-zinc-700/80'
+              : 'text-[#6B7280] dark:text-zinc-400 font-normal hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#F3F4F6] dark:hover:bg-zinc-900'
+          }`}
+        >
+          <div className={`flex items-center gap-3 min-w-0 ${isCollapsed ? 'justify-center' : 'flex-1 text-left'}`}>
+            <Icon
+              className={`w-[18px] h-[18px] shrink-0 stroke-[1.8] ${
+                isActive ? 'text-[#0A0A0A] dark:text-zinc-100' : 'text-[#6B7280] dark:text-zinc-400 group-hover/item:text-[#0A0A0A] dark:group-hover/item:text-zinc-100'
+              }`}
+            />
+            {!isCollapsed && (
+              <span className="truncate leading-tight">{displayLabel}</span>
+            )}
           </div>
 
-          {/* Close Mobile Drawer Button */}
-          {onCloseMobile && (
-            <button
-              onClick={onCloseMobile}
-              className="lg:hidden w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-[var(--color-text-muted)] hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          {!isCollapsed && (
+            <div className="flex items-center gap-1.5 shrink-0 ml-2">
+              {badge && (
+                <span className={`text-[11px] font-mono font-medium px-2 py-0.5 rounded-full border tabular-nums transition-colors ${
+                  isActive
+                    ? 'bg-slate-100 dark:bg-zinc-700 text-[#0A0A0A] dark:text-zinc-100 border-slate-200 dark:border-zinc-600'
+                    : 'bg-white dark:bg-zinc-800 border-[#E8E8EA] dark:border-zinc-700 text-[#0A0A0A] dark:text-zinc-200 group-hover/item:border-slate-300 dark:group-hover/item:border-zinc-600'
+                }`}>
+                  {badge}
+                </span>
+              )}
+              {/* Reserved spacer so pin icon and badge never overlap */}
+              <span className="w-6 h-6 shrink-0 pointer-events-none" aria-hidden="true" />
+            </div>
           )}
-        </div>
 
-        {/* Authenticated User Identity Card */}
-        <div className="mb-4 p-2.5 rounded-2xl bg-white/90 dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between gap-2.5 shadow-xs glass-card">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="w-9 h-9 rounded-full object-cover ring-2 ring-white dark:ring-[var(--surface-3)] shadow-xs shrink-0"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-[#111318] dark:text-[#F5F5F7] truncate leading-tight" title={currentUser.name}>
-                {currentUser.name}
-              </p>
-              <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] font-medium truncate capitalize mt-0.5">
+          {isCollapsed && badge && (
+            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#111111] dark:bg-zinc-100" />
+          )}
+        </button>
+
+        {/* Pin button on hover or when pinned (desktop expanded) */}
+        {!isCollapsed && (
+          <button
+            type="button"
+            onClick={(e) => handleTogglePin(item.id, e)}
+            title={isPinned ? 'Unpin shortcut' : 'Pin to top'}
+            aria-pressed={isPinned}
+            className={`absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center transition-all z-10 cursor-pointer ${
+              isPinned
+                ? 'opacity-80 text-[#111111] dark:text-zinc-100 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-200/60 dark:hover:bg-zinc-800'
+                : 'opacity-0 group-hover/item:opacity-70 text-[#9CA3AF] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-slate-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Pin className={`w-3.5 h-3.5 ${isPinned ? 'fill-current' : ''}`} />
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const sidebarBody = (
+    <div className="flex flex-col h-full bg-[#F7F7F8] dark:bg-zinc-950 text-[#0A0A0A] dark:text-zinc-100 border-r border-[#E8E8EA] dark:border-zinc-800 select-none">
+      {/* 1. Header / Workspace Switcher */}
+      <div className={`p-4 border-b border-[#E8E8EA] dark:border-zinc-800 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+        <div
+          onClick={() => handleNavClick('overview')}
+          className="flex items-center gap-3 cursor-pointer min-w-0 group"
+          title="CMK Electro Power"
+        >
+          <div className="w-10 h-10 rounded-[10px] bg-[#111111] dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 font-bold text-sm tracking-tight shadow-xs">
+            CMK
+          </div>
+          {!isCollapsed && (
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[14px] font-semibold text-[#0A0A0A] dark:text-zinc-100 tracking-tight truncate">
+                  CMK HRMS
+                </span>
+              </div>
+              <p className="text-[12px] text-[#6B7280] dark:text-zinc-400 font-normal truncate">
                 {activeRole === 'super_admin'
                   ? 'Super Admin'
                   : activeRole === 'hr_manager'
@@ -273,159 +319,184 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile = false, onCloseM
                   : 'Employee (ESS)'}
               </p>
             </div>
-          </div>
-          <span
-            className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--surface-3, #F1F3F6)', color: 'var(--color-text-secondary, #64748B)' }}
+          )}
+        </div>
+
+        {/* Desktop Rail Toggle */}
+        <button
+          onClick={handleToggleCollapse}
+          className="hidden lg:flex w-8 h-8 rounded-lg items-center justify-center text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#E8E8EA] dark:hover:bg-zinc-800 transition-colors"
+          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {isCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+        </button>
+
+        {/* Mobile Close Button */}
+        {onCloseMobile && (
+          <button
+            onClick={onCloseMobile}
+            className="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#E8E8EA] dark:hover:bg-zinc-800"
           >
-            {activeRole === 'super_admin' ? 'Root' : activeRole === 'hr_manager' ? 'HR' : activeRole === 'department_manager' ? 'Mgr' : 'Staff'}
-          </span>
-        </div>
-
-        {/* MAIN MENU */}
-        <div className="space-y-4">
-          <div>
-            <p className="px-3 type-caption font-semibold text-slate-400 dark:text-[var(--color-text-muted)] mb-2">
-              {getSectionTitle()}
-            </p>
-            <nav className="space-y-1">
-              {currentMenu.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleNavClick(item.id)}
-                    title={item.label}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer group sidebar-nav-btn overflow-hidden ${
-                      isActive
-                        ? 'is-active bg-[#111214] dark:bg-[var(--sidebar-active,#2C2C2E)] text-white shadow-xs'
-                        : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)] active:bg-slate-200/80 dark:active:bg-[var(--surface-3,#3A3A3C)]'
-                    }`}
-                    style={
-                      isActive
-                        ? {
-                            boxShadow: '0 4px 16px -2px rgba(0, 0, 0, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.08)',
-                          }
-                        : undefined
-                    }
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-                      <Icon
-                        className={`w-4 h-4 shrink-0 transition-colors duration-120 ease-out ${
-                          isActive
-                            ? 'text-white'
-                            : 'text-slate-400 dark:text-[#8E8E93] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7]'
-                        }`}
-                      />
-                      <span className="truncate leading-tight">
-                        {item.label}
-                      </span>
-                    </div>
-                    {item.badge && (
-                      <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap ml-2 transition-colors duration-120 ease-out ${
-                          isActive
-                            ? 'bg-white/20 text-white'
-                            : 'bg-slate-100 dark:bg-[var(--surface-3,#3A3A3C)] text-slate-600 dark:text-[#A1A1A6] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7]'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* SYSTEM PREFERENCES */}
-          <div>
-            <p className="px-3 type-caption font-semibold text-slate-400 dark:text-[var(--color-text-muted)] mb-2">
-              System
-            </p>
-            <nav className="space-y-1">
-              <button
-                onClick={() => handleNavClick('settings')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold cursor-pointer group sidebar-nav-btn overflow-hidden ${
-                  activeTab === 'settings'
-                    ? 'is-active bg-[#111214] dark:bg-[var(--sidebar-active,#2C2C2E)] text-white shadow-sm'
-                    : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)] active:bg-slate-200/80 dark:active:bg-[var(--surface-3,#3A3A3C)]'
-                }`}
-                style={
-                  activeTab === 'settings'
-                    ? { boxShadow: '0 4px 16px -2px rgba(0, 0, 0, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.08)' }
-                    : undefined
-                }
-              >
-                <Settings
-                  className={`w-4 h-4 transition-colors duration-120 ease-out ${
-                    activeTab === 'settings'
-                      ? 'text-white'
-                      : 'text-slate-400 dark:text-[#8E8E93] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7]'
-                  }`}
-                />
-                <span>System Settings</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  showToast('CMK HRMS Enterprise v2.6 Knowledge Base: All compliance, attendance, and payroll guides active.');
-                  if (onCloseMobile) onCloseMobile();
-                }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-[#F5F5F7] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2,#2C2C2E)] active:bg-slate-200/80 dark:active:bg-[var(--surface-3,#3A3A3C)] cursor-pointer group sidebar-nav-btn overflow-hidden"
-              >
-                <HelpCircle className="w-4 h-4 text-slate-400 dark:text-[#8E8E93] group-hover:text-slate-900 dark:group-hover:text-[#F5F5F7] transition-colors duration-120 ease-out" />
-                <span>Help & Docs</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  if (onCloseMobile) onCloseMobile();
-                  logout();
-                }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-600 dark:text-[#FF453A] hover:bg-rose-50 dark:hover:bg-[var(--color-destructive-muted)] active:bg-rose-100 dark:active:bg-rose-900/30 transition-colors duration-120 ease-out mt-1 cursor-pointer group sidebar-nav-btn overflow-hidden"
-              >
-                <LogOut className="w-4 h-4 text-rose-500 dark:text-[#FF453A] transition-colors duration-120 ease-out" />
-                <span>Sign Out Workspace</span>
-              </button>
-            </nav>
-          </div>
-        </div>
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
-      {/* Bottom Compliance Badge */}
-      <div className="pt-4 border-t border-slate-200/80 dark:border-[var(--color-border)]">
-        <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-[var(--color-text-muted)] font-medium">
-          <span>CMK HRMS Enterprise v2.6</span>
-          <span className="flex items-center gap-1.5 text-emerald-600 dark:text-[var(--color-success-text)] text-[10px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            Cloud Sync
-          </span>
-        </div>
+      {/* 2. Search Field with / Chip */}
+      <div className="px-3 pt-3 pb-2">
+        <button
+          onClick={handleOpenSearch}
+          className={`w-full flex items-center h-10 bg-[#F3F4F6] dark:bg-zinc-900/90 hover:bg-[#EAEBED] dark:hover:bg-zinc-800 text-[#6B7280] dark:text-zinc-400 border border-transparent dark:border-zinc-800/80 rounded-[10px] text-[13px] transition-colors cursor-pointer ${
+            isCollapsed ? 'justify-center px-0' : 'justify-between px-3'
+          }`}
+          title="Search modules (Press / or Ctrl+K)"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Search className="w-4 h-4 shrink-0 text-[#9CA3AF] dark:text-zinc-500" />
+            {!isCollapsed && <span className="truncate">Search workspace...</span>}
+          </div>
+          {!isCollapsed && (
+            <kbd className="inline-flex items-center px-1.5 py-0.5 text-[11px] font-mono font-medium bg-white dark:bg-zinc-800 text-[#6B7280] dark:text-zinc-400 rounded border border-[#E8E8EA] dark:border-zinc-700 shadow-2xs">
+              /
+            </kbd>
+          )}
+        </button>
+      </div>
+
+      {/* 3. Middle Scrollable Nav Area */}
+      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-4 min-h-0">
+        {/* Pinned Section */}
+        {visiblePinnedItems.length > 0 && (
+          <div>
+            {!isCollapsed ? (
+              <div className="flex items-center justify-between px-2 mb-1.5">
+                <span className="text-[11px] font-semibold text-[#6B7280] dark:text-zinc-400 uppercase tracking-wider">
+                  PINNED ({visiblePinnedItems.length}/5)
+                </span>
+              </div>
+            ) : (
+              <div className="border-t border-[#E8E8EA] dark:border-zinc-800 my-2" />
+            )}
+            <div className="space-y-1">
+              {visiblePinnedItems.map((item) => renderNavItem(item, true))}
+            </div>
+          </div>
+        )}
+
+        {/* Grouped Navigation */}
+        {visibleGroups.map((group) => {
+          const isExpanded = expandedGroups[group.id] ?? group.defaultExpanded;
+
+          return (
+            <div key={group.id} className="space-y-1">
+              {/* Group Header */}
+              {!isCollapsed ? (
+                <button
+                  onClick={() => toggleGroup(group.id)}
+                  aria-expanded={isExpanded}
+                  className="w-full flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-200 uppercase tracking-wider rounded transition-colors cursor-pointer"
+                >
+                  <span>{group.title}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#9CA3AF] dark:text-zinc-500 transition-transform duration-200 ${
+                      isExpanded ? 'rotate-0' : '-rotate-90'
+                    }`}
+                  />
+                </button>
+              ) : (
+                <div className="border-t border-[#E8E8EA] dark:border-zinc-800 my-2" />
+              )}
+
+              {/* Group Items */}
+              {(isExpanded || isCollapsed) && (
+                <div className="space-y-1">
+                  {group.items.map((item) => renderNavItem(item, false))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 4. Sticky Footer Outside Scroll */}
+      <div className="p-3 border-t border-[#E8E8EA] dark:border-zinc-800 bg-[#F7F7F8] dark:bg-zinc-950 space-y-1 shrink-0">
+        <button
+          onClick={() => handleNavClick('settings')}
+          className={`w-full flex items-center h-[38px] px-3 rounded-[10px] text-[13px] font-medium transition-colors cursor-pointer ${
+            isCollapsed ? 'justify-center px-0' : 'gap-3'
+          } ${
+            activeTab === 'settings'
+              ? 'bg-white dark:bg-zinc-800 text-[#0A0A0A] dark:text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)] border border-[#E8E8EA] dark:border-zinc-700/80'
+              : 'text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#F3F4F6] dark:hover:bg-zinc-900'
+          }`}
+          title="System Settings"
+        >
+          <Settings className="w-4 h-4 shrink-0 text-[#6B7280] dark:text-zinc-400" />
+          {!isCollapsed && <span>System Settings</span>}
+        </button>
+
+        <button
+          onClick={() => {
+            showToast('CMK HRMS Enterprise Knowledge Base: guides & compliance active.');
+            if (onCloseMobile) onCloseMobile();
+          }}
+          className={`w-full flex items-center h-[38px] px-3 rounded-[10px] text-[13px] font-medium text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#F3F4F6] dark:hover:bg-zinc-900 transition-colors cursor-pointer ${
+            isCollapsed ? 'justify-center px-0' : 'gap-3'
+          }`}
+          title="Help & Docs"
+        >
+          <HelpCircle className="w-4 h-4 shrink-0 text-[#6B7280] dark:text-zinc-400" />
+          {!isCollapsed && <span>Help & Docs</span>}
+        </button>
+
+        <button
+          onClick={() => {
+            if (onCloseMobile) onCloseMobile();
+            logout();
+          }}
+          className={`w-full flex items-center h-[38px] px-3 rounded-[10px] text-[13px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer ${
+            isCollapsed ? 'justify-center px-0' : 'gap-3'
+          }`}
+          title="Sign Out Workspace"
+        >
+          <LogOut className="w-4 h-4 shrink-0 text-rose-500 dark:text-rose-400" />
+          {!isCollapsed && <span>Sign Out</span>}
+        </button>
+
+        {/* Small Cloud Status indicator */}
+        {!isCollapsed && (
+          <div className="pt-2 mt-2 border-t border-[#E8E8EA] dark:border-zinc-800 flex items-center justify-between text-[11px] text-[#9CA3AF] dark:text-zinc-500 px-1 font-normal">
+            <span>CMK HRMS v2.6</span>
+            <span className="flex items-center gap-1.5 text-[#166534] dark:text-emerald-400 font-medium tabular-nums">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-emerald-500 animate-pulse" />
+              Connected
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Persistent Sidebar - Pinned */}
-      <aside className="hidden lg:flex w-[295px] xl:w-[315px] bg-white/95 dark:bg-[var(--sidebar-bg)] border-r border-slate-200/80 dark:border-[var(--color-border)] h-screen sticky top-0 flex-col justify-between p-3.5 sm:p-4 shrink-0 select-none glass-surface z-30 overflow-y-auto">
-        {sidebarContent}
+      {/* Desktop Persistent Sidebar */}
+      <aside
+        className={`hidden lg:flex ${
+          isCollapsed ? 'w-[72px]' : 'w-[256px]'
+        } h-screen sticky top-0 flex-col shrink-0 select-none z-30 transition-[width] duration-200 ease-in-out`}
+      >
+        {sidebarBody}
       </aside>
 
-      {/* Mobile / Tablet Sliding Drawer */}
+      {/* Mobile Drawer */}
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          {/* Backdrop Scrim */}
           <div
-            className="fixed inset-0 bg-slate-950/40 dark:bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
-
-          {/* Drawer Panel */}
-          <div className="relative w-[310px] max-w-[88vw] bg-white dark:bg-[var(--sidebar-bg)] border-r border-slate-200/80 dark:border-[var(--color-border)] h-full shadow-2xl p-4 z-10 flex flex-col justify-between animate-in slide-in-from-left duration-200 glass-surface">
-            {sidebarContent}
+          <div className="relative w-[280px] max-w-[85vw] h-full shadow-xl z-10 flex flex-col bg-[#F7F7F8] dark:bg-zinc-950">
+            {sidebarBody}
           </div>
         </div>
       )}

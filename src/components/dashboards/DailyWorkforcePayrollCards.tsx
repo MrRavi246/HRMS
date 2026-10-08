@@ -20,6 +20,7 @@ interface DailyWorkforcePayrollCardsProps {
   metrics: DailyWorkforcePayrollMetrics;
   scopeTitle?: string;
   className?: string;
+  hideTotalEmployees?: boolean;
   onCardClick?: (type: 'total' | 'present' | 'late' | 'on_leave' | 'absent' | 'payroll') => void;
   onViewEmployeeDetail?: (emp: BackendEmployee) => void;
   onNavigateTab?: (tab: string) => void;
@@ -29,6 +30,7 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
   metrics,
   scopeTitle,
   className = '',
+  hideTotalEmployees = false,
   onCardClick,
   onViewEmployeeDetail,
   onNavigateTab,
@@ -81,41 +83,43 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
         </div>
       )}
 
-      {/* 6-CARD RESPONSIVE GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+      {/* RESPONSIVE GRID (5 or 6 cards) */}
+      <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 ${hideTotalEmployees ? 'xl:grid-cols-5' : 'xl:grid-cols-6'} gap-3.5`}>
         {/* 1. TOTAL EMPLOYEES */}
-        <div
-          onClick={() => handleCardClick('total')}
-          className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
-          title="Click to view full workforce list"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] flex items-center justify-center text-[#111214] dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform duration-180 ease-out">
-              <Users className="w-4.5 h-4.5 text-slate-800 dark:text-[var(--color-text-primary)]" />
+        {!hideTotalEmployees && (
+          <div
+            onClick={() => handleCardClick('total')}
+            className="bg-white dark:bg-[var(--surface-1)] rounded-[24px] border border-slate-200/80 dark:border-[var(--color-border)] p-4 sm:p-4.5 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 kpi-metric-card kpi-card-enter relative overflow-hidden group cursor-pointer flex flex-col justify-between"
+            title="Click to view full workforce list"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] flex items-center justify-center text-[#111214] dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform duration-180 ease-out">
+                <Users className="w-4.5 h-4.5 text-slate-800 dark:text-[var(--color-text-primary)]" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-[var(--color-text-secondary)] border border-slate-200 dark:border-[var(--color-border)] group-hover:bg-slate-200 dark:group-hover:bg-[var(--surface-3)] transition-colors duration-150">
+                Total Emp
+              </span>
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-[var(--color-text-secondary)] border border-slate-200 dark:border-[var(--color-border)] group-hover:bg-slate-200 dark:group-hover:bg-[var(--surface-3)] transition-colors duration-150">
-              Total Emp
-            </span>
-          </div>
 
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
-              Total Employees
-            </p>
-            <h3 className="text-2xl font-black text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
-              {metrics.totalEmployees}{' '}
-              <span className="text-[11px] font-extrabold text-slate-400 dark:text-[var(--color-text-muted)] uppercase">Staff</span>
-            </h3>
-          </div>
+            <div>
+              <p className="text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
+                Total Employees
+              </p>
+              <h3 className="text-2xl font-black text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
+                {metrics.totalEmployees}{' '}
+                <span className="text-[11px] font-extrabold text-slate-400 dark:text-[var(--color-text-muted)] uppercase">Staff</span>
+              </h3>
+            </div>
 
-          <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
-            <span className="text-slate-500 dark:text-[var(--color-text-muted)]">Active roster</span>
-            <span className="text-[#65A30D] dark:text-[#A3E635] flex items-center gap-1 tabular-nums">
-              <ShieldCheck className="w-3 h-3" />
-              100% Enrolled
-            </span>
+            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] font-bold">
+              <span className="text-slate-500 dark:text-[var(--color-text-muted)]">Active roster</span>
+              <span className="text-[#65A30D] dark:text-[#A3E635] flex items-center gap-1 tabular-nums">
+                <ShieldCheck className="w-3 h-3" />
+                100% Enrolled
+              </span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* 2. PRESENT EMPLOYEES */}
         <div

@@ -10,6 +10,7 @@ import { ApplyLeaveModal } from './components/modals/ApplyLeaveModal';
 import { RegularizeAttendanceModal } from './components/modals/RegularizeAttendanceModal';
 import { ClaimExpenseModal } from './components/modals/ClaimExpenseModal';
 import { CreateTaskModal } from './components/modals/CreateTaskModal';
+import { TaskDetailModal } from './components/modals/TaskDetailModal';
 import { PayslipModal } from './components/modals/PayslipModal';
 import { CandidateProfileModal } from './components/modals/CandidateProfileModal';
 import { AddEmployeeModal } from './components/modals/AddEmployeeModal';
@@ -49,6 +50,7 @@ const MainContent: React.FC = () => {
       <Sidebar
         isOpenMobile={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
       />
 
       {/* Main App Content Container */}
@@ -86,6 +88,7 @@ const MainContent: React.FC = () => {
       <RegularizeAttendanceModal />
       <ClaimExpenseModal />
       <CreateTaskModal />
+      <TaskDetailModal />
       <PayslipModal />
       <CandidateProfileModal />
       <AddEmployeeModal />

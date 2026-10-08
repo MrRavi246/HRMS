@@ -409,7 +409,7 @@ export const AdminDashboard: React.FC = () => {
                   title="Add employee via UI form or bulk Excel upload"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  <span>+ Add Employee</span>
+                  <span>Add Employee</span>
                 </button>
               )}
             </>

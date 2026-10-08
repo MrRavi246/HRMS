@@ -205,7 +205,7 @@ export class FaceRecognitionService {
           throw new Error(`ONNX Face models not found at ${baseDir}`);
         }
 
-        const sessionOptions: ort.InferenceSession.SessionOptions = {
+        const sessionOptions: any = {
           executionProviders: ['cpu'],
           graphOptimizationLevel: 'all',
           intraOpNumThreads: 1,

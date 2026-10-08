@@ -398,12 +398,19 @@ exports.Prisma.TaskScalarFieldEnum = {
   companyId: 'companyId',
   title: 'title',
   description: 'description',
+  status: 'status',
   priority: 'priority',
   dueDate: 'dueDate',
+  deadline: 'deadline',
   progress: 'progress',
   completed: 'completed',
   assignedToId: 'assignedToId',
+  assignedById: 'assignedById',
   createdById: 'createdById',
+  department: 'department',
+  attachments: 'attachments',
+  comments: 'comments',
+  isDeleted: 'isDeleted',
   taskType: 'taskType',
   reviewerId: 'reviewerId',
   reviewStatus: 'reviewStatus',
@@ -901,7 +908,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/ravi/Desktop/Clients/Websites/HRMS copy/backend/prisma/generated/client",
+      "value": "D:\\Work\\HRMS\\backend\\prisma\\generated\\client",
       "fromEnvVar": null
     },
     "config": {
@@ -910,7 +917,7 @@ const config = {
     "binaryTargets": [
       {
         "fromEnvVar": null,
-        "value": "darwin-arm64",
+        "value": "windows",
         "native": true
       },
       {
@@ -935,12 +942,11 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/ravi/Desktop/Clients/Websites/HRMS copy/backend/prisma/schema.prisma",
+    "sourceFilePath": "D:\\Work\\HRMS\\backend\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../..",
   "clientVersion": "5.22.0",

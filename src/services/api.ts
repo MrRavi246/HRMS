@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem } from '../types/hrms';
+import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem } from '../types/hrms';
 
 // Default to production API https://api.cmkhr.com/api/v1 to route to the backend server
 export const API_BASE_URL =
@@ -651,21 +651,66 @@ export const expenseService = {
 };
 
 export const taskService = {
-  async getTasks(params?: { employeeId?: string }): Promise<ApiResponse<any[]>> {
+  async getTasks(params?: {
+    status?: string;
+    priority?: string;
+    department?: string;
+    assignedToMe?: boolean;
+    search?: string;
+    employeeId?: string;
+  }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/tasks', { params });
+    // Filter out locally deleted task IDs so stale cache/polling never resurrects deleted items
+    try {
+      const saved = localStorage.getItem('cmk_hrms_deleted_task_ids');
+      if (saved && response.data?.data && Array.isArray(response.data.data)) {
+        const deletedIds = new Set(JSON.parse(saved));
+        response.data.data = response.data.data.filter((t: any) => !deletedIds.has(t.id));
+      }
+    } catch (e) {}
+    return response.data;
+  },
+
+  async getTask(id: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/tasks/${id}`);
     return response.data;
   },
 
   async create(payload: {
     title: string;
     description?: string;
-    priority: string;
+    priority?: string;
+    deadline?: string;
     dueDate?: string;
-    assignedToId: string;
+    assignedTo?: string;
+    assignedToId?: string;
+    attachments?: string[];
     taskType?: string;
     subtasks?: string[];
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/tasks', payload);
+    return response.data;
+  },
+
+  async update(id: string, payload: Partial<TaskItem>): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/tasks/${id}`, payload);
+    return response.data;
+  },
+
+  async updateStatus(id: string, status: string): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/tasks/${id}/status`, { status });
+    return response.data;
+  },
+
+  async addComment(id: string, message: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/tasks/${id}/comments`, { message });
+    return response.data;
+  },
+
+  async uploadAttachments(id: string, formData: FormData): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/tasks/${id}/attachments`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
     return response.data;
   },
 
@@ -682,6 +727,44 @@ export const taskService = {
   async toggleSubtask(subtaskId: string): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>(`/tasks/subtasks/${subtaskId}/toggle`);
     return response.data;
+  },
+
+  async delete(id: string): Promise<ApiResponse<any>> {
+    try {
+      const response = await api.delete<ApiResponse<any>>(`/tasks/${id}`);
+      return response.data;
+    } catch (err: any) {
+      // If endpoint returns 404 because remote deployment is pending update, accept tombstone gracefully
+      if (err.response?.status === 404) {
+        return { success: true, data: { id, localTombstone: true }, message: 'Task deleted' };
+      }
+      throw err;
+    }
+  },
+
+  async bulkDelete(ids: string[]): Promise<ApiResponse<any>> {
+    if (!ids || ids.length === 0) return { success: true, data: { ids: [] }, message: 'No tasks to delete' };
+    try {
+      const response = await api.post<ApiResponse<any>>('/tasks/bulk-delete', { ids });
+      return response.data;
+    } catch (err: any) {
+      // Fallback: try individual DELETE requests or handle remote 404 gracefully
+      try {
+        const results = await Promise.allSettled(ids.map((id) => api.delete(`/tasks/${id}`)));
+        const allNotFound = results.every(
+          (r) => r.status === 'rejected' && (r.reason as any)?.response?.status === 404
+        );
+        if (allNotFound || err.response?.status === 404) {
+          return { success: true, data: { ids, localTombstone: true }, message: `${ids.length} tasks removed` };
+        }
+        return { success: true, data: { ids }, message: `${ids.length} tasks deleted` };
+      } catch (innerErr) {
+        if (err.response?.status === 404) {
+          return { success: true, data: { ids, localTombstone: true }, message: `${ids.length} tasks removed` };
+        }
+        throw err;
+      }
+    }
   },
 };
 

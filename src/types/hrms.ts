@@ -289,21 +289,44 @@ export interface CompanyAsset {
 }
 
 export type TaskType = 'task' | 'review_request' | 'approval_request' | 'delegation';
+export type TaskStatus = 'todo' | 'in_progress' | 'under_review' | 'completed' | 'closed';
+export type TaskPriority = 'high' | 'medium' | 'low' | 'urgent';
+
+export interface TaskComment {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  message: string;
+  createdAt: string;
+}
 
 export interface TaskItem {
   id: string;
   title: string;
   description: string;
-  priority: 'urgent' | 'high' | 'medium' | 'low';
+  status?: TaskStatus;
+  priority: TaskPriority;
   dueDate: string;
+  deadline?: string | null;
   progress: number;
   completed: boolean;
   assignedTo: string;
+  assignedToId?: string;
+  assignedBy?: string;
+  assignedById?: string;
   createdBy?: string;
+  createdById?: string;
+  department?: string;
+  attachments?: string[];
+  comments?: TaskComment[];
+  isDeleted?: boolean;
   taskType?: TaskType;
   reviewer?: string;
   reviewStatus?: 'none' | 'pending_review' | 'approved' | 'changes_requested';
   subtasks: { id: string; title: string; done: boolean }[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type PersonalTodoCategory = 'work' | 'hr' | 'personal' | 'urgent' | 'meeting' | 'review' | 'follow_up';
