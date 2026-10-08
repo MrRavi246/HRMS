@@ -14,6 +14,7 @@ import {
   X,
   MessageSquare,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -30,6 +31,8 @@ export const TasksView: React.FC = () => {
     activeRole,
     currentUser,
     updateTaskReviewStatus,
+    deleteTask,
+    clearCompletedTasks,
     showToast,
     personalTodos,
   } = useHRMS();
@@ -63,10 +66,42 @@ export const TasksView: React.FC = () => {
     return true;
   });
 
+  const isTaskCompleted = (t: any): boolean => {
+    if (!t) return false;
+    if (t.completed) return true;
+    if (t.progress === 100) return true;
+    if (t.reviewStatus === 'approved') return true;
+    if (Array.isArray(t.subtasks) && t.subtasks.length > 0 && t.subtasks.every((s: any) => s.done)) return true;
+    return false;
+  };
+
+  const [isClearing, setIsClearing] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleClearCompleted = async () => {
+    if (isClearing) return;
+    setIsClearing(true);
+    try {
+      await clearCompletedTasks();
+    } finally {
+      setIsClearing(false);
+    }
+  };
+
+  const handleRemoveTask = async (id: string) => {
+    if (deletingId) return;
+    setDeletingId(id);
+    try {
+      await deleteTask(id);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const myAssignedCount = tasks.filter((t) => t.assignedTo === currentUser.name || t.assignedTo === currentUser.employeeCode).length;
   const sentReviewCount = tasks.filter((t) => t.createdBy === currentUser.name && t.taskType === 'review_request').length;
   const pendingReviewCount = tasks.filter((t) => t.reviewStatus === 'pending_review').length;
-  const completedCount = displayedTasks.filter((t) => t.completed).length;
+  const completedCount = displayedTasks.filter(isTaskCompleted).length;
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
@@ -175,6 +210,19 @@ export const TasksView: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Quick Action Buttons */}
+            {completedCount > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleClearCompleted}
+                disabled={isClearing}
+                icon={<Trash2 className="w-3.5 h-3.5 text-rose-500" />}
+                className="text-xs font-bold border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 bg-rose-50/50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isClearing ? 'Clearing...' : `Clear Completed (${completedCount})`}
+              </Button>
+            )}
+
             <Button
               size="sm"
               variant="outline"
@@ -198,13 +246,13 @@ export const TasksView: React.FC = () => {
         </div>
 
         {/* View Tabs */}
-        <div className="flex items-center gap-2 p-1.5 bg-slate-100 rounded-2xl mb-6 w-fit">
+        <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-zinc-800/80 rounded-2xl mb-6 w-fit">
           <button
             onClick={() => setFilterTab('assigned_to_me')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               filterTab === 'assigned_to_me'
-                ? 'bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-white dark:bg-zinc-750 text-[#111214] dark:text-zinc-100 shadow-xs'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
             }`}
           >
             Assigned to Me ({myAssignedCount})
@@ -214,8 +262,8 @@ export const TasksView: React.FC = () => {
             onClick={() => setFilterTab('delegated_by_me')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               filterTab === 'delegated_by_me'
-                ? 'bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-white dark:bg-zinc-750 text-[#111214] dark:text-zinc-100 shadow-xs'
+                : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
             }`}
           >
             Sent for Review / Delegated by Me
@@ -226,8 +274,8 @@ export const TasksView: React.FC = () => {
               onClick={() => setFilterTab('all')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                 filterTab === 'all'
-                  ? 'bg-white text-[#111214] shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-white dark:bg-zinc-750 text-[#111214] dark:text-zinc-100 shadow-xs'
+                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
               }`}
             >
               All Team Tasks ({tasks.length})
@@ -238,31 +286,36 @@ export const TasksView: React.FC = () => {
         {/* Task Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {displayedTasks.map((task) => {
+            const isCompleted = isTaskCompleted(task);
             const isReviewType = task.taskType === 'review_request' || task.taskType === 'approval_request';
             const isAssignedToCurrentUser =
               task.assignedTo === currentUser.name ||
               task.reviewer === currentUser.name ||
               task.assignedTo === 'Kamal David';
+            const displayProgress = isCompleted ? 100 : task.progress;
+            const doneSubtasksCount = isCompleted
+              ? task.subtasks.length
+              : task.subtasks.filter((s) => s.done).length;
 
             return (
               <div
                 key={task.id}
-                className="p-5 rounded-3xl bg-white border border-slate-200/80 hover:border-slate-300 hover:shadow-md transition-all space-y-4 flex flex-col justify-between"
+                className="p-5 rounded-3xl bg-white dark:bg-zinc-900/90 border border-slate-200/80 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 hover:shadow-md transition-all space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   {/* Top Badges */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {task.taskType === 'review_request' ? (
-                        <span className="text-[10px] font-black bg-purple-50 text-purple-700 border border-purple-200/60 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <span className="text-[10px] font-black bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60 px-2 py-0.5 rounded-full flex items-center gap-1">
                           <UserCheck className="w-3 h-3" /> Director Review Needed
                         </span>
                       ) : task.taskType === 'approval_request' ? (
-                        <span className="text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-200/60 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <span className="text-[10px] font-black bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 px-2 py-0.5 rounded-full flex items-center gap-1">
                           <ShieldAlert className="w-3 h-3" /> Formal Sign-off
                         </span>
                       ) : (
-                        <span className="text-[10px] font-black bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <span className="text-[10px] font-black bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 px-2 py-0.5 rounded-full flex items-center gap-1">
                           <CheckSquare className="w-3 h-3" /> Team Deliverable
                         </span>
                       )}
@@ -281,89 +334,103 @@ export const TasksView: React.FC = () => {
                       </Badge>
                     </div>
 
-                    <span className="text-[11px] font-semibold text-slate-400 font-mono shrink-0">
-                      Due: {task.dueDate}
-                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[11px] font-semibold text-slate-400 dark:text-zinc-500 font-mono tabular-nums">
+                        Due: {task.dueDate}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTask(task.id)}
+                        disabled={deletingId === task.id}
+                        className="p-1 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer disabled:opacity-50"
+                        title="Remove deliverable"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Title & Context */}
                   <div>
-                    <h4 className="text-sm font-black text-primaryText leading-snug">{task.title}</h4>
-                    <p className="text-xs text-secondaryText mt-1 leading-relaxed">{task.description}</p>
+                    <h4 className="text-sm font-black text-primaryText dark:text-zinc-100 leading-snug">{task.title}</h4>
+                    <p className="text-xs text-secondaryText dark:text-zinc-400 mt-1 leading-relaxed">{task.description}</p>
                   </div>
 
                   {/* Progress Slider */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-secondaryText">Checklist Progress</span>
-                      <span className="text-primaryText font-bold">{task.progress}%</span>
+                      <span className="text-secondaryText dark:text-zinc-400">Checklist Progress</span>
+                      <span className="text-primaryText dark:text-zinc-100 font-bold tabular-nums font-mono">{displayProgress}%</span>
                     </div>
-                    <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div className="w-full bg-slate-100 dark:bg-zinc-800 rounded-full h-2 overflow-hidden">
                       <div
                         className="bg-brand-500 h-full rounded-full transition-all duration-300"
-                        style={{ width: `${task.progress}%` }}
+                        style={{ width: `${displayProgress}%` }}
                       />
                     </div>
                   </div>
 
                   {/* Subtasks Checklist */}
-                  <div className="space-y-2 pt-2 border-t border-slate-100">
-                    <p className="text-[11px] font-bold text-secondaryText uppercase tracking-wider">
-                      Verification Subtasks ({task.subtasks.filter((s) => s.done).length}/{task.subtasks.length})
+                  <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                    <p className="text-[11px] font-bold text-secondaryText dark:text-zinc-400 uppercase tracking-wider tabular-nums font-mono">
+                      Verification Subtasks ({doneSubtasksCount}/{task.subtasks.length})
                     </p>
                     <div className="space-y-1.5">
-                      {task.subtasks.map((sub) => (
-                        <label
-                          key={sub.id}
-                          className="flex items-center gap-2.5 text-xs text-primaryText hover:text-brand-700 cursor-pointer select-none"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={sub.done}
-                            onChange={() => toggleSubtask(task.id, sub.id)}
-                            className="rounded border-slate-300 text-brand-600 focus:ring-brand-500 w-3.5 h-3.5"
-                          />
-                          <span className={sub.done ? 'line-through text-secondaryText' : 'font-medium'}>
-                            {sub.title}
-                          </span>
-                        </label>
-                      ))}
+                      {task.subtasks.map((sub) => {
+                        const isSubDone = isCompleted || sub.done;
+                        return (
+                          <label
+                            key={sub.id}
+                            className="flex items-center gap-2.5 text-xs text-primaryText dark:text-zinc-200 hover:text-brand-700 dark:hover:text-brand-400 cursor-pointer select-none"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isSubDone}
+                              onChange={() => toggleSubtask(task.id, sub.id)}
+                              className="rounded border-slate-300 dark:border-zinc-700 text-brand-600 focus:ring-brand-500 w-3.5 h-3.5"
+                            />
+                            <span className={isSubDone ? 'line-through text-secondaryText dark:text-zinc-500' : 'font-medium'}>
+                              {sub.title}
+                            </span>
+                          </label>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
                 {/* Footer and Leadership Review Actions */}
-                <div className="pt-3 border-t border-slate-100 space-y-3">
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-3">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
                     <div>
                       <span>Assigned to: </span>
-                      <strong className="text-slate-800">{task.assignedTo}</strong>
+                      <strong className="text-slate-800 dark:text-zinc-200">{task.assignedTo}</strong>
                     </div>
                     {task.createdBy && (
                       <div>
                         <span>Created by: </span>
-                        <strong className="text-slate-800">{task.createdBy}</strong>
+                        <strong className="text-slate-800 dark:text-zinc-200">{task.createdBy}</strong>
                       </div>
                     )}
                   </div>
 
                   {/* If this task is a review request */}
                   {isReviewType ? (
-                    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200/80 dark:border-zinc-700/80 flex flex-col sm:flex-row items-center justify-between gap-2">
                       <div className="text-xs">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 block">
                           Reviewer / Authority
                         </span>
-                        <span className="font-bold text-[#111318] text-xs">
+                        <span className="font-bold text-[#111318] dark:text-zinc-100 text-xs">
                           {task.reviewer || task.assignedTo}
                         </span>
                         <span
                           className={`ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             task.reviewStatus === 'approved'
-                              ? 'bg-emerald-50 text-emerald-700'
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60'
                               : task.reviewStatus === 'changes_requested'
-                              ? 'bg-amber-50 text-amber-700'
-                              : 'bg-purple-50 text-purple-700'
+                              ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60'
+                              : 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60'
                           }`}
                         >
                           {task.reviewStatus === 'approved'
@@ -375,7 +442,7 @@ export const TasksView: React.FC = () => {
                       </div>
 
                       {/* Reviewer Action Buttons */}
-                      {task.reviewStatus !== 'approved' && (
+                      {task.reviewStatus !== 'approved' && !isCompleted ? (
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={() => updateTaskReviewStatus(task.id, 'approved')}
@@ -385,25 +452,51 @@ export const TasksView: React.FC = () => {
                           </button>
                           <button
                             onClick={() => updateTaskReviewStatus(task.id, 'changes_requested')}
-                            className="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-zinc-700 hover:bg-slate-300 dark:hover:bg-zinc-600 text-slate-700 dark:text-zinc-200 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer"
                           >
                             <MessageSquare className="w-3.5 h-3.5" /> Request Changes
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveTask(task.id)}
+                            disabled={deletingId === task.id}
+                            className="text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 hover:text-rose-700 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                            title="Remove completed deliverable"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                            <span>{deletingId === task.id ? 'Removing...' : 'Remove'}</span>
                           </button>
                         </div>
                       )}
                     </div>
                   ) : (
-                    <div className="flex items-center justify-end">
+                    <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => toggleTaskCompletion(task.id)}
                         className={`text-xs font-bold px-3.5 py-1.5 rounded-xl transition-all cursor-pointer ${
-                          task.completed
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-[#111214] text-white hover:bg-slate-800'
+                          isCompleted
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                            : 'bg-[#111214] text-white hover:bg-slate-800 dark:bg-white dark:text-black dark:hover:bg-slate-200'
                         }`}
                       >
-                        {task.completed ? 'Completed ✓' : 'Mark Deliverable as Done'}
+                        {isCompleted ? 'Completed ✓' : 'Mark Deliverable as Done'}
                       </button>
+
+                      {isCompleted && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTask(task.id)}
+                          disabled={deletingId === task.id}
+                          className="text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/90 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 hover:text-rose-700 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                          title="Remove completed deliverable"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                          <span>{deletingId === task.id ? 'Removing...' : 'Remove'}</span>
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -413,9 +506,9 @@ export const TasksView: React.FC = () => {
         </div>
 
         {displayedTasks.length === 0 && (
-          <div className="text-center py-12 text-slate-400 text-xs">
-            <CheckSquare className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            No tasks in this category. Click <strong>"Request Director Review"</strong> or <strong>"Assign to Team"</strong> above.
+          <div className="text-center py-12 text-slate-400 dark:text-zinc-500 text-xs">
+            <CheckSquare className="w-8 h-8 text-slate-300 dark:text-zinc-600 mx-auto mb-2" />
+            No tasks in this category. Click <strong className="text-slate-600 dark:text-zinc-300">"Request Director Review"</strong> or <strong className="text-slate-600 dark:text-zinc-300">"Assign to Team"</strong> above.
           </div>
         )}
       </Card>

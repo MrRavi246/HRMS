@@ -19,22 +19,27 @@ export class TaskService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return tasks.map((t) => ({
-      id: t.id,
-      title: t.title,
-      description: t.description || '',
-      priority: t.priority,
-      dueDate: t.dueDate ? t.dueDate.toISOString().split('T')[0] : '2026-09-30',
-      progress: t.progress,
-      completed: t.completed,
-      assignedTo: t.assignedTo.user.name,
-      taskType: t.taskType,
-      subtasks: t.subtasks.map((s) => ({
-        id: s.id,
-        title: s.title,
-        done: s.done,
-      })),
-    }));
+    return tasks.map((t) => {
+      const isApproved = (t as any).reviewStatus === 'approved';
+      const isDone = t.completed || t.progress === 100 || isApproved;
+      return {
+        id: t.id,
+        title: t.title,
+        description: t.description || '',
+        priority: t.priority,
+        dueDate: t.dueDate ? t.dueDate.toISOString().split('T')[0] : '2026-09-30',
+        progress: isDone ? 100 : t.progress,
+        completed: isDone,
+        assignedTo: t.assignedTo?.user?.name || 'Me',
+        taskType: t.taskType,
+        reviewStatus: (t as any).reviewStatus || 'none',
+        subtasks: t.subtasks.map((s) => ({
+          id: s.id,
+          title: s.title,
+          done: isDone ? true : s.done,
+        })),
+      };
+    });
   }
 
   static async createTask(
@@ -82,27 +87,42 @@ export class TaskService {
       throw new Error('TASK_NOT_FOUND');
     }
 
+    const nextCompleted = !task.completed;
     const updated = await prisma.task.update({
       where: { id: taskId },
       data: {
-        completed: !task.completed,
-        progress: !task.completed ? 100 : 50,
+        completed: nextCompleted,
+        progress: nextCompleted ? 100 : 0,
       },
     });
+
+    await prisma.subtask.updateMany({
+      where: { taskId },
+      data: { done: nextCompleted },
+    }).catch(() => {});
 
     SocketService.emitTaskStatusChanged(companyId, updated);
     return updated;
   }
 
   static async updateReviewStatus(companyId: string, taskId: string, status: 'approved' | 'changes_requested') {
+    const isApproved = status === 'approved';
     const updated = await prisma.task.update({
       where: { id: taskId },
       data: {
         reviewStatus: status,
-        completed: status === 'approved',
-        progress: status === 'approved' ? 100 : 75,
+        completed: isApproved,
+        progress: isApproved ? 100 : 75,
       },
     });
+
+    if (isApproved) {
+      await prisma.subtask.updateMany({
+        where: { taskId },
+        data: { done: true },
+      }).catch(() => {});
+    }
+
     SocketService.emitTaskReviewDecided(companyId, updated);
     return updated;
   }
@@ -117,7 +137,67 @@ export class TaskService {
       where: { id: subtaskId },
       data: { done: !subtask.done },
     });
+
+    const allSubtasks = await prisma.subtask.findMany({
+      where: { taskId: subtask.taskId },
+    });
+    if (allSubtasks.length > 0) {
+      const doneCount = allSubtasks.filter((s) => s.done).length;
+      const progress = Math.round((doneCount / allSubtasks.length) * 100);
+      await prisma.task.update({
+        where: { id: subtask.taskId },
+        data: {
+          progress,
+          completed: progress === 100,
+        },
+      });
+    }
+
     SocketService.emitSubtaskToggled(companyId, updated);
     return updated;
+  }
+
+  static async deleteTask(companyId: string, taskId: string) {
+    const task = await prisma.task.findFirst({
+      where: { id: taskId, companyId },
+    });
+    if (!task) {
+      return null;
+    }
+
+    await prisma.subtask.deleteMany({
+      where: { taskId },
+    }).catch(() => {});
+
+    await prisma.task.delete({
+      where: { id: taskId },
+    });
+
+    SocketService.emitTaskDeleted(companyId, taskId);
+    return taskId;
+  }
+
+  static async bulkDeleteTasks(companyId: string, taskIds: string[]) {
+    if (!taskIds || taskIds.length === 0) return [];
+
+    const existing = await prisma.task.findMany({
+      where: { id: { in: taskIds }, companyId },
+      select: { id: true },
+    });
+    const idsToDelete = existing.map((t) => t.id);
+    if (idsToDelete.length === 0) return [];
+
+    await prisma.subtask.deleteMany({
+      where: { taskId: { in: idsToDelete } },
+    }).catch(() => {});
+
+    await prisma.task.deleteMany({
+      where: { id: { in: idsToDelete }, companyId },
+    });
+
+    for (const id of idsToDelete) {
+      SocketService.emitTaskDeleted(companyId, id);
+    }
+    return idsToDelete;
   }
 }

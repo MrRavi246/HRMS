@@ -70,4 +70,34 @@ export class TaskController {
       return sendError(res, 'Failed to toggle subtask', 500, error.message);
     }
   }
+
+  static async delete(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const deleted = await TaskService.deleteTask(companyId, id);
+      if (!deleted) {
+        return sendError(res, 'Task not found or access denied', 404);
+      }
+      return sendSuccess(res, { id }, 'Task deleted successfully');
+    } catch (error: any) {
+      return sendError(res, 'Failed to delete task', 500, error.message);
+    }
+  }
+
+  static async bulkDelete(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const { ids } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return sendError(res, 'Task IDs array is required', 400);
+      }
+
+      const deletedIds = await TaskService.bulkDeleteTasks(companyId, ids);
+      return sendSuccess(res, { ids: deletedIds }, `${deletedIds.length} tasks deleted successfully`);
+    } catch (error: any) {
+      return sendError(res, 'Failed to bulk delete tasks', 500, error.message);
+    }
+  }
 }

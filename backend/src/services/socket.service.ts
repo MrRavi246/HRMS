@@ -187,6 +187,14 @@ class SocketManager {
   }
 
   /**
+   * Broadcast task deleted event
+   */
+  public emitTaskDeleted(companyId: string, taskId: string) {
+    if (!this.io) return;
+    this.io.to(`company_${companyId}`).emit('task:deleted', { id: taskId });
+  }
+
+  /**
    * Broadcast employee updated event (e.g. mobile punch permission toggle)
    */
   public emitEmployeeUpdated(companyId: string, employeeData: any) {

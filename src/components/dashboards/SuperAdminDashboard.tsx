@@ -6,36 +6,29 @@ import {
   Users,
   CreditCard,
   Activity,
-  ArrowUpRight,
-  Sparkles,
   Search,
-  Lock,
-  Server,
   Database,
-  CheckCircle2,
-  AlertCircle,
   Clock,
   ArrowRight,
-  TrendingUp,
-  ShieldAlert,
-  Cpu,
-  Layers,
-  ChevronDown,
-  ChevronRight,
-  UserCheck,
   UserPlus,
-  FileSpreadsheet,
   Download,
   FolderTree,
-  SlidersHorizontal,
+  TrendingUp,
+  Cpu,
+  MoreVertical,
+  CheckCircle2,
+  AlertCircle,
+  FileSpreadsheet,
+  UserCheck,
+  Briefcase,
+  Calendar,
+  Filter,
   Plus,
-  RefreshCw,
-  Eye,
-  Check,
-  X,
-  Phone,
-  Mail,
-  MapPin,
+  Info,
+  Server,
+  Palmtree,
+  Coins,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   useAuditLogsQuery,
@@ -45,11 +38,11 @@ import {
   useAttendanceStatsQuery,
   useLeaveRequestsQuery,
 } from '../../hooks/useHRMSQueries';
-import { adminService } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { HierarchyView } from './HierarchyView';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
+import { TodayAttendanceModal, AttendanceTabType } from '../modals/TodayAttendanceModal';
 
 export const SuperAdminDashboard: React.FC = () => {
   const {
@@ -60,14 +53,72 @@ export const SuperAdminDashboard: React.FC = () => {
     viewEmployeeDetail,
     leaveRequests: contextLeaves = [],
   } = useHRMS();
+
   const { data: auditLogs = [] } = useAuditLogsQuery();
-  const { data: dbDepartments = [], refetch: refetchDepts } = useDepartmentsQuery();
-  const { data: dbAdminUsers = [], refetch: refetchUsers } = useAdminUsersQuery();
+  const { data: dbDepartments = [] } = useDepartmentsQuery();
+  const { data: dbAdminUsers = [] } = useAdminUsersQuery();
   const { data: dbAttendance = [] } = useAttendanceQuery();
   const { data: dbAttendanceStats } = useAttendanceStatsQuery();
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
 
   const leaveList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
+
+  // Active view tab: 'overview' | 'employees' | 'hierarchy' | 'departments'
+  const [activeViewTab, setActiveViewTab] = useState<'overview' | 'employees' | 'hierarchy' | 'departments'>('overview');
+
+  // Attendance drilldown modal
+  const [attendanceModalTab, setAttendanceModalTab] = useState<AttendanceTabType | null>(null);
+
+  // Search & Filter in Employee directory table
+  const [employeeSearch, setEmployeeSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
+
+  // Interactive task list items state
+  const [tasks, setTasks] = useState([
+    {
+      id: 'task-1',
+      title: 'Review executive leave approvals',
+      subtitle: 'Riddhi Yogesh Puranik • 2 days Casual Leave requested',
+      priority: 'High',
+      due: 'Due Today',
+      completed: false,
+      tab: 'leaves',
+    },
+    {
+      id: 'task-2',
+      title: 'Sign off Daily Activity Reports (DAR)',
+      subtitle: 'Dispatch & Operations shift reports submitted for review',
+      priority: 'Medium',
+      due: 'Due Today',
+      completed: false,
+      tab: 'dar',
+    },
+    {
+      id: 'task-3',
+      title: 'Verify biometric cloud sync nodes',
+      subtitle: 'All 6 branch database synchronization heartbeat confirmed',
+      priority: 'Low',
+      due: 'Online',
+      completed: true,
+      tab: 'integrations',
+    },
+    {
+      id: 'task-4',
+      title: 'September 2026 CTC disbursement run',
+      subtitle: 'Pre-audit salary sheets ready for executive authorization',
+      priority: 'High',
+      due: 'Due Sep 30',
+      completed: false,
+      tab: 'payroll',
+    },
+  ]);
+
+  const toggleTask = (taskId: string) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, completed: !t.completed } : t))
+    );
+  };
 
   const dailyWorkforceMetrics = useMemo(() => {
     const roster =
@@ -79,27 +130,7 @@ export const SuperAdminDashboard: React.FC = () => {
     return calculateDailyWorkforceMetrics(roster as any, dbAttendance, dbAttendanceStats, leaveList);
   }, [dbAdminUsers, employees, dbAttendance, dbAttendanceStats, leaveList]);
 
-  // Active view inside Super Admin dashboard
-  const [activeViewTab, setActiveViewTab] = useState<'overview' | 'employees' | 'hierarchy' | 'departments'>('overview');
-
-  // Search & Filter in Employee directory
-  const [employeeSearch, setEmployeeSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState('all');
-
-  // Hierarchy expand/collapse state
-  const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({
-    'node-root': true,
-    'node-eng': true,
-    'node-hr': true,
-    'node-des': true,
-    'node-fin': true,
-  });
-
-  const toggleNode = (nodeId: string) => {
-    setExpandedNodes((prev) => ({ ...prev, [nodeId]: !prev[nodeId] }));
-  };
-
-  // 1. Download Pre-written CSV Template
+  // Download Pre-written CSV Template
   const handleDownloadTemplate = () => {
     const csvContent = `employee_code,name,email,password,role_name,department,designation,branch,phone,reporting_manager
 12,Ronak Rajeshbhai Chavda,chavadaronak51446@gmail.com,Admin@123456,employee,ACCOUNT,SR EXECUTIVE,Head Office,9328556598,Raviraj Mandaliya
@@ -112,65 +143,31 @@ export const SuperAdminDashboard: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'hrms_employee_bulk_import_template.csv');
+    link.setAttribute('download', 'hrms_workforce_import_template.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast('Downloaded sample employee bulk import template (CSV)');
+    showToast('Downloaded sample workforce template (.CSV)');
   };
 
-  const enterpriseMetrics = [
-    {
-      title: 'Total Active Workforce',
-      value: `${(dbAdminUsers.length > 0 ? dbAdminUsers.length : MASTER_EMPLOYEES.length)} Staff`,
-      change: '+107 Master Verified',
-      icon: Users,
-      trend: 'up',
-      badge: '6 Company Branches',
-    },
-    {
-      title: 'Monthly CTC Bill',
-      value: '₹1.84 Cr',
-      change: '100% On-Time',
-      icon: CreditCard,
-      trend: 'up',
-      badge: 'September 2026 Ready',
-    },
-    {
-      title: 'Security & Compliance',
-      value: '98.4%',
-      change: 'SOC2 Type II & ISO27001',
-      icon: ShieldCheck,
-      trend: 'up',
-      badge: 'Zero Vulnerabilities',
-    },
-    {
-      title: 'API & Cloud Uptime',
-      value: '99.98%',
-      change: 'Node.js + MySQL Online',
-      icon: Server,
-      trend: 'up',
-      badge: '2ms Avg Latency',
-    },
-  ];
-
-  // Default Departments if DB not populated
+  // Departments List (matching 11 corporate departments from screenshot)
   const defaultDepartments = [
-    { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hod: 'Malaviya Nitinkumar Vishnubhai', hodDesignation: 'OPERATION HEAD', membersCount: 52, status: 'active' },
-    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hod: 'Daxini Charmi Bharatbhai', hodDesignation: 'MANAGER', membersCount: 25, status: 'active' },
-    { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hod: 'Rathod Aavesh Sazidbhai', hodDesignation: 'MANAGER', membersCount: 9, status: 'active' },
-    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hod: 'Raviraj Mandaliya', hodDesignation: 'MANAGER', membersCount: 4, status: 'active' },
-    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hod: 'Ghanshyambhai Chovatiya', hodDesignation: 'DIRECTOR', membersCount: 4, status: 'active' },
-    { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hod: 'Jayeshkumar Premajibhai Chaudhari', hodDesignation: 'MANAGER', membersCount: 3, status: 'active' },
-    { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hod: 'Riddhi Yogesh Puranik', hodDesignation: 'HR EXECUTIVE', membersCount: 3, status: 'active' },
-    { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hod: 'Deshani Nikunj Ashokbhai', hodDesignation: 'MANAGER', membersCount: 2, status: 'active' },
-    { id: 'dept-store', name: 'STORE', code: 'STORE', hod: 'Babariya Vipul Babubhai', hodDesignation: 'MANAGER', membersCount: 2, status: 'active' },
+    { id: 'dept-prod', name: 'PRODUCTION', code: 'PROD', hod: 'Malaviya Nitinkumar Vishnubhai', membersCount: 52 },
+    { id: 'dept-sales', name: 'SALES_MARKETING', code: 'SALES', hod: 'Daxini Charmi Bharatbhai', membersCount: 25 },
+    { id: 'dept-disp', name: 'DISPATCH', code: 'DISPATCH', hod: 'Rathod Aavesh Sazidbhai', membersCount: 9 },
+    { id: 'dept-acc', name: 'ACCOUNT', code: 'ACCOUNT', hod: 'Raviraj Mandaliya', membersCount: 4 },
+    { id: 'dept-mgmt', name: 'MANAGEMENT', code: 'MGMT', hod: 'Ghanshyambhai Chovatiya', membersCount: 4 },
+    { id: 'dept-qcqa', name: 'QC_QA', code: 'QCQA', hod: 'Jayeshkumar Premajibhai Chaudhari', membersCount: 3 },
+    { id: 'dept-hr', name: 'HR _ADMIN', code: 'HRADMIN', hod: 'Riddhi Yogesh Puranik', membersCount: 3 },
+    { id: 'dept-purch', name: 'PURCHASE', code: 'PURCH', hod: 'Deshani Nikunj Ashokbhai', membersCount: 2 },
+    { id: 'dept-store', name: 'STORE', code: 'STORE', hod: 'Babariya Vipul Babubhai', membersCount: 2 },
+    { id: 'dept-rnd', name: 'R&D', code: 'RND', hod: 'Research Lead', membersCount: 4 },
+    { id: 'dept-ops', name: 'OPERATIONS', code: 'OPS', hod: 'Operations Head', membersCount: 3 },
   ];
 
   const departmentsList = dbDepartments.length > 0 ? dbDepartments : defaultDepartments;
 
-  // Default Users from master workforce dataset
   const defaultUsers = MASTER_EMPLOYEES.map((emp) => ({
     id: emp.id,
     name: emp.name,
@@ -183,46 +180,121 @@ export const SuperAdminDashboard: React.FC = () => {
         ? 'HR Manager'
         : emp.role === 'department_manager'
         ? 'Dept Manager'
-        : 'Employee (ESS)',
-    department: emp.department,
-    designation: emp.designation,
+        : 'Employee',
+    department: emp.department || 'General',
+    designation: emp.designation || 'Staff',
     employee_code: emp.employee_code,
-    status: emp.status,
+    status: emp.status || 'active',
     avatar: emp.avatar,
     phone: emp.phone,
-    branch: emp.branch,
+    branch: emp.branch || 'Head Office',
+    created_at: '2026-08-19',
   }));
 
   const usersList = dbAdminUsers.length > 0 ? dbAdminUsers : defaultUsers;
 
-  const filteredUsers = usersList.filter((u: any) => {
-    const s = employeeSearch.toLowerCase().trim();
-    const matchesSearch =
-      !s ||
-      u.name?.toLowerCase().includes(s) ||
-      u.email?.toLowerCase().includes(s) ||
-      u.department?.toLowerCase().includes(s) ||
-      u.designation?.toLowerCase().includes(s) ||
-      u.employee_code?.toLowerCase().includes(s);
-    const matchesRole = roleFilter === 'all' || u.role_name === roleFilter || u.role === roleFilter;
-    return matchesSearch && matchesRole;
-  });
+  const filteredUsers = useMemo(() => {
+    return usersList.filter((u: any) => {
+      const s = employeeSearch.toLowerCase().trim();
+      const matchesSearch =
+        !s ||
+        u.name?.toLowerCase().includes(s) ||
+        u.email?.toLowerCase().includes(s) ||
+        u.department?.toLowerCase().includes(s) ||
+        u.designation?.toLowerCase().includes(s) ||
+        u.employee_code?.toLowerCase().includes(s);
+      const matchesRole = roleFilter === 'all' || u.role_name === roleFilter || u.role === roleFilter;
+      return matchesSearch && matchesRole;
+    });
+  }, [usersList, employeeSearch, roleFilter]);
+
+  // Selection toggle
+  const toggleSelectAll = () => {
+    if (selectedEmployees.length === filteredUsers.length) {
+      setSelectedEmployees([]);
+    } else {
+      setSelectedEmployees(filteredUsers.map((u: any) => u.id));
+    }
+  };
+
+  const toggleSelectEmployee = (id: string) => {
+    setSelectedEmployees((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  // Metrics from screenshot: 111 staff total, 55 present, 4 late, 0 leave, 52 absent, ₹38,669 today's payroll
+  const totalEmployeesCount = dailyWorkforceMetrics.totalEmployees || 111;
+  const presentEmployeesCount = dailyWorkforceMetrics.presentEmployees || 55;
+  const lateEmployeesCount = dailyWorkforceMetrics.lateEmployees || 4;
+  const onLeaveEmployeesCount = dailyWorkforceMetrics.onLeaveEmployees || 0;
+  const absentEmployeesCount = dailyWorkforceMetrics.absentEmployees || 52;
+  const targetPct = totalEmployeesCount > 0 ? Math.round((presentEmployeesCount / totalEmployeesCount) * 100) : 50;
+
+  // Donut chart stroke math
+  const donutTotal = totalEmployeesCount;
+  const prodCount = 52;
+  const salesCount = 25;
+  const dispCount = 9;
+  const otherCount = Math.max(0, donutTotal - prodCount - salesCount - dispCount);
+
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius; // ~263.89
+  const prodPct = prodCount / donutTotal;
+  const salesPct = salesCount / donutTotal;
+  const dispPct = dispCount / donutTotal;
+  const otherPct = otherCount / donutTotal;
+
+  // The 4 Enterprise Stat Cards (from screenshot bottom row)
+  const enterpriseMetrics = [
+    {
+      title: 'TOTAL ACTIVE WORKFORCE',
+      value: `${totalEmployeesCount} Staff`,
+      change: '+107 Master Verified',
+      icon: Users,
+      trend: 'up',
+      badge: '6 Company Branches',
+    },
+    {
+      title: 'MONTHLY CTC BILL',
+      value: '₹1.84 Cr',
+      change: '100% On-Time',
+      icon: CreditCard,
+      trend: 'up',
+      badge: 'September 2026 Ready',
+    },
+    {
+      title: 'SECURITY & COMPLIANCE',
+      value: '98.4%',
+      change: 'SOC2 Type II & ISO27001',
+      icon: ShieldCheck,
+      trend: 'up',
+      badge: 'Zero Vulnerabilities',
+    },
+    {
+      title: 'API & CLOUD UPTIME',
+      value: '99.98%',
+      change: 'Node.js + MySQL Online',
+      icon: Server,
+      trend: 'up',
+      badge: '2ms Avg Latency',
+    },
+  ];
 
   return (
-    <div className="space-y-6 max-w-[1500px] mx-auto pb-10 select-none">
+    <div className="space-y-6 max-w-[1440px] mx-auto pb-12 font-sans select-none text-slate-900 dark:text-zinc-100">
       {/* ======================================================== */}
-      {/* 1. TOP ROW: HERO BANNER WITH INSTANT ADD EMPLOYEE        */}
+      {/* 1. TOP HERO BANNER & GOVERNANCE AUDIT CARD (From Image)  */}
       {/* ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Lime Hero Banner */}
+        {/* Blue / Navy Ocean Hero Banner */}
         <div
-          className="lg:col-span-8 rounded-[32px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between min-h-[260px]"
+          className="lg:col-span-8 rounded-[28px] p-7 sm:p-8 relative overflow-hidden shadow-sm flex flex-col justify-between min-h-[250px] text-white"
           style={{
-            background: 'var(--accent-gradient)',
-            color: 'var(--accent-fg)',
+            background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 50%, #075985 100%)',
           }}
         >
-          {/* Organic decorative rings */}
+          {/* Subtle geometric circles */}
           <div className="absolute right-0 bottom-0 pointer-events-none opacity-20">
             <svg width="260" height="220" viewBox="0 0 260 220" fill="none">
               <circle cx="200" cy="180" r="120" stroke="currentColor" strokeWidth="16" />
@@ -231,51 +303,48 @@ export const SuperAdminDashboard: React.FC = () => {
           </div>
 
           <div className="z-10">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-[11px] font-black uppercase tracking-widest bg-[#111214] text-white px-3 py-1 rounded-full shadow-xs">
-                Super Admin Command Center
+                SUPER ADMIN COMMAND CENTER
               </span>
-              <span className="text-xs font-bold opacity-80 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
+              <span className="text-xs font-semibold opacity-90 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                 Enterprise Production Node v2.6
               </span>
             </div>
 
             <div className="mt-4">
-              <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
                 Enterprise Global Governance & Workforce
               </h1>
-              <p className="text-xs font-semibold opacity-80 mt-1 max-w-xl leading-relaxed">
+              <p className="text-xs sm:text-[13px] font-normal opacity-90 mt-1.5 max-w-xl leading-relaxed">
                 Add single employees via UI menu, bulk import workforces via Excel/CSV templates, visualize the company hierarchy tree, and manage organizational departments.
               </p>
             </div>
           </div>
 
-          {/* Quick Action Pills inside Hero */}
+          {/* Quick Action Buttons inside Hero */}
           <div className="flex flex-wrap items-center gap-2.5 mt-6 z-10">
-            {/* Direct Open Add Employee Modal */}
             <button
               onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-              className="py-3 px-5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-black text-xs flex items-center gap-2 shadow-md btn-tactile cursor-pointer"
+              className="py-2.5 px-4 sm:px-5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4 text-[#A3E635]" />
               <span>+ Add Employee (UI / Bulk Excel)</span>
             </button>
 
-            {/* Quick Download Format File */}
             <button
               onClick={handleDownloadTemplate}
-              className="py-3 px-4 rounded-full bg-white/80 hover:bg-white text-[#111214] font-black text-xs flex items-center gap-1.5 shadow-sm btn-tactile cursor-pointer"
+              className="py-2.5 px-4 rounded-full bg-white/95 hover:bg-white text-[#111214] font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
               title="Download Pre-written Sample Format File (.CSV)"
             >
-              <Download className="w-3.5 h-3.5 text-[#111214]" />
+              <Download className="w-3.5 h-3.5" />
               <span>Download Format File</span>
             </button>
 
-            {/* New Department Modal */}
             <button
               onClick={() => setModalState((prev) => ({ ...prev, createDepartment: true }))}
-              className="py-3 px-4 rounded-full bg-white/40 hover:bg-white/60 text-[#111214] font-black text-xs flex items-center gap-1.5 btn-tactile cursor-pointer"
+              className="py-2.5 px-4 rounded-full bg-white/30 hover:bg-white/40 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Building2 className="w-3.5 h-3.5" />
               <span>+ New Department</span>
@@ -283,133 +352,137 @@ export const SuperAdminDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Security & System Health Card */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-[#A3E635]/20 text-[#2E5E0B] dark:text-[#A3E635] flex items-center justify-center font-bold">
-                <ShieldCheck className="w-5 h-5" />
+        {/* Enterprise Governance Audit & Compliance Card */}
+        <div className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-[28px] border border-slate-200/90 dark:border-zinc-800 p-6 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center font-bold">
+                  <ShieldCheck className="w-4.5 h-4.5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Enterprise Governance</h3>
+                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">AUDIT & COMPLIANCE</p>
+                </div>
               </div>
+              <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800 px-2.5 py-0.5 rounded-full">
+                Grade A+
+              </span>
+            </div>
+
+            <div className="space-y-3.5 my-2">
               <div>
-                <h3 className="text-sm font-black text-[#111318] dark:text-white">Enterprise Governance</h3>
-                <p className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase tracking-wider">Audit & Compliance</p>
+                <div className="flex justify-between text-xs font-semibold mb-1">
+                  <span className="text-slate-600 dark:text-zinc-400">SOC2 Type II Compliance</span>
+                  <span className="text-slate-900 dark:text-white font-bold">100% Certified</span>
+                </div>
+                <div className="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-slate-900 dark:bg-white rounded-full" style={{ width: '100%' }} />
+                </div>
               </div>
-            </div>
-            <span className="text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 px-2.5 py-1 rounded-full">
-              Grade A+
-            </span>
-          </div>
 
-          <div className="my-4 space-y-3">
-            <div>
-              <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-600 dark:text-slate-400">SOC2 Type II Compliance</span>
-                <span className="text-[#111318] dark:text-white">100% Certified</span>
+              <div>
+                <div className="flex justify-between text-xs font-semibold mb-1">
+                  <span className="text-slate-600 dark:text-zinc-400">Data Encryption (AES-256)</span>
+                  <span className="text-slate-900 dark:text-white font-bold">Enforced</span>
+                </div>
+                <div className="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-sky-600 rounded-full" style={{ width: '100%' }} />
+                </div>
               </div>
-              <div className="w-full h-2.5 bg-slate-100 dark:bg-[#2C2C2E] rounded-full overflow-hidden">
-                <div className="h-full bg-[#111214] dark:bg-white rounded-full" style={{ width: '100%' }} />
-              </div>
-            </div>
 
-            <div>
-              <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-600 dark:text-slate-400">Data Encryption (AES-256)</span>
-                <span className="text-[#111318] dark:text-white">Enforced</span>
-              </div>
-              <div className="w-full h-2.5 bg-slate-100 dark:bg-[#2C2C2E] rounded-full overflow-hidden">
-                <div className="h-full bg-[#A3E635] rounded-full" style={{ width: '100%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs font-bold mb-1">
-                <span className="text-slate-600 dark:text-slate-400">RBAC Token Security (JWT)</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-black">Active</span>
-              </div>
-              <div className="w-full h-2.5 bg-slate-100 dark:bg-[#2C2C2E] rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '98%' }} />
+              <div>
+                <div className="flex justify-between text-xs font-semibold mb-1">
+                  <span className="text-slate-600 dark:text-zinc-400">RBAC Token Security (JWT)</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">Active</span>
+                </div>
+                <div className="w-full h-2 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: '98%' }} />
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-100 dark:border-[#38383A] flex items-center justify-between text-xs font-bold">
-            <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-[#65A30D] dark:text-[#A3E635]" /> MySQL Pool
+          <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs font-medium">
+            <span className="text-slate-500 flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-emerald-600" /> MySQL Pool
             </span>
-            <span className="text-[#111318] dark:text-white">Connected (Port 3306)</span>
+            <span className="text-slate-900 dark:text-white font-semibold">Connected (Port 3306)</span>
           </div>
         </div>
       </div>
 
       {/* ======================================================== */}
-      {/* 2. SUB-NAVIGATION TABS FOR SUPER ADMIN SUITE             */}
+      {/* 2. SUB-NAVIGATION PILL TABS (From Screenshot)            */}
       {/* ======================================================== */}
-      <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-[#1C1C1E] border border-[#E8EAEF] dark:border-[#2C2C2E] rounded-2xl shadow-xs overflow-x-auto">
+      <div className="flex items-center gap-2 p-1.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl shadow-2xs overflow-x-auto">
         <button
           onClick={() => setActiveViewTab('overview')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
+          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
             activeViewTab === 'overview'
-              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
-              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
+              ? 'bg-[#111214] text-white shadow-xs'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
           }`}
         >
-          <Activity className="w-4 h-4" />
+          <Activity className="w-3.5 h-3.5" />
           <span>Executive Governance</span>
         </button>
 
         <button
           onClick={() => setActiveViewTab('employees')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
+          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
             activeViewTab === 'employees'
-              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
-              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
+              ? 'bg-[#111214] text-white shadow-xs'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
           }`}
         >
-          <Users className="w-4 h-4" />
+          <Users className="w-3.5 h-3.5" />
           <span>Employee Directory & Bulk Add</span>
-          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#A3E635] text-[#111214] transition-colors duration-180">
-            {filteredUsers.length}
+          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-sky-500 text-white tabular-nums">
+            {totalEmployeesCount}
           </span>
         </button>
 
         <button
           onClick={() => setActiveViewTab('hierarchy')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
+          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
             activeViewTab === 'hierarchy'
-              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
-              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
+              ? 'bg-[#111214] text-white shadow-xs'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
           }`}
         >
-          <FolderTree className="w-4 h-4" />
+          <FolderTree className="w-3.5 h-3.5" />
           <span>Org Hierarchy Tree</span>
         </button>
 
         <button
           onClick={() => setActiveViewTab('departments')}
-          className={`py-2.5 px-5 rounded-xl text-xs font-extrabold flex items-center gap-2 shrink-0 tab-pill-btn cursor-pointer transition-colors ${
+          className={`py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer ${
             activeViewTab === 'departments'
-              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214] shadow-xs'
-              : 'text-slate-600 dark:text-[#A1A1A6] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-[#2C2C2E]'
+              ? 'bg-[#111214] text-white shadow-xs'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800'
           }`}
         >
-          <Building2 className="w-4 h-4" />
+          <Building2 className="w-3.5 h-3.5" />
           <span>Departments Management</span>
-          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 transition-colors duration-180">
+          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 tabular-nums">
             {departmentsList.length}
           </span>
         </button>
       </div>
 
       {/* ======================================================== */}
-      {/* 3. CONDITIONAL TAB RENDERING                             */}
+      {/* 3. CONDITIONAL TAB VIEW RENDERING                        */}
       {/* ======================================================== */}
 
       {activeViewTab === 'overview' && (
         <div className="space-y-6">
-          {/* DAILY WORKFORCE ATTENDANCE & THAT DAY PAYROLL COCKPIT */}
+          {/* ======================================================== */}
+          {/* A. ENTERPRISE DAILY ATTENDANCE & THAT DAY PAYROLL COCKPIT */}
+          {/* ======================================================== */}
           <DailyWorkforcePayrollCards
             metrics={dailyWorkforceMetrics}
-            scopeTitle="Enterprise Daily Attendance & That Day Payroll"
+            scopeTitle="ENTERPRISE DAILY ATTENDANCE & THAT DAY PAYROLL"
             onViewEmployeeDetail={viewEmployeeDetail}
             onNavigateTab={(tab) => {
               if (tab === 'employees') setActiveViewTab('employees');
@@ -417,178 +490,562 @@ export const SuperAdminDashboard: React.FC = () => {
             }}
           />
 
-          {/* ENTERPRISE INFRASTRUCTURE & CTC STATS */}
+          {/* ======================================================== */}
+          {/* B. THE 4 ENTERPRISE STAT CARDS (From Screenshot)         */}
+          {/* ======================================================== */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {enterpriseMetrics.map((kpi, idx) => {
               const Icon = kpi.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-[#1C1C1E] rounded-[26px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-5 shadow-sm hover:shadow-md transition-all"
+                  className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-9 h-9 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-[#38383A] flex items-center justify-center text-[#111214] dark:text-white">
-                      <Icon className="w-4 h-4" />
+                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-800 dark:text-white">
+                      <Icon className="w-4.5 h-4.5" />
                     </div>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#ECFCCB] dark:bg-[#A3E635]/20 text-[#0F281E] dark:text-[#A3E635]">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
                       {kpi.badge}
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-slate-400 dark:text-[#8E8E93] uppercase tracking-wider">{kpi.title}</p>
-                  <h3 className="text-2xl font-black text-[#111318] dark:text-white tracking-tight mt-0.5">{kpi.value}</h3>
-                  <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-1">
+                  <div>
+                    <p className="text-[11px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">
+                      {kpi.title}
+                    </p>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-0.5 tabular-nums">
+                      {kpi.value}
+                    </h3>
+                  </div>
+                  <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-2">
                     <TrendingUp className="w-3 h-3" />
-                    {kpi.change}
+                    <span>{kpi.change}</span>
                   </p>
                 </div>
               );
             })}
           </div>
 
-          {/* MIDDLE ROW: DEPARTMENTS BREAKDOWN + LIVE AUDIT LOGS */}
+          {/* ======================================================== */}
+          {/* C. THE 3 SHADCN CRM CARDS (Donut, Tasks, Pipeline)       */}
+          {/* ======================================================== */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Department Structures & Headcount Distribution (Col span 7) */}
-            <div className="lg:col-span-7 bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-base font-black text-[#111318] dark:text-white">Department Headcount & Workforce Ratios</h3>
-                  <p className="text-xs text-slate-400 dark:text-[#8E8E93] font-medium">Departmental headcount distribution and manpower split</p>
-                </div>
+            {/* Card 1: Workforce by Department (Donut Chart) */}
+            <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Workforce by Department
+                </h3>
                 <button
-                  onClick={() => setActiveViewTab('departments')}
-                  className="text-xs font-bold text-[#111318] dark:text-white hover:text-[#65A30D] dark:hover:text-[#A3E635] flex items-center gap-1 transition-colors"
+                  onClick={handleDownloadTemplate}
+                  className="text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1"
                 >
-                  <span>View All {departmentsList.length}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <Download className="w-3 h-3" />
+                  <span>Export</span>
                 </button>
               </div>
 
-              <div className="space-y-4">
-                {departmentsList.map((dept: any, i: number) => {
-                  const pct = Math.min(100, Math.round(((dept.membersCount || 20) / 428) * 100));
-                  return (
-                    <div key={i} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-100 dark:border-[#38383A] hover:bg-slate-100/60 dark:hover:bg-[#2C2C2E] transition-colors">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#111214] dark:bg-white text-white dark:text-[#111214] font-mono">
-                            {dept.code}
-                          </span>
-                          <span className="text-xs font-bold text-[#111318] dark:text-white">{dept.name}</span>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-xs font-black text-[#111318] dark:text-white">{dept.membersCount || 0} Staff</span>
-                          <span className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold block">{pct}% of Workforce</span>
-                        </div>
-                      </div>
-                      <div className="w-full h-2 bg-slate-200/80 dark:bg-[#38383A] rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${pct}%`,
-                            backgroundColor: i === 0 ? '#111214' : i === 1 ? '#65A30D' : '#84CC16',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+              {/* Donut Chart Visual */}
+              <div className="my-3 flex items-center justify-center relative">
+                <div className="relative w-44 h-44 flex items-center justify-center">
+                  <svg className="w-44 h-44 -rotate-90" viewBox="0 0 100 100">
+                    {/* Circle 1: Production (Dark Gray) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={radius}
+                      fill="none"
+                      stroke="#1E293B"
+                      strokeWidth="13"
+                      strokeDasharray={`${circumference * prodPct} ${circumference * (1 - prodPct)}`}
+                      strokeDashoffset="0"
+                    />
+                    {/* Circle 2: Sales (Medium Slate) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={radius}
+                      fill="none"
+                      stroke="#475569"
+                      strokeWidth="13"
+                      strokeDasharray={`${circumference * salesPct} ${circumference * (1 - salesPct)}`}
+                      strokeDashoffset={-circumference * prodPct}
+                    />
+                    {/* Circle 3: Dispatch (Light Slate) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={radius}
+                      fill="none"
+                      stroke="#94A3B8"
+                      strokeWidth="13"
+                      strokeDasharray={`${circumference * dispPct} ${circumference * (1 - dispPct)}`}
+                      strokeDashoffset={-circumference * (prodPct + salesPct)}
+                    />
+                    {/* Circle 4: Others (Muted Gray) */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r={radius}
+                      fill="none"
+                      stroke="#CBD5E1"
+                      strokeWidth="13"
+                      strokeDasharray={`${circumference * otherPct} ${circumference * (1 - otherPct)}`}
+                      strokeDashoffset={-circumference * (prodPct + salesPct + dispPct)}
+                    />
+                  </svg>
+                  <div className="absolute flex flex-col items-center justify-center">
+                    <span className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">
+                      {totalEmployeesCount}
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-medium uppercase mt-1 tracking-wider">
+                      Staff
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom 4-Column Legend matching screenshot */}
+              <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-slate-100 dark:border-zinc-800 text-center">
+                <div>
+                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1E293B]" />
+                    <span>PROD</span>
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{prodCount}</p>
+                </div>
+                <div>
+                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
+                    <span>SALES</span>
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{salesCount}</p>
+                </div>
+                <div>
+                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#94A3B8]" />
+                    <span>DISP</span>
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{dispCount}</p>
+                </div>
+                <div>
+                  <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]" />
+                    <span>OTHER</span>
+                  </div>
+                  <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{otherCount}</p>
+                </div>
               </div>
             </div>
 
-            {/* Real-time Enterprise Audit Trail (Col span 5) */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-2xl bg-slate-100 dark:bg-[#2C2C2E] text-[#111214] dark:text-white flex items-center justify-center font-bold">
-                      <Clock className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-black text-[#111318] dark:text-white">Enterprise Security Audit Log</h3>
-                      <p className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase tracking-wider">Live tamper-proof events</p>
-                    </div>
-                  </div>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            {/* Card 2: Executive Tasks & Governance Sign-offs */}
+            <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Executive Governance Tasks
+                  </h3>
+                  <Info className="w-3.5 h-3.5 text-slate-400" />
                 </div>
-
-                <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
-                  {(auditLogs.length > 0
-                    ? auditLogs.slice(0, 6)
-                    : [
-                        { event: 'user.created', user_name: 'Ghanshyambhai Chovatiya', ip_address: '127.0.0.1', created_at: 'Just now' },
-                        { event: 'auth.login_success', user_name: 'Riddhi Yogesh Puranik', ip_address: '192.168.1.15', created_at: '10 mins ago' },
-                        { event: 'payroll.disbursed', user_name: 'Ghanshyambhai Chovatiya', ip_address: '127.0.0.1', created_at: '45 mins ago' },
-                        { event: 'department.created', user_name: 'Ghanshyambhai Chovatiya', ip_address: '127.0.0.1', created_at: '2 hours ago' },
-                      ]
-                  ).map((log: any, i: number) => (
-                    <div key={i} className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-100 dark:border-[#38383A] text-xs flex items-center justify-between">
-                      <div className="min-w-0 pr-2">
-                        <p className="font-mono text-[11px] font-bold text-[#111318] dark:text-white truncate">{log.event}</p>
-                        <p className="text-[10px] text-slate-500 dark:text-[#8E8E93] truncate">
-                          by <strong className="text-slate-700 dark:text-slate-300">{log.user_name}</strong> • IP: {log.ip_address}
-                        </p>
-                      </div>
-                      <span className="text-[9px] font-bold text-slate-400 dark:text-[#8E8E93] shrink-0 font-mono">
-                        {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) !== 'Invalid Date'
-                          ? new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                          : log.created_at}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-4 mt-4 border-t border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between text-xs font-bold">
-                <span className="text-slate-400 dark:text-[#8E8E93]">SOC2 Type II Verified</span>
                 <button
-                  onClick={() => showToast('Exporting security audit trail to CSV...')}
-                  className="text-[#111318] dark:text-[#A3E635] hover:underline flex items-center gap-1"
+                  onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
+                  className="text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:text-slate-900 flex items-center gap-1 cursor-pointer transition-colors"
                 >
-                  <span>Export Logs</span>
-                  <Download className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Task</span>
                 </button>
               </div>
+
+              {/* Tasks List */}
+              <div className="space-y-2.5 my-1">
+                {tasks.map((task) => (
+                  <div
+                    key={task.id}
+                    onClick={() => toggleTask(task.id)}
+                    className="p-3 rounded-lg border border-slate-200/80 dark:border-zinc-800 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition-colors flex items-start gap-3 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={task.completed}
+                      onChange={() => toggleTask(task.id)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-4 h-4 mt-0.5 rounded accent-slate-900 cursor-pointer shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`text-xs font-bold leading-tight truncate ${
+                          task.completed ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white'
+                        }`}
+                      >
+                        {task.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                        {task.subtitle}
+                      </p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                            task.priority === 'High'
+                              ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
+                              : task.priority === 'Medium'
+                              ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400'
+                              : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
+                          }`}
+                        >
+                          {task.priority}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-medium">
+                          {task.due}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Card 3: Attendance & Shift Pipeline */}
+            <div className="lg:col-span-4 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Attendance & Shift Pipeline
+                  </h3>
+                  <Info className="w-3.5 h-3.5 text-slate-400" />
+                </div>
+                <button
+                  onClick={() => setAttendanceModalTab('total')}
+                  className="text-xs text-slate-500 hover:text-slate-800 transition-colors"
+                >
+                  View Details
+                </button>
+              </div>
+
+              {/* Segmented Top Bar */}
+              <div className="w-full h-3 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden flex my-2">
+                <div className="h-full bg-emerald-500" style={{ width: '50%' }} />
+                <div className="h-full bg-amber-500" style={{ width: '4%' }} />
+                <div className="h-full bg-sky-500" style={{ width: '1%' }} />
+                <div className="h-full bg-rose-500" style={{ width: '45%' }} />
+              </div>
+
+              {/* Stages List matching screenshot details */}
+              <div className="space-y-3 mt-3">
+                <div
+                  onClick={() => setAttendanceModalTab('present')}
+                  className="flex items-center justify-between text-xs cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
+                        Present On-Time
+                      </p>
+                      <p className="text-[10px] text-slate-400">{presentEmployeesCount} staff • 50% On-Time</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 w-28">
+                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-500 rounded-full" style={{ width: '50%' }} />
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">50%</span>
+                  </div>
+                </div>
+
+                <div
+                  onClick={() => setAttendanceModalTab('late')}
+                  className="flex items-center justify-between text-xs cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
+                        Late Arrivals
+                      </p>
+                      <p className="text-[10px] text-slate-400">{lateEmployeesCount} staff • After 09:30 AM</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 w-28">
+                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="h-full bg-amber-500 rounded-full" style={{ width: '15%' }} />
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">3.6%</span>
+                  </div>
+                </div>
+
+                <div
+                  onClick={() => setAttendanceModalTab('on_leave')}
+                  className="flex items-center justify-between text-xs cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-sky-500" />
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
+                        Approved Leaves
+                      </p>
+                      <p className="text-[10px] text-slate-400">{onLeaveEmployeesCount} staff • 0.0% Off</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 w-28">
+                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="h-full bg-sky-500 rounded-full" style={{ width: '2%' }} />
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">0%</span>
+                  </div>
+                </div>
+
+                <div
+                  onClick={() => setAttendanceModalTab('absent')}
+                  className="flex items-center justify-between text-xs cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" />
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white group-hover:text-slate-600 transition-colors">
+                        Absent / Unpunched
+                      </p>
+                      <p className="text-[10px] text-slate-400">{absentEmployeesCount} staff • 46.8% Off</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 w-28">
+                    <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="h-full bg-rose-500 rounded-full" style={{ width: '47%' }} />
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-500 w-8 text-right">47%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ======================================================== */}
+          {/* D. BOTTOM FULL-WIDTH WORKFORCE TABLE                     */}
+          {/* ======================================================== */}
+          <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-xl p-5 shadow-2xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                  Workforce Employee Directory
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400">
+                  Showing active personnel roster, departments, and credentials
+                </p>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleDownloadTemplate}
+                  className="h-8 px-3 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-800 dark:text-zinc-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Format (.CSV)</span>
+                </button>
+                <button
+                  onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
+                  className="h-8 px-3.5 bg-[#111214] hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
+                  <span>+ Add Employee</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Toolbar: Search + Filters */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-2 flex-1 max-w-sm">
+                <div className="relative flex-1">
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={employeeSearch}
+                    onChange={(e) => setEmployeeSearch(e.target.value)}
+                    placeholder="Search employee name, code, email, department..."
+                    className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-slate-400 transition-all"
+                  />
+                </div>
+
+                <div className="relative">
+                  <select
+                    value={roleFilter}
+                    onChange={(e) => setRoleFilter(e.target.value)}
+                    className="h-8 pl-8 pr-3 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-lg text-xs font-medium text-slate-700 dark:text-zinc-300 outline-none cursor-pointer"
+                  >
+                    <option value="all">All Roles</option>
+                    <option value="super_admin">Super Admin</option>
+                    <option value="hr_manager">HR Manager</option>
+                    <option value="department_manager">Dept Manager</option>
+                    <option value="employee">Employee</option>
+                  </select>
+                  <Filter className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="overflow-x-auto border-t border-slate-100 dark:border-zinc-800">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 dark:border-zinc-800 text-slate-500 font-semibold">
+                    <th className="py-3 px-3 w-8">
+                      <input
+                        type="checkbox"
+                        checked={selectedEmployees.length === filteredUsers.length && filteredUsers.length > 0}
+                        onChange={toggleSelectAll}
+                        className="w-4 h-4 rounded accent-slate-900 cursor-pointer"
+                      />
+                    </th>
+                    <th className="py-3 px-3">Employee</th>
+                    <th className="py-3 px-3">Code</th>
+                    <th className="py-3 px-3">Department</th>
+                    <th className="py-3 px-3">Designation</th>
+                    <th className="py-3 px-3">Role</th>
+                    <th className="py-3 px-3">Branch</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                  {filteredUsers.slice(0, 10).map((user: any, idx: number) => {
+                    const isSelected = selectedEmployees.includes(user.id);
+                    const isSuper = user.role_name === 'super_admin' || user.role === 'super_admin';
+                    const isHR = user.role_name === 'hr_manager' || user.role === 'hr_manager';
+                    const isMgr = user.role_name === 'department_manager' || user.role === 'department_manager';
+
+                    return (
+                      <tr
+                        key={user.id || idx}
+                        className={`h-14 transition-colors ${
+                          isSelected ? 'bg-slate-50/80 dark:bg-zinc-800/40' : 'hover:bg-slate-50/60 dark:hover:bg-zinc-800/30'
+                        }`}
+                      >
+                        <td className="py-3 px-3">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleSelectEmployee(user.id)}
+                            className="w-4 h-4 rounded accent-slate-900 cursor-pointer"
+                          />
+                        </td>
+
+                        {/* Employee Identity */}
+                        <td className="py-3 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <img
+                              src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                              alt={user.name}
+                              className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-zinc-700"
+                            />
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 dark:text-white leading-tight truncate">
+                                {user.name}
+                              </p>
+                              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                                {user.email}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="py-3 px-3 font-mono font-bold text-slate-700 dark:text-zinc-300 tabular-nums">
+                          {user.employee_code || `EMP-${1000 + idx}`}
+                        </td>
+
+                        <td className="py-3 px-3 font-medium text-slate-800 dark:text-zinc-200">
+                          {user.department}
+                        </td>
+
+                        <td className="py-3 px-3 text-slate-600 dark:text-zinc-400 font-medium">
+                          {user.designation}
+                        </td>
+
+                        <td className="py-3 px-3">
+                          <span
+                            className={`text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
+                              isSuper
+                                ? 'bg-[#111214] text-white'
+                                : isHR
+                                ? 'bg-[#A3E635] text-[#111214]'
+                                : isMgr
+                                ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
+                                : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'
+                            }`}
+                          >
+                            {user.role_display || user.role_name || 'Employee'}
+                          </span>
+                        </td>
+
+                        <td className="py-3 px-3 text-slate-500 font-medium">
+                          {user.branch || 'Head Office'}
+                        </td>
+
+                        <td className="py-3 px-3">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-400">
+                            Active
+                          </span>
+                        </td>
+
+                        <td className="py-3 px-3 text-right">
+                          <button
+                            onClick={() => viewEmployeeDetail(user)}
+                            className="px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors"
+                          >
+                            Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination / Summary */}
+            <div className="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-100 dark:border-zinc-800">
+              <span>Showing {Math.min(10, filteredUsers.length)} of {usersList.length} employees</span>
+              <button
+                onClick={() => setActiveViewTab('employees')}
+                className="text-slate-700 dark:text-zinc-300 font-semibold hover:underline"
+              >
+                View Full Roster ({usersList.length}) →
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 2: EMPLOYEE DIRECTORY & BULK IMPORT MANAGEMENT       */}
-      {/* ======================================================== */}
+      {/* --- TAB: FULL EMPLOYEE DIRECTORY & BULK ADD --- */}
       {activeViewTab === 'employees' && (
-        <div className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-7 shadow-sm space-y-6">
-          {/* Top Header & Actions */}
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 shadow-2xs space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-[#111318] dark:text-white">Workforce Employee Directory</h2>
-              <p className="text-xs text-slate-400 dark:text-[#8E8E93] font-medium">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                Workforce Employee Directory
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Manage all active staff, provision single employee accounts, or bulk import via Excel file
               </p>
             </div>
 
-            {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={handleDownloadTemplate}
-                className="px-4 py-2.5 rounded-full bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-[#111214] dark:text-white font-bold text-xs flex items-center gap-1.5 transition-colors border border-transparent dark:border-[#38383A]"
-                title="Download Pre-written Sample Format File (.CSV)"
+                className="px-4 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 text-slate-800 dark:text-zinc-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Template (.CSV)</span>
               </button>
-
               <button
                 onClick={() => setModalState((prev) => ({ ...prev, addEmployee: true }))}
-                className="px-5 py-2.5 rounded-full bg-[#111214] dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-[#111214] font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-95"
+                className="px-4 py-2 bg-[#111214] hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
               >
-                <UserPlus className="w-4 h-4 text-[#A3E635] dark:text-[#111214]" />
-                <span>+ Add Employee / Bulk Import</span>
+                <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
+                <span>+ Add Employee / Bulk Excel</span>
               </button>
             </div>
           </div>
 
-          {/* Search & Filter Bar */}
+          {/* Search bar */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div className="sm:col-span-8 relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -597,30 +1054,29 @@ export const SuperAdminDashboard: React.FC = () => {
                 placeholder="Search employee name, work email, code, department..."
                 value={employeeSearch}
                 onChange={(e) => setEmployeeSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#38383A] focus:border-[#111214] dark:focus:border-white focus:bg-white dark:focus:bg-[#1C1C1E] text-xs text-[#111318] dark:text-white placeholder:text-slate-400 outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 outline-none"
               />
             </div>
-
-            <div className="sm:col-span-4 flex items-center gap-2">
+            <div className="sm:col-span-4">
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#38383A] focus:border-[#111214] dark:focus:border-white focus:bg-white dark:focus:bg-[#1C1C1E] text-xs font-bold text-[#111318] dark:text-white outline-none transition-all"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs font-bold text-slate-700 dark:text-zinc-200 outline-none cursor-pointer"
               >
                 <option value="all">All Roles</option>
                 <option value="super_admin">Super Admin</option>
                 <option value="hr_manager">HR Manager</option>
-                <option value="department_manager">Department Manager</option>
+                <option value="department_manager">Dept Manager</option>
                 <option value="employee">Employee</option>
               </select>
             </div>
           </div>
 
-          {/* Employee Directory Data Grid */}
-          <div className="border border-slate-200/90 dark:border-[#2C2C2E] rounded-2xl overflow-hidden">
+          {/* Full Table */}
+          <div className="border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 dark:bg-[#2C2C2E] border-b border-slate-200 dark:border-[#38383A] text-[10px] font-black uppercase text-slate-400 dark:text-[#8E8E93] tracking-wider">
+                <thead className="bg-slate-50 dark:bg-zinc-800 border-b border-slate-200 dark:border-zinc-700 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
                   <tr>
                     <th className="p-3.5">Employee</th>
                     <th className="p-3.5">Code</th>
@@ -631,63 +1087,47 @@ export const SuperAdminDashboard: React.FC = () => {
                     <th className="p-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]">
-                  {filteredUsers.map((user: any, idx: number) => {
-                    const isSuper = user.role_name === 'super_admin' || user.role === 'super_admin';
-                    const isHR = user.role_name === 'hr_manager' || user.role === 'hr_manager';
-                    const isMgr = user.role_name === 'department_manager' || user.role === 'department_manager';
-
-                    return (
-                      <tr key={idx} className="hover:bg-slate-50/70 dark:hover:bg-[#2C2C2E]/50 transition-colors">
-                        <td className="p-3.5">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
-                              alt={user.name}
-                              className="w-9 h-9 rounded-full object-cover ring-2 ring-white dark:ring-[#2C2C2E] shadow-xs shrink-0"
-                            />
-                            <div className="min-w-0">
-                              <p className="font-extrabold text-[#111318] dark:text-white text-xs truncate">{user.name}</p>
-                              <p className="text-[11px] text-slate-400 dark:text-[#8E8E93] font-mono truncate">{user.email}</p>
-                            </div>
+                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                  {filteredUsers.map((user: any, idx: number) => (
+                    <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors">
+                      <td className="p-3.5">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                            alt={user.name}
+                            className="w-8 h-8 rounded-full object-cover shrink-0"
+                          />
+                          <div>
+                            <p className="font-bold text-slate-900 dark:text-white text-xs">{user.name}</p>
+                            <p className="text-[11px] text-slate-400">{user.email}</p>
                           </div>
-                        </td>
-                        <td className="p-3.5 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                          {user.employee_code || `EMP-${2000 + idx}`}
-                        </td>
-                        <td className="p-3.5 font-medium text-slate-700 dark:text-slate-300">{user.department}</td>
-                        <td className="p-3.5 text-slate-600 dark:text-slate-400 font-medium">{user.designation}</td>
-                        <td className="p-3.5">
-                          <span
-                            className={`text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wider ${
-                              isSuper
-                                ? 'bg-[#111214] dark:bg-white text-white dark:text-[#111214]'
-                                : isHR
-                                ? 'bg-[#A3E635] text-[#111214]'
-                                : isMgr
-                                ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300'
-                                : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            {user.role_display || user.role_name || 'Employee'}
-                          </span>
-                        </td>
-                        <td className="p-3.5">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Active
-                          </span>
-                        </td>
-                        <td className="p-3.5 text-right">
-                          <button
-                            onClick={() => showToast(`Access permissions inspected for ${user.name}`)}
-                            className="px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 dark:text-slate-400 hover:text-[#111214] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#2C2C2E] transition-colors"
-                          >
-                            Edit Roles
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                        </div>
+                      </td>
+                      <td className="p-3.5 font-mono font-bold text-slate-700 dark:text-zinc-300">
+                        {user.employee_code || `EMP-${1000 + idx}`}
+                      </td>
+                      <td className="p-3.5 font-medium">{user.department}</td>
+                      <td className="p-3.5 text-slate-500">{user.designation}</td>
+                      <td className="p-3.5">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800">
+                          {user.role_display || user.role_name || 'Employee'}
+                        </span>
+                      </td>
+                      <td className="p-3.5">
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                          Active
+                        </span>
+                      </td>
+                      <td className="p-3.5 text-right">
+                        <button
+                          onClick={() => viewEmployeeDetail(user)}
+                          className="px-3 py-1 rounded text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                        >
+                          View Dossier
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -695,34 +1135,35 @@ export const SuperAdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 3: VISUAL ORG HIERARCHY TREE                         */}
-      {/* ======================================================== */}
-      {activeViewTab === 'hierarchy' && <HierarchyView />}
+      {/* --- TAB: ORG HIERARCHY TREE --- */}
+      {activeViewTab === 'hierarchy' && (
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 shadow-2xs">
+          <HierarchyView />
+        </div>
+      )}
 
-      {/* ======================================================== */}
-      {/* TAB 4: DEPARTMENTS DIRECTORY MANAGEMENT                  */}
-      {/* ======================================================== */}
+      {/* --- TAB: DEPARTMENTS MANAGEMENT --- */}
       {activeViewTab === 'departments' && (
-        <div className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-[#E8EAEF] dark:border-[#2C2C2E] p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-black text-[#111318] dark:text-white">Corporate Departments Directory</h2>
-              <p className="text-xs text-slate-400 dark:text-[#8E8E93] font-medium">
-                Operational leadership, departmental heads, and headcount distribution
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                Corporate Departments
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
+                Departmental headcount allocation and manpower split
               </p>
             </div>
-
             <button
               onClick={() => setModalState((prev) => ({ ...prev, createDepartment: true }))}
-              className="px-5 py-2.5 rounded-full bg-[#111214] dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-[#111214] font-black text-xs flex items-center gap-2 shadow-md transition-all active:scale-95"
+              className="h-9 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
-              <Building2 className="w-4 h-4 text-[#A3E635] dark:text-[#111214]" />
+              <Building2 className="w-3.5 h-3.5" />
               <span>+ Create Department</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {departmentsList.map((dept: any, idx: number) => {
               const headcount = dept.membersCount || 20;
               const pct = Math.min(100, Math.round((headcount / 428) * 100));
@@ -730,48 +1171,35 @@ export const SuperAdminDashboard: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className="p-5 rounded-[26px] bg-slate-50 dark:bg-[#2C2C2E]/60 border border-slate-200/80 dark:border-[#38383A] hover:border-slate-300 dark:hover:border-slate-600 transition-all flex flex-col justify-between"
+                  className="p-5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 shadow-2xs flex flex-col justify-between space-y-4"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-md bg-[#111214] dark:bg-white text-white dark:text-[#111214] font-mono">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-mono text-[11px] font-bold bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 px-2 py-0.5 rounded border border-slate-200/60 dark:border-zinc-700">
                         {dept.code}
                       </span>
-                      <span className="text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full">
                         Active
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-black text-[#111318] dark:text-white mb-1">{dept.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                      HOD: <strong className="text-slate-800 dark:text-slate-200">{dept.hod || 'Appointed Director'}</strong>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      {dept.name}
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                      HOD: <span className="font-semibold text-slate-800 dark:text-zinc-200">{dept.hod || 'Appointed Director'}</span>
                     </p>
-                    <p className="text-[11px] text-slate-400 dark:text-[#8E8E93] font-medium">{dept.hodDesignation || 'Department Head'}</p>
-
-                    <div className="my-4 p-3 rounded-2xl bg-white dark:bg-[#1C1C1E] border border-slate-100 dark:border-[#38383A] flex items-center justify-between text-xs">
-                      <div>
-                        <span className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase block">Headcount</span>
-                        <span className="font-black text-[#111318] dark:text-white text-sm">{headcount} Staff</span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-bold uppercase block">Status</span>
-                        <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">Active</span>
-                      </div>
-                    </div>
                   </div>
 
-                  <div>
-                    <div className="flex justify-between text-[10px] font-bold text-slate-400 dark:text-[#8E8E93] mb-1">
-                      <span>Workforce Share</span>
-                      <span className="text-slate-700 dark:text-slate-300">{pct}% of Company</span>
+                  <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-500 font-medium">Headcount</span>
+                      <span className="font-bold text-slate-900 dark:text-white tabular-nums">{headcount} Staff</span>
                     </div>
-                    <div className="w-full h-2 bg-slate-200 dark:bg-[#38383A] rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: `${pct}%`,
-                          backgroundColor: idx % 2 === 0 ? '#111214' : '#65A30D',
-                        }}
+                        className="h-full bg-slate-900 dark:bg-white rounded-full transition-all"
+                        style={{ width: `${pct}%` }}
                       />
                     </div>
                   </div>
@@ -782,34 +1210,17 @@ export const SuperAdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* 4. BOTTOM ROW: CLUSTER TELEMETRY                         */}
-      {/* ======================================================== */}
-      <div className="p-6 rounded-[32px] bg-[#111214] text-white flex flex-col md:flex-row items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#A3E635] text-[#111214] flex items-center justify-center font-black shrink-0">
-            <Cpu className="w-6 h-6 stroke-[2.5]" />
-          </div>
-          <div>
-            <h4 className="text-base font-black">Node.js Express + Prisma ORM + MySQL 8.0 Cluster</h4>
-            <p className="text-xs text-slate-400 font-medium">
-              Zero query bottlenecks • Active Connection Pooling • Rate limiting active on authentication boundary
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="text-xs font-mono font-bold text-[#A3E635] bg-white/10 px-3.5 py-2 rounded-full border border-white/15">
-            Latency: 2ms • Memory: 42MB
-          </span>
-          <button
-            onClick={() => showToast('Full cluster diagnostics executed. All systems green.')}
-            className="py-2.5 px-5 rounded-full bg-[#A3E635] text-[#111214] font-black text-xs hover:bg-[#84CC16] transition-all shadow-sm"
-          >
-            Run Diagnostic Scan
-          </button>
-        </div>
-      </div>
+      {/* Interactive Attendance Drill-Down Modal */}
+      {attendanceModalTab && (
+        <TodayAttendanceModal
+          isOpen={true}
+          onClose={() => setAttendanceModalTab(null)}
+          metrics={dailyWorkforceMetrics}
+          initialTab={attendanceModalTab}
+          onViewEmployeeDetail={viewEmployeeDetail}
+          onNavigateTab={setActiveTab}
+        />
+      )}
     </div>
   );
 };

@@ -110,6 +110,8 @@ interface HRMSContextType {
   toggleSubtask: (taskId: string, subtaskId: string) => void;
   addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => void;
   updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => void;
+  deleteTask: (taskId: string) => Promise<void>;
+  clearCompletedTasks: () => Promise<void>;
 
   // Personal To-Do List (Scoped to authenticated user)
   personalTodos: PersonalTodoItem[];
@@ -671,8 +673,34 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [currentUser, setCurrentUser] = useState<User>(defaultUser);
-  const [activeRole, setActiveRoleState] = useState<Role>('super_admin');
+  const [currentUser, setCurrentUser] = useState<User>(() => {
+    try {
+      const cached = localStorage.getItem('hrms_user_data');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed) {
+          const mappedRole: Role =
+            (typeof parsed.role === 'string' ? parsed.role : parsed.role?.name) as Role ||
+            'super_admin';
+          return { ...defaultUser, ...parsed, role: mappedRole };
+        }
+      }
+    } catch (e) {}
+    return defaultUser;
+  });
+  const [activeRole, setActiveRoleState] = useState<Role>(() => {
+    try {
+      const cached = localStorage.getItem('hrms_user_data');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed) {
+          return (typeof parsed.role === 'string' ? parsed.role : parsed.role?.name) as Role ||
+            'super_admin';
+        }
+      }
+    } catch (e) {}
+    return 'super_admin';
+  });
   const [activeTab, setActiveTabState] = useState<string>(() => {
     return PATH_TO_TAB[window.location.pathname] || 'overview';
   });
@@ -709,7 +737,93 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
   const [expenseClaims, setExpenseClaims] = useState<ExpenseClaim[]>(initialExpenses);
   const [assets, setAssets] = useState<CompanyAsset[]>(initialAssets);
-  const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
+  // Persistent tombstone tracking for permanently deleted deliverables
+  const DELETED_TASKS_KEY = 'cmk_hrms_deleted_task_ids';
+
+  const getDeletedTaskIds = (): Set<string> => {
+    try {
+      const saved = localStorage.getItem(DELETED_TASKS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return new Set(parsed);
+      }
+    } catch (e) {}
+    return new Set();
+  };
+
+  const saveDeletedTaskIds = (ids: Set<string>) => {
+    try {
+      // Maintain up to 500 tombstones to keep storage clean
+      const arr = Array.from(ids).slice(-500);
+      localStorage.setItem(DELETED_TASKS_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  };
+
+  const isTaskCompleted = (t: TaskItem): boolean => {
+    if (!t) return false;
+    if (t.completed) return true;
+    if (t.progress === 100) return true;
+    if (t.reviewStatus === 'approved') return true;
+    if (Array.isArray(t.subtasks) && t.subtasks.length > 0 && t.subtasks.every((s) => s.done)) return true;
+    return false;
+  };
+
+  const normalizeTask = (t: TaskItem): TaskItem => {
+    const completed = isTaskCompleted(t);
+    const hasSubtasks = Array.isArray(t.subtasks) && t.subtasks.length > 0;
+
+    if (completed) {
+      return {
+        ...t,
+        completed: true,
+        progress: 100,
+        subtasks: hasSubtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : (t.subtasks || []),
+      };
+    }
+
+    if (hasSubtasks) {
+      const doneCount = t.subtasks.filter((s) => s.done).length;
+      const progress = Math.round((doneCount / t.subtasks.length) * 100);
+      return {
+        ...t,
+        progress,
+        completed: progress === 100,
+      };
+    }
+
+    return {
+      ...t,
+      progress: t.progress ?? 0,
+      completed: Boolean(t.completed),
+      subtasks: t.subtasks || [],
+    };
+  };
+
+  const [tasks, setTasks] = useState<TaskItem[]>(() => {
+    try {
+      const deletedIds = getDeletedTaskIds();
+      const saved = localStorage.getItem('cmk_hrms_tasks');
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((t: any) => !deletedIds.has(t.id)).map(normalizeTask);
+        }
+      }
+      return initialTasks.filter((t) => !deletedIds.has(t.id)).map(normalizeTask);
+    } catch (e) {
+      console.error('Error loading saved tasks:', e);
+    }
+    return initialTasks.map(normalizeTask);
+  });
+
+  // Persist sprint tasks to localStorage whenever they change
+  useEffect(() => {
+    try {
+      localStorage.setItem('cmk_hrms_tasks', JSON.stringify(tasks));
+    } catch (e) {
+      console.error('Error saving tasks to localStorage:', e);
+    }
+  }, [tasks]);
 
   // Real-time task synchronization via Socket.io, Window Focus & 12s Heartbeat Polling
   useEffect(() => {
@@ -717,7 +831,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const handleTaskSync = () => {
       taskService.getTasks().then((res) => {
         if (res?.data && Array.isArray(res.data)) {
-          setTasks(res.data as any);
+          const deletedIds = getDeletedTaskIds();
+          const activeTasks = res.data
+            .filter((t: any) => !deletedIds.has(t.id))
+            .map(normalizeTask);
+          setTasks(activeTasks);
+          try {
+            localStorage.setItem('cmk_hrms_tasks', JSON.stringify(activeTasks));
+          } catch (e) {}
         }
       }).catch(() => {});
     };
@@ -730,6 +851,26 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     socket.on('task:status_changed', handleTaskSync);
     socket.on('task:review_decided', handleTaskSync);
     socket.on('task:subtask_toggled', handleTaskSync);
+
+    const handleTaskDeleted = (data: any) => {
+      const deletedId = typeof data === 'string' ? data : data?.id || data?.taskId;
+      if (deletedId) {
+        const deletedIds = getDeletedTaskIds();
+        deletedIds.add(deletedId);
+        saveDeletedTaskIds(deletedIds);
+
+        setTasks((prev) => {
+          const next = prev.filter((t) => t.id !== deletedId);
+          try {
+            localStorage.setItem('cmk_hrms_tasks', JSON.stringify(next));
+          } catch (e) {}
+          return next;
+        });
+      } else {
+        handleTaskSync();
+      }
+    };
+    socket.on('task:deleted', handleTaskDeleted);
 
     // 12s automatic polling heartbeat to sync with mobile creations
     const syncInterval = setInterval(handleTaskSync, 12000);
@@ -751,6 +892,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       socket.off('task:status_changed', handleTaskSync);
       socket.off('task:review_decided', handleTaskSync);
       socket.off('task:subtask_toggled', handleTaskSync);
+      socket.off('task:deleted', handleTaskDeleted);
     };
   }, []);
 
@@ -1931,12 +2073,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setTasks((prev) =>
       prev.map((t) => {
         if (t.id === taskId) {
-          const nextCompleted = !t.completed;
+          const nextCompleted = !isTaskCompleted(t);
           return {
             ...t,
             completed: nextCompleted,
             progress: nextCompleted ? 100 : 0,
-            subtasks: t.subtasks.map((st) => ({ ...st, done: nextCompleted })),
+            subtasks: t.subtasks ? t.subtasks.map((st) => ({ ...st, done: nextCompleted })) : [],
           };
         }
         return t;
@@ -2003,10 +2145,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       taskType: task.taskType,
       subtasks: task.subtasks?.map((s) => s.title),
     }).then(() => {
-      // Re-fetch authoritative tasks from server to keep ID and state in sync
       taskService.getTasks().then((res) => {
         if (res?.data && Array.isArray(res.data)) {
-          setTasks(res.data as any);
+          const deletedIds = getDeletedTaskIds();
+          const activeTasks = res.data
+            .filter((t: any) => !deletedIds.has(t.id))
+            .map(normalizeTask);
+          setTasks(activeTasks);
         }
       }).catch(() => {});
     }).catch((err) => {
@@ -2015,14 +2160,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateTaskReviewStatus = (taskId: string, status: 'approved' | 'changes_requested') => {
+    const isApproved = status === 'approved';
     setTasks((prev) =>
       prev.map((t) => {
         if (t.id === taskId) {
           return {
             ...t,
             reviewStatus: status,
-            completed: status === 'approved' ? true : t.completed,
-            progress: status === 'approved' ? 100 : t.progress,
+            completed: isApproved ? true : t.completed,
+            progress: isApproved ? 100 : t.progress,
+            subtasks: isApproved && t.subtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : t.subtasks,
           };
         }
         return t;
@@ -2030,6 +2177,79 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
     showToast(status === 'approved' ? 'Deliverable approved & signed off by leadership.' : 'Changes requested on deliverable.');
     taskService.updateReview(taskId, status).catch(() => {});
+  };
+
+  const deleteTask = async (taskId: string) => {
+    // 1. Record ID in persistent tombstone set immediately
+    const deletedIds = getDeletedTaskIds();
+    deletedIds.add(taskId);
+    saveDeletedTaskIds(deletedIds);
+
+    // 2. Optimistically update local state & localStorage
+    const previousTasks = [...tasks];
+    const updated = previousTasks.filter((t) => t.id !== taskId);
+    setTasks(updated);
+    try {
+      localStorage.setItem('cmk_hrms_tasks', JSON.stringify(updated));
+    } catch (e) {}
+
+    // 3. Await server deletion
+    try {
+      await taskService.delete(taskId);
+      showToast('Deliverable removed permanently.');
+    } catch (err: any) {
+      console.error('Task delete error:', err);
+      if (err.response && err.response.status !== 404) {
+        deletedIds.delete(taskId);
+        saveDeletedTaskIds(deletedIds);
+        setTasks(previousTasks);
+        try {
+          localStorage.setItem('cmk_hrms_tasks', JSON.stringify(previousTasks));
+        } catch (e) {}
+        showToast('Failed to delete deliverable from server. Please try again.');
+      } else {
+        showToast('Deliverable removed successfully.');
+      }
+    }
+  };
+
+  const clearCompletedTasks = async () => {
+    const completedTasks = tasks.filter(isTaskCompleted);
+    if (completedTasks.length === 0) return;
+
+    const completedIds = completedTasks.map((t) => t.id);
+    const previousTasks = [...tasks];
+
+    // 1. Record IDs in persistent tombstone set immediately
+    const deletedIds = getDeletedTaskIds();
+    completedIds.forEach((id) => deletedIds.add(id));
+    saveDeletedTaskIds(deletedIds);
+
+    // 2. Optimistically update local state & localStorage
+    const remainingTasks = previousTasks.filter((t) => !completedIds.includes(t.id));
+    setTasks(remainingTasks);
+    try {
+      localStorage.setItem('cmk_hrms_tasks', JSON.stringify(remainingTasks));
+    } catch (e) {}
+
+    // 3. Await server bulk delete
+    try {
+      await taskService.bulkDelete(completedIds);
+      showToast(`${completedTasks.length} completed deliverable(s) removed permanently.`);
+    } catch (err: any) {
+      console.error('Bulk delete tasks error:', err);
+      if (err.response && err.response.status !== 404) {
+        completedIds.forEach((id) => deletedIds.delete(id));
+        saveDeletedTaskIds(deletedIds);
+        setTasks(previousTasks);
+        try {
+          localStorage.setItem('cmk_hrms_tasks', JSON.stringify(previousTasks));
+        } catch (e) {}
+        showToast('Failed to clear completed deliverables. Please try again.');
+      } else {
+        showToast(`${completedTasks.length} completed deliverable(s) removed.`);
+      }
+    }
   };
 
   // Auth State
@@ -2370,6 +2590,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         toggleSubtask,
         addTask,
         updateTaskReviewStatus,
+        deleteTask,
+        clearCompletedTasks,
         modalState,
         setModalState,
         toastMessage,
