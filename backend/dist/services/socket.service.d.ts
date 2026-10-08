@@ -39,6 +39,10 @@ declare class SocketManager {
      */
     emitSubtaskToggled(companyId: string, subtaskData: any): void;
     /**
+     * Broadcast task deleted event
+     */
+    emitTaskDeleted(companyId: string, taskId: string): void;
+    /**
      * Broadcast employee updated event (e.g. mobile punch permission toggle)
      */
     emitEmployeeUpdated(companyId: string, employeeData: any): void;

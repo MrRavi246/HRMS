@@ -168,6 +168,31 @@ export type CompanyEvent = $Result.DefaultSelection<Prisma.$CompanyEventPayload>
  * 
  */
 export type EmployeeAchievement = $Result.DefaultSelection<Prisma.$EmployeeAchievementPayload>
+/**
+ * Model PersonalTodo
+ * 
+ */
+export type PersonalTodo = $Result.DefaultSelection<Prisma.$PersonalTodoPayload>
+/**
+ * Model AttendanceIntegrationDevice
+ * 
+ */
+export type AttendanceIntegrationDevice = $Result.DefaultSelection<Prisma.$AttendanceIntegrationDevicePayload>
+/**
+ * Model AttendanceSyncLog
+ * 
+ */
+export type AttendanceSyncLog = $Result.DefaultSelection<Prisma.$AttendanceSyncLogPayload>
+/**
+ * Model AttendanceSyncError
+ * 
+ */
+export type AttendanceSyncError = $Result.DefaultSelection<Prisma.$AttendanceSyncErrorPayload>
+/**
+ * Model AttendancePunchLog
+ * 
+ */
+export type AttendancePunchLog = $Result.DefaultSelection<Prisma.$AttendancePunchLogPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -601,6 +626,56 @@ export class PrismaClient<
     * ```
     */
   get employeeAchievement(): Prisma.EmployeeAchievementDelegate<ExtArgs>;
+
+  /**
+   * `prisma.personalTodo`: Exposes CRUD operations for the **PersonalTodo** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PersonalTodos
+    * const personalTodos = await prisma.personalTodo.findMany()
+    * ```
+    */
+  get personalTodo(): Prisma.PersonalTodoDelegate<ExtArgs>;
+
+  /**
+   * `prisma.attendanceIntegrationDevice`: Exposes CRUD operations for the **AttendanceIntegrationDevice** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AttendanceIntegrationDevices
+    * const attendanceIntegrationDevices = await prisma.attendanceIntegrationDevice.findMany()
+    * ```
+    */
+  get attendanceIntegrationDevice(): Prisma.AttendanceIntegrationDeviceDelegate<ExtArgs>;
+
+  /**
+   * `prisma.attendanceSyncLog`: Exposes CRUD operations for the **AttendanceSyncLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AttendanceSyncLogs
+    * const attendanceSyncLogs = await prisma.attendanceSyncLog.findMany()
+    * ```
+    */
+  get attendanceSyncLog(): Prisma.AttendanceSyncLogDelegate<ExtArgs>;
+
+  /**
+   * `prisma.attendanceSyncError`: Exposes CRUD operations for the **AttendanceSyncError** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AttendanceSyncErrors
+    * const attendanceSyncErrors = await prisma.attendanceSyncError.findMany()
+    * ```
+    */
+  get attendanceSyncError(): Prisma.AttendanceSyncErrorDelegate<ExtArgs>;
+
+  /**
+   * `prisma.attendancePunchLog`: Exposes CRUD operations for the **AttendancePunchLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AttendancePunchLogs
+    * const attendancePunchLogs = await prisma.attendancePunchLog.findMany()
+    * ```
+    */
+  get attendancePunchLog(): Prisma.AttendancePunchLogDelegate<ExtArgs>;
 }
 
 export namespace Prisma {
@@ -1072,7 +1147,12 @@ export namespace Prisma {
     Holiday: 'Holiday',
     DailyActivityReport: 'DailyActivityReport',
     CompanyEvent: 'CompanyEvent',
-    EmployeeAchievement: 'EmployeeAchievement'
+    EmployeeAchievement: 'EmployeeAchievement',
+    PersonalTodo: 'PersonalTodo',
+    AttendanceIntegrationDevice: 'AttendanceIntegrationDevice',
+    AttendanceSyncLog: 'AttendanceSyncLog',
+    AttendanceSyncError: 'AttendanceSyncError',
+    AttendancePunchLog: 'AttendancePunchLog'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1088,7 +1168,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3138,6 +3218,336 @@ export namespace Prisma {
           }
         }
       }
+      PersonalTodo: {
+        payload: Prisma.$PersonalTodoPayload<ExtArgs>
+        fields: Prisma.PersonalTodoFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PersonalTodoFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PersonalTodoFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload>
+          }
+          findFirst: {
+            args: Prisma.PersonalTodoFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PersonalTodoFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload>
+          }
+          findMany: {
+            args: Prisma.PersonalTodoFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload>[]
+          }
+          create: {
+            args: Prisma.PersonalTodoCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload>
+          }
+          createMany: {
+            args: Prisma.PersonalTodoCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PersonalTodoDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload>
+          }
+          update: {
+            args: Prisma.PersonalTodoUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload>
+          }
+          deleteMany: {
+            args: Prisma.PersonalTodoDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PersonalTodoUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PersonalTodoUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonalTodoPayload>
+          }
+          aggregate: {
+            args: Prisma.PersonalTodoAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePersonalTodo>
+          }
+          groupBy: {
+            args: Prisma.PersonalTodoGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PersonalTodoGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PersonalTodoCountArgs<ExtArgs>
+            result: $Utils.Optional<PersonalTodoCountAggregateOutputType> | number
+          }
+        }
+      }
+      AttendanceIntegrationDevice: {
+        payload: Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>
+        fields: Prisma.AttendanceIntegrationDeviceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AttendanceIntegrationDeviceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AttendanceIntegrationDeviceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload>
+          }
+          findFirst: {
+            args: Prisma.AttendanceIntegrationDeviceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AttendanceIntegrationDeviceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload>
+          }
+          findMany: {
+            args: Prisma.AttendanceIntegrationDeviceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload>[]
+          }
+          create: {
+            args: Prisma.AttendanceIntegrationDeviceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload>
+          }
+          createMany: {
+            args: Prisma.AttendanceIntegrationDeviceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.AttendanceIntegrationDeviceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload>
+          }
+          update: {
+            args: Prisma.AttendanceIntegrationDeviceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload>
+          }
+          deleteMany: {
+            args: Prisma.AttendanceIntegrationDeviceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AttendanceIntegrationDeviceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.AttendanceIntegrationDeviceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceIntegrationDevicePayload>
+          }
+          aggregate: {
+            args: Prisma.AttendanceIntegrationDeviceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAttendanceIntegrationDevice>
+          }
+          groupBy: {
+            args: Prisma.AttendanceIntegrationDeviceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceIntegrationDeviceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AttendanceIntegrationDeviceCountArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceIntegrationDeviceCountAggregateOutputType> | number
+          }
+        }
+      }
+      AttendanceSyncLog: {
+        payload: Prisma.$AttendanceSyncLogPayload<ExtArgs>
+        fields: Prisma.AttendanceSyncLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AttendanceSyncLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AttendanceSyncLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload>
+          }
+          findFirst: {
+            args: Prisma.AttendanceSyncLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AttendanceSyncLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload>
+          }
+          findMany: {
+            args: Prisma.AttendanceSyncLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload>[]
+          }
+          create: {
+            args: Prisma.AttendanceSyncLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload>
+          }
+          createMany: {
+            args: Prisma.AttendanceSyncLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.AttendanceSyncLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload>
+          }
+          update: {
+            args: Prisma.AttendanceSyncLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.AttendanceSyncLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AttendanceSyncLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.AttendanceSyncLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncLogPayload>
+          }
+          aggregate: {
+            args: Prisma.AttendanceSyncLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAttendanceSyncLog>
+          }
+          groupBy: {
+            args: Prisma.AttendanceSyncLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceSyncLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AttendanceSyncLogCountArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceSyncLogCountAggregateOutputType> | number
+          }
+        }
+      }
+      AttendanceSyncError: {
+        payload: Prisma.$AttendanceSyncErrorPayload<ExtArgs>
+        fields: Prisma.AttendanceSyncErrorFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AttendanceSyncErrorFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AttendanceSyncErrorFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload>
+          }
+          findFirst: {
+            args: Prisma.AttendanceSyncErrorFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AttendanceSyncErrorFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload>
+          }
+          findMany: {
+            args: Prisma.AttendanceSyncErrorFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload>[]
+          }
+          create: {
+            args: Prisma.AttendanceSyncErrorCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload>
+          }
+          createMany: {
+            args: Prisma.AttendanceSyncErrorCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.AttendanceSyncErrorDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload>
+          }
+          update: {
+            args: Prisma.AttendanceSyncErrorUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload>
+          }
+          deleteMany: {
+            args: Prisma.AttendanceSyncErrorDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AttendanceSyncErrorUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.AttendanceSyncErrorUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendanceSyncErrorPayload>
+          }
+          aggregate: {
+            args: Prisma.AttendanceSyncErrorAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAttendanceSyncError>
+          }
+          groupBy: {
+            args: Prisma.AttendanceSyncErrorGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceSyncErrorGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AttendanceSyncErrorCountArgs<ExtArgs>
+            result: $Utils.Optional<AttendanceSyncErrorCountAggregateOutputType> | number
+          }
+        }
+      }
+      AttendancePunchLog: {
+        payload: Prisma.$AttendancePunchLogPayload<ExtArgs>
+        fields: Prisma.AttendancePunchLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AttendancePunchLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AttendancePunchLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload>
+          }
+          findFirst: {
+            args: Prisma.AttendancePunchLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AttendancePunchLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload>
+          }
+          findMany: {
+            args: Prisma.AttendancePunchLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload>[]
+          }
+          create: {
+            args: Prisma.AttendancePunchLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload>
+          }
+          createMany: {
+            args: Prisma.AttendancePunchLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.AttendancePunchLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload>
+          }
+          update: {
+            args: Prisma.AttendancePunchLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.AttendancePunchLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AttendancePunchLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.AttendancePunchLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AttendancePunchLogPayload>
+          }
+          aggregate: {
+            args: Prisma.AttendancePunchLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAttendancePunchLog>
+          }
+          groupBy: {
+            args: Prisma.AttendancePunchLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AttendancePunchLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AttendancePunchLogCountArgs<ExtArgs>
+            result: $Utils.Optional<AttendancePunchLogCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -3324,6 +3734,11 @@ export namespace Prisma {
     dailyActivityReports: number
     companyEvents: number
     employeeAchievements: number
+    personalTodos: number
+    integrationDevices: number
+    syncLogs: number
+    syncErrors: number
+    punchLogs: number
   }
 
   export type CompanyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3352,6 +3767,11 @@ export namespace Prisma {
     dailyActivityReports?: boolean | CompanyCountOutputTypeCountDailyActivityReportsArgs
     companyEvents?: boolean | CompanyCountOutputTypeCountCompanyEventsArgs
     employeeAchievements?: boolean | CompanyCountOutputTypeCountEmployeeAchievementsArgs
+    personalTodos?: boolean | CompanyCountOutputTypeCountPersonalTodosArgs
+    integrationDevices?: boolean | CompanyCountOutputTypeCountIntegrationDevicesArgs
+    syncLogs?: boolean | CompanyCountOutputTypeCountSyncLogsArgs
+    syncErrors?: boolean | CompanyCountOutputTypeCountSyncErrorsArgs
+    punchLogs?: boolean | CompanyCountOutputTypeCountPunchLogsArgs
   }
 
   // Custom InputTypes
@@ -3540,6 +3960,41 @@ export namespace Prisma {
     where?: EmployeeAchievementWhereInput
   }
 
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountPersonalTodosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PersonalTodoWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountIntegrationDevicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountSyncLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSyncLogWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountSyncErrorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSyncErrorWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountPunchLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendancePunchLogWhereInput
+  }
+
 
   /**
    * Count Type RoleCountOutputType
@@ -3578,10 +4033,12 @@ export namespace Prisma {
 
   export type UserCountOutputType = {
     auditLogs: number
+    personalTodos: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
+    personalTodos?: boolean | UserCountOutputTypeCountPersonalTodosArgs
   }
 
   // Custom InputTypes
@@ -3600,6 +4057,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AuditLogWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountPersonalTodosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PersonalTodoWhereInput
   }
 
 
@@ -3660,6 +4124,7 @@ export namespace Prisma {
     lifecycleEvents: number
     dailyActivityReports: number
     achievements: number
+    punchLogs: number
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3675,6 +4140,7 @@ export namespace Prisma {
     lifecycleEvents?: boolean | EmployeeCountOutputTypeCountLifecycleEventsArgs
     dailyActivityReports?: boolean | EmployeeCountOutputTypeCountDailyActivityReportsArgs
     achievements?: boolean | EmployeeCountOutputTypeCountAchievementsArgs
+    punchLogs?: boolean | EmployeeCountOutputTypeCountPunchLogsArgs
   }
 
   // Custom InputTypes
@@ -3770,6 +4236,13 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountAchievementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmployeeAchievementWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountPunchLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendancePunchLogWhereInput
   }
 
 
@@ -4031,6 +4504,86 @@ export namespace Prisma {
 
 
   /**
+   * Count Type AttendanceIntegrationDeviceCountOutputType
+   */
+
+  export type AttendanceIntegrationDeviceCountOutputType = {
+    syncLogs: number
+    syncErrors: number
+    punchLogs: number
+  }
+
+  export type AttendanceIntegrationDeviceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    syncLogs?: boolean | AttendanceIntegrationDeviceCountOutputTypeCountSyncLogsArgs
+    syncErrors?: boolean | AttendanceIntegrationDeviceCountOutputTypeCountSyncErrorsArgs
+    punchLogs?: boolean | AttendanceIntegrationDeviceCountOutputTypeCountPunchLogsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * AttendanceIntegrationDeviceCountOutputType without action
+   */
+  export type AttendanceIntegrationDeviceCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDeviceCountOutputType
+     */
+    select?: AttendanceIntegrationDeviceCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AttendanceIntegrationDeviceCountOutputType without action
+   */
+  export type AttendanceIntegrationDeviceCountOutputTypeCountSyncLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSyncLogWhereInput
+  }
+
+  /**
+   * AttendanceIntegrationDeviceCountOutputType without action
+   */
+  export type AttendanceIntegrationDeviceCountOutputTypeCountSyncErrorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSyncErrorWhereInput
+  }
+
+  /**
+   * AttendanceIntegrationDeviceCountOutputType without action
+   */
+  export type AttendanceIntegrationDeviceCountOutputTypeCountPunchLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendancePunchLogWhereInput
+  }
+
+
+  /**
+   * Count Type AttendanceSyncLogCountOutputType
+   */
+
+  export type AttendanceSyncLogCountOutputType = {
+    syncErrors: number
+  }
+
+  export type AttendanceSyncLogCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    syncErrors?: boolean | AttendanceSyncLogCountOutputTypeCountSyncErrorsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * AttendanceSyncLogCountOutputType without action
+   */
+  export type AttendanceSyncLogCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLogCountOutputType
+     */
+    select?: AttendanceSyncLogCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AttendanceSyncLogCountOutputType without action
+   */
+  export type AttendanceSyncLogCountOutputTypeCountSyncErrorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSyncErrorWhereInput
+  }
+
+
+  /**
    * Models
    */
 
@@ -4239,6 +4792,11 @@ export namespace Prisma {
     dailyActivityReports?: boolean | Company$dailyActivityReportsArgs<ExtArgs>
     companyEvents?: boolean | Company$companyEventsArgs<ExtArgs>
     employeeAchievements?: boolean | Company$employeeAchievementsArgs<ExtArgs>
+    personalTodos?: boolean | Company$personalTodosArgs<ExtArgs>
+    integrationDevices?: boolean | Company$integrationDevicesArgs<ExtArgs>
+    syncLogs?: boolean | Company$syncLogsArgs<ExtArgs>
+    syncErrors?: boolean | Company$syncErrorsArgs<ExtArgs>
+    punchLogs?: boolean | Company$punchLogsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["company"]>
 
@@ -4279,6 +4837,11 @@ export namespace Prisma {
     dailyActivityReports?: boolean | Company$dailyActivityReportsArgs<ExtArgs>
     companyEvents?: boolean | Company$companyEventsArgs<ExtArgs>
     employeeAchievements?: boolean | Company$employeeAchievementsArgs<ExtArgs>
+    personalTodos?: boolean | Company$personalTodosArgs<ExtArgs>
+    integrationDevices?: boolean | Company$integrationDevicesArgs<ExtArgs>
+    syncLogs?: boolean | Company$syncLogsArgs<ExtArgs>
+    syncErrors?: boolean | Company$syncErrorsArgs<ExtArgs>
+    punchLogs?: boolean | Company$punchLogsArgs<ExtArgs>
     _count?: boolean | CompanyCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -4310,6 +4873,11 @@ export namespace Prisma {
       dailyActivityReports: Prisma.$DailyActivityReportPayload<ExtArgs>[]
       companyEvents: Prisma.$CompanyEventPayload<ExtArgs>[]
       employeeAchievements: Prisma.$EmployeeAchievementPayload<ExtArgs>[]
+      personalTodos: Prisma.$PersonalTodoPayload<ExtArgs>[]
+      integrationDevices: Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>[]
+      syncLogs: Prisma.$AttendanceSyncLogPayload<ExtArgs>[]
+      syncErrors: Prisma.$AttendanceSyncErrorPayload<ExtArgs>[]
+      punchLogs: Prisma.$AttendancePunchLogPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -4684,6 +5252,11 @@ export namespace Prisma {
     dailyActivityReports<T extends Company$dailyActivityReportsArgs<ExtArgs> = {}>(args?: Subset<T, Company$dailyActivityReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findMany"> | Null>
     companyEvents<T extends Company$companyEventsArgs<ExtArgs> = {}>(args?: Subset<T, Company$companyEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompanyEventPayload<ExtArgs>, T, "findMany"> | Null>
     employeeAchievements<T extends Company$employeeAchievementsArgs<ExtArgs> = {}>(args?: Subset<T, Company$employeeAchievementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findMany"> | Null>
+    personalTodos<T extends Company$personalTodosArgs<ExtArgs> = {}>(args?: Subset<T, Company$personalTodosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "findMany"> | Null>
+    integrationDevices<T extends Company$integrationDevicesArgs<ExtArgs> = {}>(args?: Subset<T, Company$integrationDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findMany"> | Null>
+    syncLogs<T extends Company$syncLogsArgs<ExtArgs> = {}>(args?: Subset<T, Company$syncLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findMany"> | Null>
+    syncErrors<T extends Company$syncErrorsArgs<ExtArgs> = {}>(args?: Subset<T, Company$syncErrorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findMany"> | Null>
+    punchLogs<T extends Company$punchLogsArgs<ExtArgs> = {}>(args?: Subset<T, Company$punchLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5516,6 +6089,106 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EmployeeAchievementScalarFieldEnum | EmployeeAchievementScalarFieldEnum[]
+  }
+
+  /**
+   * Company.personalTodos
+   */
+  export type Company$personalTodosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    where?: PersonalTodoWhereInput
+    orderBy?: PersonalTodoOrderByWithRelationInput | PersonalTodoOrderByWithRelationInput[]
+    cursor?: PersonalTodoWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PersonalTodoScalarFieldEnum | PersonalTodoScalarFieldEnum[]
+  }
+
+  /**
+   * Company.integrationDevices
+   */
+  export type Company$integrationDevicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    where?: AttendanceIntegrationDeviceWhereInput
+    orderBy?: AttendanceIntegrationDeviceOrderByWithRelationInput | AttendanceIntegrationDeviceOrderByWithRelationInput[]
+    cursor?: AttendanceIntegrationDeviceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceIntegrationDeviceScalarFieldEnum | AttendanceIntegrationDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * Company.syncLogs
+   */
+  export type Company$syncLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    where?: AttendanceSyncLogWhereInput
+    orderBy?: AttendanceSyncLogOrderByWithRelationInput | AttendanceSyncLogOrderByWithRelationInput[]
+    cursor?: AttendanceSyncLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceSyncLogScalarFieldEnum | AttendanceSyncLogScalarFieldEnum[]
+  }
+
+  /**
+   * Company.syncErrors
+   */
+  export type Company$syncErrorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    where?: AttendanceSyncErrorWhereInput
+    orderBy?: AttendanceSyncErrorOrderByWithRelationInput | AttendanceSyncErrorOrderByWithRelationInput[]
+    cursor?: AttendanceSyncErrorWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceSyncErrorScalarFieldEnum | AttendanceSyncErrorScalarFieldEnum[]
+  }
+
+  /**
+   * Company.punchLogs
+   */
+  export type Company$punchLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    where?: AttendancePunchLogWhereInput
+    orderBy?: AttendancePunchLogOrderByWithRelationInput | AttendancePunchLogOrderByWithRelationInput[]
+    cursor?: AttendancePunchLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
   }
 
   /**
@@ -6749,6 +7422,7 @@ export namespace Prisma {
     employee?: boolean | User$employeeArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
     preference?: boolean | User$preferenceArgs<ExtArgs>
+    personalTodos?: boolean | User$personalTodosArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -6775,6 +7449,7 @@ export namespace Prisma {
     employee?: boolean | User$employeeArgs<ExtArgs>
     auditLogs?: boolean | User$auditLogsArgs<ExtArgs>
     preference?: boolean | User$preferenceArgs<ExtArgs>
+    personalTodos?: boolean | User$personalTodosArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -6786,6 +7461,7 @@ export namespace Prisma {
       employee: Prisma.$EmployeePayload<ExtArgs> | null
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
       preference: Prisma.$UserPreferencePayload<ExtArgs> | null
+      personalTodos: Prisma.$PersonalTodoPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7146,6 +7822,7 @@ export namespace Prisma {
     employee<T extends User$employeeArgs<ExtArgs> = {}>(args?: Subset<T, User$employeeArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     auditLogs<T extends User$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany"> | Null>
     preference<T extends User$preferenceArgs<ExtArgs> = {}>(args?: Subset<T, User$preferenceArgs<ExtArgs>>): Prisma__UserPreferenceClient<$Result.GetResult<Prisma.$UserPreferencePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    personalTodos<T extends User$personalTodosArgs<ExtArgs> = {}>(args?: Subset<T, User$personalTodosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7534,6 +8211,26 @@ export namespace Prisma {
      */
     include?: UserPreferenceInclude<ExtArgs> | null
     where?: UserPreferenceWhereInput
+  }
+
+  /**
+   * User.personalTodos
+   */
+  export type User$personalTodosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    where?: PersonalTodoWhereInput
+    orderBy?: PersonalTodoOrderByWithRelationInput | PersonalTodoOrderByWithRelationInput[]
+    cursor?: PersonalTodoWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PersonalTodoScalarFieldEnum | PersonalTodoScalarFieldEnum[]
   }
 
   /**
@@ -8981,6 +9678,7 @@ export namespace Prisma {
     master?: boolean | Employee$masterArgs<ExtArgs>
     dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
     achievements?: boolean | Employee$achievementsArgs<ExtArgs>
+    punchLogs?: boolean | Employee$punchLogsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -9042,6 +9740,7 @@ export namespace Prisma {
     master?: boolean | Employee$masterArgs<ExtArgs>
     dailyActivityReports?: boolean | Employee$dailyActivityReportsArgs<ExtArgs>
     achievements?: boolean | Employee$achievementsArgs<ExtArgs>
+    punchLogs?: boolean | Employee$punchLogsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -9069,6 +9768,7 @@ export namespace Prisma {
       master: Prisma.$EmployeeMasterPayload<ExtArgs> | null
       dailyActivityReports: Prisma.$DailyActivityReportPayload<ExtArgs>[]
       achievements: Prisma.$EmployeeAchievementPayload<ExtArgs>[]
+      punchLogs: Prisma.$AttendancePunchLogPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -9464,6 +10164,7 @@ export namespace Prisma {
     master<T extends Employee$masterArgs<ExtArgs> = {}>(args?: Subset<T, Employee$masterArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
     dailyActivityReports<T extends Employee$dailyActivityReportsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$dailyActivityReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyActivityReportPayload<ExtArgs>, T, "findMany"> | Null>
     achievements<T extends Employee$achievementsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$achievementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeAchievementPayload<ExtArgs>, T, "findMany"> | Null>
+    punchLogs<T extends Employee$punchLogsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$punchLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findMany"> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10166,6 +10867,26 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: EmployeeAchievementScalarFieldEnum | EmployeeAchievementScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.punchLogs
+   */
+  export type Employee$punchLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    where?: AttendancePunchLogWhereInput
+    orderBy?: AttendancePunchLogOrderByWithRelationInput | AttendancePunchLogOrderByWithRelationInput[]
+    cursor?: AttendancePunchLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
   }
 
   /**
@@ -31704,7 +32425,6 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
-    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -31802,7 +32522,6 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
-    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -31900,7 +32619,6 @@ export namespace Prisma {
     age: number
     bloodGroup: number
     maritalStatus: number
-    marriageAnniversaryDate: number
     nationality: number
     personalMobile: number
     personalEmail: number
@@ -32015,7 +32733,6 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
-    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -32113,7 +32830,6 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
-    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -32211,7 +32927,6 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
-    marriageAnniversaryDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -32401,7 +33116,6 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
-    marriageAnniversaryDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -32523,7 +33237,6 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
-    marriageAnniversaryDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -32628,7 +33341,6 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
-    marriageAnniversaryDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -32740,7 +33452,6 @@ export namespace Prisma {
       age: number | null
       bloodGroup: string | null
       maritalStatus: string | null
-      marriageAnniversaryDate: Date | null
       nationality: string | null
       personalMobile: string | null
       personalEmail: string | null
@@ -33210,7 +33921,6 @@ export namespace Prisma {
     readonly age: FieldRef<"EmployeeMaster", 'Int'>
     readonly bloodGroup: FieldRef<"EmployeeMaster", 'String'>
     readonly maritalStatus: FieldRef<"EmployeeMaster", 'String'>
-    readonly marriageAnniversaryDate: FieldRef<"EmployeeMaster", 'DateTime'>
     readonly nationality: FieldRef<"EmployeeMaster", 'String'>
     readonly personalMobile: FieldRef<"EmployeeMaster", 'String'>
     readonly personalEmail: FieldRef<"EmployeeMaster", 'String'>
@@ -37777,6 +38487,5316 @@ export namespace Prisma {
 
 
   /**
+   * Model PersonalTodo
+   */
+
+  export type AggregatePersonalTodo = {
+    _count: PersonalTodoCountAggregateOutputType | null
+    _avg: PersonalTodoAvgAggregateOutputType | null
+    _sum: PersonalTodoSumAggregateOutputType | null
+    _min: PersonalTodoMinAggregateOutputType | null
+    _max: PersonalTodoMaxAggregateOutputType | null
+  }
+
+  export type PersonalTodoAvgAggregateOutputType = {
+    order: number | null
+  }
+
+  export type PersonalTodoSumAggregateOutputType = {
+    order: number | null
+  }
+
+  export type PersonalTodoMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    userId: string | null
+    title: string | null
+    description: string | null
+    category: string | null
+    priority: string | null
+    dueDate: Date | null
+    dueTime: string | null
+    completed: boolean | null
+    completedAt: Date | null
+    order: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PersonalTodoMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    userId: string | null
+    title: string | null
+    description: string | null
+    category: string | null
+    priority: string | null
+    dueDate: Date | null
+    dueTime: string | null
+    completed: boolean | null
+    completedAt: Date | null
+    order: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PersonalTodoCountAggregateOutputType = {
+    id: number
+    companyId: number
+    userId: number
+    title: number
+    description: number
+    category: number
+    priority: number
+    dueDate: number
+    dueTime: number
+    completed: number
+    completedAt: number
+    order: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PersonalTodoAvgAggregateInputType = {
+    order?: true
+  }
+
+  export type PersonalTodoSumAggregateInputType = {
+    order?: true
+  }
+
+  export type PersonalTodoMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    userId?: true
+    title?: true
+    description?: true
+    category?: true
+    priority?: true
+    dueDate?: true
+    dueTime?: true
+    completed?: true
+    completedAt?: true
+    order?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PersonalTodoMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    userId?: true
+    title?: true
+    description?: true
+    category?: true
+    priority?: true
+    dueDate?: true
+    dueTime?: true
+    completed?: true
+    completedAt?: true
+    order?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PersonalTodoCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    userId?: true
+    title?: true
+    description?: true
+    category?: true
+    priority?: true
+    dueDate?: true
+    dueTime?: true
+    completed?: true
+    completedAt?: true
+    order?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PersonalTodoAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PersonalTodo to aggregate.
+     */
+    where?: PersonalTodoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonalTodos to fetch.
+     */
+    orderBy?: PersonalTodoOrderByWithRelationInput | PersonalTodoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PersonalTodoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonalTodos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonalTodos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PersonalTodos
+    **/
+    _count?: true | PersonalTodoCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PersonalTodoAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PersonalTodoSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PersonalTodoMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PersonalTodoMaxAggregateInputType
+  }
+
+  export type GetPersonalTodoAggregateType<T extends PersonalTodoAggregateArgs> = {
+        [P in keyof T & keyof AggregatePersonalTodo]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePersonalTodo[P]>
+      : GetScalarType<T[P], AggregatePersonalTodo[P]>
+  }
+
+
+
+
+  export type PersonalTodoGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PersonalTodoWhereInput
+    orderBy?: PersonalTodoOrderByWithAggregationInput | PersonalTodoOrderByWithAggregationInput[]
+    by: PersonalTodoScalarFieldEnum[] | PersonalTodoScalarFieldEnum
+    having?: PersonalTodoScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PersonalTodoCountAggregateInputType | true
+    _avg?: PersonalTodoAvgAggregateInputType
+    _sum?: PersonalTodoSumAggregateInputType
+    _min?: PersonalTodoMinAggregateInputType
+    _max?: PersonalTodoMaxAggregateInputType
+  }
+
+  export type PersonalTodoGroupByOutputType = {
+    id: string
+    companyId: string
+    userId: string
+    title: string
+    description: string | null
+    category: string
+    priority: string
+    dueDate: Date | null
+    dueTime: string | null
+    completed: boolean
+    completedAt: Date | null
+    order: number
+    createdAt: Date
+    updatedAt: Date
+    _count: PersonalTodoCountAggregateOutputType | null
+    _avg: PersonalTodoAvgAggregateOutputType | null
+    _sum: PersonalTodoSumAggregateOutputType | null
+    _min: PersonalTodoMinAggregateOutputType | null
+    _max: PersonalTodoMaxAggregateOutputType | null
+  }
+
+  type GetPersonalTodoGroupByPayload<T extends PersonalTodoGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PersonalTodoGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PersonalTodoGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PersonalTodoGroupByOutputType[P]>
+            : GetScalarType<T[P], PersonalTodoGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PersonalTodoSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    userId?: boolean
+    title?: boolean
+    description?: boolean
+    category?: boolean
+    priority?: boolean
+    dueDate?: boolean
+    dueTime?: boolean
+    completed?: boolean
+    completedAt?: boolean
+    order?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["personalTodo"]>
+
+
+  export type PersonalTodoSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    userId?: boolean
+    title?: boolean
+    description?: boolean
+    category?: boolean
+    priority?: boolean
+    dueDate?: boolean
+    dueTime?: boolean
+    completed?: boolean
+    completedAt?: boolean
+    order?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PersonalTodoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $PersonalTodoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PersonalTodo"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      userId: string
+      title: string
+      description: string | null
+      category: string
+      priority: string
+      dueDate: Date | null
+      dueTime: string | null
+      completed: boolean
+      completedAt: Date | null
+      order: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["personalTodo"]>
+    composites: {}
+  }
+
+  type PersonalTodoGetPayload<S extends boolean | null | undefined | PersonalTodoDefaultArgs> = $Result.GetResult<Prisma.$PersonalTodoPayload, S>
+
+  type PersonalTodoCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<PersonalTodoFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: PersonalTodoCountAggregateInputType | true
+    }
+
+  export interface PersonalTodoDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PersonalTodo'], meta: { name: 'PersonalTodo' } }
+    /**
+     * Find zero or one PersonalTodo that matches the filter.
+     * @param {PersonalTodoFindUniqueArgs} args - Arguments to find a PersonalTodo
+     * @example
+     * // Get one PersonalTodo
+     * const personalTodo = await prisma.personalTodo.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PersonalTodoFindUniqueArgs>(args: SelectSubset<T, PersonalTodoFindUniqueArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one PersonalTodo that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {PersonalTodoFindUniqueOrThrowArgs} args - Arguments to find a PersonalTodo
+     * @example
+     * // Get one PersonalTodo
+     * const personalTodo = await prisma.personalTodo.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PersonalTodoFindUniqueOrThrowArgs>(args: SelectSubset<T, PersonalTodoFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first PersonalTodo that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonalTodoFindFirstArgs} args - Arguments to find a PersonalTodo
+     * @example
+     * // Get one PersonalTodo
+     * const personalTodo = await prisma.personalTodo.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PersonalTodoFindFirstArgs>(args?: SelectSubset<T, PersonalTodoFindFirstArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first PersonalTodo that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonalTodoFindFirstOrThrowArgs} args - Arguments to find a PersonalTodo
+     * @example
+     * // Get one PersonalTodo
+     * const personalTodo = await prisma.personalTodo.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PersonalTodoFindFirstOrThrowArgs>(args?: SelectSubset<T, PersonalTodoFindFirstOrThrowArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more PersonalTodos that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonalTodoFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PersonalTodos
+     * const personalTodos = await prisma.personalTodo.findMany()
+     * 
+     * // Get first 10 PersonalTodos
+     * const personalTodos = await prisma.personalTodo.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const personalTodoWithIdOnly = await prisma.personalTodo.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PersonalTodoFindManyArgs>(args?: SelectSubset<T, PersonalTodoFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a PersonalTodo.
+     * @param {PersonalTodoCreateArgs} args - Arguments to create a PersonalTodo.
+     * @example
+     * // Create one PersonalTodo
+     * const PersonalTodo = await prisma.personalTodo.create({
+     *   data: {
+     *     // ... data to create a PersonalTodo
+     *   }
+     * })
+     * 
+     */
+    create<T extends PersonalTodoCreateArgs>(args: SelectSubset<T, PersonalTodoCreateArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many PersonalTodos.
+     * @param {PersonalTodoCreateManyArgs} args - Arguments to create many PersonalTodos.
+     * @example
+     * // Create many PersonalTodos
+     * const personalTodo = await prisma.personalTodo.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PersonalTodoCreateManyArgs>(args?: SelectSubset<T, PersonalTodoCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PersonalTodo.
+     * @param {PersonalTodoDeleteArgs} args - Arguments to delete one PersonalTodo.
+     * @example
+     * // Delete one PersonalTodo
+     * const PersonalTodo = await prisma.personalTodo.delete({
+     *   where: {
+     *     // ... filter to delete one PersonalTodo
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PersonalTodoDeleteArgs>(args: SelectSubset<T, PersonalTodoDeleteArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one PersonalTodo.
+     * @param {PersonalTodoUpdateArgs} args - Arguments to update one PersonalTodo.
+     * @example
+     * // Update one PersonalTodo
+     * const personalTodo = await prisma.personalTodo.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PersonalTodoUpdateArgs>(args: SelectSubset<T, PersonalTodoUpdateArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more PersonalTodos.
+     * @param {PersonalTodoDeleteManyArgs} args - Arguments to filter PersonalTodos to delete.
+     * @example
+     * // Delete a few PersonalTodos
+     * const { count } = await prisma.personalTodo.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PersonalTodoDeleteManyArgs>(args?: SelectSubset<T, PersonalTodoDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PersonalTodos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonalTodoUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PersonalTodos
+     * const personalTodo = await prisma.personalTodo.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PersonalTodoUpdateManyArgs>(args: SelectSubset<T, PersonalTodoUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PersonalTodo.
+     * @param {PersonalTodoUpsertArgs} args - Arguments to update or create a PersonalTodo.
+     * @example
+     * // Update or create a PersonalTodo
+     * const personalTodo = await prisma.personalTodo.upsert({
+     *   create: {
+     *     // ... data to create a PersonalTodo
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PersonalTodo we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PersonalTodoUpsertArgs>(args: SelectSubset<T, PersonalTodoUpsertArgs<ExtArgs>>): Prisma__PersonalTodoClient<$Result.GetResult<Prisma.$PersonalTodoPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of PersonalTodos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonalTodoCountArgs} args - Arguments to filter PersonalTodos to count.
+     * @example
+     * // Count the number of PersonalTodos
+     * const count = await prisma.personalTodo.count({
+     *   where: {
+     *     // ... the filter for the PersonalTodos we want to count
+     *   }
+     * })
+    **/
+    count<T extends PersonalTodoCountArgs>(
+      args?: Subset<T, PersonalTodoCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PersonalTodoCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PersonalTodo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonalTodoAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PersonalTodoAggregateArgs>(args: Subset<T, PersonalTodoAggregateArgs>): Prisma.PrismaPromise<GetPersonalTodoAggregateType<T>>
+
+    /**
+     * Group by PersonalTodo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonalTodoGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PersonalTodoGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PersonalTodoGroupByArgs['orderBy'] }
+        : { orderBy?: PersonalTodoGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PersonalTodoGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPersonalTodoGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PersonalTodo model
+   */
+  readonly fields: PersonalTodoFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PersonalTodo.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PersonalTodoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PersonalTodo model
+   */ 
+  interface PersonalTodoFieldRefs {
+    readonly id: FieldRef<"PersonalTodo", 'String'>
+    readonly companyId: FieldRef<"PersonalTodo", 'String'>
+    readonly userId: FieldRef<"PersonalTodo", 'String'>
+    readonly title: FieldRef<"PersonalTodo", 'String'>
+    readonly description: FieldRef<"PersonalTodo", 'String'>
+    readonly category: FieldRef<"PersonalTodo", 'String'>
+    readonly priority: FieldRef<"PersonalTodo", 'String'>
+    readonly dueDate: FieldRef<"PersonalTodo", 'DateTime'>
+    readonly dueTime: FieldRef<"PersonalTodo", 'String'>
+    readonly completed: FieldRef<"PersonalTodo", 'Boolean'>
+    readonly completedAt: FieldRef<"PersonalTodo", 'DateTime'>
+    readonly order: FieldRef<"PersonalTodo", 'Int'>
+    readonly createdAt: FieldRef<"PersonalTodo", 'DateTime'>
+    readonly updatedAt: FieldRef<"PersonalTodo", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PersonalTodo findUnique
+   */
+  export type PersonalTodoFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonalTodo to fetch.
+     */
+    where: PersonalTodoWhereUniqueInput
+  }
+
+  /**
+   * PersonalTodo findUniqueOrThrow
+   */
+  export type PersonalTodoFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonalTodo to fetch.
+     */
+    where: PersonalTodoWhereUniqueInput
+  }
+
+  /**
+   * PersonalTodo findFirst
+   */
+  export type PersonalTodoFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonalTodo to fetch.
+     */
+    where?: PersonalTodoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonalTodos to fetch.
+     */
+    orderBy?: PersonalTodoOrderByWithRelationInput | PersonalTodoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PersonalTodos.
+     */
+    cursor?: PersonalTodoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonalTodos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonalTodos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonalTodos.
+     */
+    distinct?: PersonalTodoScalarFieldEnum | PersonalTodoScalarFieldEnum[]
+  }
+
+  /**
+   * PersonalTodo findFirstOrThrow
+   */
+  export type PersonalTodoFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonalTodo to fetch.
+     */
+    where?: PersonalTodoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonalTodos to fetch.
+     */
+    orderBy?: PersonalTodoOrderByWithRelationInput | PersonalTodoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PersonalTodos.
+     */
+    cursor?: PersonalTodoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonalTodos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonalTodos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonalTodos.
+     */
+    distinct?: PersonalTodoScalarFieldEnum | PersonalTodoScalarFieldEnum[]
+  }
+
+  /**
+   * PersonalTodo findMany
+   */
+  export type PersonalTodoFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonalTodos to fetch.
+     */
+    where?: PersonalTodoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonalTodos to fetch.
+     */
+    orderBy?: PersonalTodoOrderByWithRelationInput | PersonalTodoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PersonalTodos.
+     */
+    cursor?: PersonalTodoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonalTodos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonalTodos.
+     */
+    skip?: number
+    distinct?: PersonalTodoScalarFieldEnum | PersonalTodoScalarFieldEnum[]
+  }
+
+  /**
+   * PersonalTodo create
+   */
+  export type PersonalTodoCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PersonalTodo.
+     */
+    data: XOR<PersonalTodoCreateInput, PersonalTodoUncheckedCreateInput>
+  }
+
+  /**
+   * PersonalTodo createMany
+   */
+  export type PersonalTodoCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PersonalTodos.
+     */
+    data: PersonalTodoCreateManyInput | PersonalTodoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PersonalTodo update
+   */
+  export type PersonalTodoUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PersonalTodo.
+     */
+    data: XOR<PersonalTodoUpdateInput, PersonalTodoUncheckedUpdateInput>
+    /**
+     * Choose, which PersonalTodo to update.
+     */
+    where: PersonalTodoWhereUniqueInput
+  }
+
+  /**
+   * PersonalTodo updateMany
+   */
+  export type PersonalTodoUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PersonalTodos.
+     */
+    data: XOR<PersonalTodoUpdateManyMutationInput, PersonalTodoUncheckedUpdateManyInput>
+    /**
+     * Filter which PersonalTodos to update
+     */
+    where?: PersonalTodoWhereInput
+  }
+
+  /**
+   * PersonalTodo upsert
+   */
+  export type PersonalTodoUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PersonalTodo to update in case it exists.
+     */
+    where: PersonalTodoWhereUniqueInput
+    /**
+     * In case the PersonalTodo found by the `where` argument doesn't exist, create a new PersonalTodo with this data.
+     */
+    create: XOR<PersonalTodoCreateInput, PersonalTodoUncheckedCreateInput>
+    /**
+     * In case the PersonalTodo was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PersonalTodoUpdateInput, PersonalTodoUncheckedUpdateInput>
+  }
+
+  /**
+   * PersonalTodo delete
+   */
+  export type PersonalTodoDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+    /**
+     * Filter which PersonalTodo to delete.
+     */
+    where: PersonalTodoWhereUniqueInput
+  }
+
+  /**
+   * PersonalTodo deleteMany
+   */
+  export type PersonalTodoDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PersonalTodos to delete
+     */
+    where?: PersonalTodoWhereInput
+  }
+
+  /**
+   * PersonalTodo without action
+   */
+  export type PersonalTodoDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonalTodo
+     */
+    select?: PersonalTodoSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonalTodoInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AttendanceIntegrationDevice
+   */
+
+  export type AggregateAttendanceIntegrationDevice = {
+    _count: AttendanceIntegrationDeviceCountAggregateOutputType | null
+    _avg: AttendanceIntegrationDeviceAvgAggregateOutputType | null
+    _sum: AttendanceIntegrationDeviceSumAggregateOutputType | null
+    _min: AttendanceIntegrationDeviceMinAggregateOutputType | null
+    _max: AttendanceIntegrationDeviceMaxAggregateOutputType | null
+  }
+
+  export type AttendanceIntegrationDeviceAvgAggregateOutputType = {
+    recordsSynced: number | null
+    pendingRecords: number | null
+  }
+
+  export type AttendanceIntegrationDeviceSumAggregateOutputType = {
+    recordsSynced: number | null
+    pendingRecords: number | null
+  }
+
+  export type AttendanceIntegrationDeviceMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    deviceId: string | null
+    deviceName: string | null
+    apiKeyHash: string | null
+    apiKeyPrefix: string | null
+    status: string | null
+    agentVersion: string | null
+    hostname: string | null
+    osInfo: string | null
+    ipAddress: string | null
+    lastSeenAt: Date | null
+    lastSuccessfulSyncAt: Date | null
+    recordsSynced: number | null
+    pendingRecords: number | null
+    lastError: string | null
+    syncRequested: boolean | null
+    syncRequestedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AttendanceIntegrationDeviceMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    deviceId: string | null
+    deviceName: string | null
+    apiKeyHash: string | null
+    apiKeyPrefix: string | null
+    status: string | null
+    agentVersion: string | null
+    hostname: string | null
+    osInfo: string | null
+    ipAddress: string | null
+    lastSeenAt: Date | null
+    lastSuccessfulSyncAt: Date | null
+    recordsSynced: number | null
+    pendingRecords: number | null
+    lastError: string | null
+    syncRequested: boolean | null
+    syncRequestedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AttendanceIntegrationDeviceCountAggregateOutputType = {
+    id: number
+    companyId: number
+    deviceId: number
+    deviceName: number
+    apiKeyHash: number
+    apiKeyPrefix: number
+    status: number
+    agentVersion: number
+    hostname: number
+    osInfo: number
+    ipAddress: number
+    lastSeenAt: number
+    lastSuccessfulSyncAt: number
+    recordsSynced: number
+    pendingRecords: number
+    lastError: number
+    syncRequested: number
+    syncRequestedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AttendanceIntegrationDeviceAvgAggregateInputType = {
+    recordsSynced?: true
+    pendingRecords?: true
+  }
+
+  export type AttendanceIntegrationDeviceSumAggregateInputType = {
+    recordsSynced?: true
+    pendingRecords?: true
+  }
+
+  export type AttendanceIntegrationDeviceMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    deviceName?: true
+    apiKeyHash?: true
+    apiKeyPrefix?: true
+    status?: true
+    agentVersion?: true
+    hostname?: true
+    osInfo?: true
+    ipAddress?: true
+    lastSeenAt?: true
+    lastSuccessfulSyncAt?: true
+    recordsSynced?: true
+    pendingRecords?: true
+    lastError?: true
+    syncRequested?: true
+    syncRequestedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AttendanceIntegrationDeviceMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    deviceName?: true
+    apiKeyHash?: true
+    apiKeyPrefix?: true
+    status?: true
+    agentVersion?: true
+    hostname?: true
+    osInfo?: true
+    ipAddress?: true
+    lastSeenAt?: true
+    lastSuccessfulSyncAt?: true
+    recordsSynced?: true
+    pendingRecords?: true
+    lastError?: true
+    syncRequested?: true
+    syncRequestedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AttendanceIntegrationDeviceCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    deviceName?: true
+    apiKeyHash?: true
+    apiKeyPrefix?: true
+    status?: true
+    agentVersion?: true
+    hostname?: true
+    osInfo?: true
+    ipAddress?: true
+    lastSeenAt?: true
+    lastSuccessfulSyncAt?: true
+    recordsSynced?: true
+    pendingRecords?: true
+    lastError?: true
+    syncRequested?: true
+    syncRequestedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AttendanceIntegrationDeviceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceIntegrationDevice to aggregate.
+     */
+    where?: AttendanceIntegrationDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceIntegrationDevices to fetch.
+     */
+    orderBy?: AttendanceIntegrationDeviceOrderByWithRelationInput | AttendanceIntegrationDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AttendanceIntegrationDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceIntegrationDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceIntegrationDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AttendanceIntegrationDevices
+    **/
+    _count?: true | AttendanceIntegrationDeviceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AttendanceIntegrationDeviceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AttendanceIntegrationDeviceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AttendanceIntegrationDeviceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AttendanceIntegrationDeviceMaxAggregateInputType
+  }
+
+  export type GetAttendanceIntegrationDeviceAggregateType<T extends AttendanceIntegrationDeviceAggregateArgs> = {
+        [P in keyof T & keyof AggregateAttendanceIntegrationDevice]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAttendanceIntegrationDevice[P]>
+      : GetScalarType<T[P], AggregateAttendanceIntegrationDevice[P]>
+  }
+
+
+
+
+  export type AttendanceIntegrationDeviceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceIntegrationDeviceWhereInput
+    orderBy?: AttendanceIntegrationDeviceOrderByWithAggregationInput | AttendanceIntegrationDeviceOrderByWithAggregationInput[]
+    by: AttendanceIntegrationDeviceScalarFieldEnum[] | AttendanceIntegrationDeviceScalarFieldEnum
+    having?: AttendanceIntegrationDeviceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AttendanceIntegrationDeviceCountAggregateInputType | true
+    _avg?: AttendanceIntegrationDeviceAvgAggregateInputType
+    _sum?: AttendanceIntegrationDeviceSumAggregateInputType
+    _min?: AttendanceIntegrationDeviceMinAggregateInputType
+    _max?: AttendanceIntegrationDeviceMaxAggregateInputType
+  }
+
+  export type AttendanceIntegrationDeviceGroupByOutputType = {
+    id: string
+    companyId: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status: string
+    agentVersion: string | null
+    hostname: string | null
+    osInfo: string | null
+    ipAddress: string | null
+    lastSeenAt: Date | null
+    lastSuccessfulSyncAt: Date | null
+    recordsSynced: number
+    pendingRecords: number
+    lastError: string | null
+    syncRequested: boolean
+    syncRequestedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: AttendanceIntegrationDeviceCountAggregateOutputType | null
+    _avg: AttendanceIntegrationDeviceAvgAggregateOutputType | null
+    _sum: AttendanceIntegrationDeviceSumAggregateOutputType | null
+    _min: AttendanceIntegrationDeviceMinAggregateOutputType | null
+    _max: AttendanceIntegrationDeviceMaxAggregateOutputType | null
+  }
+
+  type GetAttendanceIntegrationDeviceGroupByPayload<T extends AttendanceIntegrationDeviceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AttendanceIntegrationDeviceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AttendanceIntegrationDeviceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AttendanceIntegrationDeviceGroupByOutputType[P]>
+            : GetScalarType<T[P], AttendanceIntegrationDeviceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AttendanceIntegrationDeviceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    deviceId?: boolean
+    deviceName?: boolean
+    apiKeyHash?: boolean
+    apiKeyPrefix?: boolean
+    status?: boolean
+    agentVersion?: boolean
+    hostname?: boolean
+    osInfo?: boolean
+    ipAddress?: boolean
+    lastSeenAt?: boolean
+    lastSuccessfulSyncAt?: boolean
+    recordsSynced?: boolean
+    pendingRecords?: boolean
+    lastError?: boolean
+    syncRequested?: boolean
+    syncRequestedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    syncLogs?: boolean | AttendanceIntegrationDevice$syncLogsArgs<ExtArgs>
+    syncErrors?: boolean | AttendanceIntegrationDevice$syncErrorsArgs<ExtArgs>
+    punchLogs?: boolean | AttendanceIntegrationDevice$punchLogsArgs<ExtArgs>
+    _count?: boolean | AttendanceIntegrationDeviceCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["attendanceIntegrationDevice"]>
+
+
+  export type AttendanceIntegrationDeviceSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    deviceId?: boolean
+    deviceName?: boolean
+    apiKeyHash?: boolean
+    apiKeyPrefix?: boolean
+    status?: boolean
+    agentVersion?: boolean
+    hostname?: boolean
+    osInfo?: boolean
+    ipAddress?: boolean
+    lastSeenAt?: boolean
+    lastSuccessfulSyncAt?: boolean
+    recordsSynced?: boolean
+    pendingRecords?: boolean
+    lastError?: boolean
+    syncRequested?: boolean
+    syncRequestedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AttendanceIntegrationDeviceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    syncLogs?: boolean | AttendanceIntegrationDevice$syncLogsArgs<ExtArgs>
+    syncErrors?: boolean | AttendanceIntegrationDevice$syncErrorsArgs<ExtArgs>
+    punchLogs?: boolean | AttendanceIntegrationDevice$punchLogsArgs<ExtArgs>
+    _count?: boolean | AttendanceIntegrationDeviceCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $AttendanceIntegrationDevicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AttendanceIntegrationDevice"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      syncLogs: Prisma.$AttendanceSyncLogPayload<ExtArgs>[]
+      syncErrors: Prisma.$AttendanceSyncErrorPayload<ExtArgs>[]
+      punchLogs: Prisma.$AttendancePunchLogPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      deviceId: string
+      deviceName: string
+      apiKeyHash: string
+      apiKeyPrefix: string
+      status: string
+      agentVersion: string | null
+      hostname: string | null
+      osInfo: string | null
+      ipAddress: string | null
+      lastSeenAt: Date | null
+      lastSuccessfulSyncAt: Date | null
+      recordsSynced: number
+      pendingRecords: number
+      lastError: string | null
+      syncRequested: boolean
+      syncRequestedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["attendanceIntegrationDevice"]>
+    composites: {}
+  }
+
+  type AttendanceIntegrationDeviceGetPayload<S extends boolean | null | undefined | AttendanceIntegrationDeviceDefaultArgs> = $Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload, S>
+
+  type AttendanceIntegrationDeviceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<AttendanceIntegrationDeviceFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: AttendanceIntegrationDeviceCountAggregateInputType | true
+    }
+
+  export interface AttendanceIntegrationDeviceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AttendanceIntegrationDevice'], meta: { name: 'AttendanceIntegrationDevice' } }
+    /**
+     * Find zero or one AttendanceIntegrationDevice that matches the filter.
+     * @param {AttendanceIntegrationDeviceFindUniqueArgs} args - Arguments to find a AttendanceIntegrationDevice
+     * @example
+     * // Get one AttendanceIntegrationDevice
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AttendanceIntegrationDeviceFindUniqueArgs>(args: SelectSubset<T, AttendanceIntegrationDeviceFindUniqueArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one AttendanceIntegrationDevice that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {AttendanceIntegrationDeviceFindUniqueOrThrowArgs} args - Arguments to find a AttendanceIntegrationDevice
+     * @example
+     * // Get one AttendanceIntegrationDevice
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AttendanceIntegrationDeviceFindUniqueOrThrowArgs>(args: SelectSubset<T, AttendanceIntegrationDeviceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first AttendanceIntegrationDevice that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceIntegrationDeviceFindFirstArgs} args - Arguments to find a AttendanceIntegrationDevice
+     * @example
+     * // Get one AttendanceIntegrationDevice
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AttendanceIntegrationDeviceFindFirstArgs>(args?: SelectSubset<T, AttendanceIntegrationDeviceFindFirstArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first AttendanceIntegrationDevice that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceIntegrationDeviceFindFirstOrThrowArgs} args - Arguments to find a AttendanceIntegrationDevice
+     * @example
+     * // Get one AttendanceIntegrationDevice
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AttendanceIntegrationDeviceFindFirstOrThrowArgs>(args?: SelectSubset<T, AttendanceIntegrationDeviceFindFirstOrThrowArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more AttendanceIntegrationDevices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceIntegrationDeviceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AttendanceIntegrationDevices
+     * const attendanceIntegrationDevices = await prisma.attendanceIntegrationDevice.findMany()
+     * 
+     * // Get first 10 AttendanceIntegrationDevices
+     * const attendanceIntegrationDevices = await prisma.attendanceIntegrationDevice.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const attendanceIntegrationDeviceWithIdOnly = await prisma.attendanceIntegrationDevice.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AttendanceIntegrationDeviceFindManyArgs>(args?: SelectSubset<T, AttendanceIntegrationDeviceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a AttendanceIntegrationDevice.
+     * @param {AttendanceIntegrationDeviceCreateArgs} args - Arguments to create a AttendanceIntegrationDevice.
+     * @example
+     * // Create one AttendanceIntegrationDevice
+     * const AttendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.create({
+     *   data: {
+     *     // ... data to create a AttendanceIntegrationDevice
+     *   }
+     * })
+     * 
+     */
+    create<T extends AttendanceIntegrationDeviceCreateArgs>(args: SelectSubset<T, AttendanceIntegrationDeviceCreateArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many AttendanceIntegrationDevices.
+     * @param {AttendanceIntegrationDeviceCreateManyArgs} args - Arguments to create many AttendanceIntegrationDevices.
+     * @example
+     * // Create many AttendanceIntegrationDevices
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AttendanceIntegrationDeviceCreateManyArgs>(args?: SelectSubset<T, AttendanceIntegrationDeviceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a AttendanceIntegrationDevice.
+     * @param {AttendanceIntegrationDeviceDeleteArgs} args - Arguments to delete one AttendanceIntegrationDevice.
+     * @example
+     * // Delete one AttendanceIntegrationDevice
+     * const AttendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.delete({
+     *   where: {
+     *     // ... filter to delete one AttendanceIntegrationDevice
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AttendanceIntegrationDeviceDeleteArgs>(args: SelectSubset<T, AttendanceIntegrationDeviceDeleteArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one AttendanceIntegrationDevice.
+     * @param {AttendanceIntegrationDeviceUpdateArgs} args - Arguments to update one AttendanceIntegrationDevice.
+     * @example
+     * // Update one AttendanceIntegrationDevice
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AttendanceIntegrationDeviceUpdateArgs>(args: SelectSubset<T, AttendanceIntegrationDeviceUpdateArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more AttendanceIntegrationDevices.
+     * @param {AttendanceIntegrationDeviceDeleteManyArgs} args - Arguments to filter AttendanceIntegrationDevices to delete.
+     * @example
+     * // Delete a few AttendanceIntegrationDevices
+     * const { count } = await prisma.attendanceIntegrationDevice.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AttendanceIntegrationDeviceDeleteManyArgs>(args?: SelectSubset<T, AttendanceIntegrationDeviceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AttendanceIntegrationDevices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceIntegrationDeviceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AttendanceIntegrationDevices
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AttendanceIntegrationDeviceUpdateManyArgs>(args: SelectSubset<T, AttendanceIntegrationDeviceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one AttendanceIntegrationDevice.
+     * @param {AttendanceIntegrationDeviceUpsertArgs} args - Arguments to update or create a AttendanceIntegrationDevice.
+     * @example
+     * // Update or create a AttendanceIntegrationDevice
+     * const attendanceIntegrationDevice = await prisma.attendanceIntegrationDevice.upsert({
+     *   create: {
+     *     // ... data to create a AttendanceIntegrationDevice
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AttendanceIntegrationDevice we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AttendanceIntegrationDeviceUpsertArgs>(args: SelectSubset<T, AttendanceIntegrationDeviceUpsertArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of AttendanceIntegrationDevices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceIntegrationDeviceCountArgs} args - Arguments to filter AttendanceIntegrationDevices to count.
+     * @example
+     * // Count the number of AttendanceIntegrationDevices
+     * const count = await prisma.attendanceIntegrationDevice.count({
+     *   where: {
+     *     // ... the filter for the AttendanceIntegrationDevices we want to count
+     *   }
+     * })
+    **/
+    count<T extends AttendanceIntegrationDeviceCountArgs>(
+      args?: Subset<T, AttendanceIntegrationDeviceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AttendanceIntegrationDeviceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AttendanceIntegrationDevice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceIntegrationDeviceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AttendanceIntegrationDeviceAggregateArgs>(args: Subset<T, AttendanceIntegrationDeviceAggregateArgs>): Prisma.PrismaPromise<GetAttendanceIntegrationDeviceAggregateType<T>>
+
+    /**
+     * Group by AttendanceIntegrationDevice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceIntegrationDeviceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AttendanceIntegrationDeviceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AttendanceIntegrationDeviceGroupByArgs['orderBy'] }
+        : { orderBy?: AttendanceIntegrationDeviceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AttendanceIntegrationDeviceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAttendanceIntegrationDeviceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AttendanceIntegrationDevice model
+   */
+  readonly fields: AttendanceIntegrationDeviceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AttendanceIntegrationDevice.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AttendanceIntegrationDeviceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    syncLogs<T extends AttendanceIntegrationDevice$syncLogsArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceIntegrationDevice$syncLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findMany"> | Null>
+    syncErrors<T extends AttendanceIntegrationDevice$syncErrorsArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceIntegrationDevice$syncErrorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findMany"> | Null>
+    punchLogs<T extends AttendanceIntegrationDevice$punchLogsArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceIntegrationDevice$punchLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AttendanceIntegrationDevice model
+   */ 
+  interface AttendanceIntegrationDeviceFieldRefs {
+    readonly id: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly companyId: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly deviceId: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly deviceName: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly apiKeyHash: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly apiKeyPrefix: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly status: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly agentVersion: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly hostname: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly osInfo: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly ipAddress: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly lastSeenAt: FieldRef<"AttendanceIntegrationDevice", 'DateTime'>
+    readonly lastSuccessfulSyncAt: FieldRef<"AttendanceIntegrationDevice", 'DateTime'>
+    readonly recordsSynced: FieldRef<"AttendanceIntegrationDevice", 'Int'>
+    readonly pendingRecords: FieldRef<"AttendanceIntegrationDevice", 'Int'>
+    readonly lastError: FieldRef<"AttendanceIntegrationDevice", 'String'>
+    readonly syncRequested: FieldRef<"AttendanceIntegrationDevice", 'Boolean'>
+    readonly syncRequestedAt: FieldRef<"AttendanceIntegrationDevice", 'DateTime'>
+    readonly createdAt: FieldRef<"AttendanceIntegrationDevice", 'DateTime'>
+    readonly updatedAt: FieldRef<"AttendanceIntegrationDevice", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AttendanceIntegrationDevice findUnique
+   */
+  export type AttendanceIntegrationDeviceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceIntegrationDevice to fetch.
+     */
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+  }
+
+  /**
+   * AttendanceIntegrationDevice findUniqueOrThrow
+   */
+  export type AttendanceIntegrationDeviceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceIntegrationDevice to fetch.
+     */
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+  }
+
+  /**
+   * AttendanceIntegrationDevice findFirst
+   */
+  export type AttendanceIntegrationDeviceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceIntegrationDevice to fetch.
+     */
+    where?: AttendanceIntegrationDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceIntegrationDevices to fetch.
+     */
+    orderBy?: AttendanceIntegrationDeviceOrderByWithRelationInput | AttendanceIntegrationDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceIntegrationDevices.
+     */
+    cursor?: AttendanceIntegrationDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceIntegrationDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceIntegrationDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceIntegrationDevices.
+     */
+    distinct?: AttendanceIntegrationDeviceScalarFieldEnum | AttendanceIntegrationDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceIntegrationDevice findFirstOrThrow
+   */
+  export type AttendanceIntegrationDeviceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceIntegrationDevice to fetch.
+     */
+    where?: AttendanceIntegrationDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceIntegrationDevices to fetch.
+     */
+    orderBy?: AttendanceIntegrationDeviceOrderByWithRelationInput | AttendanceIntegrationDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceIntegrationDevices.
+     */
+    cursor?: AttendanceIntegrationDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceIntegrationDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceIntegrationDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceIntegrationDevices.
+     */
+    distinct?: AttendanceIntegrationDeviceScalarFieldEnum | AttendanceIntegrationDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceIntegrationDevice findMany
+   */
+  export type AttendanceIntegrationDeviceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceIntegrationDevices to fetch.
+     */
+    where?: AttendanceIntegrationDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceIntegrationDevices to fetch.
+     */
+    orderBy?: AttendanceIntegrationDeviceOrderByWithRelationInput | AttendanceIntegrationDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AttendanceIntegrationDevices.
+     */
+    cursor?: AttendanceIntegrationDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceIntegrationDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceIntegrationDevices.
+     */
+    skip?: number
+    distinct?: AttendanceIntegrationDeviceScalarFieldEnum | AttendanceIntegrationDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceIntegrationDevice create
+   */
+  export type AttendanceIntegrationDeviceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AttendanceIntegrationDevice.
+     */
+    data: XOR<AttendanceIntegrationDeviceCreateInput, AttendanceIntegrationDeviceUncheckedCreateInput>
+  }
+
+  /**
+   * AttendanceIntegrationDevice createMany
+   */
+  export type AttendanceIntegrationDeviceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AttendanceIntegrationDevices.
+     */
+    data: AttendanceIntegrationDeviceCreateManyInput | AttendanceIntegrationDeviceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AttendanceIntegrationDevice update
+   */
+  export type AttendanceIntegrationDeviceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AttendanceIntegrationDevice.
+     */
+    data: XOR<AttendanceIntegrationDeviceUpdateInput, AttendanceIntegrationDeviceUncheckedUpdateInput>
+    /**
+     * Choose, which AttendanceIntegrationDevice to update.
+     */
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+  }
+
+  /**
+   * AttendanceIntegrationDevice updateMany
+   */
+  export type AttendanceIntegrationDeviceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AttendanceIntegrationDevices.
+     */
+    data: XOR<AttendanceIntegrationDeviceUpdateManyMutationInput, AttendanceIntegrationDeviceUncheckedUpdateManyInput>
+    /**
+     * Filter which AttendanceIntegrationDevices to update
+     */
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  /**
+   * AttendanceIntegrationDevice upsert
+   */
+  export type AttendanceIntegrationDeviceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AttendanceIntegrationDevice to update in case it exists.
+     */
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+    /**
+     * In case the AttendanceIntegrationDevice found by the `where` argument doesn't exist, create a new AttendanceIntegrationDevice with this data.
+     */
+    create: XOR<AttendanceIntegrationDeviceCreateInput, AttendanceIntegrationDeviceUncheckedCreateInput>
+    /**
+     * In case the AttendanceIntegrationDevice was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AttendanceIntegrationDeviceUpdateInput, AttendanceIntegrationDeviceUncheckedUpdateInput>
+  }
+
+  /**
+   * AttendanceIntegrationDevice delete
+   */
+  export type AttendanceIntegrationDeviceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    /**
+     * Filter which AttendanceIntegrationDevice to delete.
+     */
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+  }
+
+  /**
+   * AttendanceIntegrationDevice deleteMany
+   */
+  export type AttendanceIntegrationDeviceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceIntegrationDevices to delete
+     */
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  /**
+   * AttendanceIntegrationDevice.syncLogs
+   */
+  export type AttendanceIntegrationDevice$syncLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    where?: AttendanceSyncLogWhereInput
+    orderBy?: AttendanceSyncLogOrderByWithRelationInput | AttendanceSyncLogOrderByWithRelationInput[]
+    cursor?: AttendanceSyncLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceSyncLogScalarFieldEnum | AttendanceSyncLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceIntegrationDevice.syncErrors
+   */
+  export type AttendanceIntegrationDevice$syncErrorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    where?: AttendanceSyncErrorWhereInput
+    orderBy?: AttendanceSyncErrorOrderByWithRelationInput | AttendanceSyncErrorOrderByWithRelationInput[]
+    cursor?: AttendanceSyncErrorWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceSyncErrorScalarFieldEnum | AttendanceSyncErrorScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceIntegrationDevice.punchLogs
+   */
+  export type AttendanceIntegrationDevice$punchLogsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    where?: AttendancePunchLogWhereInput
+    orderBy?: AttendancePunchLogOrderByWithRelationInput | AttendancePunchLogOrderByWithRelationInput[]
+    cursor?: AttendancePunchLogWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceIntegrationDevice without action
+   */
+  export type AttendanceIntegrationDeviceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AttendanceSyncLog
+   */
+
+  export type AggregateAttendanceSyncLog = {
+    _count: AttendanceSyncLogCountAggregateOutputType | null
+    _avg: AttendanceSyncLogAvgAggregateOutputType | null
+    _sum: AttendanceSyncLogSumAggregateOutputType | null
+    _min: AttendanceSyncLogMinAggregateOutputType | null
+    _max: AttendanceSyncLogMaxAggregateOutputType | null
+  }
+
+  export type AttendanceSyncLogAvgAggregateOutputType = {
+    recordsReceived: number | null
+    recordsInserted: number | null
+    recordsDuplicate: number | null
+    recordsRejected: number | null
+    errorCount: number | null
+  }
+
+  export type AttendanceSyncLogSumAggregateOutputType = {
+    recordsReceived: number | null
+    recordsInserted: number | null
+    recordsDuplicate: number | null
+    recordsRejected: number | null
+    errorCount: number | null
+  }
+
+  export type AttendanceSyncLogMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    deviceId: string | null
+    integrationDeviceId: string | null
+    requestId: string | null
+    startedAt: Date | null
+    completedAt: Date | null
+    recordsReceived: number | null
+    recordsInserted: number | null
+    recordsDuplicate: number | null
+    recordsRejected: number | null
+    errorCount: number | null
+    status: string | null
+    errorMessage: string | null
+    cursorBefore: string | null
+    cursorAfter: string | null
+    createdAt: Date | null
+  }
+
+  export type AttendanceSyncLogMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    deviceId: string | null
+    integrationDeviceId: string | null
+    requestId: string | null
+    startedAt: Date | null
+    completedAt: Date | null
+    recordsReceived: number | null
+    recordsInserted: number | null
+    recordsDuplicate: number | null
+    recordsRejected: number | null
+    errorCount: number | null
+    status: string | null
+    errorMessage: string | null
+    cursorBefore: string | null
+    cursorAfter: string | null
+    createdAt: Date | null
+  }
+
+  export type AttendanceSyncLogCountAggregateOutputType = {
+    id: number
+    companyId: number
+    deviceId: number
+    integrationDeviceId: number
+    requestId: number
+    startedAt: number
+    completedAt: number
+    recordsReceived: number
+    recordsInserted: number
+    recordsDuplicate: number
+    recordsRejected: number
+    errorCount: number
+    status: number
+    errorMessage: number
+    cursorBefore: number
+    cursorAfter: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AttendanceSyncLogAvgAggregateInputType = {
+    recordsReceived?: true
+    recordsInserted?: true
+    recordsDuplicate?: true
+    recordsRejected?: true
+    errorCount?: true
+  }
+
+  export type AttendanceSyncLogSumAggregateInputType = {
+    recordsReceived?: true
+    recordsInserted?: true
+    recordsDuplicate?: true
+    recordsRejected?: true
+    errorCount?: true
+  }
+
+  export type AttendanceSyncLogMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    requestId?: true
+    startedAt?: true
+    completedAt?: true
+    recordsReceived?: true
+    recordsInserted?: true
+    recordsDuplicate?: true
+    recordsRejected?: true
+    errorCount?: true
+    status?: true
+    errorMessage?: true
+    cursorBefore?: true
+    cursorAfter?: true
+    createdAt?: true
+  }
+
+  export type AttendanceSyncLogMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    requestId?: true
+    startedAt?: true
+    completedAt?: true
+    recordsReceived?: true
+    recordsInserted?: true
+    recordsDuplicate?: true
+    recordsRejected?: true
+    errorCount?: true
+    status?: true
+    errorMessage?: true
+    cursorBefore?: true
+    cursorAfter?: true
+    createdAt?: true
+  }
+
+  export type AttendanceSyncLogCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    requestId?: true
+    startedAt?: true
+    completedAt?: true
+    recordsReceived?: true
+    recordsInserted?: true
+    recordsDuplicate?: true
+    recordsRejected?: true
+    errorCount?: true
+    status?: true
+    errorMessage?: true
+    cursorBefore?: true
+    cursorAfter?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AttendanceSyncLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceSyncLog to aggregate.
+     */
+    where?: AttendanceSyncLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncLogs to fetch.
+     */
+    orderBy?: AttendanceSyncLogOrderByWithRelationInput | AttendanceSyncLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AttendanceSyncLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AttendanceSyncLogs
+    **/
+    _count?: true | AttendanceSyncLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AttendanceSyncLogAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AttendanceSyncLogSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AttendanceSyncLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AttendanceSyncLogMaxAggregateInputType
+  }
+
+  export type GetAttendanceSyncLogAggregateType<T extends AttendanceSyncLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateAttendanceSyncLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAttendanceSyncLog[P]>
+      : GetScalarType<T[P], AggregateAttendanceSyncLog[P]>
+  }
+
+
+
+
+  export type AttendanceSyncLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSyncLogWhereInput
+    orderBy?: AttendanceSyncLogOrderByWithAggregationInput | AttendanceSyncLogOrderByWithAggregationInput[]
+    by: AttendanceSyncLogScalarFieldEnum[] | AttendanceSyncLogScalarFieldEnum
+    having?: AttendanceSyncLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AttendanceSyncLogCountAggregateInputType | true
+    _avg?: AttendanceSyncLogAvgAggregateInputType
+    _sum?: AttendanceSyncLogSumAggregateInputType
+    _min?: AttendanceSyncLogMinAggregateInputType
+    _max?: AttendanceSyncLogMaxAggregateInputType
+  }
+
+  export type AttendanceSyncLogGroupByOutputType = {
+    id: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId: string | null
+    requestId: string
+    startedAt: Date
+    completedAt: Date | null
+    recordsReceived: number
+    recordsInserted: number
+    recordsDuplicate: number
+    recordsRejected: number
+    errorCount: number
+    status: string
+    errorMessage: string | null
+    cursorBefore: string | null
+    cursorAfter: string | null
+    createdAt: Date
+    _count: AttendanceSyncLogCountAggregateOutputType | null
+    _avg: AttendanceSyncLogAvgAggregateOutputType | null
+    _sum: AttendanceSyncLogSumAggregateOutputType | null
+    _min: AttendanceSyncLogMinAggregateOutputType | null
+    _max: AttendanceSyncLogMaxAggregateOutputType | null
+  }
+
+  type GetAttendanceSyncLogGroupByPayload<T extends AttendanceSyncLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AttendanceSyncLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AttendanceSyncLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AttendanceSyncLogGroupByOutputType[P]>
+            : GetScalarType<T[P], AttendanceSyncLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AttendanceSyncLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    deviceId?: boolean
+    integrationDeviceId?: boolean
+    requestId?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    recordsReceived?: boolean
+    recordsInserted?: boolean
+    recordsDuplicate?: boolean
+    recordsRejected?: boolean
+    errorCount?: boolean
+    status?: boolean
+    errorMessage?: boolean
+    cursorBefore?: boolean
+    cursorAfter?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    integrationDevice?: boolean | AttendanceSyncLog$integrationDeviceArgs<ExtArgs>
+    syncErrors?: boolean | AttendanceSyncLog$syncErrorsArgs<ExtArgs>
+    _count?: boolean | AttendanceSyncLogCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["attendanceSyncLog"]>
+
+
+  export type AttendanceSyncLogSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    deviceId?: boolean
+    integrationDeviceId?: boolean
+    requestId?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
+    recordsReceived?: boolean
+    recordsInserted?: boolean
+    recordsDuplicate?: boolean
+    recordsRejected?: boolean
+    errorCount?: boolean
+    status?: boolean
+    errorMessage?: boolean
+    cursorBefore?: boolean
+    cursorAfter?: boolean
+    createdAt?: boolean
+  }
+
+  export type AttendanceSyncLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    integrationDevice?: boolean | AttendanceSyncLog$integrationDeviceArgs<ExtArgs>
+    syncErrors?: boolean | AttendanceSyncLog$syncErrorsArgs<ExtArgs>
+    _count?: boolean | AttendanceSyncLogCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $AttendanceSyncLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AttendanceSyncLog"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      integrationDevice: Prisma.$AttendanceIntegrationDevicePayload<ExtArgs> | null
+      syncErrors: Prisma.$AttendanceSyncErrorPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      deviceId: string
+      integrationDeviceId: string | null
+      requestId: string
+      startedAt: Date
+      completedAt: Date | null
+      recordsReceived: number
+      recordsInserted: number
+      recordsDuplicate: number
+      recordsRejected: number
+      errorCount: number
+      status: string
+      errorMessage: string | null
+      cursorBefore: string | null
+      cursorAfter: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["attendanceSyncLog"]>
+    composites: {}
+  }
+
+  type AttendanceSyncLogGetPayload<S extends boolean | null | undefined | AttendanceSyncLogDefaultArgs> = $Result.GetResult<Prisma.$AttendanceSyncLogPayload, S>
+
+  type AttendanceSyncLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<AttendanceSyncLogFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: AttendanceSyncLogCountAggregateInputType | true
+    }
+
+  export interface AttendanceSyncLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AttendanceSyncLog'], meta: { name: 'AttendanceSyncLog' } }
+    /**
+     * Find zero or one AttendanceSyncLog that matches the filter.
+     * @param {AttendanceSyncLogFindUniqueArgs} args - Arguments to find a AttendanceSyncLog
+     * @example
+     * // Get one AttendanceSyncLog
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AttendanceSyncLogFindUniqueArgs>(args: SelectSubset<T, AttendanceSyncLogFindUniqueArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one AttendanceSyncLog that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {AttendanceSyncLogFindUniqueOrThrowArgs} args - Arguments to find a AttendanceSyncLog
+     * @example
+     * // Get one AttendanceSyncLog
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AttendanceSyncLogFindUniqueOrThrowArgs>(args: SelectSubset<T, AttendanceSyncLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first AttendanceSyncLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncLogFindFirstArgs} args - Arguments to find a AttendanceSyncLog
+     * @example
+     * // Get one AttendanceSyncLog
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AttendanceSyncLogFindFirstArgs>(args?: SelectSubset<T, AttendanceSyncLogFindFirstArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first AttendanceSyncLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncLogFindFirstOrThrowArgs} args - Arguments to find a AttendanceSyncLog
+     * @example
+     * // Get one AttendanceSyncLog
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AttendanceSyncLogFindFirstOrThrowArgs>(args?: SelectSubset<T, AttendanceSyncLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more AttendanceSyncLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AttendanceSyncLogs
+     * const attendanceSyncLogs = await prisma.attendanceSyncLog.findMany()
+     * 
+     * // Get first 10 AttendanceSyncLogs
+     * const attendanceSyncLogs = await prisma.attendanceSyncLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const attendanceSyncLogWithIdOnly = await prisma.attendanceSyncLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AttendanceSyncLogFindManyArgs>(args?: SelectSubset<T, AttendanceSyncLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a AttendanceSyncLog.
+     * @param {AttendanceSyncLogCreateArgs} args - Arguments to create a AttendanceSyncLog.
+     * @example
+     * // Create one AttendanceSyncLog
+     * const AttendanceSyncLog = await prisma.attendanceSyncLog.create({
+     *   data: {
+     *     // ... data to create a AttendanceSyncLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends AttendanceSyncLogCreateArgs>(args: SelectSubset<T, AttendanceSyncLogCreateArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many AttendanceSyncLogs.
+     * @param {AttendanceSyncLogCreateManyArgs} args - Arguments to create many AttendanceSyncLogs.
+     * @example
+     * // Create many AttendanceSyncLogs
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AttendanceSyncLogCreateManyArgs>(args?: SelectSubset<T, AttendanceSyncLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a AttendanceSyncLog.
+     * @param {AttendanceSyncLogDeleteArgs} args - Arguments to delete one AttendanceSyncLog.
+     * @example
+     * // Delete one AttendanceSyncLog
+     * const AttendanceSyncLog = await prisma.attendanceSyncLog.delete({
+     *   where: {
+     *     // ... filter to delete one AttendanceSyncLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AttendanceSyncLogDeleteArgs>(args: SelectSubset<T, AttendanceSyncLogDeleteArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one AttendanceSyncLog.
+     * @param {AttendanceSyncLogUpdateArgs} args - Arguments to update one AttendanceSyncLog.
+     * @example
+     * // Update one AttendanceSyncLog
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AttendanceSyncLogUpdateArgs>(args: SelectSubset<T, AttendanceSyncLogUpdateArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more AttendanceSyncLogs.
+     * @param {AttendanceSyncLogDeleteManyArgs} args - Arguments to filter AttendanceSyncLogs to delete.
+     * @example
+     * // Delete a few AttendanceSyncLogs
+     * const { count } = await prisma.attendanceSyncLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AttendanceSyncLogDeleteManyArgs>(args?: SelectSubset<T, AttendanceSyncLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AttendanceSyncLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AttendanceSyncLogs
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AttendanceSyncLogUpdateManyArgs>(args: SelectSubset<T, AttendanceSyncLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one AttendanceSyncLog.
+     * @param {AttendanceSyncLogUpsertArgs} args - Arguments to update or create a AttendanceSyncLog.
+     * @example
+     * // Update or create a AttendanceSyncLog
+     * const attendanceSyncLog = await prisma.attendanceSyncLog.upsert({
+     *   create: {
+     *     // ... data to create a AttendanceSyncLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AttendanceSyncLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AttendanceSyncLogUpsertArgs>(args: SelectSubset<T, AttendanceSyncLogUpsertArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of AttendanceSyncLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncLogCountArgs} args - Arguments to filter AttendanceSyncLogs to count.
+     * @example
+     * // Count the number of AttendanceSyncLogs
+     * const count = await prisma.attendanceSyncLog.count({
+     *   where: {
+     *     // ... the filter for the AttendanceSyncLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends AttendanceSyncLogCountArgs>(
+      args?: Subset<T, AttendanceSyncLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AttendanceSyncLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AttendanceSyncLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AttendanceSyncLogAggregateArgs>(args: Subset<T, AttendanceSyncLogAggregateArgs>): Prisma.PrismaPromise<GetAttendanceSyncLogAggregateType<T>>
+
+    /**
+     * Group by AttendanceSyncLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AttendanceSyncLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AttendanceSyncLogGroupByArgs['orderBy'] }
+        : { orderBy?: AttendanceSyncLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AttendanceSyncLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAttendanceSyncLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AttendanceSyncLog model
+   */
+  readonly fields: AttendanceSyncLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AttendanceSyncLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AttendanceSyncLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    integrationDevice<T extends AttendanceSyncLog$integrationDeviceArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceSyncLog$integrationDeviceArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    syncErrors<T extends AttendanceSyncLog$syncErrorsArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceSyncLog$syncErrorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AttendanceSyncLog model
+   */ 
+  interface AttendanceSyncLogFieldRefs {
+    readonly id: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly companyId: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly deviceId: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly integrationDeviceId: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly requestId: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly startedAt: FieldRef<"AttendanceSyncLog", 'DateTime'>
+    readonly completedAt: FieldRef<"AttendanceSyncLog", 'DateTime'>
+    readonly recordsReceived: FieldRef<"AttendanceSyncLog", 'Int'>
+    readonly recordsInserted: FieldRef<"AttendanceSyncLog", 'Int'>
+    readonly recordsDuplicate: FieldRef<"AttendanceSyncLog", 'Int'>
+    readonly recordsRejected: FieldRef<"AttendanceSyncLog", 'Int'>
+    readonly errorCount: FieldRef<"AttendanceSyncLog", 'Int'>
+    readonly status: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly errorMessage: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly cursorBefore: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly cursorAfter: FieldRef<"AttendanceSyncLog", 'String'>
+    readonly createdAt: FieldRef<"AttendanceSyncLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AttendanceSyncLog findUnique
+   */
+  export type AttendanceSyncLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncLog to fetch.
+     */
+    where: AttendanceSyncLogWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncLog findUniqueOrThrow
+   */
+  export type AttendanceSyncLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncLog to fetch.
+     */
+    where: AttendanceSyncLogWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncLog findFirst
+   */
+  export type AttendanceSyncLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncLog to fetch.
+     */
+    where?: AttendanceSyncLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncLogs to fetch.
+     */
+    orderBy?: AttendanceSyncLogOrderByWithRelationInput | AttendanceSyncLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceSyncLogs.
+     */
+    cursor?: AttendanceSyncLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceSyncLogs.
+     */
+    distinct?: AttendanceSyncLogScalarFieldEnum | AttendanceSyncLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSyncLog findFirstOrThrow
+   */
+  export type AttendanceSyncLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncLog to fetch.
+     */
+    where?: AttendanceSyncLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncLogs to fetch.
+     */
+    orderBy?: AttendanceSyncLogOrderByWithRelationInput | AttendanceSyncLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceSyncLogs.
+     */
+    cursor?: AttendanceSyncLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceSyncLogs.
+     */
+    distinct?: AttendanceSyncLogScalarFieldEnum | AttendanceSyncLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSyncLog findMany
+   */
+  export type AttendanceSyncLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncLogs to fetch.
+     */
+    where?: AttendanceSyncLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncLogs to fetch.
+     */
+    orderBy?: AttendanceSyncLogOrderByWithRelationInput | AttendanceSyncLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AttendanceSyncLogs.
+     */
+    cursor?: AttendanceSyncLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncLogs.
+     */
+    skip?: number
+    distinct?: AttendanceSyncLogScalarFieldEnum | AttendanceSyncLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSyncLog create
+   */
+  export type AttendanceSyncLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AttendanceSyncLog.
+     */
+    data: XOR<AttendanceSyncLogCreateInput, AttendanceSyncLogUncheckedCreateInput>
+  }
+
+  /**
+   * AttendanceSyncLog createMany
+   */
+  export type AttendanceSyncLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AttendanceSyncLogs.
+     */
+    data: AttendanceSyncLogCreateManyInput | AttendanceSyncLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AttendanceSyncLog update
+   */
+  export type AttendanceSyncLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AttendanceSyncLog.
+     */
+    data: XOR<AttendanceSyncLogUpdateInput, AttendanceSyncLogUncheckedUpdateInput>
+    /**
+     * Choose, which AttendanceSyncLog to update.
+     */
+    where: AttendanceSyncLogWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncLog updateMany
+   */
+  export type AttendanceSyncLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AttendanceSyncLogs.
+     */
+    data: XOR<AttendanceSyncLogUpdateManyMutationInput, AttendanceSyncLogUncheckedUpdateManyInput>
+    /**
+     * Filter which AttendanceSyncLogs to update
+     */
+    where?: AttendanceSyncLogWhereInput
+  }
+
+  /**
+   * AttendanceSyncLog upsert
+   */
+  export type AttendanceSyncLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AttendanceSyncLog to update in case it exists.
+     */
+    where: AttendanceSyncLogWhereUniqueInput
+    /**
+     * In case the AttendanceSyncLog found by the `where` argument doesn't exist, create a new AttendanceSyncLog with this data.
+     */
+    create: XOR<AttendanceSyncLogCreateInput, AttendanceSyncLogUncheckedCreateInput>
+    /**
+     * In case the AttendanceSyncLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AttendanceSyncLogUpdateInput, AttendanceSyncLogUncheckedUpdateInput>
+  }
+
+  /**
+   * AttendanceSyncLog delete
+   */
+  export type AttendanceSyncLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    /**
+     * Filter which AttendanceSyncLog to delete.
+     */
+    where: AttendanceSyncLogWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncLog deleteMany
+   */
+  export type AttendanceSyncLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceSyncLogs to delete
+     */
+    where?: AttendanceSyncLogWhereInput
+  }
+
+  /**
+   * AttendanceSyncLog.integrationDevice
+   */
+  export type AttendanceSyncLog$integrationDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  /**
+   * AttendanceSyncLog.syncErrors
+   */
+  export type AttendanceSyncLog$syncErrorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    where?: AttendanceSyncErrorWhereInput
+    orderBy?: AttendanceSyncErrorOrderByWithRelationInput | AttendanceSyncErrorOrderByWithRelationInput[]
+    cursor?: AttendanceSyncErrorWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AttendanceSyncErrorScalarFieldEnum | AttendanceSyncErrorScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSyncLog without action
+   */
+  export type AttendanceSyncLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AttendanceSyncError
+   */
+
+  export type AggregateAttendanceSyncError = {
+    _count: AttendanceSyncErrorCountAggregateOutputType | null
+    _min: AttendanceSyncErrorMinAggregateOutputType | null
+    _max: AttendanceSyncErrorMaxAggregateOutputType | null
+  }
+
+  export type AttendanceSyncErrorMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    deviceId: string | null
+    integrationDeviceId: string | null
+    syncLogId: string | null
+    sourceRecordId: string | null
+    employeeCode: string | null
+    errorCode: string | null
+    errorMessage: string | null
+    rawData: string | null
+    receivedAt: Date | null
+    resolved: boolean | null
+    resolvedAt: Date | null
+    resolvedNotes: string | null
+  }
+
+  export type AttendanceSyncErrorMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    deviceId: string | null
+    integrationDeviceId: string | null
+    syncLogId: string | null
+    sourceRecordId: string | null
+    employeeCode: string | null
+    errorCode: string | null
+    errorMessage: string | null
+    rawData: string | null
+    receivedAt: Date | null
+    resolved: boolean | null
+    resolvedAt: Date | null
+    resolvedNotes: string | null
+  }
+
+  export type AttendanceSyncErrorCountAggregateOutputType = {
+    id: number
+    companyId: number
+    deviceId: number
+    integrationDeviceId: number
+    syncLogId: number
+    sourceRecordId: number
+    employeeCode: number
+    errorCode: number
+    errorMessage: number
+    rawData: number
+    receivedAt: number
+    resolved: number
+    resolvedAt: number
+    resolvedNotes: number
+    _all: number
+  }
+
+
+  export type AttendanceSyncErrorMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    syncLogId?: true
+    sourceRecordId?: true
+    employeeCode?: true
+    errorCode?: true
+    errorMessage?: true
+    rawData?: true
+    receivedAt?: true
+    resolved?: true
+    resolvedAt?: true
+    resolvedNotes?: true
+  }
+
+  export type AttendanceSyncErrorMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    syncLogId?: true
+    sourceRecordId?: true
+    employeeCode?: true
+    errorCode?: true
+    errorMessage?: true
+    rawData?: true
+    receivedAt?: true
+    resolved?: true
+    resolvedAt?: true
+    resolvedNotes?: true
+  }
+
+  export type AttendanceSyncErrorCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    syncLogId?: true
+    sourceRecordId?: true
+    employeeCode?: true
+    errorCode?: true
+    errorMessage?: true
+    rawData?: true
+    receivedAt?: true
+    resolved?: true
+    resolvedAt?: true
+    resolvedNotes?: true
+    _all?: true
+  }
+
+  export type AttendanceSyncErrorAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceSyncError to aggregate.
+     */
+    where?: AttendanceSyncErrorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncErrors to fetch.
+     */
+    orderBy?: AttendanceSyncErrorOrderByWithRelationInput | AttendanceSyncErrorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AttendanceSyncErrorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncErrors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncErrors.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AttendanceSyncErrors
+    **/
+    _count?: true | AttendanceSyncErrorCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AttendanceSyncErrorMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AttendanceSyncErrorMaxAggregateInputType
+  }
+
+  export type GetAttendanceSyncErrorAggregateType<T extends AttendanceSyncErrorAggregateArgs> = {
+        [P in keyof T & keyof AggregateAttendanceSyncError]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAttendanceSyncError[P]>
+      : GetScalarType<T[P], AggregateAttendanceSyncError[P]>
+  }
+
+
+
+
+  export type AttendanceSyncErrorGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendanceSyncErrorWhereInput
+    orderBy?: AttendanceSyncErrorOrderByWithAggregationInput | AttendanceSyncErrorOrderByWithAggregationInput[]
+    by: AttendanceSyncErrorScalarFieldEnum[] | AttendanceSyncErrorScalarFieldEnum
+    having?: AttendanceSyncErrorScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AttendanceSyncErrorCountAggregateInputType | true
+    _min?: AttendanceSyncErrorMinAggregateInputType
+    _max?: AttendanceSyncErrorMaxAggregateInputType
+  }
+
+  export type AttendanceSyncErrorGroupByOutputType = {
+    id: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId: string | null
+    syncLogId: string | null
+    sourceRecordId: string | null
+    employeeCode: string | null
+    errorCode: string
+    errorMessage: string
+    rawData: string | null
+    receivedAt: Date
+    resolved: boolean
+    resolvedAt: Date | null
+    resolvedNotes: string | null
+    _count: AttendanceSyncErrorCountAggregateOutputType | null
+    _min: AttendanceSyncErrorMinAggregateOutputType | null
+    _max: AttendanceSyncErrorMaxAggregateOutputType | null
+  }
+
+  type GetAttendanceSyncErrorGroupByPayload<T extends AttendanceSyncErrorGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AttendanceSyncErrorGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AttendanceSyncErrorGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AttendanceSyncErrorGroupByOutputType[P]>
+            : GetScalarType<T[P], AttendanceSyncErrorGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AttendanceSyncErrorSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    deviceId?: boolean
+    integrationDeviceId?: boolean
+    syncLogId?: boolean
+    sourceRecordId?: boolean
+    employeeCode?: boolean
+    errorCode?: boolean
+    errorMessage?: boolean
+    rawData?: boolean
+    receivedAt?: boolean
+    resolved?: boolean
+    resolvedAt?: boolean
+    resolvedNotes?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    integrationDevice?: boolean | AttendanceSyncError$integrationDeviceArgs<ExtArgs>
+    syncLog?: boolean | AttendanceSyncError$syncLogArgs<ExtArgs>
+  }, ExtArgs["result"]["attendanceSyncError"]>
+
+
+  export type AttendanceSyncErrorSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    deviceId?: boolean
+    integrationDeviceId?: boolean
+    syncLogId?: boolean
+    sourceRecordId?: boolean
+    employeeCode?: boolean
+    errorCode?: boolean
+    errorMessage?: boolean
+    rawData?: boolean
+    receivedAt?: boolean
+    resolved?: boolean
+    resolvedAt?: boolean
+    resolvedNotes?: boolean
+  }
+
+  export type AttendanceSyncErrorInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    integrationDevice?: boolean | AttendanceSyncError$integrationDeviceArgs<ExtArgs>
+    syncLog?: boolean | AttendanceSyncError$syncLogArgs<ExtArgs>
+  }
+
+  export type $AttendanceSyncErrorPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AttendanceSyncError"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      integrationDevice: Prisma.$AttendanceIntegrationDevicePayload<ExtArgs> | null
+      syncLog: Prisma.$AttendanceSyncLogPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      deviceId: string
+      integrationDeviceId: string | null
+      syncLogId: string | null
+      sourceRecordId: string | null
+      employeeCode: string | null
+      errorCode: string
+      errorMessage: string
+      rawData: string | null
+      receivedAt: Date
+      resolved: boolean
+      resolvedAt: Date | null
+      resolvedNotes: string | null
+    }, ExtArgs["result"]["attendanceSyncError"]>
+    composites: {}
+  }
+
+  type AttendanceSyncErrorGetPayload<S extends boolean | null | undefined | AttendanceSyncErrorDefaultArgs> = $Result.GetResult<Prisma.$AttendanceSyncErrorPayload, S>
+
+  type AttendanceSyncErrorCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<AttendanceSyncErrorFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: AttendanceSyncErrorCountAggregateInputType | true
+    }
+
+  export interface AttendanceSyncErrorDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AttendanceSyncError'], meta: { name: 'AttendanceSyncError' } }
+    /**
+     * Find zero or one AttendanceSyncError that matches the filter.
+     * @param {AttendanceSyncErrorFindUniqueArgs} args - Arguments to find a AttendanceSyncError
+     * @example
+     * // Get one AttendanceSyncError
+     * const attendanceSyncError = await prisma.attendanceSyncError.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AttendanceSyncErrorFindUniqueArgs>(args: SelectSubset<T, AttendanceSyncErrorFindUniqueArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one AttendanceSyncError that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {AttendanceSyncErrorFindUniqueOrThrowArgs} args - Arguments to find a AttendanceSyncError
+     * @example
+     * // Get one AttendanceSyncError
+     * const attendanceSyncError = await prisma.attendanceSyncError.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AttendanceSyncErrorFindUniqueOrThrowArgs>(args: SelectSubset<T, AttendanceSyncErrorFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first AttendanceSyncError that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncErrorFindFirstArgs} args - Arguments to find a AttendanceSyncError
+     * @example
+     * // Get one AttendanceSyncError
+     * const attendanceSyncError = await prisma.attendanceSyncError.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AttendanceSyncErrorFindFirstArgs>(args?: SelectSubset<T, AttendanceSyncErrorFindFirstArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first AttendanceSyncError that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncErrorFindFirstOrThrowArgs} args - Arguments to find a AttendanceSyncError
+     * @example
+     * // Get one AttendanceSyncError
+     * const attendanceSyncError = await prisma.attendanceSyncError.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AttendanceSyncErrorFindFirstOrThrowArgs>(args?: SelectSubset<T, AttendanceSyncErrorFindFirstOrThrowArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more AttendanceSyncErrors that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncErrorFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AttendanceSyncErrors
+     * const attendanceSyncErrors = await prisma.attendanceSyncError.findMany()
+     * 
+     * // Get first 10 AttendanceSyncErrors
+     * const attendanceSyncErrors = await prisma.attendanceSyncError.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const attendanceSyncErrorWithIdOnly = await prisma.attendanceSyncError.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AttendanceSyncErrorFindManyArgs>(args?: SelectSubset<T, AttendanceSyncErrorFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a AttendanceSyncError.
+     * @param {AttendanceSyncErrorCreateArgs} args - Arguments to create a AttendanceSyncError.
+     * @example
+     * // Create one AttendanceSyncError
+     * const AttendanceSyncError = await prisma.attendanceSyncError.create({
+     *   data: {
+     *     // ... data to create a AttendanceSyncError
+     *   }
+     * })
+     * 
+     */
+    create<T extends AttendanceSyncErrorCreateArgs>(args: SelectSubset<T, AttendanceSyncErrorCreateArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many AttendanceSyncErrors.
+     * @param {AttendanceSyncErrorCreateManyArgs} args - Arguments to create many AttendanceSyncErrors.
+     * @example
+     * // Create many AttendanceSyncErrors
+     * const attendanceSyncError = await prisma.attendanceSyncError.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AttendanceSyncErrorCreateManyArgs>(args?: SelectSubset<T, AttendanceSyncErrorCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a AttendanceSyncError.
+     * @param {AttendanceSyncErrorDeleteArgs} args - Arguments to delete one AttendanceSyncError.
+     * @example
+     * // Delete one AttendanceSyncError
+     * const AttendanceSyncError = await prisma.attendanceSyncError.delete({
+     *   where: {
+     *     // ... filter to delete one AttendanceSyncError
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AttendanceSyncErrorDeleteArgs>(args: SelectSubset<T, AttendanceSyncErrorDeleteArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one AttendanceSyncError.
+     * @param {AttendanceSyncErrorUpdateArgs} args - Arguments to update one AttendanceSyncError.
+     * @example
+     * // Update one AttendanceSyncError
+     * const attendanceSyncError = await prisma.attendanceSyncError.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AttendanceSyncErrorUpdateArgs>(args: SelectSubset<T, AttendanceSyncErrorUpdateArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more AttendanceSyncErrors.
+     * @param {AttendanceSyncErrorDeleteManyArgs} args - Arguments to filter AttendanceSyncErrors to delete.
+     * @example
+     * // Delete a few AttendanceSyncErrors
+     * const { count } = await prisma.attendanceSyncError.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AttendanceSyncErrorDeleteManyArgs>(args?: SelectSubset<T, AttendanceSyncErrorDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AttendanceSyncErrors.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncErrorUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AttendanceSyncErrors
+     * const attendanceSyncError = await prisma.attendanceSyncError.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AttendanceSyncErrorUpdateManyArgs>(args: SelectSubset<T, AttendanceSyncErrorUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one AttendanceSyncError.
+     * @param {AttendanceSyncErrorUpsertArgs} args - Arguments to update or create a AttendanceSyncError.
+     * @example
+     * // Update or create a AttendanceSyncError
+     * const attendanceSyncError = await prisma.attendanceSyncError.upsert({
+     *   create: {
+     *     // ... data to create a AttendanceSyncError
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AttendanceSyncError we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AttendanceSyncErrorUpsertArgs>(args: SelectSubset<T, AttendanceSyncErrorUpsertArgs<ExtArgs>>): Prisma__AttendanceSyncErrorClient<$Result.GetResult<Prisma.$AttendanceSyncErrorPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of AttendanceSyncErrors.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncErrorCountArgs} args - Arguments to filter AttendanceSyncErrors to count.
+     * @example
+     * // Count the number of AttendanceSyncErrors
+     * const count = await prisma.attendanceSyncError.count({
+     *   where: {
+     *     // ... the filter for the AttendanceSyncErrors we want to count
+     *   }
+     * })
+    **/
+    count<T extends AttendanceSyncErrorCountArgs>(
+      args?: Subset<T, AttendanceSyncErrorCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AttendanceSyncErrorCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AttendanceSyncError.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncErrorAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AttendanceSyncErrorAggregateArgs>(args: Subset<T, AttendanceSyncErrorAggregateArgs>): Prisma.PrismaPromise<GetAttendanceSyncErrorAggregateType<T>>
+
+    /**
+     * Group by AttendanceSyncError.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendanceSyncErrorGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AttendanceSyncErrorGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AttendanceSyncErrorGroupByArgs['orderBy'] }
+        : { orderBy?: AttendanceSyncErrorGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AttendanceSyncErrorGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAttendanceSyncErrorGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AttendanceSyncError model
+   */
+  readonly fields: AttendanceSyncErrorFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AttendanceSyncError.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AttendanceSyncErrorClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    integrationDevice<T extends AttendanceSyncError$integrationDeviceArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceSyncError$integrationDeviceArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    syncLog<T extends AttendanceSyncError$syncLogArgs<ExtArgs> = {}>(args?: Subset<T, AttendanceSyncError$syncLogArgs<ExtArgs>>): Prisma__AttendanceSyncLogClient<$Result.GetResult<Prisma.$AttendanceSyncLogPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AttendanceSyncError model
+   */ 
+  interface AttendanceSyncErrorFieldRefs {
+    readonly id: FieldRef<"AttendanceSyncError", 'String'>
+    readonly companyId: FieldRef<"AttendanceSyncError", 'String'>
+    readonly deviceId: FieldRef<"AttendanceSyncError", 'String'>
+    readonly integrationDeviceId: FieldRef<"AttendanceSyncError", 'String'>
+    readonly syncLogId: FieldRef<"AttendanceSyncError", 'String'>
+    readonly sourceRecordId: FieldRef<"AttendanceSyncError", 'String'>
+    readonly employeeCode: FieldRef<"AttendanceSyncError", 'String'>
+    readonly errorCode: FieldRef<"AttendanceSyncError", 'String'>
+    readonly errorMessage: FieldRef<"AttendanceSyncError", 'String'>
+    readonly rawData: FieldRef<"AttendanceSyncError", 'String'>
+    readonly receivedAt: FieldRef<"AttendanceSyncError", 'DateTime'>
+    readonly resolved: FieldRef<"AttendanceSyncError", 'Boolean'>
+    readonly resolvedAt: FieldRef<"AttendanceSyncError", 'DateTime'>
+    readonly resolvedNotes: FieldRef<"AttendanceSyncError", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AttendanceSyncError findUnique
+   */
+  export type AttendanceSyncErrorFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncError to fetch.
+     */
+    where: AttendanceSyncErrorWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncError findUniqueOrThrow
+   */
+  export type AttendanceSyncErrorFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncError to fetch.
+     */
+    where: AttendanceSyncErrorWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncError findFirst
+   */
+  export type AttendanceSyncErrorFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncError to fetch.
+     */
+    where?: AttendanceSyncErrorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncErrors to fetch.
+     */
+    orderBy?: AttendanceSyncErrorOrderByWithRelationInput | AttendanceSyncErrorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceSyncErrors.
+     */
+    cursor?: AttendanceSyncErrorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncErrors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncErrors.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceSyncErrors.
+     */
+    distinct?: AttendanceSyncErrorScalarFieldEnum | AttendanceSyncErrorScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSyncError findFirstOrThrow
+   */
+  export type AttendanceSyncErrorFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncError to fetch.
+     */
+    where?: AttendanceSyncErrorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncErrors to fetch.
+     */
+    orderBy?: AttendanceSyncErrorOrderByWithRelationInput | AttendanceSyncErrorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendanceSyncErrors.
+     */
+    cursor?: AttendanceSyncErrorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncErrors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncErrors.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendanceSyncErrors.
+     */
+    distinct?: AttendanceSyncErrorScalarFieldEnum | AttendanceSyncErrorScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSyncError findMany
+   */
+  export type AttendanceSyncErrorFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendanceSyncErrors to fetch.
+     */
+    where?: AttendanceSyncErrorWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendanceSyncErrors to fetch.
+     */
+    orderBy?: AttendanceSyncErrorOrderByWithRelationInput | AttendanceSyncErrorOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AttendanceSyncErrors.
+     */
+    cursor?: AttendanceSyncErrorWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendanceSyncErrors from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendanceSyncErrors.
+     */
+    skip?: number
+    distinct?: AttendanceSyncErrorScalarFieldEnum | AttendanceSyncErrorScalarFieldEnum[]
+  }
+
+  /**
+   * AttendanceSyncError create
+   */
+  export type AttendanceSyncErrorCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AttendanceSyncError.
+     */
+    data: XOR<AttendanceSyncErrorCreateInput, AttendanceSyncErrorUncheckedCreateInput>
+  }
+
+  /**
+   * AttendanceSyncError createMany
+   */
+  export type AttendanceSyncErrorCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AttendanceSyncErrors.
+     */
+    data: AttendanceSyncErrorCreateManyInput | AttendanceSyncErrorCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AttendanceSyncError update
+   */
+  export type AttendanceSyncErrorUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AttendanceSyncError.
+     */
+    data: XOR<AttendanceSyncErrorUpdateInput, AttendanceSyncErrorUncheckedUpdateInput>
+    /**
+     * Choose, which AttendanceSyncError to update.
+     */
+    where: AttendanceSyncErrorWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncError updateMany
+   */
+  export type AttendanceSyncErrorUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AttendanceSyncErrors.
+     */
+    data: XOR<AttendanceSyncErrorUpdateManyMutationInput, AttendanceSyncErrorUncheckedUpdateManyInput>
+    /**
+     * Filter which AttendanceSyncErrors to update
+     */
+    where?: AttendanceSyncErrorWhereInput
+  }
+
+  /**
+   * AttendanceSyncError upsert
+   */
+  export type AttendanceSyncErrorUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AttendanceSyncError to update in case it exists.
+     */
+    where: AttendanceSyncErrorWhereUniqueInput
+    /**
+     * In case the AttendanceSyncError found by the `where` argument doesn't exist, create a new AttendanceSyncError with this data.
+     */
+    create: XOR<AttendanceSyncErrorCreateInput, AttendanceSyncErrorUncheckedCreateInput>
+    /**
+     * In case the AttendanceSyncError was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AttendanceSyncErrorUpdateInput, AttendanceSyncErrorUncheckedUpdateInput>
+  }
+
+  /**
+   * AttendanceSyncError delete
+   */
+  export type AttendanceSyncErrorDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+    /**
+     * Filter which AttendanceSyncError to delete.
+     */
+    where: AttendanceSyncErrorWhereUniqueInput
+  }
+
+  /**
+   * AttendanceSyncError deleteMany
+   */
+  export type AttendanceSyncErrorDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendanceSyncErrors to delete
+     */
+    where?: AttendanceSyncErrorWhereInput
+  }
+
+  /**
+   * AttendanceSyncError.integrationDevice
+   */
+  export type AttendanceSyncError$integrationDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  /**
+   * AttendanceSyncError.syncLog
+   */
+  export type AttendanceSyncError$syncLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncLog
+     */
+    select?: AttendanceSyncLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncLogInclude<ExtArgs> | null
+    where?: AttendanceSyncLogWhereInput
+  }
+
+  /**
+   * AttendanceSyncError without action
+   */
+  export type AttendanceSyncErrorDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceSyncError
+     */
+    select?: AttendanceSyncErrorSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceSyncErrorInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AttendancePunchLog
+   */
+
+  export type AggregateAttendancePunchLog = {
+    _count: AttendancePunchLogCountAggregateOutputType | null
+    _min: AttendancePunchLogMinAggregateOutputType | null
+    _max: AttendancePunchLogMaxAggregateOutputType | null
+  }
+
+  export type AttendancePunchLogMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    employeeCode: string | null
+    deviceId: string | null
+    integrationDeviceId: string | null
+    sourceRecordId: string | null
+    punchDateTime: Date | null
+    direction: string | null
+    deviceSerialNumber: string | null
+    deviceIpAddress: string | null
+    rawPayload: string | null
+    attendanceId: string | null
+    createdAt: Date | null
+  }
+
+  export type AttendancePunchLogMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    employeeCode: string | null
+    deviceId: string | null
+    integrationDeviceId: string | null
+    sourceRecordId: string | null
+    punchDateTime: Date | null
+    direction: string | null
+    deviceSerialNumber: string | null
+    deviceIpAddress: string | null
+    rawPayload: string | null
+    attendanceId: string | null
+    createdAt: Date | null
+  }
+
+  export type AttendancePunchLogCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    employeeCode: number
+    deviceId: number
+    integrationDeviceId: number
+    sourceRecordId: number
+    punchDateTime: number
+    direction: number
+    deviceSerialNumber: number
+    deviceIpAddress: number
+    rawPayload: number
+    attendanceId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type AttendancePunchLogMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    employeeCode?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    sourceRecordId?: true
+    punchDateTime?: true
+    direction?: true
+    deviceSerialNumber?: true
+    deviceIpAddress?: true
+    rawPayload?: true
+    attendanceId?: true
+    createdAt?: true
+  }
+
+  export type AttendancePunchLogMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    employeeCode?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    sourceRecordId?: true
+    punchDateTime?: true
+    direction?: true
+    deviceSerialNumber?: true
+    deviceIpAddress?: true
+    rawPayload?: true
+    attendanceId?: true
+    createdAt?: true
+  }
+
+  export type AttendancePunchLogCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    employeeCode?: true
+    deviceId?: true
+    integrationDeviceId?: true
+    sourceRecordId?: true
+    punchDateTime?: true
+    direction?: true
+    deviceSerialNumber?: true
+    deviceIpAddress?: true
+    rawPayload?: true
+    attendanceId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type AttendancePunchLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendancePunchLog to aggregate.
+     */
+    where?: AttendancePunchLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendancePunchLogs to fetch.
+     */
+    orderBy?: AttendancePunchLogOrderByWithRelationInput | AttendancePunchLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AttendancePunchLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendancePunchLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendancePunchLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AttendancePunchLogs
+    **/
+    _count?: true | AttendancePunchLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AttendancePunchLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AttendancePunchLogMaxAggregateInputType
+  }
+
+  export type GetAttendancePunchLogAggregateType<T extends AttendancePunchLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateAttendancePunchLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAttendancePunchLog[P]>
+      : GetScalarType<T[P], AggregateAttendancePunchLog[P]>
+  }
+
+
+
+
+  export type AttendancePunchLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AttendancePunchLogWhereInput
+    orderBy?: AttendancePunchLogOrderByWithAggregationInput | AttendancePunchLogOrderByWithAggregationInput[]
+    by: AttendancePunchLogScalarFieldEnum[] | AttendancePunchLogScalarFieldEnum
+    having?: AttendancePunchLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AttendancePunchLogCountAggregateInputType | true
+    _min?: AttendancePunchLogMinAggregateInputType
+    _max?: AttendancePunchLogMaxAggregateInputType
+  }
+
+  export type AttendancePunchLogGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string | null
+    employeeCode: string
+    deviceId: string
+    integrationDeviceId: string | null
+    sourceRecordId: string
+    punchDateTime: Date
+    direction: string
+    deviceSerialNumber: string | null
+    deviceIpAddress: string | null
+    rawPayload: string | null
+    attendanceId: string | null
+    createdAt: Date
+    _count: AttendancePunchLogCountAggregateOutputType | null
+    _min: AttendancePunchLogMinAggregateOutputType | null
+    _max: AttendancePunchLogMaxAggregateOutputType | null
+  }
+
+  type GetAttendancePunchLogGroupByPayload<T extends AttendancePunchLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AttendancePunchLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AttendancePunchLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AttendancePunchLogGroupByOutputType[P]>
+            : GetScalarType<T[P], AttendancePunchLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AttendancePunchLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    employeeCode?: boolean
+    deviceId?: boolean
+    integrationDeviceId?: boolean
+    sourceRecordId?: boolean
+    punchDateTime?: boolean
+    direction?: boolean
+    deviceSerialNumber?: boolean
+    deviceIpAddress?: boolean
+    rawPayload?: boolean
+    attendanceId?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | AttendancePunchLog$employeeArgs<ExtArgs>
+    integrationDevice?: boolean | AttendancePunchLog$integrationDeviceArgs<ExtArgs>
+  }, ExtArgs["result"]["attendancePunchLog"]>
+
+
+  export type AttendancePunchLogSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    employeeCode?: boolean
+    deviceId?: boolean
+    integrationDeviceId?: boolean
+    sourceRecordId?: boolean
+    punchDateTime?: boolean
+    direction?: boolean
+    deviceSerialNumber?: boolean
+    deviceIpAddress?: boolean
+    rawPayload?: boolean
+    attendanceId?: boolean
+    createdAt?: boolean
+  }
+
+  export type AttendancePunchLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | AttendancePunchLog$employeeArgs<ExtArgs>
+    integrationDevice?: boolean | AttendancePunchLog$integrationDeviceArgs<ExtArgs>
+  }
+
+  export type $AttendancePunchLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AttendancePunchLog"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs> | null
+      integrationDevice: Prisma.$AttendanceIntegrationDevicePayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string | null
+      employeeCode: string
+      deviceId: string
+      integrationDeviceId: string | null
+      sourceRecordId: string
+      punchDateTime: Date
+      direction: string
+      deviceSerialNumber: string | null
+      deviceIpAddress: string | null
+      rawPayload: string | null
+      attendanceId: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["attendancePunchLog"]>
+    composites: {}
+  }
+
+  type AttendancePunchLogGetPayload<S extends boolean | null | undefined | AttendancePunchLogDefaultArgs> = $Result.GetResult<Prisma.$AttendancePunchLogPayload, S>
+
+  type AttendancePunchLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<AttendancePunchLogFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: AttendancePunchLogCountAggregateInputType | true
+    }
+
+  export interface AttendancePunchLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AttendancePunchLog'], meta: { name: 'AttendancePunchLog' } }
+    /**
+     * Find zero or one AttendancePunchLog that matches the filter.
+     * @param {AttendancePunchLogFindUniqueArgs} args - Arguments to find a AttendancePunchLog
+     * @example
+     * // Get one AttendancePunchLog
+     * const attendancePunchLog = await prisma.attendancePunchLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AttendancePunchLogFindUniqueArgs>(args: SelectSubset<T, AttendancePunchLogFindUniqueArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one AttendancePunchLog that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {AttendancePunchLogFindUniqueOrThrowArgs} args - Arguments to find a AttendancePunchLog
+     * @example
+     * // Get one AttendancePunchLog
+     * const attendancePunchLog = await prisma.attendancePunchLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AttendancePunchLogFindUniqueOrThrowArgs>(args: SelectSubset<T, AttendancePunchLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first AttendancePunchLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendancePunchLogFindFirstArgs} args - Arguments to find a AttendancePunchLog
+     * @example
+     * // Get one AttendancePunchLog
+     * const attendancePunchLog = await prisma.attendancePunchLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AttendancePunchLogFindFirstArgs>(args?: SelectSubset<T, AttendancePunchLogFindFirstArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first AttendancePunchLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendancePunchLogFindFirstOrThrowArgs} args - Arguments to find a AttendancePunchLog
+     * @example
+     * // Get one AttendancePunchLog
+     * const attendancePunchLog = await prisma.attendancePunchLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AttendancePunchLogFindFirstOrThrowArgs>(args?: SelectSubset<T, AttendancePunchLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more AttendancePunchLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendancePunchLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AttendancePunchLogs
+     * const attendancePunchLogs = await prisma.attendancePunchLog.findMany()
+     * 
+     * // Get first 10 AttendancePunchLogs
+     * const attendancePunchLogs = await prisma.attendancePunchLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const attendancePunchLogWithIdOnly = await prisma.attendancePunchLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AttendancePunchLogFindManyArgs>(args?: SelectSubset<T, AttendancePunchLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a AttendancePunchLog.
+     * @param {AttendancePunchLogCreateArgs} args - Arguments to create a AttendancePunchLog.
+     * @example
+     * // Create one AttendancePunchLog
+     * const AttendancePunchLog = await prisma.attendancePunchLog.create({
+     *   data: {
+     *     // ... data to create a AttendancePunchLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends AttendancePunchLogCreateArgs>(args: SelectSubset<T, AttendancePunchLogCreateArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many AttendancePunchLogs.
+     * @param {AttendancePunchLogCreateManyArgs} args - Arguments to create many AttendancePunchLogs.
+     * @example
+     * // Create many AttendancePunchLogs
+     * const attendancePunchLog = await prisma.attendancePunchLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AttendancePunchLogCreateManyArgs>(args?: SelectSubset<T, AttendancePunchLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a AttendancePunchLog.
+     * @param {AttendancePunchLogDeleteArgs} args - Arguments to delete one AttendancePunchLog.
+     * @example
+     * // Delete one AttendancePunchLog
+     * const AttendancePunchLog = await prisma.attendancePunchLog.delete({
+     *   where: {
+     *     // ... filter to delete one AttendancePunchLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AttendancePunchLogDeleteArgs>(args: SelectSubset<T, AttendancePunchLogDeleteArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one AttendancePunchLog.
+     * @param {AttendancePunchLogUpdateArgs} args - Arguments to update one AttendancePunchLog.
+     * @example
+     * // Update one AttendancePunchLog
+     * const attendancePunchLog = await prisma.attendancePunchLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AttendancePunchLogUpdateArgs>(args: SelectSubset<T, AttendancePunchLogUpdateArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more AttendancePunchLogs.
+     * @param {AttendancePunchLogDeleteManyArgs} args - Arguments to filter AttendancePunchLogs to delete.
+     * @example
+     * // Delete a few AttendancePunchLogs
+     * const { count } = await prisma.attendancePunchLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AttendancePunchLogDeleteManyArgs>(args?: SelectSubset<T, AttendancePunchLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AttendancePunchLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendancePunchLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AttendancePunchLogs
+     * const attendancePunchLog = await prisma.attendancePunchLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AttendancePunchLogUpdateManyArgs>(args: SelectSubset<T, AttendancePunchLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one AttendancePunchLog.
+     * @param {AttendancePunchLogUpsertArgs} args - Arguments to update or create a AttendancePunchLog.
+     * @example
+     * // Update or create a AttendancePunchLog
+     * const attendancePunchLog = await prisma.attendancePunchLog.upsert({
+     *   create: {
+     *     // ... data to create a AttendancePunchLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AttendancePunchLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AttendancePunchLogUpsertArgs>(args: SelectSubset<T, AttendancePunchLogUpsertArgs<ExtArgs>>): Prisma__AttendancePunchLogClient<$Result.GetResult<Prisma.$AttendancePunchLogPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of AttendancePunchLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendancePunchLogCountArgs} args - Arguments to filter AttendancePunchLogs to count.
+     * @example
+     * // Count the number of AttendancePunchLogs
+     * const count = await prisma.attendancePunchLog.count({
+     *   where: {
+     *     // ... the filter for the AttendancePunchLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends AttendancePunchLogCountArgs>(
+      args?: Subset<T, AttendancePunchLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AttendancePunchLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AttendancePunchLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendancePunchLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AttendancePunchLogAggregateArgs>(args: Subset<T, AttendancePunchLogAggregateArgs>): Prisma.PrismaPromise<GetAttendancePunchLogAggregateType<T>>
+
+    /**
+     * Group by AttendancePunchLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AttendancePunchLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AttendancePunchLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AttendancePunchLogGroupByArgs['orderBy'] }
+        : { orderBy?: AttendancePunchLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AttendancePunchLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAttendancePunchLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AttendancePunchLog model
+   */
+  readonly fields: AttendancePunchLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AttendancePunchLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AttendancePunchLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends AttendancePunchLog$employeeArgs<ExtArgs> = {}>(args?: Subset<T, AttendancePunchLog$employeeArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    integrationDevice<T extends AttendancePunchLog$integrationDeviceArgs<ExtArgs> = {}>(args?: Subset<T, AttendancePunchLog$integrationDeviceArgs<ExtArgs>>): Prisma__AttendanceIntegrationDeviceClient<$Result.GetResult<Prisma.$AttendanceIntegrationDevicePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AttendancePunchLog model
+   */ 
+  interface AttendancePunchLogFieldRefs {
+    readonly id: FieldRef<"AttendancePunchLog", 'String'>
+    readonly companyId: FieldRef<"AttendancePunchLog", 'String'>
+    readonly employeeId: FieldRef<"AttendancePunchLog", 'String'>
+    readonly employeeCode: FieldRef<"AttendancePunchLog", 'String'>
+    readonly deviceId: FieldRef<"AttendancePunchLog", 'String'>
+    readonly integrationDeviceId: FieldRef<"AttendancePunchLog", 'String'>
+    readonly sourceRecordId: FieldRef<"AttendancePunchLog", 'String'>
+    readonly punchDateTime: FieldRef<"AttendancePunchLog", 'DateTime'>
+    readonly direction: FieldRef<"AttendancePunchLog", 'String'>
+    readonly deviceSerialNumber: FieldRef<"AttendancePunchLog", 'String'>
+    readonly deviceIpAddress: FieldRef<"AttendancePunchLog", 'String'>
+    readonly rawPayload: FieldRef<"AttendancePunchLog", 'String'>
+    readonly attendanceId: FieldRef<"AttendancePunchLog", 'String'>
+    readonly createdAt: FieldRef<"AttendancePunchLog", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AttendancePunchLog findUnique
+   */
+  export type AttendancePunchLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendancePunchLog to fetch.
+     */
+    where: AttendancePunchLogWhereUniqueInput
+  }
+
+  /**
+   * AttendancePunchLog findUniqueOrThrow
+   */
+  export type AttendancePunchLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendancePunchLog to fetch.
+     */
+    where: AttendancePunchLogWhereUniqueInput
+  }
+
+  /**
+   * AttendancePunchLog findFirst
+   */
+  export type AttendancePunchLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendancePunchLog to fetch.
+     */
+    where?: AttendancePunchLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendancePunchLogs to fetch.
+     */
+    orderBy?: AttendancePunchLogOrderByWithRelationInput | AttendancePunchLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendancePunchLogs.
+     */
+    cursor?: AttendancePunchLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendancePunchLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendancePunchLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendancePunchLogs.
+     */
+    distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendancePunchLog findFirstOrThrow
+   */
+  export type AttendancePunchLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendancePunchLog to fetch.
+     */
+    where?: AttendancePunchLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendancePunchLogs to fetch.
+     */
+    orderBy?: AttendancePunchLogOrderByWithRelationInput | AttendancePunchLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AttendancePunchLogs.
+     */
+    cursor?: AttendancePunchLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendancePunchLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendancePunchLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AttendancePunchLogs.
+     */
+    distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendancePunchLog findMany
+   */
+  export type AttendancePunchLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * Filter, which AttendancePunchLogs to fetch.
+     */
+    where?: AttendancePunchLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AttendancePunchLogs to fetch.
+     */
+    orderBy?: AttendancePunchLogOrderByWithRelationInput | AttendancePunchLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AttendancePunchLogs.
+     */
+    cursor?: AttendancePunchLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AttendancePunchLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AttendancePunchLogs.
+     */
+    skip?: number
+    distinct?: AttendancePunchLogScalarFieldEnum | AttendancePunchLogScalarFieldEnum[]
+  }
+
+  /**
+   * AttendancePunchLog create
+   */
+  export type AttendancePunchLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AttendancePunchLog.
+     */
+    data: XOR<AttendancePunchLogCreateInput, AttendancePunchLogUncheckedCreateInput>
+  }
+
+  /**
+   * AttendancePunchLog createMany
+   */
+  export type AttendancePunchLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AttendancePunchLogs.
+     */
+    data: AttendancePunchLogCreateManyInput | AttendancePunchLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AttendancePunchLog update
+   */
+  export type AttendancePunchLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AttendancePunchLog.
+     */
+    data: XOR<AttendancePunchLogUpdateInput, AttendancePunchLogUncheckedUpdateInput>
+    /**
+     * Choose, which AttendancePunchLog to update.
+     */
+    where: AttendancePunchLogWhereUniqueInput
+  }
+
+  /**
+   * AttendancePunchLog updateMany
+   */
+  export type AttendancePunchLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AttendancePunchLogs.
+     */
+    data: XOR<AttendancePunchLogUpdateManyMutationInput, AttendancePunchLogUncheckedUpdateManyInput>
+    /**
+     * Filter which AttendancePunchLogs to update
+     */
+    where?: AttendancePunchLogWhereInput
+  }
+
+  /**
+   * AttendancePunchLog upsert
+   */
+  export type AttendancePunchLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AttendancePunchLog to update in case it exists.
+     */
+    where: AttendancePunchLogWhereUniqueInput
+    /**
+     * In case the AttendancePunchLog found by the `where` argument doesn't exist, create a new AttendancePunchLog with this data.
+     */
+    create: XOR<AttendancePunchLogCreateInput, AttendancePunchLogUncheckedCreateInput>
+    /**
+     * In case the AttendancePunchLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AttendancePunchLogUpdateInput, AttendancePunchLogUncheckedUpdateInput>
+  }
+
+  /**
+   * AttendancePunchLog delete
+   */
+  export type AttendancePunchLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+    /**
+     * Filter which AttendancePunchLog to delete.
+     */
+    where: AttendancePunchLogWhereUniqueInput
+  }
+
+  /**
+   * AttendancePunchLog deleteMany
+   */
+  export type AttendancePunchLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AttendancePunchLogs to delete
+     */
+    where?: AttendancePunchLogWhereInput
+  }
+
+  /**
+   * AttendancePunchLog.employee
+   */
+  export type AttendancePunchLog$employeeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Employee
+     */
+    select?: EmployeeSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeInclude<ExtArgs> | null
+    where?: EmployeeWhereInput
+  }
+
+  /**
+   * AttendancePunchLog.integrationDevice
+   */
+  export type AttendancePunchLog$integrationDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendanceIntegrationDevice
+     */
+    select?: AttendanceIntegrationDeviceSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendanceIntegrationDeviceInclude<ExtArgs> | null
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  /**
+   * AttendancePunchLog without action
+   */
+  export type AttendancePunchLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AttendancePunchLog
+     */
+    select?: AttendancePunchLogSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AttendancePunchLogInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -38319,7 +44339,6 @@ export namespace Prisma {
     age: 'age',
     bloodGroup: 'bloodGroup',
     maritalStatus: 'maritalStatus',
-    marriageAnniversaryDate: 'marriageAnniversaryDate',
     nationality: 'nationality',
     personalMobile: 'personalMobile',
     personalEmail: 'personalEmail',
@@ -38504,6 +44523,115 @@ export namespace Prisma {
   export type EmployeeAchievementScalarFieldEnum = (typeof EmployeeAchievementScalarFieldEnum)[keyof typeof EmployeeAchievementScalarFieldEnum]
 
 
+  export const PersonalTodoScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    userId: 'userId',
+    title: 'title',
+    description: 'description',
+    category: 'category',
+    priority: 'priority',
+    dueDate: 'dueDate',
+    dueTime: 'dueTime',
+    completed: 'completed',
+    completedAt: 'completedAt',
+    order: 'order',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PersonalTodoScalarFieldEnum = (typeof PersonalTodoScalarFieldEnum)[keyof typeof PersonalTodoScalarFieldEnum]
+
+
+  export const AttendanceIntegrationDeviceScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    deviceId: 'deviceId',
+    deviceName: 'deviceName',
+    apiKeyHash: 'apiKeyHash',
+    apiKeyPrefix: 'apiKeyPrefix',
+    status: 'status',
+    agentVersion: 'agentVersion',
+    hostname: 'hostname',
+    osInfo: 'osInfo',
+    ipAddress: 'ipAddress',
+    lastSeenAt: 'lastSeenAt',
+    lastSuccessfulSyncAt: 'lastSuccessfulSyncAt',
+    recordsSynced: 'recordsSynced',
+    pendingRecords: 'pendingRecords',
+    lastError: 'lastError',
+    syncRequested: 'syncRequested',
+    syncRequestedAt: 'syncRequestedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AttendanceIntegrationDeviceScalarFieldEnum = (typeof AttendanceIntegrationDeviceScalarFieldEnum)[keyof typeof AttendanceIntegrationDeviceScalarFieldEnum]
+
+
+  export const AttendanceSyncLogScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    deviceId: 'deviceId',
+    integrationDeviceId: 'integrationDeviceId',
+    requestId: 'requestId',
+    startedAt: 'startedAt',
+    completedAt: 'completedAt',
+    recordsReceived: 'recordsReceived',
+    recordsInserted: 'recordsInserted',
+    recordsDuplicate: 'recordsDuplicate',
+    recordsRejected: 'recordsRejected',
+    errorCount: 'errorCount',
+    status: 'status',
+    errorMessage: 'errorMessage',
+    cursorBefore: 'cursorBefore',
+    cursorAfter: 'cursorAfter',
+    createdAt: 'createdAt'
+  };
+
+  export type AttendanceSyncLogScalarFieldEnum = (typeof AttendanceSyncLogScalarFieldEnum)[keyof typeof AttendanceSyncLogScalarFieldEnum]
+
+
+  export const AttendanceSyncErrorScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    deviceId: 'deviceId',
+    integrationDeviceId: 'integrationDeviceId',
+    syncLogId: 'syncLogId',
+    sourceRecordId: 'sourceRecordId',
+    employeeCode: 'employeeCode',
+    errorCode: 'errorCode',
+    errorMessage: 'errorMessage',
+    rawData: 'rawData',
+    receivedAt: 'receivedAt',
+    resolved: 'resolved',
+    resolvedAt: 'resolvedAt',
+    resolvedNotes: 'resolvedNotes'
+  };
+
+  export type AttendanceSyncErrorScalarFieldEnum = (typeof AttendanceSyncErrorScalarFieldEnum)[keyof typeof AttendanceSyncErrorScalarFieldEnum]
+
+
+  export const AttendancePunchLogScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    employeeCode: 'employeeCode',
+    deviceId: 'deviceId',
+    integrationDeviceId: 'integrationDeviceId',
+    sourceRecordId: 'sourceRecordId',
+    punchDateTime: 'punchDateTime',
+    direction: 'direction',
+    deviceSerialNumber: 'deviceSerialNumber',
+    deviceIpAddress: 'deviceIpAddress',
+    rawPayload: 'rawPayload',
+    attendanceId: 'attendanceId',
+    createdAt: 'createdAt'
+  };
+
+  export type AttendancePunchLogScalarFieldEnum = (typeof AttendancePunchLogScalarFieldEnum)[keyof typeof AttendancePunchLogScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -38630,6 +44758,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportListRelationFilter
     companyEvents?: CompanyEventListRelationFilter
     employeeAchievements?: EmployeeAchievementListRelationFilter
+    personalTodos?: PersonalTodoListRelationFilter
+    integrationDevices?: AttendanceIntegrationDeviceListRelationFilter
+    syncLogs?: AttendanceSyncLogListRelationFilter
+    syncErrors?: AttendanceSyncErrorListRelationFilter
+    punchLogs?: AttendancePunchLogListRelationFilter
   }
 
   export type CompanyOrderByWithRelationInput = {
@@ -38665,6 +44798,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportOrderByRelationAggregateInput
     companyEvents?: CompanyEventOrderByRelationAggregateInput
     employeeAchievements?: EmployeeAchievementOrderByRelationAggregateInput
+    personalTodos?: PersonalTodoOrderByRelationAggregateInput
+    integrationDevices?: AttendanceIntegrationDeviceOrderByRelationAggregateInput
+    syncLogs?: AttendanceSyncLogOrderByRelationAggregateInput
+    syncErrors?: AttendanceSyncErrorOrderByRelationAggregateInput
+    punchLogs?: AttendancePunchLogOrderByRelationAggregateInput
   }
 
   export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -38703,6 +44841,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportListRelationFilter
     companyEvents?: CompanyEventListRelationFilter
     employeeAchievements?: EmployeeAchievementListRelationFilter
+    personalTodos?: PersonalTodoListRelationFilter
+    integrationDevices?: AttendanceIntegrationDeviceListRelationFilter
+    syncLogs?: AttendanceSyncLogListRelationFilter
+    syncErrors?: AttendanceSyncErrorListRelationFilter
+    punchLogs?: AttendancePunchLogListRelationFilter
   }, "id" | "slug">
 
   export type CompanyOrderByWithAggregationInput = {
@@ -38820,6 +44963,7 @@ export namespace Prisma {
     employee?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
     auditLogs?: AuditLogListRelationFilter
     preference?: XOR<UserPreferenceNullableRelationFilter, UserPreferenceWhereInput> | null
+    personalTodos?: PersonalTodoListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -38841,6 +44985,7 @@ export namespace Prisma {
     employee?: EmployeeOrderByWithRelationInput
     auditLogs?: AuditLogOrderByRelationAggregateInput
     preference?: UserPreferenceOrderByWithRelationInput
+    personalTodos?: PersonalTodoOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -38865,6 +45010,7 @@ export namespace Prisma {
     employee?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
     auditLogs?: AuditLogListRelationFilter
     preference?: XOR<UserPreferenceNullableRelationFilter, UserPreferenceWhereInput> | null
+    personalTodos?: PersonalTodoListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -39057,6 +45203,7 @@ export namespace Prisma {
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
     dailyActivityReports?: DailyActivityReportListRelationFilter
     achievements?: EmployeeAchievementListRelationFilter
+    punchLogs?: AttendancePunchLogListRelationFilter
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -39113,6 +45260,7 @@ export namespace Prisma {
     master?: EmployeeMasterOrderByWithRelationInput
     dailyActivityReports?: DailyActivityReportOrderByRelationAggregateInput
     achievements?: EmployeeAchievementOrderByRelationAggregateInput
+    punchLogs?: AttendancePunchLogOrderByRelationAggregateInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -39172,6 +45320,7 @@ export namespace Prisma {
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
     dailyActivityReports?: DailyActivityReportListRelationFilter
     achievements?: EmployeeAchievementListRelationFilter
+    punchLogs?: AttendancePunchLogListRelationFilter
   }, "id" | "userId" | "employeeCode">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -41450,7 +47599,6 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
-    marriageAnniversaryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -41554,7 +47702,6 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
-    marriageAnniversaryDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -41661,7 +47808,6 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
-    marriageAnniversaryDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -41765,7 +47911,6 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
-    marriageAnniversaryDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -41876,7 +48021,6 @@ export namespace Prisma {
     age?: IntNullableWithAggregatesFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
-    marriageAnniversaryDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
@@ -42442,6 +48586,589 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"EmployeeAchievement"> | Date | string
   }
 
+  export type PersonalTodoWhereInput = {
+    AND?: PersonalTodoWhereInput | PersonalTodoWhereInput[]
+    OR?: PersonalTodoWhereInput[]
+    NOT?: PersonalTodoWhereInput | PersonalTodoWhereInput[]
+    id?: StringFilter<"PersonalTodo"> | string
+    companyId?: StringFilter<"PersonalTodo"> | string
+    userId?: StringFilter<"PersonalTodo"> | string
+    title?: StringFilter<"PersonalTodo"> | string
+    description?: StringNullableFilter<"PersonalTodo"> | string | null
+    category?: StringFilter<"PersonalTodo"> | string
+    priority?: StringFilter<"PersonalTodo"> | string
+    dueDate?: DateTimeNullableFilter<"PersonalTodo"> | Date | string | null
+    dueTime?: StringNullableFilter<"PersonalTodo"> | string | null
+    completed?: BoolFilter<"PersonalTodo"> | boolean
+    completedAt?: DateTimeNullableFilter<"PersonalTodo"> | Date | string | null
+    order?: IntFilter<"PersonalTodo"> | number
+    createdAt?: DateTimeFilter<"PersonalTodo"> | Date | string
+    updatedAt?: DateTimeFilter<"PersonalTodo"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    user?: XOR<UserRelationFilter, UserWhereInput>
+  }
+
+  export type PersonalTodoOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    category?: SortOrder
+    priority?: SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    dueTime?: SortOrderInput | SortOrder
+    completed?: SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    order?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type PersonalTodoWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PersonalTodoWhereInput | PersonalTodoWhereInput[]
+    OR?: PersonalTodoWhereInput[]
+    NOT?: PersonalTodoWhereInput | PersonalTodoWhereInput[]
+    companyId?: StringFilter<"PersonalTodo"> | string
+    userId?: StringFilter<"PersonalTodo"> | string
+    title?: StringFilter<"PersonalTodo"> | string
+    description?: StringNullableFilter<"PersonalTodo"> | string | null
+    category?: StringFilter<"PersonalTodo"> | string
+    priority?: StringFilter<"PersonalTodo"> | string
+    dueDate?: DateTimeNullableFilter<"PersonalTodo"> | Date | string | null
+    dueTime?: StringNullableFilter<"PersonalTodo"> | string | null
+    completed?: BoolFilter<"PersonalTodo"> | boolean
+    completedAt?: DateTimeNullableFilter<"PersonalTodo"> | Date | string | null
+    order?: IntFilter<"PersonalTodo"> | number
+    createdAt?: DateTimeFilter<"PersonalTodo"> | Date | string
+    updatedAt?: DateTimeFilter<"PersonalTodo"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    user?: XOR<UserRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type PersonalTodoOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    category?: SortOrder
+    priority?: SortOrder
+    dueDate?: SortOrderInput | SortOrder
+    dueTime?: SortOrderInput | SortOrder
+    completed?: SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    order?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PersonalTodoCountOrderByAggregateInput
+    _avg?: PersonalTodoAvgOrderByAggregateInput
+    _max?: PersonalTodoMaxOrderByAggregateInput
+    _min?: PersonalTodoMinOrderByAggregateInput
+    _sum?: PersonalTodoSumOrderByAggregateInput
+  }
+
+  export type PersonalTodoScalarWhereWithAggregatesInput = {
+    AND?: PersonalTodoScalarWhereWithAggregatesInput | PersonalTodoScalarWhereWithAggregatesInput[]
+    OR?: PersonalTodoScalarWhereWithAggregatesInput[]
+    NOT?: PersonalTodoScalarWhereWithAggregatesInput | PersonalTodoScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PersonalTodo"> | string
+    companyId?: StringWithAggregatesFilter<"PersonalTodo"> | string
+    userId?: StringWithAggregatesFilter<"PersonalTodo"> | string
+    title?: StringWithAggregatesFilter<"PersonalTodo"> | string
+    description?: StringNullableWithAggregatesFilter<"PersonalTodo"> | string | null
+    category?: StringWithAggregatesFilter<"PersonalTodo"> | string
+    priority?: StringWithAggregatesFilter<"PersonalTodo"> | string
+    dueDate?: DateTimeNullableWithAggregatesFilter<"PersonalTodo"> | Date | string | null
+    dueTime?: StringNullableWithAggregatesFilter<"PersonalTodo"> | string | null
+    completed?: BoolWithAggregatesFilter<"PersonalTodo"> | boolean
+    completedAt?: DateTimeNullableWithAggregatesFilter<"PersonalTodo"> | Date | string | null
+    order?: IntWithAggregatesFilter<"PersonalTodo"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"PersonalTodo"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PersonalTodo"> | Date | string
+  }
+
+  export type AttendanceIntegrationDeviceWhereInput = {
+    AND?: AttendanceIntegrationDeviceWhereInput | AttendanceIntegrationDeviceWhereInput[]
+    OR?: AttendanceIntegrationDeviceWhereInput[]
+    NOT?: AttendanceIntegrationDeviceWhereInput | AttendanceIntegrationDeviceWhereInput[]
+    id?: StringFilter<"AttendanceIntegrationDevice"> | string
+    companyId?: StringFilter<"AttendanceIntegrationDevice"> | string
+    deviceId?: StringFilter<"AttendanceIntegrationDevice"> | string
+    deviceName?: StringFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyHash?: StringFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyPrefix?: StringFilter<"AttendanceIntegrationDevice"> | string
+    status?: StringFilter<"AttendanceIntegrationDevice"> | string
+    agentVersion?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    hostname?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    osInfo?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    ipAddress?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    lastSeenAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    lastSuccessfulSyncAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    recordsSynced?: IntFilter<"AttendanceIntegrationDevice"> | number
+    pendingRecords?: IntFilter<"AttendanceIntegrationDevice"> | number
+    lastError?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    syncRequested?: BoolFilter<"AttendanceIntegrationDevice"> | boolean
+    syncRequestedAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    createdAt?: DateTimeFilter<"AttendanceIntegrationDevice"> | Date | string
+    updatedAt?: DateTimeFilter<"AttendanceIntegrationDevice"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    syncLogs?: AttendanceSyncLogListRelationFilter
+    syncErrors?: AttendanceSyncErrorListRelationFilter
+    punchLogs?: AttendancePunchLogListRelationFilter
+  }
+
+  export type AttendanceIntegrationDeviceOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    deviceName?: SortOrder
+    apiKeyHash?: SortOrder
+    apiKeyPrefix?: SortOrder
+    status?: SortOrder
+    agentVersion?: SortOrderInput | SortOrder
+    hostname?: SortOrderInput | SortOrder
+    osInfo?: SortOrderInput | SortOrder
+    ipAddress?: SortOrderInput | SortOrder
+    lastSeenAt?: SortOrderInput | SortOrder
+    lastSuccessfulSyncAt?: SortOrderInput | SortOrder
+    recordsSynced?: SortOrder
+    pendingRecords?: SortOrder
+    lastError?: SortOrderInput | SortOrder
+    syncRequested?: SortOrder
+    syncRequestedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    syncLogs?: AttendanceSyncLogOrderByRelationAggregateInput
+    syncErrors?: AttendanceSyncErrorOrderByRelationAggregateInput
+    punchLogs?: AttendancePunchLogOrderByRelationAggregateInput
+  }
+
+  export type AttendanceIntegrationDeviceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId_deviceId?: AttendanceIntegrationDeviceCompanyIdDeviceIdCompoundUniqueInput
+    AND?: AttendanceIntegrationDeviceWhereInput | AttendanceIntegrationDeviceWhereInput[]
+    OR?: AttendanceIntegrationDeviceWhereInput[]
+    NOT?: AttendanceIntegrationDeviceWhereInput | AttendanceIntegrationDeviceWhereInput[]
+    companyId?: StringFilter<"AttendanceIntegrationDevice"> | string
+    deviceId?: StringFilter<"AttendanceIntegrationDevice"> | string
+    deviceName?: StringFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyHash?: StringFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyPrefix?: StringFilter<"AttendanceIntegrationDevice"> | string
+    status?: StringFilter<"AttendanceIntegrationDevice"> | string
+    agentVersion?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    hostname?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    osInfo?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    ipAddress?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    lastSeenAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    lastSuccessfulSyncAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    recordsSynced?: IntFilter<"AttendanceIntegrationDevice"> | number
+    pendingRecords?: IntFilter<"AttendanceIntegrationDevice"> | number
+    lastError?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    syncRequested?: BoolFilter<"AttendanceIntegrationDevice"> | boolean
+    syncRequestedAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    createdAt?: DateTimeFilter<"AttendanceIntegrationDevice"> | Date | string
+    updatedAt?: DateTimeFilter<"AttendanceIntegrationDevice"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    syncLogs?: AttendanceSyncLogListRelationFilter
+    syncErrors?: AttendanceSyncErrorListRelationFilter
+    punchLogs?: AttendancePunchLogListRelationFilter
+  }, "id" | "companyId_deviceId">
+
+  export type AttendanceIntegrationDeviceOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    deviceName?: SortOrder
+    apiKeyHash?: SortOrder
+    apiKeyPrefix?: SortOrder
+    status?: SortOrder
+    agentVersion?: SortOrderInput | SortOrder
+    hostname?: SortOrderInput | SortOrder
+    osInfo?: SortOrderInput | SortOrder
+    ipAddress?: SortOrderInput | SortOrder
+    lastSeenAt?: SortOrderInput | SortOrder
+    lastSuccessfulSyncAt?: SortOrderInput | SortOrder
+    recordsSynced?: SortOrder
+    pendingRecords?: SortOrder
+    lastError?: SortOrderInput | SortOrder
+    syncRequested?: SortOrder
+    syncRequestedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AttendanceIntegrationDeviceCountOrderByAggregateInput
+    _avg?: AttendanceIntegrationDeviceAvgOrderByAggregateInput
+    _max?: AttendanceIntegrationDeviceMaxOrderByAggregateInput
+    _min?: AttendanceIntegrationDeviceMinOrderByAggregateInput
+    _sum?: AttendanceIntegrationDeviceSumOrderByAggregateInput
+  }
+
+  export type AttendanceIntegrationDeviceScalarWhereWithAggregatesInput = {
+    AND?: AttendanceIntegrationDeviceScalarWhereWithAggregatesInput | AttendanceIntegrationDeviceScalarWhereWithAggregatesInput[]
+    OR?: AttendanceIntegrationDeviceScalarWhereWithAggregatesInput[]
+    NOT?: AttendanceIntegrationDeviceScalarWhereWithAggregatesInput | AttendanceIntegrationDeviceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AttendanceIntegrationDevice"> | string
+    companyId?: StringWithAggregatesFilter<"AttendanceIntegrationDevice"> | string
+    deviceId?: StringWithAggregatesFilter<"AttendanceIntegrationDevice"> | string
+    deviceName?: StringWithAggregatesFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyHash?: StringWithAggregatesFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyPrefix?: StringWithAggregatesFilter<"AttendanceIntegrationDevice"> | string
+    status?: StringWithAggregatesFilter<"AttendanceIntegrationDevice"> | string
+    agentVersion?: StringNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | string | null
+    hostname?: StringNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | string | null
+    osInfo?: StringNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | string | null
+    ipAddress?: StringNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | string | null
+    lastSeenAt?: DateTimeNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    lastSuccessfulSyncAt?: DateTimeNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    recordsSynced?: IntWithAggregatesFilter<"AttendanceIntegrationDevice"> | number
+    pendingRecords?: IntWithAggregatesFilter<"AttendanceIntegrationDevice"> | number
+    lastError?: StringNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | string | null
+    syncRequested?: BoolWithAggregatesFilter<"AttendanceIntegrationDevice"> | boolean
+    syncRequestedAt?: DateTimeNullableWithAggregatesFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AttendanceIntegrationDevice"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"AttendanceIntegrationDevice"> | Date | string
+  }
+
+  export type AttendanceSyncLogWhereInput = {
+    AND?: AttendanceSyncLogWhereInput | AttendanceSyncLogWhereInput[]
+    OR?: AttendanceSyncLogWhereInput[]
+    NOT?: AttendanceSyncLogWhereInput | AttendanceSyncLogWhereInput[]
+    id?: StringFilter<"AttendanceSyncLog"> | string
+    companyId?: StringFilter<"AttendanceSyncLog"> | string
+    deviceId?: StringFilter<"AttendanceSyncLog"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    requestId?: StringFilter<"AttendanceSyncLog"> | string
+    startedAt?: DateTimeFilter<"AttendanceSyncLog"> | Date | string
+    completedAt?: DateTimeNullableFilter<"AttendanceSyncLog"> | Date | string | null
+    recordsReceived?: IntFilter<"AttendanceSyncLog"> | number
+    recordsInserted?: IntFilter<"AttendanceSyncLog"> | number
+    recordsDuplicate?: IntFilter<"AttendanceSyncLog"> | number
+    recordsRejected?: IntFilter<"AttendanceSyncLog"> | number
+    errorCount?: IntFilter<"AttendanceSyncLog"> | number
+    status?: StringFilter<"AttendanceSyncLog"> | string
+    errorMessage?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    cursorBefore?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    cursorAfter?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    createdAt?: DateTimeFilter<"AttendanceSyncLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    integrationDevice?: XOR<AttendanceIntegrationDeviceNullableRelationFilter, AttendanceIntegrationDeviceWhereInput> | null
+    syncErrors?: AttendanceSyncErrorListRelationFilter
+  }
+
+  export type AttendanceSyncLogOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrderInput | SortOrder
+    requestId?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    recordsReceived?: SortOrder
+    recordsInserted?: SortOrder
+    recordsDuplicate?: SortOrder
+    recordsRejected?: SortOrder
+    errorCount?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    cursorBefore?: SortOrderInput | SortOrder
+    cursorAfter?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    integrationDevice?: AttendanceIntegrationDeviceOrderByWithRelationInput
+    syncErrors?: AttendanceSyncErrorOrderByRelationAggregateInput
+  }
+
+  export type AttendanceSyncLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AttendanceSyncLogWhereInput | AttendanceSyncLogWhereInput[]
+    OR?: AttendanceSyncLogWhereInput[]
+    NOT?: AttendanceSyncLogWhereInput | AttendanceSyncLogWhereInput[]
+    companyId?: StringFilter<"AttendanceSyncLog"> | string
+    deviceId?: StringFilter<"AttendanceSyncLog"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    requestId?: StringFilter<"AttendanceSyncLog"> | string
+    startedAt?: DateTimeFilter<"AttendanceSyncLog"> | Date | string
+    completedAt?: DateTimeNullableFilter<"AttendanceSyncLog"> | Date | string | null
+    recordsReceived?: IntFilter<"AttendanceSyncLog"> | number
+    recordsInserted?: IntFilter<"AttendanceSyncLog"> | number
+    recordsDuplicate?: IntFilter<"AttendanceSyncLog"> | number
+    recordsRejected?: IntFilter<"AttendanceSyncLog"> | number
+    errorCount?: IntFilter<"AttendanceSyncLog"> | number
+    status?: StringFilter<"AttendanceSyncLog"> | string
+    errorMessage?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    cursorBefore?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    cursorAfter?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    createdAt?: DateTimeFilter<"AttendanceSyncLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    integrationDevice?: XOR<AttendanceIntegrationDeviceNullableRelationFilter, AttendanceIntegrationDeviceWhereInput> | null
+    syncErrors?: AttendanceSyncErrorListRelationFilter
+  }, "id">
+
+  export type AttendanceSyncLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrderInput | SortOrder
+    requestId?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    recordsReceived?: SortOrder
+    recordsInserted?: SortOrder
+    recordsDuplicate?: SortOrder
+    recordsRejected?: SortOrder
+    errorCount?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    cursorBefore?: SortOrderInput | SortOrder
+    cursorAfter?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AttendanceSyncLogCountOrderByAggregateInput
+    _avg?: AttendanceSyncLogAvgOrderByAggregateInput
+    _max?: AttendanceSyncLogMaxOrderByAggregateInput
+    _min?: AttendanceSyncLogMinOrderByAggregateInput
+    _sum?: AttendanceSyncLogSumOrderByAggregateInput
+  }
+
+  export type AttendanceSyncLogScalarWhereWithAggregatesInput = {
+    AND?: AttendanceSyncLogScalarWhereWithAggregatesInput | AttendanceSyncLogScalarWhereWithAggregatesInput[]
+    OR?: AttendanceSyncLogScalarWhereWithAggregatesInput[]
+    NOT?: AttendanceSyncLogScalarWhereWithAggregatesInput | AttendanceSyncLogScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AttendanceSyncLog"> | string
+    companyId?: StringWithAggregatesFilter<"AttendanceSyncLog"> | string
+    deviceId?: StringWithAggregatesFilter<"AttendanceSyncLog"> | string
+    integrationDeviceId?: StringNullableWithAggregatesFilter<"AttendanceSyncLog"> | string | null
+    requestId?: StringWithAggregatesFilter<"AttendanceSyncLog"> | string
+    startedAt?: DateTimeWithAggregatesFilter<"AttendanceSyncLog"> | Date | string
+    completedAt?: DateTimeNullableWithAggregatesFilter<"AttendanceSyncLog"> | Date | string | null
+    recordsReceived?: IntWithAggregatesFilter<"AttendanceSyncLog"> | number
+    recordsInserted?: IntWithAggregatesFilter<"AttendanceSyncLog"> | number
+    recordsDuplicate?: IntWithAggregatesFilter<"AttendanceSyncLog"> | number
+    recordsRejected?: IntWithAggregatesFilter<"AttendanceSyncLog"> | number
+    errorCount?: IntWithAggregatesFilter<"AttendanceSyncLog"> | number
+    status?: StringWithAggregatesFilter<"AttendanceSyncLog"> | string
+    errorMessage?: StringNullableWithAggregatesFilter<"AttendanceSyncLog"> | string | null
+    cursorBefore?: StringNullableWithAggregatesFilter<"AttendanceSyncLog"> | string | null
+    cursorAfter?: StringNullableWithAggregatesFilter<"AttendanceSyncLog"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AttendanceSyncLog"> | Date | string
+  }
+
+  export type AttendanceSyncErrorWhereInput = {
+    AND?: AttendanceSyncErrorWhereInput | AttendanceSyncErrorWhereInput[]
+    OR?: AttendanceSyncErrorWhereInput[]
+    NOT?: AttendanceSyncErrorWhereInput | AttendanceSyncErrorWhereInput[]
+    id?: StringFilter<"AttendanceSyncError"> | string
+    companyId?: StringFilter<"AttendanceSyncError"> | string
+    deviceId?: StringFilter<"AttendanceSyncError"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    syncLogId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    sourceRecordId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    employeeCode?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    errorCode?: StringFilter<"AttendanceSyncError"> | string
+    errorMessage?: StringFilter<"AttendanceSyncError"> | string
+    rawData?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    receivedAt?: DateTimeFilter<"AttendanceSyncError"> | Date | string
+    resolved?: BoolFilter<"AttendanceSyncError"> | boolean
+    resolvedAt?: DateTimeNullableFilter<"AttendanceSyncError"> | Date | string | null
+    resolvedNotes?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    integrationDevice?: XOR<AttendanceIntegrationDeviceNullableRelationFilter, AttendanceIntegrationDeviceWhereInput> | null
+    syncLog?: XOR<AttendanceSyncLogNullableRelationFilter, AttendanceSyncLogWhereInput> | null
+  }
+
+  export type AttendanceSyncErrorOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrderInput | SortOrder
+    syncLogId?: SortOrderInput | SortOrder
+    sourceRecordId?: SortOrderInput | SortOrder
+    employeeCode?: SortOrderInput | SortOrder
+    errorCode?: SortOrder
+    errorMessage?: SortOrder
+    rawData?: SortOrderInput | SortOrder
+    receivedAt?: SortOrder
+    resolved?: SortOrder
+    resolvedAt?: SortOrderInput | SortOrder
+    resolvedNotes?: SortOrderInput | SortOrder
+    company?: CompanyOrderByWithRelationInput
+    integrationDevice?: AttendanceIntegrationDeviceOrderByWithRelationInput
+    syncLog?: AttendanceSyncLogOrderByWithRelationInput
+  }
+
+  export type AttendanceSyncErrorWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AttendanceSyncErrorWhereInput | AttendanceSyncErrorWhereInput[]
+    OR?: AttendanceSyncErrorWhereInput[]
+    NOT?: AttendanceSyncErrorWhereInput | AttendanceSyncErrorWhereInput[]
+    companyId?: StringFilter<"AttendanceSyncError"> | string
+    deviceId?: StringFilter<"AttendanceSyncError"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    syncLogId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    sourceRecordId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    employeeCode?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    errorCode?: StringFilter<"AttendanceSyncError"> | string
+    errorMessage?: StringFilter<"AttendanceSyncError"> | string
+    rawData?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    receivedAt?: DateTimeFilter<"AttendanceSyncError"> | Date | string
+    resolved?: BoolFilter<"AttendanceSyncError"> | boolean
+    resolvedAt?: DateTimeNullableFilter<"AttendanceSyncError"> | Date | string | null
+    resolvedNotes?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    integrationDevice?: XOR<AttendanceIntegrationDeviceNullableRelationFilter, AttendanceIntegrationDeviceWhereInput> | null
+    syncLog?: XOR<AttendanceSyncLogNullableRelationFilter, AttendanceSyncLogWhereInput> | null
+  }, "id">
+
+  export type AttendanceSyncErrorOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrderInput | SortOrder
+    syncLogId?: SortOrderInput | SortOrder
+    sourceRecordId?: SortOrderInput | SortOrder
+    employeeCode?: SortOrderInput | SortOrder
+    errorCode?: SortOrder
+    errorMessage?: SortOrder
+    rawData?: SortOrderInput | SortOrder
+    receivedAt?: SortOrder
+    resolved?: SortOrder
+    resolvedAt?: SortOrderInput | SortOrder
+    resolvedNotes?: SortOrderInput | SortOrder
+    _count?: AttendanceSyncErrorCountOrderByAggregateInput
+    _max?: AttendanceSyncErrorMaxOrderByAggregateInput
+    _min?: AttendanceSyncErrorMinOrderByAggregateInput
+  }
+
+  export type AttendanceSyncErrorScalarWhereWithAggregatesInput = {
+    AND?: AttendanceSyncErrorScalarWhereWithAggregatesInput | AttendanceSyncErrorScalarWhereWithAggregatesInput[]
+    OR?: AttendanceSyncErrorScalarWhereWithAggregatesInput[]
+    NOT?: AttendanceSyncErrorScalarWhereWithAggregatesInput | AttendanceSyncErrorScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AttendanceSyncError"> | string
+    companyId?: StringWithAggregatesFilter<"AttendanceSyncError"> | string
+    deviceId?: StringWithAggregatesFilter<"AttendanceSyncError"> | string
+    integrationDeviceId?: StringNullableWithAggregatesFilter<"AttendanceSyncError"> | string | null
+    syncLogId?: StringNullableWithAggregatesFilter<"AttendanceSyncError"> | string | null
+    sourceRecordId?: StringNullableWithAggregatesFilter<"AttendanceSyncError"> | string | null
+    employeeCode?: StringNullableWithAggregatesFilter<"AttendanceSyncError"> | string | null
+    errorCode?: StringWithAggregatesFilter<"AttendanceSyncError"> | string
+    errorMessage?: StringWithAggregatesFilter<"AttendanceSyncError"> | string
+    rawData?: StringNullableWithAggregatesFilter<"AttendanceSyncError"> | string | null
+    receivedAt?: DateTimeWithAggregatesFilter<"AttendanceSyncError"> | Date | string
+    resolved?: BoolWithAggregatesFilter<"AttendanceSyncError"> | boolean
+    resolvedAt?: DateTimeNullableWithAggregatesFilter<"AttendanceSyncError"> | Date | string | null
+    resolvedNotes?: StringNullableWithAggregatesFilter<"AttendanceSyncError"> | string | null
+  }
+
+  export type AttendancePunchLogWhereInput = {
+    AND?: AttendancePunchLogWhereInput | AttendancePunchLogWhereInput[]
+    OR?: AttendancePunchLogWhereInput[]
+    NOT?: AttendancePunchLogWhereInput | AttendancePunchLogWhereInput[]
+    id?: StringFilter<"AttendancePunchLog"> | string
+    companyId?: StringFilter<"AttendancePunchLog"> | string
+    employeeId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    employeeCode?: StringFilter<"AttendancePunchLog"> | string
+    deviceId?: StringFilter<"AttendancePunchLog"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    sourceRecordId?: StringFilter<"AttendancePunchLog"> | string
+    punchDateTime?: DateTimeFilter<"AttendancePunchLog"> | Date | string
+    direction?: StringFilter<"AttendancePunchLog"> | string
+    deviceSerialNumber?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    deviceIpAddress?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    rawPayload?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    attendanceId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    createdAt?: DateTimeFilter<"AttendancePunchLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
+    integrationDevice?: XOR<AttendanceIntegrationDeviceNullableRelationFilter, AttendanceIntegrationDeviceWhereInput> | null
+  }
+
+  export type AttendancePunchLogOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrderInput | SortOrder
+    employeeCode?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrderInput | SortOrder
+    sourceRecordId?: SortOrder
+    punchDateTime?: SortOrder
+    direction?: SortOrder
+    deviceSerialNumber?: SortOrderInput | SortOrder
+    deviceIpAddress?: SortOrderInput | SortOrder
+    rawPayload?: SortOrderInput | SortOrder
+    attendanceId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+    integrationDevice?: AttendanceIntegrationDeviceOrderByWithRelationInput
+  }
+
+  export type AttendancePunchLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    companyId_sourceRecordId?: AttendancePunchLogCompanyIdSourceRecordIdCompoundUniqueInput
+    AND?: AttendancePunchLogWhereInput | AttendancePunchLogWhereInput[]
+    OR?: AttendancePunchLogWhereInput[]
+    NOT?: AttendancePunchLogWhereInput | AttendancePunchLogWhereInput[]
+    companyId?: StringFilter<"AttendancePunchLog"> | string
+    employeeId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    employeeCode?: StringFilter<"AttendancePunchLog"> | string
+    deviceId?: StringFilter<"AttendancePunchLog"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    sourceRecordId?: StringFilter<"AttendancePunchLog"> | string
+    punchDateTime?: DateTimeFilter<"AttendancePunchLog"> | Date | string
+    direction?: StringFilter<"AttendancePunchLog"> | string
+    deviceSerialNumber?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    deviceIpAddress?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    rawPayload?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    attendanceId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    createdAt?: DateTimeFilter<"AttendancePunchLog"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeNullableRelationFilter, EmployeeWhereInput> | null
+    integrationDevice?: XOR<AttendanceIntegrationDeviceNullableRelationFilter, AttendanceIntegrationDeviceWhereInput> | null
+  }, "id" | "companyId_sourceRecordId">
+
+  export type AttendancePunchLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrderInput | SortOrder
+    employeeCode?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrderInput | SortOrder
+    sourceRecordId?: SortOrder
+    punchDateTime?: SortOrder
+    direction?: SortOrder
+    deviceSerialNumber?: SortOrderInput | SortOrder
+    deviceIpAddress?: SortOrderInput | SortOrder
+    rawPayload?: SortOrderInput | SortOrder
+    attendanceId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: AttendancePunchLogCountOrderByAggregateInput
+    _max?: AttendancePunchLogMaxOrderByAggregateInput
+    _min?: AttendancePunchLogMinOrderByAggregateInput
+  }
+
+  export type AttendancePunchLogScalarWhereWithAggregatesInput = {
+    AND?: AttendancePunchLogScalarWhereWithAggregatesInput | AttendancePunchLogScalarWhereWithAggregatesInput[]
+    OR?: AttendancePunchLogScalarWhereWithAggregatesInput[]
+    NOT?: AttendancePunchLogScalarWhereWithAggregatesInput | AttendancePunchLogScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
+    companyId?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
+    employeeId?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
+    employeeCode?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
+    deviceId?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
+    integrationDeviceId?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
+    sourceRecordId?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
+    punchDateTime?: DateTimeWithAggregatesFilter<"AttendancePunchLog"> | Date | string
+    direction?: StringWithAggregatesFilter<"AttendancePunchLog"> | string
+    deviceSerialNumber?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
+    deviceIpAddress?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
+    rawPayload?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
+    attendanceId?: StringNullableWithAggregatesFilter<"AttendancePunchLog"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"AttendancePunchLog"> | Date | string
+  }
+
   export type CompanyCreateInput = {
     id?: string
     name: string
@@ -42475,6 +49202,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateInput = {
@@ -42510,6 +49242,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUpdateInput = {
@@ -42545,6 +49282,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateInput = {
@@ -42580,6 +49322,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateManyInput = {
@@ -42700,6 +49447,7 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -42719,6 +49467,7 @@ export namespace Prisma {
     employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -42738,6 +49487,7 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -42757,6 +49507,7 @@ export namespace Prisma {
     employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -42957,6 +49708,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -43006,6 +49758,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -43055,6 +49808,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -43104,6 +49858,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -45687,7 +52442,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -45791,7 +52545,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -45893,7 +52646,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -45997,7 +52749,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46100,7 +52851,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -46202,7 +52952,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46305,7 +53054,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46948,6 +53696,669 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PersonalTodoCreateInput = {
+    id?: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutPersonalTodosInput
+    user: UserCreateNestedOneWithoutPersonalTodosInput
+  }
+
+  export type PersonalTodoUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    userId: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PersonalTodoUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutPersonalTodosNestedInput
+    user?: UserUpdateOneRequiredWithoutPersonalTodosNestedInput
+  }
+
+  export type PersonalTodoUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonalTodoCreateManyInput = {
+    id?: string
+    companyId: string
+    userId: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PersonalTodoUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonalTodoUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceIntegrationDeviceCreateInput = {
+    id?: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutIntegrationDevicesInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutIntegrationDeviceInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutIntegrationDevicesNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutIntegrationDeviceNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateManyInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AttendanceIntegrationDeviceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncLogCreateInput = {
+    id?: string
+    deviceId: string
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutSyncLogsInput
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutSyncLogsInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutSyncLogInput
+  }
+
+  export type AttendanceSyncLogUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutSyncLogInput
+  }
+
+  export type AttendanceSyncLogUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutSyncLogsNestedInput
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutSyncLogsNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutSyncLogNestedInput
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutSyncLogNestedInput
+  }
+
+  export type AttendanceSyncLogCreateManyInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceSyncLogUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncErrorCreateInput = {
+    id?: string
+    deviceId: string
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+    company: CompanyCreateNestedOneWithoutSyncErrorsInput
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutSyncErrorsInput
+    syncLog?: AttendanceSyncLogCreateNestedOneWithoutSyncErrorsInput
+  }
+
+  export type AttendanceSyncErrorUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    syncLogId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendanceSyncErrorUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: CompanyUpdateOneRequiredWithoutSyncErrorsNestedInput
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutSyncErrorsNestedInput
+    syncLog?: AttendanceSyncLogUpdateOneWithoutSyncErrorsNestedInput
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    syncLogId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendanceSyncErrorCreateManyInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    syncLogId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendanceSyncErrorUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    syncLogId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendancePunchLogCreateInput = {
+    id?: string
+    employeeCode: string
+    deviceId: string
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutPunchLogsInput
+    employee?: EmployeeCreateNestedOneWithoutPunchLogsInput
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutPunchLogsInput
+  }
+
+  export type AttendancePunchLogUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId?: string | null
+    employeeCode: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendancePunchLogUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutPunchLogsNestedInput
+    employee?: EmployeeUpdateOneWithoutPunchLogsNestedInput
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutPunchLogsNestedInput
+  }
+
+  export type AttendancePunchLogUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendancePunchLogCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId?: string | null
+    employeeCode: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendancePunchLogUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendancePunchLogUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -47137,6 +54548,36 @@ export namespace Prisma {
     none?: EmployeeAchievementWhereInput
   }
 
+  export type PersonalTodoListRelationFilter = {
+    every?: PersonalTodoWhereInput
+    some?: PersonalTodoWhereInput
+    none?: PersonalTodoWhereInput
+  }
+
+  export type AttendanceIntegrationDeviceListRelationFilter = {
+    every?: AttendanceIntegrationDeviceWhereInput
+    some?: AttendanceIntegrationDeviceWhereInput
+    none?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  export type AttendanceSyncLogListRelationFilter = {
+    every?: AttendanceSyncLogWhereInput
+    some?: AttendanceSyncLogWhereInput
+    none?: AttendanceSyncLogWhereInput
+  }
+
+  export type AttendanceSyncErrorListRelationFilter = {
+    every?: AttendanceSyncErrorWhereInput
+    some?: AttendanceSyncErrorWhereInput
+    none?: AttendanceSyncErrorWhereInput
+  }
+
+  export type AttendancePunchLogListRelationFilter = {
+    every?: AttendancePunchLogWhereInput
+    some?: AttendancePunchLogWhereInput
+    none?: AttendancePunchLogWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -47239,6 +54680,26 @@ export namespace Prisma {
   }
 
   export type EmployeeAchievementOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PersonalTodoOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AttendanceIntegrationDeviceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AttendanceSyncLogOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AttendanceSyncErrorOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AttendancePunchLogOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -49143,7 +56604,6 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
-    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -49251,7 +56711,6 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
-    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -49349,7 +56808,6 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
-    marriageAnniversaryDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -49767,6 +57225,342 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type PersonalTodoCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    priority?: SortOrder
+    dueDate?: SortOrder
+    dueTime?: SortOrder
+    completed?: SortOrder
+    completedAt?: SortOrder
+    order?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PersonalTodoAvgOrderByAggregateInput = {
+    order?: SortOrder
+  }
+
+  export type PersonalTodoMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    priority?: SortOrder
+    dueDate?: SortOrder
+    dueTime?: SortOrder
+    completed?: SortOrder
+    completedAt?: SortOrder
+    order?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PersonalTodoMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    category?: SortOrder
+    priority?: SortOrder
+    dueDate?: SortOrder
+    dueTime?: SortOrder
+    completed?: SortOrder
+    completedAt?: SortOrder
+    order?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PersonalTodoSumOrderByAggregateInput = {
+    order?: SortOrder
+  }
+
+  export type AttendanceIntegrationDeviceCompanyIdDeviceIdCompoundUniqueInput = {
+    companyId: string
+    deviceId: string
+  }
+
+  export type AttendanceIntegrationDeviceCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    deviceName?: SortOrder
+    apiKeyHash?: SortOrder
+    apiKeyPrefix?: SortOrder
+    status?: SortOrder
+    agentVersion?: SortOrder
+    hostname?: SortOrder
+    osInfo?: SortOrder
+    ipAddress?: SortOrder
+    lastSeenAt?: SortOrder
+    lastSuccessfulSyncAt?: SortOrder
+    recordsSynced?: SortOrder
+    pendingRecords?: SortOrder
+    lastError?: SortOrder
+    syncRequested?: SortOrder
+    syncRequestedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AttendanceIntegrationDeviceAvgOrderByAggregateInput = {
+    recordsSynced?: SortOrder
+    pendingRecords?: SortOrder
+  }
+
+  export type AttendanceIntegrationDeviceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    deviceName?: SortOrder
+    apiKeyHash?: SortOrder
+    apiKeyPrefix?: SortOrder
+    status?: SortOrder
+    agentVersion?: SortOrder
+    hostname?: SortOrder
+    osInfo?: SortOrder
+    ipAddress?: SortOrder
+    lastSeenAt?: SortOrder
+    lastSuccessfulSyncAt?: SortOrder
+    recordsSynced?: SortOrder
+    pendingRecords?: SortOrder
+    lastError?: SortOrder
+    syncRequested?: SortOrder
+    syncRequestedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AttendanceIntegrationDeviceMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    deviceName?: SortOrder
+    apiKeyHash?: SortOrder
+    apiKeyPrefix?: SortOrder
+    status?: SortOrder
+    agentVersion?: SortOrder
+    hostname?: SortOrder
+    osInfo?: SortOrder
+    ipAddress?: SortOrder
+    lastSeenAt?: SortOrder
+    lastSuccessfulSyncAt?: SortOrder
+    recordsSynced?: SortOrder
+    pendingRecords?: SortOrder
+    lastError?: SortOrder
+    syncRequested?: SortOrder
+    syncRequestedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AttendanceIntegrationDeviceSumOrderByAggregateInput = {
+    recordsSynced?: SortOrder
+    pendingRecords?: SortOrder
+  }
+
+  export type AttendanceIntegrationDeviceNullableRelationFilter = {
+    is?: AttendanceIntegrationDeviceWhereInput | null
+    isNot?: AttendanceIntegrationDeviceWhereInput | null
+  }
+
+  export type AttendanceSyncLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    requestId?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    recordsReceived?: SortOrder
+    recordsInserted?: SortOrder
+    recordsDuplicate?: SortOrder
+    recordsRejected?: SortOrder
+    errorCount?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrder
+    cursorBefore?: SortOrder
+    cursorAfter?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendanceSyncLogAvgOrderByAggregateInput = {
+    recordsReceived?: SortOrder
+    recordsInserted?: SortOrder
+    recordsDuplicate?: SortOrder
+    recordsRejected?: SortOrder
+    errorCount?: SortOrder
+  }
+
+  export type AttendanceSyncLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    requestId?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    recordsReceived?: SortOrder
+    recordsInserted?: SortOrder
+    recordsDuplicate?: SortOrder
+    recordsRejected?: SortOrder
+    errorCount?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrder
+    cursorBefore?: SortOrder
+    cursorAfter?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendanceSyncLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    requestId?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
+    recordsReceived?: SortOrder
+    recordsInserted?: SortOrder
+    recordsDuplicate?: SortOrder
+    recordsRejected?: SortOrder
+    errorCount?: SortOrder
+    status?: SortOrder
+    errorMessage?: SortOrder
+    cursorBefore?: SortOrder
+    cursorAfter?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendanceSyncLogSumOrderByAggregateInput = {
+    recordsReceived?: SortOrder
+    recordsInserted?: SortOrder
+    recordsDuplicate?: SortOrder
+    recordsRejected?: SortOrder
+    errorCount?: SortOrder
+  }
+
+  export type AttendanceSyncLogNullableRelationFilter = {
+    is?: AttendanceSyncLogWhereInput | null
+    isNot?: AttendanceSyncLogWhereInput | null
+  }
+
+  export type AttendanceSyncErrorCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    syncLogId?: SortOrder
+    sourceRecordId?: SortOrder
+    employeeCode?: SortOrder
+    errorCode?: SortOrder
+    errorMessage?: SortOrder
+    rawData?: SortOrder
+    receivedAt?: SortOrder
+    resolved?: SortOrder
+    resolvedAt?: SortOrder
+    resolvedNotes?: SortOrder
+  }
+
+  export type AttendanceSyncErrorMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    syncLogId?: SortOrder
+    sourceRecordId?: SortOrder
+    employeeCode?: SortOrder
+    errorCode?: SortOrder
+    errorMessage?: SortOrder
+    rawData?: SortOrder
+    receivedAt?: SortOrder
+    resolved?: SortOrder
+    resolvedAt?: SortOrder
+    resolvedNotes?: SortOrder
+  }
+
+  export type AttendanceSyncErrorMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    syncLogId?: SortOrder
+    sourceRecordId?: SortOrder
+    employeeCode?: SortOrder
+    errorCode?: SortOrder
+    errorMessage?: SortOrder
+    rawData?: SortOrder
+    receivedAt?: SortOrder
+    resolved?: SortOrder
+    resolvedAt?: SortOrder
+    resolvedNotes?: SortOrder
+  }
+
+  export type AttendancePunchLogCompanyIdSourceRecordIdCompoundUniqueInput = {
+    companyId: string
+    sourceRecordId: string
+  }
+
+  export type AttendancePunchLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    sourceRecordId?: SortOrder
+    punchDateTime?: SortOrder
+    direction?: SortOrder
+    deviceSerialNumber?: SortOrder
+    deviceIpAddress?: SortOrder
+    rawPayload?: SortOrder
+    attendanceId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendancePunchLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    sourceRecordId?: SortOrder
+    punchDateTime?: SortOrder
+    direction?: SortOrder
+    deviceSerialNumber?: SortOrder
+    deviceIpAddress?: SortOrder
+    rawPayload?: SortOrder
+    attendanceId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type AttendancePunchLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    employeeCode?: SortOrder
+    deviceId?: SortOrder
+    integrationDeviceId?: SortOrder
+    sourceRecordId?: SortOrder
+    punchDateTime?: SortOrder
+    direction?: SortOrder
+    deviceSerialNumber?: SortOrder
+    deviceIpAddress?: SortOrder
+    rawPayload?: SortOrder
+    attendanceId?: SortOrder
+    createdAt?: SortOrder
+  }
+
   export type UserCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -49942,6 +57736,41 @@ export namespace Prisma {
     connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
   }
 
+  export type PersonalTodoCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<PersonalTodoCreateWithoutCompanyInput, PersonalTodoUncheckedCreateWithoutCompanyInput> | PersonalTodoCreateWithoutCompanyInput[] | PersonalTodoUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutCompanyInput | PersonalTodoCreateOrConnectWithoutCompanyInput[]
+    createMany?: PersonalTodoCreateManyCompanyInputEnvelope
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+  }
+
+  export type AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput> | AttendanceIntegrationDeviceCreateWithoutCompanyInput[] | AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput | AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendanceIntegrationDeviceCreateManyCompanyInputEnvelope
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncLogCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutCompanyInput, AttendanceSyncLogUncheckedCreateWithoutCompanyInput> | AttendanceSyncLogCreateWithoutCompanyInput[] | AttendanceSyncLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutCompanyInput | AttendanceSyncLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendanceSyncLogCreateManyCompanyInputEnvelope
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncErrorCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutCompanyInput, AttendanceSyncErrorUncheckedCreateWithoutCompanyInput> | AttendanceSyncErrorCreateWithoutCompanyInput[] | AttendanceSyncErrorUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutCompanyInput | AttendanceSyncErrorCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendanceSyncErrorCreateManyCompanyInputEnvelope
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+  }
+
+  export type AttendancePunchLogCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutCompanyInput, AttendancePunchLogUncheckedCreateWithoutCompanyInput> | AttendancePunchLogCreateWithoutCompanyInput[] | AttendancePunchLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutCompanyInput | AttendancePunchLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendancePunchLogCreateManyCompanyInputEnvelope
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutCompanyInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -50115,6 +57944,41 @@ export namespace Prisma {
     connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutCompanyInput | EmployeeAchievementCreateOrConnectWithoutCompanyInput[]
     createMany?: EmployeeAchievementCreateManyCompanyInputEnvelope
     connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+  }
+
+  export type PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<PersonalTodoCreateWithoutCompanyInput, PersonalTodoUncheckedCreateWithoutCompanyInput> | PersonalTodoCreateWithoutCompanyInput[] | PersonalTodoUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutCompanyInput | PersonalTodoCreateOrConnectWithoutCompanyInput[]
+    createMany?: PersonalTodoCreateManyCompanyInputEnvelope
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput> | AttendanceIntegrationDeviceCreateWithoutCompanyInput[] | AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput | AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendanceIntegrationDeviceCreateManyCompanyInputEnvelope
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutCompanyInput, AttendanceSyncLogUncheckedCreateWithoutCompanyInput> | AttendanceSyncLogCreateWithoutCompanyInput[] | AttendanceSyncLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutCompanyInput | AttendanceSyncLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendanceSyncLogCreateManyCompanyInputEnvelope
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutCompanyInput, AttendanceSyncErrorUncheckedCreateWithoutCompanyInput> | AttendanceSyncErrorCreateWithoutCompanyInput[] | AttendanceSyncErrorUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutCompanyInput | AttendanceSyncErrorCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendanceSyncErrorCreateManyCompanyInputEnvelope
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+  }
+
+  export type AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutCompanyInput, AttendancePunchLogUncheckedCreateWithoutCompanyInput> | AttendancePunchLogCreateWithoutCompanyInput[] | AttendancePunchLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutCompanyInput | AttendancePunchLogCreateOrConnectWithoutCompanyInput[]
+    createMany?: AttendancePunchLogCreateManyCompanyInputEnvelope
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -50479,6 +58343,76 @@ export namespace Prisma {
     deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
   }
 
+  export type PersonalTodoUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<PersonalTodoCreateWithoutCompanyInput, PersonalTodoUncheckedCreateWithoutCompanyInput> | PersonalTodoCreateWithoutCompanyInput[] | PersonalTodoUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutCompanyInput | PersonalTodoCreateOrConnectWithoutCompanyInput[]
+    upsert?: PersonalTodoUpsertWithWhereUniqueWithoutCompanyInput | PersonalTodoUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: PersonalTodoCreateManyCompanyInputEnvelope
+    set?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    disconnect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    delete?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    update?: PersonalTodoUpdateWithWhereUniqueWithoutCompanyInput | PersonalTodoUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: PersonalTodoUpdateManyWithWhereWithoutCompanyInput | PersonalTodoUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: PersonalTodoScalarWhereInput | PersonalTodoScalarWhereInput[]
+  }
+
+  export type AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput> | AttendanceIntegrationDeviceCreateWithoutCompanyInput[] | AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput | AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendanceIntegrationDeviceUpsertWithWhereUniqueWithoutCompanyInput | AttendanceIntegrationDeviceUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendanceIntegrationDeviceCreateManyCompanyInputEnvelope
+    set?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    disconnect?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    delete?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    update?: AttendanceIntegrationDeviceUpdateWithWhereUniqueWithoutCompanyInput | AttendanceIntegrationDeviceUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendanceIntegrationDeviceUpdateManyWithWhereWithoutCompanyInput | AttendanceIntegrationDeviceUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendanceIntegrationDeviceScalarWhereInput | AttendanceIntegrationDeviceScalarWhereInput[]
+  }
+
+  export type AttendanceSyncLogUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutCompanyInput, AttendanceSyncLogUncheckedCreateWithoutCompanyInput> | AttendanceSyncLogCreateWithoutCompanyInput[] | AttendanceSyncLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutCompanyInput | AttendanceSyncLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendanceSyncLogUpsertWithWhereUniqueWithoutCompanyInput | AttendanceSyncLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendanceSyncLogCreateManyCompanyInputEnvelope
+    set?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    disconnect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    delete?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    update?: AttendanceSyncLogUpdateWithWhereUniqueWithoutCompanyInput | AttendanceSyncLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendanceSyncLogUpdateManyWithWhereWithoutCompanyInput | AttendanceSyncLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendanceSyncLogScalarWhereInput | AttendanceSyncLogScalarWhereInput[]
+  }
+
+  export type AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutCompanyInput, AttendanceSyncErrorUncheckedCreateWithoutCompanyInput> | AttendanceSyncErrorCreateWithoutCompanyInput[] | AttendanceSyncErrorUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutCompanyInput | AttendanceSyncErrorCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendanceSyncErrorUpsertWithWhereUniqueWithoutCompanyInput | AttendanceSyncErrorUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendanceSyncErrorCreateManyCompanyInputEnvelope
+    set?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    disconnect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    delete?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    update?: AttendanceSyncErrorUpdateWithWhereUniqueWithoutCompanyInput | AttendanceSyncErrorUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendanceSyncErrorUpdateManyWithWhereWithoutCompanyInput | AttendanceSyncErrorUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+  }
+
+  export type AttendancePunchLogUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutCompanyInput, AttendancePunchLogUncheckedCreateWithoutCompanyInput> | AttendancePunchLogCreateWithoutCompanyInput[] | AttendancePunchLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutCompanyInput | AttendancePunchLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendancePunchLogUpsertWithWhereUniqueWithoutCompanyInput | AttendancePunchLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendancePunchLogCreateManyCompanyInputEnvelope
+    set?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    disconnect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    delete?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    update?: AttendancePunchLogUpdateWithWhereUniqueWithoutCompanyInput | AttendancePunchLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutCompanyInput | AttendancePunchLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutCompanyNestedInput = {
     create?: XOR<UserCreateWithoutCompanyInput, UserUncheckedCreateWithoutCompanyInput> | UserCreateWithoutCompanyInput[] | UserUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: UserCreateOrConnectWithoutCompanyInput | UserCreateOrConnectWithoutCompanyInput[]
@@ -50829,6 +58763,76 @@ export namespace Prisma {
     deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
   }
 
+  export type PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<PersonalTodoCreateWithoutCompanyInput, PersonalTodoUncheckedCreateWithoutCompanyInput> | PersonalTodoCreateWithoutCompanyInput[] | PersonalTodoUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutCompanyInput | PersonalTodoCreateOrConnectWithoutCompanyInput[]
+    upsert?: PersonalTodoUpsertWithWhereUniqueWithoutCompanyInput | PersonalTodoUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: PersonalTodoCreateManyCompanyInputEnvelope
+    set?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    disconnect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    delete?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    update?: PersonalTodoUpdateWithWhereUniqueWithoutCompanyInput | PersonalTodoUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: PersonalTodoUpdateManyWithWhereWithoutCompanyInput | PersonalTodoUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: PersonalTodoScalarWhereInput | PersonalTodoScalarWhereInput[]
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput> | AttendanceIntegrationDeviceCreateWithoutCompanyInput[] | AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput | AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendanceIntegrationDeviceUpsertWithWhereUniqueWithoutCompanyInput | AttendanceIntegrationDeviceUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendanceIntegrationDeviceCreateManyCompanyInputEnvelope
+    set?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    disconnect?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    delete?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput | AttendanceIntegrationDeviceWhereUniqueInput[]
+    update?: AttendanceIntegrationDeviceUpdateWithWhereUniqueWithoutCompanyInput | AttendanceIntegrationDeviceUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendanceIntegrationDeviceUpdateManyWithWhereWithoutCompanyInput | AttendanceIntegrationDeviceUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendanceIntegrationDeviceScalarWhereInput | AttendanceIntegrationDeviceScalarWhereInput[]
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutCompanyInput, AttendanceSyncLogUncheckedCreateWithoutCompanyInput> | AttendanceSyncLogCreateWithoutCompanyInput[] | AttendanceSyncLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutCompanyInput | AttendanceSyncLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendanceSyncLogUpsertWithWhereUniqueWithoutCompanyInput | AttendanceSyncLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendanceSyncLogCreateManyCompanyInputEnvelope
+    set?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    disconnect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    delete?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    update?: AttendanceSyncLogUpdateWithWhereUniqueWithoutCompanyInput | AttendanceSyncLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendanceSyncLogUpdateManyWithWhereWithoutCompanyInput | AttendanceSyncLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendanceSyncLogScalarWhereInput | AttendanceSyncLogScalarWhereInput[]
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutCompanyInput, AttendanceSyncErrorUncheckedCreateWithoutCompanyInput> | AttendanceSyncErrorCreateWithoutCompanyInput[] | AttendanceSyncErrorUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutCompanyInput | AttendanceSyncErrorCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendanceSyncErrorUpsertWithWhereUniqueWithoutCompanyInput | AttendanceSyncErrorUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendanceSyncErrorCreateManyCompanyInputEnvelope
+    set?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    disconnect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    delete?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    update?: AttendanceSyncErrorUpdateWithWhereUniqueWithoutCompanyInput | AttendanceSyncErrorUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendanceSyncErrorUpdateManyWithWhereWithoutCompanyInput | AttendanceSyncErrorUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+  }
+
+  export type AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutCompanyInput, AttendancePunchLogUncheckedCreateWithoutCompanyInput> | AttendancePunchLogCreateWithoutCompanyInput[] | AttendancePunchLogUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutCompanyInput | AttendancePunchLogCreateOrConnectWithoutCompanyInput[]
+    upsert?: AttendancePunchLogUpsertWithWhereUniqueWithoutCompanyInput | AttendancePunchLogUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: AttendancePunchLogCreateManyCompanyInputEnvelope
+    set?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    disconnect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    delete?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    update?: AttendancePunchLogUpdateWithWhereUniqueWithoutCompanyInput | AttendancePunchLogUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutCompanyInput | AttendancePunchLogUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+  }
+
   export type UserCreateNestedManyWithoutRoleInput = {
     create?: XOR<UserCreateWithoutRoleInput, UserUncheckedCreateWithoutRoleInput> | UserCreateWithoutRoleInput[] | UserUncheckedCreateWithoutRoleInput[]
     connectOrCreate?: UserCreateOrConnectWithoutRoleInput | UserCreateOrConnectWithoutRoleInput[]
@@ -50910,6 +58914,13 @@ export namespace Prisma {
     connect?: UserPreferenceWhereUniqueInput
   }
 
+  export type PersonalTodoCreateNestedManyWithoutUserInput = {
+    create?: XOR<PersonalTodoCreateWithoutUserInput, PersonalTodoUncheckedCreateWithoutUserInput> | PersonalTodoCreateWithoutUserInput[] | PersonalTodoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutUserInput | PersonalTodoCreateOrConnectWithoutUserInput[]
+    createMany?: PersonalTodoCreateManyUserInputEnvelope
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -50927,6 +58938,13 @@ export namespace Prisma {
     create?: XOR<UserPreferenceCreateWithoutUserInput, UserPreferenceUncheckedCreateWithoutUserInput>
     connectOrCreate?: UserPreferenceCreateOrConnectWithoutUserInput
     connect?: UserPreferenceWhereUniqueInput
+  }
+
+  export type PersonalTodoUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<PersonalTodoCreateWithoutUserInput, PersonalTodoUncheckedCreateWithoutUserInput> | PersonalTodoCreateWithoutUserInput[] | PersonalTodoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutUserInput | PersonalTodoCreateOrConnectWithoutUserInput[]
+    createMany?: PersonalTodoCreateManyUserInputEnvelope
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -50983,6 +59001,20 @@ export namespace Prisma {
     update?: XOR<XOR<UserPreferenceUpdateToOneWithWhereWithoutUserInput, UserPreferenceUpdateWithoutUserInput>, UserPreferenceUncheckedUpdateWithoutUserInput>
   }
 
+  export type PersonalTodoUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PersonalTodoCreateWithoutUserInput, PersonalTodoUncheckedCreateWithoutUserInput> | PersonalTodoCreateWithoutUserInput[] | PersonalTodoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutUserInput | PersonalTodoCreateOrConnectWithoutUserInput[]
+    upsert?: PersonalTodoUpsertWithWhereUniqueWithoutUserInput | PersonalTodoUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PersonalTodoCreateManyUserInputEnvelope
+    set?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    disconnect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    delete?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    update?: PersonalTodoUpdateWithWhereUniqueWithoutUserInput | PersonalTodoUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PersonalTodoUpdateManyWithWhereWithoutUserInput | PersonalTodoUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PersonalTodoScalarWhereInput | PersonalTodoScalarWhereInput[]
+  }
+
   export type EmployeeUncheckedUpdateOneWithoutUserNestedInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -51015,6 +59047,20 @@ export namespace Prisma {
     delete?: UserPreferenceWhereInput | boolean
     connect?: UserPreferenceWhereUniqueInput
     update?: XOR<XOR<UserPreferenceUpdateToOneWithWhereWithoutUserInput, UserPreferenceUpdateWithoutUserInput>, UserPreferenceUncheckedUpdateWithoutUserInput>
+  }
+
+  export type PersonalTodoUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PersonalTodoCreateWithoutUserInput, PersonalTodoUncheckedCreateWithoutUserInput> | PersonalTodoCreateWithoutUserInput[] | PersonalTodoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonalTodoCreateOrConnectWithoutUserInput | PersonalTodoCreateOrConnectWithoutUserInput[]
+    upsert?: PersonalTodoUpsertWithWhereUniqueWithoutUserInput | PersonalTodoUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PersonalTodoCreateManyUserInputEnvelope
+    set?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    disconnect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    delete?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    connect?: PersonalTodoWhereUniqueInput | PersonalTodoWhereUniqueInput[]
+    update?: PersonalTodoUpdateWithWhereUniqueWithoutUserInput | PersonalTodoUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PersonalTodoUpdateManyWithWhereWithoutUserInput | PersonalTodoUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PersonalTodoScalarWhereInput | PersonalTodoScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutDepartmentsInput = {
@@ -51253,6 +59299,13 @@ export namespace Prisma {
     connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
   }
 
+  export type AttendancePunchLogCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutEmployeeInput, AttendancePunchLogUncheckedCreateWithoutEmployeeInput> | AttendancePunchLogCreateWithoutEmployeeInput[] | AttendancePunchLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutEmployeeInput | AttendancePunchLogCreateOrConnectWithoutEmployeeInput[]
+    createMany?: AttendancePunchLogCreateManyEmployeeInputEnvelope
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+  }
+
   export type AttendanceUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -51347,6 +59400,13 @@ export namespace Prisma {
     connectOrCreate?: EmployeeAchievementCreateOrConnectWithoutEmployeeInput | EmployeeAchievementCreateOrConnectWithoutEmployeeInput[]
     createMany?: EmployeeAchievementCreateManyEmployeeInputEnvelope
     connect?: EmployeeAchievementWhereUniqueInput | EmployeeAchievementWhereUniqueInput[]
+  }
+
+  export type AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutEmployeeInput, AttendancePunchLogUncheckedCreateWithoutEmployeeInput> | AttendancePunchLogCreateWithoutEmployeeInput[] | AttendancePunchLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutEmployeeInput | AttendancePunchLogCreateOrConnectWithoutEmployeeInput[]
+    createMany?: AttendancePunchLogCreateManyEmployeeInputEnvelope
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -51607,6 +59667,20 @@ export namespace Prisma {
     deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
   }
 
+  export type AttendancePunchLogUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutEmployeeInput, AttendancePunchLogUncheckedCreateWithoutEmployeeInput> | AttendancePunchLogCreateWithoutEmployeeInput[] | AttendancePunchLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutEmployeeInput | AttendancePunchLogCreateOrConnectWithoutEmployeeInput[]
+    upsert?: AttendancePunchLogUpsertWithWhereUniqueWithoutEmployeeInput | AttendancePunchLogUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: AttendancePunchLogCreateManyEmployeeInputEnvelope
+    set?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    disconnect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    delete?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    update?: AttendancePunchLogUpdateWithWhereUniqueWithoutEmployeeInput | AttendancePunchLogUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutEmployeeInput | AttendancePunchLogUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+  }
+
   export type AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<AttendanceCreateWithoutEmployeeInput, AttendanceUncheckedCreateWithoutEmployeeInput> | AttendanceCreateWithoutEmployeeInput[] | AttendanceUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: AttendanceCreateOrConnectWithoutEmployeeInput | AttendanceCreateOrConnectWithoutEmployeeInput[]
@@ -51793,6 +59867,20 @@ export namespace Prisma {
     update?: EmployeeAchievementUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeAchievementUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: EmployeeAchievementUpdateManyWithWhereWithoutEmployeeInput | EmployeeAchievementUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: EmployeeAchievementScalarWhereInput | EmployeeAchievementScalarWhereInput[]
+  }
+
+  export type AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutEmployeeInput, AttendancePunchLogUncheckedCreateWithoutEmployeeInput> | AttendancePunchLogCreateWithoutEmployeeInput[] | AttendancePunchLogUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutEmployeeInput | AttendancePunchLogCreateOrConnectWithoutEmployeeInput[]
+    upsert?: AttendancePunchLogUpsertWithWhereUniqueWithoutEmployeeInput | AttendancePunchLogUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: AttendancePunchLogCreateManyEmployeeInputEnvelope
+    set?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    disconnect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    delete?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    update?: AttendancePunchLogUpdateWithWhereUniqueWithoutEmployeeInput | AttendancePunchLogUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutEmployeeInput | AttendancePunchLogUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
   }
 
   export type CompanyCreateNestedOneWithoutAttendancesInput = {
@@ -52827,6 +60915,338 @@ export namespace Prisma {
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutAchievementsInput, EmployeeUpdateWithoutAchievementsInput>, EmployeeUncheckedUpdateWithoutAchievementsInput>
   }
 
+  export type CompanyCreateNestedOneWithoutPersonalTodosInput = {
+    create?: XOR<CompanyCreateWithoutPersonalTodosInput, CompanyUncheckedCreateWithoutPersonalTodosInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutPersonalTodosInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutPersonalTodosInput = {
+    create?: XOR<UserCreateWithoutPersonalTodosInput, UserUncheckedCreateWithoutPersonalTodosInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPersonalTodosInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutPersonalTodosNestedInput = {
+    create?: XOR<CompanyCreateWithoutPersonalTodosInput, CompanyUncheckedCreateWithoutPersonalTodosInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutPersonalTodosInput
+    upsert?: CompanyUpsertWithoutPersonalTodosInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutPersonalTodosInput, CompanyUpdateWithoutPersonalTodosInput>, CompanyUncheckedUpdateWithoutPersonalTodosInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutPersonalTodosNestedInput = {
+    create?: XOR<UserCreateWithoutPersonalTodosInput, UserUncheckedCreateWithoutPersonalTodosInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPersonalTodosInput
+    upsert?: UserUpsertWithoutPersonalTodosInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPersonalTodosInput, UserUpdateWithoutPersonalTodosInput>, UserUncheckedUpdateWithoutPersonalTodosInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutIntegrationDevicesInput = {
+    create?: XOR<CompanyCreateWithoutIntegrationDevicesInput, CompanyUncheckedCreateWithoutIntegrationDevicesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutIntegrationDevicesInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type AttendanceSyncLogCreateNestedManyWithoutIntegrationDeviceInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncLogCreateWithoutIntegrationDeviceInput[] | AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncLogCreateManyIntegrationDeviceInputEnvelope
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncErrorCreateNestedManyWithoutIntegrationDeviceInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncErrorCreateWithoutIntegrationDeviceInput[] | AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncErrorCreateManyIntegrationDeviceInputEnvelope
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+  }
+
+  export type AttendancePunchLogCreateNestedManyWithoutIntegrationDeviceInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendancePunchLogCreateWithoutIntegrationDeviceInput[] | AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput | AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    createMany?: AttendancePunchLogCreateManyIntegrationDeviceInputEnvelope
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncLogCreateWithoutIntegrationDeviceInput[] | AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncLogCreateManyIntegrationDeviceInputEnvelope
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncErrorUncheckedCreateNestedManyWithoutIntegrationDeviceInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncErrorCreateWithoutIntegrationDeviceInput[] | AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncErrorCreateManyIntegrationDeviceInputEnvelope
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+  }
+
+  export type AttendancePunchLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendancePunchLogCreateWithoutIntegrationDeviceInput[] | AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput | AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    createMany?: AttendancePunchLogCreateManyIntegrationDeviceInputEnvelope
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+  }
+
+  export type CompanyUpdateOneRequiredWithoutIntegrationDevicesNestedInput = {
+    create?: XOR<CompanyCreateWithoutIntegrationDevicesInput, CompanyUncheckedCreateWithoutIntegrationDevicesInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutIntegrationDevicesInput
+    upsert?: CompanyUpsertWithoutIntegrationDevicesInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutIntegrationDevicesInput, CompanyUpdateWithoutIntegrationDevicesInput>, CompanyUncheckedUpdateWithoutIntegrationDevicesInput>
+  }
+
+  export type AttendanceSyncLogUpdateManyWithoutIntegrationDeviceNestedInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncLogCreateWithoutIntegrationDeviceInput[] | AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    upsert?: AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncLogCreateManyIntegrationDeviceInputEnvelope
+    set?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    disconnect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    delete?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    update?: AttendanceSyncLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput[]
+    updateMany?: AttendanceSyncLogUpdateManyWithWhereWithoutIntegrationDeviceInput | AttendanceSyncLogUpdateManyWithWhereWithoutIntegrationDeviceInput[]
+    deleteMany?: AttendanceSyncLogScalarWhereInput | AttendanceSyncLogScalarWhereInput[]
+  }
+
+  export type AttendanceSyncErrorUpdateManyWithoutIntegrationDeviceNestedInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncErrorCreateWithoutIntegrationDeviceInput[] | AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput[]
+    upsert?: AttendanceSyncErrorUpsertWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncErrorUpsertWithWhereUniqueWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncErrorCreateManyIntegrationDeviceInputEnvelope
+    set?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    disconnect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    delete?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    update?: AttendanceSyncErrorUpdateWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncErrorUpdateWithWhereUniqueWithoutIntegrationDeviceInput[]
+    updateMany?: AttendanceSyncErrorUpdateManyWithWhereWithoutIntegrationDeviceInput | AttendanceSyncErrorUpdateManyWithWhereWithoutIntegrationDeviceInput[]
+    deleteMany?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+  }
+
+  export type AttendancePunchLogUpdateManyWithoutIntegrationDeviceNestedInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendancePunchLogCreateWithoutIntegrationDeviceInput[] | AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput | AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    upsert?: AttendancePunchLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput | AttendancePunchLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput[]
+    createMany?: AttendancePunchLogCreateManyIntegrationDeviceInputEnvelope
+    set?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    disconnect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    delete?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    update?: AttendancePunchLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput | AttendancePunchLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput[]
+    updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutIntegrationDeviceInput | AttendancePunchLogUpdateManyWithWhereWithoutIntegrationDeviceInput[]
+    deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncLogCreateWithoutIntegrationDeviceInput[] | AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    upsert?: AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncLogCreateManyIntegrationDeviceInputEnvelope
+    set?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    disconnect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    delete?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    connect?: AttendanceSyncLogWhereUniqueInput | AttendanceSyncLogWhereUniqueInput[]
+    update?: AttendanceSyncLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput[]
+    updateMany?: AttendanceSyncLogUpdateManyWithWhereWithoutIntegrationDeviceInput | AttendanceSyncLogUpdateManyWithWhereWithoutIntegrationDeviceInput[]
+    deleteMany?: AttendanceSyncLogScalarWhereInput | AttendanceSyncLogScalarWhereInput[]
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceNestedInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput> | AttendanceSyncErrorCreateWithoutIntegrationDeviceInput[] | AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput | AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput[]
+    upsert?: AttendanceSyncErrorUpsertWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncErrorUpsertWithWhereUniqueWithoutIntegrationDeviceInput[]
+    createMany?: AttendanceSyncErrorCreateManyIntegrationDeviceInputEnvelope
+    set?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    disconnect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    delete?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    update?: AttendanceSyncErrorUpdateWithWhereUniqueWithoutIntegrationDeviceInput | AttendanceSyncErrorUpdateWithWhereUniqueWithoutIntegrationDeviceInput[]
+    updateMany?: AttendanceSyncErrorUpdateManyWithWhereWithoutIntegrationDeviceInput | AttendanceSyncErrorUpdateManyWithWhereWithoutIntegrationDeviceInput[]
+    deleteMany?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+  }
+
+  export type AttendancePunchLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput = {
+    create?: XOR<AttendancePunchLogCreateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput> | AttendancePunchLogCreateWithoutIntegrationDeviceInput[] | AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput[]
+    connectOrCreate?: AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput | AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput[]
+    upsert?: AttendancePunchLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput | AttendancePunchLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput[]
+    createMany?: AttendancePunchLogCreateManyIntegrationDeviceInputEnvelope
+    set?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    disconnect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    delete?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    connect?: AttendancePunchLogWhereUniqueInput | AttendancePunchLogWhereUniqueInput[]
+    update?: AttendancePunchLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput | AttendancePunchLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput[]
+    updateMany?: AttendancePunchLogUpdateManyWithWhereWithoutIntegrationDeviceInput | AttendancePunchLogUpdateManyWithWhereWithoutIntegrationDeviceInput[]
+    deleteMany?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutSyncLogsInput = {
+    create?: XOR<CompanyCreateWithoutSyncLogsInput, CompanyUncheckedCreateWithoutSyncLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSyncLogsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateNestedOneWithoutSyncLogsInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutSyncLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncLogsInput>
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutSyncLogsInput
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput
+  }
+
+  export type AttendanceSyncErrorCreateNestedManyWithoutSyncLogInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutSyncLogInput, AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput> | AttendanceSyncErrorCreateWithoutSyncLogInput[] | AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput | AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput[]
+    createMany?: AttendanceSyncErrorCreateManySyncLogInputEnvelope
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+  }
+
+  export type AttendanceSyncErrorUncheckedCreateNestedManyWithoutSyncLogInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutSyncLogInput, AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput> | AttendanceSyncErrorCreateWithoutSyncLogInput[] | AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput | AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput[]
+    createMany?: AttendanceSyncErrorCreateManySyncLogInputEnvelope
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+  }
+
+  export type CompanyUpdateOneRequiredWithoutSyncLogsNestedInput = {
+    create?: XOR<CompanyCreateWithoutSyncLogsInput, CompanyUncheckedCreateWithoutSyncLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSyncLogsInput
+    upsert?: CompanyUpsertWithoutSyncLogsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutSyncLogsInput, CompanyUpdateWithoutSyncLogsInput>, CompanyUncheckedUpdateWithoutSyncLogsInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateOneWithoutSyncLogsNestedInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutSyncLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncLogsInput>
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutSyncLogsInput
+    upsert?: AttendanceIntegrationDeviceUpsertWithoutSyncLogsInput
+    disconnect?: AttendanceIntegrationDeviceWhereInput | boolean
+    delete?: AttendanceIntegrationDeviceWhereInput | boolean
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput
+    update?: XOR<XOR<AttendanceIntegrationDeviceUpdateToOneWithWhereWithoutSyncLogsInput, AttendanceIntegrationDeviceUpdateWithoutSyncLogsInput>, AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncLogsInput>
+  }
+
+  export type AttendanceSyncErrorUpdateManyWithoutSyncLogNestedInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutSyncLogInput, AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput> | AttendanceSyncErrorCreateWithoutSyncLogInput[] | AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput | AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput[]
+    upsert?: AttendanceSyncErrorUpsertWithWhereUniqueWithoutSyncLogInput | AttendanceSyncErrorUpsertWithWhereUniqueWithoutSyncLogInput[]
+    createMany?: AttendanceSyncErrorCreateManySyncLogInputEnvelope
+    set?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    disconnect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    delete?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    update?: AttendanceSyncErrorUpdateWithWhereUniqueWithoutSyncLogInput | AttendanceSyncErrorUpdateWithWhereUniqueWithoutSyncLogInput[]
+    updateMany?: AttendanceSyncErrorUpdateManyWithWhereWithoutSyncLogInput | AttendanceSyncErrorUpdateManyWithWhereWithoutSyncLogInput[]
+    deleteMany?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateManyWithoutSyncLogNestedInput = {
+    create?: XOR<AttendanceSyncErrorCreateWithoutSyncLogInput, AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput> | AttendanceSyncErrorCreateWithoutSyncLogInput[] | AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput[]
+    connectOrCreate?: AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput | AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput[]
+    upsert?: AttendanceSyncErrorUpsertWithWhereUniqueWithoutSyncLogInput | AttendanceSyncErrorUpsertWithWhereUniqueWithoutSyncLogInput[]
+    createMany?: AttendanceSyncErrorCreateManySyncLogInputEnvelope
+    set?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    disconnect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    delete?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    connect?: AttendanceSyncErrorWhereUniqueInput | AttendanceSyncErrorWhereUniqueInput[]
+    update?: AttendanceSyncErrorUpdateWithWhereUniqueWithoutSyncLogInput | AttendanceSyncErrorUpdateWithWhereUniqueWithoutSyncLogInput[]
+    updateMany?: AttendanceSyncErrorUpdateManyWithWhereWithoutSyncLogInput | AttendanceSyncErrorUpdateManyWithWhereWithoutSyncLogInput[]
+    deleteMany?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutSyncErrorsInput = {
+    create?: XOR<CompanyCreateWithoutSyncErrorsInput, CompanyUncheckedCreateWithoutSyncErrorsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSyncErrorsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateNestedOneWithoutSyncErrorsInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutSyncErrorsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncErrorsInput>
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutSyncErrorsInput
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput
+  }
+
+  export type AttendanceSyncLogCreateNestedOneWithoutSyncErrorsInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutSyncErrorsInput, AttendanceSyncLogUncheckedCreateWithoutSyncErrorsInput>
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutSyncErrorsInput
+    connect?: AttendanceSyncLogWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutSyncErrorsNestedInput = {
+    create?: XOR<CompanyCreateWithoutSyncErrorsInput, CompanyUncheckedCreateWithoutSyncErrorsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSyncErrorsInput
+    upsert?: CompanyUpsertWithoutSyncErrorsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutSyncErrorsInput, CompanyUpdateWithoutSyncErrorsInput>, CompanyUncheckedUpdateWithoutSyncErrorsInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateOneWithoutSyncErrorsNestedInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutSyncErrorsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncErrorsInput>
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutSyncErrorsInput
+    upsert?: AttendanceIntegrationDeviceUpsertWithoutSyncErrorsInput
+    disconnect?: AttendanceIntegrationDeviceWhereInput | boolean
+    delete?: AttendanceIntegrationDeviceWhereInput | boolean
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput
+    update?: XOR<XOR<AttendanceIntegrationDeviceUpdateToOneWithWhereWithoutSyncErrorsInput, AttendanceIntegrationDeviceUpdateWithoutSyncErrorsInput>, AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncErrorsInput>
+  }
+
+  export type AttendanceSyncLogUpdateOneWithoutSyncErrorsNestedInput = {
+    create?: XOR<AttendanceSyncLogCreateWithoutSyncErrorsInput, AttendanceSyncLogUncheckedCreateWithoutSyncErrorsInput>
+    connectOrCreate?: AttendanceSyncLogCreateOrConnectWithoutSyncErrorsInput
+    upsert?: AttendanceSyncLogUpsertWithoutSyncErrorsInput
+    disconnect?: AttendanceSyncLogWhereInput | boolean
+    delete?: AttendanceSyncLogWhereInput | boolean
+    connect?: AttendanceSyncLogWhereUniqueInput
+    update?: XOR<XOR<AttendanceSyncLogUpdateToOneWithWhereWithoutSyncErrorsInput, AttendanceSyncLogUpdateWithoutSyncErrorsInput>, AttendanceSyncLogUncheckedUpdateWithoutSyncErrorsInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutPunchLogsInput = {
+    create?: XOR<CompanyCreateWithoutPunchLogsInput, CompanyUncheckedCreateWithoutPunchLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutPunchLogsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutPunchLogsInput = {
+    create?: XOR<EmployeeCreateWithoutPunchLogsInput, EmployeeUncheckedCreateWithoutPunchLogsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutPunchLogsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateNestedOneWithoutPunchLogsInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutPunchLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutPunchLogsInput>
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutPunchLogsInput
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutPunchLogsNestedInput = {
+    create?: XOR<CompanyCreateWithoutPunchLogsInput, CompanyUncheckedCreateWithoutPunchLogsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutPunchLogsInput
+    upsert?: CompanyUpsertWithoutPunchLogsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutPunchLogsInput, CompanyUpdateWithoutPunchLogsInput>, CompanyUncheckedUpdateWithoutPunchLogsInput>
+  }
+
+  export type EmployeeUpdateOneWithoutPunchLogsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutPunchLogsInput, EmployeeUncheckedCreateWithoutPunchLogsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutPunchLogsInput
+    upsert?: EmployeeUpsertWithoutPunchLogsInput
+    disconnect?: EmployeeWhereInput | boolean
+    delete?: EmployeeWhereInput | boolean
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutPunchLogsInput, EmployeeUpdateWithoutPunchLogsInput>, EmployeeUncheckedUpdateWithoutPunchLogsInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateOneWithoutPunchLogsNestedInput = {
+    create?: XOR<AttendanceIntegrationDeviceCreateWithoutPunchLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutPunchLogsInput>
+    connectOrCreate?: AttendanceIntegrationDeviceCreateOrConnectWithoutPunchLogsInput
+    upsert?: AttendanceIntegrationDeviceUpsertWithoutPunchLogsInput
+    disconnect?: AttendanceIntegrationDeviceWhereInput | boolean
+    delete?: AttendanceIntegrationDeviceWhereInput | boolean
+    connect?: AttendanceIntegrationDeviceWhereUniqueInput
+    update?: XOR<XOR<AttendanceIntegrationDeviceUpdateToOneWithWhereWithoutPunchLogsInput, AttendanceIntegrationDeviceUpdateWithoutPunchLogsInput>, AttendanceIntegrationDeviceUncheckedUpdateWithoutPunchLogsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -53120,6 +61540,7 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCompanyInput = {
@@ -53138,6 +61559,7 @@ export namespace Prisma {
     employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCompanyInput = {
@@ -53196,6 +61618,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutCompanyInput = {
@@ -53244,6 +61667,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutCompanyInput = {
@@ -54302,6 +62726,242 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PersonalTodoCreateWithoutCompanyInput = {
+    id?: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutPersonalTodosInput
+  }
+
+  export type PersonalTodoUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    userId: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PersonalTodoCreateOrConnectWithoutCompanyInput = {
+    where: PersonalTodoWhereUniqueInput
+    create: XOR<PersonalTodoCreateWithoutCompanyInput, PersonalTodoUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type PersonalTodoCreateManyCompanyInputEnvelope = {
+    data: PersonalTodoCreateManyCompanyInput | PersonalTodoCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AttendanceIntegrationDeviceCreateWithoutCompanyInput = {
+    id?: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutIntegrationDeviceInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateOrConnectWithoutCompanyInput = {
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendanceIntegrationDeviceCreateManyCompanyInputEnvelope = {
+    data: AttendanceIntegrationDeviceCreateManyCompanyInput | AttendanceIntegrationDeviceCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AttendanceSyncLogCreateWithoutCompanyInput = {
+    id?: string
+    deviceId: string
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutSyncLogsInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutSyncLogInput
+  }
+
+  export type AttendanceSyncLogUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutSyncLogInput
+  }
+
+  export type AttendanceSyncLogCreateOrConnectWithoutCompanyInput = {
+    where: AttendanceSyncLogWhereUniqueInput
+    create: XOR<AttendanceSyncLogCreateWithoutCompanyInput, AttendanceSyncLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncLogCreateManyCompanyInputEnvelope = {
+    data: AttendanceSyncLogCreateManyCompanyInput | AttendanceSyncLogCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AttendanceSyncErrorCreateWithoutCompanyInput = {
+    id?: string
+    deviceId: string
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutSyncErrorsInput
+    syncLog?: AttendanceSyncLogCreateNestedOneWithoutSyncErrorsInput
+  }
+
+  export type AttendanceSyncErrorUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    syncLogId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendanceSyncErrorCreateOrConnectWithoutCompanyInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    create: XOR<AttendanceSyncErrorCreateWithoutCompanyInput, AttendanceSyncErrorUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncErrorCreateManyCompanyInputEnvelope = {
+    data: AttendanceSyncErrorCreateManyCompanyInput | AttendanceSyncErrorCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AttendancePunchLogCreateWithoutCompanyInput = {
+    id?: string
+    employeeCode: string
+    deviceId: string
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+    employee?: EmployeeCreateNestedOneWithoutPunchLogsInput
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutPunchLogsInput
+  }
+
+  export type AttendancePunchLogUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId?: string | null
+    employeeCode: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendancePunchLogCreateOrConnectWithoutCompanyInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    create: XOR<AttendancePunchLogCreateWithoutCompanyInput, AttendancePunchLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendancePunchLogCreateManyCompanyInputEnvelope = {
+    data: AttendancePunchLogCreateManyCompanyInput | AttendancePunchLogCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutCompanyInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutCompanyInput, UserUncheckedUpdateWithoutCompanyInput>
@@ -55248,6 +63908,195 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"EmployeeAchievement"> | Date | string
   }
 
+  export type PersonalTodoUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: PersonalTodoWhereUniqueInput
+    update: XOR<PersonalTodoUpdateWithoutCompanyInput, PersonalTodoUncheckedUpdateWithoutCompanyInput>
+    create: XOR<PersonalTodoCreateWithoutCompanyInput, PersonalTodoUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type PersonalTodoUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: PersonalTodoWhereUniqueInput
+    data: XOR<PersonalTodoUpdateWithoutCompanyInput, PersonalTodoUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type PersonalTodoUpdateManyWithWhereWithoutCompanyInput = {
+    where: PersonalTodoScalarWhereInput
+    data: XOR<PersonalTodoUpdateManyMutationInput, PersonalTodoUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type PersonalTodoScalarWhereInput = {
+    AND?: PersonalTodoScalarWhereInput | PersonalTodoScalarWhereInput[]
+    OR?: PersonalTodoScalarWhereInput[]
+    NOT?: PersonalTodoScalarWhereInput | PersonalTodoScalarWhereInput[]
+    id?: StringFilter<"PersonalTodo"> | string
+    companyId?: StringFilter<"PersonalTodo"> | string
+    userId?: StringFilter<"PersonalTodo"> | string
+    title?: StringFilter<"PersonalTodo"> | string
+    description?: StringNullableFilter<"PersonalTodo"> | string | null
+    category?: StringFilter<"PersonalTodo"> | string
+    priority?: StringFilter<"PersonalTodo"> | string
+    dueDate?: DateTimeNullableFilter<"PersonalTodo"> | Date | string | null
+    dueTime?: StringNullableFilter<"PersonalTodo"> | string | null
+    completed?: BoolFilter<"PersonalTodo"> | boolean
+    completedAt?: DateTimeNullableFilter<"PersonalTodo"> | Date | string | null
+    order?: IntFilter<"PersonalTodo"> | number
+    createdAt?: DateTimeFilter<"PersonalTodo"> | Date | string
+    updatedAt?: DateTimeFilter<"PersonalTodo"> | Date | string
+  }
+
+  export type AttendanceIntegrationDeviceUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+    update: XOR<AttendanceIntegrationDeviceUpdateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutCompanyInput>
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+    data: XOR<AttendanceIntegrationDeviceUpdateWithoutCompanyInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateManyWithWhereWithoutCompanyInput = {
+    where: AttendanceIntegrationDeviceScalarWhereInput
+    data: XOR<AttendanceIntegrationDeviceUpdateManyMutationInput, AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type AttendanceIntegrationDeviceScalarWhereInput = {
+    AND?: AttendanceIntegrationDeviceScalarWhereInput | AttendanceIntegrationDeviceScalarWhereInput[]
+    OR?: AttendanceIntegrationDeviceScalarWhereInput[]
+    NOT?: AttendanceIntegrationDeviceScalarWhereInput | AttendanceIntegrationDeviceScalarWhereInput[]
+    id?: StringFilter<"AttendanceIntegrationDevice"> | string
+    companyId?: StringFilter<"AttendanceIntegrationDevice"> | string
+    deviceId?: StringFilter<"AttendanceIntegrationDevice"> | string
+    deviceName?: StringFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyHash?: StringFilter<"AttendanceIntegrationDevice"> | string
+    apiKeyPrefix?: StringFilter<"AttendanceIntegrationDevice"> | string
+    status?: StringFilter<"AttendanceIntegrationDevice"> | string
+    agentVersion?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    hostname?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    osInfo?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    ipAddress?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    lastSeenAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    lastSuccessfulSyncAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    recordsSynced?: IntFilter<"AttendanceIntegrationDevice"> | number
+    pendingRecords?: IntFilter<"AttendanceIntegrationDevice"> | number
+    lastError?: StringNullableFilter<"AttendanceIntegrationDevice"> | string | null
+    syncRequested?: BoolFilter<"AttendanceIntegrationDevice"> | boolean
+    syncRequestedAt?: DateTimeNullableFilter<"AttendanceIntegrationDevice"> | Date | string | null
+    createdAt?: DateTimeFilter<"AttendanceIntegrationDevice"> | Date | string
+    updatedAt?: DateTimeFilter<"AttendanceIntegrationDevice"> | Date | string
+  }
+
+  export type AttendanceSyncLogUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: AttendanceSyncLogWhereUniqueInput
+    update: XOR<AttendanceSyncLogUpdateWithoutCompanyInput, AttendanceSyncLogUncheckedUpdateWithoutCompanyInput>
+    create: XOR<AttendanceSyncLogCreateWithoutCompanyInput, AttendanceSyncLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncLogUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: AttendanceSyncLogWhereUniqueInput
+    data: XOR<AttendanceSyncLogUpdateWithoutCompanyInput, AttendanceSyncLogUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncLogUpdateManyWithWhereWithoutCompanyInput = {
+    where: AttendanceSyncLogScalarWhereInput
+    data: XOR<AttendanceSyncLogUpdateManyMutationInput, AttendanceSyncLogUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncLogScalarWhereInput = {
+    AND?: AttendanceSyncLogScalarWhereInput | AttendanceSyncLogScalarWhereInput[]
+    OR?: AttendanceSyncLogScalarWhereInput[]
+    NOT?: AttendanceSyncLogScalarWhereInput | AttendanceSyncLogScalarWhereInput[]
+    id?: StringFilter<"AttendanceSyncLog"> | string
+    companyId?: StringFilter<"AttendanceSyncLog"> | string
+    deviceId?: StringFilter<"AttendanceSyncLog"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    requestId?: StringFilter<"AttendanceSyncLog"> | string
+    startedAt?: DateTimeFilter<"AttendanceSyncLog"> | Date | string
+    completedAt?: DateTimeNullableFilter<"AttendanceSyncLog"> | Date | string | null
+    recordsReceived?: IntFilter<"AttendanceSyncLog"> | number
+    recordsInserted?: IntFilter<"AttendanceSyncLog"> | number
+    recordsDuplicate?: IntFilter<"AttendanceSyncLog"> | number
+    recordsRejected?: IntFilter<"AttendanceSyncLog"> | number
+    errorCount?: IntFilter<"AttendanceSyncLog"> | number
+    status?: StringFilter<"AttendanceSyncLog"> | string
+    errorMessage?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    cursorBefore?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    cursorAfter?: StringNullableFilter<"AttendanceSyncLog"> | string | null
+    createdAt?: DateTimeFilter<"AttendanceSyncLog"> | Date | string
+  }
+
+  export type AttendanceSyncErrorUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    update: XOR<AttendanceSyncErrorUpdateWithoutCompanyInput, AttendanceSyncErrorUncheckedUpdateWithoutCompanyInput>
+    create: XOR<AttendanceSyncErrorCreateWithoutCompanyInput, AttendanceSyncErrorUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncErrorUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    data: XOR<AttendanceSyncErrorUpdateWithoutCompanyInput, AttendanceSyncErrorUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncErrorUpdateManyWithWhereWithoutCompanyInput = {
+    where: AttendanceSyncErrorScalarWhereInput
+    data: XOR<AttendanceSyncErrorUpdateManyMutationInput, AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type AttendanceSyncErrorScalarWhereInput = {
+    AND?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+    OR?: AttendanceSyncErrorScalarWhereInput[]
+    NOT?: AttendanceSyncErrorScalarWhereInput | AttendanceSyncErrorScalarWhereInput[]
+    id?: StringFilter<"AttendanceSyncError"> | string
+    companyId?: StringFilter<"AttendanceSyncError"> | string
+    deviceId?: StringFilter<"AttendanceSyncError"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    syncLogId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    sourceRecordId?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    employeeCode?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    errorCode?: StringFilter<"AttendanceSyncError"> | string
+    errorMessage?: StringFilter<"AttendanceSyncError"> | string
+    rawData?: StringNullableFilter<"AttendanceSyncError"> | string | null
+    receivedAt?: DateTimeFilter<"AttendanceSyncError"> | Date | string
+    resolved?: BoolFilter<"AttendanceSyncError"> | boolean
+    resolvedAt?: DateTimeNullableFilter<"AttendanceSyncError"> | Date | string | null
+    resolvedNotes?: StringNullableFilter<"AttendanceSyncError"> | string | null
+  }
+
+  export type AttendancePunchLogUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    update: XOR<AttendancePunchLogUpdateWithoutCompanyInput, AttendancePunchLogUncheckedUpdateWithoutCompanyInput>
+    create: XOR<AttendancePunchLogCreateWithoutCompanyInput, AttendancePunchLogUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type AttendancePunchLogUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    data: XOR<AttendancePunchLogUpdateWithoutCompanyInput, AttendancePunchLogUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type AttendancePunchLogUpdateManyWithWhereWithoutCompanyInput = {
+    where: AttendancePunchLogScalarWhereInput
+    data: XOR<AttendancePunchLogUpdateManyMutationInput, AttendancePunchLogUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type AttendancePunchLogScalarWhereInput = {
+    AND?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+    OR?: AttendancePunchLogScalarWhereInput[]
+    NOT?: AttendancePunchLogScalarWhereInput | AttendancePunchLogScalarWhereInput[]
+    id?: StringFilter<"AttendancePunchLog"> | string
+    companyId?: StringFilter<"AttendancePunchLog"> | string
+    employeeId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    employeeCode?: StringFilter<"AttendancePunchLog"> | string
+    deviceId?: StringFilter<"AttendancePunchLog"> | string
+    integrationDeviceId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    sourceRecordId?: StringFilter<"AttendancePunchLog"> | string
+    punchDateTime?: DateTimeFilter<"AttendancePunchLog"> | Date | string
+    direction?: StringFilter<"AttendancePunchLog"> | string
+    deviceSerialNumber?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    deviceIpAddress?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    rawPayload?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    attendanceId?: StringNullableFilter<"AttendancePunchLog"> | string | null
+    createdAt?: DateTimeFilter<"AttendancePunchLog"> | Date | string
+  }
+
   export type UserCreateWithoutRoleInput = {
     id?: string
     name: string
@@ -55264,6 +64113,7 @@ export namespace Prisma {
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRoleInput = {
@@ -55282,6 +64132,7 @@ export namespace Prisma {
     employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRoleInput = {
@@ -55342,6 +64193,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -55376,6 +64232,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -55453,6 +64314,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -55501,6 +64363,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -55559,6 +64422,48 @@ export namespace Prisma {
     create: XOR<UserPreferenceCreateWithoutUserInput, UserPreferenceUncheckedCreateWithoutUserInput>
   }
 
+  export type PersonalTodoCreateWithoutUserInput = {
+    id?: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutPersonalTodosInput
+  }
+
+  export type PersonalTodoUncheckedCreateWithoutUserInput = {
+    id?: string
+    companyId: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PersonalTodoCreateOrConnectWithoutUserInput = {
+    where: PersonalTodoWhereUniqueInput
+    create: XOR<PersonalTodoCreateWithoutUserInput, PersonalTodoUncheckedCreateWithoutUserInput>
+  }
+
+  export type PersonalTodoCreateManyUserInputEnvelope = {
+    data: PersonalTodoCreateManyUserInput | PersonalTodoCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CompanyUpsertWithoutUsersInput = {
     update: XOR<CompanyUpdateWithoutUsersInput, CompanyUncheckedUpdateWithoutUsersInput>
     create: XOR<CompanyCreateWithoutUsersInput, CompanyUncheckedCreateWithoutUsersInput>
@@ -55602,6 +64507,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -55636,6 +64546,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type RoleUpsertWithoutUsersInput = {
@@ -55725,6 +64640,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -55773,6 +64689,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type AuditLogUpsertWithWhereUniqueWithoutUserInput = {
@@ -55818,6 +64735,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PersonalTodoUpsertWithWhereUniqueWithoutUserInput = {
+    where: PersonalTodoWhereUniqueInput
+    update: XOR<PersonalTodoUpdateWithoutUserInput, PersonalTodoUncheckedUpdateWithoutUserInput>
+    create: XOR<PersonalTodoCreateWithoutUserInput, PersonalTodoUncheckedCreateWithoutUserInput>
+  }
+
+  export type PersonalTodoUpdateWithWhereUniqueWithoutUserInput = {
+    where: PersonalTodoWhereUniqueInput
+    data: XOR<PersonalTodoUpdateWithoutUserInput, PersonalTodoUncheckedUpdateWithoutUserInput>
+  }
+
+  export type PersonalTodoUpdateManyWithWhereWithoutUserInput = {
+    where: PersonalTodoScalarWhereInput
+    data: XOR<PersonalTodoUpdateManyMutationInput, PersonalTodoUncheckedUpdateManyWithoutUserInput>
+  }
+
   export type CompanyCreateWithoutDepartmentsInput = {
     id?: string
     name: string
@@ -55850,6 +64783,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDepartmentsInput = {
@@ -55884,6 +64822,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDepartmentsInput = {
@@ -55937,6 +64880,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDepartmentRelInput = {
@@ -55985,6 +64929,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDepartmentRelInput = {
@@ -56076,6 +65021,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDepartmentsInput = {
@@ -56110,6 +65060,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutDepartmentRelInput = {
@@ -56176,6 +65131,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeesInput = {
@@ -56210,6 +65170,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeesInput = {
@@ -56233,6 +65198,7 @@ export namespace Prisma {
     role: RoleCreateNestedOneWithoutUsersInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
     preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -56251,6 +65217,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
     preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -56978,7 +65945,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -57080,7 +66046,6 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
-    marriageAnniversaryDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -57267,6 +66232,48 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AttendancePunchLogCreateWithoutEmployeeInput = {
+    id?: string
+    employeeCode: string
+    deviceId: string
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutPunchLogsInput
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutPunchLogsInput
+  }
+
+  export type AttendancePunchLogUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    employeeCode: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendancePunchLogCreateOrConnectWithoutEmployeeInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    create: XOR<AttendancePunchLogCreateWithoutEmployeeInput, AttendancePunchLogUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type AttendancePunchLogCreateManyEmployeeInputEnvelope = {
+    data: AttendancePunchLogCreateManyEmployeeInput | AttendancePunchLogCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CompanyUpsertWithoutEmployeesInput = {
     update: XOR<CompanyUpdateWithoutEmployeesInput, CompanyUncheckedUpdateWithoutEmployeesInput>
     create: XOR<CompanyCreateWithoutEmployeesInput, CompanyUncheckedCreateWithoutEmployeesInput>
@@ -57310,6 +66317,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeesInput = {
@@ -57344,6 +66356,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -57373,6 +66390,7 @@ export namespace Prisma {
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -57391,6 +66409,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type DepartmentUpsertWithoutEmployeesInput = {
@@ -57854,7 +66873,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -57956,7 +66974,6 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    marriageAnniversaryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -58078,6 +67095,22 @@ export namespace Prisma {
     data: XOR<EmployeeAchievementUpdateManyMutationInput, EmployeeAchievementUncheckedUpdateManyWithoutEmployeeInput>
   }
 
+  export type AttendancePunchLogUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    update: XOR<AttendancePunchLogUpdateWithoutEmployeeInput, AttendancePunchLogUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<AttendancePunchLogCreateWithoutEmployeeInput, AttendancePunchLogUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type AttendancePunchLogUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    data: XOR<AttendancePunchLogUpdateWithoutEmployeeInput, AttendancePunchLogUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type AttendancePunchLogUpdateManyWithWhereWithoutEmployeeInput = {
+    where: AttendancePunchLogScalarWhereInput
+    data: XOR<AttendancePunchLogUpdateManyMutationInput, AttendancePunchLogUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
   export type CompanyCreateWithoutAttendancesInput = {
     id?: string
     name: string
@@ -58110,6 +67143,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAttendancesInput = {
@@ -58144,6 +67182,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAttendancesInput = {
@@ -58197,6 +67240,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAttendancesInput = {
@@ -58245,6 +67289,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAttendancesInput = {
@@ -58295,6 +67340,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAttendancesInput = {
@@ -58329,6 +67379,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAttendancesInput = {
@@ -58388,6 +67443,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAttendancesInput = {
@@ -58436,6 +67492,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeaveBalancesInput = {
@@ -58470,6 +67527,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeaveBalancesInput = {
@@ -58504,6 +67566,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeaveBalancesInput = {
@@ -58557,6 +67624,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveBalancesInput = {
@@ -58605,6 +67673,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveBalancesInput = {
@@ -58655,6 +67724,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -58689,6 +67763,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveBalancesInput = {
@@ -58748,6 +67827,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveBalancesInput = {
@@ -58796,6 +67876,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLeavesInput = {
@@ -58830,6 +67911,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLeavesInput = {
@@ -58864,6 +67950,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLeavesInput = {
@@ -58917,6 +68008,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLeaveRequestsInput = {
@@ -58965,6 +68057,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLeaveRequestsInput = {
@@ -59015,6 +68108,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLeavesInput = {
@@ -59049,6 +68147,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLeaveRequestsInput = {
@@ -59108,6 +68211,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -59156,6 +68260,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutPayslipsInput = {
@@ -59190,6 +68295,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutPayslipsInput = {
@@ -59224,6 +68334,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutPayslipsInput = {
@@ -59277,6 +68392,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutPayslipsInput = {
@@ -59325,6 +68441,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutPayslipsInput = {
@@ -59401,6 +68518,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutPayslipsInput = {
@@ -59435,6 +68557,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutPayslipsInput = {
@@ -59494,6 +68621,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutPayslipsInput = {
@@ -59542,6 +68670,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutPayslipInput = {
@@ -59604,6 +68733,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutSalaryStructuresInput = {
@@ -59638,6 +68772,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutSalaryStructuresInput = {
@@ -59691,6 +68830,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutSalaryStructureInput = {
@@ -59739,6 +68879,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutSalaryStructureInput = {
@@ -59789,6 +68930,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutSalaryStructuresInput = {
@@ -59823,6 +68969,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutSalaryStructureInput = {
@@ -59882,6 +69033,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutSalaryStructureInput = {
@@ -59930,6 +69082,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLoansInput = {
@@ -59964,6 +69117,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLoansInput = {
@@ -59998,6 +69156,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLoansInput = {
@@ -60051,6 +69214,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLoansInput = {
@@ -60099,6 +69263,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLoansInput = {
@@ -60175,6 +69340,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLoansInput = {
@@ -60209,6 +69379,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLoansInput = {
@@ -60268,6 +69443,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLoansInput = {
@@ -60316,6 +69492,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type LoanRepaymentUpsertWithWhereUniqueWithoutLoanInput = {
@@ -60606,6 +69783,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutJobsInput = {
@@ -60640,6 +69822,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutJobsInput = {
@@ -60736,6 +69923,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutJobsInput = {
@@ -60770,6 +69962,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CandidateUpsertWithWhereUniqueWithoutJobOpeningInput = {
@@ -60820,6 +70017,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCandidatesInput = {
@@ -60854,6 +70056,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCandidatesInput = {
@@ -60939,6 +70146,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCandidatesInput = {
@@ -60973,6 +70185,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type JobOpeningUpsertWithoutCandidatesInput = {
@@ -61048,6 +70265,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutExpensesInput = {
@@ -61082,6 +70304,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutExpensesInput = {
@@ -61135,6 +70362,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutExpensesInput = {
@@ -61183,6 +70411,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutExpensesInput = {
@@ -61233,6 +70462,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutExpensesInput = {
@@ -61267,6 +70501,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutExpensesInput = {
@@ -61326,6 +70565,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutExpensesInput = {
@@ -61374,6 +70614,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutAssetsInput = {
@@ -61408,6 +70649,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAssetsInput = {
@@ -61442,6 +70688,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAssetsInput = {
@@ -61495,6 +70746,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssetsInput = {
@@ -61543,6 +70795,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssetsInput = {
@@ -61593,6 +70846,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAssetsInput = {
@@ -61627,6 +70885,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssetsInput = {
@@ -61686,6 +70949,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssetsInput = {
@@ -61734,6 +70998,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutTasksInput = {
@@ -61768,6 +71033,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutTasksInput = {
@@ -61802,6 +71072,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutTasksInput = {
@@ -61855,6 +71130,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAssignedTasksInput = {
@@ -61903,6 +71179,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAssignedTasksInput = {
@@ -61979,6 +71256,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutTasksInput = {
@@ -62013,6 +71295,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAssignedTasksInput = {
@@ -62072,6 +71359,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAssignedTasksInput = {
@@ -62120,6 +71408,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type SubtaskUpsertWithWhereUniqueWithoutTaskInput = {
@@ -62270,6 +71559,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutAuditLogsInput = {
@@ -62304,6 +71598,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutAuditLogsInput = {
@@ -62327,6 +71626,7 @@ export namespace Prisma {
     role: RoleCreateNestedOneWithoutUsersInput
     employee?: EmployeeCreateNestedOneWithoutUserInput
     preference?: UserPreferenceCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -62345,6 +71645,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
     preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -62395,6 +71696,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutAuditLogsInput = {
@@ -62429,6 +71735,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type UserUpsertWithoutAuditLogsInput = {
@@ -62458,6 +71769,7 @@ export namespace Prisma {
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -62476,6 +71788,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
     preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type CompanyCreateWithoutBranchesInput = {
@@ -62510,6 +71823,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutBranchesInput = {
@@ -62544,6 +71862,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutBranchesInput = {
@@ -62597,6 +71920,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutBranchRelInput = {
@@ -62645,6 +71969,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutBranchRelInput = {
@@ -62740,6 +72065,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutBranchesInput = {
@@ -62774,6 +72104,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutBranchRelInput = {
@@ -62840,6 +72175,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutWorkingSitesInput = {
@@ -62874,6 +72214,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutWorkingSitesInput = {
@@ -62927,6 +72272,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutWorkingSiteRelInput = {
@@ -62975,6 +72321,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutWorkingSiteRelInput = {
@@ -63030,6 +72377,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutWorkingSitesInput = {
@@ -63064,6 +72416,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutWorkingSiteRelInput = {
@@ -63114,6 +72471,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDesignationsInput = {
@@ -63148,6 +72510,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDesignationsInput = {
@@ -63236,6 +72603,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDesignationRelInput = {
@@ -63284,6 +72652,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDesignationRelInput = {
@@ -63339,6 +72708,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDesignationsInput = {
@@ -63373,6 +72747,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type DepartmentUpsertWithoutDesignationsInput = {
@@ -63464,6 +72843,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -63498,6 +72882,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -63551,6 +72940,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDocumentsInput = {
@@ -63599,6 +72989,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDocumentsInput = {
@@ -63649,6 +73040,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -63683,6 +73079,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDocumentsInput = {
@@ -63742,6 +73143,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDocumentsInput = {
@@ -63790,6 +73192,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutLifecycleEventsInput = {
@@ -63824,6 +73227,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutLifecycleEventsInput = {
@@ -63858,6 +73266,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutLifecycleEventsInput = {
@@ -63911,6 +73324,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutLifecycleEventsInput = {
@@ -63959,6 +73373,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutLifecycleEventsInput = {
@@ -64009,6 +73424,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -64043,6 +73463,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutLifecycleEventsInput = {
@@ -64102,6 +73527,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutLifecycleEventsInput = {
@@ -64150,6 +73576,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type UserCreateWithoutPreferenceInput = {
@@ -64168,6 +73595,7 @@ export namespace Prisma {
     role: RoleCreateNestedOneWithoutUsersInput
     employee?: EmployeeCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferenceInput = {
@@ -64186,6 +73614,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferenceInput = {
@@ -64220,6 +73649,7 @@ export namespace Prisma {
     role?: RoleUpdateOneRequiredWithoutUsersNestedInput
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferenceInput = {
@@ -64238,6 +73668,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type CompanyCreateWithoutShiftsInput = {
@@ -64272,6 +73703,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutShiftsInput = {
@@ -64306,6 +73742,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutShiftsInput = {
@@ -64359,6 +73800,7 @@ export namespace Prisma {
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutShiftRelInput = {
@@ -64407,6 +73849,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutShiftRelInput = {
@@ -64462,6 +73905,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutShiftsInput = {
@@ -64496,6 +73944,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithWhereUniqueWithoutShiftRelInput = {
@@ -64560,6 +74013,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutMasterInput = {
@@ -64608,6 +74062,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutMasterInput = {
@@ -64672,6 +74127,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutMasterInput = {
@@ -64720,6 +74176,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutHolidaysInput = {
@@ -64754,6 +74211,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutHolidaysInput = {
@@ -64788,6 +74250,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutHolidaysInput = {
@@ -64881,6 +74348,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutHolidaysInput = {
@@ -64915,6 +74387,11 @@ export namespace Prisma {
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type BranchUpsertWithoutHolidaysInput = {
@@ -64998,6 +74475,11 @@ export namespace Prisma {
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutDailyActivityReportsInput = {
@@ -65032,6 +74514,11 @@ export namespace Prisma {
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutDailyActivityReportsInput = {
@@ -65085,6 +74572,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDailyActivityReportsInput = {
@@ -65133,6 +74621,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDailyActivityReportsInput = {
@@ -65183,6 +74672,11 @@ export namespace Prisma {
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutDailyActivityReportsInput = {
@@ -65217,6 +74711,11 @@ export namespace Prisma {
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutDailyActivityReportsInput = {
@@ -65276,6 +74775,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDailyActivityReportsInput = {
@@ -65324,6 +74824,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type CompanyCreateWithoutCompanyEventsInput = {
@@ -65358,6 +74859,11 @@ export namespace Prisma {
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutCompanyEventsInput = {
@@ -65392,6 +74898,11 @@ export namespace Prisma {
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutCompanyEventsInput = {
@@ -65442,6 +74953,11 @@ export namespace Prisma {
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutCompanyEventsInput = {
@@ -65476,6 +74992,11 @@ export namespace Prisma {
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyCreateWithoutEmployeeAchievementsInput = {
@@ -65510,6 +75031,11 @@ export namespace Prisma {
     holidays?: HolidayCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyUncheckedCreateWithoutEmployeeAchievementsInput = {
@@ -65544,6 +75070,11 @@ export namespace Prisma {
     holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
     companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
   }
 
   export type CompanyCreateOrConnectWithoutEmployeeAchievementsInput = {
@@ -65597,6 +75128,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutAchievementsInput = {
@@ -65645,6 +75177,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutAchievementsInput = {
@@ -65695,6 +75228,11 @@ export namespace Prisma {
     holidays?: HolidayUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
   }
 
   export type CompanyUncheckedUpdateWithoutEmployeeAchievementsInput = {
@@ -65729,6 +75267,11 @@ export namespace Prisma {
     holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
     companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
   }
 
   export type EmployeeUpsertWithoutAchievementsInput = {
@@ -65788,6 +75331,7 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutAchievementsInput = {
@@ -65836,6 +75380,1855 @@ export namespace Prisma {
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutPersonalTodosInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutPersonalTodosInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutPersonalTodosInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutPersonalTodosInput, CompanyUncheckedCreateWithoutPersonalTodosInput>
+  }
+
+  export type UserCreateWithoutPersonalTodosInput = {
+    id?: string
+    name: string
+    email: string
+    password: string
+    phone?: string | null
+    avatar?: string | null
+    status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutUsersInput
+    role: RoleCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutPersonalTodosInput = {
+    id?: string
+    companyId: string
+    roleId: number
+    name: string
+    email: string
+    password: string
+    phone?: string | null
+    avatar?: string | null
+    status?: string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    preference?: UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutPersonalTodosInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPersonalTodosInput, UserUncheckedCreateWithoutPersonalTodosInput>
+  }
+
+  export type CompanyUpsertWithoutPersonalTodosInput = {
+    update: XOR<CompanyUpdateWithoutPersonalTodosInput, CompanyUncheckedUpdateWithoutPersonalTodosInput>
+    create: XOR<CompanyCreateWithoutPersonalTodosInput, CompanyUncheckedCreateWithoutPersonalTodosInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutPersonalTodosInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutPersonalTodosInput, CompanyUncheckedUpdateWithoutPersonalTodosInput>
+  }
+
+  export type CompanyUpdateWithoutPersonalTodosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutPersonalTodosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type UserUpsertWithoutPersonalTodosInput = {
+    update: XOR<UserUpdateWithoutPersonalTodosInput, UserUncheckedUpdateWithoutPersonalTodosInput>
+    create: XOR<UserCreateWithoutPersonalTodosInput, UserUncheckedCreateWithoutPersonalTodosInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutPersonalTodosInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutPersonalTodosInput, UserUncheckedUpdateWithoutPersonalTodosInput>
+  }
+
+  export type UserUpdateWithoutPersonalTodosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutUsersNestedInput
+    role?: RoleUpdateOneRequiredWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPersonalTodosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    roleId?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    customPermissions?: NullableJsonNullValueInput | InputJsonValue
+    lastLoginAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type CompanyCreateWithoutIntegrationDevicesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutIntegrationDevicesInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutIntegrationDevicesInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutIntegrationDevicesInput, CompanyUncheckedCreateWithoutIntegrationDevicesInput>
+  }
+
+  export type AttendanceSyncLogCreateWithoutIntegrationDeviceInput = {
+    id?: string
+    deviceId: string
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutSyncLogsInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutSyncLogInput
+  }
+
+  export type AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutSyncLogInput
+  }
+
+  export type AttendanceSyncLogCreateOrConnectWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncLogWhereUniqueInput
+    create: XOR<AttendanceSyncLogCreateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendanceSyncLogCreateManyIntegrationDeviceInputEnvelope = {
+    data: AttendanceSyncLogCreateManyIntegrationDeviceInput | AttendanceSyncLogCreateManyIntegrationDeviceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AttendanceSyncErrorCreateWithoutIntegrationDeviceInput = {
+    id?: string
+    deviceId: string
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+    company: CompanyCreateNestedOneWithoutSyncErrorsInput
+    syncLog?: AttendanceSyncLogCreateNestedOneWithoutSyncErrorsInput
+  }
+
+  export type AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    syncLogId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendanceSyncErrorCreateOrConnectWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    create: XOR<AttendanceSyncErrorCreateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendanceSyncErrorCreateManyIntegrationDeviceInputEnvelope = {
+    data: AttendanceSyncErrorCreateManyIntegrationDeviceInput | AttendanceSyncErrorCreateManyIntegrationDeviceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AttendancePunchLogCreateWithoutIntegrationDeviceInput = {
+    id?: string
+    employeeCode: string
+    deviceId: string
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutPunchLogsInput
+    employee?: EmployeeCreateNestedOneWithoutPunchLogsInput
+  }
+
+  export type AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput = {
+    id?: string
+    companyId: string
+    employeeId?: string | null
+    employeeCode: string
+    deviceId: string
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendancePunchLogCreateOrConnectWithoutIntegrationDeviceInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    create: XOR<AttendancePunchLogCreateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendancePunchLogCreateManyIntegrationDeviceInputEnvelope = {
+    data: AttendancePunchLogCreateManyIntegrationDeviceInput | AttendancePunchLogCreateManyIntegrationDeviceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompanyUpsertWithoutIntegrationDevicesInput = {
+    update: XOR<CompanyUpdateWithoutIntegrationDevicesInput, CompanyUncheckedUpdateWithoutIntegrationDevicesInput>
+    create: XOR<CompanyCreateWithoutIntegrationDevicesInput, CompanyUncheckedCreateWithoutIntegrationDevicesInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutIntegrationDevicesInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutIntegrationDevicesInput, CompanyUncheckedUpdateWithoutIntegrationDevicesInput>
+  }
+
+  export type CompanyUpdateWithoutIntegrationDevicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutIntegrationDevicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type AttendanceSyncLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncLogWhereUniqueInput
+    update: XOR<AttendanceSyncLogUpdateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedUpdateWithoutIntegrationDeviceInput>
+    create: XOR<AttendanceSyncLogCreateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedCreateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendanceSyncLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncLogWhereUniqueInput
+    data: XOR<AttendanceSyncLogUpdateWithoutIntegrationDeviceInput, AttendanceSyncLogUncheckedUpdateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendanceSyncLogUpdateManyWithWhereWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncLogScalarWhereInput
+    data: XOR<AttendanceSyncLogUpdateManyMutationInput, AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendanceSyncErrorUpsertWithWhereUniqueWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    update: XOR<AttendanceSyncErrorUpdateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedUpdateWithoutIntegrationDeviceInput>
+    create: XOR<AttendanceSyncErrorCreateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedCreateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendanceSyncErrorUpdateWithWhereUniqueWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    data: XOR<AttendanceSyncErrorUpdateWithoutIntegrationDeviceInput, AttendanceSyncErrorUncheckedUpdateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendanceSyncErrorUpdateManyWithWhereWithoutIntegrationDeviceInput = {
+    where: AttendanceSyncErrorScalarWhereInput
+    data: XOR<AttendanceSyncErrorUpdateManyMutationInput, AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendancePunchLogUpsertWithWhereUniqueWithoutIntegrationDeviceInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    update: XOR<AttendancePunchLogUpdateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedUpdateWithoutIntegrationDeviceInput>
+    create: XOR<AttendancePunchLogCreateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedCreateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendancePunchLogUpdateWithWhereUniqueWithoutIntegrationDeviceInput = {
+    where: AttendancePunchLogWhereUniqueInput
+    data: XOR<AttendancePunchLogUpdateWithoutIntegrationDeviceInput, AttendancePunchLogUncheckedUpdateWithoutIntegrationDeviceInput>
+  }
+
+  export type AttendancePunchLogUpdateManyWithWhereWithoutIntegrationDeviceInput = {
+    where: AttendancePunchLogScalarWhereInput
+    data: XOR<AttendancePunchLogUpdateManyMutationInput, AttendancePunchLogUncheckedUpdateManyWithoutIntegrationDeviceInput>
+  }
+
+  export type CompanyCreateWithoutSyncLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutSyncLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutSyncLogsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutSyncLogsInput, CompanyUncheckedCreateWithoutSyncLogsInput>
+  }
+
+  export type AttendanceIntegrationDeviceCreateWithoutSyncLogsInput = {
+    id?: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutIntegrationDevicesInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedCreateWithoutSyncLogsInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateOrConnectWithoutSyncLogsInput = {
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutSyncLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncLogsInput>
+  }
+
+  export type AttendanceSyncErrorCreateWithoutSyncLogInput = {
+    id?: string
+    deviceId: string
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+    company: CompanyCreateNestedOneWithoutSyncErrorsInput
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutSyncErrorsInput
+  }
+
+  export type AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendanceSyncErrorCreateOrConnectWithoutSyncLogInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    create: XOR<AttendanceSyncErrorCreateWithoutSyncLogInput, AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput>
+  }
+
+  export type AttendanceSyncErrorCreateManySyncLogInputEnvelope = {
+    data: AttendanceSyncErrorCreateManySyncLogInput | AttendanceSyncErrorCreateManySyncLogInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompanyUpsertWithoutSyncLogsInput = {
+    update: XOR<CompanyUpdateWithoutSyncLogsInput, CompanyUncheckedUpdateWithoutSyncLogsInput>
+    create: XOR<CompanyCreateWithoutSyncLogsInput, CompanyUncheckedCreateWithoutSyncLogsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutSyncLogsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutSyncLogsInput, CompanyUncheckedUpdateWithoutSyncLogsInput>
+  }
+
+  export type CompanyUpdateWithoutSyncLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutSyncLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUpsertWithoutSyncLogsInput = {
+    update: XOR<AttendanceIntegrationDeviceUpdateWithoutSyncLogsInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncLogsInput>
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutSyncLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncLogsInput>
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  export type AttendanceIntegrationDeviceUpdateToOneWithWhereWithoutSyncLogsInput = {
+    where?: AttendanceIntegrationDeviceWhereInput
+    data: XOR<AttendanceIntegrationDeviceUpdateWithoutSyncLogsInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncLogsInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateWithoutSyncLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutIntegrationDevicesNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceSyncErrorUpsertWithWhereUniqueWithoutSyncLogInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    update: XOR<AttendanceSyncErrorUpdateWithoutSyncLogInput, AttendanceSyncErrorUncheckedUpdateWithoutSyncLogInput>
+    create: XOR<AttendanceSyncErrorCreateWithoutSyncLogInput, AttendanceSyncErrorUncheckedCreateWithoutSyncLogInput>
+  }
+
+  export type AttendanceSyncErrorUpdateWithWhereUniqueWithoutSyncLogInput = {
+    where: AttendanceSyncErrorWhereUniqueInput
+    data: XOR<AttendanceSyncErrorUpdateWithoutSyncLogInput, AttendanceSyncErrorUncheckedUpdateWithoutSyncLogInput>
+  }
+
+  export type AttendanceSyncErrorUpdateManyWithWhereWithoutSyncLogInput = {
+    where: AttendanceSyncErrorScalarWhereInput
+    data: XOR<AttendanceSyncErrorUpdateManyMutationInput, AttendanceSyncErrorUncheckedUpdateManyWithoutSyncLogInput>
+  }
+
+  export type CompanyCreateWithoutSyncErrorsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutSyncErrorsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutSyncErrorsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutSyncErrorsInput, CompanyUncheckedCreateWithoutSyncErrorsInput>
+  }
+
+  export type AttendanceIntegrationDeviceCreateWithoutSyncErrorsInput = {
+    id?: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutIntegrationDevicesInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedCreateWithoutSyncErrorsInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateOrConnectWithoutSyncErrorsInput = {
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutSyncErrorsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncErrorsInput>
+  }
+
+  export type AttendanceSyncLogCreateWithoutSyncErrorsInput = {
+    id?: string
+    deviceId: string
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutSyncLogsInput
+    integrationDevice?: AttendanceIntegrationDeviceCreateNestedOneWithoutSyncLogsInput
+  }
+
+  export type AttendanceSyncLogUncheckedCreateWithoutSyncErrorsInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceSyncLogCreateOrConnectWithoutSyncErrorsInput = {
+    where: AttendanceSyncLogWhereUniqueInput
+    create: XOR<AttendanceSyncLogCreateWithoutSyncErrorsInput, AttendanceSyncLogUncheckedCreateWithoutSyncErrorsInput>
+  }
+
+  export type CompanyUpsertWithoutSyncErrorsInput = {
+    update: XOR<CompanyUpdateWithoutSyncErrorsInput, CompanyUncheckedUpdateWithoutSyncErrorsInput>
+    create: XOR<CompanyCreateWithoutSyncErrorsInput, CompanyUncheckedCreateWithoutSyncErrorsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutSyncErrorsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutSyncErrorsInput, CompanyUncheckedUpdateWithoutSyncErrorsInput>
+  }
+
+  export type CompanyUpdateWithoutSyncErrorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutSyncErrorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUpsertWithoutSyncErrorsInput = {
+    update: XOR<AttendanceIntegrationDeviceUpdateWithoutSyncErrorsInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncErrorsInput>
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutSyncErrorsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutSyncErrorsInput>
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  export type AttendanceIntegrationDeviceUpdateToOneWithWhereWithoutSyncErrorsInput = {
+    where?: AttendanceIntegrationDeviceWhereInput
+    data: XOR<AttendanceIntegrationDeviceUpdateWithoutSyncErrorsInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncErrorsInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateWithoutSyncErrorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutIntegrationDevicesNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateWithoutSyncErrorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceSyncLogUpsertWithoutSyncErrorsInput = {
+    update: XOR<AttendanceSyncLogUpdateWithoutSyncErrorsInput, AttendanceSyncLogUncheckedUpdateWithoutSyncErrorsInput>
+    create: XOR<AttendanceSyncLogCreateWithoutSyncErrorsInput, AttendanceSyncLogUncheckedCreateWithoutSyncErrorsInput>
+    where?: AttendanceSyncLogWhereInput
+  }
+
+  export type AttendanceSyncLogUpdateToOneWithWhereWithoutSyncErrorsInput = {
+    where?: AttendanceSyncLogWhereInput
+    data: XOR<AttendanceSyncLogUpdateWithoutSyncErrorsInput, AttendanceSyncLogUncheckedUpdateWithoutSyncErrorsInput>
+  }
+
+  export type AttendanceSyncLogUpdateWithoutSyncErrorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutSyncLogsNestedInput
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutSyncLogsNestedInput
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateWithoutSyncErrorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompanyCreateWithoutPunchLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutPunchLogsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutPunchLogsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutPunchLogsInput, CompanyUncheckedCreateWithoutPunchLogsInput>
+  }
+
+  export type EmployeeCreateWithoutPunchLogsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutPunchLogsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutPunchLogsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutPunchLogsInput, EmployeeUncheckedCreateWithoutPunchLogsInput>
+  }
+
+  export type AttendanceIntegrationDeviceCreateWithoutPunchLogsInput = {
+    id?: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutIntegrationDevicesInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutIntegrationDeviceInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedCreateWithoutPunchLogsInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutIntegrationDeviceInput
+  }
+
+  export type AttendanceIntegrationDeviceCreateOrConnectWithoutPunchLogsInput = {
+    where: AttendanceIntegrationDeviceWhereUniqueInput
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutPunchLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutPunchLogsInput>
+  }
+
+  export type CompanyUpsertWithoutPunchLogsInput = {
+    update: XOR<CompanyUpdateWithoutPunchLogsInput, CompanyUncheckedUpdateWithoutPunchLogsInput>
+    create: XOR<CompanyCreateWithoutPunchLogsInput, CompanyUncheckedCreateWithoutPunchLogsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutPunchLogsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutPunchLogsInput, CompanyUncheckedUpdateWithoutPunchLogsInput>
+  }
+
+  export type CompanyUpdateWithoutPunchLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutPunchLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutPunchLogsInput = {
+    update: XOR<EmployeeUpdateWithoutPunchLogsInput, EmployeeUncheckedUpdateWithoutPunchLogsInput>
+    create: XOR<EmployeeCreateWithoutPunchLogsInput, EmployeeUncheckedCreateWithoutPunchLogsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutPunchLogsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutPunchLogsInput, EmployeeUncheckedUpdateWithoutPunchLogsInput>
+  }
+
+  export type EmployeeUpdateWithoutPunchLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutPunchLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUpsertWithoutPunchLogsInput = {
+    update: XOR<AttendanceIntegrationDeviceUpdateWithoutPunchLogsInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutPunchLogsInput>
+    create: XOR<AttendanceIntegrationDeviceCreateWithoutPunchLogsInput, AttendanceIntegrationDeviceUncheckedCreateWithoutPunchLogsInput>
+    where?: AttendanceIntegrationDeviceWhereInput
+  }
+
+  export type AttendanceIntegrationDeviceUpdateToOneWithWhereWithoutPunchLogsInput = {
+    where?: AttendanceIntegrationDeviceWhereInput
+    data: XOR<AttendanceIntegrationDeviceUpdateWithoutPunchLogsInput, AttendanceIntegrationDeviceUncheckedUpdateWithoutPunchLogsInput>
+  }
+
+  export type AttendanceIntegrationDeviceUpdateWithoutPunchLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutIntegrationDevicesNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutIntegrationDeviceNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateWithoutPunchLogsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
   }
 
   export type UserCreateManyCompanyInput = {
@@ -66284,6 +77677,95 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type PersonalTodoCreateManyCompanyInput = {
+    id?: string
+    userId: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AttendanceIntegrationDeviceCreateManyCompanyInput = {
+    id?: string
+    deviceId: string
+    deviceName: string
+    apiKeyHash: string
+    apiKeyPrefix: string
+    status?: string
+    agentVersion?: string | null
+    hostname?: string | null
+    osInfo?: string | null
+    ipAddress?: string | null
+    lastSeenAt?: Date | string | null
+    lastSuccessfulSyncAt?: Date | string | null
+    recordsSynced?: number
+    pendingRecords?: number
+    lastError?: string | null
+    syncRequested?: boolean
+    syncRequestedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AttendanceSyncLogCreateManyCompanyInput = {
+    id?: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceSyncErrorCreateManyCompanyInput = {
+    id?: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    syncLogId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendancePunchLogCreateManyCompanyInput = {
+    id?: string
+    employeeId?: string | null
+    employeeCode: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+  }
+
   export type UserUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
@@ -66300,6 +77782,7 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCompanyInput = {
@@ -66318,6 +77801,7 @@ export namespace Prisma {
     employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutCompanyInput = {
@@ -66381,6 +77865,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutCompanyInput = {
@@ -66429,6 +77914,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutCompanyInput = {
@@ -67678,6 +79164,281 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PersonalTodoUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutPersonalTodosNestedInput
+  }
+
+  export type PersonalTodoUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonalTodoUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceIntegrationDeviceUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutIntegrationDeviceNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutIntegrationDeviceNestedInput
+  }
+
+  export type AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    deviceName?: StringFieldUpdateOperationsInput | string
+    apiKeyHash?: StringFieldUpdateOperationsInput | string
+    apiKeyPrefix?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    agentVersion?: NullableStringFieldUpdateOperationsInput | string | null
+    hostname?: NullableStringFieldUpdateOperationsInput | string | null
+    osInfo?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    lastSuccessfulSyncAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsSynced?: IntFieldUpdateOperationsInput | number
+    pendingRecords?: IntFieldUpdateOperationsInput | number
+    lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    syncRequested?: BoolFieldUpdateOperationsInput | boolean
+    syncRequestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncLogUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutSyncLogsNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutSyncLogNestedInput
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutSyncLogNestedInput
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncErrorUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutSyncErrorsNestedInput
+    syncLog?: AttendanceSyncLogUpdateOneWithoutSyncErrorsNestedInput
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    syncLogId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    syncLogId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendancePunchLogUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneWithoutPunchLogsNestedInput
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutPunchLogsNestedInput
+  }
+
+  export type AttendancePunchLogUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendancePunchLogUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyRoleInput = {
     id?: string
     companyId: string
@@ -67709,6 +79470,7 @@ export namespace Prisma {
     employee?: EmployeeUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRoleInput = {
@@ -67727,6 +79489,7 @@ export namespace Prisma {
     employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
     preference?: UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -67752,6 +79515,22 @@ export namespace Prisma {
     userAgent?: string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
+  }
+
+  export type PersonalTodoCreateManyUserInput = {
+    id?: string
+    companyId: string
+    title: string
+    description?: string | null
+    category?: string
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    completed?: boolean
+    completedAt?: Date | string | null
+    order?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type AuditLogUpdateWithoutUserInput = {
@@ -67782,6 +79561,54 @@ export namespace Prisma {
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
     payload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonalTodoUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutPersonalTodosNestedInput
+  }
+
+  export type PersonalTodoUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonalTodoUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    completed?: BoolFieldUpdateOperationsInput | boolean
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    order?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type EmployeeCreateManyDepartmentRelInput = {
@@ -67876,6 +79703,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDepartmentRelInput = {
@@ -67924,6 +79752,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDepartmentRelInput = {
@@ -68212,6 +80041,22 @@ export namespace Prisma {
     awardedBy?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type AttendancePunchLogCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    employeeCode: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
   }
 
   export type AttendanceUpdateWithoutEmployeeInput = {
@@ -68868,6 +80713,54 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AttendancePunchLogUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutPunchLogsNestedInput
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutPunchLogsNestedInput
+  }
+
+  export type AttendancePunchLogUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendancePunchLogUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type LoanRepaymentCreateManyPayslipInput = {
     id?: string
     loanId: string
@@ -69131,6 +81024,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutBranchRelInput = {
@@ -69179,6 +81073,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutBranchRelInput = {
@@ -69340,6 +81235,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutWorkingSiteRelInput = {
@@ -69388,6 +81284,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutWorkingSiteRelInput = {
@@ -69504,6 +81401,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDesignationRelInput = {
@@ -69552,6 +81450,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutDesignationRelInput = {
@@ -69668,6 +81567,7 @@ export namespace Prisma {
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutShiftRelInput = {
@@ -69716,6 +81616,7 @@ export namespace Prisma {
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutShiftRelInput = {
@@ -69750,6 +81651,276 @@ export namespace Prisma {
     kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncLogCreateManyIntegrationDeviceInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    requestId: string
+    startedAt?: Date | string
+    completedAt?: Date | string | null
+    recordsReceived?: number
+    recordsInserted?: number
+    recordsDuplicate?: number
+    recordsRejected?: number
+    errorCount?: number
+    status?: string
+    errorMessage?: string | null
+    cursorBefore?: string | null
+    cursorAfter?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceSyncErrorCreateManyIntegrationDeviceInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    syncLogId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendancePunchLogCreateManyIntegrationDeviceInput = {
+    id?: string
+    companyId: string
+    employeeId?: string | null
+    employeeCode: string
+    deviceId: string
+    sourceRecordId: string
+    punchDateTime: Date | string
+    direction?: string
+    deviceSerialNumber?: string | null
+    deviceIpAddress?: string | null
+    rawPayload?: string | null
+    attendanceId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type AttendanceSyncLogUpdateWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutSyncLogsNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutSyncLogNestedInput
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutSyncLogNestedInput
+  }
+
+  export type AttendanceSyncLogUncheckedUpdateManyWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recordsReceived?: IntFieldUpdateOperationsInput | number
+    recordsInserted?: IntFieldUpdateOperationsInput | number
+    recordsDuplicate?: IntFieldUpdateOperationsInput | number
+    recordsRejected?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorBefore?: NullableStringFieldUpdateOperationsInput | string | null
+    cursorAfter?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncErrorUpdateWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: CompanyUpdateOneRequiredWithoutSyncErrorsNestedInput
+    syncLog?: AttendanceSyncLogUpdateOneWithoutSyncErrorsNestedInput
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    syncLogId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateManyWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    syncLogId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendancePunchLogUpdateWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutPunchLogsNestedInput
+    employee?: EmployeeUpdateOneWithoutPunchLogsNestedInput
+  }
+
+  export type AttendancePunchLogUncheckedUpdateWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendancePunchLogUncheckedUpdateManyWithoutIntegrationDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: StringFieldUpdateOperationsInput | string
+    punchDateTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    direction?: StringFieldUpdateOperationsInput | string
+    deviceSerialNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    deviceIpAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    rawPayload?: NullableStringFieldUpdateOperationsInput | string | null
+    attendanceId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AttendanceSyncErrorCreateManySyncLogInput = {
+    id?: string
+    companyId: string
+    deviceId: string
+    integrationDeviceId?: string | null
+    sourceRecordId?: string | null
+    employeeCode?: string | null
+    errorCode: string
+    errorMessage: string
+    rawData?: string | null
+    receivedAt?: Date | string
+    resolved?: boolean
+    resolvedAt?: Date | string | null
+    resolvedNotes?: string | null
+  }
+
+  export type AttendanceSyncErrorUpdateWithoutSyncLogInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: CompanyUpdateOneRequiredWithoutSyncErrorsNestedInput
+    integrationDevice?: AttendanceIntegrationDeviceUpdateOneWithoutSyncErrorsNestedInput
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateWithoutSyncLogInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AttendanceSyncErrorUncheckedUpdateManyWithoutSyncLogInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    deviceId?: StringFieldUpdateOperationsInput | string
+    integrationDeviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceRecordId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
+    errorCode?: StringFieldUpdateOperationsInput | string
+    errorMessage?: StringFieldUpdateOperationsInput | string
+    rawData?: NullableStringFieldUpdateOperationsInput | string | null
+    receivedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolved?: BoolFieldUpdateOperationsInput | boolean
+    resolvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    resolvedNotes?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
 
@@ -69809,6 +81980,14 @@ export namespace Prisma {
      * @deprecated Use ShiftCountOutputTypeDefaultArgs instead
      */
     export type ShiftCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = ShiftCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use AttendanceIntegrationDeviceCountOutputTypeDefaultArgs instead
+     */
+    export type AttendanceIntegrationDeviceCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AttendanceIntegrationDeviceCountOutputTypeDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use AttendanceSyncLogCountOutputTypeDefaultArgs instead
+     */
+    export type AttendanceSyncLogCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AttendanceSyncLogCountOutputTypeDefaultArgs<ExtArgs>
     /**
      * @deprecated Use CompanyDefaultArgs instead
      */
@@ -69933,6 +82112,26 @@ export namespace Prisma {
      * @deprecated Use EmployeeAchievementDefaultArgs instead
      */
     export type EmployeeAchievementArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = EmployeeAchievementDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use PersonalTodoDefaultArgs instead
+     */
+    export type PersonalTodoArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PersonalTodoDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use AttendanceIntegrationDeviceDefaultArgs instead
+     */
+    export type AttendanceIntegrationDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AttendanceIntegrationDeviceDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use AttendanceSyncLogDefaultArgs instead
+     */
+    export type AttendanceSyncLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AttendanceSyncLogDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use AttendanceSyncErrorDefaultArgs instead
+     */
+    export type AttendanceSyncErrorArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AttendanceSyncErrorDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use AttendancePunchLogDefaultArgs instead
+     */
+    export type AttendancePunchLogArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = AttendancePunchLogDefaultArgs<ExtArgs>
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany
