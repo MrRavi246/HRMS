@@ -59,6 +59,7 @@
     "react-router-dom": "^7.18.3",
     "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.4",
+    "source-map-js": "^1.2.2",
     "tailwind-merge": "^2.5.4",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.9.3",
@@ -67,8 +68,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "concurrently": "^10.0.5",
-    "xlsx": "^0.18.5"
+    "concurrently": "^10.0.5"
   },
   "allowScripts": {
     "@prisma/client@5.22.0": true,
@@ -76,5 +76,8 @@
     "esbuild@0.21.5": true,
     "fsevents@2.3.3": true,
     "prisma@5.22.0": true
+  },
+  "overrides": {
+    "shell-quote": "1.11.0"
   }
 }
