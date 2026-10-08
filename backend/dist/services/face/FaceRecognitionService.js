@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../../config/prisma.js';
 import { AttendanceService } from '../attendance.service.js';
 import { SocketService } from '../socket.service.js';
+import { logger } from '../../utils/logger.js';
 export const SFACE_COSINE_THRESHOLD = 0.363; // Official OpenCV Zoo SFace cosine similarity threshold
 const REFERENCE_LANDMARKS_112 = [
     [38.2946, 51.6963], // Left eye
@@ -304,8 +305,20 @@ export class FaceRecognitionService {
      */
     static async doExtractFace(imageInput) {
         const t0 = Date.now();
+        const stageTimings = {
+            decode: 0,
+            detect: 0,
+            align: 0,
+            embed: 0,
+        };
         if (!imageInput) {
-            throw new Error('No image data provided for face recognition');
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error("[FACE_DEBUG] Stage 'decode' failed: No image data provided");
+            }
+            const err = new Error('No image data provided for face recognition');
+            err.stage = 'decode';
+            err.stageTimings = stageTimings;
+            throw err;
         }
         let buffer;
         if (Buffer.isBuffer(imageInput)) {
@@ -316,106 +329,148 @@ export class FaceRecognitionService {
             buffer = Buffer.from(cleanBase64, 'base64');
         }
         if (buffer.length < 16) {
-            throw new Error('Invalid image data provided for face recognition');
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] Stage 'decode' failed: Invalid image data buffer (length: ${buffer.length})`);
+            }
+            const err = new Error('Invalid image data provided for face recognition');
+            err.stage = 'decode';
+            err.stageTimings = stageTimings;
+            throw err;
         }
         const tDecode0 = Date.now();
         let decoded;
         try {
             decoded = this.decodeImageBuffer(buffer);
+            stageTimings.decode = Date.now() - tDecode0;
         }
         catch (err) {
-            throw new Error(err?.message || 'Failed to decode image buffer');
-        }
-        const tDecode1 = Date.now();
-        if (!decoded || decoded.width < 30 || decoded.height < 30) {
-            throw new Error('Image dimensions too small for facial recognition');
-        }
-        const { yunet, sface } = await this.getSessions();
-        // Letterboxed aspect-preserving preprocessing for YuNet (640x640)
-        const inputW = 640, inputH = 640;
-        const inputData = new Float32Array(1 * 3 * inputH * inputW);
-        const plane = inputH * inputW;
-        const scale = Math.min(inputW / decoded.width, inputH / decoded.height);
-        const padX = (inputW - decoded.width * scale) / 2;
-        const padY = (inputH - decoded.height * scale) / 2;
-        // Fill background with neutral gray (128)
-        inputData.fill(128);
-        const scaledW = Math.round(decoded.width * scale);
-        const scaledH = Math.round(decoded.height * scale);
-        const letterboxStartX = Math.round(padX);
-        const letterboxStartY = Math.round(padY);
-        for (let y = 0; y < scaledH; y++) {
-            const srcY = Math.min(decoded.height - 1, Math.floor(y / scale));
-            const targetY = letterboxStartY + y;
-            if (targetY < 0 || targetY >= inputH)
-                continue;
-            for (let x = 0; x < scaledW; x++) {
-                const srcX = Math.min(decoded.width - 1, Math.floor(x / scale));
-                const targetX = letterboxStartX + x;
-                if (targetX < 0 || targetX >= inputW)
-                    continue;
-                const idx = (srcY * decoded.width + srcX) * 4;
-                inputData[0 * plane + targetY * inputW + targetX] = decoded.data[idx + 2]; // B
-                inputData[1 * plane + targetY * inputW + targetX] = decoded.data[idx + 1]; // G
-                inputData[2 * plane + targetY * inputW + targetX] = decoded.data[idx]; // R
+            stageTimings.decode = Date.now() - tDecode0;
+            err.stage = 'decode';
+            err.stageTimings = stageTimings;
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] Stage 'decode' failed after ${stageTimings.decode}ms: ${err?.message}`, {
+                    stage: 'decode',
+                    timings: stageTimings,
+                });
             }
+            throw err;
         }
-        const yunetTensor = new ort.Tensor('float32', inputData, [1, 3, inputH, inputW]);
-        const tYuNet0 = Date.now();
-        const yunetOutputs = await yunet.run({ input: yunetTensor });
-        const tYuNet1 = Date.now();
-        const strides = [8, 16, 32];
-        const candidates = [];
-        for (let s = 0; s < strides.length; s++) {
-            const stride = strides[s];
-            const cols = Math.floor(inputW / stride);
-            const rows = Math.floor(inputH / stride);
-            const cls = yunetOutputs[`cls_${stride}`].data;
-            const obj = yunetOutputs[`obj_${stride}`].data;
-            const bbox = yunetOutputs[`bbox_${stride}`].data;
-            const kps = yunetOutputs[`kps_${stride}`].data;
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const idx = r * cols + c;
-                    const score = Math.sqrt(Math.max(0, Math.min(1, cls[idx])) * Math.max(0, Math.min(1, obj[idx])));
-                    if (score > 0.6) {
-                        const w = (Math.exp(bbox[idx * 4 + 2]) * stride) / scale;
-                        const h = (Math.exp(bbox[idx * 4 + 3]) * stride) / scale;
-                        const cx = ((c + bbox[idx * 4 + 0]) * stride - padX) / scale;
-                        const cy = ((r + bbox[idx * 4 + 1]) * stride - padY) / scale;
-                        const x = cx - w / 2;
-                        const y = cy - h / 2;
-                        const landmarks = [];
-                        for (let n = 0; n < 5; n++) {
-                            landmarks.push([
-                                ((c + kps[idx * 10 + 2 * n + 0]) * stride - padX) / scale,
-                                ((r + kps[idx * 10 + 2 * n + 1]) * stride - padY) / scale,
-                            ]);
+        if (!decoded || decoded.width < 30 || decoded.height < 30) {
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] Stage 'decode' failed: Image dimensions too small (${decoded?.width}x${decoded?.height})`, { stage: 'decode', timings: stageTimings });
+            }
+            const err = new Error('Image dimensions too small for facial recognition');
+            err.stage = 'decode';
+            err.stageTimings = stageTimings;
+            throw err;
+        }
+        const tDetect0 = Date.now();
+        let faces = [];
+        try {
+            const sessions = await this.getSessions();
+            const yunet = sessions.yunet;
+            // Letterboxed aspect-preserving preprocessing for YuNet (640x640)
+            const inputW = 640, inputH = 640;
+            const inputData = new Float32Array(1 * 3 * inputH * inputW);
+            const plane = inputH * inputW;
+            const scale = Math.min(inputW / decoded.width, inputH / decoded.height);
+            const padX = (inputW - decoded.width * scale) / 2;
+            const padY = (inputH - decoded.height * scale) / 2;
+            // Fill background with neutral gray (128)
+            inputData.fill(128);
+            const scaledW = Math.round(decoded.width * scale);
+            const scaledH = Math.round(decoded.height * scale);
+            const letterboxStartX = Math.round(padX);
+            const letterboxStartY = Math.round(padY);
+            for (let y = 0; y < scaledH; y++) {
+                const srcY = Math.min(decoded.height - 1, Math.floor(y / scale));
+                const targetY = letterboxStartY + y;
+                if (targetY < 0 || targetY >= inputH)
+                    continue;
+                for (let x = 0; x < scaledW; x++) {
+                    const srcX = Math.min(decoded.width - 1, Math.floor(x / scale));
+                    const targetX = letterboxStartX + x;
+                    if (targetX < 0 || targetX >= inputW)
+                        continue;
+                    const idx = (srcY * decoded.width + srcX) * 4;
+                    inputData[0 * plane + targetY * inputW + targetX] = decoded.data[idx + 2]; // B
+                    inputData[1 * plane + targetY * inputW + targetX] = decoded.data[idx + 1]; // G
+                    inputData[2 * plane + targetY * inputW + targetX] = decoded.data[idx]; // R
+                }
+            }
+            const yunetTensor = new ort.Tensor('float32', inputData, [1, 3, inputH, inputW]);
+            const yunetOutputs = await yunet.run({ input: yunetTensor });
+            const strides = [8, 16, 32];
+            const candidates = [];
+            for (let s = 0; s < strides.length; s++) {
+                const stride = strides[s];
+                const cols = Math.floor(inputW / stride);
+                const rows = Math.floor(inputH / stride);
+                const cls = yunetOutputs[`cls_${stride}`].data;
+                const obj = yunetOutputs[`obj_${stride}`].data;
+                const bbox = yunetOutputs[`bbox_${stride}`].data;
+                const kps = yunetOutputs[`kps_${stride}`].data;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const idx = r * cols + c;
+                        const score = Math.sqrt(Math.max(0, Math.min(1, cls[idx])) * Math.max(0, Math.min(1, obj[idx])));
+                        if (score > 0.6) {
+                            const w = (Math.exp(bbox[idx * 4 + 2]) * stride) / scale;
+                            const h = (Math.exp(bbox[idx * 4 + 3]) * stride) / scale;
+                            const cx = ((c + bbox[idx * 4 + 0]) * stride - padX) / scale;
+                            const cy = ((r + bbox[idx * 4 + 1]) * stride - padY) / scale;
+                            const x = cx - w / 2;
+                            const y = cy - h / 2;
+                            const landmarks = [];
+                            for (let n = 0; n < 5; n++) {
+                                landmarks.push([
+                                    ((c + kps[idx * 10 + 2 * n + 0]) * stride - padX) / scale,
+                                    ((r + kps[idx * 10 + 2 * n + 1]) * stride - padY) / scale,
+                                ]);
+                            }
+                            candidates.push({ score, x, y, w, h, landmarks });
                         }
-                        candidates.push({ score, x, y, w, h, landmarks });
                     }
                 }
             }
-        }
-        // Non-Maximum Suppression (NMS) with IoU threshold 0.45
-        candidates.sort((a, b) => b.score - a.score);
-        const faces = [];
-        for (const cand of candidates) {
-            let keep = true;
-            for (const kept of faces) {
-                const x1 = Math.max(cand.x, kept.x);
-                const y1 = Math.max(cand.y, kept.y);
-                const x2 = Math.min(cand.x + cand.w, kept.x + kept.w);
-                const y2 = Math.min(cand.y + cand.h, kept.y + kept.h);
-                const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
-                const union = cand.w * cand.h + kept.w * kept.h - inter;
-                if (inter / (union || 1) > 0.45) {
-                    keep = false;
-                    break;
+            // Non-Maximum Suppression (NMS) with IoU threshold 0.45
+            candidates.sort((a, b) => b.score - a.score);
+            for (const cand of candidates) {
+                let keep = true;
+                for (const kept of faces) {
+                    const x1 = Math.max(cand.x, kept.x);
+                    const y1 = Math.max(cand.y, kept.y);
+                    const x2 = Math.min(cand.x + cand.w, kept.x + kept.w);
+                    const y2 = Math.min(cand.y + cand.h, kept.y + kept.h);
+                    const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+                    const union = cand.w * cand.h + kept.w * kept.h - inter;
+                    if (inter / (union || 1) > 0.45) {
+                        keep = false;
+                        break;
+                    }
                 }
+                if (keep)
+                    faces.push(cand);
             }
-            if (keep)
-                faces.push(cand);
+            stageTimings.detect = Date.now() - tDetect0;
+        }
+        catch (err) {
+            stageTimings.detect = Date.now() - tDetect0;
+            err.stage = 'detect';
+            err.stageTimings = stageTimings;
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] Stage 'detect' failed after ${stageTimings.detect}ms: ${err?.message}`, {
+                    stage: 'detect',
+                    timings: stageTimings,
+                });
+            }
+            throw err;
+        }
+        const faceDetected = faces.length > 0;
+        const detectionConfidence = faceDetected ? Math.round(faces[0].score * 1000) / 1000 : 0;
+        const imageDimensions = `${decoded.width}x${decoded.height}`;
+        if (process.env.FACE_DEBUG === 'true') {
+            logger.info(`[FACE_DEBUG] [detect] Face detected: ${faceDetected}, Detection confidence: ${detectionConfidence}, Image dimensions: ${imageDimensions}, Face count: ${faces.length}, Detect time: ${stageTimings.detect}ms`);
         }
         // Step 17 Quality Gate Verification
         if (faces.length === 0) {
@@ -564,35 +619,75 @@ export class FaceRecognitionService {
         }
         // Face alignment via 5-point Umeyama similarity transform
         const tAlign0 = Date.now();
-        const transform = this.estimateSimilarityTransform(primaryFace.landmarks);
-        const alignedTensorData = this.warpAffine112(decoded, transform);
-        const tAlign1 = Date.now();
+        let alignedTensorData;
+        try {
+            const transform = this.estimateSimilarityTransform(primaryFace.landmarks);
+            alignedTensorData = this.warpAffine112(decoded, transform);
+            stageTimings.align = Date.now() - tAlign0;
+        }
+        catch (err) {
+            stageTimings.align = Date.now() - tAlign0;
+            err.stage = 'align';
+            err.stageTimings = stageTimings;
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] Stage 'align' failed after ${stageTimings.align}ms: ${err?.message}`, {
+                    stage: 'align',
+                    timings: stageTimings,
+                });
+            }
+            throw err;
+        }
         // Deep Face Recognition via SFace ONNX
         const tSFace0 = Date.now();
-        const sfaceTensor = new ort.Tensor('float32', alignedTensorData, [1, 3, 112, 112]);
-        const sfaceOutput = await sface.run({ data: sfaceTensor });
-        const tSFace1 = Date.now();
-        const rawOutput = Array.from(sfaceOutput.fc1.data);
-        // L2 Normalization (Step 5)
-        let norm = 0;
-        for (const v of rawOutput)
-            norm += v * v;
-        norm = Math.sqrt(norm) || 1;
-        const normalized = rawOutput.map((v) => v / norm);
-        // Validate embedding health (Step 4)
-        for (const val of normalized) {
-            if (Number.isNaN(val) || !Number.isFinite(val)) {
-                throw new Error('Corrupted embedding generated: contains NaN or Infinity');
+        let normalized;
+        try {
+            const { sface } = await this.getSessions();
+            const sfaceTensor = new ort.Tensor('float32', alignedTensorData, [1, 3, 112, 112]);
+            const sfaceOutput = await sface.run({ data: sfaceTensor });
+            const rawOutput = Array.from(sfaceOutput.fc1.data);
+            // L2 Normalization (Step 5)
+            let norm = 0;
+            for (const v of rawOutput)
+                norm += v * v;
+            norm = Math.sqrt(norm) || 1;
+            normalized = rawOutput.map((v) => v / norm);
+            // Validate embedding health (Step 4)
+            for (const val of normalized) {
+                if (Number.isNaN(val) || !Number.isFinite(val)) {
+                    throw new Error('Corrupted embedding generated: contains NaN or Infinity');
+                }
             }
+            stageTimings.embed = Date.now() - tSFace0;
+            this.logEmbeddingDiagnostics('Extract', normalized, norm);
         }
-        this.logEmbeddingDiagnostics('Extract', normalized, norm);
+        catch (err) {
+            stageTimings.embed = Date.now() - tSFace0;
+            err.stage = 'embed';
+            err.stageTimings = stageTimings;
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] Stage 'embed' failed after ${stageTimings.embed}ms: ${err?.message}`, {
+                    stage: 'embed',
+                    timings: stageTimings,
+                });
+            }
+            throw err;
+        }
         const timing = {
-            imageDecode: tDecode1 - tDecode0,
-            yuNet: tYuNet1 - tYuNet0,
-            alignment: tAlign1 - tAlign0,
-            sFace: tSFace1 - tSFace0,
+            imageDecode: stageTimings.decode,
+            yuNet: stageTimings.detect,
+            alignment: stageTimings.align,
+            sFace: stageTimings.embed,
             total: Date.now() - t0,
         };
+        if (process.env.FACE_DEBUG === 'true') {
+            logger.info(`[FACE_DEBUG] [extractFace] All stages succeeded. Timings:`, {
+                decode: `${timing.imageDecode}ms`,
+                detect: `${timing.yuNet}ms`,
+                align: `${timing.alignment}ms`,
+                embed: `${timing.sFace}ms`,
+                total: `${timing.total}ms`,
+            });
+        }
         return {
             embedding: normalized,
             quality: {
@@ -941,8 +1036,20 @@ export class FaceRecognitionService {
      */
     static async matchFace(companyId, faceImage) {
         const startTime = Date.now();
-        const faceRes = await this.extractFace(faceImage);
+        let faceRes;
+        try {
+            faceRes = await this.extractFace(faceImage);
+        }
+        catch (err) {
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] [matchFace] Extraction failed at stage '${err.stage || 'unknown'}': ${err.message}`, { stage: err.stage, timings: err.stageTimings, error: err.message });
+            }
+            throw err;
+        }
         if (!faceRes.quality.isValid || faceRes.embedding.length !== 128) {
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.info(`[FACE_DEBUG] [matchFace] Face quality invalid (${faceRes.quality.feedback || 'Quality insufficient'}). Aborting compare stage.`);
+            }
             return {
                 matched: false,
                 confidence: 0,
@@ -964,56 +1071,101 @@ export class FaceRecognitionService {
             };
         }
         const candidateDescriptor = faceRes.embedding;
-        const enrolledList = await prisma.faceEnrollment.findMany({
-            where: {
-                companyId,
-                employee: {
-                    companyId,
-                    status: 'active',
-                },
-            },
-            include: {
-                employee: {
-                    include: {
-                        user: { select: { name: true, email: true, avatar: true } },
-                    },
-                },
-            },
-        });
-        if (enrolledList.length === 0) {
-            return {
-                matched: false,
-                confidence: 0,
-                rawSimilarity: 0,
-                message: 'No enrolled faces found in organization',
-                quality: faceRes.quality,
-                diagnostics: {
-                    modelVersion: 'yunet_2023mar+sface_2021dec',
-                    detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
-                    faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
-                    faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
-                    brightness: faceRes.quality.brightness,
-                    sharpness: faceRes.quality.sharpness,
-                    similarityScore: 0,
-                    configuredThreshold: SFACE_COSINE_THRESHOLD,
-                    matched: false,
-                    processingTimeMs: Date.now() - startTime,
-                },
-            };
-        }
+        const tCompare0 = Date.now();
+        let enrolledList;
         let bestMatch = null;
         let highestSimilarity = -1;
-        for (const item of enrolledList) {
-            const storedDescriptors = this.parseStoredDescriptors(item.faceDescriptor);
-            for (const desc of storedDescriptors) {
-                if (desc.length === 128) {
-                    const sim = this.computeSimilarity(candidateDescriptor, desc);
-                    if (sim > highestSimilarity) {
-                        highestSimilarity = sim;
-                        bestMatch = item;
+        const employeeScores = [];
+        try {
+            enrolledList = await prisma.faceEnrollment.findMany({
+                where: {
+                    companyId,
+                    employee: {
+                        companyId,
+                        status: 'active',
+                    },
+                },
+                include: {
+                    employee: {
+                        include: {
+                            user: { select: { name: true, email: true, avatar: true } },
+                        },
+                    },
+                },
+            });
+            if (enrolledList.length === 0) {
+                if (process.env.FACE_DEBUG === 'true') {
+                    logger.info(`[FACE_DEBUG] [compare] No enrolled faces in organization to compare. Threshold: ${SFACE_COSINE_THRESHOLD}`);
+                }
+                return {
+                    matched: false,
+                    confidence: 0,
+                    rawSimilarity: 0,
+                    message: 'No enrolled faces found in organization',
+                    quality: faceRes.quality,
+                    diagnostics: {
+                        modelVersion: 'yunet_2023mar+sface_2021dec',
+                        detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
+                        faceWidth: Math.round(faceRes.quality.box?.w ?? 0),
+                        faceHeight: Math.round(faceRes.quality.box?.h ?? 0),
+                        brightness: faceRes.quality.brightness,
+                        sharpness: faceRes.quality.sharpness,
+                        similarityScore: 0,
+                        configuredThreshold: SFACE_COSINE_THRESHOLD,
+                        matched: false,
+                        processingTimeMs: Date.now() - startTime,
+                    },
+                };
+            }
+            for (const item of enrolledList) {
+                const storedDescriptors = this.parseStoredDescriptors(item.faceDescriptor);
+                let maxSimForEmployee = -1;
+                for (const desc of storedDescriptors) {
+                    if (desc.length === 128) {
+                        const sim = this.computeSimilarity(candidateDescriptor, desc);
+                        if (sim > maxSimForEmployee) {
+                            maxSimForEmployee = sim;
+                        }
+                        if (sim > highestSimilarity) {
+                            highestSimilarity = sim;
+                            bestMatch = item;
+                        }
                     }
                 }
+                if (maxSimForEmployee > -1) {
+                    employeeScores.push({
+                        employeeId: item.employee.id,
+                        employeeCode: item.employee.employeeCode,
+                        name: item.employee.user.name,
+                        score: Math.round(maxSimForEmployee * 10000) / 10000,
+                    });
+                }
             }
+            const threshold = SFACE_COSINE_THRESHOLD;
+            const compareDuration = Date.now() - tCompare0;
+            employeeScores.sort((a, b) => b.score - a.score);
+            const top3 = employeeScores.slice(0, 3);
+            if (process.env.FACE_DEBUG === 'true') {
+                const top3Formatted = top3.length > 0
+                    ? top3.map((e, idx) => `#${idx + 1} Employee ID: ${e.employeeId} (${e.name || e.employeeCode || 'N/A'}) Score: ${e.score}`).join(', ')
+                    : 'None';
+                logger.info(`[FACE_DEBUG] [compare] Top 3 cosine similarity scores: [${top3Formatted}], Threshold used: ${threshold}, Stage timing: ${compareDuration}ms`);
+            }
+        }
+        catch (err) {
+            const compareDuration = Date.now() - tCompare0;
+            err.stage = 'compare';
+            err.stageTimings = {
+                ...(faceRes.timing || {}),
+                compare: compareDuration,
+            };
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] Stage 'compare' failed after ${compareDuration}ms: ${err?.message}`, {
+                    stage: 'compare',
+                    timings: err.stageTimings,
+                });
+            }
+            throw err;
         }
         const threshold = SFACE_COSINE_THRESHOLD;
         const isMatch = !!(bestMatch && highestSimilarity >= threshold);

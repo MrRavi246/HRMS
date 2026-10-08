@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { prisma } from '../config/prisma.js';
 import { FaceRecognitionService } from '../services/face/FaceRecognitionService.js';
 import { sendSuccess, sendError, sendValidation, sendNotFound, sendUnauthorized, sendForbidden, } from '../utils/response.js';
+import { logger } from '../utils/logger.js';
 export class FaceController {
     /**
      * Helper to extract face image buffer or base64 from multipart file or JSON body
@@ -116,6 +117,7 @@ export class FaceController {
      * Main kiosk endpoint: recognizes face and immediately clocks employee IN/OUT
      */
     static async matchAndPunch(req, res) {
+        const reqStartTime = Date.now();
         try {
             const companyId = FaceController.getCompanyId(req);
             if (!companyId) {
@@ -128,6 +130,12 @@ export class FaceController {
             const deviceId = req.kiosk?.deviceId || req.body.deviceId || req.headers['x-kiosk-device-id'];
             const deviceName = req.kiosk?.deviceName || req.body.deviceName || 'Office Kiosk';
             const location = req.kiosk?.location || req.body.location || 'Office Entrance';
+            if (process.env.FACE_DEBUG === 'true') {
+                const imgSize = Buffer.isBuffer(faceImage)
+                    ? `${faceImage.length} bytes buffer`
+                    : `${faceImage.length} chars base64`;
+                logger.info(`[FACE_DEBUG] [matchAndPunch] Received request: company=${companyId}, device=${deviceId || 'N/A'}, imageSize=${imgSize}`);
+            }
             const result = await FaceRecognitionService.matchAndPunch({
                 companyId,
                 faceImage,
@@ -135,12 +143,22 @@ export class FaceController {
                 deviceName,
                 location,
             });
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.info(`[FACE_DEBUG] [matchAndPunch] Completed in ${Date.now() - reqStartTime}ms. Matched: ${result.matched}, Employee: ${result.employee?.id || 'none'}, Similarity: ${result.rawSimilarity ?? 'N/A'}`);
+            }
             if (!result.success && (result.message.includes('inactive') || result.message.includes('unauthorized'))) {
                 return sendForbidden(res, result.message);
             }
             return sendSuccess(res, result, result.message);
         }
         catch (error) {
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] [matchAndPunch] Request failed at stage '${error.stage || 'unknown'}' after ${Date.now() - reqStartTime}ms: ${error.message}`, {
+                    stage: error.stage,
+                    timings: error.stageTimings,
+                    error: error.message,
+                });
+            }
             if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
                 return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
             }
@@ -152,6 +170,7 @@ export class FaceController {
      * Scan & match face only without punching (used in Admin Enrollment to identify existing employee)
      */
     static async match(req, res) {
+        const reqStartTime = Date.now();
         try {
             const companyId = FaceController.getCompanyId(req);
             if (!companyId) {
@@ -161,10 +180,26 @@ export class FaceController {
             if (!faceImage) {
                 return sendValidation(res, 'Face image is required');
             }
+            if (process.env.FACE_DEBUG === 'true') {
+                const imgSize = Buffer.isBuffer(faceImage)
+                    ? `${faceImage.length} bytes buffer`
+                    : `${faceImage.length} chars base64`;
+                logger.info(`[FACE_DEBUG] [match] Received request: company=${companyId}, imageSize=${imgSize}`);
+            }
             const result = await FaceRecognitionService.matchFace(companyId, faceImage);
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.info(`[FACE_DEBUG] [match] Completed in ${Date.now() - reqStartTime}ms. Matched: ${result.matched}, Employee: ${result.employee?.id || 'none'}, Similarity: ${result.rawSimilarity ?? 'N/A'}`);
+            }
             return sendSuccess(res, result, result.message || 'Face scan processed');
         }
         catch (error) {
+            if (process.env.FACE_DEBUG === 'true') {
+                logger.error(`[FACE_DEBUG] [match] Request failed at stage '${error.stage || 'unknown'}' after ${Date.now() - reqStartTime}ms: ${error.message}`, {
+                    stage: error.stage,
+                    timings: error.stageTimings,
+                    error: error.message,
+                });
+            }
             if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
                 return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
             }
