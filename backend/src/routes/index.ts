@@ -11,7 +11,10 @@ import assetRoutes from './asset.routes.js';
 import taskRoutes from './task.routes.js';
 import recruitmentRoutes from './recruitment.routes.js';
 
+import fs from 'fs';
 import { prisma } from '../config/prisma.js';
+import { authenticate } from '../middleware/auth.middleware.js';
+import { authorize } from '../middleware/rbac.middleware.js';
 
 const router = Router();
 
@@ -48,6 +51,33 @@ router.get('/health', async (req, res) => {
       service: 'CMK HRMS Enterprise REST API',
     });
   }
+});
+
+// Native thread diagnostics endpoint (protected by admin auth)
+router.get('/health/threads', authenticate, authorize(['super_admin', 'admin', 'hr_manager']), (req, res) => {
+  let threads: string | null = null;
+  let uptime: number | null = null;
+  let rss: number | null = null;
+
+  try {
+    if (process.platform === 'linux' && fs.existsSync('/proc/self/status')) {
+      const statusContent = fs.readFileSync('/proc/self/status', 'utf8');
+      const match = statusContent.match(/^Threads:\s*(\d+.*)/m);
+      threads = match ? match[0].trim() : null;
+      uptime = process.uptime();
+      rss = process.memoryUsage().rss;
+    }
+  } catch {
+    threads = null;
+    uptime = null;
+    rss = null;
+  }
+
+  return res.status(200).json({
+    threads,
+    uptime,
+    rss,
+  });
 });
 
 import documentRoutes from './document.routes.js';

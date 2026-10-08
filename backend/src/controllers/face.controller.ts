@@ -115,6 +115,9 @@ export class FaceController {
 
       return sendSuccess(res, result, result.message);
     } catch (error: any) {
+      if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
+        return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
+      }
       return sendError(res, 'Face sample validation failed', 500, error.message);
     }
   }
@@ -153,6 +156,9 @@ export class FaceController {
 
       return sendSuccess(res, result, result.message);
     } catch (error: any) {
+      if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
+        return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
+      }
       return sendError(res, 'Face match and punch processing failed', 500, error.message);
     }
   }
@@ -176,6 +182,9 @@ export class FaceController {
       const result = await FaceRecognitionService.matchFace(companyId, faceImage);
       return sendSuccess(res, result, result.message || 'Face scan processed');
     } catch (error: any) {
+      if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
+        return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
+      }
       return sendError(res, 'Face recognition failed', 500, error.message);
     }
   }
@@ -218,6 +227,9 @@ export class FaceController {
 
       return sendSuccess(res, result, 'Face successfully enrolled for employee', 201);
     } catch (error: any) {
+      if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
+        return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
+      }
       if (error.code === 'SAMPLE_VALIDATION_FAILED' || error.samples) {
         return res.status(400).json({
           success: false,
@@ -288,6 +300,9 @@ export class FaceController {
 
       return sendSuccess(res, result, `Employee ${name} created and face enrolled successfully`, 201);
     } catch (error: any) {
+      if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
+        return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
+      }
       if (error.code === 'SAMPLE_VALIDATION_FAILED' || error.samples) {
         return res.status(400).json({
           success: false,

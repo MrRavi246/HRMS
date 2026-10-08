@@ -1,3 +1,4 @@
+import './bootstrap-env.js';
 import http from 'http';
 import { SocketService } from './services/socket.service.js';
 import express from 'express';
@@ -13,7 +14,6 @@ import { logger } from './utils/logger.js';
 import apiRoutes from './routes/index.js';
 import { AttendanceService } from './services/attendance.service.js';
 import { prisma } from './config/prisma.js';
-import { FaceRecognitionService } from './services/face/FaceRecognitionService.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
@@ -154,13 +154,9 @@ const server = !isNaN(portNumber) && portNumber > 0
         logger.info(`🚀 CMK HRMS Express & WebSocket Server running on ${env.PORT}`);
         logger.info(`📋 Health check available at /api/v1/health`);
     });
-// Warm up ONNX Face Models on Startup for fast zero-delay enrollment & punching
-FaceRecognitionService.warmup().catch((warmupErr) => {
-    logger.warn(`[FaceEngine] Startup warmup notice: ${warmupErr.message}`);
-});
 // Daily Automated End-of-Day (EOD) Attendance Cron Scheduler (Upgrade 2)
 let lastEodRunDate = '';
-setInterval(async () => {
+const eodTimer = setInterval(async () => {
     try {
         const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
         const hours = nowIST.getHours();
@@ -181,11 +177,51 @@ setInterval(async () => {
         logger.error(`[EOD Cron] Execution error: ${cronErr.message}`);
     }
 }, 60 * 1000);
+eodTimer.unref();
 // Graceful Shutdown
-process.on('SIGTERM', () => {
-    logger.info('SIGTERM received. Shutting down gracefully...');
+let isShuttingDown = false;
+const gracefulShutdown = async (signal) => {
+    if (isShuttingDown)
+        return;
+    isShuttingDown = true;
+    logger.info(`${signal} received. Shutting down gracefully...`);
+    // Fallback timeout to guarantee process termination
+    setTimeout(() => {
+        logger.warn('Forcefully terminating process after 5s shutdown timeout');
+        process.exit(0);
+    }, 5000).unref();
+    // Clear background timers
+    clearInterval(eodTimer);
+    // Close Socket.IO server if initialized
+    const io = SocketService.getIO();
+    if (io) {
+        try {
+            io.close();
+        }
+        catch (err) {
+            logger.error('Error closing Socket.IO:', err);
+        }
+    }
+    // Disconnect Prisma Client
+    try {
+        await prisma.$disconnect();
+    }
+    catch (err) {
+        logger.error('Error disconnecting Prisma client:', err);
+    }
+    // Close HTTP server and exit
     server.close(() => {
-        logger.info('Process terminated.');
+        logger.info('HTTP server closed. Process terminated.');
+        process.exit(0);
     });
+};
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled Promise Rejection:', reason);
+});
+process.on('uncaughtException', (error) => {
+    logger.error('Uncaught Exception:', error);
+    process.exit(1);
 });
 export default app;

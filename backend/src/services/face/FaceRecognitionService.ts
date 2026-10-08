@@ -102,6 +102,43 @@ export class FaceRecognitionService {
   private static sfaceSession: ort.InferenceSession | null = null;
   private static initPromise: Promise<void> | null = null;
 
+  private static activeInferenceJobs = 0;
+  private static waitingInferenceJobs = 0;
+  private static readonly MAX_WAITING_INFERENCE_JOBS = 3;
+  private static inferenceQueue: (() => void)[] = [];
+
+  /**
+   * Promise-based mutex/queue ensuring only ONE face detection/embedding job runs at a time.
+   * If more than 3 jobs are waiting, rejects the extra request with HTTP 429.
+   */
+  public static async runWithInferenceMutex<T>(job: () => Promise<T>): Promise<T> {
+    if (this.activeInferenceJobs > 0) {
+      if (this.waitingInferenceJobs >= this.MAX_WAITING_INFERENCE_JOBS) {
+        const err: any = new Error('Face service busy, please retry');
+        err.status = 429;
+        err.statusCode = 429;
+        err.code = 'FACE_SERVICE_BUSY';
+        throw err;
+      }
+      this.waitingInferenceJobs++;
+      await new Promise<void>((resolve) => {
+        this.inferenceQueue.push(resolve);
+      });
+      this.waitingInferenceJobs--;
+    }
+
+    this.activeInferenceJobs++;
+    try {
+      return await job();
+    } finally {
+      this.activeInferenceJobs--;
+      const next = this.inferenceQueue.shift();
+      if (next) {
+        next();
+      }
+    }
+  }
+
   /**
    * Lazily loads and caches the production ONNX sessions (YuNet + SFace)
    */
@@ -139,15 +176,16 @@ export class FaceRecognitionService {
           throw new Error(`ONNX Face models not found at ${baseDir}`);
         }
 
-        this.yunetSession = await ort.InferenceSession.create(yunetPath, {
+        const sessionOptions: ort.InferenceSession.SessionOptions = {
           executionProviders: ['cpu'],
           graphOptimizationLevel: 'all',
-        });
+          intraOpNumThreads: 1,
+          interOpNumThreads: 1,
+          executionMode: 'sequential',
+        };
 
-        this.sfaceSession = await ort.InferenceSession.create(sfacePath, {
-          executionProviders: ['cpu'],
-          graphOptimizationLevel: 'all',
-        });
+        this.yunetSession = await ort.InferenceSession.create(yunetPath, sessionOptions);
+        this.sfaceSession = await ort.InferenceSession.create(sfacePath, sessionOptions);
       })();
     }
 
@@ -370,9 +408,18 @@ export class FaceRecognitionService {
   }
 
   /**
-   * Core detection, alignment, quality checking, and embedding pipeline
+   * Serialized face extraction entrypoint protected by the inference mutex/queue
    */
   static async extractFace(imageInput: string | Buffer): Promise<ExtractedFaceResult> {
+    return this.runWithInferenceMutex(async () => {
+      return this.doExtractFace(imageInput);
+    });
+  }
+
+  /**
+   * Core detection, alignment, quality checking, and embedding pipeline
+   */
+  private static async doExtractFace(imageInput: string | Buffer): Promise<ExtractedFaceResult> {
     const t0 = Date.now();
     if (!imageInput) {
       throw new Error('No image data provided for face recognition');

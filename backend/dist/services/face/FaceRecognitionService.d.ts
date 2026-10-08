@@ -80,6 +80,15 @@ export declare class FaceRecognitionService {
     private static yunetSession;
     private static sfaceSession;
     private static initPromise;
+    private static activeInferenceJobs;
+    private static waitingInferenceJobs;
+    private static readonly MAX_WAITING_INFERENCE_JOBS;
+    private static inferenceQueue;
+    /**
+     * Promise-based mutex/queue ensuring only ONE face detection/embedding job runs at a time.
+     * If more than 3 jobs are waiting, rejects the extra request with HTTP 429.
+     */
+    static runWithInferenceMutex<T>(job: () => Promise<T>): Promise<T>;
     /**
      * Lazily loads and caches the production ONNX sessions (YuNet + SFace)
      */
@@ -122,9 +131,13 @@ export declare class FaceRecognitionService {
         data: Uint8Array | Buffer;
     };
     /**
-     * Core detection, alignment, quality checking, and embedding pipeline
+     * Serialized face extraction entrypoint protected by the inference mutex/queue
      */
     static extractFace(imageInput: string | Buffer): Promise<ExtractedFaceResult>;
+    /**
+     * Core detection, alignment, quality checking, and embedding pipeline
+     */
+    private static doExtractFace;
     /**
      * Extract a normalized 128-dimensional biometric feature descriptor
      */
