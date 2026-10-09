@@ -619,7 +619,7 @@ export const AdminDashboard: React.FC = () => {
 
           {/* VIEW MODE 1: MODERN EXECUTIVE CARD GRID */}
           {viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredEmployees.map((emp) => {
                 const deptTheme = getDeptTheme(emp.department);
                 const isExited = emp.status === 'resigned' || emp.status === 'terminated';
@@ -627,27 +627,27 @@ export const AdminDashboard: React.FC = () => {
                 return (
                   <div
                     key={emp.id}
-                    className="relative rounded-3xl bg-white dark:bg-[#15171C] border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between overflow-hidden group"
+                    className="relative rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 shadow-2xs hover:shadow-md transition-all duration-150 flex flex-col justify-between overflow-hidden group"
                   >
                     <div>
-                      {/* Card Top Header Banner */}
-                      <div className={`h-14 px-5 pt-3 flex items-center justify-between border-b border-slate-100 dark:border-white/5 bg-linear-to-r ${deptTheme.banner}`}>
-                        <span className="font-mono text-[10px] font-black tracking-wider px-2 py-0.5 rounded-lg bg-white/95 dark:bg-black/40 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 shadow-2xs">
+                      {/* Card Top Header */}
+                      <div className="px-5 pt-4 pb-2 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80">
+                        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/60 dark:border-zinc-700/60">
                           {emp.employee_code}
                         </span>
                         {isExited ? (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-2xs ${
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium flex items-center gap-1.5 border ${
                               emp.status === 'resigned'
-                                ? 'bg-amber-100/90 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60'
-                                : 'bg-rose-100/90 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-300/60 dark:border-rose-700/60'
+                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200/60 dark:border-amber-800/40'
+                                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200/60 dark:border-rose-800/40'
                             }`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${emp.status === 'resigned' ? 'bg-amber-500' : 'bg-rose-500'}`} />
                             <span>{emp.status === 'resigned' ? 'Resigned' : 'Terminated'}</span>
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100/90 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60 flex items-center gap-1.5 shadow-2xs">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             <span>Active</span>
                           </span>
@@ -655,16 +655,16 @@ export const AdminDashboard: React.FC = () => {
                       </div>
 
                       {/* Card Body: Avatar & Identity */}
-                      <div className="p-5 pt-4">
+                      <div className="p-5 pt-3.5">
                         <div className="flex items-center gap-3.5 mb-3.5">
                           <div className="relative shrink-0">
                             <img
                               src={emp.avatar}
                               alt={emp.name}
-                              className="w-14 h-14 rounded-2xl object-cover ring-2 ring-slate-100 dark:ring-white/10 shadow-sm group-hover:scale-105 transition-transform duration-200"
+                              className="w-12 h-12 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform duration-150"
                             />
                             <span
-                              className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ring-2 ring-white dark:ring-[#15171C] ${
+                              className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white dark:ring-zinc-900 ${
                                 emp.status === 'resigned'
                                   ? 'bg-amber-500'
                                   : emp.status === 'terminated'
@@ -676,16 +676,14 @@ export const AdminDashboard: React.FC = () => {
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <h4 className="text-[15px] font-black text-slate-900 dark:text-white tracking-tight group-hover:text-brand-600 dark:group-hover:text-lime-400 transition-colors truncate">
+                            <h4 className="text-sm font-semibold text-slate-900 dark:text-white tracking-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
                               {emp.name}
                             </h4>
-                            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                            <p className="text-xs font-medium text-slate-500 dark:text-zinc-400 truncate mt-0.5">
                               {emp.designation}
                             </p>
-                            <div className="mt-1.5">
-                              <span
-                                className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${deptTheme.bg} ${deptTheme.text} ${deptTheme.border}`}
-                              >
+                            <div className="mt-1">
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/60 dark:border-zinc-700/60">
                                 <span className={`w-1.5 h-1.5 rounded-full ${deptTheme.dot}`} />
                                 <span className="truncate max-w-[130px]">{formatDepartment(emp.department)}</span>
                               </span>
@@ -694,20 +692,20 @@ export const AdminDashboard: React.FC = () => {
                         </div>
 
                         {/* Metadata Details Box */}
-                        <div className="rounded-2xl bg-slate-50/80 dark:bg-white/3 border border-slate-100 dark:border-white/5 p-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                          <div className="flex items-center gap-2 text-[11px] truncate" title={emp.email}>
+                        <div className="rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800/80 p-3 space-y-1.5 text-xs">
+                          <div className="flex items-center gap-2 text-[11px] truncate text-slate-600 dark:text-zinc-300" title={emp.email}>
                             <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span className="truncate">{emp.email}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] truncate" title={emp.branch || 'Head Office'}>
+                          <div className="flex items-center gap-2 text-[11px] truncate text-slate-600 dark:text-zinc-300" title={emp.branch || 'Head Office'}>
                             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span className="truncate">{emp.branch || 'Head Office'}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] truncate" title={emp.shift || 'General Shift'}>
+                          <div className="flex items-center gap-2 text-[11px] truncate text-slate-600 dark:text-zinc-300" title={emp.shift || 'General Shift'}>
                             <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span className="truncate">{emp.shift || 'General Shift'}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500 pt-1 border-t border-slate-100 dark:border-white/5">
+                          <div className="flex items-center gap-2 text-[11px] text-slate-400 dark:text-zinc-500 pt-1.5 border-t border-slate-200/60 dark:border-zinc-700/50">
                             <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span>Joined {formatJoinDate(emp.joining_date)}</span>
                           </div>
@@ -716,7 +714,7 @@ export const AdminDashboard: React.FC = () => {
                     </div>
 
                     {/* Card Action Footer */}
-                    <div className="p-3 px-5 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-transparent flex items-center justify-between gap-2">
+                    <div className="p-3 px-5 border-t border-slate-100 dark:border-zinc-800/80 bg-slate-50/50 dark:bg-zinc-900/50 flex items-center justify-between gap-2">
                       {/* Admin Quick Action Tools */}
                       {(activeRole === 'super_admin' || activeRole === 'hr_manager') && (
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -738,7 +736,7 @@ export const AdminDashboard: React.FC = () => {
                               });
                               setIsRoleModalOpen(true);
                             }}
-                            className="w-8 h-8 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs"
+                            className="w-8 h-8 rounded-lg bg-white hover:bg-slate-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
                             title={`Manage security roles & permissions for ${emp.name}`}
                           >
                             <Key className="w-3.5 h-3.5" />
@@ -751,7 +749,7 @@ export const AdminDashboard: React.FC = () => {
                               try {
                                 const newStatus = !emp.allowMobilePunch;
                                 setEmployees((prev) =>
-                                  prev.map((e) => (e.id === emp.id ? { ...e, allowMobilePunch: newStatus } : e))
+                                    prev.map((e) => (e.id === emp.id ? { ...e, allowMobilePunch: newStatus } : e))
                                 );
                                 await employeeService.updateEmployee(emp.id, { allowMobilePunch: newStatus });
                                 showToast(
@@ -764,10 +762,10 @@ export const AdminDashboard: React.FC = () => {
                                 fetchEmployees();
                               }
                             }}
-                            className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs ${
+                            className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shadow-2xs ${
                               emp.allowMobilePunch
-                                ? 'bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-700 border-emerald-200 hover:border-rose-200 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                : 'bg-slate-100 hover:bg-emerald-50 text-slate-400 hover:text-emerald-700 border-slate-200 hover:border-emerald-200 dark:bg-white/5 dark:text-slate-400'
+                                ? 'bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-700 border-emerald-200/80 hover:border-rose-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50'
+                                : 'bg-white hover:bg-slate-50 text-slate-400 hover:text-slate-600 border-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:border-zinc-700 dark:text-zinc-400'
                             }`}
                             title={
                               emp.allowMobilePunch
@@ -781,7 +779,7 @@ export const AdminDashboard: React.FC = () => {
                           {/* Exit Employee Separation Action */}
                           {isExited ? (
                             <span
-                              className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center justify-center shrink-0"
+                              className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center justify-center shrink-0"
                               title="Separated employee. Web & app access revoked."
                             >
                               <Lock className="w-3.5 h-3.5 text-rose-500" />
@@ -790,7 +788,7 @@ export const AdminDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openExitEmployeeModal(emp)}
-                              className="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-2xs"
+                              className="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/80 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
                               title={`Initiate Exit (Resignation / Termination) for ${emp.name}`}
                             >
                               <UserMinus className="w-3.5 h-3.5 text-rose-600" />
@@ -804,14 +802,14 @@ export const AdminDashboard: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => viewEmployeeDetail(emp)}
-                          className="flex-1 py-2 px-3 rounded-xl bg-[#111214] dark:bg-white text-white dark:text-[#111214] hover:bg-[#A3E635] hover:text-[#111214] dark:hover:bg-[#A3E635] dark:hover:text-[#111214] text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-xs group/btn cursor-pointer active:scale-98"
+                          className="flex-1 py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer group/btn"
                           title={`View comprehensive profile of ${emp.name}`}
                         >
-                          <span>View Profile</span>
+                          <span className="truncate">View Profile</span>
                           <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
                         </button>
                       ) : (
-                        <span className="flex-1 py-2 px-3 text-[11px] font-bold text-slate-400 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-white/5 flex items-center justify-center gap-1">
+                        <span className="flex-1 py-1.5 px-3 text-[11px] font-medium text-slate-400 bg-slate-50 dark:bg-zinc-800/50 rounded-lg border border-slate-200/60 dark:border-zinc-700/60 flex items-center justify-center gap-1">
                           <Lock className="w-3 h-3 text-slate-400" />
                           <span>Confidential</span>
                         </span>

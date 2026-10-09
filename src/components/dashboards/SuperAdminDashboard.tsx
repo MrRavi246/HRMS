@@ -873,7 +873,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   className="h-8 px-3.5 bg-[#111214] hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
-                  <span>+ Add Employee</span>
+                  <span>Add Employee</span>
                 </button>
               </div>
             </div>

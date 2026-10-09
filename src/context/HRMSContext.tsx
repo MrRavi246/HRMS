@@ -732,6 +732,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  // Auth State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return Boolean(localStorage.getItem('hrms_auth_token'));
+  });
+
   // Clock-in State
   const [isCheckedIn, setIsCheckedIn] = useState<boolean>(false);
   const [checkInTime, setCheckInTime] = useState<string | null>(null);
@@ -856,10 +861,18 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Real-time task synchronization via Socket.io, Window Focus & 12s Heartbeat Polling
   useEffect(() => {
+    if (!isAuthenticated) return;
     const socket = socketManager.getSocket();
+    let isSyncing = false;
+    let lastSyncTime = 0;
     const handleTaskSync = () => {
+      const now = Date.now();
+      if (isSyncing || now - lastSyncTime < 8000) return;
+      isSyncing = true;
+      lastSyncTime = now;
+
       taskService.getTasks().then((res) => {
-        if (res?.data && Array.isArray(res.data)) {
+        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
           const deletedIds = getDeletedTaskIds();
           const activeTasks = res.data
             .filter((t: any) => !deletedIds.has(t.id))
@@ -869,7 +882,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
             localStorage.setItem('cmk_hrms_tasks', JSON.stringify(activeTasks));
           } catch (e) {}
         }
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => {
+        isSyncing = false;
+      });
     };
 
     // Initial fetch on mount
@@ -923,7 +938,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       socket.off('task:subtask_toggled', handleTaskSync);
       socket.off('task:deleted', handleTaskDeleted);
     };
-  }, []);
+  }, [isAuthenticated]);
 
 
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
@@ -1063,6 +1078,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Load live events from backend if available
   useEffect(() => {
+    if (!isAuthenticated) return;
     const fetchBackendEvents = async () => {
       try {
         const res = await eventService.getEvents();
@@ -1074,7 +1090,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     };
     fetchBackendEvents();
-  }, []);
+  }, [isAuthenticated]);
 
   const createCompanyEvent = async (eventData: Partial<CompanyEvent>): Promise<CompanyEvent> => {
     const newEvent: CompanyEvent = {
@@ -1402,6 +1418,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Load working sites on mount
   useEffect(() => {
+    if (!isAuthenticated) return;
     workingSiteService.getWorkingSites()
       .then((res) => {
         if (res.success && res.data && res.data.length > 0) {
@@ -1409,7 +1426,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       })
       .catch(() => {});
-  }, []);
+  }, [isAuthenticated]);
 
   const addWorkingSite = async (siteData: { name: string; code?: string; type?: string; address?: string }) => {
     try {
@@ -1522,6 +1539,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Load shifts from backend on mount
   useEffect(() => {
+    if (!isAuthenticated) return;
     shiftService.getShifts()
       .then((res) => {
         if (res.success && res.data && res.data.length > 0) {
@@ -1529,7 +1547,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       })
       .catch(() => {});
-  }, []);
+  }, [isAuthenticated]);
 
   const addShift = async (shiftData: Omit<ShiftItem, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>) => {
     try {
@@ -2410,11 +2428,6 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
   };
-
-  // Auth State
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem('hrms_auth_token'));
-  });
 
   // Restore authenticated user session on mount
   useEffect(() => {

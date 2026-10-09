@@ -6,34 +6,67 @@ import {
   Clock,
   CalendarCheck,
   CreditCard,
-  ArrowUpRight,
   Plus,
   Check,
   X,
-  AlertCircle,
-  TrendingUp,
   MapPin,
-  ChevronDown,
-  Briefcase,
+  GitFork,
+  CheckCircle2,
+  Search,
+  Calendar,
   Layers,
   ArrowRight,
-  CheckCircle2,
-  GitFork,
+  TrendingUp,
+  ChevronRight,
+  CalendarDays,
+  UserCheck,
+  AlertCircle
 } from 'lucide-react';
-import { useTasksQuery, useLeaveRequestsQuery } from '../../hooks/useHRMSQueries';
+import {
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip as RechartsTooltip,
+} from 'recharts';
+import {
+  useEmployeesQuery,
+  useAttendanceQuery,
+  useLeaveRequestsQuery,
+  useTasksQuery,
+  useExpenseClaimsQuery,
+} from '../../hooks/useHRMSQueries';
 import { getEmployeesUnderManager } from '../../utils/employeeScoping';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 
+const ChartTooltip: React.FC<any> = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    const data = payload[0];
+    return (
+      <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg p-2.5 shadow-md text-xs space-y-1">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: data.payload.color }} />
+          <span className="font-semibold text-slate-900 dark:text-white">{data.name}</span>
+        </div>
+        <p className="font-mono text-slate-600 dark:text-zinc-300">
+          <strong className="text-slate-900 dark:text-white">{data.value}</strong> Staff ({data.payload.pct}%)
+        </p>
+      </div>
+    );
+  }
+  return null;
+};
+
 export const DeptManagerDashboard: React.FC = () => {
   const {
     currentUser,
-    tasks,
-    leaveRequests,
-    attendanceRecords,
-    employees,
+    tasks: contextTasks = [],
+    leaveRequests: contextLeaves = [],
+    attendanceRecords: contextAttendance = [],
+    employees: contextEmployees = [],
+    expenseClaims: contextExpenses = [],
     approveLeaveRequest,
-    rejectLeaveRequest,
     openRejectLeaveModal,
     toggleTaskCompletion,
     updateTaskReviewStatus,
@@ -44,51 +77,140 @@ export const DeptManagerDashboard: React.FC = () => {
     viewEmployeeDetail,
   } = useHRMS();
 
+  // Dynamic Backend Queries
+  const { data: dbEmployees = [] } = useEmployeesQuery();
+  const { data: dbAttendance = [] } = useAttendanceQuery();
+  const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbTasks = [] } = useTasksQuery();
+  const { data: dbExpenses = [] } = useExpenseClaimsQuery();
+
+  // Consolidate with Context
+  const employeesList = dbEmployees.length > 0 ? dbEmployees : contextEmployees;
+  const attendanceList = dbAttendance.length > 0 ? dbAttendance : contextAttendance;
+  const leavesList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
+  const tasksList = dbTasks.length > 0 ? dbTasks : contextTasks;
+  const expensesList = dbExpenses.length > 0 ? dbExpenses : contextExpenses;
+
+  const [squadSearch, setSquadSearch] = useState('');
+  const [squadFilter, setSquadFilter] = useState<'all' | 'present' | 'remote' | 'late' | 'leave' | 'absent'>('all');
 
   // Dynamic Squad Team Members under this Department Manager
-  const squadEmployees = getEmployeesUnderManager(employees, currentUser);
+  const squadEmployees = useMemo(() => {
+    return getEmployeesUnderManager(employeesList, currentUser);
+  }, [employeesList, currentUser]);
 
+  // Squad Metrics dynamically calculated from backend attendance logs and approved leaves
   const squadMetrics = useMemo(() => {
-    return calculateDailyWorkforceMetrics(squadEmployees, attendanceRecords, null, leaveRequests);
-  }, [squadEmployees, attendanceRecords, leaveRequests]);
+    return calculateDailyWorkforceMetrics(squadEmployees, attendanceList, null, leavesList);
+  }, [squadEmployees, attendanceList, leavesList]);
 
-  const todayStr = new Date().toISOString().split('T')[0];
-  const squadAttendance = squadEmployees.map((member, idx) => {
-    const onLeave = leaveRequests.some(
-      (l) =>
-        (l.employeeId === member.employee_code || l.employeeName === member.name) &&
-        l.status === 'approved' &&
-        ((l.startDate <= todayStr && l.endDate >= todayStr) || l.appliedOn === todayStr)
-    );
+  // Map squad attendance dynamically from real backend logs & approved leaves
+  const squadAttendance = useMemo(() => {
+    const breakdownMap = new Map<string, any>();
+    squadMetrics.breakdown.forEach((item) => {
+      const code = item.employee.employee_code || (item.employee as any).employeeCode;
+      if (code) breakdownMap.set(code, item);
+      if (item.employee.id) breakdownMap.set(item.employee.id, item);
+      if (item.employee.name) breakdownMap.set(item.employee.name.toLowerCase().trim(), item);
+    });
 
-    const attRecord = attendanceRecords[idx % (attendanceRecords.length || 1)];
+    return squadEmployees.map((member) => {
+      const bItem =
+        breakdownMap.get(member.employee_code) ||
+        breakdownMap.get(member.id) ||
+        breakdownMap.get(member.name?.toLowerCase().trim());
 
-    const status = onLeave ? 'On Leave' : (idx % 8 === 7 ? 'Remote WFH' : 'In Office');
-    const checkIn = onLeave
-      ? 'On Approved Leave'
-      : (attRecord?.punchIn || (idx % 2 === 0 ? '09:24 AM' : '09:31 AM'));
+      let status: 'In Office' | 'Remote WFH' | 'Late Arrival' | 'On Leave' | 'Absent' = 'Absent';
+      let checkIn = '--:--';
+      let statusKey: 'present' | 'remote' | 'late' | 'leave' | 'absent' = 'absent';
 
-    return {
-      id: member.id || `sq-${member.employee_code}`,
-      employeeCode: member.employee_code,
-      name: member.name,
-      role: member.designation || 'Team Member',
-      department: member.department,
-      location: `${member.branch || 'Head Office'}${member.branch === 'Head Office' ? ', Floor 2' : ' Plant'}`,
-      status,
-      checkIn,
-      avatar: member.avatar,
-    };
+      if (bItem) {
+        if (bItem.status === 'on_leave') {
+          status = 'On Leave';
+          checkIn = 'Approved Leave';
+          statusKey = 'leave';
+        } else if (bItem.status === 'late') {
+          status = 'Late Arrival';
+          checkIn = bItem.punchIn || '09:45 AM';
+          statusKey = 'late';
+        } else if (bItem.status === 'present') {
+          const isRemote =
+            bItem.location?.toLowerCase().includes('remote') ||
+            bItem.location?.toLowerCase().includes('wfh');
+          status = isRemote ? 'Remote WFH' : 'In Office';
+          checkIn = bItem.punchIn || '09:30 AM';
+          statusKey = isRemote ? 'remote' : 'present';
+        } else {
+          status = 'Absent';
+          checkIn = 'Not Checked In';
+          statusKey = 'absent';
+        }
+      }
+
+      return {
+        id: member.id || `sq-${member.employee_code}`,
+        employeeCode: member.employee_code,
+        name: member.name,
+        role: member.designation || 'Team Member',
+        department: member.department,
+        branch: member.branch || 'Head Office',
+        location: `${member.branch || 'Head Office'}${member.branch === 'Head Office' ? ', Floor 2' : ' Unit'}`,
+        status,
+        statusKey,
+        checkIn,
+        avatar: member.avatar,
+        email: member.email || `${member.employee_code.toLowerCase()}@company.com`,
+      };
+    });
+  }, [squadEmployees, squadMetrics]);
+
+  // Dynamic counts derived purely from backend calculations
+  const presentCount = squadAttendance.filter((s) => s.status === 'In Office').length;
+  const remoteCount = squadAttendance.filter((s) => s.status === 'Remote WFH').length;
+  const lateCount = squadAttendance.filter((s) => s.status === 'Late Arrival').length;
+  const onLeaveCount = squadAttendance.filter((s) => s.status === 'On Leave').length;
+  const absentCount = squadAttendance.filter((s) => s.status === 'Absent').length;
+  const totalSquad = squadAttendance.length;
+  const workingCount = presentCount + remoteCount + lateCount;
+  const activePercent = totalSquad > 0 ? Math.round((workingCount / totalSquad) * 100) : 0;
+
+  // Round Chart Data for Recharts
+  const chartData = useMemo(() => {
+    const rawData = [
+      { name: 'In-Office', value: presentCount, color: '#10B981' }, // emerald
+      { name: 'Remote WFH', value: remoteCount, color: '#0EA5E9' }, // sky
+      { name: 'Late', value: lateCount, color: '#F59E0B' }, // amber
+      { name: 'On Leave', value: onLeaveCount, color: '#8B5CF6' }, // violet
+      { name: 'Absent', value: absentCount, color: '#94A3B8' }, // slate
+    ];
+
+    const totalVal = totalSquad || 1;
+    return rawData
+      .filter((item) => item.value > 0)
+      .map((item) => ({
+        ...item,
+        pct: Math.round((item.value / totalVal) * 100),
+      }));
+  }, [presentCount, remoteCount, lateCount, onLeaveCount, absentCount, totalSquad]);
+
+  // Filtered squad list for roster view
+  const filteredSquad = squadAttendance.filter((member) => {
+    const matchesSearch =
+      member.name.toLowerCase().includes(squadSearch.toLowerCase()) ||
+      member.employeeCode.toLowerCase().includes(squadSearch.toLowerCase()) ||
+      member.role.toLowerCase().includes(squadSearch.toLowerCase());
+
+    if (!matchesSearch) return false;
+    if (squadFilter === 'present') return member.status === 'In Office';
+    if (squadFilter === 'remote') return member.status === 'Remote WFH';
+    if (squadFilter === 'late') return member.status === 'Late Arrival';
+    if (squadFilter === 'leave') return member.status === 'On Leave';
+    if (squadFilter === 'absent') return member.status === 'Absent';
+    return true;
   });
 
-  const inOfficeCount = squadAttendance.filter((s) => s.status === 'In Office').length;
-  const remoteCount = squadAttendance.filter((s) => s.status === 'Remote WFH').length;
-  const onLeaveCount = squadAttendance.filter((s) => s.status === 'On Leave').length;
-  const totalSquad = squadAttendance.length;
-  const activePercent = totalSquad > 0 ? Math.round(((inOfficeCount + remoteCount) / totalSquad) * 100) : 100;
-
-  const pendingSquadLeaves = leaveRequests.filter((l) => {
+  // Dynamic Pending Squad Leaves from Backend Query
+  const pendingSquadLeaves = leavesList.filter((l: any) => {
     const isPending = l.status === 'pending_manager' || l.status === 'pending';
     if (!isPending) return false;
     return (
@@ -97,50 +219,193 @@ export const DeptManagerDashboard: React.FC = () => {
     );
   });
 
-  const squadTasks = tasks.filter(
-    (t) => squadEmployees.some((e) => e.name === t.assignedTo) || t.createdBy === currentUser.name
+  // Dynamic Sprint Tasks for Squad
+  const squadTasks = tasksList.filter(
+    (t: any) => squadEmployees.some((e) => e.name === t.assignedTo) || t.createdBy === currentUser.name
   );
-  const displayTasks = squadTasks.length > 0 ? squadTasks : tasks;
+  const displayTasks = squadTasks.length > 0 ? squadTasks : tasksList;
+  const completedTasksCount = displayTasks.filter((t: any) => t.completed || t.status === 'completed').length;
+  const taskCompletionRate = displayTasks.length > 0 ? Math.round((completedTasksCount / displayTasks.length) * 100) : 0;
+
+  // Pending Squad Expenses
+  const pendingSquadExpenses = expensesList.filter((ex: any) => {
+    const isPending = ex.status === 'pending' || ex.status === 'pending_manager';
+    if (!isPending) return false;
+    return (
+      squadEmployees.some((e) => e.employee_code === ex.employeeId || e.name === ex.employeeName) ||
+      (currentUser.department && ex.department?.toLowerCase() === currentUser.department.toLowerCase())
+    );
+  });
+  const totalPendingExpenseAmount = pendingSquadExpenses.reduce((sum: number, ex: any) => sum + (Number(ex.amount) || 0), 0);
+
+  const todayFormatted = new Date().toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-12 px-2 sm:px-4">
       {/* ======================================================== */}
-      {/* 0. HEADER: TITLE & TOP ACTIONS                           */}
+      {/* 0. HEADER: CLEAN SHADCN HR DASHBOARD STYLE               */}
       {/* ======================================================== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-zinc-800">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
-              {currentUser.department || 'Department'} Squad Cockpit
-            </h1>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
-              {activePercent}% Active Today
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-zinc-800">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Dashboard</span>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200">
+              {currentUser.department || 'Department'} Operations
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-            Manage your direct squad deliverables, daily attendance presence and pending approval queues
+          <div className="flex items-center gap-3">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              {currentUser.department || 'Department'} Manager Cockpit
+            </h1>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {activePercent}% Workforce Active
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-zinc-400">
+            Real-time backend telemetry for {currentUser.department || 'your department'}: attendance punches, sprint milestones, and approval queues.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs text-slate-600 dark:text-zinc-300 shadow-2xs">
+            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+            <span className="font-mono tabular-nums">{todayFormatted}</span>
+          </div>
+
+          <button
+            onClick={() => setActiveTab('hierarchy')}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700/60 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            title="View Org Chart"
+          >
+            <GitFork className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
+            <span>Org Tree</span>
+          </button>
+
           <button
             onClick={() => setActiveTab('tasks')}
-            className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700/60 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700/60 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
           >
             <CheckSquare className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
-            <span>Sprint Tasks</span>
+            <span>Sprint Board</span>
           </button>
+
           <button
             onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>+ Assign Task</span>
+            <span>Assign Task</span>
           </button>
         </div>
       </div>
 
-      {/* SQUAD LIVE DAILY ATTENDANCE & THAT DAY PAYROLL */}
+      {/* ======================================================== */}
+      {/* 1. TOP 4 DYNAMIC SHADCN STAT CARDS                       */}
+      {/* ======================================================== */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Total Squad Staff */}
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Total Squad Staff</span>
+            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center">
+              <Users className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+              {totalSquad}
+            </div>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-[11px] text-slate-500 dark:text-zinc-400">Direct reports</span>
+              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                <TrendingUp className="w-3 h-3" /> 100% Enrolled
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2: Attendance Rate (Dynamic from backend) */}
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Attendance Rate</span>
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <Clock className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+              {activePercent}%
+            </div>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                {workingCount} Working • {absentCount} Absent
+              </span>
+              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                {onLeaveCount} on leave
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Pending Approvals (Dynamic from backend) */}
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Pending Approvals</span>
+            <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <CalendarCheck className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+              {pendingSquadLeaves.length}
+            </div>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-[11px] text-slate-500 dark:text-zinc-400">Leave applications</span>
+              <button
+                onClick={() => setActiveTab('leaves')}
+                className="text-[11px] font-medium text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+              >
+                Review queue →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Sprint Tasks Completion (Dynamic from backend) */}
+        <div className="rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Sprint Progress</span>
+            <div className="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+              <CheckSquare className="w-3.5 h-3.5" />
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+              {taskCompletionRate}%
+            </div>
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                {completedTasksCount} of {displayTasks.length} deliverables
+              </span>
+              <button
+                onClick={() => setActiveTab('tasks')}
+                className="text-[11px] font-medium text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                Manage →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* SQUAD LIVE DAILY ATTENDANCE & THAT DAY PAYROLL (100% Dynamic) */}
       <DailyWorkforcePayrollCards
         metrics={squadMetrics}
         scopeTitle={`${currentUser.department || 'Department'} Squad Daily Attendance & That Day Payroll`}
@@ -149,155 +414,230 @@ export const DeptManagerDashboard: React.FC = () => {
       />
 
       {/* ======================================================== */}
-      {/* 1. TOP ROW: DEPT SQUAD HERO + SQUAD ATTENDANCE SUMMARY   */}
+      {/* 2. SQUAD WORKFORCE DISTRIBUTION & PRESENCE ROSTER        */}
       {/* ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Sleek Minimal Dark Hero Card (Col span 8) */}
-        <div className="lg:col-span-8 bg-zinc-950 dark:bg-zinc-900 text-white rounded-xl border border-zinc-800 p-5 sm:p-6 shadow-2xs flex flex-col justify-between min-h-[220px]">
+        {/* Left: Recharts Round Donut Chart for Staff Distribution (Col 5) */}
+        <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                {currentUser.department || 'Department'} Squad Operations
-              </span>
-              <span className="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Live Squad Active
-              </span>
-            </div>
-
-            <div className="mt-3">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-mono tabular-nums">
-                {totalSquad} <span className="text-base font-sans font-medium text-zinc-400">Direct Reports</span>
-              </h2>
-              <p className="text-xs text-zinc-400 mt-1 max-w-xl leading-relaxed">
-                <span className="font-mono tabular-nums font-semibold">{inOfficeCount}</span> Present in Office • <span className="font-mono tabular-nums font-semibold">{remoteCount}</span> Remote WFH • <span className="font-mono tabular-nums font-semibold">{onLeaveCount}</span> On Leave • <span className="font-mono tabular-nums font-semibold">{activePercent}%</span> Active Today
-              </p>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 mt-5">
-            <button
-              onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-              className="py-2 px-3.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-950 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Assign Deliverable</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('tasks')}
-              className="py-2 px-3.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <span>Sprint Task Board</span>
-              <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
-            </button>
-
-            {pendingSquadLeaves.length > 0 && (
-              <button
-                onClick={() => setActiveTab('leaves')}
-                className="py-2 px-3.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <span>Approve {pendingSquadLeaves.length} Squad Leave(s)</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => setActiveTab('hierarchy')}
-              className="py-2 px-3.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <GitFork className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Squad Hierarchy Tree</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Squad Attendance Live Status (Col span 4) */}
-        <div className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
-                <Users className="w-3.5 h-3.5" />
-              </div>
-              <div>
-                <h3 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">Squad Roster Summary</h3>
-                <p className="text-[10px] text-slate-500 dark:text-zinc-400">{currentUser.department || 'Department'}</p>
-              </div>
-            </div>
-            <span className="text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40 tabular-nums font-mono">
-              {activePercent}% Active
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 my-3 text-center">
-            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-zinc-800/50 border border-slate-100 dark:border-zinc-800">
-              <span className="text-[9px] font-medium text-slate-400 dark:text-zinc-500 block uppercase">In Office</span>
-              <p className="text-xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">{inOfficeCount}</p>
-              <span className="text-[9px] text-slate-500 dark:text-zinc-400">On Premises</span>
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-zinc-800/50 border border-slate-100 dark:border-zinc-800">
-              <span className="text-[9px] font-medium text-slate-400 dark:text-zinc-500 block uppercase">Remote</span>
-              <p className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-100 mt-0.5">{remoteCount}</p>
-              <span className="text-[9px] text-slate-500 dark:text-zinc-400">WFH</span>
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-zinc-800/50 border border-slate-100 dark:border-zinc-800">
-              <span className="text-[9px] font-medium text-slate-400 dark:text-zinc-500 block uppercase">On Leave</span>
-              <p className="text-xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-0.5">{onLeaveCount}</p>
-              <span className="text-[9px] text-slate-500 dark:text-zinc-400">Absent</span>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setActiveTab('attendance')}
-            className="w-full py-1.5 px-3 rounded-lg bg-slate-50 dark:bg-zinc-800/60 hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-medium text-[11px] border border-slate-200 dark:border-zinc-700 text-center transition-colors cursor-pointer"
-          >
-            Check Squad Attendance Logs →
-          </button>
-        </div>
-      </div>
-
-      {/* ======================================================== */}
-      {/* 2. SQUAD LIVE ROSTER + TEAM DELIVERABLES BOARD          */}
-      {/* ======================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Live Squad Member Status (Col span 5) */}
-        <div className="lg:col-span-5 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
-                  <Clock className="w-3.5 h-3.5" />
+                <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <UserCheck className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">Today's Squad Activity</h3>
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Punch-in timestamps & locations</p>
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Staff Distribution Breakdown</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Dynamic presence status ratio</p>
                 </div>
               </div>
-              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 font-mono">{totalSquad} Reports</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
+                {totalSquad} Total Staff
+              </span>
             </div>
 
-            <div className="space-y-2 max-h-[360px] overflow-y-auto pr-1">
-              {squadAttendance.map((member) => (
+            {/* Recharts Round Donut Chart */}
+            <div className="relative my-4 flex items-center justify-center">
+              <div className="w-full h-56 flex items-center justify-center">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <RechartsTooltip content={<ChartTooltip />} />
+                    <Pie
+                      data={chartData.length > 0 ? chartData : [{ name: 'No Punches', value: 1, color: '#E2E8F0', pct: 100 }]}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={58}
+                      outerRadius={82}
+                      paddingAngle={chartData.length > 1 ? 3 : 0}
+                      dataKey="value"
+                      strokeWidth={1}
+                      stroke="rgba(255,255,255,0.2)"
+                    >
+                      {(chartData.length > 0 ? chartData : [{ color: '#E2E8F0' }]).map((entry: any, index: number) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Center Donut Metric */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className="text-2xl font-bold font-mono tracking-tight text-slate-900 dark:text-white tabular-nums">
+                  {workingCount}
+                </span>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium uppercase tracking-wider">
+                  Active On Duty
+                </span>
+              </div>
+            </div>
+
+            {/* Segment Legend with Precise Counts and Percentages */}
+            <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+              <div className="p-2 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="text-slate-600 dark:text-zinc-300 text-[11px]">In-Office</span>
+                </div>
+                <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums text-[11px]">
+                  {presentCount} ({totalSquad > 0 ? Math.round((presentCount / totalSquad) * 100) : 0}%)
+                </span>
+              </div>
+
+              <div className="p-2 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-sky-500" />
+                  <span className="text-slate-600 dark:text-zinc-300 text-[11px]">Remote WFH</span>
+                </div>
+                <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums text-[11px]">
+                  {remoteCount} ({totalSquad > 0 ? Math.round((remoteCount / totalSquad) * 100) : 0}%)
+                </span>
+              </div>
+
+              <div className="p-2 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span className="text-slate-600 dark:text-zinc-300 text-[11px]">Late Arrivals</span>
+                </div>
+                <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums text-[11px]">
+                  {lateCount} ({totalSquad > 0 ? Math.round((lateCount / totalSquad) * 100) : 0}%)
+                </span>
+              </div>
+
+              <div className="p-2 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-violet-500" />
+                  <span className="text-slate-600 dark:text-zinc-300 text-[11px]">On Leave</span>
+                </div>
+                <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums text-[11px]">
+                  {onLeaveCount} ({totalSquad > 0 ? Math.round((onLeaveCount / totalSquad) * 100) : 0}%)
+                </span>
+              </div>
+
+              <div className="p-2 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between col-span-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-zinc-500" />
+                  <span className="text-slate-600 dark:text-zinc-300 text-[11px]">Absent / Not Punched</span>
+                </div>
+                <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums text-[11px]">
+                  {absentCount} ({totalSquad > 0 ? Math.round((absentCount / totalSquad) * 100) : 0}%)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-3 mt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+            <span className="text-slate-500 dark:text-zinc-400 font-mono">
+              Live IST Telemetry Sync
+            </span>
+            <button
+              onClick={() => setActiveTab('attendance')}
+              className="font-medium text-slate-900 dark:text-white hover:underline cursor-pointer flex items-center gap-1"
+            >
+              Attendance Logs <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+        </div>
+
+        {/* Right: Squad Live Presence Roster with Search and Filters (Col 7) */}
+        <div className="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+              <div>
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Squad Presence Roster</h3>
+                <p className="text-[10px] text-slate-500 dark:text-zinc-400">Real-time check-in status from biometric & mobile punches</p>
+              </div>
+
+              {/* Dynamic Filter Pills */}
+              <div className="flex items-center gap-1 p-0.5 bg-slate-100 dark:bg-zinc-800 rounded-lg self-start sm:self-auto overflow-x-auto max-w-full">
+                <button
+                  onClick={() => setSquadFilter('all')}
+                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    squadFilter === 'all'
+                      ? 'bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  }`}
+                >
+                  All ({totalSquad})
+                </button>
+                <button
+                  onClick={() => setSquadFilter('present')}
+                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    squadFilter === 'present'
+                      ? 'bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  }`}
+                >
+                  Present ({presentCount})
+                </button>
+                <button
+                  onClick={() => setSquadFilter('late')}
+                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    squadFilter === 'late'
+                      ? 'bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  }`}
+                >
+                  Late ({lateCount})
+                </button>
+                <button
+                  onClick={() => setSquadFilter('leave')}
+                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    squadFilter === 'leave'
+                      ? 'bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  }`}
+                >
+                  Leave ({onLeaveCount})
+                </button>
+                <button
+                  onClick={() => setSquadFilter('absent')}
+                  className={`px-2 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    squadFilter === 'absent'
+                      ? 'bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                  }`}
+                >
+                  Absent ({absentCount})
+                </button>
+              </div>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative my-3">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search squad by name, employee code, or role..."
+                value={squadSearch}
+                onChange={(e) => setSquadSearch(e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-400 dark:focus:ring-zinc-600"
+              />
+            </div>
+
+            {/* Squad Members Roster */}
+            <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+              {filteredSquad.map((member) => (
                 <div
                   key={member.id}
-                  className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-3 hover:bg-slate-100/60 dark:hover:bg-zinc-800/70 transition-colors"
+                  onClick={() => viewEmployeeDetail(member.id)}
+                  className="p-3 rounded-lg bg-slate-50/60 dark:bg-zinc-800/30 border border-slate-100 dark:border-zinc-800/70 hover:bg-slate-100/70 dark:hover:bg-zinc-800/60 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={member.avatar}
                       alt={member.name}
-                      className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-zinc-700 shrink-0"
+                      className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200 dark:ring-zinc-700 shrink-0"
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-medium text-slate-900 dark:text-zinc-100 truncate">{member.name}</p>
-                        <span className="text-[9px] font-mono text-slate-500 dark:text-zinc-400 bg-white dark:bg-zinc-800 px-1 rounded border border-slate-200 dark:border-zinc-700">
+                        <span className="text-xs font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+                          {member.name}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-400 bg-white dark:bg-zinc-800 px-1 py-0.2 rounded border border-slate-200/80 dark:border-zinc-700">
                           {member.employeeCode}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{member.role}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">{member.role}</p>
                       <p className="text-[10px] text-slate-400 dark:text-zinc-500 flex items-center gap-1 mt-0.5 truncate">
                         <MapPin className="w-2.5 h-2.5 text-slate-400 dark:text-zinc-500" />
                         {member.location}
@@ -305,201 +645,247 @@ export const DeptManagerDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <span
-                      className={`text-[9px] font-medium px-1.5 py-0.2 rounded ${
-                        member.status === 'In Office'
-                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                          : member.status === 'Remote WFH'
-                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                          : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                      }`}
-                    >
-                      {member.status}
-                    </span>
-                    <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-zinc-400 block mt-0.5">
-                      {member.checkIn}
-                    </span>
+                  <div className="text-right shrink-0 flex items-center gap-3">
+                    <div>
+                      <span
+                        className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                          member.status === 'In Office'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40'
+                            : member.status === 'Remote WFH'
+                            ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200/50 dark:border-sky-800/40'
+                            : member.status === 'Late Arrival'
+                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800/40'
+                            : member.status === 'On Leave'
+                            ? 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 border border-violet-200/50 dark:border-violet-800/40'
+                            : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 border border-slate-200/60 dark:border-zinc-700'
+                        }`}
+                      >
+                        {member.status}
+                      </span>
+                      <span className="text-[10px] font-mono font-medium text-slate-500 dark:text-zinc-400 block mt-1">
+                        {member.checkIn}
+                      </span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-zinc-200 transition-colors" />
                   </div>
                 </div>
               ))}
 
-              {squadAttendance.length === 0 && (
-                <div className="p-6 text-center text-xs text-slate-400 dark:text-zinc-500">
-                  No direct reports assigned to this squad roster yet.
+              {filteredSquad.length === 0 && (
+                <div className="py-8 text-center text-xs text-slate-400 dark:text-zinc-500">
+                  No squad members found matching the selected filter or query.
                 </div>
               )}
             </div>
           </div>
 
           <div className="pt-3 mt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs">
-            <span className="text-slate-500 dark:text-zinc-400 font-mono">{totalSquad} Member{totalSquad === 1 ? '' : 's'}</span>
+            <span className="text-slate-500 dark:text-zinc-400 font-mono">
+              Showing {filteredSquad.length} of {totalSquad} squad staff
+            </span>
             <button
               onClick={() => setActiveTab('employees')}
-              className="text-xs font-medium text-slate-900 dark:text-zinc-100 hover:underline cursor-pointer"
+              className="font-medium text-slate-900 dark:text-white hover:underline cursor-pointer flex items-center gap-1"
             >
-              Squad Directory →
-            </button>
-          </div>
-        </div>
-
-        {/* Squad Deliverables & Sprint Tasks (Col span 7) */}
-        <div className="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
-                  <CheckSquare className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">Sprint Deliverables</h3>
-                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Milestones & task progress</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-                className="text-xs font-medium py-1 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors flex items-center gap-1 cursor-pointer"
-              >
-                <Plus className="w-3 h-3" /> Delegate Task
-              </button>
-            </div>
-
-            <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-              {displayTasks.slice(0, 4).map((t) => (
-                <div
-                  key={t.id}
-                  className="p-3 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 hover:bg-slate-100/60 dark:hover:bg-zinc-800/70 transition-colors"
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[9px] font-medium uppercase px-1.5 py-0.2 rounded ${
-                          t.priority === 'urgent'
-                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
-                            : t.priority === 'high'
-                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                            : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                        }`}
-                      >
-                        {t.priority}
-                      </span>
-                      <h4 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">{t.title}</h4>
-                    </div>
-                    <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-400">Due {t.dueDate}</span>
-                  </div>
-
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mb-2 leading-relaxed">{t.description}</p>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-slate-500 dark:text-zinc-400">
-                        Assignee: <strong className="text-slate-800 dark:text-zinc-200">{t.assignedTo}</strong>
-                      </span>
-                      <span className="text-[10px] text-slate-400">•</span>
-                      <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-400">
-                        {t.subtasks.filter((s) => s.done).length}/{t.subtasks.length} Subtasks
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => toggleTaskCompletion(t.id)}
-                        className={`text-[10px] font-medium px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                          t.completed
-                            ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300'
-                            : 'bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100'
-                        }`}
-                      >
-                        {t.completed ? '✓ Completed' : 'Mark Done'}
-                      </button>
-
-                      {t.completed && (
-                        <button
-                          type="button"
-                          onClick={() => deleteTask(t.id)}
-                          className="text-[10px] font-medium px-2 py-0.5 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors cursor-pointer"
-                          title="Remove completed task"
-                        >
-                          Remove
-                        </button>
-                      )}
-
-                      {t.taskType === 'review_request' && (
-                        <button
-                          onClick={() => {
-                            updateTaskReviewStatus(t.id, 'approved');
-                            showToast(`Deliverable "${t.title}" approved!`);
-                          }}
-                          className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer"
-                        >
-                          Sign-Off ↗
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Progress Bar */}
-                  <div className="w-full h-1 bg-slate-200 dark:bg-zinc-700 rounded-full mt-2.5 overflow-hidden">
-                    <div
-                      className="h-full bg-zinc-900 dark:bg-zinc-100 rounded-full transition-all"
-                      style={{ width: `${t.progress}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-3 mt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs">
-            <span className="text-slate-500 dark:text-zinc-400 font-mono">85% Sprint Completion</span>
-            <button
-              onClick={() => setActiveTab('tasks')}
-              className="text-xs font-medium text-slate-900 dark:text-zinc-100 hover:underline cursor-pointer"
-            >
-              Kanban Board →
+              Full Staff Directory <ArrowRight className="w-3 h-3" />
             </button>
           </div>
         </div>
       </div>
 
       {/* ======================================================== */}
-      {/* 3. BOTTOM ROW: SQUAD APPROVALS & EXPENSE CLAIMS         */}
+      {/* 3. SPRINT DELIVERABLES (SHADCN HR STYLING FROM IMG4)     */}
       {/* ======================================================== */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Pending Squad Leave Approvals */}
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Sprint Deliverables Card (Col 7) */}
+        <div className="lg:col-span-7 bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
+                  <CheckSquare className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Sprint Deliverables</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">
+                    Active tasks and milestones assigned to squad
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
+                className="text-xs font-semibold py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              >
+                <Plus className="w-3.5 h-3.5" /> Assign Task
+              </button>
+            </div>
+
+            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              {displayTasks.slice(0, 6).map((t: any) => {
+                const isUrgent = t.priority === 'urgent';
+                const isHigh = t.priority === 'high';
+                const isMedium = t.priority === 'medium';
+                const subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
+                const doneSubtasks = subtasks.filter((s: any) => s.done).length;
+
+                return (
+                  <div
+                    key={t.id}
+                    className="p-3.5 rounded-xl bg-slate-50/60 dark:bg-zinc-800/30 border border-slate-200/60 dark:border-zinc-800/80 hover:bg-white dark:hover:bg-zinc-800/60 transition-all shadow-2xs group"
+                  >
+                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                            isUrgent
+                              ? 'bg-rose-50 text-rose-700 border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900/40'
+                              : isHigh
+                              ? 'bg-amber-50 text-amber-700 border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/40'
+                              : isMedium
+                              ? 'bg-sky-50 text-sky-700 border-sky-200/60 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900/40'
+                              : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700'
+                          }`}
+                        >
+                          {t.priority || 'Normal'}
+                        </span>
+                        <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                          {t.title}
+                        </h4>
+                      </div>
+                      <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 shrink-0">
+                        Due {t.dueDate || t.deadline || 'This Sprint'}
+                      </span>
+                    </div>
+
+                    {t.description && (
+                      <p className="text-xs text-slate-500 dark:text-zinc-400 mb-2.5 leading-relaxed line-clamp-2">
+                        {t.description}
+                      </p>
+                    )}
+
+                    <div className="flex items-center justify-between text-xs pt-1 flex-wrap gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                          Assignee: <strong className="text-slate-800 dark:text-zinc-200">{t.assignedTo || 'Squad'}</strong>
+                        </span>
+                        <span className="text-[11px] text-slate-300 dark:text-zinc-600">•</span>
+                        <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
+                          {doneSubtasks}/{subtasks.length} Subtasks
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => toggleTaskCompletion(t.id)}
+                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                            t.completed || t.status === 'completed'
+                              ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300'
+                              : 'bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700'
+                          }`}
+                        >
+                          {t.completed || t.status === 'completed' ? '✓ Completed' : 'Mark Done'}
+                        </button>
+
+                        {(t.completed || t.status === 'completed') && (
+                          <button
+                            type="button"
+                            onClick={() => deleteTask(t.id)}
+                            className="text-[11px] font-semibold px-2 py-1 rounded-md border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors cursor-pointer"
+                            title="Remove completed task"
+                          >
+                            Remove
+                          </button>
+                        )}
+
+                        {t.taskType === 'review_request' && (
+                          <button
+                            onClick={() => {
+                              updateTaskReviewStatus(t.id, 'approved');
+                              showToast(`Deliverable "${t.title}" approved!`);
+                            }}
+                            className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-slate-900 text-white hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer"
+                          >
+                            Sign-Off ↗
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="w-full h-1.5 bg-slate-200/80 dark:bg-zinc-700/60 rounded-full mt-2.5 overflow-hidden">
+                      <div
+                        className="h-full bg-slate-900 dark:bg-zinc-100 rounded-full transition-all"
+                        style={{ width: `${t.progress ?? (t.completed ? 100 : 25)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+
+              {displayTasks.length === 0 && (
+                <div className="py-8 text-center text-xs text-slate-400 dark:text-zinc-500">
+                  No active deliverables assigned to this department yet.
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="pt-3 mt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+            <span className="text-slate-500 dark:text-zinc-400 font-mono">
+              {completedTasksCount} of {displayTasks.length} Completed ({taskCompletionRate}%)
+            </span>
+            <button
+              onClick={() => setActiveTab('tasks')}
+              className="text-xs font-semibold text-slate-900 dark:text-white hover:underline cursor-pointer flex items-center gap-1"
+            >
+              Full Kanban Board <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Right: Squad Approvals & Expense Claims (Col 5) */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Pending Squad Leave Approvals */}
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-2xs">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
                   <CalendarCheck className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">Squad Approval Queue</h3>
+                <div>
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Squad Approval Queue</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Direct reports requiring leave approval</p>
+                </div>
               </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 font-mono">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 font-mono border border-amber-200/50 dark:border-amber-800/40">
                 {pendingSquadLeaves.length} Pending
               </span>
             </div>
 
             <div className="space-y-2">
               {pendingSquadLeaves.length > 0 ? (
-                pendingSquadLeaves.map((l) => (
-                  <div key={l.id} className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                pendingSquadLeaves.map((l: any) => (
+                  <div
+                    key={l.id}
+                    className="p-2.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 flex items-center justify-between"
+                  >
                     <div className="min-w-0 pr-2">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">{l.employeeName}</p>
-                      <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">{l.type} • {l.days}d • "{l.reason}"</p>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">{l.employeeName}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
+                        {l.type} • {l.days}d • "{l.reason}"
+                      </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => approveLeaveRequest(l.id)}
-                        className="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center cursor-pointer"
+                        className="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center cursor-pointer transition-colors"
                         title="Approve"
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                       </button>
                       <button
                         onClick={() => openRejectLeaveModal(l)}
-                        className="w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center justify-center cursor-pointer"
+                        className="w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center justify-center cursor-pointer transition-colors"
                         title="Reject with remarks"
                       >
                         <X className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -508,47 +894,50 @@ export const DeptManagerDashboard: React.FC = () => {
                   </div>
                 ))
               ) : (
-                <div className="p-5 text-center text-xs text-slate-500 dark:text-zinc-400 bg-slate-50 dark:bg-zinc-800/40 rounded-lg">
+                <div className="p-4 text-center text-xs text-slate-500 dark:text-zinc-400 bg-slate-50/60 dark:bg-zinc-800/30 rounded-lg">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto mb-1" />
                   No pending squad leave requests.
                 </div>
               )}
             </div>
           </div>
-        </div>
 
-        {/* Squad Claims & Reimbursements */}
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
+          {/* Squad Expense Claims */}
+          <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-2xs">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center">
                   <CreditCard className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">Squad Expense Claims</h3>
+                <div>
+                  <h3 className="text-xs font-semibold text-slate-900 dark:text-white">Squad Expense Claims</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-zinc-400">Reimbursement submissions from squad</p>
+                </div>
               </div>
               <span className="text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
-                Active
+                {pendingSquadExpenses.length} Pending
               </span>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 mb-3 space-y-1">
+            <div className="p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/30 border border-slate-100 dark:border-zinc-800 mb-3 space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-slate-600 dark:text-zinc-400">Pending Squad Claims</span>
-                <span className="text-slate-900 dark:text-zinc-100 font-mono text-sm">₹24,500</span>
+                <span className="text-slate-600 dark:text-zinc-400">Pending Review Amount</span>
+                <span className="text-slate-900 dark:text-white font-mono text-sm tabular-nums">
+                  ₹{totalPendingExpenseAmount.toLocaleString('en-IN')}
+                </span>
               </div>
               <p className="text-[11px] text-slate-400 dark:text-zinc-500">
-                Claims submitted by squad members awaiting review and manager sign-off.
+                Direct submissions requiring manager review before accounts disbursement.
               </p>
             </div>
 
             <div className="flex items-center justify-between text-xs pt-1 text-slate-500 dark:text-zinc-400">
-              <span>Review submitted vouchers</span>
+              <span>Direct voucher validation</span>
               <button
                 onClick={() => setActiveTab('expenses')}
-                className="text-xs font-medium text-slate-900 dark:text-zinc-100 hover:underline cursor-pointer"
+                className="text-xs font-medium text-slate-900 dark:text-white hover:underline cursor-pointer flex items-center gap-1"
               >
-                Review Claims →
+                Review Claims <ArrowRight className="w-3 h-3" />
               </button>
             </div>
           </div>
@@ -559,3 +948,5 @@ export const DeptManagerDashboard: React.FC = () => {
 };
 
 export default DeptManagerDashboard;
+
+

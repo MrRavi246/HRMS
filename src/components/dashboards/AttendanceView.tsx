@@ -330,7 +330,16 @@ export const AttendanceView: React.FC = () => {
 
   // Helper for matrix cell status badge
   const renderMatrixBadge = (cell: any, emp: any) => {
-    if (!cell) return <span className="text-slate-300 dark:text-slate-600">-</span>;
+    if (!cell) {
+      return (
+        <span
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-300 dark:text-slate-600 font-mono text-[11px]"
+          title="No data"
+        >
+          -
+        </span>
+      );
+    }
 
     const { status, punchIn, punchOut, leaveType, leaveReason, day, source } = cell;
 
@@ -338,7 +347,7 @@ export const AttendanceView: React.FC = () => {
       return (
         <span
           title={`Day ${day}: Upcoming / Scheduled Workday`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono text-[11px] text-slate-400 dark:text-slate-500 bg-slate-50/60 dark:bg-[#222224] border border-slate-200/60 dark:border-[#333336]"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono text-[11px] text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]"
         >
           -
         </span>
@@ -350,13 +359,7 @@ export const AttendanceView: React.FC = () => {
       return (
         <span
           title={`Day ${day}: Present${sourceTag} (${punchIn} - ${punchOut})`}
-          className={`inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] hover:scale-110 transition-transform cursor-pointer shadow-2xs relative ${
-            isBio
-              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
-              : isMob
-              ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-700'
-              : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
-          }`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[11px] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           P
@@ -364,7 +367,7 @@ export const AttendanceView: React.FC = () => {
             <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Biometric Machine Verified" />
           )}
           {isMob && (
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-400 ring-1 ring-white dark:ring-[#1C1C1E]" title="Mobile GPS Verified" />
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Mobile GPS Verified" />
           )}
         </span>
       );
@@ -375,7 +378,7 @@ export const AttendanceView: React.FC = () => {
       return (
         <span
           title={`Day ${day}: Late Punch In${sourceTag} (${punchIn})`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 hover:scale-110 transition-transform cursor-pointer shadow-2xs relative"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[11px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           L
@@ -383,7 +386,7 @@ export const AttendanceView: React.FC = () => {
             <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Biometric Machine Verified" />
           )}
           {isMob && (
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-400 ring-1 ring-white dark:ring-[#1C1C1E]" title="Mobile GPS Verified" />
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Mobile GPS Verified" />
           )}
         </span>
       );
@@ -391,7 +394,7 @@ export const AttendanceView: React.FC = () => {
       return (
         <span
           title={`Day ${day}: Approved Leave (${leaveType || 'Leave'} - ${leaveReason || 'Authorized'})`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-black text-[10px] bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700 hover:scale-110 transition-transform cursor-pointer shadow-xs ring-1 ring-blue-400/60"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[10px] bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           LV
@@ -401,7 +404,7 @@ export const AttendanceView: React.FC = () => {
       return (
         <span
           title={`Day ${day}: Half Day (${punchIn} - ${punchOut})`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[10px] bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[10px] bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           HD
@@ -411,7 +414,7 @@ export const AttendanceView: React.FC = () => {
       return (
         <span
           title={`Day ${day}: Sunday Weekly Off`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[10px] bg-slate-100 dark:bg-[#262628] text-slate-400 dark:text-slate-400 border border-slate-200 dark:border-[#38383A]"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-medium text-[10px] bg-slate-100 dark:bg-[var(--surface-2)] text-slate-400 dark:text-slate-500 border border-slate-200/60 dark:border-[var(--color-border)]"
         >
           WO
         </span>
@@ -420,7 +423,7 @@ export const AttendanceView: React.FC = () => {
       return (
         <span
           title={`Day ${day}: Absent / Unpunched`}
-          className="inline-flex items-center justify-center w-7 h-7 rounded-md font-mono font-bold text-[11px] bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 hover:scale-110 transition-transform cursor-pointer shadow-2xs"
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[11px] bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           A
@@ -432,42 +435,42 @@ export const AttendanceView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
       {/* 1. Header Command Ribbon & Month-Year Navigator */}
-      <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs space-y-5">
+      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#111214] dark:bg-[#2C2C2E] text-[#A3E635] flex items-center justify-center font-black shadow-sm">
-                <Clock className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] shrink-0">
+                <Clock className="w-4.5 h-4.5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-black text-[#111318] dark:text-white tracking-tight">
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
                     {isHRorAdmin ? 'Enterprise Attendance & Leave Register' : 'My Attendance & Leave History'}
                   </h2>
-                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                    MONTH-WISE AUDIT
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
+                    Month Audit
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5">
                   {isHRorAdmin
                     ? 'Complete monthly muster roll, day-by-day punch logs, and leave days history across all departments'
-                    : `View your monthly punch logs, approved leaves, working hours, and regularization requests`}
+                    : 'View your monthly punch logs, approved leaves, working hours, and regularization requests'}
                 </p>
               </div>
             </div>
           </div>
 
           {/* Month & Year Selectors & Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Month Dropdown */}
-            <div className="flex items-center bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] rounded-2xl p-1 shadow-2xs">
+            <div className="flex items-center bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] rounded-xl p-0.5 shadow-2xs">
               <select
                 value={filterMonth}
                 onChange={(e) => setFilterMonth(e.target.value)}
-                className="bg-transparent text-xs font-bold text-[#111318] dark:text-slate-200 px-3 py-1.5 outline-none cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 px-2.5 py-1.5 outline-none cursor-pointer"
               >
                 {MONTH_NAMES.map((m) => (
-                  <option key={m} value={m} className="bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-slate-100">
+                  <option key={m} value={m} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">
                     {m}
                   </option>
                 ))}
@@ -477,11 +480,11 @@ export const AttendanceView: React.FC = () => {
               <select
                 value={filterYear}
                 onChange={(e) => setFilterYear(Number(e.target.value))}
-                className="bg-transparent text-xs font-bold text-[#111318] dark:text-slate-200 px-2 py-1.5 border-l border-slate-200 dark:border-[#3A3A3C] outline-none cursor-pointer"
+                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 px-2 py-1.5 border-l border-slate-200 dark:border-[var(--color-border)] outline-none cursor-pointer"
               >
-                <option value={2025} className="bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-slate-100">2025</option>
-                <option value={2026} className="bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-slate-100">2026</option>
-                <option value={2027} className="bg-white dark:bg-[#1C1C1E] text-slate-900 dark:text-slate-100">2027</option>
+                <option value={2025} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">2025</option>
+                <option value={2026} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">2026</option>
+                <option value={2027} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">2027</option>
               </select>
             </div>
 
@@ -491,10 +494,10 @@ export const AttendanceView: React.FC = () => {
                 setFilterMonth(currentRealMonth);
                 setFilterYear(2026);
               }}
-              className={`px-3 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 filterMonth === currentRealMonth && filterYear === 2026
-                  ? 'bg-[#111214] dark:bg-white/15 text-[#A3E635]'
-                  : 'bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-700 dark:text-slate-300'
+                  ? 'bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-xs'
+                  : 'bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300'
               }`}
             >
               This Month
@@ -505,9 +508,9 @@ export const AttendanceView: React.FC = () => {
               onClick={fetchAttendanceData}
               disabled={loading}
               title="Refresh monthly data"
-              className="p-2 rounded-2xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] transition-colors cursor-pointer"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand-600' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
             </button>
 
             {/* Export CSV Button */}
@@ -515,27 +518,27 @@ export const AttendanceView: React.FC = () => {
               onClick={handleExportCsv}
               variant="outline"
               size="sm"
-              className="rounded-2xl px-4 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs border-slate-200 dark:border-[#3A3A3C] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#2C2C2E]"
+              className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Export {filterMonth} Register CSV</span>
+              <span>Export {filterMonth} CSV</span>
             </Button>
           </div>
         </div>
 
         {/* Quick Month Navigator Pills */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 pt-1 border-t border-slate-100 dark:border-[#2C2C2E] text-xs scrollbar-none">
-          <span className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 mr-2 tracking-wider shrink-0">Select Month:</span>
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 pt-1 border-t border-slate-100 dark:border-[var(--color-border)] text-xs scrollbar-none">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-2 shrink-0">Select Month:</span>
           {MONTH_NAMES.map((m) => {
             const isSelected = filterMonth === m;
             return (
               <button
                 key={m}
                 onClick={() => setFilterMonth(m)}
-                className={`px-3 py-1 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#111214] dark:bg-white/15 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {m.slice(0, 3)}
@@ -547,94 +550,188 @@ export const AttendanceView: React.FC = () => {
 
       {/* 2. Monthly Executive Summary KPI Cards */}
       {isHRorAdmin && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <MetricCard
-            title="Monitored Workforce"
-            value={`${monthlyData?.companyMetrics?.totalEmployees ?? employees?.length ?? 110} Staff`}
-            subtitle={`${filterMonth} ${filterYear} Master Roster`}
-            icon={Users}
-            accentColor="brand"
-          />
-          <MetricCard
-            title="Monthly Attendance Rate"
-            value={`${monthlyData?.companyMetrics?.avgAttendancePercentage ?? 0}%`}
-            subtitle={`${monthlyData?.companyMetrics?.totalPresentDays ?? 0} Duty days logged`}
-            icon={CheckCircle}
-            accentColor="brand"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          {/* 1. Monitored Workforce */}
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
+                <Users className="w-4.5 h-4.5" />
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)]">
+                Workforce
+              </span>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+                Monitored Workforce
+              </p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
+                {monthlyData?.companyMetrics?.totalEmployees ?? employees?.length ?? 110}{' '}
+                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Staff</span>
+              </h3>
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+              <span>{filterMonth} {filterYear}</span>
+              <span className="text-slate-700 dark:text-[var(--color-text-secondary)]">Master Roster</span>
+            </div>
+          </div>
+
+          {/* 2. Monthly Attendance Rate */}
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
+                <CheckCircle className="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
+                Attendance
+              </span>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+                Monthly Attendance Rate
+              </p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
+                {monthlyData?.companyMetrics?.avgAttendancePercentage ?? 0}%
+              </h3>
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+              <span>Duty logged</span>
+              <span className="text-slate-700 dark:text-[var(--color-text-secondary)] tabular-nums">{monthlyData?.companyMetrics?.totalPresentDays ?? 0} Days</span>
+            </div>
+          </div>
+
+          {/* 3. Approved Leave Days */}
           <div
             onClick={() => setFilterStatus(filterStatus === 'on_leave' ? 'all' : 'on_leave')}
-            className="cursor-pointer transition-transform hover:scale-[1.02]"
+            className={`bg-white dark:bg-[var(--surface-1)] rounded-2xl border p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group cursor-pointer ${
+              filterStatus === 'on_leave'
+                ? 'border-blue-400 dark:border-blue-600 ring-2 ring-blue-500/20'
+                : 'border-slate-200/80 dark:border-[var(--color-border)]'
+            }`}
             title="Click to toggle filter for employees on leave"
           >
-            <MetricCard
-              title="Approved Leave Days"
-              value={`${monthlyData?.companyMetrics?.totalLeaveDays ?? 0} Days`}
-              subtitle={filterStatus === 'on_leave' ? 'Active Filter: Showing Leaves' : 'Click to isolate leave days'}
-              icon={CalendarDays}
-              accentColor="blue"
-            />
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
+                <CalendarDays className="w-4.5 h-4.5 text-blue-600 dark:text-blue-400" />
+              </div>
+              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                filterStatus === 'on_leave'
+                  ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                  : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-[var(--color-border)]'
+              }`}>
+                {filterStatus === 'on_leave' ? 'Filtering' : 'Leaves'}
+              </span>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+                Approved Leave Days
+              </p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
+                {monthlyData?.companyMetrics?.totalLeaveDays ?? 0}{' '}
+                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Days</span>
+              </h3>
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+              <span>{filterStatus === 'on_leave' ? 'Active filter' : 'Click to isolate'}</span>
+              <span className="text-blue-600 dark:text-blue-400 font-semibold">{filterStatus === 'on_leave' ? 'Active' : 'Filter ↗'}</span>
+            </div>
           </div>
-          <MetricCard
-            title="Late Marks & Half Days"
-            value={`${monthlyData?.companyMetrics?.totalLateDays ?? 0} L / ${monthlyData?.companyMetrics?.totalHalfDays ?? 0} HD`}
-            subtitle="Shift cutoff exceptions"
-            icon={AlertTriangle}
-            accentColor="amber"
-          />
-          <MetricCard
-            title="Total Working Hours"
-            value={monthlyData?.companyMetrics?.totalWorkingHours ?? '0 hrs'}
-            subtitle={`${monthlyData?.companyMetrics?.totalBiometricPunches ?? 0} Bio • ${monthlyData?.companyMetrics?.totalMobilePunches ?? 0} Mobile`}
-            icon={Clock}
-            accentColor="purple"
-          />
+
+          {/* 4. Late Marks & Half Days */}
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
+                <AlertTriangle className="w-4.5 h-4.5 text-amber-600 dark:text-amber-400" />
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40">
+                Exceptions
+              </span>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+                Late Marks & Half Days
+              </p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
+                {monthlyData?.companyMetrics?.totalLateDays ?? 0} <span className="text-xs font-semibold text-slate-400">L</span> / {monthlyData?.companyMetrics?.totalHalfDays ?? 0} <span className="text-xs font-semibold text-slate-400">HD</span>
+              </h3>
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+              <span>Shift policy</span>
+              <span className="text-slate-700 dark:text-[var(--color-text-secondary)]">Exceptions</span>
+            </div>
+          </div>
+
+          {/* 5. Total Working Hours */}
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
+                <Clock className="w-4.5 h-4.5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/40">
+                Hours
+              </span>
+            </div>
+            <div>
+              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+                Total Working Hours
+              </p>
+              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
+                {monthlyData?.companyMetrics?.totalWorkingHours ?? '0 hrs'}
+              </h3>
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
+              <span>Verified logs</span>
+              <span className="text-slate-700 dark:text-[var(--color-text-secondary)] tabular-nums">{monthlyData?.companyMetrics?.totalBiometricPunches ?? 0} Bio • {monthlyData?.companyMetrics?.totalMobilePunches ?? 0} Mob</span>
+            </div>
+          </div>
         </div>
       )}
 
       {/* 3. Employee Clock In Banner (When in ESS Mode) */}
       {!isHRorAdmin && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-[#1C1C1E] border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col md:flex-row items-center justify-between gap-5">
+          <div className="flex items-center gap-3.5">
             <div
-              className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black ${
-                isCheckedIn ? 'bg-[#A3E635] text-[#111214]' : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-400 dark:text-slate-500'
+              className={`w-11 h-11 rounded-xl flex items-center justify-center font-semibold ${
+                isCheckedIn
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40'
+                  : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 border border-slate-200/60 dark:border-[var(--color-border)]'
               }`}
             >
-              <Clock className="w-7 h-7 stroke-[2.5]" />
+              <Clock className="w-5 h-5 stroke-[2]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-black text-[#111318] dark:text-white">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {isCheckedIn ? 'You are currently Clocked In' : 'You are currently Clocked Out'}
                 </h3>
                 <span
-                  className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                     isCheckedIn
                       ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
-                      : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#3A3A3C]'
+                      : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[var(--color-border)]'
                   }`}
                 >
-                  ● {isCheckedIn ? 'LIVE SESSION' : 'OFF DUTY'}
+                  ● {isCheckedIn ? 'Live Session' : 'Off Duty'}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                Staff: <strong className="text-slate-700 dark:text-slate-200">{currentUser.name}</strong> ({currentUser.employeeCode}) • Department: {currentUser.department}
+              <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5">
+                Staff: <strong className="text-slate-700 dark:text-slate-200 font-semibold">{currentUser.name}</strong> ({currentUser.employeeCode}) • Department: {currentUser.department}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 w-full md:w-auto justify-end">
             <div className="text-right mr-2 hidden sm:block">
-              <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Today's Session</span>
-              <span className="text-lg font-mono font-black text-[#111318] dark:text-white">{formatTime(workingSeconds)}</span>
+              <span className="text-[10px] font-semibold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider block">Today's Session</span>
+              <span className="text-lg font-mono font-bold text-slate-900 dark:text-white tabular-nums">{formatTime(workingSeconds)}</span>
             </div>
 
             <Button
               onClick={handleToggleCheckIn}
               variant={isCheckedIn ? 'danger' : 'primary'}
               size="lg"
-              className="rounded-2xl px-6 py-3 text-xs font-black shadow-md cursor-pointer"
+              className="rounded-xl px-5 py-2.5 text-xs font-semibold shadow-xs cursor-pointer"
               icon={isCheckedIn ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             >
               {isCheckedIn ? 'Punch Out & End Shift' : 'Punch In Attendance'}
@@ -644,16 +741,16 @@ export const AttendanceView: React.FC = () => {
       )}
 
       {/* 4. Controls Ribbon (View Mode Toggle, Search, Department, Status) */}
-      <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* View Mode Toggle */}
         {isHRorAdmin && (
-          <div className="flex flex-wrap items-center bg-slate-100 dark:bg-[#2C2C2E] p-1 rounded-2xl gap-1">
+          <div className="flex flex-wrap items-center bg-slate-100 dark:bg-[var(--surface-2)] p-1 rounded-xl gap-1">
             <button
               onClick={() => setViewMode('matrix')}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'matrix'
-                  ? 'bg-white dark:bg-[#1C1C1E] text-[#111214] dark:text-white shadow-xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Grid3X3 className="w-3.5 h-3.5" />
@@ -661,10 +758,10 @@ export const AttendanceView: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('logs')}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'logs'
-                  ? 'bg-white dark:bg-[#1C1C1E] text-[#111214] dark:text-white shadow-xs'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <ListOrdered className="w-3.5 h-3.5" />
@@ -672,9 +769,9 @@ export const AttendanceView: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('biometric_punches')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'biometric_punches'
-                  ? 'bg-white dark:bg-[#1C1C1E] text-emerald-800 dark:text-emerald-300 shadow-xs border border-emerald-200 dark:border-emerald-800/60'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-emerald-700 dark:text-emerald-300 shadow-xs border border-emerald-200/60 dark:border-emerald-800/60'
                   : 'text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300'
               }`}
             >
@@ -683,20 +780,20 @@ export const AttendanceView: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('mobile_punches')}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'mobile_punches'
-                  ? 'bg-white dark:bg-[#1C1C1E] text-sky-800 dark:text-sky-300 shadow-xs border border-sky-200 dark:border-sky-800/60'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-sky-700 dark:hover:text-sky-300'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-blue-700 dark:text-blue-300 shadow-xs border border-blue-200/60 dark:border-blue-800/60'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300'
               }`}
             >
-              <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <Smartphone className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Mobile GPS ({punchSourceCounts.mobile})</span>
             </button>
           </div>
         )}
 
         {/* Search & Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Search Box */}
           <div className="relative w-52">
             <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -705,12 +802,12 @@ export const AttendanceView: React.FC = () => {
               placeholder="Search name, code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-[#2C2C2E] text-xs text-[#111214] dark:text-slate-200 pl-8 pr-3 py-2 rounded-2xl border border-slate-200 dark:border-[#3A3A3C] focus:bg-white dark:focus:bg-[#1C1C1E] focus:border-[#111214] dark:focus:border-slate-500 outline-none font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="w-full h-9 bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-slate-100 pl-8 pr-7 rounded-xl border border-slate-200 dark:border-[var(--color-border)] focus:bg-white dark:focus:bg-[var(--surface-1)] focus:border-slate-400 outline-none font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 text-xs"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
               >
                 ✕
               </button>
@@ -721,12 +818,12 @@ export const AttendanceView: React.FC = () => {
           <select
             value={filterSource}
             onChange={(e) => setFilterSource(e.target.value as any)}
-            className="bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs px-3 py-2 rounded-2xl text-[#111214] dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[#1C1C1E] font-bold cursor-pointer"
+            className="h-9 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
           >
-            <option value="all" className="bg-white dark:bg-[#1C1C1E]">All Sources ({punchSourceCounts.all})</option>
-            <option value="biometric" className="bg-white dark:bg-[#1C1C1E]">📟 Biometric Machine ({punchSourceCounts.biometric})</option>
-            <option value="mobile" className="bg-white dark:bg-[#1C1C1E]">📱 Mobile Punch ({punchSourceCounts.mobile})</option>
-            <option value="web" className="bg-white dark:bg-[#1C1C1E]">💻 Web Portal ({punchSourceCounts.web})</option>
+            <option value="all" className="bg-white dark:bg-[var(--surface-1)]">All Sources ({punchSourceCounts.all})</option>
+            <option value="biometric" className="bg-white dark:bg-[var(--surface-1)]">Biometric Machine ({punchSourceCounts.biometric})</option>
+            <option value="mobile" className="bg-white dark:bg-[var(--surface-1)]">Mobile Punch ({punchSourceCounts.mobile})</option>
+            <option value="web" className="bg-white dark:bg-[var(--surface-1)]">Web Portal ({punchSourceCounts.web})</option>
           </select>
 
           {/* Department Filter */}
@@ -734,13 +831,13 @@ export const AttendanceView: React.FC = () => {
             <select
               value={filterDept}
               onChange={(e) => setFilterDept(e.target.value)}
-              className="bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs px-3 py-2 rounded-2xl text-[#111214] dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[#1C1C1E] font-bold cursor-pointer"
+              className="h-9 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
             >
-              <option value="all" className="bg-white dark:bg-[#1C1C1E]">All Depts ({uniqueDepartments.length - 1})</option>
+              <option value="all" className="bg-white dark:bg-[var(--surface-1)]">All Depts ({uniqueDepartments.length - 1})</option>
               {uniqueDepartments
                 .filter((d) => d !== 'all')
                 .map((dept) => (
-                  <option key={dept} value={dept} className="bg-white dark:bg-[#1C1C1E]">
+                  <option key={dept} value={dept} className="bg-white dark:bg-[var(--surface-1)]">
                     {dept}
                   </option>
                 ))}
@@ -751,15 +848,15 @@ export const AttendanceView: React.FC = () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs px-3 py-2 rounded-2xl text-[#111214] dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[#1C1C1E] font-bold cursor-pointer"
+            className="h-9 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
           >
-            <option value="all" className="bg-white dark:bg-[#1C1C1E]">All Statuses</option>
-            <option value="present" className="bg-white dark:bg-[#1C1C1E]">Present (On Time)</option>
-            <option value="late" className="bg-white dark:bg-[#1C1C1E]">Late Arrival</option>
-            <option value="on_leave" className="bg-white dark:bg-[#1C1C1E]">● On Leave (Leave Days)</option>
-            <option value="half_day" className="bg-white dark:bg-[#1C1C1E]">Half Day</option>
-            <option value="absent" className="bg-white dark:bg-[#1C1C1E]">Absent</option>
-            <option value="weekly_off" className="bg-white dark:bg-[#1C1C1E]">Weekly Off (Sunday)</option>
+            <option value="all" className="bg-white dark:bg-[var(--surface-1)]">All Statuses</option>
+            <option value="present" className="bg-white dark:bg-[var(--surface-1)]">Present (On Time)</option>
+            <option value="late" className="bg-white dark:bg-[var(--surface-1)]">Late Arrival</option>
+            <option value="on_leave" className="bg-white dark:bg-[var(--surface-1)]">On Leave</option>
+            <option value="half_day" className="bg-white dark:bg-[var(--surface-1)]">Half Day</option>
+            <option value="absent" className="bg-white dark:bg-[var(--surface-1)]">Absent</option>
+            <option value="weekly_off" className="bg-white dark:bg-[var(--surface-1)]">Weekly Off</option>
           </select>
 
           {/* Reset Filters */}
@@ -771,7 +868,7 @@ export const AttendanceView: React.FC = () => {
                 setFilterSource('all');
                 setFilterDept('all');
               }}
-              className="text-xs text-rose-600 dark:text-rose-400 font-bold hover:underline cursor-pointer"
+              className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer ml-1"
             >
               Reset Filters
             </button>
@@ -784,40 +881,40 @@ export const AttendanceView: React.FC = () => {
         /* ========================================================
            VIEW MODE 1: MONTHLY MUSTER ROLL REGISTER MATRIX
            ======================================================== */
-        <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs bg-white dark:bg-[#1C1C1E]">
+        <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs bg-white dark:bg-[var(--surface-1)] rounded-2xl">
           {/* Table Header Details */}
-          <div className="p-5 border-b border-slate-100 dark:border-[#2C2C2E] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/50 dark:bg-[#222224]">
+          <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-[var(--color-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/50 dark:bg-[var(--surface-2)]/40">
             <div>
-              <h3 className="text-base font-black text-[#111318] dark:text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Monthly Muster Roll — {filterMonth} {filterYear}</span>
-                <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/15 text-slate-700 dark:text-white">
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">
                   {filteredEmployeesInMatrix.length} Employees
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
                 Day-by-day attendance codes and approved leave days. Click any row to view employee's complete monthly dossier.
               </p>
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
-              <span className="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
-                <strong>P</strong>: Present
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+              <span className="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/50">
+                <span className="font-semibold">P</span>: Present
               </span>
-              <span className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/60">
-                <strong>L</strong>: Late
+              <span className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
+                <span className="font-semibold">L</span>: Late
               </span>
-              <span className="flex items-center gap-1 bg-blue-100 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded-md border border-blue-300 dark:border-blue-700 ring-1 ring-blue-400/60">
-                <strong>LV</strong>: Leave
+              <span className="flex items-center gap-1 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800/50">
+                <span className="font-semibold">LV</span>: Leave
               </span>
-              <span className="flex items-center gap-1 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-md border border-purple-200 dark:border-purple-800/60">
-                <strong>HD</strong>: Half Day
+              <span className="flex items-center gap-1 bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-400 px-2 py-0.5 rounded-md border border-purple-200 dark:border-purple-800/50">
+                <span className="font-semibold">HD</span>: Half Day
               </span>
-              <span className="flex items-center gap-1 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 px-2 py-0.5 rounded-md border border-rose-200 dark:border-rose-800/60">
-                <strong>A</strong>: Absent
+              <span className="flex items-center gap-1 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 px-2 py-0.5 rounded-md border border-rose-200 dark:border-rose-800/50">
+                <span className="font-semibold">A</span>: Absent
               </span>
-              <span className="flex items-center gap-1 bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200 dark:border-[#3A3A3C]">
-                <strong>WO</strong>: Off
+              <span className="flex items-center gap-1 bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
+                <span className="font-semibold">WO</span>: Off
               </span>
             </div>
           </div>
@@ -825,50 +922,50 @@ export const AttendanceView: React.FC = () => {
           {/* Matrix Scroll Container */}
           <div className="overflow-x-auto max-h-[700px] relative scrollbar-thin">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#222224] text-slate-600 dark:text-slate-300 text-[10px] font-black uppercase tracking-wider border-b border-slate-200 dark:border-[#2C2C2E] shadow-2xs">
+              <thead className="sticky top-0 z-20 bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 text-[11px] font-semibold border-b border-slate-200 dark:border-[var(--color-border)] shadow-2xs">
                 <tr>
-                  <th className="py-3 px-3 sticky left-0 z-30 bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-white min-w-[220px] shadow-sm border-r border-slate-200 dark:border-[#2C2C2E]">
+                  <th className="py-2.5 px-3 sticky left-0 z-30 bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 min-w-[220px] border-r border-slate-200 dark:border-[var(--color-border)] font-semibold">
                     Employee
                   </th>
-                  <th className="py-3 px-2 text-center bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-slate-300" title="Present Days">P</th>
-                  <th className="py-3 px-2 text-center bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-slate-300" title="Late Arrivals">L</th>
-                  <th className="py-3 px-2 text-center bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-slate-300" title="Half Days">HD</th>
-                  <th className="py-3 px-2 text-center bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 font-black" title="Approved Leave Days">LV</th>
-                  <th className="py-3 px-2 text-center bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-slate-300" title="Absent Days">A</th>
-                  <th className="py-3 px-2 text-center bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-slate-300" title="Weekly Offs">WO</th>
-                  <th className="py-3 px-2 text-center bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-slate-300 min-w-[65px]" title="Working Hours">Hours</th>
-                  <th className="py-3 px-2 text-center bg-slate-100 dark:bg-[#222224] text-slate-700 dark:text-slate-300 min-w-[50px]" title="Attendance Rate">%</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Present Days">P</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Late Arrivals">L</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Half Days">HD</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-blue-700 dark:text-blue-400" title="Approved Leave Days">LV</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Absent Days">A</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Weekly Offs">WO</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400 min-w-[65px]" title="Working Hours">Hours</th>
+                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400 min-w-[50px]" title="Attendance Rate">%</th>
 
                   {/* Calendar Days Headers (1..30/31) */}
                   {monthlyData?.calendarDays?.map((cDay: any) => (
                     <th
                       key={cDay.day}
-                      className={`py-2 px-1 text-center min-w-[34px] border-l border-slate-200/60 dark:border-[#2C2C2E] ${
+                      className={`py-2 px-1 text-center min-w-[34px] border-l border-slate-200/60 dark:border-[var(--color-border)] ${
                         cDay.isWeeklyOff
-                          ? 'bg-slate-200/80 dark:bg-[#2C2C2E] text-slate-700 dark:text-white font-black'
-                          : 'bg-slate-100 dark:bg-[#222224] text-slate-600 dark:text-slate-300'
+                          ? 'bg-slate-100/70 dark:bg-[#1f1f22] text-slate-700 dark:text-slate-200 font-semibold'
+                          : 'bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      <div className="text-[11px] font-black">{cDay.day}</div>
-                      <div className="text-[8px] font-bold text-slate-400 dark:text-slate-500 uppercase">{cDay.dayOfWeek}</div>
+                      <div className="text-[11px] font-semibold tabular-nums">{cDay.day}</div>
+                      <div className="text-[8px] font-medium text-slate-400 dark:text-slate-500 uppercase">{cDay.dayOfWeek}</div>
                     </th>
                   ))}
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {filteredEmployeesInMatrix.length === 0 ? (
                   <tr>
                     <td colSpan={40} className="py-12 text-center text-slate-400 dark:text-slate-500">
                       <CalendarDays className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p className="font-bold text-xs">No employee attendance records match your filter criteria.</p>
+                      <p className="font-semibold text-xs">No employee attendance records match your filter criteria.</p>
                       <button
                         onClick={() => {
                           setSearchTerm('');
                           setFilterStatus('all');
                           setFilterDept('all');
                         }}
-                        className="mt-2 text-xs text-brand-600 dark:text-brand-400 font-bold hover:underline cursor-pointer"
+                        className="mt-2 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
                       >
                         Reset filters
                       </button>
@@ -878,19 +975,19 @@ export const AttendanceView: React.FC = () => {
                   filteredEmployeesInMatrix.map((emp: any) => (
                     <tr
                       key={emp.id}
-                      className="hover:bg-slate-50 dark:hover:bg-[#262628] transition-colors group cursor-pointer"
+                      className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors group cursor-pointer"
                       onClick={() => setSelectedEmployeeDossier(emp)}
                     >
                       {/* Sticky Employee Identity Cell */}
-                      <td className="py-2.5 px-3 sticky left-0 z-10 bg-white dark:bg-[#1C1C1E] group-hover:bg-slate-50 dark:group-hover:bg-[#262628] shadow-sm border-r border-slate-100 dark:border-[#2C2C2E]">
+                      <td className="py-2.5 px-3 sticky left-0 z-10 bg-white dark:bg-[var(--surface-1)] group-hover:bg-slate-50 dark:group-hover:bg-[var(--surface-2)] border-r border-slate-100 dark:border-[var(--color-border)]">
                         <div className="flex items-center gap-2.5">
                           <img
                             src={emp.avatar}
                             alt={emp.name}
-                            className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[#3A3A3C] shrink-0"
+                            className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
                           />
                           <div className="truncate max-w-[150px]">
-                            <p className="font-black text-xs text-[#111318] dark:text-white truncate leading-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                            <p className="font-semibold text-xs text-slate-900 dark:text-white truncate leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                               {emp.name}
                             </p>
                             <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono flex items-center gap-1.5 mt-0.5">
@@ -903,34 +1000,34 @@ export const AttendanceView: React.FC = () => {
                       </td>
 
                       {/* Summary Metrics */}
-                      <td className="py-2.5 px-2 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/30 dark:bg-emerald-950/20">
+                      <td className="py-2 px-2 text-center font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                         {emp.stats.present}
                       </td>
-                      <td className="py-2.5 px-2 text-center font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-50/20 dark:bg-amber-950/20">
+                      <td className="py-2 px-2 text-center font-mono font-semibold text-amber-700 dark:text-amber-400 tabular-nums">
                         {emp.stats.late}
                       </td>
-                      <td className="py-2.5 px-2 text-center font-mono font-bold text-purple-700 dark:text-purple-400 bg-purple-50/20 dark:bg-purple-950/20">
+                      <td className="py-2 px-2 text-center font-mono font-semibold text-purple-700 dark:text-purple-400 tabular-nums">
                         {emp.stats.halfDay}
                       </td>
-                      <td className="py-2.5 px-2 text-center font-mono font-black text-blue-800 dark:text-blue-300 bg-blue-100/50 dark:bg-blue-950/30">
+                      <td className="py-2 px-2 text-center font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums">
                         {emp.stats.leave > 0 ? (
-                          <span className="bg-blue-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">
+                          <span className="bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-[10px] px-1.5 py-0.5 rounded-full font-semibold border border-blue-200 dark:border-blue-800">
                             {emp.stats.leave}
                           </span>
                         ) : (
                           '0'
                         )}
                       </td>
-                      <td className="py-2.5 px-2 text-center font-mono font-bold text-rose-700 dark:text-rose-400 bg-rose-50/20 dark:bg-rose-950/20">
+                      <td className="py-2 px-2 text-center font-mono font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
                         {emp.stats.absent}
                       </td>
-                      <td className="py-2.5 px-2 text-center font-mono font-bold text-slate-500 dark:text-slate-400">
+                      <td className="py-2 px-2 text-center font-mono font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                         {emp.stats.weeklyOff}
                       </td>
-                      <td className="py-2.5 px-2 text-center font-mono font-bold text-[#111318] dark:text-slate-200 text-[11px]">
+                      <td className="py-2 px-2 text-center font-mono font-semibold text-slate-800 dark:text-slate-200 text-[11px] tabular-nums">
                         {emp.stats.workingHours}
                       </td>
-                      <td className="py-2.5 px-2 text-center font-black text-[11px] text-slate-700 dark:text-slate-300">
+                      <td className="py-2 px-2 text-center font-bold text-[11px] text-slate-700 dark:text-slate-300 tabular-nums">
                         {emp.stats.attendanceRate}%
                       </td>
 
@@ -940,7 +1037,7 @@ export const AttendanceView: React.FC = () => {
                         return (
                           <td
                             key={cDay.day}
-                            className={`py-2 px-1 text-center border-l border-slate-100 dark:border-[#2C2C2E] ${
+                            className={`py-2 px-1 text-center border-l border-slate-100 dark:border-[var(--color-border)] ${
                               cDay.isWeeklyOff ? 'bg-slate-50/60 dark:bg-[#18181A]' : ''
                             }`}
                           >
@@ -958,46 +1055,46 @@ export const AttendanceView: React.FC = () => {
       )}
 
       {viewMode === 'logs' && (
-        <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs bg-white dark:bg-[#1C1C1E]">
-          <div className="p-5 border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between bg-slate-50/50 dark:bg-[#222224]">
+        <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs bg-white dark:bg-[var(--surface-1)] rounded-2xl">
+          <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between bg-slate-50/50 dark:bg-[var(--surface-2)]/40">
             <div>
-              <h3 className="text-base font-black text-[#111318] dark:text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {isHRorAdmin
                   ? `Detailed Attendance Logs & Swipe History (${filteredLogsList.length} records)`
                   : `My Attendance Logs (${filterMonth} ${filterYear})`}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
                 Detailed biometric punch timings, shift durations, overtime, and leave days
               </p>
             </div>
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">
               Showing {filteredLogsList.length} entries
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-[#222224] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-black tracking-wider border-b border-slate-100 dark:border-[#2C2C2E]">
+              <thead className="bg-slate-50 dark:bg-[var(--surface-2)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider border-b border-slate-200/80 dark:border-[var(--color-border)]">
                 <tr>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-3">Employee</th>
-                  <th className="py-3 px-3">Department</th>
-                  <th className="py-3 px-3">Status / Leave Type</th>
-                  <th className="py-3 px-3">Punch In</th>
-                  <th className="py-3 px-3">Punch Out</th>
-                  <th className="py-3 px-3">Shift Duration</th>
-                  <th className="py-3 px-3">Overtime</th>
-                  <th className="py-3 px-3">Punch Source</th>
-                  <th className="py-3 px-3">Station & Device</th>
-                  <th className="py-3 px-4 text-right">Audit</th>
+                  <th className="py-2.5 px-4">Date</th>
+                  <th className="py-2.5 px-3">Employee</th>
+                  <th className="py-2.5 px-3">Department</th>
+                  <th className="py-2.5 px-3">Status / Leave Type</th>
+                  <th className="py-2.5 px-3">Punch In</th>
+                  <th className="py-2.5 px-3">Punch Out</th>
+                  <th className="py-2.5 px-3">Shift Duration</th>
+                  <th className="py-2.5 px-3">Overtime</th>
+                  <th className="py-2.5 px-3">Punch Source</th>
+                  <th className="py-2.5 px-3">Station & Device</th>
+                  <th className="py-2.5 px-4 text-right">Audit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {filteredLogsList.length === 0 ? (
                   <tr>
                     <td colSpan={11} className="py-12 text-center text-slate-400 dark:text-slate-500">
                       <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p className="font-bold text-xs">No punch records found for this selection.</p>
+                      <p className="font-semibold text-xs">No punch records found for this selection.</p>
                     </td>
                   </tr>
                 ) : (
@@ -1009,35 +1106,35 @@ export const AttendanceView: React.FC = () => {
                     const isMob = metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || log.geofenceValid;
 
                     return (
-                      <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-[#262628] transition-colors">
+                      <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
                         {/* Date */}
-                        <td className="py-3.5 px-4 font-mono font-bold text-primaryText dark:text-slate-200 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-slate-200 whitespace-nowrap tabular-nums">
                           {log.date}
                         </td>
 
                         {/* Employee */}
-                        <td className="py-3.5 px-3">
+                        <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
                             <img
                               src={log.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
                               alt={log.employeeName}
-                              className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[#3A3A3C]"
+                              className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
                             />
                             <div>
-                              <p className="font-bold text-primaryText dark:text-white leading-tight">{log.employeeName}</p>
+                              <p className="font-semibold text-slate-900 dark:text-white leading-tight">{log.employeeName}</p>
                               <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{log.employeeCode}</p>
                             </div>
                           </div>
                         </td>
 
                         {/* Department */}
-                        <td className="py-3.5 px-3 font-medium text-slate-600 dark:text-slate-300">{log.department}</td>
+                        <td className="py-3 px-3 font-normal text-slate-600 dark:text-slate-300">{log.department}</td>
 
                         {/* Status / Leave details */}
-                        <td className="py-3.5 px-3">
+                        <td className="py-3 px-3">
                           {isLeave ? (
                             <div className="space-y-0.5">
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                                 <Tag className="w-2.5 h-2.5" />
                                 {log.leaveType || 'Approved Leave'}
                               </span>
@@ -1066,7 +1163,7 @@ export const AttendanceView: React.FC = () => {
                         </td>
 
                         {/* Punch In */}
-                        <td className="py-3.5 px-3 font-mono font-bold text-primaryText dark:text-slate-200">
+                        <td className="py-3 px-3 font-mono font-semibold text-slate-900 dark:text-slate-200 tabular-nums">
                           <div>{log.punchIn || '--:--'}</div>
                           {log.lunchOut && (
                             <div className="text-[10px] font-sans font-normal text-amber-600 dark:text-amber-400">
@@ -1076,34 +1173,34 @@ export const AttendanceView: React.FC = () => {
                         </td>
 
                         {/* Punch Out */}
-                        <td className="py-3.5 px-3 font-mono text-secondaryText dark:text-slate-400">
+                        <td className="py-3 px-3 font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                           {log.punchOut || '--:--'}
                         </td>
 
                         {/* Working Hours */}
-                        <td className="py-3.5 px-3 font-bold text-primaryText dark:text-slate-200">
+                        <td className="py-3 px-3 font-semibold text-slate-900 dark:text-slate-200 tabular-nums">
                           {log.workingHours || log.totalHours || '0 hrs'}
                         </td>
 
                         {/* Overtime */}
-                        <td className="py-3.5 px-3 font-mono text-[#65A30D] dark:text-[#A3E635] font-bold">
+                        <td className="py-3 px-3 font-mono text-slate-700 dark:text-slate-300 font-semibold tabular-nums">
                           {log.overtime || '0h 00m'}
                         </td>
 
                         {/* Punch Source (Differentiated: Biometric vs Mobile vs Web) */}
-                        <td className="py-3.5 px-3 whitespace-nowrap">
+                        <td className="py-3 px-3 whitespace-nowrap">
                           {isBio ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-2xs">
                               <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               <span>Biometric Machine</span>
                             </span>
                           ) : isMob ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-700 shadow-2xs">
-                              <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 shadow-2xs">
+                              <Smartphone className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                               <span>Mobile Punch</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-[#3A3A3C] shadow-2xs">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] shadow-2xs">
                               <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                               <span>Web Portal</span>
                             </span>
@@ -1111,13 +1208,13 @@ export const AttendanceView: React.FC = () => {
                         </td>
 
                         {/* Location / Device Station */}
-                        <td className="py-3.5 px-3">
+                        <td className="py-3 px-3">
                           <div className="flex flex-col text-xs max-w-[190px]">
-                            <div className="flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200 truncate" title={log.location}>
+                            <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200 truncate" title={log.location}>
                               {isBio ? (
                                 <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               ) : isMob ? (
-                                <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+                                <MapPin className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                               ) : (
                                 <Building className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                               )}
@@ -1131,7 +1228,7 @@ export const AttendanceView: React.FC = () => {
                               </span>
                             )}
                             {isMob && (
-                              <span className="text-[10px] text-sky-700 dark:text-sky-400 font-medium flex items-center gap-0.5">
+                              <span className="text-[10px] text-blue-700 dark:text-blue-400 font-medium flex items-center gap-0.5">
                                 {log.geofenceValid ? '✓ GPS Geofence Matched' : 'Remote / Mobile GPS'}
                               </span>
                             )}
@@ -1139,10 +1236,10 @@ export const AttendanceView: React.FC = () => {
                         </td>
 
                         {/* Action / Audit */}
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => setAuditLog(log)}
-                            className="text-xs font-bold text-[#111214] dark:text-white hover:text-brand-600 dark:hover:text-brand-400 hover:underline cursor-pointer"
+                            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                           >
                             Audit ↗
                           </button>
@@ -1160,38 +1257,35 @@ export const AttendanceView: React.FC = () => {
       {/* ========================================================
           VIEW MODE 3: BIOMETRIC MACHINE SYNC (Hardware / Local Agent)
           ======================================================== */}
-      {/* ========================================================
-          VIEW MODE 3: BIOMETRIC MACHINE SYNC (Hardware / Local Agent)
-          ======================================================== */}
       {viewMode === 'biometric_punches' && isHRorAdmin && (
         <div className="space-y-4">
           {/* Header + Scope Filter */}
-          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-950 text-emerald-400 flex items-center justify-center">
-                <Fingerprint className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Fingerprint className="w-4.5 h-4.5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-black text-[#111318] dark:text-white">Biometric Machine Sync</h3>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
-                    SQL Server Agent Live
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Biometric Machine Sync</h3>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Agent Live
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
                   Direct hardware swipe events fetched from local biometric SQL database (Realtime / eSSL)
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center bg-slate-100 dark:bg-[#2C2C2E] p-1 rounded-2xl gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center bg-slate-100 dark:bg-[var(--surface-2)] p-1 rounded-xl gap-1">
                 <button
                   onClick={() => setBiometricFilterScope('month')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     biometricFilterScope === 'month'
-                      ? 'bg-white dark:bg-[#1C1C1E] text-emerald-900 dark:text-emerald-300 shadow-xs'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1199,9 +1293,9 @@ export const AttendanceView: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setBiometricFilterScope('date')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     biometricFilterScope === 'date'
-                      ? 'bg-white dark:bg-[#1C1C1E] text-emerald-900 dark:text-emerald-300 shadow-xs'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1214,115 +1308,115 @@ export const AttendanceView: React.FC = () => {
                   type="date"
                   value={biometricDate}
                   onChange={(e) => setBiometricDate(e.target.value)}
-                  className="bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs px-3.5 py-1.5 rounded-2xl text-[#111318] dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[#1C1C1E] font-bold cursor-pointer"
+                  className="bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
                 />
               )}
 
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                {biometricLogs.length} hardware sync records
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">
+                {biometricLogs.length} sync records
               </span>
             </div>
           </div>
 
           {/* Biometric Status Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <ScanFace className="w-5 h-5" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <ScanFace className="w-4.5 h-4.5" />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Device Source</p>
-                <p className="text-sm font-black text-slate-900 dark:text-white">Realtime Biometric Device</p>
-                <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Tran_MachineRawPunch Identity</p>
+                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Device Source</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">Realtime Biometric Device</p>
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Hardware Identity</p>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <RefreshCw className="w-5 h-5" />
+            <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <RefreshCw className="w-4.5 h-4.5" />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Sync Pipeline</p>
-                <p className="text-sm font-black text-slate-900 dark:text-white">CMK Local Sync Agent</p>
-                <p className="text-[10px] text-blue-700 dark:text-blue-400 font-medium">Batch Ingestion Active</p>
+                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Sync Pipeline</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">CMK Local Sync Agent</p>
+                <p className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">Batch Ingestion Active</p>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5" />
+            <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4.5 h-4.5" />
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Verification</p>
-                <p className="text-sm font-black text-slate-900 dark:text-white">Hardware Fingerprint / Face</p>
-                <p className="text-[10px] text-purple-700 dark:text-purple-400 font-medium">Tamper-Proof Device Timestamps</p>
+                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Verification</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">Hardware Fingerprint / Face</p>
+                <p className="text-[11px] text-purple-700 dark:text-purple-400 font-medium">Device Timestamps</p>
               </div>
             </div>
           </div>
 
           {/* Biometric Punch Logs Grid / Table */}
           {biometricLoading ? (
-            <div className="flex items-center justify-center py-16 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/80 dark:border-[#2C2C2E]">
+            <div className="flex items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
               <div className="flex flex-col items-center gap-3">
                 <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm font-bold text-slate-500 dark:text-slate-400">Querying biometric sync records…</p>
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Querying biometric sync records…</p>
               </div>
             </div>
           ) : biometricLogs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/80 dark:border-[#2C2C2E] gap-3">
-              <Fingerprint className="w-12 h-12 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm font-black text-slate-700 dark:text-slate-200">
+            <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] gap-2">
+              <Fingerprint className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-1" />
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
                 No biometric sync punches found for {biometricFilterScope === 'month' ? `${filterMonth} ${filterYear}` : biometricDate}
               </p>
-              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-md text-center">
+              <p className="text-xs text-slate-400 dark:text-slate-500 max-w-md text-center font-normal">
                 Punches logged on your office biometric machine and pushed by the CMK HRMS Local Sync Agent will appear here in real-time.
               </p>
             </div>
           ) : (
-            <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs bg-white dark:bg-[#1C1C1E]">
+            <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs bg-white dark:bg-[var(--surface-1)] rounded-2xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-emerald-50/60 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-300 uppercase text-[10px] font-black tracking-wider border-b border-emerald-100 dark:border-emerald-800/50">
+                  <thead className="bg-slate-50 dark:bg-[var(--surface-2)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider border-b border-slate-200/80 dark:border-[var(--color-border)]">
                     <tr>
-                      <th className="py-3 px-4">Date</th>
-                      <th className="py-3 px-3">Punch In</th>
-                      <th className="py-3 px-3">Punch Out</th>
-                      <th className="py-3 px-3">Employee</th>
-                      <th className="py-3 px-3">Department</th>
-                      <th className="py-3 px-3">Hardware Machine</th>
-                      <th className="py-3 px-3">Verification</th>
-                      <th className="py-3 px-3">Status</th>
-                      <th className="py-3 px-4 text-right">Audit</th>
+                      <th className="py-2.5 px-4">Date</th>
+                      <th className="py-2.5 px-3">Punch In</th>
+                      <th className="py-2.5 px-3">Punch Out</th>
+                      <th className="py-2.5 px-3">Employee</th>
+                      <th className="py-2.5 px-3">Department</th>
+                      <th className="py-2.5 px-3">Hardware Machine</th>
+                      <th className="py-2.5 px-3">Verification</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-4 text-right">Audit</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]">
+                  <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                     {biometricLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-emerald-50/20 dark:hover:bg-[#262628] transition-colors">
-                        <td className="py-3.5 px-4 font-mono font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                      <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
+                        <td className="py-3 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap tabular-nums">
                           {log.date}
                         </td>
-                        <td className="py-3.5 px-3 font-mono font-bold text-emerald-800 dark:text-emerald-400">
+                        <td className="py-3 px-3 font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                           {log.punchIn || '--:--'}
                         </td>
-                        <td className="py-3.5 px-3 font-mono text-slate-600 dark:text-slate-400">
+                        <td className="py-3 px-3 font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                           {log.punchOut || '--:--'}
                         </td>
-                        <td className="py-3.5 px-3">
+                        <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
                             <img
                               src={log.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
                               alt={log.employeeName}
-                              className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[#3A3A3C]"
+                              className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
                             />
                             <div>
-                              <p className="font-bold text-primaryText dark:text-white leading-tight">{log.employeeName}</p>
+                              <p className="font-semibold text-slate-900 dark:text-white leading-tight">{log.employeeName}</p>
                               <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{log.employeeCode}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 px-3 text-slate-600 dark:text-slate-300 font-medium">{log.department}</td>
-                        <td className="py-3.5 px-3">
-                          <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-semibold">
+                        <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-normal">{log.department}</td>
+                        <td className="py-3 px-3">
+                          <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-medium">
                             <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span>{log.sourceDetails?.deviceName || log.location || 'Realtime Biometric Device'}</span>
                           </div>
@@ -1332,20 +1426,20 @@ export const AttendanceView: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-3">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                        <td className="py-3 px-3">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                             <Fingerprint className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Hardware Matched
                           </span>
                         </td>
-                        <td className="py-3.5 px-3">
+                        <td className="py-3 px-3">
                           <Badge variant={log.status === 'present' ? 'success' : log.status === 'late' ? 'warning' : 'brand'} dot>
                             {(log.status || 'present').toUpperCase()}
                           </Badge>
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => setAuditLog(log)}
-                            className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 hover:underline cursor-pointer"
+                            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                           >
                             Audit ↗
                           </button>
@@ -1361,31 +1455,31 @@ export const AttendanceView: React.FC = () => {
       )}
 
       {/* ========================================================
-          VIEW MODE 3: MOBILE PUNCH LOGS (Selfie + GPS)
+          VIEW MODE 4: MOBILE PUNCH LOGS (Selfie + GPS)
           ======================================================== */}
       {viewMode === 'mobile_punches' && isHRorAdmin && (
         <div className="space-y-4">
           {/* Header + Scope Filter */}
-          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-5 border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#111214] dark:bg-[#2C2C2E] text-[#A3E635] flex items-center justify-center">
-                <Smartphone className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <Smartphone className="w-4.5 h-4.5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-[#111318] dark:text-white">Mobile Punch Logs</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                  Selfie photo proof + GPS location submitted by employees on mobile app
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Mobile Punch Logs</h3>
+                <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
+                  Selfie photo proof and GPS location submitted by employees on mobile app
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center bg-slate-100 dark:bg-[#2C2C2E] p-1 rounded-2xl gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center bg-slate-100 dark:bg-[var(--surface-2)] p-1 rounded-xl gap-1">
                 <button
                   onClick={() => setMobileFilterScope('month')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     mobileFilterScope === 'month'
-                      ? 'bg-white dark:bg-[#1C1C1E] text-sky-900 dark:text-sky-300 shadow-xs'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1393,9 +1487,9 @@ export const AttendanceView: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setMobileFilterScope('date')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     mobileFilterScope === 'date'
-                      ? 'bg-white dark:bg-[#1C1C1E] text-sky-900 dark:text-sky-300 shadow-xs'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1408,11 +1502,11 @@ export const AttendanceView: React.FC = () => {
                   type="date"
                   value={mobilePunchDate}
                   onChange={(e) => setMobilePunchDate(e.target.value)}
-                  className="bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs px-3.5 py-1.5 rounded-2xl text-[#111318] dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[#1C1C1E] font-bold cursor-pointer"
+                  className="bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
                 />
               )}
 
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">
                 {mobilePunchLogs.length} mobile punches
               </span>
             </div>
@@ -1420,30 +1514,30 @@ export const AttendanceView: React.FC = () => {
 
           {/* Punch Log Cards Grid */}
           {mobilePunchLoading ? (
-            <div className="flex items-center justify-center py-16 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/80 dark:border-[#2C2C2E]">
+            <div className="flex items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
               <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-2 border-[#111214] dark:border-white border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm font-bold text-slate-500 dark:text-slate-400">Loading mobile punch logs…</p>
+                <div className="w-8 h-8 border-2 border-slate-900 dark:border-white border-t-transparent rounded-full animate-spin" />
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Loading mobile punch logs…</p>
               </div>
             </div>
           ) : mobilePunchLogs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/80 dark:border-[#2C2C2E] gap-3">
-              <Smartphone className="w-10 h-10 text-slate-300 dark:text-slate-600" />
-              <p className="text-sm font-black text-slate-700 dark:text-slate-200">
+            <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] gap-2">
+              <Smartphone className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-1" />
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
                 No mobile punch records for {mobileFilterScope === 'month' ? `${filterMonth} ${filterYear}` : mobilePunchDate}
               </p>
-              <p className="text-xs text-slate-400 dark:text-slate-500">Mobile punches from the Topcrane app will appear here with selfie + GPS data</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-normal">Mobile punches from the Topcrane app will appear here with selfie and GPS data</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
               {mobilePunchLogs.map((log: any) => (
                 <div
                   key={log.id}
-                  className="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/80 dark:border-[#2C2C2E] shadow-xs overflow-hidden hover:shadow-md transition-shadow"
+                  className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs overflow-hidden hover:border-slate-400/80 dark:hover:border-slate-500 transition-all"
                 >
                   {/* Selfie / Placeholder */}
                   <div
-                    className="relative h-44 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-[#262628] dark:to-[#1C1C1E] flex items-center justify-center cursor-pointer group"
+                    className="relative h-44 bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center cursor-pointer group"
                     onClick={() => log.selfieUrl && setMobilePunchPhotoModal(log)}
                   >
                     {log.selfieUrl || log.punchPhotoUrl ? (
@@ -1454,7 +1548,7 @@ export const AttendanceView: React.FC = () => {
                           className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                          <Eye className="w-7 h-7 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <Eye className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                         </div>
                       </>
                     ) : (
@@ -1463,10 +1557,10 @@ export const AttendanceView: React.FC = () => {
                           <img
                             src={log.avatar}
                             alt={log.employeeName}
-                            className="w-16 h-16 rounded-full object-cover ring-4 ring-white dark:ring-[#2C2C2E] shadow-sm"
+                            className="w-14 h-14 rounded-full object-cover ring-2 ring-white dark:ring-[var(--color-border)] shadow-sm"
                           />
                         ) : (
-                          <div className="w-16 h-16 rounded-full bg-slate-200 dark:bg-[#2C2C2E] flex items-center justify-center text-2xl font-black text-slate-400 dark:text-slate-500">
+                          <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] flex items-center justify-center text-xl font-bold text-slate-500">
                             {(log.employeeName || '?')[0]}
                           </div>
                         )}
@@ -1476,13 +1570,13 @@ export const AttendanceView: React.FC = () => {
 
                     {/* Punch Type Badge */}
                     <div
-                      className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-black border shadow-xs ${
+                      className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border shadow-xs ${
                         log.punchType === 'in'
                           ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
                           : 'bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60'
                       }`}
                     >
-                      {log.punchType === 'in' ? '▶ CLOCK IN' : '■ CLOCK OUT'}
+                      {log.punchType === 'in' ? 'Clock In' : 'Clock Out'}
                     </div>
                   </div>
 
@@ -1491,31 +1585,31 @@ export const AttendanceView: React.FC = () => {
                     {/* Employee */}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-black text-[#111318] dark:text-white leading-tight">{log.employeeName}</p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{log.employeeCode} · {log.department}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">{log.employeeName}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-[var(--color-text-muted)]">{log.employeeCode} · {log.department}</p>
                       </div>
-                      <span className="text-sm font-mono font-black text-[#111318] dark:text-white">{log.punchTime}</span>
+                      <span className="text-sm font-mono font-semibold text-slate-900 dark:text-white tabular-nums">{log.punchTime}</span>
                     </div>
 
                     {/* Geofence Status */}
                     <div
-                      className={`flex items-center gap-2 px-3 py-2 rounded-2xl text-[11px] font-bold border ${
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-medium border ${
                         log.geofenceValid
                           ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
                           : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
                       }`}
                     >
                       <ShieldCheck className={`w-3.5 h-3.5 ${log.geofenceValid ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500 dark:text-amber-400'}`} />
-                      <span>{log.geofenceValid ? 'On-Premises · Geofence Verified' : 'Remote / Off-Premises'}</span>
+                      <span>{log.geofenceValid ? 'On Premises · Geofence Verified' : 'Remote / Off Premises'}</span>
                     </div>
 
                     {/* Location */}
                     <div className="flex items-start gap-2">
                       <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 mt-0.5 shrink-0" />
                       <div>
-                        <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 leading-snug">{log.locationName}</p>
+                        <p className="text-[11px] font-medium text-slate-700 dark:text-slate-300 leading-snug">{log.locationName}</p>
                         {log.latitude && (
-                          <p className="text-[10px] font-mono text-slate-400 dark:text-slate-500 mt-0.5">
+                          <p className="text-[10px] font-mono text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">
                             {Number(log.latitude).toFixed(5)}°, {Number(log.longitude).toFixed(5)}°
                           </p>
                         )}
@@ -1528,7 +1622,7 @@ export const AttendanceView: React.FC = () => {
                         href={`https://www.google.com/maps?q=${log.latitude},${log.longitude}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-[11px] font-bold text-[#004882] dark:text-sky-400 hover:underline"
+                        className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                       >
                         <MapPin className="w-3 h-3" />
                         View on Google Maps ↗
@@ -1543,25 +1637,27 @@ export const AttendanceView: React.FC = () => {
           {/* Selfie Lightbox */}
           {mobilePunchPhotoModal && (
             <div
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-150"
+              className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150"
               onClick={() => setMobilePunchPhotoModal(null)}
             >
               <div className="relative max-w-md w-full" onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={() => setMobilePunchPhotoModal(null)}
-                  className="absolute -top-10 right-0 text-white font-bold text-sm hover:text-slate-300 cursor-pointer"
+                  className="absolute -top-10 right-0 text-white font-medium text-sm hover:text-slate-300 cursor-pointer"
                 >
                   ✕ Close
                 </button>
-                <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-[#2C2C2E]">
+                <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-[var(--color-border)]">
                   <img
                     src={mobilePunchPhotoModal.selfieUrl || mobilePunchPhotoModal.punchPhotoUrl}
                     alt="Punch selfie"
                     className="w-full object-cover max-h-[70vh]"
                   />
-                  <div className="p-4 border-t border-slate-100 dark:border-[#2C2C2E]">
-                    <p className="text-sm font-black text-[#111318] dark:text-white">{mobilePunchPhotoModal.employeeName}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{mobilePunchPhotoModal.punchType === 'in' ? 'Clock-In' : 'Clock-Out'} · {mobilePunchPhotoModal.punchTime} · {mobilePunchPhotoModal.date}</p>
+                  <div className="p-4 border-t border-slate-100 dark:border-[var(--color-border)]">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">{mobilePunchPhotoModal.employeeName}</p>
+                    <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
+                      {mobilePunchPhotoModal.punchType === 'in' ? 'Clock In' : 'Clock Out'} · {mobilePunchPhotoModal.punchTime} · {mobilePunchPhotoModal.date}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -1574,74 +1670,75 @@ export const AttendanceView: React.FC = () => {
           6. EMPLOYEE MONTHLY ATTENDANCE & LEAVES DOSSIER MODAL
           ======================================================== */}
       {selectedEmployeeDossier && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 max-w-3xl w-full shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-[#2C2C2E]">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-6 max-w-3xl w-full shadow-xl space-y-5 max-h-[90vh] overflow-y-auto border border-slate-200/80 dark:border-[var(--color-border)]">
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2C2C2E]">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/60 dark:border-[var(--color-border)]">
               <div className="flex items-center gap-3">
                 <img
                   src={selectedEmployeeDossier.avatar}
                   alt={selectedEmployeeDossier.name}
-                  className="w-12 h-12 rounded-2xl object-cover ring-2 ring-slate-100 dark:ring-[#3A3A3C]"
+                  className="w-11 h-11 rounded-xl object-cover ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
                 />
                 <div>
-                  <h3 className="text-base font-black text-[#111318] dark:text-white flex items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     <span>{selectedEmployeeDossier.name}</span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300">
+                    <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)]">
                       {selectedEmployeeDossier.employeeCode}
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                     {selectedEmployeeDossier.designation} • {selectedEmployeeDossier.department} • {selectedEmployeeDossier.branch}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedEmployeeDossier(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-500 dark:text-slate-400 flex items-center justify-center text-xs font-medium transition-colors cursor-pointer border border-transparent dark:border-[var(--color-border)]"
+                aria-label="Close dossier"
               >
                 ✕
               </button>
             </div>
 
             {/* Monthly KPI Stats for This Employee */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/60 text-center">
-                <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 block">Present Days</span>
-                <span className="text-lg font-black text-emerald-800 dark:text-emerald-300">{selectedEmployeeDossier.stats.present}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 text-center">
+                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 block">Present Days</span>
+                <span className="text-lg font-bold font-mono text-emerald-900 dark:text-emerald-200 tabular-nums">{selectedEmployeeDossier.stats.present}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-800/60 text-center">
-                <span className="text-[10px] font-black uppercase text-amber-600 dark:text-amber-400 block">Late Marks</span>
-                <span className="text-lg font-black text-amber-800 dark:text-amber-300">{selectedEmployeeDossier.stats.late}</span>
+              <div className="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 text-center">
+                <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 block">Late Marks</span>
+                <span className="text-lg font-bold font-mono text-amber-900 dark:text-amber-200 tabular-nums">{selectedEmployeeDossier.stats.late}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-800/60 text-center">
-                <span className="text-[10px] font-black uppercase text-purple-600 dark:text-purple-400 block">Half Days</span>
-                <span className="text-lg font-black text-purple-800 dark:text-purple-300">{selectedEmployeeDossier.stats.halfDay}</span>
+              <div className="p-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 text-center">
+                <span className="text-[11px] font-medium text-purple-700 dark:text-purple-400 block">Half Days</span>
+                <span className="text-lg font-bold font-mono text-purple-900 dark:text-purple-200 tabular-nums">{selectedEmployeeDossier.stats.halfDay}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-center ring-1 ring-blue-300 dark:ring-blue-700">
-                <span className="text-[10px] font-black uppercase text-blue-700 dark:text-blue-300 block">Leaves Taken</span>
-                <span className="text-lg font-black text-blue-900 dark:text-blue-200">{selectedEmployeeDossier.stats.leave} Days</span>
+              <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/40 text-center">
+                <span className="text-[11px] font-medium text-blue-700 dark:text-blue-400 block">Leaves Taken</span>
+                <span className="text-lg font-bold font-mono text-blue-900 dark:text-blue-200 tabular-nums">{selectedEmployeeDossier.stats.leave} Days</span>
               </div>
-              <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-800/60 text-center">
-                <span className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400 block">Absent / LOP</span>
-                <span className="text-lg font-black text-rose-800 dark:text-rose-300">{selectedEmployeeDossier.stats.absent}</span>
+              <div className="p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-800/40 text-center">
+                <span className="text-[11px] font-medium text-rose-700 dark:text-rose-400 block">Absent / LOP</span>
+                <span className="text-lg font-bold font-mono text-rose-900 dark:text-rose-200 tabular-nums">{selectedEmployeeDossier.stats.absent}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-center">
-                <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 block">Hours Logged</span>
-                <span className="text-base font-black text-slate-800 dark:text-slate-200">{selectedEmployeeDossier.stats.workingHours}</span>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-center">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Hours Logged</span>
+                <span className="text-base font-bold font-mono text-slate-800 dark:text-slate-200 tabular-nums">{selectedEmployeeDossier.stats.workingHours}</span>
               </div>
             </div>
 
             {/* Approved Leave Days in Selected Month */}
-            <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/50 space-y-3">
+            <div className="p-4 rounded-xl bg-blue-50/40 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CalendarDays className="w-4 h-4 text-blue-700 dark:text-blue-400" />
-                  <h4 className="text-xs font-black text-blue-900 dark:text-blue-200 uppercase tracking-wide">
-                    Approved Leaves in {filterMonth} {filterYear}
+                  <CalendarDays className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <h4 className="text-xs font-semibold text-blue-900 dark:text-blue-200">
+                    Approved leaves in {filterMonth} {filterYear}
                   </h4>
                 </div>
-                <span className="text-[11px] font-bold text-blue-800 dark:text-blue-300 bg-blue-100 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
+                <span className="text-[11px] font-medium text-blue-800 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-md border border-blue-200 dark:border-blue-800 tabular-nums">
                   Total {selectedEmployeeDossier.stats.leave} Days
                 </span>
               </div>
@@ -1651,28 +1748,28 @@ export const AttendanceView: React.FC = () => {
                   {selectedEmployeeDossier.leavesTaken.map((leave: any) => (
                     <div
                       key={leave.id}
-                      className="bg-white dark:bg-[#262628] p-3 rounded-xl border border-blue-100 dark:border-blue-900/40 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="bg-white dark:bg-[var(--surface-2)] p-3 rounded-xl border border-blue-100/80 dark:border-[var(--color-border)] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-black text-blue-950 dark:text-blue-200">{leave.type}</span>
-                          <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                          <span className="text-xs font-semibold text-slate-900 dark:text-white">{leave.type}</span>
+                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
                             Approved by HR
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">"{leave.reason}"</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 font-normal">"{leave.reason}"</p>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 block">
+                        <span className="text-xs font-mono font-medium text-slate-800 dark:text-slate-200 block tabular-nums">
                           {leave.startDate} {leave.startDate !== leave.endDate && `→ ${leave.endDate}`}
                         </span>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">{leave.days} Day(s) Quota Applied</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">{leave.days} Day(s) Quota Applied</span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-white/70 dark:bg-[#1C1C1E] p-3 rounded-xl border border-blue-100 dark:border-blue-900/40">
+                <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-white/70 dark:bg-[var(--surface-1)] p-3 rounded-xl border border-blue-100 dark:border-blue-900/40">
                   No approved leaves on record for {selectedEmployeeDossier.name} in {filterMonth} {filterYear}.
                 </p>
               )}
@@ -1680,10 +1777,10 @@ export const AttendanceView: React.FC = () => {
 
             {/* Day-by-Day Timeline */}
             <div className="space-y-2">
-              <h4 className="text-xs font-black text-[#111318] dark:text-white uppercase tracking-wide">
-                Day-by-Day Monthly Schedule ({filterMonth} {filterYear})
+              <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
+                Day-by-day monthly schedule ({filterMonth} {filterYear})
               </h4>
-              <div className="max-h-60 overflow-y-auto border border-slate-100 dark:border-[#2C2C2E] rounded-2xl divide-y divide-slate-100 dark:divide-[#2C2C2E]">
+              <div className="max-h-60 overflow-y-auto border border-slate-200/80 dark:border-[var(--color-border)] rounded-xl divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {Object.values(selectedEmployeeDossier.dailyStatus || {}).map((item: any) => {
                   const isLv = item.status === 'on_leave';
                   const isSun = item.isWeeklyOff;
@@ -1691,29 +1788,29 @@ export const AttendanceView: React.FC = () => {
                     <div
                       key={item.day}
                       className={`px-4 py-2.5 flex items-center justify-between text-xs ${
-                        isLv ? 'bg-blue-50/50 dark:bg-blue-950/30' : isSun ? 'bg-slate-50 dark:bg-[#222224]' : 'hover:bg-slate-50/70 dark:hover:bg-[#262628]'
+                        isLv ? 'bg-blue-50/40 dark:bg-blue-950/20' : isSun ? 'bg-slate-50 dark:bg-[var(--surface-2)]/50' : 'hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-mono font-bold text-slate-500 dark:text-slate-400 w-16">
+                        <span className="font-mono font-medium text-slate-500 dark:text-slate-400 w-16 tabular-nums">
                           Day {item.day} ({item.dayOfWeek})
                         </span>
                         {isLv ? (
-                          <span className="text-xs font-black text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800">
-                            ● LEAVE: {item.leaveType || 'Approved'}
+                          <span className="text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800">
+                            Leave: {item.leaveType || 'Approved'}
                           </span>
                         ) : isSun ? (
-                          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-[#2C2C2E] px-2 py-0.5 rounded-md border border-slate-200 dark:border-[#3A3A3C]">
+                          <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-[var(--surface-2)] px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
                             Sunday Off
                           </span>
                         ) : (
                           <span
-                            className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
                               item.status === 'present'
-                                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60'
                                 : item.status === 'late'
-                                ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
-                                : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'
+                                ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60'
+                                : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60'
                             }`}
                           >
                             {item.status.toUpperCase()}
@@ -1726,7 +1823,7 @@ export const AttendanceView: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-4 font-mono text-[11px] text-slate-800 dark:text-slate-200">
+                      <div className="flex items-center gap-4 font-mono text-[11px] text-slate-800 dark:text-slate-200 tabular-nums">
                         {!isLv && !isSun && item.punchIn !== '--:--' && (
                           <span>
                             {item.punchIn} - {item.punchOut} ({item.workingHours})
@@ -1737,7 +1834,7 @@ export const AttendanceView: React.FC = () => {
                             )}
                           </span>
                         )}
-                        <span className="text-slate-400 dark:text-slate-500 text-[10px]">{item.location}</span>
+                        <span className="text-slate-400 dark:text-slate-500 text-[10px] font-sans">{item.location}</span>
                       </div>
                     </div>
                   );
@@ -1746,12 +1843,12 @@ export const AttendanceView: React.FC = () => {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#2C2C2E]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)]">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedEmployeeDossier(null)}
-                className="rounded-2xl px-4 text-xs font-bold border-slate-200 dark:border-[#3A3A3C] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#2C2C2E]"
+                className="rounded-xl px-4 text-xs font-medium border-slate-200/80 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
               >
                 Close Dossier
               </Button>
@@ -1764,38 +1861,39 @@ export const AttendanceView: React.FC = () => {
           7. BIOMETRIC AUDIT DETAIL MODAL
           ======================================================== */}
       {auditLog && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 border border-slate-200 dark:border-[#2C2C2E]">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2C2C2E]">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-6 max-w-lg w-full shadow-xl space-y-4 border border-slate-200/80 dark:border-[var(--color-border)]">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/60 dark:border-[var(--color-border)]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#111214] dark:bg-[#2C2C2E] text-[#A3E635] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
                   <Fingerprint className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-[#111318] dark:text-white">Biometric Punch Audit Record</h3>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">Device terminal & GPS verification inspection</p>
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Biometric Punch Audit Record</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Device terminal & GPS verification inspection</p>
                 </div>
               </div>
               <button
                 onClick={() => setAuditLog(null)}
-                className="w-7 h-7 rounded-full bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-500 dark:text-slate-400 flex items-center justify-center text-xs font-medium transition-colors cursor-pointer border border-transparent dark:border-[var(--color-border)]"
+                aria-label="Close audit log"
               >
                 ✕
               </button>
             </div>
 
             {/* Employee Banner */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-100 dark:border-[#3A3A3C] flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
                   src={auditLog.avatar}
                   alt={auditLog.employeeName}
-                  className="w-11 h-11 rounded-full object-cover ring-2 ring-white dark:ring-[#3A3A3C]"
+                  className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
                 />
                 <div>
-                  <h4 className="text-xs font-black text-[#111318] dark:text-white">{auditLog.employeeName}</h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                    Code: <span className="font-mono font-bold text-slate-700 dark:text-slate-200">{auditLog.employeeCode}</span> • {auditLog.department}
+                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white">{auditLog.employeeName}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+                    Code: <span className="font-mono font-medium text-slate-700 dark:text-slate-200">{auditLog.employeeCode}</span> • {auditLog.department}
                   </p>
                 </div>
               </div>
@@ -1816,27 +1914,27 @@ export const AttendanceView: React.FC = () => {
             </div>
 
             {/* Terminal & Biometric Diagnostics */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-100 dark:border-[#3A3A3C]">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Punch In Recorded</span>
-                <span className="text-xs font-mono font-black text-[#111318] dark:text-white mt-0.5 block">{auditLog.punchIn}</span>
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Punch In Recorded</span>
+                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">{auditLog.punchIn}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-100 dark:border-[#3A3A3C]">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Punch Out Recorded</span>
-                <span className="text-xs font-mono font-black text-[#111318] dark:text-white mt-0.5 block">{auditLog.punchOut || 'Active Shift'}</span>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Punch Out Recorded</span>
+                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">{auditLog.punchOut || 'Active Shift'}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-100 dark:border-[#3A3A3C]">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Effective Hours</span>
-                <span className="text-xs font-bold text-[#111318] dark:text-white mt-0.5 block">{auditLog.workingHours || auditLog.totalHours}</span>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Effective Hours</span>
+                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">{auditLog.workingHours || auditLog.totalHours}</span>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-100 dark:border-[#3A3A3C]">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 block uppercase">Overtime Credited</span>
-                <span className="text-xs font-mono font-black text-[#65A30D] dark:text-[#A3E635] mt-0.5 block">{auditLog.overtime || '0h 00m'}</span>
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Overtime Credited</span>
+                <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 block tabular-nums">{auditLog.overtime || '0h 00m'}</span>
               </div>
             </div>
 
             {/* Hardware & Terminal Trace */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-100 dark:border-[#3A3A3C] space-y-2.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Punch Source:</span>
                 {(() => {
@@ -1847,20 +1945,20 @@ export const AttendanceView: React.FC = () => {
 
                   if (isBio) {
                     return (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-[10px]">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px]">
                         <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Biometric Hardware Sync
                       </span>
                     );
                   }
                   if (isMob) {
                     return (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border border-sky-300 dark:border-sky-700 text-[10px]">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-[11px]">
                         <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> Mobile GPS Punch
                       </span>
                     );
                   }
                   return (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[#3A3A3C] border border-slate-300 dark:border-[#48484A] text-[10px]">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-[11px]">
                       <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> Web Self-Service
                     </span>
                   );
@@ -1869,7 +1967,7 @@ export const AttendanceView: React.FC = () => {
 
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Terminal / Device:</span>
-                <span className="font-mono font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                <span className="font-mono font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1">
                   {auditLog.source === 'biometric' || (auditLog.location || '').toLowerCase().includes('biometric') ? (
                     <>
                       <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -1891,8 +1989,8 @@ export const AttendanceView: React.FC = () => {
 
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Location Station:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1 truncate max-w-[260px]">
-                  <MapPin className="w-3.5 h-3.5 text-[#65A30D] dark:text-[#A3E635] shrink-0" />
+                <span className="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1 truncate max-w-[260px]">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
                   <span className="truncate">{auditLog.location || 'Head Office Plant'}</span>
                 </span>
               </div>
@@ -1900,15 +1998,15 @@ export const AttendanceView: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400 font-medium">Verification Status:</span>
                 {auditLog.source === 'biometric' || (auditLog.location || '').toLowerCase().includes('biometric') ? (
-                  <span className="font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 text-[10px] flex items-center gap-1">
+                  <span className="font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 text-[11px] flex items-center gap-1">
                     <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Hardware Biometric Match (SQL Server Synced)
                   </span>
                 ) : auditLog.geofenceValid ? (
-                  <span className="font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 text-[10px] flex items-center gap-1">
+                  <span className="font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 text-[11px] flex items-center gap-1">
                     <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> GPS Geofence Verified Within Perimeter
                   </span>
                 ) : (
-                  <span className="font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/60 text-[10px]">
+                  <span className="font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/60 text-[11px]">
                     Remote / Outside Geofence
                   </span>
                 )}
@@ -1916,11 +2014,11 @@ export const AttendanceView: React.FC = () => {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[#2C2C2E]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)]">
               <button
                 type="button"
                 onClick={() => setAuditLog(null)}
-                className="px-4 py-2 rounded-2xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 font-medium text-xs transition-colors cursor-pointer border border-slate-200/60 dark:border-[var(--color-border)]"
               >
                 Close Record
               </button>
@@ -1930,9 +2028,9 @@ export const AttendanceView: React.FC = () => {
                   setModalState((prev) => ({ ...prev, regularize: auditLog }));
                   setAuditLog(null);
                 }}
-                className="px-4 py-2 rounded-2xl bg-[#111214] dark:bg-white/10 hover:bg-slate-800 dark:hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
               >
-                <FileCheck className="w-3.5 h-3.5 text-[#A3E635]" />
+                <FileCheck className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
                 <span>Submit Correction / Regularize</span>
               </button>
             </div>

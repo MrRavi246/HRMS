@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search,
   Filter,
@@ -21,6 +21,9 @@ import {
   X,
   MapPin,
   Calendar,
+  CalendarDays,
+  CalendarCheck,
+  UserCheck,
   Building,
   TrendingDown,
   TrendingUp,
@@ -28,8 +31,9 @@ import {
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Badge } from '../common/Badge';
-import { BackendEmployee } from '../../services/api';
+import { BackendEmployee, holidayService } from '../../services/api';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
+import { useHRMS } from '../../context/HRMSContext';
 
 interface HRWorkforceAnalyticsProps {
   employees: BackendEmployee[];
@@ -71,6 +75,73 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
 
   // Selected Employee for Punctuality Inspection Modal
   const [inspectedEmployee, setInspectedEmployee] = useState<any | null>(null);
+
+  // Context & Operational Data for Executive Overview Cards
+  const {
+    companyEvents = [],
+    leaveRequests: contextLeaves = [],
+    jobOpenings = [],
+    candidates = [],
+  } = useHRMS();
+
+  const DEFAULT_HOLIDAYS = useMemo(
+    () => [
+      { date: '2026-01-26', name: 'Republic Day', type: 'National Holiday' },
+      { date: '2026-03-03', name: 'Holi (Dhulandi)', type: 'Gazetted Holiday' },
+      { date: '2026-05-01', name: 'Maharashtra Day', type: 'Regional Holiday' },
+      { date: '2026-08-15', name: 'Independence Day', type: 'National Holiday' },
+      { date: '2026-10-02', name: 'Gandhi Jayanti', type: 'National Holiday' },
+      { date: '2026-10-18', name: 'Navratri Maha Saptami', type: 'Regional Holiday' },
+      { date: '2026-10-20', name: 'Dussehra (Vijayadashami)', type: 'Gazetted Holiday' },
+      { date: '2026-11-01', name: 'Kannada Rajyotsava', type: 'Regional Holiday' },
+      { date: '2026-11-08', name: 'Diwali (Deepavali)', type: 'National Holiday' },
+      { date: '2026-12-05', name: 'Ahilyabai Holkar Jayanti', type: 'Regional Holiday' },
+      { date: '2026-12-25', name: 'Christmas Day', type: 'Gazetted Holiday' },
+    ],
+    []
+  );
+
+  const [holidays, setHolidays] = useState<any[]>(DEFAULT_HOLIDAYS);
+
+  useEffect(() => {
+    holidayService
+      .getHolidays()
+      .then((res) => {
+        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+          setHolidays(res.data);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+
+  const allLeaves = leaveRequests && leaveRequests.length > 0 ? leaveRequests : contextLeaves;
+  const pendingLeavesList = useMemo(() => {
+    return allLeaves.filter(
+      (l: any) =>
+        l.status === 'pending' ||
+        l.status === 'pending_hr' ||
+        l.status === 'pending_manager' ||
+        l.status === 'PENDING'
+    );
+  }, [allLeaves]);
+
+  const upcomingEventsList = useMemo(() => {
+    const list = companyEvents.filter((ev: any) => !ev.date || ev.date >= todayStr);
+    return list.length > 0 ? list : companyEvents;
+  }, [companyEvents, todayStr]);
+  const nextEvent = upcomingEventsList[0];
+
+  const upcomingHolidaysList = useMemo(() => {
+    const list = holidays.filter((h: any) => h.date >= todayStr);
+    return list.length > 0 ? list : holidays;
+  }, [holidays, todayStr]);
+  const nextHoliday = upcomingHolidaysList[0];
+
+  const totalVacancies = useMemo(() => {
+    return jobOpenings.reduce((sum: number, j: any) => sum + (j.vacancies || 1), 0);
+  }, [jobOpenings]);
 
   // 1. Process and aggregate attendance metrics per employee
   const employeeAnalytics = useMemo(() => {
@@ -376,155 +447,167 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
       {/* 1. EXECUTIVE KPI SUMMARY ROW                             */}
       {/* ======================================================== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: MOST LATE EMPLOYEE (Direct Highlight) */}
-        <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-white border-amber-200/80 shadow-xs">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                <Flame className="w-3 h-3 text-amber-600" />
-                Most Late Employee
-              </span>
-              <p className="text-[11px] text-slate-500 mt-2 font-bold">Top Late Arrivals Rank #1</p>
-            </div>
-            <div className="w-10 h-10 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-800">
-              <Clock className="w-5 h-5" />
+        {/* Card 1: UPCOMING EVENTS */}
+        <div
+          onClick={() => setActiveTab('upcoming_events')}
+          className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-zinc-600 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to view Upcoming Events & Hub"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+              Upcoming Events
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:scale-105 transition-transform">
+              <CalendarDays className="w-4 h-4" />
             </div>
           </div>
 
-          {summaryMetrics.mostLateEmp && (
-            <div className="mt-3 pt-3 border-t border-amber-200/60">
-              <div className="flex items-center gap-3">
-                <img
-                  src={summaryMetrics.mostLateEmp.avatar}
-                  alt={summaryMetrics.mostLateEmp.name}
-                  className="w-10 h-10 rounded-2xl object-cover ring-2 ring-white shadow-2xs"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-black text-primaryText truncate">
-                      {summaryMetrics.mostLateEmp.name}
-                    </h4>
-                    <span className="text-sm font-black text-amber-700 font-mono">
-                      {summaryMetrics.mostLateEmp.lateCount} Late
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-secondaryText truncate font-medium mt-0.5">
-                    Code: <strong className="text-slate-700 font-mono">{summaryMetrics.mostLateEmp.employee_code}</strong> • {summaryMetrics.mostLateEmp.department}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center gap-2">
-                <button
-                  onClick={() => setInspectedEmployee(summaryMetrics.mostLateEmp)}
-                  className="flex-1 py-1.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-[10px] text-center transition-colors shadow-2xs"
-                >
-                  Inspect Late Log
-                </button>
-                <button
-                  onClick={() => viewEmployeeDetail(summaryMetrics.mostLateEmp)}
-                  className="py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[10px] text-center transition-colors"
-                >
-                  View Dossier
-                </button>
-              </div>
-            </div>
-          )}
-        </Card>
-
-        {/* Card 2: Punctuality Health Index */}
-        <Card className="flex flex-col justify-between bg-white border-slate-200/80 shadow-xs">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                Punctuality Health
-              </span>
-              <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4" />
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <h3 className="text-3xl font-black text-emerald-700 font-sans tracking-tight">
-                {summaryMetrics.overallPunctuality}%
+            <div className="flex items-baseline gap-1.5 mt-1">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+                {upcomingEventsList.length}
               </h3>
-              <span className="text-xs font-bold text-slate-400">On-Time Rate</span>
+              <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase">
+                Scheduled
+              </span>
             </div>
-            <p className="text-[11px] text-secondaryText mt-1">
-              {summaryMetrics.totalLateIncidents} total late check-ins recorded across workforce
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 truncate" title={nextEvent ? `${nextEvent.title} (${nextEvent.date || 'TBD'})` : 'No upcoming events'}>
+              {nextEvent ? (
+                <>Next: <strong className="text-slate-700 dark:text-zinc-300 font-medium">{nextEvent.title}</strong> • {nextEvent.date || 'Soon'}</>
+              ) : (
+                'All scheduled company events up to date'
+              )}
             </p>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500">Chronic Late Staff (&gt;=3):</span>
-            <strong className="text-amber-700 font-black">{summaryMetrics.chronicLateCount} Personnel</strong>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold">
+            <span className="text-slate-500 dark:text-zinc-400">Events Hub</span>
+            <span className="text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white flex items-center gap-1 transition-colors">
+              <span>View Hub</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </span>
           </div>
-        </Card>
+        </div>
 
-        {/* Card 3: Absenteeism & Loss of Pay Risk */}
-        <Card className="flex flex-col justify-between bg-white border-slate-200/80 shadow-xs">
+        {/* Card 2: LEAVE APPROVALS */}
+        <div
+          onClick={() => setActiveTab('leaves')}
+          className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-zinc-600 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to view Leave Approvals Queue"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+              Leave Approvals
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:scale-105 transition-transform">
+              <CalendarCheck className="w-4 h-4" />
+            </div>
+          </div>
+
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                Absenteeism &amp; LOP Risk
-              </span>
-              <span className="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
-                <AlertCircle className="w-4 h-4" />
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <h3 className="text-3xl font-black text-rose-700 font-sans tracking-tight">
-                {summaryMetrics.chronicAbsentCount} Staff
+            <div className="flex items-baseline gap-1.5 mt-1">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+                {pendingLeavesList.length}
               </h3>
-              <span className="text-xs font-bold text-slate-400">LOP Watchlist</span>
+              <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase">
+                Pending
+              </span>
             </div>
-            <p className="text-[11px] text-secondaryText mt-1">
-              {summaryMetrics.totalAbsences} cumulative unapproved absences impacting salary
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 truncate">
+              {pendingLeavesList.length > 0
+                ? `${pendingLeavesList.length} application${pendingLeavesList.length === 1 ? '' : 's'} awaiting HR authorization`
+                : 'All leave applications cleared'}
             </p>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500">Action:</span>
-            <button
-              onClick={() => {
-                setActiveCategory('frequent_absent');
-                setSortBy('absent_desc');
-              }}
-              className="text-rose-600 font-bold hover:underline"
-            >
-              Filter Absent Staff →
-            </button>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold">
+            <span className="text-slate-500 dark:text-zinc-400">Queue Status</span>
+            <span className="text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white flex items-center gap-1 transition-colors">
+              <span>Review</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </span>
           </div>
-        </Card>
+        </div>
 
-        {/* Card 4: On-Time Attendance Champions */}
-        <Card className="flex flex-col justify-between bg-white border-slate-200/80 shadow-xs">
+        {/* Card 3: HOLIDAYS */}
+        <div
+          onClick={() => setActiveTab('branches')}
+          className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-zinc-600 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to view Branches & Holidays Hub"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+              Holidays
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:scale-105 transition-transform">
+              <Calendar className="w-4 h-4" />
+            </div>
+          </div>
+
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                Punctuality Champions
-              </span>
-              <span className="w-8 h-8 rounded-xl bg-lime-50 text-[#65A30D] flex items-center justify-center">
-                <Award className="w-4 h-4" />
-              </span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <h3 className="text-3xl font-black text-[#111214] font-sans tracking-tight">
-                {summaryMetrics.onTimeChampions}
+            <div className="flex items-baseline gap-1.5 mt-1">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+                {upcomingHolidaysList.length}
               </h3>
-              <span className="text-xs font-bold text-slate-400">100% On-Time</span>
+              <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase">
+                Upcoming
+              </span>
             </div>
-            <p className="text-[11px] text-secondaryText mt-1">
-              Zero late check-ins &amp; zero unapproved absences this month
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 truncate" title={nextHoliday ? `${nextHoliday.name} (${nextHoliday.date})` : 'Holiday Calendar'}>
+              {nextHoliday ? (
+                <>Next: <strong className="text-slate-700 dark:text-zinc-300 font-medium">{nextHoliday.name}</strong> • {nextHoliday.date}</>
+              ) : (
+                'Annual statutory calendar configured'
+              )}
             </p>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-            <span className="text-slate-500">Excellence Ratio:</span>
-            <strong className="text-brandGreen-700 font-black">
-              {Math.round((summaryMetrics.onTimeChampions / summaryMetrics.totalStaff) * 100)}% of Staff
-            </strong>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold">
+            <span className="text-slate-500 dark:text-zinc-400">Calendar Hub</span>
+            <span className="text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white flex items-center gap-1 transition-colors">
+              <span>View Roster</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </span>
           </div>
-        </Card>
+        </div>
+
+        {/* Card 4: RECRUITMENT */}
+        <div
+          onClick={() => setActiveTab('recruitment')}
+          className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-xs hover:border-slate-400/80 dark:hover:border-zinc-600 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to view ATS & Recruitment Pipeline"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
+              Recruitment
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:scale-105 transition-transform">
+              <UserCheck className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-baseline gap-1.5 mt-1">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+                {jobOpenings.length}
+              </h3>
+              <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase">
+                Openings ({totalVacancies} Vacancies)
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 truncate">
+              {candidates.length} active candidate{candidates.length === 1 ? '' : 's'} in talent pipeline
+            </p>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold">
+            <span className="text-slate-500 dark:text-zinc-400">ATS Pipeline</span>
+            <span className="text-slate-800 dark:text-zinc-200 group-hover:text-slate-950 dark:group-hover:text-white flex items-center gap-1 transition-colors">
+              <span>ATS Board</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* ======================================================== */}

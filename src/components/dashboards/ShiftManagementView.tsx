@@ -291,14 +291,14 @@ export const ShiftManagementView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-brand-500/10 text-brand-600 border border-brand-500/20">
+            <span className="p-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[var(--color-border)]">
               <Clock className="w-5 h-5" />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-primaryText tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
               Shift Timings & Roster Schedules
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-secondaryText mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Configure official biometric work shifts, in/out punch times, cutoff limits, and assign rosters to staff.
           </p>
         </div>
@@ -308,16 +308,17 @@ export const ShiftManagementView: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={() => window.location.reload()}
+            className="rounded-xl text-xs font-medium dark:border-[var(--color-border)] dark:text-slate-200"
             icon={<RefreshCw className="w-3.5 h-3.5" />}
           >
             Refresh
           </Button>
           <Button
             variant="primary"
-            size="md"
+            size="sm"
             onClick={handleOpenAddModal}
-            icon={<Plus className="w-4 h-4" />}
-            className="shadow-sm"
+            icon={<Plus className="w-3.5 h-3.5" />}
+            className="rounded-xl text-xs font-medium shadow-2xs bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
           >
             Add Shift Timing
           </Button>
@@ -357,9 +358,9 @@ export const ShiftManagementView: React.FC = () => {
       </div>
 
       {/* Main Shift Table Card */}
-      <Card className="overflow-hidden p-0 border border-border">
+      <Card className="overflow-hidden p-0 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] shadow-2xs">
         {/* Table Toolbar */}
-        <div className="p-4 lg:p-5 border-b border-border bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="p-4 lg:p-5 border-b border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50/50 dark:bg-[var(--surface-2)] flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative w-full sm:w-72">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -368,7 +369,7 @@ export const ShiftManagementView: React.FC = () => {
                 placeholder="Search shift code, name, or timing..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[var(--surface-1)] rounded-xl border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
               />
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -376,7 +377,7 @@ export const ShiftManagementView: React.FC = () => {
               <select
                 value={statusFilter}
                 onChange={(e: any) => setStatusFilter(e.target.value)}
-                className="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-700"
+                className="text-xs bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-xl px-2.5 py-1.5 focus:outline-none text-slate-700 dark:text-slate-200 font-medium"
               >
                 <option value="all">All Statuses</option>
                 <option value="active">Active Only</option>
@@ -386,19 +387,19 @@ export const ShiftManagementView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <span className="text-xs text-secondaryText font-medium">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
               Showing <strong>{filteredShifts.length}</strong> of {shifts.length} shift schedules
             </span>
           </div>
         </div>
 
-        {/* Master Table styled matching user screenshot */}
+        {/* Master Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-black uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-slate-200 dark:border-[var(--color-border)] bg-slate-50/80 dark:bg-[var(--surface-2)] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="py-3 px-4 w-12 text-center">
-                  <input type="checkbox" className="rounded text-brand-600 focus:ring-brand-500 cursor-pointer" />
+                  <input type="checkbox" className="rounded border-slate-300 text-slate-900 focus:ring-slate-500 cursor-pointer" />
                 </th>
                 <th className="py-3 px-3 w-16 text-center">Edit</th>
                 <th className="py-3 px-4">Shift Code</th>
@@ -412,12 +413,12 @@ export const ShiftManagementView: React.FC = () => {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
               {filteredShifts.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-secondaryText">
-                    <Clock className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                    <p className="font-bold text-sm">No shift schedules found</p>
+                  <td colSpan={11} className="py-12 text-center text-slate-500 dark:text-slate-400">
+                    <Clock className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                    <p className="font-semibold text-sm text-slate-900 dark:text-white">No shift schedules found</p>
                     <p className="text-xs text-slate-400 mt-0.5">Try searching with another keyword or add a new shift.</p>
                   </td>
                 </tr>
@@ -427,13 +428,13 @@ export const ShiftManagementView: React.FC = () => {
                   return (
                     <tr
                       key={shift.id}
-                      className="hover:bg-slate-50/80 transition-colors group"
+                      className="hover:bg-slate-50/80 dark:hover:bg-white/[0.04] transition-colors group"
                     >
                       {/* Checkbox */}
                       <td className="py-3.5 px-4 text-center">
                         <input
                           type="checkbox"
-                          className="rounded text-brand-600 focus:ring-brand-500 cursor-pointer"
+                          className="rounded border-slate-300 text-slate-900 focus:ring-slate-500 cursor-pointer"
                         />
                       </td>
 
@@ -442,7 +443,7 @@ export const ShiftManagementView: React.FC = () => {
                         <button
                           onClick={() => handleOpenEditModal(shift)}
                           title="Edit Shift Timing"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
@@ -451,7 +452,7 @@ export const ShiftManagementView: React.FC = () => {
                       {/* Shift Code */}
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-flex items-center justify-center font-black px-2.5 py-1 rounded-lg border text-xs tracking-wider shadow-2xs ${getShiftBadgeStyle(
+                          className={`inline-flex items-center justify-center font-bold px-2.5 py-1 rounded-lg border text-xs tracking-wider shadow-2xs ${getShiftBadgeStyle(
                             shift.code
                           )}`}
                         >
@@ -461,41 +462,41 @@ export const ShiftManagementView: React.FC = () => {
 
                       {/* Shift Name / Label */}
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-primaryText text-xs">
+                        <div className="font-semibold text-slate-900 dark:text-white text-xs">
                           {shift.name}
                         </div>
-                        <div className="text-[10px] text-secondaryText">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
                           Official biometric schedule
                         </div>
                       </td>
 
                       {/* In Time */}
                       <td className="py-3.5 px-4">
-                        <div className="inline-flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
-                          <Clock className="w-3 h-3 text-emerald-600" />
+                        <div className="inline-flex items-center gap-1.5 font-mono font-medium text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-800/60 tabular-nums">
+                          <Clock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                           <span>{shift.inTime}</span>
                         </div>
                       </td>
 
                       {/* Out Time */}
                       <td className="py-3.5 px-4">
-                        <div className="inline-flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/60">
-                          <Clock className="w-3 h-3 text-blue-600" />
+                        <div className="inline-flex items-center gap-1.5 font-mono font-medium text-blue-700 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-400 px-2 py-0.5 rounded-md border border-blue-200/60 dark:border-blue-800/60 tabular-nums">
+                          <Clock className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                           <span>{shift.outTime}</span>
                         </div>
                       </td>
 
                       {/* Cutoff Time */}
                       <td className="py-3.5 px-4">
-                        <div className="inline-flex items-center gap-1.5 font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60" title="Grace & punch cutoff threshold">
-                          <Timer className="w-3 h-3 text-amber-600" />
+                        <div className="inline-flex items-center gap-1.5 font-mono font-medium text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-400 px-2 py-0.5 rounded-md border border-amber-200/60 dark:border-amber-800/60 tabular-nums" title="Grace & punch cutoff threshold">
+                          <Timer className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                           <span>{shift.cutoffTime}</span>
                         </div>
                       </td>
 
                       {/* Duration */}
                       <td className="py-3.5 px-4">
-                        <span className="font-extrabold text-slate-800">
+                        <span className="font-semibold font-mono tabular-nums text-slate-800 dark:text-slate-200">
                           {shift.workingHours} hrs
                         </span>
                       </td>
@@ -504,9 +505,9 @@ export const ShiftManagementView: React.FC = () => {
                       <td className="py-3.5 px-4 text-center">
                         <button
                           onClick={() => handleOpenAssignModal(shift)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
                         >
-                          <Users className="w-3 h-3 text-slate-500" />
+                          <Users className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                           <span>{assignedCount} Staff</span>
                           <ChevronRight className="w-3 h-3 opacity-60" />
                         </button>
@@ -528,14 +529,14 @@ export const ShiftManagementView: React.FC = () => {
                           <button
                             onClick={() => handleOpenAssignModal(shift)}
                             title="Assign to Staff"
-                            className="px-2 py-1 rounded-lg text-[10px] font-bold bg-brand-50 text-brand-700 hover:bg-brand-100 transition-colors cursor-pointer"
+                            className="px-2 py-1 rounded-lg text-[10px] font-medium bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20 transition-colors cursor-pointer"
                           >
                             Assign Staff
                           </button>
                           <button
                             onClick={() => setDeleteConfirmShift(shift)}
                             title="Delete Shift"
-                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -550,34 +551,34 @@ export const ShiftManagementView: React.FC = () => {
         </div>
 
         {/* Footer info note */}
-        <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-secondaryText px-4">
+        <div className="p-3 bg-slate-50 dark:bg-[var(--surface-2)] border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-4">
           <div className="flex items-center gap-1.5">
             <Info className="w-3.5 h-3.5 text-blue-500" />
             <span>
               Shifts configured here automatically populate the employee edit modal and biometric attendance calculations.
             </span>
           </div>
-          <span className="font-semibold text-slate-500">CMK Electricals HR Policy</span>
+          <span className="font-medium text-slate-500 dark:text-slate-400">CMK Electricals HR Policy</span>
         </div>
       </Card>
 
       {/* ADD / EDIT SHIFT MODAL */}
       {isAddEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn">
-          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="relative w-full max-w-md bg-white dark:bg-[var(--surface-1)] rounded-2xl shadow-xl border border-slate-200/90 dark:border-[var(--color-border)] overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
+            <div className="p-5 border-b border-slate-100 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] flex items-center justify-between">
               <div>
-                <h3 className="text-base font-black tracking-tight">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                   {editingShift ? `Edit Shift ${editingShift.code}` : 'Add New Shift Timing'}
                 </h3>
-                <p className="text-xs text-slate-300 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Set shift code, in/out punch thresholds, and daily cutoff
                 </p>
               </div>
               <button
                 onClick={() => setIsAddEditModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-white/10 text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -588,7 +589,7 @@ export const ShiftManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 {/* Shift Code */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-200 uppercase mb-1">
                     Shift Code <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -596,8 +597,8 @@ export const ShiftManagementView: React.FC = () => {
                     placeholder="e.g. A, B, SP, G"
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                    className={`w-full px-3 py-2 text-xs rounded-xl border bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
-                      formErrors.code ? 'border-rose-400' : 'border-slate-200'
+                    className={`w-full px-3 py-2 text-xs rounded-xl border bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-[var(--surface-2)] focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 ${
+                      formErrors.code ? 'border-rose-400' : 'border-slate-200 dark:border-[var(--color-border)]'
                     }`}
                   />
                   {formErrors.code && (
@@ -607,23 +608,23 @@ export const ShiftManagementView: React.FC = () => {
 
                 {/* Status */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                  <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-200 uppercase mb-1">
                     Status
                   </label>
                   <select
                     value={formData.status}
                     onChange={(e: any) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-[var(--surface-2)] focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 font-medium"
                   >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                    <option value="active" className="dark:bg-[#1C1C1E] dark:text-white">Active</option>
+                    <option value="inactive" className="dark:bg-[#1C1C1E] dark:text-white">Inactive</option>
                   </select>
                 </div>
               </div>
 
               {/* Shift Name */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
+                <label className="block text-[11px] font-medium text-slate-700 dark:text-slate-200 uppercase mb-1">
                   Shift Description / Name
                 </label>
                 <input
@@ -631,9 +632,9 @@ export const ShiftManagementView: React.FC = () => {
                   placeholder="e.g. Shift A (08:30 AM - 07:00 PM)"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-[var(--surface-2)] focus:outline-none focus:border-slate-400 dark:focus:border-slate-500"
                 />
-                <span className="text-[10px] text-secondaryText mt-0.5 block">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 block">
                   Leave blank to auto-generate standard format
                 </span>
               </div>
@@ -641,7 +642,7 @@ export const ShiftManagementView: React.FC = () => {
               {/* In Time, Out Time, Cutoff Time */}
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[10px] font-bold text-emerald-800 uppercase mb-1">
+                  <label className="block text-[10px] font-medium text-emerald-800 dark:text-emerald-400 uppercase mb-1">
                     In Time <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -649,8 +650,8 @@ export const ShiftManagementView: React.FC = () => {
                     placeholder="08:30 AM"
                     value={formData.inTime}
                     onChange={(e) => setFormData({ ...formData, inTime: e.target.value })}
-                    className={`w-full px-2.5 py-1.5 text-xs rounded-xl border bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
-                      formErrors.inTime ? 'border-rose-400' : 'border-slate-200'
+                    className={`w-full px-2.5 py-1.5 text-xs rounded-xl border bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:bg-white dark:focus:bg-[var(--surface-2)] focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 ${
+                      formErrors.inTime ? 'border-rose-400' : 'border-slate-200 dark:border-[var(--color-border)]'
                     }`}
                   />
                   {formErrors.inTime && (
@@ -659,7 +660,7 @@ export const ShiftManagementView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-blue-800 uppercase mb-1">
+                  <label className="block text-[10px] font-medium text-blue-800 dark:text-blue-400 uppercase mb-1">
                     Out Time <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -667,8 +668,8 @@ export const ShiftManagementView: React.FC = () => {
                     placeholder="07:00 PM"
                     value={formData.outTime}
                     onChange={(e) => setFormData({ ...formData, outTime: e.target.value })}
-                    className={`w-full px-2.5 py-1.5 text-xs rounded-xl border bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
-                      formErrors.outTime ? 'border-rose-400' : 'border-slate-200'
+                    className={`w-full px-2.5 py-1.5 text-xs rounded-xl border bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:bg-white dark:focus:bg-[var(--surface-2)] focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 ${
+                      formErrors.outTime ? 'border-rose-400' : 'border-slate-200 dark:border-[var(--color-border)]'
                     }`}
                   />
                   {formErrors.outTime && (
@@ -677,7 +678,7 @@ export const ShiftManagementView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-amber-800 uppercase mb-1">
+                  <label className="block text-[10px] font-medium text-amber-800 dark:text-amber-400 uppercase mb-1">
                     Cutoff Time <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -685,8 +686,8 @@ export const ShiftManagementView: React.FC = () => {
                     placeholder="07:30 AM"
                     value={formData.cutoffTime}
                     onChange={(e) => setFormData({ ...formData, cutoffTime: e.target.value })}
-                    className={`w-full px-2.5 py-1.5 text-xs rounded-xl border bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 ${
-                      formErrors.cutoffTime ? 'border-rose-400' : 'border-slate-200'
+                    className={`w-full px-2.5 py-1.5 text-xs rounded-xl border bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:bg-white dark:focus:bg-[var(--surface-2)] focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 ${
+                      formErrors.cutoffTime ? 'border-rose-400' : 'border-slate-200 dark:border-[var(--color-border)]'
                     }`}
                   />
                   {formErrors.cutoffTime && (
@@ -696,12 +697,12 @@ export const ShiftManagementView: React.FC = () => {
               </div>
 
               {/* Working Hours Live Preview Card */}
-              <div className="p-3 bg-brand-50/50 rounded-2xl border border-brand-100 flex items-center justify-between text-xs">
+              <div className="p-3 bg-slate-50 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <Timer className="w-4 h-4 text-brand-600" />
-                  <span className="text-slate-700 font-semibold">Calculated Duration:</span>
+                  <Timer className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                  <span className="text-slate-700 dark:text-slate-300 font-medium">Calculated Duration:</span>
                 </div>
-                <strong className="text-brand-700 font-black text-sm">
+                <strong className="text-slate-900 dark:text-white font-mono font-bold text-sm">
                   {calculateDurationPreview(formData.inTime, formData.outTime)} Hours
                 </strong>
               </div>
@@ -711,12 +712,18 @@ export const ShiftManagementView: React.FC = () => {
                 <Button
                   type="button"
                   variant="outline"
-                  size="md"
+                  size="sm"
+                  className="rounded-xl text-xs font-medium dark:border-[var(--color-border)] dark:text-slate-200"
                   onClick={() => setIsAddEditModalOpen(false)}
                 >
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary" size="md">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  className="rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                >
                   {editingShift ? 'Save Changes' : 'Create Shift'}
                 </Button>
               </div>
@@ -727,31 +734,31 @@ export const ShiftManagementView: React.FC = () => {
 
       {/* ASSIGN SHIFT TO EMPLOYEES MODAL */}
       {isAssignModalOpen && selectedShiftForAssign && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn">
-          <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="relative w-full max-w-lg bg-white dark:bg-[var(--surface-1)] rounded-2xl shadow-xl border border-slate-200/90 dark:border-[var(--color-border)] overflow-hidden flex flex-col max-h-[85vh]">
             {/* Modal Header */}
-            <div className="p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white shrink-0 flex items-center justify-between">
+            <div className="p-5 border-b border-slate-100 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] shrink-0 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-md bg-white/20 text-white text-xs font-black">
+                  <span className="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-mono font-bold">
                     Shift {selectedShiftForAssign.code}
                   </span>
-                  <h3 className="text-base font-black tracking-tight">Assign Staff to Shift</h3>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Assign Staff to Shift</h3>
                 </div>
-                <p className="text-xs text-slate-300 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {selectedShiftForAssign.inTime} - {selectedShiftForAssign.outTime} (Cutoff: {selectedShiftForAssign.cutoffTime})
                 </p>
               </div>
               <button
                 onClick={() => setIsAssignModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-white/10 text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Search and Selection Summary */}
-            <div className="p-4 border-b border-slate-100 bg-slate-50 shrink-0 space-y-2.5">
+            <div className="p-4 border-b border-slate-100 dark:border-[var(--color-border)] bg-slate-50/50 dark:bg-[var(--surface-2)] shrink-0 space-y-2.5">
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
@@ -759,12 +766,12 @@ export const ShiftManagementView: React.FC = () => {
                   placeholder="Filter staff by name, employee code, or department..."
                   value={assignSearchQuery}
                   onChange={(e) => setAssignSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100 rounded-xl border border-slate-200 dark:border-[var(--color-border)] focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-600 font-medium">
+                <span className="text-slate-600 dark:text-slate-400 font-medium">
                   <strong>{selectedEmpIds.length}</strong> staff selected for Shift {selectedShiftForAssign.code}
                 </span>
                 <div className="flex items-center gap-2">
@@ -774,15 +781,15 @@ export const ShiftManagementView: React.FC = () => {
                       const allIds = allEmployees.map((e) => e.id);
                       setSelectedEmpIds(allIds);
                     }}
-                    className="text-[11px] font-bold text-brand-600 hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-slate-900 dark:text-white hover:underline cursor-pointer"
                   >
                     Select All
                   </button>
-                  <span className="text-slate-300">|</span>
+                  <span className="text-slate-300 dark:text-slate-600">|</span>
                   <button
                     type="button"
                     onClick={() => setSelectedEmpIds([])}
-                    className="text-[11px] font-bold text-slate-500 hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:underline cursor-pointer"
                   >
                     Clear All
                   </button>
@@ -791,7 +798,7 @@ export const ShiftManagementView: React.FC = () => {
             </div>
 
             {/* Employees List */}
-            <div className="p-4 overflow-y-auto space-y-2 divide-y divide-slate-100 grow">
+            <div className="p-4 overflow-y-auto space-y-2 divide-y divide-slate-100 dark:divide-[var(--color-border)] grow">
               {allEmployees
                 .filter((emp) => {
                   const q = assignSearchQuery.toLowerCase();
@@ -807,8 +814,8 @@ export const ShiftManagementView: React.FC = () => {
                   return (
                     <label
                       key={emp.id}
-                      className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${
-                        isChecked ? 'bg-brand-50/60 border border-brand-200/60' : 'hover:bg-slate-50'
+                      className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors ${
+                        isChecked ? 'bg-slate-100 dark:bg-[var(--surface-2)]' : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -822,30 +829,30 @@ export const ShiftManagementView: React.FC = () => {
                               setSelectedEmpIds(selectedEmpIds.filter((id) => id !== emp.id));
                             }
                           }}
-                          className="rounded text-brand-600 focus:ring-brand-500 cursor-pointer"
+                          className="rounded border-slate-300 text-slate-900 focus:ring-slate-500 cursor-pointer"
                         />
                         <img
                           src={emp.avatar}
                           alt={emp.name}
-                          className="w-8 h-8 rounded-full object-cover border border-slate-200"
+                          className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10"
                         />
                         <div>
-                          <div className="font-bold text-primaryText text-xs leading-tight">
+                          <div className="font-medium text-slate-900 dark:text-white text-xs leading-tight">
                             {emp.name}
                           </div>
-                          <div className="text-[10px] text-secondaryText">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
                             {emp.employee_code} • {emp.department} • {emp.designation}
                           </div>
                         </div>
                       </div>
 
                       <div className="text-right">
-                        <span className="text-[10px] font-semibold text-slate-500 block">
+                        <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 block">
                           Current Shift:
                         </span>
                         <span
-                          className={`text-[11px] font-bold ${
-                            isChecked ? 'text-brand-700' : 'text-slate-700'
+                          className={`text-[11px] font-medium ${
+                            isChecked ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-400'
                           }`}
                         >
                           {currentShiftLabel}
@@ -857,23 +864,25 @@ export const ShiftManagementView: React.FC = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex items-center justify-between">
-              <span className="text-xs text-secondaryText">
+            <div className="p-4 border-t border-slate-200 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] shrink-0 flex items-center justify-between">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
                 Changes take effect immediately on attendance logs.
               </span>
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
-                  size="md"
+                  size="sm"
+                  className="rounded-xl text-xs font-medium dark:border-[var(--color-border)] dark:text-slate-200"
                   onClick={() => setIsAssignModalOpen(false)}
                 >
                   Cancel
                 </Button>
                 <Button
                   variant="primary"
-                  size="md"
+                  size="sm"
                   disabled={isSavingAssign}
                   onClick={handleSaveBulkAssignment}
+                  className="rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
                 >
                   {isSavingAssign ? 'Updating...' : `Assign (${selectedEmpIds.length})`}
                 </Button>
@@ -885,28 +894,30 @@ export const ShiftManagementView: React.FC = () => {
 
       {/* DELETE CONFIRMATION MODAL */}
       {deleteConfirmShift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn">
-          <div className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 text-center">
-            <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
-              <AlertCircle className="w-6 h-6" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
+          <div className="relative w-full max-w-sm bg-white dark:bg-[var(--surface-1)] rounded-2xl shadow-xl border border-slate-200 dark:border-[var(--color-border)] p-5 text-center">
+            <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-3">
+              <AlertCircle className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-black text-primaryText mb-1">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
               Delete Shift {deleteConfirmShift.code}?
             </h3>
-            <p className="text-xs text-secondaryText mb-5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
               Are you sure you want to delete <strong>{deleteConfirmShift.name}</strong>? Any employees assigned to this shift will need to be reassigned.
             </p>
             <div className="flex items-center justify-center gap-2.5">
               <Button
                 variant="outline"
-                size="md"
+                size="sm"
+                className="rounded-xl text-xs font-medium dark:border-[var(--color-border)] dark:text-slate-200"
                 onClick={() => setDeleteConfirmShift(null)}
               >
                 Cancel
               </Button>
               <Button
                 variant="danger"
-                size="md"
+                size="sm"
+                className="rounded-xl text-xs font-medium"
                 onClick={handleConfirmDelete}
               >
                 Yes, Delete Shift

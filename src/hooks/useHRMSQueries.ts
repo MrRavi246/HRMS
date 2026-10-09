@@ -7,6 +7,7 @@ import {
   payrollService,
   expenseService,
   taskService,
+  eventService,
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
@@ -291,3 +292,38 @@ export const useBulkDeleteTasksMutation = () => {
     },
   });
 };
+
+// ==================== EVENTS & CELEBRATIONS ====================
+export const useEventsQuery = (params?: { eventType?: string; status?: string; search?: string }) => {
+  return useQuery({
+    queryKey: ['events', params],
+    queryFn: async () => {
+      const res = await eventService.getEvents(params);
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useCelebrationsSummaryQuery = () => {
+  return useQuery({
+    queryKey: ['celebrations-summary'],
+    queryFn: async () => {
+      const res = await eventService.getCelebrationsSummary();
+      return res.data;
+    },
+    staleTime: 60 * 1000,
+  });
+};
+
+export const useAchievementsQuery = (params?: { category?: string }) => {
+  return useQuery({
+    queryKey: ['achievements', params],
+    queryFn: async () => {
+      const res = await eventService.getAchievements(params);
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+

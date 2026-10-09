@@ -397,26 +397,26 @@ export const AdminSuiteView: React.FC = () => {
       </div>
 
       {/* 2. Super Admin Navigation Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-[#2C2C2E] pb-4">
-        <div className="flex items-center gap-2 p-1.5 bg-slate-100 dark:bg-[#1C1C1E] border border-transparent dark:border-[#2C2C2E] rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 dark:border-[var(--color-border)] pb-4">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] rounded-xl">
           <button
             onClick={() => setActiveTab('users')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'users'
-                ? 'bg-white dark:bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 dark:text-[#A1A1A6] hover:text-slate-800 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#2C2C2E]'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Key className="w-3.5 h-3.5" />
-            <span>Users & Access Control (RBAC)</span>
+            <span>Users & Access Control</span>
           </button>
 
           <button
             onClick={() => setActiveTab('hierarchy')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'hierarchy'
-                ? 'bg-white dark:bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 dark:text-[#A1A1A6] hover:text-slate-800 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#2C2C2E]'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <FolderTree className="w-3.5 h-3.5" />
@@ -425,37 +425,37 @@ export const AdminSuiteView: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('exits')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'exits'
-                ? 'bg-white dark:bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 dark:text-[#A1A1A6] hover:text-slate-800 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#2C2C2E]'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Exit & Separation Management</span>
+            <span>Exit Management</span>
           </button>
 
           <button
             onClick={() => setActiveTab('audit')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'audit'
-                ? 'bg-white dark:bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 dark:text-[#A1A1A6] hover:text-slate-800 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#2C2C2E]'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
-            <span>Security Audit Trail</span>
+            <span>Audit Trail</span>
           </button>
 
           <button
             onClick={() => setActiveTab('integrations')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'integrations'
-                ? 'bg-white dark:bg-white text-[#111214] shadow-xs'
-                : 'text-slate-500 dark:text-[#A1A1A6] hover:text-slate-800 dark:hover:text-white hover:bg-white/50 dark:hover:bg-[#2C2C2E]'
+                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-semibold'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Radio className="w-3.5 h-3.5 text-brand-500" />
+            <Radio className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Biometric Sync & Integrations</span>
           </button>
         </div>
@@ -467,7 +467,7 @@ export const AdminSuiteView: React.FC = () => {
               variant="primary"
               onClick={() => showToast('Opening Create User & Employee Wizard')}
               icon={<UserPlus className="w-3.5 h-3.5" />}
-              className="text-xs font-bold"
+              className="text-xs font-medium rounded-xl"
             >
               Create System User
             </Button>
@@ -478,7 +478,7 @@ export const AdminSuiteView: React.FC = () => {
               variant="primary"
               onClick={() => showToast('Opening Department Creation Modal')}
               icon={<Plus className="w-3.5 h-3.5" />}
-              className="text-xs font-bold"
+              className="text-xs font-medium rounded-xl"
             >
               Add Department
             </Button>
@@ -494,8 +494,8 @@ export const AdminSuiteView: React.FC = () => {
           <Card>
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
               <div>
-                <h3 className="text-base font-black text-primaryText">User Accounts & Access Revocation Control</h3>
-                <p className="text-xs text-secondaryText mt-0.5">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">User Accounts & Access Revocation Control</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Manage login credentials, assign RBAC security roles, and instantly revoke system access
                 </p>
               </div>
@@ -508,14 +508,14 @@ export const AdminSuiteView: React.FC = () => {
                     placeholder="Search user, email, ID..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#2C2C2E] text-xs pl-8 pr-3 py-1.5 rounded-full border border-slate-200 dark:border-[#38383A] text-primaryText focus:bg-white dark:focus:bg-[#1C1C1E] focus:border-[#111214] dark:focus:border-white outline-none placeholder:text-slate-400"
+                    className="w-full bg-slate-50 dark:bg-[var(--surface-2)] text-xs pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-white placeholder:text-slate-400"
                   />
                 </div>
 
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
-                  className="bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#38383A] text-xs px-3 py-1.5 rounded-full text-primaryText outline-none"
+                  className="bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 py-1.5 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-white"
                 >
                   <option value="all">All Roles</option>
                   <option value="super_admin">Super Admin</option>
@@ -533,7 +533,7 @@ export const AdminSuiteView: React.FC = () => {
                       showToast('Failed to export employee list: ' + err.message);
                     }
                   }}
-                  className="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-primaryText font-bold text-xs flex items-center gap-1.5 transition-colors border border-transparent dark:border-[#38383A]"
+                  className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 font-medium text-xs flex items-center gap-1.5 transition-colors border border-slate-200/60 dark:border-[var(--color-border)] cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" /> Export Master CSV
                 </button>
@@ -543,7 +543,7 @@ export const AdminSuiteView: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 dark:border-[#2C2C2E] text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+                  <tr className="border-b border-slate-100 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                     <th className="pb-3 pl-2">User Identity</th>
                     <th className="pb-3">Security Role</th>
                     <th className="pb-3">Department & Designation</th>
@@ -552,40 +552,40 @@ export const AdminSuiteView: React.FC = () => {
                     <th className="pb-3 text-right pr-2">Manage Rights & Access</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]">
+                <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                   {filteredUsers.map((user) => {
                     const isActive = user.status === 'active';
                     const userRoleKey = user.role?.name || user.role_name || user.role;
                     const hasCustomPerms = user.custom_permissions && Object.keys(user.custom_permissions).some(k => user.custom_permissions[k]);
 
                     return (
-                      <tr key={user.id} className="hover:bg-slate-50/70 dark:hover:bg-[#2C2C2E]/60 transition-colors">
+                      <tr key={user.id} className="hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
                         <td className="py-3.5 pl-2">
                           <div className="flex items-center gap-2.5">
-                            <img src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'} alt={user.name} className="w-8 h-8 rounded-full object-cover ring-1 ring-white dark:ring-[#2C2C2E]" />
+                            <img src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'} alt={user.name} className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" />
                             <div>
-                              <p className="font-bold text-primaryText leading-tight">{user.name}</p>
-                              <p className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-mono">{user.email}</p>
+                              <p className="font-semibold text-slate-900 dark:text-white leading-tight">{user.name}</p>
+                              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{user.email}</p>
                             </div>
                           </div>
                         </td>
                         <td className="py-3.5">
                           <div className="flex flex-col gap-1 items-start">
                             <span
-                              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                              className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full ${
                                 userRoleKey === 'super_admin'
                                   ? 'bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60'
                                   : userRoleKey === 'hr_manager'
                                   ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
                                   : userRoleKey === 'department_manager'
                                   ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60'
-                                  : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#38383A]'
+                                  : 'bg-slate-100 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[var(--color-border)]'
                               }`}
                             >
                               {user.role?.display_name || user.role_display || userRoleKey}
                             </span>
                             {hasCustomPerms && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-1">
+                              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-1">
                                 <ShieldCheck className="w-2.5 h-2.5" />
                                 {Object.values(user.custom_permissions).filter(Boolean).length} Module Rights
                               </span>
@@ -593,8 +593,8 @@ export const AdminSuiteView: React.FC = () => {
                           </div>
                         </td>
                         <td className="py-3.5">
-                          <p className="font-semibold text-slate-700 dark:text-slate-200">{user.employee?.designation || user.designation || 'Staff Member'}</p>
-                          <p className="text-[10px] text-slate-400 dark:text-[#8E8E93]">{user.employee?.department || user.department || 'Operations'}</p>
+                          <p className="font-medium text-slate-700 dark:text-slate-200">{user.employee?.designation || user.designation || 'Staff Member'}</p>
+                          <p className="text-[10px] text-slate-400 dark:text-slate-500">{user.employee?.department || user.department || 'Operations'}</p>
                         </td>
                         <td className="py-3.5">
                           <Badge variant={isActive ? 'success' : 'error'} dot>
@@ -611,7 +611,7 @@ export const AdminSuiteView: React.FC = () => {
                                 setSelectedUserForRole(user);
                                 setIsRoleModalOpen(true);
                               }}
-                              className="px-2.5 py-1.5 rounded-xl font-bold text-xs bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                              className="px-2.5 py-1.5 rounded-xl font-medium text-xs bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                               title="Assign HR, Super Admin, or custom module rights"
                             >
                               <Key className="w-3.5 h-3.5" />
@@ -619,11 +619,11 @@ export const AdminSuiteView: React.FC = () => {
                             </button>
 
                             {user.id === currentUser.id ? (
-                              <span className="text-[10px] font-bold text-slate-400 dark:text-[#8E8E93] italic px-2">Current</span>
+                              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 italic px-2">Current</span>
                             ) : (
                               <button
                                 onClick={() => handleToggleAccess(user)}
-                                className={`px-2.5 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+                                className={`px-2.5 py-1.5 rounded-xl font-medium text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
                                   isActive
                                     ? 'bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
                                     : 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
@@ -745,69 +745,69 @@ export const AdminSuiteView: React.FC = () => {
             </div>
 
             {/* Visual Tree Component */}
-            <div className="p-6 bg-slate-50 dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/80 dark:border-[#2C2C2E] space-y-6">
+            <div className="p-5 sm:p-6 bg-slate-50 dark:bg-[var(--surface-2)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] space-y-6">
               {/* Level 1: Executive Nodes (Ghanshyam, Rahul & Chetan on same top level) */}
               <div className="space-y-3">
                 <div className="text-center">
-                  <span className="text-[9px] font-black uppercase tracking-wider bg-[#111214] text-[#A3E635] px-3 py-1 rounded-full shadow-xs">
-                    LEVEL 1: EXECUTIVE CO-GOVERNANCE • TOP LEVEL (GHANSHYAM • RAHUL • CHETAN)
+                  <span className="text-[10px] font-semibold uppercase tracking-wider bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3.5 py-1 rounded-full shadow-2xs">
+                    LEVEL 1: EXECUTIVE CO-GOVERNANCE (GHANSHYAM • RAHUL • CHETAN)
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
                   {/* Director Card - Ghanshyam */}
-                  <div className="p-4 rounded-2xl bg-white border-2 border-[#111214] shadow-md text-left">
-                    <span className="text-[8px] font-black uppercase tracking-wider bg-[#A3E635] text-[#111214] px-2 py-0.5 rounded-full">
+                  <div className="p-4 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] shadow-2xs text-left">
+                    <span className="text-[9px] font-semibold uppercase tracking-wider bg-slate-100 dark:bg-[var(--surface-3)] text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
                       DIRECTOR • APEX
                     </span>
-                    <div className="flex items-center gap-3 mt-2">
+                    <div className="flex items-center gap-3 mt-2.5">
                       <img
                         src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-[#A3E635]"
+                        className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
                         alt="Ghanshyambhai Chovatiya"
                       />
                       <div className="min-w-0">
-                        <h4 className="text-xs font-black text-primaryText leading-tight truncate">Ghanshyambhai Chovatiya</h4>
-                        <p className="text-[10px] text-slate-500 font-medium truncate">Director & Super Administrator</p>
-                        <p className="text-[9px] font-mono text-slate-400">#DIR-111 • Management</p>
+                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight truncate">Ghanshyambhai Chovatiya</h4>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">Director & Super Administrator</p>
+                        <p className="text-[9px] font-mono text-slate-400 dark:text-slate-500">#DIR-111 • Management</p>
                       </div>
                     </div>
                   </div>
 
                   {/* CEO Card - Rahul */}
-                  <div className="p-4 rounded-2xl bg-white border-2 border-[#111214] shadow-md text-left">
-                    <span className="text-[8px] font-black uppercase tracking-wider bg-blue-600 text-white px-2 py-0.5 rounded-full">
+                  <div className="p-4 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] shadow-2xs text-left">
+                    <span className="text-[9px] font-semibold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-md border border-blue-200/60 dark:border-blue-800/60">
                       CEO • APEX
                     </span>
-                    <div className="flex items-center gap-3 mt-2">
+                    <div className="flex items-center gap-3 mt-2.5">
                       <img
                         src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-blue-500"
+                        className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
                         alt="Maru Rahul Nanjibhai"
                       />
                       <div className="min-w-0">
-                        <h4 className="text-xs font-black text-primaryText leading-tight truncate">Maru Rahul Nanjibhai</h4>
-                        <p className="text-[10px] text-slate-500 font-medium truncate">Chief Executive Officer (CEO)</p>
-                        <p className="text-[9px] font-mono text-slate-400">#1001 • Management</p>
+                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight truncate">Maru Rahul Nanjibhai</h4>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">Chief Executive Officer (CEO)</p>
+                        <p className="text-[9px] font-mono text-slate-400 dark:text-slate-500">#1001 • Management</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Director Card - Chetan */}
-                  <div className="p-4 rounded-2xl bg-white border-2 border-[#111214] shadow-md text-left">
-                    <span className="text-[8px] font-black uppercase tracking-wider bg-purple-600 text-white px-2 py-0.5 rounded-full">
+                  <div className="p-4 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] shadow-2xs text-left">
+                    <span className="text-[9px] font-semibold uppercase tracking-wider bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-md border border-purple-200/60 dark:border-purple-800/60">
                       DIRECTOR • APEX
                     </span>
-                    <div className="flex items-center gap-3 mt-2">
+                    <div className="flex items-center gap-3 mt-2.5">
                       <img
                         src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80"
-                        className="w-10 h-10 rounded-xl object-cover ring-2 ring-purple-500"
+                        className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
                         alt="Chetanbhai Kothiya"
                       />
                       <div className="min-w-0">
-                        <h4 className="text-xs font-black text-primaryText leading-tight truncate">Chetanbhai Kothiya</h4>
-                        <p className="text-[10px] text-slate-500 font-medium truncate">Director</p>
-                        <p className="text-[9px] font-mono text-slate-400">#112 • Management</p>
+                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight truncate">Chetanbhai Kothiya</h4>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">Director</p>
+                        <p className="text-[9px] font-mono text-slate-400 dark:text-slate-500">#112 • Management</p>
                       </div>
                     </div>
                   </div>
@@ -815,8 +815,8 @@ export const AdminSuiteView: React.FC = () => {
 
                 {/* Horizontal link & vertical connecting line */}
                 <div className="relative max-w-md mx-auto pt-1">
-                  <div className="w-full h-0.5 bg-gradient-to-r from-[#A3E635] via-blue-500 to-purple-500" />
-                  <div className="w-0.5 h-6 bg-slate-300 dark:bg-[#38383A] mx-auto" />
+                  <div className="w-full h-px bg-slate-200 dark:bg-slate-700" />
+                  <div className="w-px h-6 bg-slate-300 dark:bg-slate-600 mx-auto" />
                 </div>
               </div>
 
@@ -852,17 +852,17 @@ export const AdminSuiteView: React.FC = () => {
                     avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&auto=format&fit=crop&q=80',
                   },
                 ].map((lead) => (
-                  <div key={lead.name} className="p-4 rounded-2xl bg-white dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#38383A] shadow-xs space-y-2">
+                  <div key={lead.name} className="p-4 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs space-y-2">
                     <div className="flex items-center gap-2.5">
-                      <img src={lead.avatar} className="w-9 h-9 rounded-full object-cover ring-1 ring-white dark:ring-[#38383A]" alt={lead.name} />
+                      <img src={lead.avatar} className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" alt={lead.name} />
                       <div>
-                        <h5 className="text-xs font-black text-primaryText leading-tight">{lead.name}</h5>
-                        <p className="text-[10px] text-slate-500 dark:text-[#8E8E93] font-medium">{lead.role}</p>
+                        <h5 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">{lead.name}</h5>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">{lead.role}</p>
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-slate-100 dark:border-[#38383A] flex items-center justify-between text-[10px] text-slate-500 dark:text-[#8E8E93] font-mono">
+                    <div className="pt-2 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                       <span>{lead.dept}</span>
-                      <strong className="text-[#65A30D] dark:text-[#A3E635]">{lead.team}</strong>
+                      <strong className="text-slate-900 dark:text-white font-semibold">{lead.team}</strong>
                     </div>
                   </div>
                 ))}
@@ -877,8 +877,8 @@ export const AdminSuiteView: React.FC = () => {
         <Card>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
             <div>
-              <h3 className="text-base font-black text-primaryText">Employee Exit & Separation Management</h3>
-              <p className="text-xs text-secondaryText mt-0.5">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Employee Exit & Separation Management</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Track resignation notices, multi-department clearances (IT assets, loans, NDA), and final settlement documents
               </p>
             </div>
@@ -891,16 +891,16 @@ export const AdminSuiteView: React.FC = () => {
                 if (target) openExitEmployeeModal(target);
               }}
               icon={<Plus className="w-3.5 h-3.5" />}
-              className="text-xs"
+              className="text-xs font-medium rounded-xl"
             >
-              + Initiate Employee Exit
+              Initiate Employee Exit
             </Button>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-[#2C2C2E] text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+                <tr className="border-b border-slate-100 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                   <th className="pb-3 pl-2">Employee</th>
                   <th className="pb-3">Resignation Date</th>
                   <th className="pb-3">Last Working Day</th>
@@ -912,34 +912,34 @@ export const AdminSuiteView: React.FC = () => {
                   <th className="pb-3 text-right pr-2">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {exitRequests.map((exit) => (
-                  <tr key={exit.id} className="hover:bg-slate-50/70 dark:hover:bg-[#2C2C2E]/60 transition-colors">
+                  <tr key={exit.id} className="hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
                     <td className="py-3.5 pl-2">
                       <div className="flex items-center gap-2.5">
-                        <img src={exit.avatar} alt={exit.employeeName} className="w-8 h-8 rounded-full object-cover ring-1 ring-white dark:ring-[#2C2C2E]" />
+                        <img src={exit.avatar} alt={exit.employeeName} className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" />
                         <div>
-                          <p className="font-bold text-primaryText leading-tight">{exit.employeeName}</p>
-                          <p className="text-[10px] text-slate-400 dark:text-[#8E8E93] font-mono">{exit.employeeCode}</p>
+                          <p className="font-semibold text-slate-900 dark:text-white leading-tight">{exit.employeeName}</p>
+                          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{exit.employeeCode}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 font-mono text-secondaryText">{exit.resignationDate}</td>
-                    <td className="py-3.5 font-mono font-bold text-rose-700 dark:text-rose-400">{exit.lastWorkingDate}</td>
-                    <td className="py-3.5 font-mono text-primaryText">{exit.noticePeriodDays} Days</td>
+                    <td className="py-3.5 font-mono text-slate-500 dark:text-slate-400">{exit.resignationDate}</td>
+                    <td className="py-3.5 font-mono font-semibold text-rose-700 dark:text-rose-400">{exit.lastWorkingDate}</td>
+                    <td className="py-3.5 font-mono text-slate-900 dark:text-white">{exit.noticePeriodDays} Days</td>
                     <td className="py-3.5 text-slate-600 dark:text-slate-300 italic max-w-xs truncate">"{exit.exitReason}"</td>
                     <td className="py-3.5">
                       {exit.itClearance ? (
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">Returned ✓</span>
+                        <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">Returned ✓</span>
                       ) : (
-                        <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2 py-0.5 rounded-full">Pending</span>
+                        <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2 py-0.5 rounded-full">Pending</span>
                       )}
                     </td>
                     <td className="py-3.5">
                       {exit.financeClearance ? (
-                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">Settled ✓</span>
+                        <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-full">Settled ✓</span>
                       ) : (
-                        <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2 py-0.5 rounded-full">Pending</span>
+                        <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2 py-0.5 rounded-full">Pending</span>
                       )}
                     </td>
                     <td className="py-3.5">
@@ -950,7 +950,7 @@ export const AdminSuiteView: React.FC = () => {
                     <td className="py-3.5 text-right pr-2">
                       <button
                         onClick={() => handleGenerateExitDoc(exit)}
-                        className="text-xs font-bold text-[#111214] dark:text-[#A3E635] hover:underline"
+                        className="text-xs font-semibold text-slate-900 dark:text-white hover:underline cursor-pointer"
                       >
                         Generate Docs ↗
                       </button>
@@ -968,8 +968,8 @@ export const AdminSuiteView: React.FC = () => {
         <Card>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="text-base font-black text-primaryText">Security & Operations Audit Trail</h3>
-              <p className="text-xs text-secondaryText">Immutable log of security events, privilege updates, and API interactions</p>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Security & Operations Audit Trail</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Immutable log of security events, privilege updates, and API interactions</p>
             </div>
             <button
               onClick={() => {
@@ -995,16 +995,16 @@ export const AdminSuiteView: React.FC = () => {
                 URL.revokeObjectURL(url);
                 showToast('Security audit log exported to CSV.');
               }}
-              className="px-3.5 py-1.5 rounded-full bg-[#111214] dark:bg-white text-white dark:text-[#111214] font-bold text-xs flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#A3E635] dark:text-[#111214]" /> Export Audit Log
+              <Download className="w-3.5 h-3.5" /> Export Audit Log
             </button>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 dark:border-[#2C2C2E] text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+                <tr className="border-b border-slate-100 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                   <th className="pb-3 pl-2">Event Code</th>
                   <th className="pb-3">Actor / User</th>
                   <th className="pb-3">Network IP Address</th>
@@ -1012,15 +1012,15 @@ export const AdminSuiteView: React.FC = () => {
                   <th className="pb-3 text-right pr-2">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[#2C2C2E] font-mono text-[11px]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)] font-mono text-[11px]">
                 {auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-[#2C2C2E]/60 transition-colors">
-                    <td className="py-3.5 pl-2 font-bold text-purple-700 dark:text-purple-300">{log.event}</td>
+                  <tr key={log.id} className="hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
+                    <td className="py-3.5 pl-2 font-semibold text-purple-700 dark:text-purple-300">{log.event}</td>
                     <td className="py-3.5 font-sans font-medium text-slate-800 dark:text-slate-200">{log.user}</td>
                     <td className="py-3.5 text-slate-500 dark:text-slate-400">{log.ip}</td>
                     <td className="py-3.5 text-slate-500 dark:text-slate-400">{log.timestamp}</td>
                     <td className="py-3.5 text-right pr-2">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
                         {log.status}
                       </span>
                     </td>

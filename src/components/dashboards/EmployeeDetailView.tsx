@@ -617,55 +617,51 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       </div>
 
       {/* 2. HERO PROFILE HEADER CARD (Round profile picture + Core Info) */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#111214] bg-gradient-to-r from-[#111214] via-slate-900 to-[#111214] text-white p-6 sm:p-8 shadow-2xl border border-slate-800">
-        {/* Background Subtle Tech Accents */}
-        <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-brand-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute right-40 -bottom-20 w-60 h-60 rounded-full bg-[#A3E635]/10 blur-2xl pointer-events-none" />
-
+      <div className="relative overflow-hidden rounded-2xl bg-slate-900 dark:bg-slate-950 text-white p-6 shadow-xl border border-slate-800">
         <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6">
           {/* USER PROFILE PICTURE IN ROUND SHAPE */}
           <div className="relative shrink-0">
             <img
               src={details.avatar}
               alt={details.name}
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-4 ring-white/20 shadow-2xl bg-slate-800"
+              className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-2 ring-slate-700 shadow-lg bg-slate-800"
             />
             {/* Active Status Beacon */}
             <span
-              className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[#A3E635] ring-4 ring-[#111214] shadow-md flex items-center justify-center"
+              className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-slate-900 shadow-sm flex items-center justify-center"
               title="Verified Active Employee"
             >
-              <Check className="w-3.5 h-3.5 text-[#111214] stroke-[3]" />
+              <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
             </span>
           </div>
 
           {/* Core Employee Details Next to Round Avatar */}
           <div className="flex-1 text-center sm:text-left min-w-0">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-2">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white drop-shadow-xs">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 {details.name}
               </h1>
-              <span className="font-mono text-xs font-bold bg-white/10 text-slate-200 px-2.5 py-0.5 rounded-full border border-white/20">
+              <span className="font-mono text-xs font-semibold bg-white/10 text-slate-200 px-2.5 py-0.5 rounded-full border border-white/20">
                 EMP-{details.employeeCode}
               </span>
               {employee.status === 'resigned' ? (
-                <span className="text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
+                <span className="text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
                   <UserMinus className="w-3 h-3 text-amber-400" />
                   <span>Resigned (Exited)</span>
                 </span>
               ) : employee.status === 'terminated' ? (
-                <span className="text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
+                <span className="text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
                   <Lock className="w-3 h-3 text-rose-400" />
                   <span>Terminated (Exited)</span>
                 </span>
               ) : (
-                <span className="text-[11px] font-black bg-[#A3E635] text-[#111214] px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+                <span className="text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                   {details.metrics.confirmationStatus}
                 </span>
               )}
-              <span className="text-[11px] font-black bg-white/10 text-white border border-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+              <span className="text-[11px] font-semibold bg-white/10 text-white border border-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
                 {details.workingSite?.toLowerCase().includes('plant') ? (
-                  <Factory className="w-3 h-3 text-[#A3E635]" />
+                  <Factory className="w-3 h-3 text-emerald-400" />
                 ) : (
                   <Building2 className="w-3 h-3 text-sky-400" />
                 )}
@@ -673,10 +669,10 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               </span>
             </div>
 
-            <p className="text-sm font-semibold text-slate-300 flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="text-[#A3E635] font-bold">{details.designation}</span>
+            <p className="text-sm font-medium text-slate-300 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <span className="text-white font-semibold">{details.designation}</span>
               <span className="text-slate-500">•</span>
-              <span className="text-white font-semibold">{details.department}</span>
+              <span className="text-slate-300">{details.department}</span>
               <span className="text-slate-500">•</span>
               <span className="text-slate-300">{details.branch}</span>
             </p>
@@ -684,11 +680,11 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             {/* Meta Badges Row */}
             <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-xs text-slate-300">
               <div className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#A3E635]/80 shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="text-slate-200">{details.email}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#A3E635]/80 shrink-0" />
+                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="text-slate-200">{details.phone}</span>
               </div>
               <div
@@ -700,7 +696,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 }`}
                 title={canManage ? 'Click to change shift schedule' : undefined}
               >
-                <Clock className="w-3.5 h-3.5 text-[#A3E635]/80 shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="text-slate-200">{employee.shift || details.shift}</span>
                 {canManage && <Edit2 className="w-2.5 h-2.5 text-slate-400" />}
               </div>
@@ -713,7 +709,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 }`}
                 title={canManage ? 'Click to change reporting manager' : undefined}
               >
-                <Users className="w-3.5 h-3.5 text-[#A3E635]/80 shrink-0" />
+                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="text-slate-200">
                   Reports to: {employee.reporting_manager || details.reportingManager}
                 </span>
@@ -723,14 +719,14 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           </div>
 
           {/* Quick Action Buttons */}
-          <div className="flex sm:flex-col gap-2.5 shrink-0 self-center sm:self-start">
+          <div className="flex sm:flex-col gap-2 shrink-0 self-center sm:self-start">
             {canManage && (
               <button
                 onClick={handleToggleMobilePunch}
                 disabled={updatingMobilePunch}
-                className={`px-4 py-2 rounded-2xl font-black text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border ${
+                className={`px-3.5 py-2 rounded-xl font-medium text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border ${
                   employee.allowMobilePunch
-                    ? 'bg-[#A3E635] text-[#111214] border-[#A3E635] hover:bg-[#bef264]'
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-transparent'
                     : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
                 }`}
                 title="Toggle permission for TopCrane mobile app attendance check-in"
@@ -748,7 +744,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             {canManage && (
               <button
                 onClick={handleOpenShiftModal}
-                className="px-4 py-2 rounded-2xl bg-slate-800 text-slate-100 font-black text-xs hover:bg-slate-700 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border border-slate-700"
+                className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-medium text-xs hover:bg-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
               >
                 <Timer className="w-3.5 h-3.5 text-amber-400" />
                 <span>Assign Shift Timing</span>
@@ -757,7 +753,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             {canManage && (
               <button
                 onClick={handleOpenManagerModal}
-                className="px-4 py-2 rounded-2xl bg-slate-800 text-slate-100 font-black text-xs hover:bg-slate-700 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border border-slate-700"
+                className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-medium text-xs hover:bg-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
               >
                 <Users className="w-3.5 h-3.5 text-purple-400" />
                 <span>Change Manager</span>
@@ -765,14 +761,14 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             )}
             {canManage && (
               employee.status === 'resigned' || employee.status === 'terminated' ? (
-                <div className="px-4 py-2 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-black text-xs flex items-center gap-1.5 shadow-sm">
+                <div className="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-medium text-xs flex items-center gap-1.5 shadow-2xs">
                   <Lock className="w-3.5 h-3.5 text-rose-400" />
                   <span>Access Revoked ({employee.status.toUpperCase()})</span>
                 </div>
               ) : (
                 <button
                   onClick={() => openExitEmployeeModal(employee)}
-                  className="px-4 py-2 rounded-2xl bg-rose-600/90 hover:bg-rose-600 text-white font-black text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 border border-rose-500/40"
+                  className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-rose-600"
                   title="Initiate Resignation or Termination and immediately revoke app & web login"
                 >
                   <UserMinus className="w-3.5 h-3.5" />
@@ -787,7 +783,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   viewIdCard: employee,
                 }));
               }}
-              className="px-4 py-2 rounded-2xl bg-brand-600 text-white font-black text-xs hover:bg-brand-700 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95"
+              className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-medium text-xs hover:bg-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
             >
               <CreditCard className="w-3.5 h-3.5" />
               <span>Generate ID Card</span>
@@ -799,9 +795,9 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   editCompensation: employee,
                 }));
               }}
-              className="px-4 py-2 rounded-2xl bg-[#A3E635] text-[#111214] font-black text-xs hover:bg-[#bef264] transition-all shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95"
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
-              <Sliders className="w-3.5 h-3.5 text-[#111214]" />
+              <Sliders className="w-3.5 h-3.5" />
               <span>Configure Salary & Site</span>
             </button>
             <button
@@ -847,18 +843,18 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   } as any,
                 }));
               }}
-              className="px-4 py-2 rounded-2xl bg-white text-[#111214] font-black text-xs hover:bg-slate-100 transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-medium text-xs hover:bg-slate-100 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5 text-brand-600" />
+              <FileText className="w-3.5 h-3.5 text-slate-700" />
               <span>Latest Payslip</span>
             </button>
             <button
               onClick={() => {
                 showToast(`Official verification certificate generated for ${details.name}`);
               }}
-              className="px-4 py-2 rounded-2xl bg-white/10 text-white font-bold text-xs hover:bg-white/20 transition-colors border border-white/20 flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium text-xs hover:bg-slate-700 transition-colors border border-slate-700 flex items-center gap-1.5 cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#A3E635]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
               <span>Verify KYC</span>
             </button>
           </div>
@@ -868,97 +864,97 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       {/* 3. SMALL CARD 4 IN A ROW WITH MORE DETAIL */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* CARD 1: Monthly Gross & Annual CTC */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs hover:border-slate-300 transition-colors">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Gross Compensation</span>
-            <div className="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gross Compensation</span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold">
               <CreditCard className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-primaryText tracking-tight">{details.metrics.monthlyGrossFormatted}</div>
-          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-secondaryText font-medium">
-            <span>Annual CTC: <strong className="text-primaryText font-bold">{details.metrics.annualCtcFormatted}</strong></span>
-            <span className="text-emerald-600 font-bold">In-Hand: {details.metrics.netInHandFormatted}</span>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">{details.metrics.monthlyGrossFormatted}</div>
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <span>Annual CTC: <strong className="text-slate-900 dark:text-white font-mono">{details.metrics.annualCtcFormatted}</strong></span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium">In-Hand: {details.metrics.netInHandFormatted}</span>
           </div>
         </div>
 
         {/* CARD 2: Attendance & Punctuality */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs hover:border-slate-300 transition-colors">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Attendance Rate</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Attendance Rate</span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
               <CalendarCheck className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-primaryText tracking-tight">{details.metrics.attendanceRate}</div>
-          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-secondaryText font-medium">
-            <span>Payable: <strong className="text-primaryText font-bold">{details.metrics.payableDays}</strong></span>
-            <span className="text-indigo-600 font-bold">OT: {details.metrics.overtimeHours}</span>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">{details.metrics.attendanceRate}</div>
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <span>Payable: <strong className="text-slate-900 dark:text-white font-mono">{details.metrics.payableDays}</strong></span>
+            <span className="text-sky-600 dark:text-sky-400 font-medium">OT: {details.metrics.overtimeHours}</span>
           </div>
         </div>
 
         {/* CARD 3: Leave Portfolio Balances */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs hover:border-slate-300 transition-colors">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Available Leaves</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Available Leaves</span>
+            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-primaryText tracking-tight">{details.metrics.leaveBalanceDays} Days</div>
-          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-secondaryText font-medium">
-            <span>Accrual: <strong className="text-primaryText">1.5 Days / mo</strong></span>
-            <span className="text-emerald-600 font-bold">Accumulative</span>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">{details.metrics.leaveBalanceDays} Days</div>
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <span>Accrual: <strong className="text-slate-900 dark:text-white">1.5 Days / mo</strong></span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Accumulative</span>
           </div>
         </div>
 
         {/* CARD 4: Tenure & Milestones */}
-        <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs hover:border-slate-300 transition-colors">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Corporate Tenure</span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Corporate Tenure</span>
+            <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
               <Award className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-primaryText tracking-tight">{details.metrics.tenureYears}</div>
-          <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-secondaryText font-medium">
-            <span>Joined: <strong className="text-primaryText">{details.joiningDate}</strong></span>
-            <span className="text-purple-600 font-bold">Confirmed</span>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white tracking-tight">{details.metrics.tenureYears}</div>
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <span>Joined: <strong className="text-slate-900 dark:text-white font-mono">{details.joiningDate}</strong></span>
+            <span className="text-purple-600 dark:text-purple-400 font-medium">Confirmed</span>
           </div>
         </div>
       </div>
 
       {/* Exited Employee Status Banner for HR & Super Admin */}
       {(employee.status === 'resigned' || employee.status === 'terminated') && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-linear-to-r from-rose-950/40 via-amber-950/20 to-slate-900/40 border border-rose-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-in fade-in duration-200">
+        <div className="p-4 sm:p-5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs animate-in fade-in duration-200">
           <div className="flex items-start gap-3.5">
             <div
-              className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                 employee.status === 'resigned'
-                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                  : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                  ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
+                  : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
               }`}
             >
               <Lock className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-black uppercase tracking-wider text-rose-400">
+                <span className="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">
                   {employee.status === 'resigned'
                     ? 'Separation: Voluntary Resignation'
                     : 'Separation: Involuntary Termination'}
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                   Access Permanently Deactivated
                 </span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
                 This employee's web portal and mobile app login credentials have been revoked. As Super Admin / HR, you retain 100% full view of all historical records, statutory details, payrolls, documents, and audit logs.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-            <span className="text-xs font-mono font-bold text-slate-400 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10">
+            <span className="text-xs font-mono font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
               Audit Verified
             </span>
           </div>
@@ -966,7 +962,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       )}
 
       {/* 4. DETAIL NAVIGATION TABS */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200 pb-1 overflow-x-auto">
+      <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-[var(--color-border)] pb-1 overflow-x-auto">
         {[
           { id: 'salary', label: 'Salary & Compensation', icon: <Coins className="w-3.5 h-3.5" /> },
           { id: 'personal', label: 'Personal & Family Info', icon: <User className="w-3.5 h-3.5" /> },
@@ -979,10 +975,10 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           <button
             key={tab.id}
             onClick={() => setActiveDetailTab(tab.id as any)}
-            className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-colors shrink-0 flex items-center gap-2 ${
               activeTab === tab.id
-                ? 'bg-[#111214] text-white shadow-xs'
-                : 'text-slate-600 hover:text-[#111214] hover:bg-slate-100'
+                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
             }`}
           >
             {tab.icon}
@@ -1000,14 +996,14 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           <Card className="lg:col-span-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-base font-black text-primaryText">Monthly Salary Components & CTC Breakdown</h3>
-                <p className="text-xs text-secondaryText">Certified wage structure governed by Indian Payment of Wages Act</p>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Monthly Salary Components & CTC Breakdown</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Certified wage structure governed by Indian Payment of Wages Act</p>
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="brand" dot>FY 2025-26 Active</Badge>
                 <button
                   onClick={() => setModalState((prev) => ({ ...prev, editCompensation: employee }))}
-                  className="px-3 py-1.5 rounded-xl bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                   <Sliders className="w-3.5 h-3.5" />
                   <span>Configure Salary</span>
@@ -2922,6 +2918,15 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
                 </div>
               )}
             </div>

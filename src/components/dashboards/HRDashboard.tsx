@@ -13,12 +13,14 @@ import {
   Paperclip,
   CheckCircle2,
   Building,
+  CheckSquare,
 } from 'lucide-react';
 import {
   useEmployeesQuery,
   useAttendanceQuery,
   useLeaveRequestsQuery,
   useExpenseClaimsQuery,
+  useTasksQuery,
 } from '../../hooks/useHRMSQueries';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
@@ -41,6 +43,7 @@ export const HRDashboard: React.FC = () => {
     rejectRegularization,
     viewEmployeeDetail,
     employees: contextEmployees,
+    tasks: contextTasks = [],
     setActiveTab,
     dailyActivityReports = [],
   } = useHRMS();
@@ -50,6 +53,7 @@ export const HRDashboard: React.FC = () => {
   const { data: dbAttendance = [] } = useAttendanceQuery();
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbExpenses = [] } = useExpenseClaimsQuery();
+  const { data: dbTasks = [] } = useTasksQuery();
 
   const [approvalTab, setApprovalTab] = useState<'leaves' | 'regularizations' | 'expenses'>('leaves');
   const [selectedExpenseForProof, setSelectedExpenseForProof] = useState<any | null>(null);
@@ -59,6 +63,19 @@ export const HRDashboard: React.FC = () => {
   const attendanceList = dbAttendance.length > 0 ? dbAttendance : contextAttendance;
   const leavesList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
   const expensesList = dbExpenses.length > 0 ? dbExpenses : contextExpenses;
+  const tasksList = dbTasks.length > 0 ? dbTasks : contextTasks;
+
+  const pendingTasks = useMemo(() => {
+    return tasksList.filter(
+      (t: any) => t.status !== 'completed' && t.status !== 'closed' && !t.completed
+    );
+  }, [tasksList]);
+
+  const completedTasks = useMemo(() => {
+    return tasksList.filter(
+      (t: any) => t.status === 'completed' || t.status === 'closed' || t.completed
+    );
+  }, [tasksList]);
 
   const totalStaffCount = employeesList.length > 0 ? employeesList.length : 106;
 
@@ -161,52 +178,66 @@ export const HRDashboard: React.FC = () => {
       {/* 2. Top Metric Cards Row (3 Core HR KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Card 1: Total Workforce */}
-        <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xs hover:border-blue-300 dark:hover:border-blue-700 transition-all">
+        <div
+          onClick={() => setActiveTab('employees')}
+          className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-400/80 dark:hover:border-zinc-600 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to view Staff Directory"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Total Workforce</span>
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Total Workforce</span>
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:scale-105 transition-transform">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 font-mono">
+            <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums">
               {totalStaffCount}
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3 text-emerald-500" />
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-slate-600 dark:text-zinc-400" />
               <span>Across {departmentCounts.length} active departments</span>
             </p>
           </div>
         </div>
 
-        {/* Card 2: Today's Attendance */}
-        <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xs hover:border-emerald-300 dark:hover:border-emerald-700 transition-all">
+        {/* Card 2: Task Management (Replaced Today's Attendance) */}
+        <div
+          onClick={() => setActiveTab('tasks')}
+          className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-400/80 dark:hover:border-zinc-600 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to open Task Management"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Today's Attendance</span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-              <Clock className="w-4 h-4" />
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Task Management</span>
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:scale-105 transition-transform">
+              <CheckSquare className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 font-mono">
-              {dailyMetrics.presentEmployees} / {totalStaffCount}
+            <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums">
+              {pendingTasks.length}
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">{presentPercentage}% present</span> • {dailyMetrics.lateEmployees} late
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 flex items-center gap-1.5">
+              <span>{completedTasks.length} completed</span>
+              <span>•</span>
+              <span>{tasksList.length} total tasks</span>
             </p>
           </div>
         </div>
 
         {/* Card 3: Pending HR Approvals */}
-        <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-xs hover:border-amber-300 dark:hover:border-amber-700 transition-all">
+        <div
+          onClick={() => setApprovalTab('leaves')}
+          className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-400/80 dark:hover:border-zinc-600 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to view HR Approvals Queue"
+        >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">Pending HR Approvals</span>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+            <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">Pending HR Approvals</span>
+            <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-zinc-300 group-hover:scale-105 transition-transform">
               <CalendarCheck className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 font-mono">
+            <div className="text-2xl font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums">
               {totalPendingApprovals}
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
@@ -224,6 +255,7 @@ export const HRDashboard: React.FC = () => {
       <HRWorkforceAnalytics
         employees={employeesList}
         attendanceRecords={attendanceList}
+        leaveRequests={leavesList}
         viewEmployeeDetail={viewEmployeeDetail}
         showToast={showToast}
         setActiveTab={setActiveTab}

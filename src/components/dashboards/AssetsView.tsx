@@ -371,13 +371,13 @@ export const AssetsView: React.FC = () => {
       )}
 
       {/* 2. Assets Inventory Card */}
-      <Card>
+      <Card className="rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
-            <h3 className="text-base font-extrabold text-primaryText">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
               {isHRorAdmin ? 'Enterprise IT Asset Inventory & Hardware Management' : 'My Assigned Devices & Company Hardware'}
             </h3>
-            <p className="text-xs text-secondaryText mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {isHRorAdmin
                 ? 'Track serial numbers, hardware warranties, staff custodianship, and MDM compliance'
                 : `Hardware assigned to ${currentUser.name} (${currentUser.employeeCode})`}
@@ -392,14 +392,14 @@ export const AssetsView: React.FC = () => {
                 placeholder="Search device, serial..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-50 text-xs pl-8 pr-3 py-1.5 rounded-full border border-slate-200 focus:bg-white focus:border-[#111214] outline-none"
+                className="w-full bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-slate-100 pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-[var(--color-border)] focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-slate-400 outline-none placeholder:text-slate-400"
               />
             </div>
 
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none"
+              className="bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 font-medium outline-none"
             >
               <option value="all">All Categories</option>
               <option value="Laptop">Laptops</option>
@@ -414,7 +414,7 @@ export const AssetsView: React.FC = () => {
                 variant="primary"
                 onClick={() => setShowAddModal(true)}
                 icon={<Plus className="w-3.5 h-3.5" />}
-                className="text-xs"
+                className="rounded-xl text-xs font-medium shadow-2xs bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
               >
                 Register Asset
               </Button>
@@ -425,7 +425,7 @@ export const AssetsView: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
+              <tr className="border-b border-slate-100 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
                 <th className="pb-3 pl-2">Asset Name</th>
                 <th className="pb-3">Asset Code</th>
                 <th className="pb-3">Category</th>
@@ -437,17 +437,17 @@ export const AssetsView: React.FC = () => {
                 <th className="pb-3 text-right pr-2">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
               {filteredAssets.map((ast) => (
-                <tr key={ast.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3.5 pl-2 font-bold text-primaryText">{ast.name}</td>
-                  <td className="py-3.5 font-mono text-[11px] font-bold text-[#111318]">{ast.assetCode}</td>
+                <tr key={ast.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
+                  <td className="py-3.5 pl-2 font-medium text-slate-900 dark:text-white">{ast.name}</td>
+                  <td className="py-3.5 font-mono text-[11px] font-semibold text-slate-900 dark:text-white">{ast.assetCode}</td>
                   <td className="py-3.5">
-                    <span className="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+                    <span className="text-[11px] font-medium bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md">
                       {ast.category}
                     </span>
                   </td>
-                  <td className="py-3.5 font-mono text-secondaryText text-[11px]">{ast.serialNumber}</td>
+                  <td className="py-3.5 font-mono text-slate-500 dark:text-slate-400 text-[11px]">{ast.serialNumber}</td>
                   {isHRorAdmin && (
                     <td className="py-3.5">
                       <div className="flex items-center gap-2">
@@ -457,14 +457,14 @@ export const AssetsView: React.FC = () => {
                           className="w-6 h-6 rounded-full object-cover"
                         />
                         <div>
-                          <p className="font-semibold text-primaryText leading-tight">{ast.assignedTo}</p>
+                          <p className="font-medium text-slate-900 dark:text-white leading-tight">{ast.assignedTo}</p>
                           <p className="text-[10px] text-slate-400 font-mono">{ast.employeeCode || ''}</p>
                         </div>
                       </div>
                     </td>
                   )}
-                  <td className="py-3.5 font-mono text-secondaryText">{ast.assignedDate || 'Unassigned'}</td>
-                  <td className="py-3.5 font-mono text-[#65A30D] font-bold">{ast.warrantyExpiry || 'Lifetime'}</td>
+                  <td className="py-3.5 font-mono text-slate-500 dark:text-slate-400">{ast.assignedDate || 'Unassigned'}</td>
+                  <td className="py-3.5 font-mono text-emerald-600 dark:text-emerald-400 font-medium">{ast.warrantyExpiry || 'Lifetime'}</td>
                   <td className="py-3.5">
                     <Badge variant="success" dot>
                       {(ast.status || 'in_use').toUpperCase()}
@@ -476,20 +476,20 @@ export const AssetsView: React.FC = () => {
                         <button
                           onClick={() => handleOpenAssignModal(ast)}
                           title={ast.assignedTo && ast.assignedTo !== 'Unassigned' ? 'Reassign to another employee' : 'Assign to employee'}
-                          className={`px-2.5 py-1 rounded-xl font-bold text-[11px] flex items-center gap-1 transition-all cursor-pointer shadow-2xs ${
+                          className={`px-2.5 py-1 rounded-xl font-medium text-[11px] flex items-center gap-1 transition-colors cursor-pointer shadow-2xs ${
                             ast.assignedTo && ast.assignedTo !== 'Unassigned'
-                              ? 'bg-slate-100 hover:bg-slate-200 text-slate-800'
-                              : 'bg-[#A3E635] hover:bg-[#bef264] text-[#111214] font-black'
+                              ? 'bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200'
+                              : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100'
                           }`}
                         >
                           {ast.assignedTo && ast.assignedTo !== 'Unassigned' ? (
                             <>
-                              <UserCheck className="w-3 h-3 text-slate-600" />
+                              <UserCheck className="w-3 h-3 text-slate-500" />
                               <span>Reassign</span>
                             </>
                           ) : (
                             <>
-                              <UserPlus className="w-3 h-3 stroke-[2.5]" />
+                              <UserPlus className="w-3 h-3 stroke-[2]" />
                               <span>Assign</span>
                             </>
                           )}
@@ -497,7 +497,7 @@ export const AssetsView: React.FC = () => {
                       )}
                       <button
                         onClick={() => setSelectedAsset(ast)}
-                        className="text-xs font-bold text-[#111214] hover:text-brand-600 hover:underline cursor-pointer px-1 py-1"
+                        className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer px-1 py-1"
                       >
                         {isHRorAdmin ? 'Manage ↗' : 'Report Issue ↗'}
                       </button>
@@ -510,7 +510,7 @@ export const AssetsView: React.FC = () => {
 
           {filteredAssets.length === 0 && (
             <div className="text-center py-10 text-slate-400 text-xs">
-              <Laptop className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+              <Laptop className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
               No assigned assets found.
             </div>
           )}
@@ -519,16 +519,16 @@ export const AssetsView: React.FC = () => {
 
       {/* Modal: Register New Asset */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-black text-primaryText flex items-center gap-2">
-                <Laptop className="w-5 h-5 text-brand-600" />
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/90 dark:border-[var(--color-border)] p-6 max-w-md w-full shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--color-border)]">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Laptop className="w-5 h-5 text-slate-700 dark:text-slate-300" />
                 <span>Register Company Asset</span>
               </h3>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
+                className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center text-xs font-bold"
               >
                 ✕
               </button>
@@ -536,51 +536,51 @@ export const AssetsView: React.FC = () => {
 
             <form onSubmit={handleCreateAsset} className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Asset Name</label>
+                <label className="block font-medium text-slate-700 dark:text-slate-200 mb-1">Asset Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Dell Latitude 5440"
                   value={newAsset.name}
                   onChange={(e) => setNewAsset({ ...newAsset, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-slate-400"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Category</label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-200 mb-1">Category</label>
                   <select
                     value={newAsset.category}
                     onChange={(e) => setNewAsset({ ...newAsset, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none"
                   >
-                    <option value="Laptop">Laptop</option>
-                    <option value="Mobile">Mobile</option>
-                    <option value="Monitor">Monitor</option>
-                    <option value="SIM">SIM Card</option>
+                    <option value="Laptop" className="dark:bg-[#1C1C1E] dark:text-white">Laptop</option>
+                    <option value="Mobile" className="dark:bg-[#1C1C1E] dark:text-white">Mobile</option>
+                    <option value="Monitor" className="dark:bg-[#1C1C1E] dark:text-white">Monitor</option>
+                    <option value="SIM" className="dark:bg-[#1C1C1E] dark:text-white">SIM Card</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Asset Code</label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-200 mb-1">Asset Code</label>
                   <input
                     type="text"
                     placeholder="AST-..."
                     value={newAsset.assetCode}
                     onChange={(e) => setNewAsset({ ...newAsset, assetCode: e.target.value })}
-                    className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Serial Number</label>
+                <label className="block font-medium text-slate-700 dark:text-slate-200 mb-1">Serial Number</label>
                 <input
                   type="text"
                   placeholder="e.g. DL-88420-SN"
                   value={newAsset.serialNumber}
                   onChange={(e) => setNewAsset({ ...newAsset, serialNumber: e.target.value })}
-                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none font-mono"
                   required
                 />
               </div>
@@ -589,13 +589,13 @@ export const AssetsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 font-medium text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-2xl bg-[#111214] hover:bg-black text-white font-bold"
+                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs shadow-2xs"
                 >
                   Save Asset
                 </button>
@@ -604,46 +604,47 @@ export const AssetsView: React.FC = () => {
           </div>
         </div>
       )}
+
       {/* Modal: Asset Management & Issue Report */}
       {selectedAsset && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/90 dark:border-[var(--color-border)] p-6 max-w-md w-full shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--color-border)]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold">
                   <Laptop className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-[#111318]">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                     {isHRorAdmin ? 'Asset Custody & Device Management' : 'Report Hardware Issue'}
                   </h3>
-                  <p className="text-[10px] text-slate-500">{selectedAsset.assetCode} • Serial: {selectedAsset.serialNumber}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{selectedAsset.assetCode} • Serial: {selectedAsset.serialNumber}</p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedAsset(null)}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] space-y-2.5 text-xs">
               <div className="flex justify-between items-center">
-                <span className="font-bold text-slate-500">Hardware Model:</span>
-                <span className="font-black text-[#111318]">{selectedAsset.name}</span>
+                <span className="font-medium text-slate-500 dark:text-slate-400">Hardware Model:</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{selectedAsset.name}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-bold text-slate-500">Current Custodian:</span>
-                <span className="font-semibold text-slate-800">{selectedAsset.assignedTo || 'Unassigned / In Stock'}</span>
+                <span className="font-medium text-slate-500 dark:text-slate-400">Current Custodian:</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedAsset.assignedTo || 'Unassigned / In Stock'}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-bold text-slate-500">Warranty Expiry:</span>
-                <span className="font-mono font-bold text-[#65A30D]">{selectedAsset.warrantyExpiry || 'Active Enterprise OEM'}</span>
+                <span className="font-medium text-slate-500 dark:text-slate-400">Warranty Expiry:</span>
+                <span className="font-mono font-medium text-emerald-600 dark:text-emerald-400">{selectedAsset.warrantyExpiry || 'Active Enterprise OEM'}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-bold text-slate-500">MDM Compliance:</span>
-                <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-bold text-[10px] border border-emerald-200">
+                <span className="font-medium text-slate-500 dark:text-slate-400">MDM Compliance:</span>
+                <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md font-medium text-[10px] border border-emerald-200 dark:border-emerald-800/60">
                   ✓ BitLocker / FileVault Active
                 </span>
               </div>
@@ -656,9 +657,9 @@ export const AssetsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleOpenAssignModal(selectedAsset)}
-                    className="w-full py-2.5 px-4 rounded-2xl bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                    className="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                   >
-                    <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <UserPlus className="w-3.5 h-3.5 stroke-[2]" />
                     <span>Assign / Custody Transfer to Employee</span>
                   </button>
                   <button
@@ -667,7 +668,7 @@ export const AssetsView: React.FC = () => {
                       showToast(`Asset ${selectedAsset.assetCode} marked as In-Maintenance`);
                       setSelectedAsset(null);
                     }}
-                    className="w-full py-2.5 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 transition-colors cursor-pointer"
+                    className="w-full py-2 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-medium text-xs border border-amber-200 dark:border-amber-800/60 transition-colors cursor-pointer"
                   >
                     <span>Schedule Maintenance / Inspection</span>
                   </button>
@@ -679,7 +680,7 @@ export const AssetsView: React.FC = () => {
                     showToast(`IT Helpdesk ticket logged for ${selectedAsset.name}. SLA: 4 Hours.`);
                     setSelectedAsset(null);
                   }}
-                  className="w-full py-2.5 px-4 rounded-2xl bg-[#111214] hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>Submit Hardware Malfunction Ticket</span>
                 </button>
@@ -688,7 +689,7 @@ export const AssetsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedAsset(null)}
-                className="w-full py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+                className="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 font-medium text-xs transition-colors cursor-pointer"
               >
                 Close
               </button>
@@ -696,19 +697,20 @@ export const AssetsView: React.FC = () => {
           </div>
         </div>
       )}
+
       {/* Modal: Searchable Assign Asset to Employee */}
       {assignModalAsset && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/90 dark:border-[var(--color-border)] p-6 max-w-lg w-full shadow-xl space-y-4 max-h-[92vh] flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--color-border)] shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-[#111214] text-[#A3E635] flex items-center justify-center font-bold shadow-xs">
-                  <UserPlus className="w-5 h-5 stroke-[2.5]" />
+                <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold">
+                  <UserPlus className="w-4 h-4 stroke-[2]" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-[#111318]">Assign Asset Custody</h3>
-                  <p className="text-[10px] text-slate-500">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Assign Asset Custody</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">
                     Search and allocate company hardware to employee
                   </p>
                 </div>
@@ -718,27 +720,27 @@ export const AssetsView: React.FC = () => {
                   setAssignModalAsset(null);
                   setSelectedAssignee(null);
                 }}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             {/* Target Asset Preview Banner */}
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-slate-300 shrink-0">
                   <Laptop className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-xs font-black text-[#111318] truncate">{assignModalAsset.name}</h4>
-                  <p className="text-[10px] text-slate-500 font-mono">
+                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate">{assignModalAsset.name}</h4>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                     {assignModalAsset.assetCode || 'AST-DEV'} • S/N: {assignModalAsset.serialNumber}
                   </p>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 block">
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 block">
                   {assignModalAsset.assignedTo && assignModalAsset.assignedTo !== 'Unassigned'
                     ? `Current: ${assignModalAsset.assignedTo}`
                     : 'In Inventory Stock'}
@@ -749,12 +751,12 @@ export const AssetsView: React.FC = () => {
             {/* Search Input Bar */}
             <div className="space-y-1.5 shrink-0">
               <div className="flex items-center justify-between text-xs">
-                <label className="font-bold text-slate-700">
-                  Select Employee Custodian <span className="text-slate-400 font-normal">({allPersonnel.length} Personnel)</span>
+                <label className="font-medium text-slate-700 dark:text-slate-200">
+                  Select Employee Custodian <span className="text-slate-400 dark:text-slate-500">({allPersonnel.length} Personnel)</span>
                 </label>
                 {selectedAssignee && (
-                  <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
-                    <Check className="w-3 h-3 stroke-[3]" /> Selected: {selectedAssignee.name}
+                  <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1">
+                    <Check className="w-3 h-3 stroke-[2.5]" /> Selected: {selectedAssignee.name}
                   </span>
                 )}
               </div>
@@ -763,17 +765,17 @@ export const AssetsView: React.FC = () => {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search employee by name, code (e.g. 12, 8, 2002), department or branch..."
+                  placeholder="Search employee by name, code, department or branch..."
                   value={assigneeSearchQuery}
                   onChange={(e) => setAssigneeSearchQuery(e.target.value)}
-                  className="w-full bg-slate-50 text-xs pl-10 pr-10 py-2.5 rounded-2xl border border-slate-200 focus:bg-white focus:border-[#111214] outline-none font-medium transition-all"
+                  className="w-full bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-slate-100 pl-10 pr-10 py-2 rounded-xl border border-slate-200 dark:border-[var(--color-border)] focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-slate-400 outline-none font-medium"
                   autoFocus
                 />
                 {assigneeSearchQuery && (
                   <button
                     type="button"
                     onClick={() => setAssigneeSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     ✕
                   </button>
@@ -782,7 +784,7 @@ export const AssetsView: React.FC = () => {
             </div>
 
             {/* Live Filtered Employee Cards (Scrollable List) */}
-            <div className="flex-1 overflow-y-auto max-h-56 space-y-1.5 pr-1 border border-slate-100 rounded-2xl p-1.5 bg-slate-50/50">
+            <div className="flex-1 overflow-y-auto max-h-56 space-y-1.5 pr-1 border border-slate-100 dark:border-[var(--color-border)] rounded-xl p-1.5 bg-slate-50/50 dark:bg-[var(--surface-2)]">
               {filteredAssignees.map((emp) => {
                 const isSelected =
                   selectedAssignee?.id === emp.id ||
@@ -791,10 +793,10 @@ export const AssetsView: React.FC = () => {
                   <div
                     key={emp.id}
                     onClick={() => setSelectedAssignee(emp)}
-                    className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                    className={`p-2.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-white border-[#111214] ring-2 ring-[#111214]/10 shadow-xs'
-                        : 'bg-white/80 hover:bg-white border-slate-200/70 hover:border-slate-300'
+                        ? 'bg-slate-100 dark:bg-[var(--surface-1)] border-slate-400 dark:border-slate-500 shadow-2xs'
+                        : 'bg-white dark:bg-[var(--surface-1)] border-slate-200/70 dark:border-[var(--color-border)] hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -805,15 +807,15 @@ export const AssetsView: React.FC = () => {
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className={`text-xs font-black truncate ${isSelected ? 'text-[#111214]' : 'text-slate-800'}`}>
+                          <p className={`text-xs font-semibold truncate ${isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-200'}`}>
                             {emp.name}
                           </p>
-                          <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-1.5 py-0.2 rounded border border-slate-200 shrink-0">
+                          <span className="text-[10px] font-mono font-medium bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 px-1.5 py-0.2 rounded border border-slate-200 dark:border-[var(--color-border)] shrink-0">
                             {emp.employee_code}
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-500 truncate font-medium mt-0.5">
-                          {emp.designation} • <strong className="text-slate-700">{emp.department}</strong> • {emp.branch}
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate font-normal mt-0.5">
+                          {emp.designation} • <strong className="text-slate-700 dark:text-slate-300 font-medium">{emp.department}</strong> • {emp.branch}
                         </p>
                       </div>
                     </div>
@@ -822,11 +824,11 @@ export const AssetsView: React.FC = () => {
                       <div
                         className={`w-5 h-5 rounded-full flex items-center justify-center transition-all ${
                           isSelected
-                            ? 'bg-[#111214] text-[#A3E635]'
-                            : 'border border-slate-300 bg-white'
+                            ? 'bg-emerald-600 text-white'
+                            : 'border border-slate-300 dark:border-slate-600 bg-white dark:bg-[var(--surface-2)]'
                         }`}
                       >
-                        {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                        {isSelected && <Check className="w-3 h-3 stroke-[2.5]" />}
                       </div>
                     </div>
                   </div>
@@ -843,18 +845,18 @@ export const AssetsView: React.FC = () => {
             {/* Handover Date & Custody Terms */}
             <div className="grid grid-cols-2 gap-3 text-xs shrink-0">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Handover Date</label>
+                <label className="block font-medium text-slate-700 dark:text-slate-200 mb-1">Handover Date</label>
                 <input
                   type="date"
                   value={assignmentDate}
                   onChange={(e) => setAssignmentDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 outline-none font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-slate-100 outline-none font-medium"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Device Status</label>
-                <div className="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-emerald-700 flex items-center gap-1.5">
+                <label className="block font-medium text-slate-700 dark:text-slate-200 mb-1">Device Status</label>
+                <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Mark as "In Use"</span>
                 </div>
@@ -862,13 +864,13 @@ export const AssetsView: React.FC = () => {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100 shrink-0">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[var(--color-border)] shrink-0">
               {assignModalAsset.assignedTo && assignModalAsset.assignedTo !== 'Unassigned' ? (
                 <button
                   type="button"
                   onClick={handleUnassignAsset}
                   disabled={isSubmittingAssign}
-                  className="px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-rose-200"
+                  className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 font-medium text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-rose-200 dark:border-rose-900/40"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Return to Stock</span>
@@ -884,7 +886,7 @@ export const AssetsView: React.FC = () => {
                     setAssignModalAsset(null);
                     setSelectedAssignee(null);
                   }}
-                  className="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200 font-medium text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -892,9 +894,9 @@ export const AssetsView: React.FC = () => {
                   type="button"
                   onClick={handleConfirmAssignment}
                   disabled={!selectedAssignee || isSubmittingAssign}
-                  className="px-5 py-2 rounded-2xl bg-[#111214] hover:bg-slate-800 text-[#A3E635] font-black text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 font-medium text-xs flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <Check className="w-4 h-4 stroke-[3]" />
+                  <Check className="w-4 h-4 stroke-[2.5]" />
                   <span>{isSubmittingAssign ? 'Assigning...' : 'Confirm Assignment'}</span>
                 </button>
               </div>
