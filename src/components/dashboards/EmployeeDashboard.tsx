@@ -246,6 +246,56 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     });
   }, [effectiveLeaves, currentUser]);
 
+  const directReportsPendingLeaves = useMemo(() => {
+    const myName = (currentUser.name || '').toLowerCase().trim();
+    const myCode = currentUser.employeeCode;
+    const myId = currentUser.id?.replace('usr-', '');
+
+    return (effectiveLeaves || []).filter((l) => {
+      const isPending = l.status === 'pending_manager' || (l.status === 'pending' && l.managerApprovalStatus !== 'approved');
+      if (!isPending) return false;
+
+      // Exclude employee's own requests
+      const empName = (l.employeeName || '').toLowerCase();
+      const empId = (l.employeeId || '').toLowerCase();
+      if (empName === myName || (myCode && empId === myCode.toLowerCase()) || (myId && empId === myId.toLowerCase())) {
+        return false;
+      }
+
+      if (l.reportingManagerId && (l.reportingManagerId === myId || l.reportingManagerId === myCode)) {
+        return true;
+      }
+      if (
+        l.reportingManager &&
+        (l.reportingManager.toLowerCase().trim() === myName ||
+          l.reportingManager.toLowerCase().includes(myName) ||
+          myName.includes(l.reportingManager.toLowerCase().trim()))
+      ) {
+        return true;
+      }
+      if (
+        (l as any).reporting_manager &&
+        ((l as any).reporting_manager.toLowerCase().trim() === myName ||
+          (l as any).reporting_manager.toLowerCase().includes(myName) ||
+          myName.includes((l as any).reporting_manager.toLowerCase().trim()))
+      ) {
+        return true;
+      }
+
+      const emp = (employees || []).find(
+        (e) => e.employee_code === l.employeeId || e.id === l.employeeId || e.name === l.employeeName
+      );
+      if (emp) {
+        const empMgr = (emp.reporting_manager || emp.reportingManager || (emp as any).reportingManagerName || '').toLowerCase().trim();
+        const empMgrId = emp.reportingManagerId || (emp as any).reporting_manager_id;
+        if (empMgrId && (empMgrId === myId || empMgrId === myCode)) return true;
+        if (empMgr && (empMgr === myName || empMgr.includes(myName) || myName.includes(empMgr))) return true;
+      }
+
+      return false;
+    });
+  }, [effectiveLeaves, currentUser, employees]);
+
   const primaryLeaveBalance = useMemo(() => {
     return (
       effectiveBalances[0] || {
@@ -1655,7 +1705,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                Unused quota rolls over monthly • Approval: Dept Manager → HR Authorization
+                Unused quota rolls over monthly • Approval: Reporting Manager → HR Authorization
               </p>
             </div>
           </div>
@@ -1675,6 +1725,31 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             </button>
           </div>
         </div>
+
+        {/* Direct Reports Pending Review Banner */}
+        {directReportsPendingLeaves.length > 0 && (
+          <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 animate-in fade-in">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                <Users className="w-4 h-4" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                  {directReportsPendingLeaves.length} Leave Application{directReportsPendingLeaves.length > 1 ? 's' : ''} Awaiting Your Stage 1 Approval
+                </p>
+                <p className="text-[11px] text-amber-700/80 dark:text-amber-400/80">
+                  Team members reporting to you have submitted leaves that require your approval before forwarding to HR.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setActiveTab('leaves')}
+              className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors cursor-pointer shadow-xs"
+            >
+              Review & Forward →
+            </button>
+          </div>
+        )}
 
         {/* Dynamic Leave Balance KPI Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800">
@@ -1719,7 +1794,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   <th className="py-2.5 px-3">Duration</th>
                   <th className="py-2.5 px-3">Days</th>
                   <th className="py-2.5 px-3">Reason</th>
-                  <th className="py-2.5 px-3">Stage 1 (Dept Mgr)</th>
+                  <th className="py-2.5 px-3">Stage 1 (Reporting Mgr)</th>
                   <th className="py-2.5 px-3">Stage 2 (HR)</th>
                   <th className="py-2.5 px-3 text-right">Overall Status</th>
                 </tr>

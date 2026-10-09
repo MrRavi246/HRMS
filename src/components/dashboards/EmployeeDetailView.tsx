@@ -153,6 +153,8 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       setEmployee((prev: any) => ({
         ...prev,
         reporting_manager: selectedManager.name,
+        reportingManager: selectedManager.name,
+        reportingManagerName: selectedManager.name,
         reporting_manager_id: selectedManager.id,
         reportingManagerId: selectedManager.id,
       }));
@@ -2918,15 +2920,6 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
                 </div>
               )}
             </div>

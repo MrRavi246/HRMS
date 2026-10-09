@@ -89,9 +89,9 @@ export const HRDashboard: React.FC = () => {
     ? Math.round((dailyMetrics.presentEmployees / totalStaffCount) * 100)
     : 0;
 
-  // Filter Pending HR Items
+  // Filter Pending HR Items: leaves forwarded from reporting managers awaiting HR sign-off
   const pendingLeaves = useMemo(() => {
-    return leavesList.filter((l: any) => l.status === 'pending' || l.status === 'PENDING');
+    return leavesList.filter((l: any) => l.status === 'pending_hr' || l.status === 'pending');
   }, [leavesList]);
 
   const pendingExpenses = useMemo(() => {

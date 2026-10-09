@@ -1,7 +1,8 @@
+import { prisma } from '../config/prisma.js';
 import { SocketService } from '../services/socket.service.js';
 import { NotificationService } from '../services/notification.service.js';
 import { LeaveService } from '../services/leave.service.js';
-import { sendSuccess, sendError } from '../utils/response.js';
+import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 export class LeaveController {
     static async getBalances(req, res) {
@@ -19,10 +20,53 @@ export class LeaveController {
     static async getRequests(req, res) {
         try {
             const companyId = req.user.companyId;
-            const isManager = ['super_admin', 'hr_manager', 'department_manager'].includes(req.user.role);
-            const target = req.query.employeeId || (isManager ? undefined : req.user.employee?.id || req.user.id);
-            const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
-            const requests = await LeaveService.getRequests(companyId, employeeId, isManager && !req.query.employeeId);
+            const callerRole = req.user.role;
+            const callerEmpId = req.user.employee?.id;
+            const callerName = req.user.name;
+            let employeeIds = undefined;
+            if (req.query.employeeId) {
+                const resolved = (await resolveEmployeeId(companyId, req.query.employeeId)) || req.query.employeeId;
+                employeeIds = [resolved];
+            }
+            else if (callerRole === 'super_admin' || callerRole === 'hr_manager') {
+                // Super Admin and HR can view all company leave requests
+                employeeIds = undefined;
+            }
+            else if (callerRole === 'department_manager') {
+                // Department Managers see department colleagues + any direct reportees + themselves
+                const deptEmps = await prisma.employee.findMany({
+                    where: {
+                        companyId,
+                        OR: [
+                            { department: req.user.employee?.department || '' },
+                            ...(callerEmpId ? [{ reportingManagerId: callerEmpId }] : []),
+                            { reportingManagerName: callerName },
+                            ...(callerEmpId ? [{ id: callerEmpId }] : []),
+                        ],
+                    },
+                    select: { id: true },
+                });
+                employeeIds = deptEmps.map((e) => e.id);
+            }
+            else {
+                // Regular employees: return own leaves + leaves of employees reporting directly to this user
+                const reportees = await prisma.employee.findMany({
+                    where: {
+                        companyId,
+                        OR: [
+                            ...(callerEmpId ? [{ reportingManagerId: callerEmpId }] : []),
+                            { reportingManagerName: callerName },
+                        ],
+                    },
+                    select: { id: true },
+                });
+                const ids = new Set();
+                if (callerEmpId)
+                    ids.add(callerEmpId);
+                reportees.forEach((r) => ids.add(r.id));
+                employeeIds = Array.from(ids);
+            }
+            const requests = await LeaveService.getRequests(companyId, employeeIds);
             return sendSuccess(res, requests, 'Leave requests retrieved successfully');
         }
         catch (error) {
@@ -38,6 +82,7 @@ export class LeaveController {
                 return sendError(res, 'No employee record linked to account', 400);
             }
             const leave = await LeaveService.applyLeave(companyId, employeeId, req.body);
+            SocketService.emitLeaveStatusChange(companyId, employeeId, leave);
             return sendSuccess(res, leave, 'Leave application submitted successfully', 201);
         }
         catch (error) {
@@ -49,16 +94,80 @@ export class LeaveController {
             const companyId = req.user.companyId;
             const approverId = req.user.id;
             const approverRole = req.user.role;
+            const callerEmpId = req.user.employee?.id;
+            const callerName = req.user.name;
             const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
             const { status, action, rejectionReason } = req.body;
-            // Map action or status
-            const targetStatus = action === 'manager_approve' ? 'pending_hr' : action === 'hr_approve' ? 'approved' : status;
-            const updated = await LeaveService.updateStatus(companyId, id, targetStatus, approverId, approverRole, rejectionReason);
-            SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
-            NotificationService.notifyLeaveStatusChange(updated, targetStatus).catch((err) => {
-                console.warn('Failed to send leave status notification:', err.message);
+            const existing = await prisma.leaveRequest.findUnique({
+                where: { id },
+                include: {
+                    employee: {
+                        include: { user: true },
+                    },
+                },
             });
-            return sendSuccess(res, updated, `Leave request marked as ${targetStatus}`);
+            if (!existing) {
+                return sendError(res, 'Leave request not found', 404);
+            }
+            // Check if caller is the employee's assigned reporting manager
+            const isDirectReportingManager = Boolean((callerEmpId && existing.employee.reportingManagerId === callerEmpId) ||
+                (callerName &&
+                    existing.employee.reportingManagerName &&
+                    (existing.employee.reportingManagerName.toLowerCase().trim() === callerName.toLowerCase().trim() ||
+                        existing.employee.reportingManagerName.toLowerCase().includes(callerName.toLowerCase().trim()) ||
+                        callerName.toLowerCase().includes(existing.employee.reportingManagerName.toLowerCase().trim()))));
+            const isSuperAdmin = approverRole === 'super_admin';
+            const isHR = approverRole === 'hr_manager';
+            const isDeptManager = approverRole === 'department_manager' &&
+                existing.employee.department?.toLowerCase() === req.user.employee?.department?.toLowerCase();
+            // Enforce the 2-stage workflow: Reporting Manager first -> then HR
+            if (existing.status === 'pending_manager' || existing.status === 'pending') {
+                // Stage 1: Must be reviewed by Reporting Manager (or Dept Manager / Super Admin override)
+                if (!isDirectReportingManager && !isDeptManager && !isSuperAdmin) {
+                    if (isHR) {
+                        return sendError(res, `This leave request must first be approved by the employee's Reporting Manager (${existing.employee.reportingManagerName || 'Reporting Manager'}) before HR can grant final authorization.`, 400);
+                    }
+                    return sendForbidden(res, 'Access denied: You are not authorized to approve this leave request.');
+                }
+                if (action === 'reject' || status === 'rejected') {
+                    const updated = await LeaveService.updateStatus(companyId, id, 'rejected', approverId, approverRole, rejectionReason);
+                    SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+                    NotificationService.notifyLeaveStatusChange(updated, 'rejected').catch(() => { });
+                    return sendSuccess(res, updated, 'Leave request rejected by reporting manager');
+                }
+                // Advance to Stage 2: pending_hr
+                const updated = await LeaveService.updateStatus(companyId, id, 'pending_hr', approverId, approverRole);
+                SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+                NotificationService.notifyLeaveStatusChange(updated, 'pending_hr').catch(() => { });
+                return sendSuccess(res, updated, 'Leave request approved by reporting manager and forwarded to HR');
+            }
+            else if (existing.status === 'pending_hr') {
+                // Stage 2: Requires HR Manager or Super Admin sign-off
+                if (!isHR && !isSuperAdmin) {
+                    return sendForbidden(res, 'Access denied: Stage 2 approval requires HR Manager or Super Admin sign-off.');
+                }
+                if (action === 'reject' || status === 'rejected') {
+                    const updated = await LeaveService.updateStatus(companyId, id, 'rejected', approverId, approverRole, rejectionReason);
+                    SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+                    NotificationService.notifyLeaveStatusChange(updated, 'rejected').catch(() => { });
+                    return sendSuccess(res, updated, 'Leave request rejected by HR');
+                }
+                // Stage 2 final approval
+                const updated = await LeaveService.updateStatus(companyId, id, 'approved', approverId, approverRole);
+                SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+                NotificationService.notifyLeaveStatusChange(updated, 'approved').catch(() => { });
+                return sendSuccess(res, updated, 'Leave request authorized and finalized by HR');
+            }
+            else {
+                // Already finalized
+                if (isSuperAdmin) {
+                    const targetStatus = action === 'manager_approve' ? 'pending_hr' : action === 'hr_approve' ? 'approved' : status;
+                    const updated = await LeaveService.updateStatus(companyId, id, targetStatus, approverId, approverRole, rejectionReason);
+                    SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+                    return sendSuccess(res, updated, `Leave request marked as ${targetStatus}`);
+                }
+                return sendError(res, `Leave request is already in '${existing.status}' status.`, 400);
+            }
         }
         catch (error) {
             return sendError(res, 'Failed to update leave status', 500, error.message);

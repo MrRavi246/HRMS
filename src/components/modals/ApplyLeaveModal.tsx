@@ -21,7 +21,7 @@ const applyLeaveSchema = z.object({
 type ApplyLeaveFormValues = z.infer<typeof applyLeaveSchema>;
 
 export const ApplyLeaveModal: React.FC = () => {
-  const { modalState, setModalState, addLeaveRequest, leaveBalances } = useHRMS();
+  const { currentUser, modalState, setModalState, addLeaveRequest, leaveBalances } = useHRMS();
 
   const {
     register,
@@ -89,6 +89,16 @@ export const ApplyLeaveModal: React.FC = () => {
           </div>
           <input type="hidden" {...register('type')} value="Monthly Leave (1.5 Days/Mo)" />
           {errors.type && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.type.message}</p>}
+        </div>
+
+        {/* Workflow Routing Banner */}
+        <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/25 flex items-start gap-2.5 text-purple-950">
+          <ShieldCheck className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+          <div className="text-[11px] leading-relaxed">
+            <strong className="font-bold text-purple-900">2-Step Approval Pipeline:</strong> Leaves go to your Reporting Manager (
+            <strong className="underline text-purple-950 font-black">{currentUser.reportingManager || 'Executive Management'}</strong>
+            ) first for review, then forward to HR for final sign-off.
+          </div>
         </div>
 
         {/* 3-Day Maximum Policy Callout */}

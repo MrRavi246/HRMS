@@ -47,19 +47,112 @@ export const LeaveView: React.FC = () => {
     setActiveTab: setGlobalActiveTab,
   } = useHRMS();
 
-  const isHRorAdmin = activeRole !== 'employee';
+  const isSuperAdmin = activeRole === 'super_admin';
+  const isHR = activeRole === 'hr_manager';
+  const isDeptManager = activeRole === 'department_manager';
+  const isElevated = isSuperAdmin || isHR;
+
+  // Check if current user is assigned as Reporting Manager for any colleagues in the roster
+  const isReportingManager = React.useMemo(() => {
+    const myName = (currentUser.name || '').toLowerCase().trim();
+    const myCode = currentUser.employeeCode;
+    const myId = currentUser.id?.replace('usr-', '');
+    return employees.some(
+      (e) =>
+        e.id !== currentUser.id &&
+        e.employee_code !== myCode &&
+        ((e.reporting_manager && (e.reporting_manager.toLowerCase().trim() === myName || e.reporting_manager.toLowerCase().includes(myName))) ||
+          (e.reportingManager && (e.reportingManager.toLowerCase().trim() === myName || e.reportingManager.toLowerCase().includes(myName))) ||
+          (e.reportingManagerId && (e.reportingManagerId === myId || e.reportingManagerId === myCode)))
+    );
+  }, [employees, currentUser]);
+
+  const canManageLeaves = isElevated || isDeptManager || isReportingManager;
+
+  const isDirectReport = (req: any) => {
+    const myName = (currentUser.name || '').toLowerCase().trim();
+    const myCode = currentUser.employeeCode;
+    const myId = currentUser.id?.replace('usr-', '');
+
+    if (req.reportingManagerId && (req.reportingManagerId === myId || req.reportingManagerId === myCode)) {
+      return true;
+    }
+    if (
+      req.reportingManager &&
+      (req.reportingManager.toLowerCase().trim() === myName ||
+        req.reportingManager.toLowerCase().includes(myName) ||
+        myName.includes(req.reportingManager.toLowerCase().trim()))
+    ) {
+      return true;
+    }
+    if (
+      req.reporting_manager &&
+      (req.reporting_manager.toLowerCase().trim() === myName ||
+        req.reporting_manager.toLowerCase().includes(myName) ||
+        myName.includes(req.reporting_manager.toLowerCase().trim()))
+    ) {
+      return true;
+    }
+
+    const emp = employees.find(
+      (e) => e.employee_code === req.employeeId || e.id === req.employeeId || e.name === req.employeeName
+    );
+    if (emp) {
+      if (emp.reportingManagerId && (emp.reportingManagerId === myId || emp.reportingManagerId === myCode)) {
+        return true;
+      }
+      if (
+        emp.reporting_manager &&
+        (emp.reporting_manager.toLowerCase().trim() === myName ||
+          emp.reporting_manager.toLowerCase().includes(myName) ||
+          myName.includes(emp.reporting_manager.toLowerCase().trim()))
+      ) {
+        return true;
+      }
+      if (
+        emp.reportingManager &&
+        (emp.reportingManager.toLowerCase().trim() === myName ||
+          emp.reportingManager.toLowerCase().includes(myName) ||
+          myName.includes(emp.reportingManager.toLowerCase().trim()))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const isHRorAdmin = canManageLeaves;
   const [activeSubTab, setActiveSubTab] = useState<'applications' | 'roster' | 'matrix' | 'holidays'>('applications');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState(
     activeRole === 'department_manager' && currentUser.department ? currentUser.department : 'all'
   );
   const [selectedStatus, setSelectedStatus] = useState('all');
+  const [leaveFilterTab, setLeaveFilterTab] = useState<'all' | 'reports' | 'my'>('all');
 
-  // Filter requests: if employee, ONLY show requests for current user!
+  // Filter requests based on user role and reporting manager hierarchy
   const filteredRequests = leaveRequests.filter((req) => {
-    if (!isHRorAdmin) {
-      return req.employeeId === currentUser.employeeCode || req.employeeName === currentUser.name;
+    const isSelf = req.employeeId === currentUser.employeeCode || req.employeeName === currentUser.name;
+    const isReport = isDirectReport(req);
+
+    if (!canManageLeaves) {
+      // Regular employees with no reports only see their own requests
+      return isSelf;
     }
+
+    // Role-specific scoping
+    if (!isElevated) {
+      if (isDeptManager) {
+        const inDept = req.department && currentUser.department && req.department.toLowerCase() === currentUser.department.toLowerCase();
+        if (!inDept && !isReport && !isSelf) return false;
+      } else if (isReportingManager) {
+        if (!isReport && !isSelf) return false;
+      }
+    }
+
+    if (leaveFilterTab === 'reports' && !isReport) return false;
+    if (leaveFilterTab === 'my' && !isSelf) return false;
+
     const matchesSearch =
       req.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       req.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -228,18 +321,58 @@ export const LeaveView: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-              {isHRorAdmin ? 'Leave Applications & Approval Pipeline' : 'My Leave Applications & Status'}
+              {canManageLeaves ? 'Leave Applications & Approval Pipeline' : 'My Leave Applications & Status'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {isHRorAdmin
-                ? 'Review employee time-off requests across Department Manager and HR approval stages'
+              {canManageLeaves
+                ? 'Review employee time-off requests across Reporting Manager (Stage 1) and HR Authorization (Stage 2)'
                 : `Showing leave applications and balance history for ${currentUser.name} (${currentUser.employeeCode})`}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {isHRorAdmin ? (
+            {canManageLeaves ? (
               <>
+                {(isReportingManager || isDeptManager) && (
+                  <div className="flex items-center gap-1 bg-slate-100 dark:bg-[var(--surface-2)] p-0.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)]">
+                    <button
+                      onClick={() => setLeaveFilterTab('all')}
+                      className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors cursor-pointer ${
+                        leaveFilterTab === 'all'
+                          ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-bold'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      }`}
+                    >
+                      All Visible
+                    </button>
+                    <button
+                      onClick={() => setLeaveFilterTab('reports')}
+                      className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
+                        leaveFilterTab === 'reports'
+                          ? 'bg-white dark:bg-[var(--surface-1)] text-purple-700 dark:text-purple-300 shadow-2xs font-bold'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      }`}
+                    >
+                      <span>Direct Reports</span>
+                      {pendingLeaves.filter(isDirectReport).length > 0 && (
+                        <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-amber-500 text-white font-black">
+                          {pendingLeaves.filter(isDirectReport).length}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      onClick={() => setLeaveFilterTab('my')}
+                      className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors cursor-pointer ${
+                        leaveFilterTab === 'my'
+                          ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs font-bold'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      }`}
+                    >
+                      My Leaves
+                    </button>
+                  </div>
+                )}
+
                 <div className="relative w-48">
                   <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -258,11 +391,21 @@ export const LeaveView: React.FC = () => {
                 >
                   <option value="all">All Statuses</option>
                   <option value="pending">All Pending</option>
-                  <option value="pending_manager">Stage 1: Pending Dept Manager</option>
+                  <option value="pending_manager">Stage 1: Pending Reporting Manager</option>
                   <option value="pending_hr">Stage 2: Pending HR Sign-Off</option>
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
                 </select>
+
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
+                  icon={<Plus className="w-3.5 h-3.5" />}
+                  className="text-xs rounded-xl"
+                >
+                  Apply Leave
+                </Button>
               </>
             ) : (
               <Button
@@ -327,12 +470,12 @@ export const LeaveView: React.FC = () => {
                   {/* Approval Stage Column */}
                   <td className="py-3.5">
                     {req.status === 'pending_manager' || req.status === 'pending' ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200/60 dark:border-amber-800/60">
-                        <Clock className="w-3 h-3" /> Stage 1: Dept Manager Review
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200/60 dark:border-amber-800/60" title={`Awaiting approval from direct reporting manager: ${req.reportingManager || req.reporting_manager || 'Reporting Manager'}`}>
+                        <Clock className="w-3 h-3 text-amber-600" /> Stage 1: Reporting Manager Review ({req.reportingManager || req.reporting_manager || 'Supervisor'})
                       </span>
                     ) : req.status === 'pending_hr' ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded-md border border-sky-200/60 dark:border-sky-800/60">
-                        <CheckCircle2 className="w-3 h-3 text-sky-600 dark:text-sky-400" /> Stage 2: Forwarded to HR
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded-md border border-sky-200/60 dark:border-sky-800/60" title={`Reporting Manager approved. Now awaiting HR sign-off.`}>
+                        <CheckCircle2 className="w-3 h-3 text-sky-600 dark:text-sky-400" /> Stage 2: Forwarded to HR {req.managerApprovedBy ? `(by ${req.managerApprovedBy})` : ''}
                       </span>
                     ) : req.status === 'approved' ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-800/60">
@@ -379,7 +522,12 @@ export const LeaveView: React.FC = () => {
                   {isHRorAdmin && (
                     <td className="py-3.5 text-right pr-2">
                       {req.status === 'pending_manager' || req.status === 'pending' ? (
-                        activeRole === 'super_admin' ? (
+                        /* Stage 1: Reporting Manager review */
+                        req.employeeId === currentUser.employeeCode || req.employeeName === currentUser.name ? (
+                          <span className="text-[11px] font-medium text-amber-600 italic">
+                            Your Application (In Review)
+                          </span>
+                        ) : isSuperAdmin ? (
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => hrApproveLeave(req.id)}
@@ -406,12 +554,12 @@ export const LeaveView: React.FC = () => {
                               <span>Reject</span>
                             </button>
                           </div>
-                        ) : activeRole === 'department_manager' ? (
+                        ) : (isDirectReport(req) || (isDeptManager && req.department === currentUser.department)) ? (
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => managerApproveLeave(req.id)}
-                              className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
-                              title="Department Manager Approve and forward to HR"
+                              className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-semibold text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+                              title={`Approve direct report's leave and forward to HR for final sign-off`}
                             >
                               <Check className="w-3 h-3" />
                               <span>Forward to HR</span>
@@ -426,17 +574,20 @@ export const LeaveView: React.FC = () => {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-[11px] font-normal text-slate-400 italic">
-                            Awaiting Dept Mgr
+                          /* If HR Manager viewing Stage 1: Must wait for Reporting Manager! */
+                          <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200/60 dark:border-amber-800/60 flex items-center justify-end gap-1">
+                            <Clock className="w-3 h-3 text-amber-600" />
+                            <span>Awaiting Reporting Mgr ({req.reportingManager || req.reporting_manager || 'Supervisor'})</span>
                           </span>
                         )
                       ) : req.status === 'pending_hr' ? (
-                        activeRole === 'hr_manager' || activeRole === 'super_admin' ? (
+                        /* Stage 2: HR Authorization */
+                        isHR || isSuperAdmin ? (
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => hrApproveLeave(req.id)}
                               className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[11px] transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
-                              title="HR Final Approval"
+                              title="HR Final Approval and Balance Deduction"
                             >
                               <Check className="w-3 h-3" />
                               <span>HR Approve</span>
@@ -453,7 +604,7 @@ export const LeaveView: React.FC = () => {
                         ) : (
                           <span className="text-[11px] font-medium text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded-md border border-sky-200/60 dark:border-sky-800/60 flex items-center justify-end gap-1">
                             <Check className="w-3 h-3 text-sky-600 dark:text-sky-400" />
-                            <span>Approved by You (With HR)</span>
+                            <span>Passed by Reporting Mgr (With HR)</span>
                           </span>
                         )
                       ) : req.status === 'approved' ? (

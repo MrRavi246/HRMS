@@ -619,7 +619,10 @@ export const DeptManagerDashboard: React.FC = () => {
               {filteredSquad.map((member) => (
                 <div
                   key={member.id}
-                  onClick={() => viewEmployeeDetail(member.id)}
+                  onClick={() => {
+                    const target = contextEmployees.find((e) => e.id === member.id || e.employee_code === member.employeeCode);
+                    if (target) viewEmployeeDetail(target);
+                  }}
                   className="p-3 rounded-lg bg-slate-50/60 dark:bg-zinc-800/30 border border-slate-100 dark:border-zinc-800/70 hover:bg-slate-100/70 dark:hover:bg-zinc-800/60 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">

@@ -112,7 +112,7 @@ export const UpcomingEventsView: React.FC = () => {
 
   // Unified dynamic celebrations (live backend summary or calculated from current active workforce)
   const celebrations = useMemo(() => {
-    const fallback = generateUpcomingCelebrations();
+    const fallback = generateUpcomingCelebrations(employees);
     return {
       birthdays:
         backendSummary?.birthdays && backendSummary.birthdays.length > 0
@@ -127,7 +127,7 @@ export const UpcomingEventsView: React.FC = () => {
           ? backendSummary.marriageAnniversaries
           : fallback.marriageAnniversaries,
     };
-  }, [backendSummary]);
+  }, [backendSummary, employees]);
 
   // Navigation tab
   const [activeTab, setActiveTab] = useState<
@@ -1039,13 +1039,18 @@ export const UpcomingEventsView: React.FC = () => {
                             {bday.department}
                           </span>
                         </p>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
                           <span className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300">
                             {new Date(bday.eventDate).toLocaleDateString('en-GB', {
                               day: 'numeric',
                               month: 'short',
                             })}
                           </span>
+                          {bday.milestone && (
+                            <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded border border-amber-200/60 dark:border-amber-800/40">
+                              {bday.milestone}
+                            </span>
+                          )}
                           <span
                             className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                               bday.daysLeft === 0
@@ -1132,10 +1137,25 @@ export const UpcomingEventsView: React.FC = () => {
                             {anniv.department}
                           </span>
                         </p>
-                        <div className="flex items-center gap-2 mt-1">
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
                           <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
                             {anniv.milestone}
                           </span>
+                          <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                            ({new Date(anniv.eventDate).toLocaleDateString('en-GB', {
+                              day: 'numeric',
+                              month: 'short',
+                            })})
+                          </span>
+                          {anniv.joiningDate && (
+                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono bg-slate-50 dark:bg-zinc-800/70 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-zinc-700/50">
+                              Joined: {new Date(anniv.joiningDate).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          )}
                           <span
                             className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                               anniv.daysLeft === 0

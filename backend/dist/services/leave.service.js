@@ -27,10 +27,10 @@ export class LeaveService {
             },
         ];
     }
-    static async getRequests(companyId, employeeId, isManager = false) {
+    static async getRequests(companyId, employeeIds) {
         const where = { companyId };
-        if (employeeId && !isManager) {
-            where.employeeId = employeeId;
+        if (employeeIds !== undefined) {
+            where.employeeId = { in: employeeIds };
         }
         const requests = await prisma.leaveRequest.findMany({
             where,
@@ -48,6 +48,10 @@ export class LeaveService {
             avatar: r.employee.user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
             phone: r.employee.phone || r.employee.user?.phone || null,
             department: r.employee.department,
+            reportingManager: r.employee.reportingManagerName || 'Executive Team',
+            reportingManagerId: r.employee.reportingManagerId || null,
+            reporting_manager: r.employee.reportingManagerName || 'Executive Team',
+            reporting_manager_id: r.employee.reportingManagerId || null,
             type: r.type,
             startDate: r.startDate.toISOString().split('T')[0],
             endDate: r.endDate.toISOString().split('T')[0],
@@ -56,8 +60,10 @@ export class LeaveService {
             status: r.status,
             managerApprovalStatus: r.managerApprovalStatus || (r.status === 'approved' ? 'approved' : 'pending'),
             managerApprovedAt: r.managerApprovedAt?.toISOString() || null,
+            managerApprovedById: r.managerApprovedById || null,
             hrApprovalStatus: r.hrApprovalStatus || (r.status === 'approved' ? 'approved' : 'pending'),
             hrApprovedAt: r.hrApprovedAt?.toISOString() || null,
+            hrApprovedById: r.hrApprovedById || null,
             stage: r.status === 'pending_manager' ? 'manager' : r.status === 'pending_hr' ? 'hr' : 'completed',
             appliedOn: r.appliedOn.toISOString().split('T')[0],
             rejectionReason: r.rejectionReason,

@@ -13,6 +13,10 @@ export declare class EmployeeService {
         designation: string;
         branch: string;
         reporting_manager: string;
+        reportingManager: string;
+        reportingManagerName: string;
+        reportingManagerId: string | null;
+        reporting_manager_id: string | null;
         joining_date: string;
         phone: string;
         shift: string;
@@ -85,6 +89,10 @@ export declare class EmployeeService {
         workingSite: string;
         workingSiteId: string | null;
         reporting_manager: string;
+        reportingManager: string;
+        reportingManagerName: string;
+        reportingManagerId: string | null;
+        reporting_manager_id: string | null;
         joining_date: string;
         phone: string;
         shift: string;
@@ -283,6 +291,16 @@ export declare class EmployeeService {
         }[];
     }>;
     static updateEmployee(companyId: string, id: string, data: any, updaterId?: string): Promise<{
+        employee_code: string;
+        name: string;
+        email: string;
+        avatar: string | null;
+        role: string;
+        reporting_manager: string;
+        reportingManager: string;
+        reportingManagerName: string;
+        reportingManagerId: string | null;
+        reporting_manager_id: string | null;
         user: {
             role: {
                 description: string | null;
@@ -308,7 +326,6 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
         };
-    } & {
         shift: string;
         status: string;
         id: string;
@@ -326,8 +343,6 @@ export declare class EmployeeService {
         branch: string;
         workingSite: string;
         workingSiteId: string | null;
-        reportingManagerId: string | null;
-        reportingManagerName: string | null;
         joiningDate: Date;
         shiftId: string | null;
         allowMobilePunch: boolean;

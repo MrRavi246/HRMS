@@ -1626,27 +1626,62 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await employeeService.updateEmployee(employeeId, {
         reportingManager: managerName,
+        reporting_manager: managerName,
+        reportingManagerName: managerName,
         reportingManagerId: managerId,
+        reporting_manager_id: managerId,
       });
       showToast(`Reporting manager updated to '${managerName}'!`);
+
+      // 1. Update employees list in context so all views reflect it immediately
+      setEmployees((prev) =>
+        prev.map((emp) =>
+          emp.id === employeeId || emp.employee_code === employeeId
+            ? {
+                ...emp,
+                reporting_manager: managerName,
+                reportingManager: managerName,
+                reportingManagerName: managerName,
+                reporting_manager_id: managerId,
+                reportingManagerId: managerId,
+              }
+            : emp
+        )
+      );
+
+      // 2. Update selectedEmployee if open
       if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
         setSelectedEmployee((prev: any) =>
           prev
             ? {
                 ...prev,
                 reporting_manager: managerName,
+                reportingManager: managerName,
+                reportingManagerName: managerName,
                 reporting_manager_id: managerId,
                 reportingManagerId: managerId,
               }
             : null
         );
       }
-      if (currentUser && (currentUser.id === employeeId || currentUser.employeeCode === employeeId)) {
-        setCurrentUser((prev) => ({
-          ...prev,
+
+      // 3. Update currentUser & persist in localStorage if editing self
+      if (
+        currentUser &&
+        (currentUser.id === employeeId ||
+          currentUser.employeeCode === employeeId ||
+          currentUser.id === `usr-${employeeId}`)
+      ) {
+        const nextUser = {
+          ...currentUser,
           reportingManager: managerName,
+          reporting_manager: managerName,
+          reportingManagerName: managerName,
           reportingManagerId: managerId,
-        }));
+          reporting_manager_id: managerId,
+        };
+        setCurrentUser(nextUser);
+        localStorage.setItem('hrms_user_data', JSON.stringify(nextUser));
       }
       return res.data;
     } catch (err: any) {
@@ -1850,6 +1885,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
+    const assignedMgr = currentUser.reportingManager || 'Executive Management';
+    const assignedMgrId = currentUser.reportingManagerId;
+
     const newReq: LeaveRequest = {
       ...req,
       id: `lvr-${Date.now()}`,
@@ -1857,6 +1895,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       employeeName: currentUser.name,
       avatar: currentUser.avatar,
       department: currentUser.department,
+      reportingManager: assignedMgr,
+      reporting_manager: assignedMgr,
+      reportingManagerId: assignedMgrId,
       appliedOn: 'Today',
       status: 'pending_manager',
       stage: 'manager',
@@ -1872,7 +1913,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         remaining: Math.max(0, bal.remaining - req.days),
       }))
     );
-    showToast(`Leave application for ${req.days} day(s) submitted! Forwarded to Department Manager for initial approval.`);
+    showToast(`Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`);
 
     leaveService.apply({
       type: req.type,
@@ -1899,8 +1940,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return r;
       })
     );
-    showToast('Department Manager approved! Forwarded to HR for final sign-off.');
-    leaveService.updateStatus(id, 'pending_hr').catch(() => {});
+    showToast('Reporting Manager approved! Forwarded to HR for final sign-off.');
+    leaveService.updateStatus(id, 'pending_hr', undefined, 'manager_approve').catch((err) => {
+      showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
+    });
   };
 
   const hrApproveLeave = (id: string, notes?: string) => {
@@ -1931,25 +1974,24 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         remaining: Math.max(0, bal.remaining - targetDays),
       }))
     );
-    showToast('Leave request approved and authorized by HR!');
-    leaveService.updateStatus(id, 'approved').catch(() => {});
+    showToast('Leave request authorized and finalized by HR!');
+    leaveService.updateStatus(id, 'approved', undefined, 'hr_approve').catch((err) => {
+      showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
+    });
   };
 
   const approveLeaveRequest = (id: string) => {
     const target = leaveRequests.find((r) => r.id === id);
     if (!target) return;
 
-    if (activeRole === 'department_manager') {
+    if (target.status === 'pending_manager' || target.status === 'pending') {
+      // Stage 1: Reporting Manager forwards to HR
       managerApproveLeave(id);
-    } else if (activeRole === 'hr_manager') {
+    } else if (target.status === 'pending_hr') {
+      // Stage 2: HR final authorization
       hrApproveLeave(id);
     } else {
-      // Super Admin: if pending_manager, advance to pending_hr or grant full approval
-      if (target.status === 'pending_manager' || target.status === 'pending') {
-        managerApproveLeave(id);
-      } else {
-        hrApproveLeave(id);
-      }
+      showToast(`Leave request is already ${target.status}`);
     }
   };
 
@@ -1959,13 +2001,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((r) => {
         if (r.id === id) {
           targetDays = r.days;
+          const isManagerStage = r.status === 'pending_manager' || r.status === 'pending';
           return {
             ...r,
             status: 'rejected',
             stage: 'completed',
-            rejectionReason: reason || (activeRole === 'department_manager' ? 'Rejected by Department Manager' : 'Rejected by HR'),
-            managerApprovalStatus: activeRole === 'department_manager' ? 'rejected' : r.managerApprovalStatus,
-            hrApprovalStatus: activeRole !== 'department_manager' ? 'rejected' : r.hrApprovalStatus,
+            rejectionReason: reason || (isManagerStage ? 'Rejected by Reporting Manager' : 'Rejected by HR'),
+            managerApprovalStatus: isManagerStage ? 'rejected' : r.managerApprovalStatus,
+            hrApprovalStatus: !isManagerStage ? 'rejected' : r.hrApprovalStatus,
           };
         }
         return r;
@@ -1980,8 +2023,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         remaining: bal.remaining + targetDays,
       }))
     );
-    showToast('Leave request rejected.');
-    leaveService.updateStatus(id, 'rejected', reason).catch(() => {});
+    showToast(reason ? `Leave declined: "${reason}"` : 'Leave request declined.');
+    leaveService.updateStatus(id, 'rejected', reason, 'reject').catch((err) => {
+      showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
+    });
   };
 
   const openRejectLeaveModal = (leave: LeaveRequest) => {

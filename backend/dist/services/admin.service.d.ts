@@ -26,6 +26,10 @@ export declare class AdminService {
         designation?: string;
         branch?: string;
         reporting_manager?: string;
+        reportingManager?: string;
+        reportingManagerName?: string;
+        reportingManagerId?: string;
+        reporting_manager_id?: string;
         allowMobilePunch?: boolean;
     }, adminUser: {
         id: string;
@@ -95,6 +99,10 @@ export declare class AdminService {
         designation?: string;
         branch?: string;
         reporting_manager?: string;
+        reportingManager?: string;
+        reportingManagerName?: string;
+        reportingManagerId?: string;
+        reporting_manager_id?: string;
         employee_code?: string;
         allowMobilePunch?: boolean;
     }>, adminUser: {

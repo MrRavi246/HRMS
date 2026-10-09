@@ -1,5 +1,6 @@
 import { CompanyEvent, EmployeeAchievement, CelebrationItem } from '../types/hrms';
 import { MASTER_EMPLOYEES } from './masterEmployees';
+import parsedEmployeesData from './parsed_employees.json';
 
 export const INITIAL_COMPANY_EVENTS: CompanyEvent[] = [
   {
@@ -177,115 +178,233 @@ export const INITIAL_ACHIEVEMENTS: EmployeeAchievement[] = [
 ];
 
 /**
- * Computes realistic upcoming celebrations (Birthdays, Work Anniversaries, Marriage Anniversaries)
- * from the workforce roster around the current date.
+import parsedEmployeesData from './parsed_employees.json';
+
+/**
+ * Helper to safely extract { year, month, day } from string or Date
+ * without timezone shift offsets.
  */
-export function generateUpcomingCelebrations(): {
+function parseDateParts(d: string | Date | null | undefined): { year: number; month: number; day: number } | null {
+  if (!d) return null;
+  if (typeof d === 'string') {
+    const trimmed = d.trim();
+    const match = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (match) {
+      return {
+        year: parseInt(match[1], 10),
+        month: parseInt(match[2], 10) - 1, // 0-indexed month
+        day: parseInt(match[3], 10),
+      };
+    }
+  }
+  const dt = new Date(d);
+  if (isNaN(dt.getTime())) return null;
+  const iso = dt.toISOString().slice(0, 10);
+  const [yStr, mStr, dStr] = iso.split('-');
+  return {
+    year: parseInt(yStr, 10),
+    month: parseInt(mStr, 10) - 1,
+    day: parseInt(dStr, 10),
+  };
+}
+
+/**
+ * Computes authentic upcoming celebrations (Birthdays, Work Anniversaries, Marriage Anniversaries)
+ * from genuine employee roster records according to actual joining dates and birth dates.
+ */
+export function generateUpcomingCelebrations(customEmployees?: any[]): {
   birthdays: CelebrationItem[];
   workAnniversaries: CelebrationItem[];
   marriageAnniversaries: CelebrationItem[];
 } {
   const today = new Date();
   const currentYear = today.getFullYear();
+  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
 
-  // Curated list of upcoming birthdays mapped across real staff
-  const birthdaySeeds = [
-    { empIdx: 1, birthMonth: today.getMonth(), birthDay: (today.getDate() + 1) % 28 || 1, age: 29 }, // Tomorrow!
-    { empIdx: 2, birthMonth: today.getMonth(), birthDay: (today.getDate() + 4) % 28 || 4, age: 34 },
-    { empIdx: 3, birthMonth: today.getMonth(), birthDay: (today.getDate() + 7) % 28 || 7, age: 27 },
-    { empIdx: 4, birthMonth: (today.getMonth() + 1) % 12, birthDay: 3, age: 31 },
-    { empIdx: 5, birthMonth: (today.getMonth() + 1) % 12, birthDay: 12, age: 38 },
-    { empIdx: 6, birthMonth: (today.getMonth() + 1) % 12, birthDay: 19, age: 26 },
-  ];
+  function getNextAnnualDate(originalDate: string | Date | null | undefined): {
+    dateStr: string;
+    daysLeft: number;
+    yearsDiff: number;
+    origYear: number;
+  } | null {
+    const parts = parseDateParts(originalDate);
+    if (!parts) return null;
 
-  // Curated work anniversaries
-  const workSeeds = [
-    { empIdx: 2, years: 3, dayOffset: 2 },
-    { empIdx: 0, years: 5, dayOffset: 5 },
-    { empIdx: 3, years: 2, dayOffset: 9 },
-    { empIdx: 7, years: 4, dayOffset: 14 },
-    { empIdx: 8, years: 1, dayOffset: 21 },
-  ];
+    let target = new Date(currentYear, parts.month, parts.day);
+    if (target.getTime() < todayMidnight) {
+      target = new Date(currentYear + 1, parts.month, parts.day);
+    }
 
-  // Curated marriage anniversaries
-  const marriageSeeds = [
-    { empIdx: 0, years: 12, dayOffset: 3 },
-    { empIdx: 1, years: 4, dayOffset: 6 },
-    { empIdx: 2, years: 7, dayOffset: 11 },
-    { empIdx: 4, years: 2, dayOffset: 18 },
-  ];
+    const diffMs = target.getTime() - todayMidnight;
+    const daysLeft = Math.round(diffMs / (1000 * 60 * 60 * 24));
+    const yearsDiff = target.getFullYear() - parts.year;
 
-  const birthdays: CelebrationItem[] = birthdaySeeds.map((seed, idx) => {
-    const emp = MASTER_EMPLOYEES[seed.empIdx % MASTER_EMPLOYEES.length];
-    const bDate = new Date(currentYear, seed.birthMonth, seed.birthDay);
-    if (bDate < today) bDate.setFullYear(currentYear + 1);
-    const diff = Math.ceil((bDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const y = target.getFullYear();
+    const m = String(target.getMonth() + 1).padStart(2, '0');
+    const d = String(target.getDate()).padStart(2, '0');
 
     return {
-      id: `bday-${emp.employee_code}-${idx}`,
-      type: 'birthday' as const,
-      employeeId: emp.id,
-      employeeCode: emp.employee_code,
-      name: emp.name,
-      avatar: emp.avatar,
-      department: emp.department,
-      designation: emp.designation,
-      branch: emp.branch,
-      eventDate: bDate.toISOString().split('T')[0],
-      daysLeft: diff,
-      milestone: `Turning ${seed.age} Years`,
-      ageTurned: seed.age,
-      wished: false,
+      dateStr: `${y}-${m}-${d}`,
+      daysLeft,
+      yearsDiff,
+      origYear: parts.year,
     };
-  }).sort((a, b) => a.daysLeft - b.daysLeft);
+  }
 
-  const workAnniversaries: CelebrationItem[] = workSeeds.map((seed, idx) => {
-    const emp = MASTER_EMPLOYEES[seed.empIdx % MASTER_EMPLOYEES.length];
-    const targetDate = new Date(today);
-    targetDate.setDate(today.getDate() + seed.dayOffset);
+  // Build employee lookup maps for fast enrichment
+  const avatarMap = new Map<string, string>();
+  MASTER_EMPLOYEES.forEach((m) => {
+    if (m.employee_code && m.avatar) avatarMap.set(String(m.employee_code), m.avatar);
+    if (m.name && m.avatar) avatarMap.set(m.name.toLowerCase().trim(), m.avatar);
+  });
 
-    return {
-      id: `work-anniv-${emp.employee_code}-${idx}`,
-      type: 'work_anniversary' as const,
-      employeeId: emp.id,
-      employeeCode: emp.employee_code,
-      name: emp.name,
-      avatar: emp.avatar,
-      department: emp.department,
-      designation: emp.designation,
-      branch: emp.branch,
-      eventDate: targetDate.toISOString().split('T')[0],
-      daysLeft: seed.dayOffset,
-      milestone: `${seed.years} Year${seed.years > 1 ? 's' : ''} at CMK Electro Power`,
-      yearsCompleted: seed.years,
-      joiningDate: emp.joining_date || `${currentYear - seed.years}-01-15`,
-      wished: false,
-    };
-  }).sort((a, b) => a.daysLeft - b.daysLeft);
+  // Base list of genuine staff
+  const parsedMap = new Map<string, any>();
+  if (Array.isArray(parsedEmployeesData)) {
+    parsedEmployeesData.forEach((p: any) => {
+      if (p.code) parsedMap.set(String(p.code), p);
+      if (p.name) parsedMap.set(p.name.toLowerCase().trim(), p);
+    });
+  }
 
-  const marriageAnniversaries: CelebrationItem[] = marriageSeeds.map((seed, idx) => {
-    const emp = MASTER_EMPLOYEES[seed.empIdx % MASTER_EMPLOYEES.length];
-    const targetDate = new Date(today);
-    targetDate.setDate(today.getDate() + seed.dayOffset);
+  // Combine custom employees if provided, or default to parsed roster
+  const employeeSourceList: any[] = [];
+  const seenCodes = new Set<string>();
 
-    return {
-      id: `marriage-anniv-${emp.employee_code}-${idx}`,
-      type: 'marriage_anniversary' as const,
-      employeeId: emp.id,
-      employeeCode: emp.employee_code,
-      name: emp.name,
-      avatar: emp.avatar,
-      department: emp.department,
-      designation: emp.designation,
-      branch: emp.branch,
-      eventDate: targetDate.toISOString().split('T')[0],
-      daysLeft: seed.dayOffset,
-      milestone: `${seed.years}th Wedding Anniversary`,
-      yearsCompleted: seed.years,
-      anniversaryDate: `${currentYear - seed.years}-${String(targetDate.getMonth() + 1).padStart(2, '0')}-${String(targetDate.getDate()).padStart(2, '0')}`,
-      wished: false,
-    };
-  }).sort((a, b) => a.daysLeft - b.daysLeft);
+  // If custom employees provided from context
+  if (Array.isArray(customEmployees) && customEmployees.length > 0) {
+    customEmployees.forEach((emp) => {
+      const code = String(emp.employee_code || emp.employeeCode || emp.code || '');
+      if (code && !seenCodes.has(code)) {
+        seenCodes.add(code);
+        const masterFallback = parsedMap.get(code) || parsedMap.get((emp.name || '').toLowerCase().trim());
+        employeeSourceList.push({
+          id: emp.id || `emp-cmk-${code}`,
+          code,
+          name: emp.name,
+          avatar: emp.avatar || avatarMap.get(code) || masterFallback?.avatar,
+          department: emp.department || masterFallback?.department || 'GENERAL',
+          designation: emp.designation || masterFallback?.designation || 'Staff',
+          branch: emp.branch || masterFallback?.branch || 'Head Office',
+          joiningDate: emp.joining_date || emp.joiningDate || masterFallback?.joiningDate,
+          birthDate: emp.birthDate || emp.dateOfBirth || masterFallback?.birthDate,
+          maritalStatus: emp.maritalStatus || masterFallback?.maritalStatus,
+          marriageAnniversaryDate: emp.marriageAnniversaryDate || masterFallback?.marriageAnniversaryDate,
+          gender: emp.gender || masterFallback?.gender,
+        });
+      }
+    });
+  }
+
+  // Add any from parsed roster not yet present
+  if (Array.isArray(parsedEmployeesData)) {
+    parsedEmployeesData.forEach((p: any) => {
+      const code = String(p.code || '');
+      if (code && !seenCodes.has(code)) {
+        seenCodes.add(code);
+        employeeSourceList.push({
+          id: `emp-cmk-${code}`,
+          code,
+          name: p.name,
+          avatar: avatarMap.get(code) || (p.gender === 'Female' ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80' : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'),
+          department: p.department || 'GENERAL',
+          designation: p.designation || 'Staff',
+          branch: p.branch || 'Head Office',
+          joiningDate: p.joiningDate,
+          birthDate: p.birthDate,
+          maritalStatus: p.maritalStatus,
+          marriageAnniversaryDate: p.marriageAnniversaryDate,
+          gender: p.gender,
+        });
+      }
+    });
+  }
+
+  const birthdays: CelebrationItem[] = [];
+  const workAnniversaries: CelebrationItem[] = [];
+  const marriageAnniversaries: CelebrationItem[] = [];
+
+  employeeSourceList.forEach((emp) => {
+    const avatar = emp.avatar || (emp.gender === 'Female' ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80' : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80');
+
+    // 1. Birthday
+    if (emp.birthDate) {
+      const occ = getNextAnnualDate(emp.birthDate);
+      if (occ) {
+        birthdays.push({
+          id: `bday-${emp.code}-${occ.dateStr}`,
+          type: 'birthday',
+          employeeId: emp.id,
+          employeeCode: emp.code,
+          name: emp.name,
+          avatar,
+          department: emp.department,
+          designation: emp.designation,
+          branch: emp.branch,
+          eventDate: occ.dateStr,
+          daysLeft: occ.daysLeft,
+          milestone: occ.yearsDiff > 0 ? `Turns ${occ.yearsDiff}` : 'Birthday',
+          ageTurned: occ.yearsDiff > 0 ? occ.yearsDiff : undefined,
+          wished: false,
+        });
+      }
+    }
+
+    // 2. Work / Joining Anniversary
+    if (emp.joiningDate) {
+      const occ = getNextAnnualDate(emp.joiningDate);
+      if (occ) {
+        const yearsCompleted = occ.yearsDiff > 0 ? occ.yearsDiff : 1;
+        const jDateStr = typeof emp.joiningDate === 'string' ? emp.joiningDate.slice(0, 10) : new Date(emp.joiningDate).toISOString().slice(0, 10);
+        workAnniversaries.push({
+          id: `work-anniv-${emp.code}-${occ.dateStr}`,
+          type: 'work_anniversary',
+          employeeId: emp.id,
+          employeeCode: emp.code,
+          name: emp.name,
+          avatar,
+          department: emp.department,
+          designation: emp.designation,
+          branch: emp.branch,
+          eventDate: occ.dateStr,
+          daysLeft: occ.daysLeft,
+          joiningDate: jDateStr,
+          yearsCompleted,
+          milestone: `${yearsCompleted} Year${yearsCompleted > 1 ? 's' : ''} at CMK Electro Power`,
+          wished: false,
+        });
+      }
+    }
+
+    // 3. Marriage Anniversary
+    if (emp.marriageAnniversaryDate) {
+      const occ = getNextAnnualDate(emp.marriageAnniversaryDate);
+      if (occ) {
+        marriageAnniversaries.push({
+          id: `marriage-anniv-${emp.code}-${occ.dateStr}`,
+          type: 'marriage_anniversary',
+          employeeId: emp.id,
+          employeeCode: emp.code,
+          name: emp.name,
+          avatar,
+          department: emp.department,
+          designation: emp.designation,
+          branch: emp.branch,
+          eventDate: occ.dateStr,
+          daysLeft: occ.daysLeft,
+          milestone: occ.yearsDiff > 0 ? `${occ.yearsDiff}th Wedding Anniversary` : 'Marriage Anniversary',
+          yearsCompleted: occ.yearsDiff > 0 ? occ.yearsDiff : undefined,
+          anniversaryDate: typeof emp.marriageAnniversaryDate === 'string' ? emp.marriageAnniversaryDate.slice(0, 10) : new Date(emp.marriageAnniversaryDate).toISOString().slice(0, 10),
+          wished: false,
+        });
+      }
+    }
+  });
+
+  // Sort chronologically by days left ascending
+  birthdays.sort((a, b) => a.daysLeft - b.daysLeft);
+  workAnniversaries.sort((a, b) => a.daysLeft - b.daysLeft);
+  marriageAnniversaries.sort((a, b) => a.daysLeft - b.daysLeft);
 
   return { birthdays, workAnniversaries, marriageAnniversaries };
 }

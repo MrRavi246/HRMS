@@ -22,6 +22,10 @@ export declare class AuthService {
             designation: string;
             branch: string;
             reportingManager: string;
+            reporting_manager: string;
+            reportingManagerName: string;
+            reportingManagerId: string | null;
+            reporting_manager_id: string | null;
             joiningDate: string;
             shift: string;
             allowMobilePunch: boolean;
@@ -43,6 +47,10 @@ export declare class AuthService {
         designation: string;
         branch: string;
         reportingManager: string;
+        reporting_manager: string;
+        reportingManagerName: string;
+        reportingManagerId: string | null;
+        reporting_manager_id: string | null;
         joiningDate: string;
         shift: string;
         allowMobilePunch: boolean;
@@ -67,6 +75,10 @@ export declare class AuthService {
         designation: string;
         branch: string;
         reportingManager: string;
+        reporting_manager: string;
+        reportingManagerName: string;
+        reportingManagerId: string | null;
+        reporting_manager_id: string | null;
         joiningDate: string;
         shift: string;
         allowMobilePunch: boolean;

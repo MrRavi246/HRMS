@@ -123,7 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Actionable badge computation (pending counts capped at 99+)
   const pendingHrLeavesCount = useMemo(() => {
     const count = (leaveRequests || []).filter(
-      (r) => r.status === 'pending_hr' || r.status === 'pending'
+      (r) => r.status === 'pending_hr' || (r.status === 'pending' && r.managerApprovalStatus === 'approved')
     ).length;
     return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
   }, [leaveRequests]);
@@ -143,6 +143,52 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }).length;
     return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
   }, [leaveRequests, squadEmployees, currentUser]);
+
+  const pendingDirectReportsLeavesCount = useMemo(() => {
+    const myName = (currentUser.name || '').toLowerCase().trim();
+    const myCode = currentUser.employeeCode;
+    const myId = currentUser.id?.replace('usr-', '');
+
+    const count = (leaveRequests || []).filter((l) => {
+      const isPending = l.status === 'pending_manager' || (l.status === 'pending' && l.managerApprovalStatus !== 'approved');
+      if (!isPending) return false;
+
+      // Exclude employee's own requests
+      const empName = (l.employeeName || '').toLowerCase();
+      const empId = (l.employeeId || '').toLowerCase();
+      if (empName === myName || (myCode && empId === myCode.toLowerCase()) || (myId && empId === myId.toLowerCase())) {
+        return false;
+      }
+
+      if (l.reportingManagerId && (l.reportingManagerId === myId || l.reportingManagerId === myCode)) return true;
+      if (
+        l.reportingManager &&
+        (l.reportingManager.toLowerCase().trim() === myName ||
+          l.reportingManager.toLowerCase().includes(myName) ||
+          myName.includes(l.reportingManager.toLowerCase().trim()))
+      ) return true;
+      if (
+        (l as any).reporting_manager &&
+        ((l as any).reporting_manager.toLowerCase().trim() === myName ||
+          (l as any).reporting_manager.toLowerCase().includes(myName) ||
+          myName.includes((l as any).reporting_manager.toLowerCase().trim()))
+      ) return true;
+
+      const emp = (employees || []).find(
+        (e) => e.employee_code === l.employeeId || e.id === l.employeeId || e.name === l.employeeName
+      );
+      if (emp) {
+        const empMgr = (emp.reporting_manager || emp.reportingManager || (emp as any).reportingManagerName || '').toLowerCase().trim();
+        const empMgrId = emp.reportingManagerId || (emp as any).reporting_manager_id;
+        if (empMgrId && (empMgrId === myId || empMgrId === myCode)) return true;
+        if (empMgr && (empMgr === myName || empMgr.includes(myName) || myName.includes(empMgr))) return true;
+      }
+
+      return false;
+    }).length;
+
+    return count > 0 ? (count > 99 ? '99+' : `${count}`) : undefined;
+  }, [leaveRequests, currentUser, employees]);
 
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const pendingDARCount = useMemo(() => {
@@ -177,11 +223,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const getItemBadge = useCallback((item: MenuItemConfig): string | undefined => {
     if (item.badgeType === 'dar') return pendingDARCount;
     if (item.badgeType === 'leaves') {
-      return activeRole === 'department_manager' ? pendingSquadLeavesCount : pendingHrLeavesCount;
+      if (activeRole === 'super_admin' || activeRole === 'hr_manager') {
+        return pendingHrLeavesCount;
+      }
+      if (activeRole === 'department_manager') {
+        return pendingSquadLeavesCount;
+      }
+      return pendingDirectReportsLeavesCount;
     }
     if (item.badgeType === 'events') return upcomingEventsBadge;
     return undefined;
-  }, [pendingDARCount, pendingSquadLeavesCount, pendingHrLeavesCount, activeRole, upcomingEventsBadge]);
+  }, [pendingDARCount, pendingSquadLeavesCount, pendingHrLeavesCount, pendingDirectReportsLeavesCount, activeRole, upcomingEventsBadge]);
 
   // Filter groups & items by activeRole (RBAC)
   const visibleGroups = useMemo(() => {

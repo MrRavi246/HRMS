@@ -43,6 +43,10 @@ export class AdminService {
       designation?: string;
       branch?: string;
       reporting_manager?: string;
+      reportingManager?: string;
+      reportingManagerName?: string;
+      reportingManagerId?: string;
+      reporting_manager_id?: string;
       allowMobilePunch?: boolean;
     },
     adminUser: { id: string; email: string },
@@ -85,7 +89,8 @@ export class AdminService {
           department: payload.department || 'Engineering & Architecture',
           designation: payload.designation || (role ? role.displayName : 'Employee'),
           branch: payload.branch || 'Bengaluru Tech Park (HQ)',
-          reportingManagerName: payload.reporting_manager || 'Rohan Mehra',
+          reportingManagerName: payload.reporting_manager || payload.reportingManager || payload.reportingManagerName || 'Rohan Mehra',
+          reportingManagerId: payload.reportingManagerId || payload.reporting_manager_id || undefined,
           phone: payload.phone || '+91 98765 43210',
           shift: 'General Shift (09:30 AM - 06:30 PM)',
           status: 'active',
@@ -127,6 +132,10 @@ export class AdminService {
       designation?: string;
       branch?: string;
       reporting_manager?: string;
+      reportingManager?: string;
+      reportingManagerName?: string;
+      reportingManagerId?: string;
+      reporting_manager_id?: string;
       employee_code?: string;
       allowMobilePunch?: boolean;
     }>,
@@ -180,7 +189,8 @@ export class AdminService {
               department: emp.department || 'Engineering & Architecture',
               designation: emp.designation || (role ? role.displayName : 'Staff Specialist'),
               branch: emp.branch || 'Bengaluru Tech Park (HQ)',
-              reportingManagerName: emp.reporting_manager || 'Ghanshyambhai Chovatiya',
+              reportingManagerName: emp.reporting_manager || emp.reportingManager || emp.reportingManagerName || 'Ghanshyambhai Chovatiya',
+              reportingManagerId: emp.reportingManagerId || emp.reporting_manager_id || undefined,
               phone: emp.phone || '+91 98765 43210',
               shift: 'General Shift (09:30 AM - 06:30 PM)',
               status: 'active',

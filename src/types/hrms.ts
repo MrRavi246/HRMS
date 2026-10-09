@@ -116,6 +116,10 @@ export interface LeaveRequest {
   avatar: string;
   phone?: string | null;
   department: string;
+  reportingManager?: string;
+  reportingManagerId?: string | null;
+  reporting_manager?: string;
+  reporting_manager_id?: string | null;
   type: string;
   startDate: string;
   endDate: string;

@@ -471,9 +471,9 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
                 Scheduled
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 truncate" title={nextEvent ? `${nextEvent.title} (${nextEvent.date || 'TBD'})` : 'No upcoming events'}>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 truncate" title={nextEvent ? `${nextEvent.title} (${nextEvent.eventDate || 'TBD'})` : 'No upcoming events'}>
               {nextEvent ? (
-                <>Next: <strong className="text-slate-700 dark:text-zinc-300 font-medium">{nextEvent.title}</strong> • {nextEvent.date || 'Soon'}</>
+                <>Next: <strong className="text-slate-700 dark:text-zinc-300 font-medium">{nextEvent.title}</strong> • {nextEvent.eventDate || 'Soon'}</>
               ) : (
                 'All scheduled company events up to date'
               )}

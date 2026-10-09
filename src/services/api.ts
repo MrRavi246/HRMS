@@ -481,9 +481,10 @@ export const leaveService = {
   async updateStatus(
     id: string,
     status: 'approved' | 'rejected' | 'pending_hr' | 'pending_manager' | 'pending',
-    rejectionReason?: string
+    rejectionReason?: string,
+    action?: 'manager_approve' | 'hr_approve' | 'reject' | 'approved'
   ): Promise<ApiResponse<any>> {
-    const response = await api.patch<ApiResponse<any>>(`/leaves/requests/${id}/status`, { status, rejectionReason });
+    const response = await api.patch<ApiResponse<any>>(`/leaves/requests/${id}/status`, { status, rejectionReason, action });
     return response.data;
   },
 };

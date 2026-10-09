@@ -42,6 +42,10 @@ export class EmployeeService {
             designation: emp.designation,
             branch: emp.branch,
             reporting_manager: emp.reportingManagerName || 'Executive Team',
+            reportingManager: emp.reportingManagerName || 'Executive Team',
+            reportingManagerName: emp.reportingManagerName || 'Executive Team',
+            reportingManagerId: emp.reportingManagerId || null,
+            reporting_manager_id: emp.reportingManagerId || null,
             joining_date: emp.joiningDate.toISOString().split('T')[0],
             phone: emp.phone || emp.user.phone || '+91 98765 43210',
             shift: emp.shift,
@@ -93,6 +97,10 @@ export class EmployeeService {
             workingSite: emp.workingSite || 'Office',
             workingSiteId: emp.workingSiteId,
             reporting_manager: emp.reportingManagerName || 'Executive Team',
+            reportingManager: emp.reportingManagerName || 'Executive Team',
+            reportingManagerName: emp.reportingManagerName || 'Executive Team',
+            reportingManagerId: emp.reportingManagerId || null,
+            reporting_manager_id: emp.reportingManagerId || null,
             joining_date: emp.joiningDate.toISOString().split('T')[0],
             phone: emp.phone || emp.user.phone || '+91 98765 43210',
             shift: emp.shift,
@@ -143,7 +151,44 @@ export class EmployeeService {
                 },
             });
         }
-        const newManager = data.reporting_manager || data.reportingManagerName;
+        // Parse manager name from all accepted frontend property variations
+        const newManager = data.reportingManager !== undefined
+            ? data.reportingManager
+            : data.reporting_manager !== undefined
+                ? data.reporting_manager
+                : data.reportingManagerName !== undefined
+                    ? data.reportingManagerName
+                    : undefined;
+        let newManagerId = data.reportingManagerId !== undefined
+            ? data.reportingManagerId
+            : data.reporting_manager_id !== undefined
+                ? data.reporting_manager_id
+                : undefined;
+        let resolvedManagerName = newManager;
+        // Cross-resolve manager name and ID if one is supplied but the other is missing
+        if (newManagerId && !resolvedManagerName) {
+            const mgrEmp = await prisma.employee.findFirst({
+                where: {
+                    companyId,
+                    OR: [{ id: newManagerId }, { employeeCode: newManagerId }],
+                },
+                include: { user: true },
+            });
+            if (mgrEmp?.user?.name) {
+                resolvedManagerName = mgrEmp.user.name;
+            }
+        }
+        else if (resolvedManagerName && !newManagerId) {
+            const mgrEmp = await prisma.employee.findFirst({
+                where: {
+                    companyId,
+                    user: { name: resolvedManagerName },
+                },
+            });
+            if (mgrEmp) {
+                newManagerId = mgrEmp.id;
+            }
+        }
         const updated = await prisma.employee.update({
             where: { id: emp.id },
             data: {
@@ -154,8 +199,8 @@ export class EmployeeService {
                 shiftId: data.shiftId || undefined,
                 status: data.status || undefined,
                 allowMobilePunch: data.allowMobilePunch !== undefined ? Boolean(data.allowMobilePunch) : undefined,
-                reportingManagerName: newManager || undefined,
-                reportingManagerId: data.reportingManagerId || undefined,
+                reportingManagerName: resolvedManagerName !== undefined ? resolvedManagerName : undefined,
+                reportingManagerId: newManagerId !== undefined ? newManagerId : undefined,
                 workingSite: data.workingSite || undefined,
                 workingSiteId: data.workingSiteId || undefined,
                 panNumber: data.panNumber !== undefined ? data.panNumber : undefined,
@@ -191,8 +236,8 @@ export class EmployeeService {
         if (data.status && data.status !== emp.status) {
             changes.status = { from: emp.status, to: data.status };
         }
-        if (newManager && newManager !== emp.reportingManagerName) {
-            changes.reportingManager = { from: emp.reportingManagerName || 'None', to: newManager };
+        if (resolvedManagerName && resolvedManagerName !== emp.reportingManagerName) {
+            changes.reportingManager = { from: emp.reportingManagerName || 'None', to: resolvedManagerName };
         }
         if (data.shift && data.shift !== emp.shift) {
             changes.shift = { from: emp.shift, to: data.shift };
@@ -215,7 +260,19 @@ export class EmployeeService {
                 },
             });
         }
-        return updated;
+        return {
+            ...updated,
+            employee_code: updated.employeeCode,
+            name: updated.user.name,
+            email: updated.user.email,
+            avatar: updated.user.avatar,
+            role: updated.user.role.name,
+            reporting_manager: updated.reportingManagerName || 'Executive Team',
+            reportingManager: updated.reportingManagerName || 'Executive Team',
+            reportingManagerName: updated.reportingManagerName || 'Executive Team',
+            reportingManagerId: updated.reportingManagerId || null,
+            reporting_manager_id: updated.reportingManagerId || null,
+        };
     }
     static async deleteEmployee(companyId, id, updaterId) {
         const emp = await prisma.employee.findFirst({

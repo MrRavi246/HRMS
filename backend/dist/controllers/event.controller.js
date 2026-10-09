@@ -2,7 +2,7 @@ import { EventService } from '../services/event.service.js';
 export class EventController {
     static async getEvents(req, res) {
         try {
-            const companyId = req.user?.companyId || 'company-1';
+            const companyId = req.user?.companyId || 'comp-cmk-01';
             const { eventType, status, search } = req.query;
             const events = await EventService.getEvents(companyId, {
                 eventType: eventType,
@@ -21,7 +21,7 @@ export class EventController {
     }
     static async createEvent(req, res) {
         try {
-            const companyId = req.user?.companyId || 'company-1';
+            const companyId = req.user?.companyId || 'comp-cmk-01';
             const createdById = req.user?.id;
             const createdByName = req.user?.name || 'HR Administrator';
             const event = await EventService.createEvent(companyId, {
@@ -86,7 +86,7 @@ export class EventController {
     }
     static async getAchievements(req, res) {
         try {
-            const companyId = req.user?.companyId || 'company-1';
+            const companyId = req.user?.companyId || 'comp-cmk-01';
             const { employeeId, category } = req.query;
             const achievements = await EventService.getAchievements(companyId, {
                 employeeId: employeeId,
@@ -104,7 +104,7 @@ export class EventController {
     }
     static async createAchievement(req, res) {
         try {
-            const companyId = req.user?.companyId || 'company-1';
+            const companyId = req.user?.companyId || 'comp-cmk-01';
             const awardedBy = req.user?.name || 'Executive Committee';
             const achievement = await EventService.createAchievement(companyId, {
                 ...req.body,
@@ -123,7 +123,7 @@ export class EventController {
     }
     static async getCelebrationsSummary(req, res) {
         try {
-            const companyId = req.user?.companyId || 'company-1';
+            const companyId = req.user?.companyId || 'comp-cmk-01';
             const summary = await EventService.getCelebrationsSummary(companyId);
             res.json({
                 success: true,

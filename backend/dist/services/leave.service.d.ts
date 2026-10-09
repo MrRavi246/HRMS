@@ -14,13 +14,17 @@ export declare class LeaveService {
         remaining: number;
         rolloverNotice: string;
     }[]>;
-    static getRequests(companyId: string, employeeId?: string, isManager?: boolean): Promise<{
+    static getRequests(companyId: string, employeeIds?: string[]): Promise<{
         id: string;
         employeeId: string;
         employeeName: string;
         avatar: string;
         phone: string | null;
         department: string;
+        reportingManager: string;
+        reportingManagerId: string | null;
+        reporting_manager: string;
+        reporting_manager_id: string | null;
         type: string;
         startDate: string;
         endDate: string;
@@ -29,8 +33,10 @@ export declare class LeaveService {
         status: string;
         managerApprovalStatus: string;
         managerApprovedAt: string | null;
+        managerApprovedById: string | null;
         hrApprovalStatus: string;
         hrApprovedAt: string | null;
+        hrApprovedById: string | null;
         stage: string;
         appliedOn: string;
         rejectionReason: string | null;

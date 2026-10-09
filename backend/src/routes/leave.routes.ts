@@ -14,7 +14,6 @@ router.get('/requests', LeaveController.getRequests);
 router.post('/apply', validate(applyLeaveSchema), LeaveController.apply);
 router.patch(
   '/requests/:id/status',
-  authorize(['super_admin', 'hr_manager', 'department_manager']),
   validate(updateLeaveStatusSchema),
   LeaveController.updateStatus
 );

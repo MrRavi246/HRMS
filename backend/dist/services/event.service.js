@@ -147,10 +147,21 @@ export class EventService {
         const today = new Date();
         const currentYear = today.getFullYear();
         const currentMonth = today.getMonth(); // 0-indexed
+        // Resolve valid companyId fallback (default to CMK Enterprise HQ if unset or placeholder)
+        let targetCompanyId = companyId;
+        if (!targetCompanyId || targetCompanyId === 'company-1') {
+            const defaultCompany = await prisma.company.findFirst({
+                where: {
+                    OR: [{ id: 'comp-cmk-01' }, { slug: 'cmk-enterprise' }, { status: 'active' }],
+                },
+                select: { id: true },
+            });
+            targetCompanyId = defaultCompany?.id || 'comp-cmk-01';
+        }
         // 1. Fetch upcoming company events
         const upcomingEvents = await prisma.companyEvent.findMany({
             where: {
-                companyId,
+                companyId: targetCompanyId,
                 eventDate: {
                     gte: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
                 },
@@ -159,9 +170,9 @@ export class EventService {
             take: 20,
         });
         // 2. Fetch all active employees with their master dossiers
-        const employees = await prisma.employee.findMany({
+        let employees = await prisma.employee.findMany({
             where: {
-                companyId,
+                companyId: targetCompanyId,
                 status: 'active',
             },
             select: {
@@ -180,31 +191,78 @@ export class EventService {
                 master: {
                     select: {
                         dateOfBirth: true,
-                        // marriageAnniversaryDate: true, // Column not yet in production DB
                         maritalStatus: true,
                     },
                 },
             },
         });
+        // If company had no employees, search across all active workforce as backup
+        if (employees.length === 0) {
+            employees = await prisma.employee.findMany({
+                where: { status: 'active' },
+                select: {
+                    id: true,
+                    employeeCode: true,
+                    department: true,
+                    designation: true,
+                    branch: true,
+                    joiningDate: true,
+                    user: {
+                        select: {
+                            name: true,
+                            avatar: true,
+                        },
+                    },
+                    master: {
+                        select: {
+                            dateOfBirth: true,
+                            maritalStatus: true,
+                        },
+                    },
+                },
+            });
+        }
+        // Helper: timezone-safe component parsing (YYYY-MM-DD)
+        const parseDateParts = (raw) => {
+            if (!raw)
+                return null;
+            if (raw instanceof Date) {
+                if (isNaN(raw.getTime()))
+                    return null;
+                const iso = raw.toISOString().split('T')[0];
+                const [y, m, d] = iso.split('-').map(Number);
+                return { year: y, month: m - 1, day: d };
+            }
+            const str = String(raw).trim();
+            const match = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (match) {
+                return {
+                    year: parseInt(match[1], 10),
+                    month: parseInt(match[2], 10) - 1,
+                    day: parseInt(match[3], 10),
+                };
+            }
+            const dObj = new Date(str);
+            if (isNaN(dObj.getTime()))
+                return null;
+            return { year: dObj.getFullYear(), month: dObj.getMonth(), day: dObj.getDate() };
+        };
         // Helper: calculate days until next recurring annual date
-        const getNextOccurrence = (originalDate) => {
-            if (!originalDate)
+        const getNextOccurrence = (rawDate) => {
+            const parts = parseDateParts(rawDate);
+            if (!parts)
                 return null;
-            const orig = new Date(originalDate);
-            if (isNaN(orig.getTime()))
-                return null;
-            const birthMonth = orig.getMonth();
-            const birthDay = orig.getDate();
-            // Check current year occurrence
+            const birthMonth = parts.month;
+            const birthDay = parts.day;
             let nextDate = new Date(currentYear, birthMonth, birthDay);
-            // If already passed this year (earlier than today), check next year
             const todayZero = new Date(currentYear, today.getMonth(), today.getDate());
-            if (nextDate < todayZero) {
+            // If earlier than today, check next year
+            if (nextDate.getTime() < todayZero.getTime()) {
                 nextDate = new Date(currentYear + 1, birthMonth, birthDay);
             }
             const diffTime = nextDate.getTime() - todayZero.getTime();
-            const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            const milestoneYear = nextDate.getFullYear() - orig.getFullYear();
+            const daysLeft = Math.max(0, Math.round(diffTime / (1000 * 60 * 60 * 24)));
+            const milestoneYear = nextDate.getFullYear() - parts.year;
             const y = nextDate.getFullYear();
             const m = String(nextDate.getMonth() + 1).padStart(2, '0');
             const d = String(nextDate.getDate()).padStart(2, '0');
@@ -220,12 +278,15 @@ export class EventService {
         employees.forEach((emp) => {
             const empName = emp.user?.name || 'Staff Member';
             const avatar = emp.user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+            const code = emp.employeeCode || emp.id;
             // 1. Birthday
             const dob = emp.master?.dateOfBirth;
             if (dob) {
                 const occ = getNextOccurrence(dob);
                 if (occ && occ.daysLeft <= 90) { // within 90 days
                     upcomingBirthdays.push({
+                        id: `bday-${code}-${occ.dateStr}`,
+                        type: 'birthday',
                         employeeId: emp.id,
                         employeeCode: emp.employeeCode,
                         name: empName,
@@ -236,6 +297,8 @@ export class EventService {
                         eventDate: occ.dateStr,
                         daysLeft: occ.daysLeft,
                         milestone: occ.milestoneYear ? `Turns ${occ.milestoneYear}` : 'Birthday',
+                        ageTurned: occ.milestoneYear,
+                        wished: false,
                     });
                 }
             }
@@ -244,7 +307,10 @@ export class EventService {
             if (jDate) {
                 const occ = getNextOccurrence(jDate);
                 if (occ && occ.daysLeft <= 90) {
+                    const jDateStr = jDate instanceof Date ? jDate.toISOString().split('T')[0] : String(jDate).split('T')[0];
                     upcomingWorkAnniversaries.push({
+                        id: `work-${code}-${occ.dateStr}`,
+                        type: 'work_anniversary',
                         employeeId: emp.id,
                         employeeCode: emp.employeeCode,
                         name: empName,
@@ -254,18 +320,21 @@ export class EventService {
                         branch: emp.branch,
                         eventDate: occ.dateStr,
                         daysLeft: occ.daysLeft,
-                        joiningDate: jDate.toISOString().split('T')[0],
+                        joiningDate: jDateStr,
                         yearsCompleted: occ.milestoneYear || 1,
                         milestone: `${occ.milestoneYear || 1} Year${(occ.milestoneYear || 1) > 1 ? 's' : ''} at CMK Electro Power`,
+                        wished: false,
                     });
                 }
             }
             // 3. Marriage Anniversary
-            const mDate = emp.master?.marriageAnniversaryDate; // May be undefined if column not yet in production
+            const mDate = emp.master?.marriageAnniversaryDate;
             if (mDate) {
                 const occ = getNextOccurrence(mDate);
                 if (occ && occ.daysLeft <= 90) {
                     upcomingMarriageAnniversaries.push({
+                        id: `marr-${code}-${occ.dateStr}`,
+                        type: 'marriage_anniversary',
                         employeeId: emp.id,
                         employeeCode: emp.employeeCode,
                         name: empName,
@@ -276,6 +345,8 @@ export class EventService {
                         eventDate: occ.dateStr,
                         daysLeft: occ.daysLeft,
                         milestone: occ.milestoneYear ? `${occ.milestoneYear}th Wedding Anniversary` : 'Marriage Anniversary',
+                        yearsCompleted: occ.milestoneYear || undefined,
+                        wished: false,
                     });
                 }
             }
@@ -286,7 +357,7 @@ export class EventService {
         upcomingMarriageAnniversaries.sort((a, b) => a.daysLeft - b.daysLeft);
         // 4. Fetch recent achievements
         const recentAchievements = await prisma.employeeAchievement.findMany({
-            where: { companyId },
+            where: { companyId: targetCompanyId },
             orderBy: { awardDate: 'desc' },
             take: 15,
         });
