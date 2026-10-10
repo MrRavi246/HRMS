@@ -1,4 +1,6 @@
 export declare const SFACE_COSINE_THRESHOLD: number;
+export declare const SFACE_MATCH_MARGIN: number;
+export declare const SFACE_DUPLICATE_THRESHOLD: number;
 export interface FaceQualityResult {
     isValid: boolean;
     faceDetected: boolean;
@@ -37,10 +39,22 @@ export interface ServerFaceDiagnostics {
     similarityScore: number;
     configuredThreshold: number;
     matched: boolean;
+    isAmbiguous?: boolean;
+    marginGap?: number;
+    secondBestScore?: number;
+    secondBestEmployee?: string;
     processingTimeMs: number;
 }
 export interface FaceMatchOutput {
     matched: boolean;
+    isAmbiguous?: boolean;
+    marginGap?: number;
+    secondBest?: {
+        employeeId: string;
+        employeeCode: string;
+        name: string;
+        score: number;
+    };
     employee?: {
         id: string;
         employeeId: string;
@@ -63,6 +77,14 @@ export interface TodayPunchItem {
 export interface KioskPunchOutput {
     success: boolean;
     matched: boolean;
+    isAmbiguous?: boolean;
+    marginGap?: number;
+    secondBest?: {
+        employeeId: string;
+        employeeCode: string;
+        name: string;
+        score: number;
+    };
     employee?: {
         id: string;
         employeeId: string;
@@ -86,6 +108,7 @@ export interface KioskPunchOutput {
     earlyLeave?: boolean;
     alreadyCompleted?: boolean;
     attendanceId?: string;
+    punchLogId?: string;
     confidence?: number;
     rawSimilarity?: number;
     message: string;
@@ -289,4 +312,113 @@ export declare class FaceRecognitionService {
         enrolledAt: Date;
         enrolledBy: string | null;
     }[]>;
+    /**
+     * Kiosk Fallback Identification: Employee Code + PIN punch (Step 3 safeguard)
+     * Ensures that poor lighting or face recognition failure never forces an employee into a wrong punch.
+     */
+    static recordFallbackPunch(params: {
+        companyId: string;
+        employeeCode: string;
+        pin: string;
+        deviceId?: string;
+        deviceName?: string;
+        location?: string;
+    }): Promise<KioskPunchOutput>;
+    /**
+     * Biometric Data Integrity Auditor (Step 5 safeguard)
+     * Scans all stored embeddings to detect duplicate or near-identical vectors without auto-deleting.
+     */
+    static auditBiometrics(companyId: string): Promise<{
+        companyId: string;
+        totalEnrolled: number;
+        thresholds: {
+            matchThreshold: number;
+            marginRequired: number;
+            duplicateThreshold: number;
+        };
+        duplicatePairsCount: number;
+        duplicatePairs: {
+            emp1: {
+                id: string;
+                code: string;
+                name: string;
+            };
+            emp2: {
+                id: string;
+                code: string;
+                name: string;
+            };
+            cosineSimilarity: number;
+            isExactDuplicate: boolean;
+            riskLevel: "CRITICAL" | "HIGH" | "MODERATE";
+        }[];
+        flaggedEmployeesCount: number;
+        flaggedEmployeeIds: string[];
+        summary: string;
+    }>;
+    /**
+     * Safe remediation tool: Cleans synthetic/duplicated face embeddings (keeps all employee data intact)
+     */
+    static cleanupDuplicateEnrollments(params: {
+        companyId: string;
+        employeeIds?: string[];
+        resetAllDuplicates?: boolean;
+    }): Promise<{
+        count: number;
+        message: string;
+        success?: undefined;
+        cleanedCount?: undefined;
+        affectedEmployeeIds?: undefined;
+    } | {
+        success: boolean;
+        cleanedCount: number;
+        affectedEmployeeIds: string[];
+        message: string;
+        count?: undefined;
+    }>;
+    /**
+     * Face Punch Review & Audit (Step 4 safeguard)
+     */
+    static listPunchReview(companyId: string, limit?: number): Promise<{
+        id: string;
+        employeeId: string | null;
+        employeeCode: string;
+        employeeName: string;
+        punchDateTime: Date;
+        direction: string;
+        punchType: string | null;
+        source: string | null;
+        deviceId: string;
+        matchScore: any;
+        marginGap: any;
+        secondBest: {
+            name: any;
+            score: any;
+        } | null;
+        isSuspicious: boolean;
+        attendanceId: string | null;
+    }[]>;
+    /**
+     * Reassign or delete a false attendance punch
+     */
+    static reassignPunch(params: {
+        companyId: string;
+        punchLogId: string;
+        targetEmployeeId?: string;
+        reason: string;
+        deleteOnly?: boolean;
+        adminName?: string;
+    }): Promise<{
+        success: boolean;
+        action: string;
+        message: string;
+        reassignedFrom?: undefined;
+        reassignedTo?: undefined;
+    } | {
+        success: boolean;
+        action: string;
+        reassignedFrom: string;
+        reassignedTo: string;
+        message: string;
+    }>;
 }

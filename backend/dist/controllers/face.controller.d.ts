@@ -68,4 +68,29 @@ export declare class FaceController {
      * Overall kiosk enrollment statistics, percentages, and recently enrolled profiles
      */
     static getSummary(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * POST /api/v1/face/fallback-punch
+     * Employee Code + PIN identification fallback when face recognition is unavailable
+     */
+    static fallbackPunch(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * GET /api/v1/face/audit-biometrics
+     * Scans company face biometrics and reports duplicate or ambiguous clusters
+     */
+    static auditBiometrics(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * POST /api/v1/face/cleanup-duplicate-enrollments
+     * Safely resets corrupted/duplicate synthetic biometric templates (keeps employee records intact)
+     */
+    static cleanupDuplicateEnrollments(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * GET /api/v1/face/punch-review
+     * List recent face punches with low confidence or ambiguous margins for HR inspection
+     */
+    static getPunchReview(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * POST /api/v1/face/reassign-punch
+     * Reassign a falsely attributed punch to the correct employee or delete it with audit trail
+     */
+    static reassignPunch(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

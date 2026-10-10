@@ -22,6 +22,9 @@ import {
   LayoutGrid,
   Table as TableIcon,
   ShieldCheck,
+  ShieldAlert,
+  ArrowRightLeft,
+  AlertTriangle,
   Sparkles,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
@@ -38,11 +41,22 @@ export const FaceAuthView: React.FC = () => {
   const { data: employees = [], isLoading: isEmployeesLoading, refetch: refetchEmployees } = useFaceEmployeesQuery();
 
   // Filter & Search states
-  const [activeTab, setActiveTab] = useState<'all' | 'enrolled' | 'unenrolled'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'enrolled' | 'unenrolled' | 'audit' | 'review'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedBranch, setSelectedBranch] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+
+  // Biometric Audit State
+  const [auditData, setAuditData] = useState<any>(null);
+  const [isAuditLoading, setIsAuditLoading] = useState(false);
+
+  // Punch Review State
+  const [punchReviewList, setPunchReviewList] = useState<any[]>([]);
+  const [isReviewLoading, setIsReviewLoading] = useState(false);
+  const [reassignModalPunch, setReassignModalPunch] = useState<any | null>(null);
+  const [reassignTargetEmpId, setReassignTargetEmpId] = useState('');
+  const [reassignReason, setReassignReason] = useState('');
 
   // Modals state
   const [inspectEmployee, setInspectEmployee] = useState<FaceEmployeeItem | null>(null);
@@ -57,9 +71,95 @@ export const FaceAuthView: React.FC = () => {
   const [enrollPreviewUrl, setEnrollPreviewUrl] = useState<string | null>(null);
   const [enrollErrorMessage, setEnrollErrorMessage] = useState<string | null>(null);
 
+  // Biometric Audit Fetcher
+  const fetchAudit = async () => {
+    try {
+      setIsAuditLoading(true);
+      const res = await faceService.getBiometricAudit();
+      setAuditData(res.data);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to load biometric audit');
+    } finally {
+      setIsAuditLoading(false);
+    }
+  };
+
+  // Punch Review Fetcher
+  const fetchPunchReview = async () => {
+    try {
+      setIsReviewLoading(true);
+      const res = await faceService.getPunchReview({ limit: 50 });
+      setPunchReviewList(res.data || []);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to load punch review');
+    } finally {
+      setIsReviewLoading(false);
+    }
+  };
+
+  // Fetch when switching tabs
+  React.useEffect(() => {
+    if (activeTab === 'audit') fetchAudit();
+    if (activeTab === 'review') fetchPunchReview();
+  }, [activeTab]);
+
+  // Safe Cleanup Duplicates Action
+  const handleCleanupDuplicates = async () => {
+    if (!window.confirm('Reset all duplicate/synthetic facial embeddings? This safely clears only the corrupted face models so employees can cleanly re-enroll. Master records and payroll history will NOT be affected.')) return;
+    try {
+      setIsSubmitting(true);
+      const res = await faceService.cleanupDuplicateEnrollments({ resetAllDuplicates: true });
+      showToast(res.message || 'Successfully reset duplicate face profiles');
+      await Promise.all([refetchSummary(), refetchEmployees(), fetchAudit()]);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to clean duplicate profiles');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Delete False Punch Action
+  const handleDeletePunch = async (punchId: string) => {
+    if (!window.confirm('Are you sure you want to delete this false punch record?')) return;
+    try {
+      setIsSubmitting(true);
+      await faceService.reassignPunch({ punchLogId: punchId, deleteOnly: true, reason: 'HR deleted false punch' });
+      showToast('False punch deleted successfully');
+      await fetchPunchReview();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to delete punch');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Reassign Punch Action
+  const handleReassignPunch = async () => {
+    if (!reassignModalPunch || !reassignTargetEmpId) return;
+    try {
+      setIsSubmitting(true);
+      await faceService.reassignPunch({
+        punchLogId: reassignModalPunch.id,
+        targetEmployeeId: reassignTargetEmpId,
+        reason: reassignReason || 'Reassigned by HR Admin',
+      });
+      showToast('Punch successfully reassigned');
+      setReassignModalPunch(null);
+      setReassignTargetEmpId('');
+      setReassignReason('');
+      await fetchPunchReview();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to reassign punch');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   // Refresh handler
   const handleRefresh = async () => {
     await Promise.all([refetchSummary(), refetchEmployees()]);
+    if (activeTab === 'audit') await fetchAudit();
+    if (activeTab === 'review') await fetchPunchReview();
     showToast('Face kiosk biometrics data refreshed');
   };
 
@@ -403,6 +503,40 @@ export const FaceAuthView: React.FC = () => {
                 {unenrolledCount}
               </span>
             </button>
+
+            <button
+              onClick={() => setActiveTab('audit')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                activeTab === 'audit'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Biometric Audit & Duplicate Guard
+              {auditData?.duplicatePairsCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-md text-[10px] font-semibold bg-rose-500 text-white animate-pulse">
+                  {auditData.duplicatePairsCount} alert
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab('review')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                activeTab === 'review'
+                  ? 'bg-sky-600 text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Fingerprint className="w-3.5 h-3.5" />
+              Face Punch Review & Disputes
+              {punchReviewList.filter((p) => p.isSuspicious).length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-md text-[10px] font-semibold bg-amber-500 text-white">
+                  {punchReviewList.filter((p) => p.isSuspicious).length} review
+                </span>
+              )}
+            </button>
           </div>
 
           {/* View mode toggle */}
@@ -487,8 +621,269 @@ export const FaceAuthView: React.FC = () => {
         </div>
       </div>
 
+      {/* ==================== BIOMETRIC AUDIT & DUPLICATES PANEL ==================== */}
+      {activeTab === 'audit' && (
+        <div className="space-y-6">
+          {/* Diagnostic KPI Strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Enrolled Faces</span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-2xl font-black text-slate-900 dark:text-white">{auditData?.totalEnrolled ?? 0}</span>
+                <span className="text-xs text-slate-400">profiles</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1">Authoritative SFace ONNX 128D embeddings</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate / Lookalike Pairs</span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className={`text-2xl font-black ${auditData?.duplicatePairsCount > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                  {auditData?.duplicatePairsCount ?? 0}
+                </span>
+                <span className="text-xs text-slate-400">conflicts detected</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1">Pairs with Cosine Similarity ≥ 0.55 cutoff</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Anti-False-Match Guard</span>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-2xl font-black text-emerald-600">ENFORCED</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1">Threshold: ≥0.75 | Margin: ≥0.08 | Consensus: 3 frames</p>
+            </div>
+          </div>
+
+          {/* Audit Results */}
+          {isAuditLoading ? (
+            <div className="p-12 text-center rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)]">
+              <RefreshCw className="w-8 h-8 animate-spin text-brand-500 mx-auto" />
+              <p className="mt-3 text-xs text-slate-500">Scanning biometric embeddings for duplicates...</p>
+            </div>
+          ) : auditData?.duplicatePairsCount > 0 ? (
+            <div className="p-6 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-rose-500/20 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+                    <ShieldAlert className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-rose-700 dark:text-rose-400">
+                      Duplicate Biometric Profiles Detected ({auditData.duplicatePairsCount} pairs)
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      These employees share near-identical facial descriptors. They should be reset and re-enrolled with distinct face captures.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleCleanupDuplicates}
+                  disabled={isSubmitting}
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 flex items-center gap-2 self-start sm:self-auto shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Safe Reset Flagged Embeddings
+                </button>
+              </div>
+
+              {/* Duplicate Pairs Table */}
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[var(--color-border)]">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-[var(--color-border)]">
+                    <tr>
+                      <th className="py-3 px-4">Employee 1</th>
+                      <th className="py-3 px-4">Employee 2</th>
+                      <th className="py-3 px-4">Cosine Similarity</th>
+                      <th className="py-3 px-4">Risk Level</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
+                    {auditData.duplicatePairs.map((pair: any, idx: number) => (
+                      <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-[var(--surface-2)]/50">
+                        <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
+                          {pair.emp1.name} <span className="text-slate-400 font-normal">({pair.emp1.code})</span>
+                        </td>
+                        <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
+                          {pair.emp2.name} <span className="text-slate-400 font-normal">({pair.emp2.code})</span>
+                        </td>
+                        <td className="py-3 px-4 font-mono font-bold text-rose-600">
+                          {Math.round(pair.cosineSimilarity * 1000) / 10}%
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            pair.riskLevel === 'CRITICAL' ? 'bg-rose-500/10 text-rose-600 border border-rose-500/20' : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
+                          }`}>
+                            {pair.riskLevel}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            onClick={() => {
+                              const emp = employees.find((e) => e.id === pair.emp1.id);
+                              if (emp) handleOpenEnrollModal(emp);
+                            }}
+                            className="px-2.5 py-1 rounded-lg text-xs font-semibold text-brand-600 hover:bg-brand-50 transition-colors"
+                          >
+                            Re-enroll {pair.emp1.name}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            <div className="p-8 text-center rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-emerald-500/20 shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto">
+                <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
+              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                Biometric Database Clean & Protected
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                All enrolled faces have unique, distinguished biometric descriptors. Duplicate enrollment guard is actively blocking any duplicate enrollments with Cosine similarity ≥ 0.55.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================== FACE PUNCH REVIEW PANEL ==================== */}
+      {activeTab === 'review' && (
+        <div className="p-6 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Fingerprint className="w-5 h-5 text-sky-600" />
+                Kiosk Punch Audit Trail & Dispute Resolution
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Inspect raw kiosk biometric scores, ambiguity margins, and resolve false-match punch disputes.
+              </p>
+            </div>
+            <button
+              onClick={fetchPunchReview}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[var(--color-border)] text-slate-600 dark:text-slate-300 hover:bg-slate-50 flex items-center gap-2 self-start sm:self-auto"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isReviewLoading ? 'animate-spin' : ''}`} />
+              Refresh Punches
+            </button>
+          </div>
+
+          {isReviewLoading ? (
+            <div className="p-12 text-center">
+              <RefreshCw className="w-8 h-8 animate-spin text-sky-600 mx-auto" />
+              <p className="mt-3 text-xs text-slate-500">Loading kiosk punch log audit trail...</p>
+            </div>
+          ) : punchReviewList.length === 0 ? (
+            <div className="p-12 text-center text-slate-400">
+              <Fingerprint className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <p className="text-xs">No kiosk punch logs recorded yet</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[var(--color-border)]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-[var(--color-border)]">
+                  <tr>
+                    <th className="py-3 px-4">Date & Time</th>
+                    <th className="py-3 px-4">Employee</th>
+                    <th className="py-3 px-4">Direction</th>
+                    <th className="py-3 px-4">Match Score</th>
+                    <th className="py-3 px-4">Margin Gap</th>
+                    <th className="py-3 px-4">Second-Best Candidate</th>
+                    <th className="py-3 px-4">Device</th>
+                    <th className="py-3 px-4 text-right">Dispute Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
+                  {punchReviewList.map((log: any) => (
+                    <tr
+                      key={log.id}
+                      className={`hover:bg-slate-50/50 dark:hover:bg-[var(--surface-2)]/50 ${
+                        log.isSuspicious ? 'bg-amber-500/[0.04]' : ''
+                      }`}
+                    >
+                      <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">
+                        {new Date(log.punchDateTime).toLocaleString()}
+                      </td>
+                      <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
+                        {log.employeeName} <span className="text-slate-400 font-normal">({log.employeeCode})</span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          log.direction === 'In' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-indigo-500/10 text-indigo-600'
+                        }`}>
+                          {log.punchType}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-mono font-bold">
+                        {log.matchScore !== null ? (
+                          <span className={log.matchScore >= 0.80 ? 'text-emerald-600' : 'text-amber-600'}>
+                            {Math.round(log.matchScore * 1000) / 10}%
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">PIN / Manual</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 font-mono">
+                        {log.marginGap !== null ? (
+                          <span className={log.marginGap >= 0.10 ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'}>
+                            +{(log.marginGap * 100).toFixed(1)}%
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-slate-500">
+                        {log.secondBest ? (
+                          <span>{log.secondBest.name} ({Math.round(log.secondBest.score * 100)}%)</span>
+                        ) : (
+                          <span className="text-slate-400">None</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-slate-500">
+                        {log.source || 'face_kiosk'}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => {
+                              setReassignModalPunch(log);
+                              setReassignTargetEmpId('');
+                              setReassignReason('');
+                            }}
+                            className="px-2 py-1 rounded-md text-xs font-semibold text-sky-600 hover:bg-sky-50 transition-colors flex items-center gap-1"
+                            title="Reassign to real employee"
+                          >
+                            <ArrowRightLeft className="w-3.5 h-3.5" />
+                            Reassign
+                          </button>
+                          <button
+                            onClick={() => handleDeletePunch(log.id)}
+                            className="p-1 rounded-md text-rose-500 hover:bg-rose-50 transition-colors"
+                            title="Delete false punch"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ==================== 4. EMPLOYEE LIST RENDERING ==================== */}
-      {isEmployeesLoading ? (
+      {(activeTab === 'all' || activeTab === 'enrolled' || activeTab === 'unenrolled') && (
+        <>
+          {isEmployeesLoading ? (
         <div className="flex flex-col items-center justify-center p-16 rounded-3xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] text-center">
           <div className="w-10 h-10 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
           <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -850,6 +1245,8 @@ export const FaceAuthView: React.FC = () => {
             </table>
           </div>
         </div>
+          )}
+        </>
       )}
 
       {/* ==================== 5. INSPECT CAPTURED FACE MODAL ==================== */}
@@ -1167,6 +1564,76 @@ export const FaceAuthView: React.FC = () => {
                 ) : (
                   'Yes, Remove'
                 )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== 8. REASSIGN PUNCH MODAL ==================== */}
+      {reassignModalPunch && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-3xl max-w-md w-full overflow-hidden shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center">
+                  <ArrowRightLeft className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Reassign Attendance Punch</h3>
+              </div>
+              <button onClick={() => setReassignModalPunch(null)} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] text-xs space-y-1">
+              <div><strong>Original Punch:</strong> {reassignModalPunch.employeeName} ({reassignModalPunch.employeeCode})</div>
+              <div><strong>Time:</strong> {new Date(reassignModalPunch.punchDateTime).toLocaleString()}</div>
+              <div><strong>Direction:</strong> {reassignModalPunch.punchType}</div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Target Employee (Correct Identity)</label>
+                <select
+                  value={reassignTargetEmpId}
+                  onChange={(e) => setReassignTargetEmpId(e.target.value)}
+                  className="w-full mt-1 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-white"
+                >
+                  <option value="">Select Employee...</option>
+                  {employees.map((emp) => (
+                    <option key={emp.id} value={emp.id}>
+                      {emp.name} ({emp.employeeCode || emp.employeeId})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">Reason for Reassignment</label>
+                <input
+                  type="text"
+                  placeholder="e.g. False match at kiosk reported by staff"
+                  value={reassignReason}
+                  onChange={(e) => setReassignReason(e.target.value)}
+                  className="w-full mt-1 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-white"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 pt-2">
+              <button
+                onClick={() => setReassignModalPunch(null)}
+                className="flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-[var(--surface-2)] dark:text-slate-300 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleReassignPunch}
+                disabled={isSubmitting || !reassignTargetEmpId}
+                className="flex-1 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-50 transition-colors"
+              >
+                {isSubmitting ? 'Saving...' : 'Confirm Reassignment'}
               </button>
             </div>
           </div>

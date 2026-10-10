@@ -57,4 +57,14 @@ router.get('/enrolled', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FA
 router.get('/employees', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.listEmployees);
 // Get face kiosk enrollment summary & metrics for HR / Admin dashboards
 router.get('/summary', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.getSummary);
+// Fallback identification: Code + PIN punch when face recognition is unavailable
+router.post('/fallback-punch', faceMatchLimiter, authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.fallbackPunch);
+// Audit biometric database for duplicate or high-risk embeddings
+router.get('/audit-biometrics', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.auditBiometrics);
+// Safely clean up duplicate/synthetic enrollments (keeps employee records intact)
+router.post('/cleanup-duplicate-enrollments', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.cleanupDuplicateEnrollments);
+// Punch review: list punches with low confidence or ambiguous margins
+router.get('/punch-review', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.getPunchReview);
+// Reassign false punch to correct employee or delete
+router.post('/reassign-punch', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.reassignPunch);
 export default router;

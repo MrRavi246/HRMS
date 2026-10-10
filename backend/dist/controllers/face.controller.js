@@ -239,6 +239,14 @@ export class FaceController {
             return sendSuccess(res, result, 'Face successfully enrolled for employee', 201);
         }
         catch (error) {
+            if (error.code === 'DUPLICATE_FACE_DETECTED') {
+                return res.status(409).json({
+                    success: false,
+                    code: 'DUPLICATE_FACE_DETECTED',
+                    message: error.message,
+                    conflictingEmployee: error.conflictingEmployee,
+                });
+            }
             if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
                 return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
             }
@@ -307,6 +315,14 @@ export class FaceController {
             return sendSuccess(res, result, `Employee ${name} created and face enrolled successfully`, 201);
         }
         catch (error) {
+            if (error.code === 'DUPLICATE_FACE_DETECTED') {
+                return res.status(409).json({
+                    success: false,
+                    code: 'DUPLICATE_FACE_DETECTED',
+                    message: error.message,
+                    conflictingEmployee: error.conflictingEmployee,
+                });
+            }
             if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
                 return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
             }
@@ -592,6 +608,126 @@ export class FaceController {
         }
         catch (error) {
             return sendError(res, 'Failed to retrieve face kiosk summary', 500, error.message);
+        }
+    }
+    /**
+     * POST /api/v1/face/fallback-punch
+     * Employee Code + PIN identification fallback when face recognition is unavailable
+     */
+    static async fallbackPunch(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const { employeeCode, pin, deviceName, location } = req.body;
+            const deviceId = req.kiosk?.deviceId || req.body.deviceId;
+            if (!employeeCode || !pin) {
+                return sendValidation(res, 'Employee code and PIN are required');
+            }
+            const result = await FaceRecognitionService.recordFallbackPunch({
+                companyId,
+                employeeCode,
+                pin,
+                deviceId,
+                deviceName: deviceName || req.kiosk?.deviceName,
+                location: location || req.kiosk?.location,
+            });
+            if (!result.success) {
+                return sendError(res, result.message, 400);
+            }
+            return sendSuccess(res, result, result.message);
+        }
+        catch (error) {
+            return sendError(res, 'Fallback punch failed', 500, error.message);
+        }
+    }
+    /**
+     * GET /api/v1/face/audit-biometrics
+     * Scans company face biometrics and reports duplicate or ambiguous clusters
+     */
+    static async auditBiometrics(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const result = await FaceRecognitionService.auditBiometrics(companyId);
+            return sendSuccess(res, result, 'Biometric audit completed');
+        }
+        catch (error) {
+            return sendError(res, 'Biometric audit failed', 500, error.message);
+        }
+    }
+    /**
+     * POST /api/v1/face/cleanup-duplicate-enrollments
+     * Safely resets corrupted/duplicate synthetic biometric templates (keeps employee records intact)
+     */
+    static async cleanupDuplicateEnrollments(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const { employeeIds, resetAllDuplicates } = req.body;
+            const result = await FaceRecognitionService.cleanupDuplicateEnrollments({
+                companyId,
+                employeeIds,
+                resetAllDuplicates: resetAllDuplicates === true,
+            });
+            return sendSuccess(res, result, result.message);
+        }
+        catch (error) {
+            return sendError(res, 'Biometric cleanup failed', 500, error.message);
+        }
+    }
+    /**
+     * GET /api/v1/face/punch-review
+     * List recent face punches with low confidence or ambiguous margins for HR inspection
+     */
+    static async getPunchReview(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const limit = req.query.limit ? parseInt(req.query.limit, 10) : 50;
+            const list = await FaceRecognitionService.listPunchReview(companyId, limit);
+            return sendSuccess(res, list, 'Face punch review logs retrieved');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to retrieve punch review logs', 500, error.message);
+        }
+    }
+    /**
+     * POST /api/v1/face/reassign-punch
+     * Reassign a falsely attributed punch to the correct employee or delete it with audit trail
+     */
+    static async reassignPunch(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const { punchLogId, targetEmployeeId, reason, deleteOnly } = req.body;
+            if (!punchLogId) {
+                return sendValidation(res, 'punchLogId is required');
+            }
+            if (!reason || typeof reason !== 'string' || reason.trim().length < 3) {
+                return sendValidation(res, 'A logged reason is required for punch reassignment/deletion');
+            }
+            const result = await FaceRecognitionService.reassignPunch({
+                companyId,
+                punchLogId,
+                targetEmployeeId,
+                reason: reason.trim(),
+                deleteOnly: deleteOnly === true,
+                adminName: req.user?.name || 'HR Admin',
+            });
+            return sendSuccess(res, result, result.message);
+        }
+        catch (error) {
+            return sendError(res, 'Punch reassignment failed', 500, error.message);
         }
     }
 }

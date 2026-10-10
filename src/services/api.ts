@@ -1310,6 +1310,31 @@ export const faceService = {
     const response = await api.delete<ApiResponse<any>>(`/face/enroll/${employeeId}`);
     return response.data;
   },
+
+  async getBiometricAudit(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/face/audit-biometrics');
+    return response.data;
+  },
+
+  async cleanupDuplicateEnrollments(payload: { employeeIds?: string[]; resetAllDuplicates?: boolean }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/face/cleanup-duplicate-enrollments', payload);
+    return response.data;
+  },
+
+  async getPunchReview(params?: { limit?: number }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/face/punch-review', { params });
+    return response.data;
+  },
+
+  async reassignPunch(payload: {
+    punchLogId: string;
+    targetEmployeeId?: string;
+    reason: string;
+    deleteOnly?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/face/reassign-punch', payload);
+    return response.data;
+  },
 };
 
 export default api;
