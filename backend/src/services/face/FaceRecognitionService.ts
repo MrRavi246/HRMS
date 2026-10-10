@@ -22,7 +22,7 @@ import {
   getISTMinutesFromMidnight,
 } from '../../utils/facePunchRules.js';
 
-export const SFACE_COSINE_THRESHOLD = 0.363; // Official OpenCV Zoo SFace cosine similarity threshold
+export const SFACE_COSINE_THRESHOLD = parseFloat(process.env.FACE_COSINE_THRESHOLD || '0.65'); // High-accuracy SFace cosine similarity threshold for open 1:N kiosk biometrics (0.65)
 
 const REFERENCE_LANDMARKS_112: [number, number][] = [
   [38.2946, 51.6963], // Left eye
@@ -1372,6 +1372,8 @@ export class FaceRecognitionService {
       employeeCode?: string;
       name?: string;
       score: number;
+      threshold: number;
+      item: any;
     }> = [];
 
     try {
@@ -1428,34 +1430,39 @@ export class FaceRecognitionService {
             if (sim > maxSimForEmployee) {
               maxSimForEmployee = sim;
             }
-            if (sim > highestSimilarity) {
-              highestSimilarity = sim;
-              bestMatch = item;
-            }
           }
         }
         if (maxSimForEmployee > -1) {
+          const empThreshold = Math.max(
+            SFACE_COSINE_THRESHOLD,
+            typeof item.confidenceThreshold === 'number' && item.confidenceThreshold > 0
+              ? item.confidenceThreshold
+              : SFACE_COSINE_THRESHOLD
+          );
           employeeScores.push({
             employeeId: item.employee.id,
             employeeCode: item.employee.employeeCode,
             name: item.employee.user.name,
             score: Math.round(maxSimForEmployee * 10000) / 10000,
+            threshold: empThreshold,
+            item,
           });
+          if (maxSimForEmployee > highestSimilarity) {
+            highestSimilarity = maxSimForEmployee;
+            bestMatch = item;
+          }
         }
       }
 
-      const threshold = SFACE_COSINE_THRESHOLD;
+      employeeScores.sort((a, b) => b.score - a.score);
       const compareDuration = Date.now() - tCompare0;
 
-      employeeScores.sort((a, b) => b.score - a.score);
-      const top3 = employeeScores.slice(0, 3);
-
       if (process.env.FACE_DEBUG === 'true') {
-        const top3Formatted = top3.length > 0
-          ? top3.map((e, idx) => `#${idx + 1} Employee ID: ${e.employeeId} (${e.name || e.employeeCode || 'N/A'}) Score: ${e.score}`).join(', ')
+        const top3Formatted = employeeScores.slice(0, 3).length > 0
+          ? employeeScores.slice(0, 3).map((e, idx) => `#${idx + 1} ${e.name || e.employeeCode || e.employeeId}: Score ${e.score} (Req: ${e.threshold})`).join(', ')
           : 'None';
         logger.info(
-          `[FACE_DEBUG] [compare] Top 3 cosine similarity scores: [${top3Formatted}], Threshold used: ${threshold}, Stage timing: ${compareDuration}ms`
+          `[FACE_DEBUG] [compare] Top candidates: [${top3Formatted}], Global threshold: ${SFACE_COSINE_THRESHOLD}, Stage timing: ${compareDuration}ms`
         );
       }
     } catch (err: any) {
@@ -1474,8 +1481,12 @@ export class FaceRecognitionService {
       throw err;
     }
 
-    const threshold = SFACE_COSINE_THRESHOLD;
-    const isMatch = !!(bestMatch && highestSimilarity >= threshold);
+    const topCandidate = employeeScores.length > 0 ? employeeScores[0] : null;
+    const requiredThreshold = topCandidate ? topCandidate.threshold : SFACE_COSINE_THRESHOLD;
+
+    // Strict Anti-False-Match rule: Candidate must strictly meet or exceed the required threshold
+    const isMatch = Boolean(bestMatch && topCandidate && topCandidate.score >= requiredThreshold);
+
     const diagnostics: ServerFaceDiagnostics = {
       modelVersion: 'yunet_2023mar+sface_2021dec',
       detectionConfidence: Math.round(faceRes.confidence * 1000) / 1000,
@@ -1484,7 +1495,7 @@ export class FaceRecognitionService {
       brightness: faceRes.quality.brightness,
       sharpness: faceRes.quality.sharpness,
       similarityScore: Math.round(highestSimilarity * 10000) / 10000,
-      configuredThreshold: threshold,
+      configuredThreshold: requiredThreshold,
       matched: isMatch,
       processingTimeMs: Date.now() - startTime,
     };
@@ -1495,13 +1506,13 @@ export class FaceRecognitionService {
       );
     }
 
-    // Map raw cosine similarity [0.363, 1.0] to intuitive display percentage [50%, 99%]
+    // Map raw cosine similarity [requiredThreshold, 1.0] to intuitive display percentage [50%, 99%]
     let displayConfidence = 0;
-    if (highestSimilarity >= threshold) {
-      const normalizedRatio = (highestSimilarity - threshold) / (1.0 - threshold);
+    if (highestSimilarity >= requiredThreshold) {
+      const normalizedRatio = (highestSimilarity - requiredThreshold) / (1.0 - requiredThreshold);
       displayConfidence = Math.min(0.99, Math.max(0.5, Math.round((0.5 + normalizedRatio * 0.49) * 100) / 100));
     } else if (highestSimilarity > 0) {
-      displayConfidence = Math.max(0, Math.min(0.48, Math.round((highestSimilarity / threshold) * 0.48 * 100) / 100));
+      displayConfidence = Math.max(0, Math.min(0.48, Math.round((highestSimilarity / requiredThreshold) * 0.48 * 100) / 100));
     }
 
     if (isMatch && bestMatch) {
@@ -1528,7 +1539,7 @@ export class FaceRecognitionService {
       matched: false,
       confidence: displayConfidence,
       rawSimilarity: Math.round(highestSimilarity * 10000) / 10000,
-      message: 'No matching face found in directory',
+      message: 'Face not recognized. Please enroll or contact HR.',
       quality: faceRes.quality,
       diagnostics,
     };

@@ -1,4 +1,4 @@
-export declare const SFACE_COSINE_THRESHOLD = 0.363;
+export declare const SFACE_COSINE_THRESHOLD: number;
 export interface FaceQualityResult {
     isValid: boolean;
     faceDetected: boolean;
