@@ -469,27 +469,45 @@ export class FaceController {
                         select: { name: true, email: true, avatar: true },
                     },
                     faceEnrollment: {
-                        select: { id: true, enrolledAt: true, totalPunches: true },
+                        select: {
+                            id: true,
+                            enrolledAt: true,
+                            totalPunches: true,
+                            facePhotoUrl: true,
+                            confidenceThreshold: true,
+                            lastPunchAt: true,
+                            lastMatchedAt: true,
+                            enrolledBy: true,
+                        },
                     },
                 },
                 orderBy: { employeeCode: 'asc' },
             });
-            const formatted = employees.map((emp) => ({
-                id: emp.id,
-                employeeId: emp.employeeCode,
-                employeeCode: emp.employeeCode,
-                name: emp.user?.name || 'Unnamed',
-                email: emp.user?.email || '',
-                phone: emp.phone || '',
-                department: emp.department,
-                designation: emp.designation,
-                avatar: emp.user?.avatar || null,
-                profileImage: emp.user?.avatar || null,
-                hasFaceLinked: !!emp.faceEnrollment,
-                faceEmbeddingId: emp.faceEnrollment?.id || null,
-                totalPunches: emp.faceEnrollment?.totalPunches || 0,
-                enrolledAt: emp.faceEnrollment?.enrolledAt || null,
-            }));
+            const formatted = employees.map((emp) => {
+                const capturedPhoto = emp.faceEnrollment?.facePhotoUrl || null;
+                const profilePhoto = capturedPhoto || emp.user?.avatar || null;
+                return {
+                    id: emp.id,
+                    employeeId: emp.employeeCode,
+                    employeeCode: emp.employeeCode,
+                    name: emp.user?.name || 'Unnamed',
+                    email: emp.user?.email || '',
+                    phone: emp.phone || '',
+                    department: emp.department,
+                    designation: emp.designation,
+                    branch: emp.branch,
+                    avatar: profilePhoto,
+                    profileImage: profilePhoto,
+                    facePhotoUrl: capturedPhoto,
+                    hasFaceLinked: !!emp.faceEnrollment,
+                    faceEmbeddingId: emp.faceEnrollment?.id || null,
+                    confidenceThreshold: emp.faceEnrollment?.confidenceThreshold || 0.70,
+                    totalPunches: emp.faceEnrollment?.totalPunches || 0,
+                    enrolledAt: emp.faceEnrollment?.enrolledAt || null,
+                    lastPunchAt: emp.faceEnrollment?.lastPunchAt || null,
+                    enrolledBy: emp.faceEnrollment?.enrolledBy || null,
+                };
+            });
             if (process.env.NODE_ENV !== 'production' || process.env.DEBUG_FACE === 'true') {
                 console.log(`[EMPLOYEES] response status: 200`);
                 console.log(`[EMPLOYEES] employee count: ${formatted.length}`);
@@ -502,6 +520,78 @@ export class FaceController {
                 console.log(`[EMPLOYEES] response status: 500 error: ${error.message}`);
             }
             return sendError(res, 'Failed to retrieve employees', 500, error.message);
+        }
+    }
+    /**
+     * GET /api/v1/face/summary
+     * Overall kiosk enrollment statistics, percentages, and recently enrolled profiles
+     */
+    static async getSummary(req, res) {
+        try {
+            const companyId = FaceController.getCompanyId(req);
+            if (!companyId) {
+                return sendUnauthorized(res, 'Organization company authentication required');
+            }
+            const totalEmployees = await prisma.employee.count({
+                where: { companyId, status: 'active' },
+            });
+            const enrolledCount = await prisma.faceEnrollment.count({
+                where: {
+                    companyId,
+                    employee: { companyId, status: 'active' },
+                },
+            });
+            const totalPunchesAgg = await prisma.faceEnrollment.aggregate({
+                where: {
+                    companyId,
+                    employee: { companyId, status: 'active' },
+                },
+                _sum: { totalPunches: true },
+            });
+            const unenrolledCount = Math.max(0, totalEmployees - enrolledCount);
+            const enrollmentRate = totalEmployees > 0 ? Math.round((enrolledCount / totalEmployees) * 100) : 0;
+            const recentEnrollments = await prisma.faceEnrollment.findMany({
+                where: {
+                    companyId,
+                    employee: { companyId, status: 'active' },
+                },
+                take: 6,
+                orderBy: { enrolledAt: 'desc' },
+                include: {
+                    employee: {
+                        include: {
+                            user: { select: { name: true, email: true, avatar: true } },
+                        },
+                    },
+                },
+            });
+            const formattedRecent = recentEnrollments.map((e) => {
+                const photo = e.facePhotoUrl || e.employee.user.avatar || null;
+                return {
+                    enrollmentId: e.id,
+                    employeeId: e.employee.id,
+                    employeeCode: e.employee.employeeCode,
+                    name: e.employee.user.name,
+                    department: e.employee.department,
+                    designation: e.employee.designation,
+                    branch: e.employee.branch,
+                    avatar: photo,
+                    facePhotoUrl: e.facePhotoUrl || null,
+                    enrolledAt: e.enrolledAt,
+                    totalPunches: e.totalPunches,
+                };
+            });
+            return sendSuccess(res, {
+                totalEmployees,
+                enrolledCount,
+                unenrolledCount,
+                enrollmentRate,
+                totalPunches: totalPunchesAgg._sum.totalPunches || 0,
+                recentEnrollments: formattedRecent,
+            }, 'Face kiosk summary retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to retrieve face kiosk summary', 500, error.message);
         }
     }
 }

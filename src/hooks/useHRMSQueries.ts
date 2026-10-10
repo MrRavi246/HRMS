@@ -8,6 +8,7 @@ import {
   expenseService,
   taskService,
   eventService,
+  faceService,
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
@@ -326,4 +327,39 @@ export const useAchievementsQuery = (params?: { category?: string }) => {
     staleTime: 30 * 1000,
   });
 };
+
+// ==================== FACE KIOSK BIOMETRICS ====================
+export const useFaceSummaryQuery = () => {
+  return useQuery({
+    queryKey: ['face-kiosk-summary'],
+    queryFn: async () => {
+      const res = await faceService.getSummary();
+      return res.data;
+    },
+    staleTime: 15 * 1000,
+  });
+};
+
+export const useFaceEmployeesQuery = (params?: { search?: string; take?: number }) => {
+  return useQuery({
+    queryKey: ['face-kiosk-employees', params],
+    queryFn: async () => {
+      const res = await faceService.getEmployees(params);
+      return res.data;
+    },
+    staleTime: 15 * 1000,
+  });
+};
+
+export const useFaceEnrolledQuery = () => {
+  return useQuery({
+    queryKey: ['face-kiosk-enrolled'],
+    queryFn: async () => {
+      const res = await faceService.getEnrolled();
+      return res.data;
+    },
+    staleTime: 15 * 1000,
+  });
+};
+
 

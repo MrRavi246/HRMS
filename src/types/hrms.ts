@@ -747,5 +747,45 @@ export interface CelebrationsSummary {
   totalCelebrationsThisMonth: number;
 }
 
+export interface FaceKioskSummary {
+  totalEmployees: number;
+  enrolledCount: number;
+  unenrolledCount: number;
+  enrollmentRate: number;
+  totalPunches: number;
+  recentEnrollments: {
+    enrollmentId: string;
+    employeeId: string;
+    employeeCode: string;
+    name: string;
+    department: string;
+    designation: string;
+    branch: string;
+    avatar: string | null;
+    facePhotoUrl: string | null;
+    enrolledAt: string;
+    totalPunches: number;
+  }[];
+}
 
-
+export interface FaceEmployeeItem {
+  id: string;
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  email: string;
+  phone?: string;
+  department: string;
+  designation: string;
+  branch: string;
+  avatar: string | null;
+  profileImage: string | null;
+  facePhotoUrl: string | null;
+  hasFaceLinked: boolean;
+  faceEmbeddingId: string | null;
+  confidenceThreshold?: number;
+  totalPunches: number;
+  enrolledAt: string | null;
+  lastPunchAt: string | null;
+  enrolledBy: string | null;
+}

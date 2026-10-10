@@ -55,4 +55,6 @@ router.delete('/enroll/:employeeId', authenticateFaceClient, authorizeFaceRoles(
 router.get('/enrolled', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.getEnrolled);
 // List company employees for kiosk directory selection & face linking
 router.get('/employees', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.listEmployees);
+// Get face kiosk enrollment summary & metrics for HR / Admin dashboards
+router.get('/summary', authenticateFaceClient, authorizeFaceRoles(...ALLOWED_FACE_ROLES), FaceController.getSummary);
 export default router;

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem } from '../types/hrms';
+import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem, FaceKioskSummary, FaceEmployeeItem } from '../types/hrms';
 
 // Default to production API https://api.cmkhr.com/api/v1 to route to the backend server
 export const API_BASE_URL =
@@ -1279,6 +1279,35 @@ export const integrationService = {
 
   async resolveSyncError(id: string, notes?: string): Promise<ApiResponse<SyncErrorItem>> {
     const response = await api.post<ApiResponse<SyncErrorItem>>(`/integrations/sync-errors/${id}/resolve`, { notes });
+    return response.data;
+  },
+};
+
+export const faceService = {
+  async getSummary(): Promise<ApiResponse<FaceKioskSummary>> {
+    const response = await api.get<ApiResponse<FaceKioskSummary>>('/face/summary');
+    return response.data;
+  },
+
+  async getEmployees(params?: { search?: string; take?: number }): Promise<ApiResponse<FaceEmployeeItem[]>> {
+    const response = await api.get<ApiResponse<FaceEmployeeItem[]>>('/face/employees', { params });
+    return response.data;
+  },
+
+  async getEnrolled(): Promise<ApiResponse<FaceEmployeeItem[]>> {
+    const response = await api.get<ApiResponse<FaceEmployeeItem[]>>('/face/enrolled');
+    return response.data;
+  },
+
+  async enrollFace(formData: FormData): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/face/enroll', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  async unenrollFace(employeeId: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/face/enroll/${employeeId}`);
     return response.data;
   },
 };

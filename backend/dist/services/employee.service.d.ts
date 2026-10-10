@@ -73,6 +73,17 @@ export declare class EmployeeService {
             disbursedDate: Date | null;
             reason: string | null;
         };
+        hasFaceLinked: boolean;
+        facePhotoUrl: string | null;
+        faceEnrollment: {
+            id: string;
+            facePhotoUrl: string | null;
+            enrolledAt: Date;
+            totalPunches: number;
+            lastPunchAt: Date | null;
+            enrolledBy: string | null;
+            confidenceThreshold: number;
+        } | null;
     }[]>;
     static getEmployeeById(companyId: string, id: string, caller?: {
         role: string;
@@ -83,6 +94,17 @@ export declare class EmployeeService {
         name: string;
         email: string;
         avatar: string | null;
+        facePhotoUrl: string | null;
+        hasFaceLinked: boolean;
+        faceEnrollment: {
+            id: string;
+            facePhotoUrl: string | null;
+            enrolledAt: Date;
+            totalPunches: number;
+            lastPunchAt: Date | null;
+            enrolledBy: string | null;
+            confidenceThreshold: number;
+        } | null;
         department: string;
         designation: string;
         branch: string;

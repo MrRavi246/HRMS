@@ -55,6 +55,7 @@ export const AttendanceView: React.FC = () => {
     handleToggleCheckIn,
     attendanceRecords,
     employees,
+    setActiveTab,
   } = useHRMS();
 
   const isHRorAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager' || activeRole === 'department_manager';
@@ -523,6 +524,19 @@ export const AttendanceView: React.FC = () => {
               <Download className="w-3.5 h-3.5" />
               <span>Export {filterMonth} CSV</span>
             </Button>
+
+            {/* Face-Kiosk Biometrics Roster Quick Link */}
+            {isHRorAdmin && (
+              <Button
+                onClick={() => setActiveTab('face_auth')}
+                variant="outline"
+                size="sm"
+                className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
+              >
+                <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>Face-Kiosk Biometrics</span>
+              </Button>
+            )}
           </div>
         </div>
 

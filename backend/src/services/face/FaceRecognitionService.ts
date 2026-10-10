@@ -1237,10 +1237,12 @@ export class FaceRecognitionService {
     });
 
     let photoUrl: string | null = null;
-    if (typeof actualFaceImage === 'string') {
+    if (Buffer.isBuffer(actualFaceImage)) {
+      photoUrl = `data:image/jpeg;base64,${actualFaceImage.toString('base64')}`;
+    } else if (typeof actualFaceImage === 'string' && actualFaceImage.length > 0) {
       photoUrl = actualFaceImage.startsWith('data:')
-        ? actualFaceImage.substring(0, 5000)
-        : `data:image/jpeg;base64,${actualFaceImage.substring(0, 1000)}...`;
+        ? actualFaceImage
+        : `data:image/jpeg;base64,${actualFaceImage}`;
     }
 
     const dbStart = Date.now();
@@ -1263,6 +1265,18 @@ export class FaceRecognitionService {
         updatedAt: new Date(),
       },
     });
+
+    // Also sync the captured photo to the employee user avatar so it reflects across the HRMS
+    if (photoUrl) {
+      try {
+        await prisma.user.updateMany({
+          where: { employee: { id: employeeId } },
+          data: { avatar: photoUrl },
+        });
+      } catch (err: any) {
+        console.warn(`[FaceRecognitionService] Notice: could not sync user avatar: ${err.message}`);
+      }
+    }
     timing.database = Date.now() - dbStart;
 
     const totalProcessingTime = Date.now() - requestReceived;
@@ -2173,10 +2187,12 @@ export class FaceRecognitionService {
 
     let photoUrl: string | null = null;
     const firstImg = angles?.front || faceImage;
-    if (typeof firstImg === 'string') {
+    if (Buffer.isBuffer(firstImg)) {
+      photoUrl = `data:image/jpeg;base64,${firstImg.toString('base64')}`;
+    } else if (typeof firstImg === 'string' && firstImg.length > 0) {
       photoUrl = firstImg.startsWith('data:')
-        ? firstImg.substring(0, 5000)
-        : `data:image/jpeg;base64,${firstImg.substring(0, 1000)}...`;
+        ? firstImg
+        : `data:image/jpeg;base64,${firstImg}`;
     }
 
     const dbStart = Date.now();
@@ -2190,7 +2206,7 @@ export class FaceRecognitionService {
           password: defaultPassword,
           phone: phone || '+91 98765 43210',
           status: 'active',
-          avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
+          avatar: photoUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
         },
       });
 
@@ -2304,18 +2320,27 @@ export class FaceRecognitionService {
       orderBy: { updatedAt: 'desc' },
     });
 
-    return enrollments.map((e) => ({
-      enrollmentId: e.id,
-      employeeId: e.employee.id,
-      employeeCode: e.employee.employeeCode,
-      name: e.employee.user.name,
-      department: e.employee.department,
-      designation: e.employee.designation,
-      avatar: e.employee.user.avatar,
-      totalPunches: e.totalPunches,
-      lastPunchAt: e.lastPunchAt,
-      enrolledAt: e.enrolledAt,
-      enrolledBy: e.enrolledBy,
-    }));
+    return enrollments.map((e) => {
+      const capturedPhoto = e.facePhotoUrl || null;
+      const profilePhoto = capturedPhoto || e.employee.user?.avatar || null;
+      return {
+        enrollmentId: e.id,
+        employeeId: e.employee.id,
+        employeeCode: e.employee.employeeCode,
+        name: e.employee.user.name,
+        email: e.employee.user.email,
+        department: e.employee.department,
+        designation: e.employee.designation,
+        branch: e.employee.branch,
+        avatar: profilePhoto,
+        profileImage: profilePhoto,
+        facePhotoUrl: capturedPhoto,
+        confidenceThreshold: e.confidenceThreshold,
+        totalPunches: e.totalPunches,
+        lastPunchAt: e.lastPunchAt,
+        enrolledAt: e.enrolledAt,
+        enrolledBy: e.enrolledBy,
+      };
+    });
   }
 }

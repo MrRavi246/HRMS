@@ -276,9 +276,14 @@ export declare class FaceRecognitionService {
         employeeId: string;
         employeeCode: string;
         name: string;
+        email: string;
         department: string;
         designation: string;
+        branch: string;
         avatar: string | null;
+        profileImage: string | null;
+        facePhotoUrl: string | null;
+        confidenceThreshold: number;
         totalPunches: number;
         lastPunchAt: Date | null;
         enrolledAt: Date;

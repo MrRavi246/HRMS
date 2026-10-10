@@ -18,6 +18,7 @@ import {
   User,
   X,
   CornerDownLeft,
+  ScanFace,
 } from 'lucide-react';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
@@ -91,10 +92,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     { id: 'branches', title: 'Branch Network & Holiday Hub', subtitle: 'Multi-campus facilities & regional holiday calendars', icon: Building2, category: 'Navigation', action: () => { setActiveTab('branches'); onClose(); } },
     { id: 'settings', title: 'Enterprise System Settings', subtitle: 'Security policies, geofence & database backup', icon: Settings, category: 'Navigation', action: () => { setActiveTab('settings'); onClose(); } },
     { id: 'ai_insights', title: 'AI Workforce Copilot', subtitle: 'Predictive attrition & talent insights', icon: Sparkles, category: 'Navigation', action: () => { setActiveTab('ai_insights'); onClose(); } },
+    { id: 'face_auth', title: 'Face-Kiosk Biometrics & Enrollment', subtitle: 'Enrolled vs unenrolled staff with captured photos', icon: ScanFace, category: 'Navigation', action: () => { setActiveTab('face_auth'); onClose(); } },
   ];
 
   // Quick Action items
   const quickActions = [
+    {
+      id: 'action-face-kiosk',
+      title: 'Inspect Face Kiosk Biometrics',
+      subtitle: 'View employee captured photos and kiosk roster',
+      icon: ScanFace,
+      category: 'Actions',
+      action: () => {
+        setActiveTab('face_auth');
+        onClose();
+      },
+    },
     {
       id: 'action-clock',
       title: isCheckedIn ? 'Clock Out from Shift' : 'Clock In to Shift',

@@ -63,4 +63,9 @@ export declare class FaceController {
      * List company employees for kiosk directory selection and face linking
      */
     static listEmployees(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * GET /api/v1/face/summary
+     * Overall kiosk enrollment statistics, percentages, and recently enrolled profiles
+     */
+    static getSummary(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

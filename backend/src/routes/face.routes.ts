@@ -124,4 +124,12 @@ router.get(
   FaceController.listEmployees
 );
 
+// Get face kiosk enrollment summary & metrics for HR / Admin dashboards
+router.get(
+  '/summary',
+  authenticateFaceClient,
+  authorizeFaceRoles(...ALLOWED_FACE_ROLES),
+  FaceController.getSummary
+);
+
 export default router;

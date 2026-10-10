@@ -20,6 +20,7 @@ import {
   Radio,
   Settings,
   HelpCircle,
+  ScanFace,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -138,6 +139,13 @@ export const SIDEBAR_GROUPS: MenuGroupConfig[] = [
         icon: FileText,
         roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
         badgeType: 'dar',
+      },
+      {
+        id: 'face_auth',
+        label: 'Face-Kiosk Biometrics',
+        shortLabel: 'Face Biometrics',
+        icon: ScanFace,
+        roles: ['super_admin', 'hr_manager'],
       },
     ],
   },

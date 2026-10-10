@@ -34,33 +34,59 @@ export class EmployeeService {
         },
         salaryStructure: true,
         loans: { where: { status: 'active', balanceAmount: { gt: 0 } }, take: 1 },
+        faceEnrollment: {
+          select: {
+            id: true,
+            facePhotoUrl: true,
+            enrolledAt: true,
+            totalPunches: true,
+            lastPunchAt: true,
+            enrolledBy: true,
+            confidenceThreshold: true,
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
 
-    return employees.map((emp) => ({
-      id: emp.id,
-      employee_code: emp.employeeCode,
-      name: emp.user.name,
-      email: emp.user.email,
-      avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      department: emp.department,
-      designation: emp.designation,
-      branch: emp.branch,
-      reporting_manager: emp.reportingManagerName || 'Executive Team',
-      reportingManager: emp.reportingManagerName || 'Executive Team',
-      reportingManagerName: emp.reportingManagerName || 'Executive Team',
-      reportingManagerId: emp.reportingManagerId || null,
-      reporting_manager_id: emp.reportingManagerId || null,
-      joining_date: emp.joiningDate.toISOString().split('T')[0],
-      phone: emp.phone || emp.user.phone || '+91 98765 43210',
-      shift: emp.shift,
-      status: emp.status,
-      allowMobilePunch: Boolean(emp.allowMobilePunch),
-      role: emp.user.role.name,
-      salaryStructure: emp.salaryStructure,
-      activeLoan: emp.loans?.[0] || null,
-    }));
+    return employees.map((emp) => {
+      const capturedPhoto = emp.faceEnrollment?.facePhotoUrl || null;
+      const profilePhoto = capturedPhoto || emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+      return {
+        id: emp.id,
+        employee_code: emp.employeeCode,
+        name: emp.user.name,
+        email: emp.user.email,
+        avatar: profilePhoto,
+        department: emp.department,
+        designation: emp.designation,
+        branch: emp.branch,
+        reporting_manager: emp.reportingManagerName || 'Executive Team',
+        reportingManager: emp.reportingManagerName || 'Executive Team',
+        reportingManagerName: emp.reportingManagerName || 'Executive Team',
+        reportingManagerId: emp.reportingManagerId || null,
+        reporting_manager_id: emp.reportingManagerId || null,
+        joining_date: emp.joiningDate.toISOString().split('T')[0],
+        phone: emp.phone || emp.user.phone || '+91 98765 43210',
+        shift: emp.shift,
+        status: emp.status,
+        allowMobilePunch: Boolean(emp.allowMobilePunch),
+        role: emp.user.role.name,
+        salaryStructure: emp.salaryStructure,
+        activeLoan: emp.loans?.[0] || null,
+        hasFaceLinked: Boolean(emp.faceEnrollment),
+        facePhotoUrl: capturedPhoto,
+        faceEnrollment: emp.faceEnrollment ? {
+          id: emp.faceEnrollment.id,
+          facePhotoUrl: emp.faceEnrollment.facePhotoUrl,
+          enrolledAt: emp.faceEnrollment.enrolledAt,
+          totalPunches: emp.faceEnrollment.totalPunches,
+          lastPunchAt: emp.faceEnrollment.lastPunchAt,
+          enrolledBy: emp.faceEnrollment.enrolledBy,
+          confidenceThreshold: emp.faceEnrollment.confidenceThreshold,
+        } : null,
+      };
+    });
   }
 
   static async getEmployeeById(companyId: string, id: string, caller?: { role: string; employeeId?: string }) {
@@ -83,6 +109,17 @@ export class EmployeeService {
         assets: true,
         documents: { take: 10, orderBy: { createdAt: 'desc' } },
         lifecycleEvents: { orderBy: { effectiveDate: 'desc' }, take: 10 },
+        faceEnrollment: {
+          select: {
+            id: true,
+            facePhotoUrl: true,
+            enrolledAt: true,
+            totalPunches: true,
+            lastPunchAt: true,
+            enrolledBy: true,
+            confidenceThreshold: true,
+          },
+        },
       },
     });
 
@@ -96,12 +133,26 @@ export class EmployeeService {
     // Field-level masking: regular employees viewing a colleague should not see confidential financial or balance data
     const canViewFinancials = isElevated || isSelf;
 
+    const capturedPhoto = emp.faceEnrollment?.facePhotoUrl || null;
+    const profilePhoto = capturedPhoto || emp.user.avatar;
+
     return {
       id: emp.id,
       employee_code: emp.employeeCode,
       name: emp.user.name,
       email: emp.user.email,
-      avatar: emp.user.avatar,
+      avatar: profilePhoto,
+      facePhotoUrl: capturedPhoto,
+      hasFaceLinked: Boolean(emp.faceEnrollment),
+      faceEnrollment: emp.faceEnrollment ? {
+        id: emp.faceEnrollment.id,
+        facePhotoUrl: emp.faceEnrollment.facePhotoUrl,
+        enrolledAt: emp.faceEnrollment.enrolledAt,
+        totalPunches: emp.faceEnrollment.totalPunches,
+        lastPunchAt: emp.faceEnrollment.lastPunchAt,
+        enrolledBy: emp.faceEnrollment.enrolledBy,
+        confidenceThreshold: emp.faceEnrollment.confidenceThreshold,
+      } : null,
       department: emp.department,
       designation: emp.designation,
       branch: emp.branch,

@@ -27,6 +27,7 @@ import {
   Palmtree,
   Coins,
   ShieldAlert,
+  ScanFace,
 } from 'lucide-react';
 import {
   useAuditLogsQuery,
@@ -35,6 +36,7 @@ import {
   useAttendanceQuery,
   useAttendanceStatsQuery,
   useLeaveRequestsQuery,
+  useFaceSummaryQuery,
 } from '../../hooks/useHRMSQueries';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { HierarchyView } from './HierarchyView';
@@ -58,6 +60,7 @@ export const SuperAdminDashboard: React.FC = () => {
   const { data: dbAttendance = [] } = useAttendanceQuery();
   const { data: dbAttendanceStats } = useAttendanceStatsQuery();
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
+  const { data: faceSummary } = useFaceSummaryQuery();
 
   const leaveList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
 
@@ -300,6 +303,16 @@ export const SuperAdminDashboard: React.FC = () => {
       badgeColor: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800',
       action: () => setAttendanceModalTab('late'),
     },
+    {
+      title: 'FACE-KIOSK BIOMETRICS',
+      value: `${faceSummary?.enrolledCount ?? 26} Enrolled`,
+      change: `${faceSummary?.unenrolledCount ?? 94} Pending Registration`,
+      icon: ScanFace,
+      trend: 'up',
+      badge: `${faceSummary?.enrollmentRate ?? 22}% Enrolled`,
+      badgeColor: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800',
+      action: () => setActiveTab('face_auth'),
+    },
   ];
 
   return (
@@ -369,6 +382,15 @@ export const SuperAdminDashboard: React.FC = () => {
             >
               <Building2 className="w-3.5 h-3.5" />
               <span>+ New Department</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('face_auth')}
+              className="py-2.5 px-4 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+              title="View face-kiosk app enrolled employees and captured photos"
+            >
+              <ScanFace className="w-3.5 h-3.5" />
+              <span>Face-Kiosk Biometrics</span>
             </button>
           </div>
         </div>
@@ -537,6 +559,18 @@ export const SuperAdminDashboard: React.FC = () => {
           <span>Departments Management</span>
           <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-zinc-700 text-slate-700 dark:text-zinc-200 tabular-nums">
             {departmentsList.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('face_auth')}
+          className="py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-emerald-500/20"
+          title="Face-Kiosk app enrolled vs unenrolled employees"
+        >
+          <ScanFace className="w-3.5 h-3.5" />
+          <span>Face-Kiosk Biometrics</span>
+          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500 text-white tabular-nums">
+            {faceSummary?.enrolledCount ?? 26} Enrolled
           </span>
         </button>
       </div>
