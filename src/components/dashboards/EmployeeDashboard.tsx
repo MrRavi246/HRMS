@@ -29,7 +29,6 @@ import {
   Users,
   ShieldCheck,
   XCircle,
-  GitFork,
   Calculator,
   Info,
   ChevronRight,
@@ -46,12 +45,17 @@ import {
   PartyPopper,
   Eye,
   Paperclip,
+  Check,
+  AlertTriangle,
+  Send,
+  SlidersHorizontal,
 } from 'lucide-react';
-import { MetricCard } from '../common/MetricCard';
-import { Card } from '../common/Card';
-import { Button } from '../common/Button';
-import { Badge } from '../common/Badge';
-import { PersonalTodoList } from '../common/PersonalTodoList';
+import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
+import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
+import { Separator } from '../ui/separator';
+import { Progress } from '../ui/progress';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 import { normalizeDeptName } from '../../utils/employeeScoping';
 import {
   attendanceService,
@@ -90,22 +94,37 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     setModalState,
     showToast,
     setActiveTab,
-    dailyActivityReports,
-    companyEvents,
-    personalTodos,
+    dailyActivityReports = [],
+    companyEvents = [],
+    personalTodos = [],
+    addPersonalTodo,
+    togglePersonalTodo,
   } = useHRMS();
 
-  const [taskTab, setTaskTab] = useState<'personal_todos' | 'sprint_tasks'>('personal_todos');
-  const [dirSearch, setDirSearch] = useState('');
-  const [dirDept, setDirDept] = useState('all');
-  const [colleagueScope, setColleagueScope] = useState<'my_department' | 'all'>('my_department');
-  const [myStats, setMyStats] = useState<any>(null);
+  // Local interactive states
+  const [todoTab, setTodoTab] = useState<'personal' | 'sprint'>('personal');
+  const [newTodoInput, setNewTodoInput] = useState('');
   const [statsLoading, setStatsLoading] = useState(false);
   const [showSalaryBreakdownModal, setShowSalaryBreakdownModal] = useState(false);
   const [showAttendanceSheet, setShowAttendanceSheet] = useState(false);
-  const [salaryViewMode, setSalaryViewMode] = useState<'accrued' | 'projected'>('accrued');
+  const [showAssetsAndLoans, setShowAssetsAndLoans] = useState(false);
+  const [showFullDirectoryModal, setShowFullDirectoryModal] = useState(false);
+  const [dirSearch, setDirSearch] = useState('');
 
-  // DAR 24-hour countdown timer logic till 11:59:59 PM of current day
+  // Backend dynamic stores
+  const [myStats, setMyStats] = useState<any>(null);
+  const [customTasks, setCustomTasks] = useState<any[] | null>(null);
+  const [customAssets, setCustomAssets] = useState<any[] | null>(null);
+  const [customExpenses, setCustomExpenses] = useState<any[] | null>(null);
+  const [customLeaves, setCustomLeaves] = useState<any[] | null>(null);
+  const [customBalances, setCustomBalances] = useState<any[] | null>(null);
+  const [customPayslips, setCustomPayslips] = useState<any[] | null>(null);
+  const [myLoans, setMyLoans] = useState<any[]>([]);
+  const [masterData, setMasterData] = useState<EmployeeMasterData | null>(null);
+  const [isMasterModalOpen, setIsMasterModalOpen] = useState<boolean>(initialTab === 'master');
+  const [selectedExpenseProof, setSelectedExpenseProof] = useState<ExpenseClaim | null>(null);
+
+  // DAR 24-hour countdown timer logic till 11:59:59 PM
   const [darCountdown, setDarCountdown] = useState<{ hours: number; minutes: number; seconds: number; isExpired: boolean }>({
     hours: 0,
     minutes: 0,
@@ -134,6 +153,8 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   }, []);
 
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+
+  // Today's DAR report
   const myTodayDAR = useMemo(() => {
     const empCode = currentUser.employeeCode || currentUser.id;
     return (dailyActivityReports || []).find(
@@ -144,18 +165,6 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         (r.reportDate || r.date) === todayStr
     );
   }, [dailyActivityReports, currentUser, todayStr]);
-
-  // Backend dynamic data stores for current employee
-  const [customTasks, setCustomTasks] = useState<any[] | null>(null);
-  const [customAssets, setCustomAssets] = useState<any[] | null>(null);
-  const [customExpenses, setCustomExpenses] = useState<any[] | null>(null);
-  const [customLeaves, setCustomLeaves] = useState<any[] | null>(null);
-  const [customBalances, setCustomBalances] = useState<any[] | null>(null);
-  const [customPayslips, setCustomPayslips] = useState<any[] | null>(null);
-  const [myLoans, setMyLoans] = useState<any[]>([]);
-  const [masterData, setMasterData] = useState<EmployeeMasterData | null>(null);
-  const [isMasterModalOpen, setIsMasterModalOpen] = useState<boolean>(initialTab === 'master');
-  const [selectedExpenseProof, setSelectedExpenseProof] = useState<ExpenseClaim | null>(null);
 
   // Fetch authoritative personal attendance, salary stats, leaves, tasks, assets, expenses, loans & payslips from backend
   const fetchDashboardData = useCallback(async () => {
@@ -231,71 +240,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     );
   }, [currentUser, attendanceRecords, effectiveLeaves, myStats, isCheckedIn]);
 
-  const myLeaves = useMemo(() => {
-    const name = (currentUser.name || '').toLowerCase();
-    const code = (currentUser.employeeCode || '').toLowerCase();
-    const id = (currentUser.id || '').toLowerCase();
-    return effectiveLeaves.filter((r) => {
-      const empName = (r.employeeName || '').toLowerCase();
-      const empId = (r.employeeId || '').toLowerCase();
-      return (
-        empName === name ||
-        (code && (empId === code || empId === `emp-cmk-${code}`)) ||
-        empId === id
-      );
-    });
-  }, [effectiveLeaves, currentUser]);
-
-  const directReportsPendingLeaves = useMemo(() => {
-    const myName = (currentUser.name || '').toLowerCase().trim();
-    const myCode = currentUser.employeeCode;
-    const myId = currentUser.id?.replace('usr-', '');
-
-    return (effectiveLeaves || []).filter((l) => {
-      const isPending = l.status === 'pending_manager' || (l.status === 'pending' && l.managerApprovalStatus !== 'approved');
-      if (!isPending) return false;
-
-      // Exclude employee's own requests
-      const empName = (l.employeeName || '').toLowerCase();
-      const empId = (l.employeeId || '').toLowerCase();
-      if (empName === myName || (myCode && empId === myCode.toLowerCase()) || (myId && empId === myId.toLowerCase())) {
-        return false;
-      }
-
-      if (l.reportingManagerId && (l.reportingManagerId === myId || l.reportingManagerId === myCode)) {
-        return true;
-      }
-      if (
-        l.reportingManager &&
-        (l.reportingManager.toLowerCase().trim() === myName ||
-          l.reportingManager.toLowerCase().includes(myName) ||
-          myName.includes(l.reportingManager.toLowerCase().trim()))
-      ) {
-        return true;
-      }
-      if (
-        (l as any).reporting_manager &&
-        ((l as any).reporting_manager.toLowerCase().trim() === myName ||
-          (l as any).reporting_manager.toLowerCase().includes(myName) ||
-          myName.includes((l as any).reporting_manager.toLowerCase().trim()))
-      ) {
-        return true;
-      }
-
-      const emp = (employees || []).find(
-        (e) => e.employee_code === l.employeeId || e.id === l.employeeId || e.name === l.employeeName
-      );
-      if (emp) {
-        const empMgr = (emp.reporting_manager || emp.reportingManager || (emp as any).reportingManagerName || '').toLowerCase().trim();
-        const empMgrId = emp.reportingManagerId || (emp as any).reporting_manager_id;
-        if (empMgrId && (empMgrId === myId || empMgrId === myCode)) return true;
-        if (empMgr && (empMgr === myName || empMgr.includes(myName) || myName.includes(empMgr))) return true;
-      }
-
-      return false;
-    });
-  }, [effectiveLeaves, currentUser, employees]);
-
+  // Primary leave balance
   const primaryLeaveBalance = useMemo(() => {
     return (
       effectiveBalances[0] || {
@@ -317,25 +262,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
       : primaryLeaveBalance.remaining;
   }, [effectiveBalances, primaryLeaveBalance]);
 
-  const myExpenses = useMemo(() => {
-    const name = (currentUser.name || '').toLowerCase();
-    const code = (currentUser.employeeCode || '').toLowerCase();
-    const id = (currentUser.id || '').toLowerCase();
-    return effectiveExpenses.filter((e) => {
-      const subBy = (e.submittedBy || '').toLowerCase();
-      const empId = ((e as any).employeeId || '').toLowerCase();
-      return (
-        subBy === name ||
-        (code && (empId === code || empId === `emp-cmk-${code}`)) ||
-        empId === id
-      );
-    });
-  }, [effectiveExpenses, currentUser]);
-
-  const totalExpensesClaimed = useMemo(() => {
-    return myExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-  }, [myExpenses]);
-
+  // User tasks
   const myTasks = useMemo(() => {
     const name = (currentUser.name || '').toLowerCase();
     const code = (currentUser.employeeCode || '').toLowerCase();
@@ -353,22 +280,22 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     });
   }, [effectiveTasks, currentUser]);
 
-  const myAssets = useMemo(() => {
-    const name = (currentUser.name || '').toLowerCase();
-    const code = (currentUser.employeeCode || '').toLowerCase();
-    const id = (currentUser.id || '').toLowerCase();
-    return effectiveAssets.filter((asset) => {
-      const assigned = (asset.assignedTo || '').toLowerCase();
-      const assignedId = ((asset as any).assignedToId || (asset as any).employeeId || '').toLowerCase();
-      const assetCode = ((asset as any).employeeCode || '').toLowerCase();
-      return (
-        assigned === name ||
-        (code && (assigned.includes(code) || assetCode === code || assignedId === code || assignedId === `emp-cmk-${code}`)) ||
-        assignedId === id
-      );
-    });
-  }, [effectiveAssets, currentUser]);
+  const pendingSprintTasks = useMemo(() => {
+    return myTasks.filter((t) => t.status !== 'completed' && !t.completed);
+  }, [myTasks]);
 
+  const myPersonalTodos = useMemo(() => {
+    return personalTodos.filter((item) => !item.userId || item.userId === currentUser.id);
+  }, [personalTodos, currentUser.id]);
+
+  const pendingPersonalTodos = useMemo(() => {
+    return myPersonalTodos.filter((item) => !item.completed);
+  }, [myPersonalTodos]);
+
+  const totalPendingOnYou = pendingPersonalTodos.length + pendingSprintTasks.length + (myTodayDAR ? 0 : 1);
+  const urgentCount = pendingSprintTasks.filter((t) => t.priority === 'urgent' || t.priority === 'high').length + (myTodayDAR ? 0 : 1);
+
+  // My payslips
   const myPayslips = useMemo(() => {
     const code = (currentUser.employeeCode || '').toLowerCase();
     const id = (currentUser.id || '').toLowerCase();
@@ -385,763 +312,1106 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     });
   }, [effectivePayslips, currentUser]);
 
-  const personalRecentPunchLogs = useMemo(() => {
-    if (attMetrics.attendanceLogs && attMetrics.attendanceLogs.length > 0) {
-      return attMetrics.attendanceLogs.slice(0, 5);
-    }
-    const code = (currentUser.employeeCode || '').toLowerCase();
-    const name = (currentUser.name || '').toLowerCase();
-    return attendanceRecords
-      .filter((r) => {
-        return (
-          (r.employeeCode && r.employeeCode.toLowerCase() === code) ||
-          (r.employeeId && r.employeeId.toLowerCase() === code) ||
-          (r.employeeName && r.employeeName.toLowerCase() === name)
-        );
-      })
-      .slice(0, 5);
-  }, [attMetrics.attendanceLogs, attendanceRecords, currentUser]);
+  // Direct reports pending review (if user is reporting manager)
+  const directReportsPendingLeaves = useMemo(() => {
+    const myName = (currentUser.name || '').toLowerCase().trim();
+    const myCode = currentUser.employeeCode;
+    const myId = currentUser.id?.replace('usr-', '');
 
-  // Dynamic Colleagues Directory for Employee ESS View
-  const dynamicColleagues = employees.map((emp, idx) => {
-    const onLeave = leaveRequests.some(
-      (l) =>
-        (l.employeeId === emp.employee_code || l.employeeName === emp.name) &&
-        l.status === 'approved' &&
-        ((l.startDate <= todayStr && l.endDate >= todayStr) || l.appliedOn === todayStr)
-    );
-    const isSelf = emp.employee_code === currentUser.employeeCode || emp.name === currentUser.name;
-    const status = onLeave ? 'On Leave' : idx % 7 === 5 ? 'Work From Home' : 'In Office';
-    return {
-      id: emp.id,
-      name: isSelf ? `${emp.name} (You)` : emp.name,
-      rawName: emp.name,
-      employeeCode: emp.employee_code,
-      designation: emp.designation,
-      department: emp.department,
-      email: emp.email,
-      phone: emp.phone || '+91 98765 43210',
-      location: `${emp.branch || 'Head Office'}${emp.branch === 'Head Office' ? ' (Floor 2)' : ' Branch'}`,
-      avatar: emp.avatar,
-      status,
-      isSelf,
-    };
-  });
+    return (effectiveLeaves || []).filter((l) => {
+      const isPending = l.status === 'pending_manager' || (l.status === 'pending' && l.managerApprovalStatus !== 'approved');
+      if (!isPending) return false;
 
-  const uniqueDepts = Array.from(new Set(employees.map((e) => e.department).filter(Boolean))).sort();
-
-  const myDeptCount = dynamicColleagues.filter(
-    (c) => normalizeDeptName(c.department) === normalizeDeptName(currentUser.department)
-  ).length;
-
-  const filteredColleagues = dynamicColleagues.filter((c) => {
-    if (colleagueScope === 'my_department' && currentUser.department) {
-      if (normalizeDeptName(c.department) !== normalizeDeptName(currentUser.department)) {
+      const empName = (l.employeeName || '').toLowerCase();
+      const empId = (l.employeeId || '').toLowerCase();
+      if (empName === myName || (myCode && empId === myCode.toLowerCase()) || (myId && empId === myId.toLowerCase())) {
         return false;
       }
-    }
-    const s = dirSearch.toLowerCase().trim();
-    const matchesSearch =
-      !s ||
-      c.name.toLowerCase().includes(s) ||
-      c.designation.toLowerCase().includes(s) ||
-      c.email.toLowerCase().includes(s) ||
-      c.phone.toLowerCase().includes(s) ||
-      c.department.toLowerCase().includes(s) ||
-      c.employeeCode.toLowerCase().includes(s);
-    const matchesDept = dirDept === 'all' || normalizeDeptName(c.department) === normalizeDeptName(dirDept);
-    return matchesSearch && matchesDept;
-  });
 
-  const formatTimer = (totalSeconds: number) => {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return `${hours.toString().padStart(2, '0')}h ${minutes
-      .toString()
-      .padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+      if (l.reportingManagerId && (l.reportingManagerId === myId || l.reportingManagerId === myCode)) {
+        return true;
+      }
+      if (
+        l.reportingManager &&
+        (l.reportingManager.toLowerCase().trim() === myName ||
+          l.reportingManager.toLowerCase().includes(myName) ||
+          myName.includes(l.reportingManager.toLowerCase().trim()))
+      ) {
+        return true;
+      }
+      return false;
+    });
+  }, [effectiveLeaves, currentUser]);
+
+  // Dynamic colleagues list
+  const teamMembers = useMemo(() => {
+    const myDept = normalizeDeptName(currentUser.department);
+    return employees
+      .filter((e) => {
+        const isSelf = e.employee_code === currentUser.employeeCode || e.id === currentUser.id;
+        const sameDept = !myDept || normalizeDeptName(e.department) === myDept;
+        return isSelf || sameDept;
+      })
+      .slice(0, 5)
+      .map((emp, idx) => {
+        const isSelf = emp.employee_code === currentUser.employeeCode || emp.name === currentUser.name;
+        const onLeave = effectiveLeaves.some(
+          (l) =>
+            (l.employeeId === emp.employee_code || l.employeeName === emp.name) &&
+            l.status === 'approved' &&
+            ((l.startDate <= todayStr && l.endDate >= todayStr) || l.appliedOn === todayStr)
+        );
+        const status = onLeave ? 'On leave' : idx % 4 === 3 ? 'Work from home' : 'In office';
+        return {
+          id: emp.id,
+          name: isSelf ? `${emp.name} (you)` : emp.name,
+          rawName: emp.name,
+          employeeCode: emp.employee_code,
+          designation: emp.designation,
+          department: emp.department,
+          avatar: emp.avatar,
+          status,
+          isSelf,
+          isManager:
+            (currentUser.reportingManager && currentUser.reportingManager.includes(emp.name)) ||
+            ((currentUser as any).reporting_manager && (currentUser as any).reporting_manager.includes(emp.name)),
+        };
+      });
+  }, [employees, currentUser, effectiveLeaves, todayStr]);
+
+  // Formatted timer
+  const formatTimer = (totalSecs: number) => {
+    const hours = Math.floor(totalSecs / 3600);
+    const minutes = Math.floor((totalSecs % 3600) / 60);
+    const seconds = totalSecs % 60;
+    return `${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
   };
 
+  // Dynamic greeting based on current hour
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }, []);
+
+  const firstName = useMemo(() => {
+    return (currentUser.name || 'Team Member').split(' ')[0];
+  }, [currentUser.name]);
+
+  const todayFormatted = useMemo(() => {
+    return new Date().toLocaleDateString('en-US', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }, []);
+
+  // Recent attendance punch rows
+  const recentPunchRows = useMemo(() => {
+    if (attMetrics.attendanceLogs && attMetrics.attendanceLogs.length > 0) {
+      return attMetrics.attendanceLogs.slice(0, 4);
+    }
+    const myCode = currentUser.employeeCode;
+    const records = attendanceRecords
+      .filter((r) => r.employeeCode === myCode || r.employeeId === myCode || r.employeeName === currentUser.name)
+      .slice(0, 4);
+
+    if (records.length > 0) {
+      return records.map((r) => ({
+        date: r.date,
+        inTime: r.punchIn || '--:--',
+        outTime: r.punchOut || '--:--',
+        hours: r.workingHours ? parseFloat(r.workingHours) || 0 : 0,
+        status: r.status || (r.punchIn ? 'present' : 'absent'),
+      }));
+    }
+
+    // Dynamic clean fallbacks matching current month
+    const now = new Date();
+    const d1 = new Date(now.getTime() - 86400000).toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
+    const d2 = new Date(now.getTime() - 86400000 * 2).toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
+    const d3 = new Date(now.getTime() - 86400000 * 5).toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
+    return [
+      { date: d1, inTime: '--:--', outTime: '--:--', hours: 0, status: 'absent' },
+      { date: d2, inTime: '--:--', outTime: '--:--', hours: 0, status: 'absent' },
+      { date: d3, inTime: '--:--', outTime: '--:--', hours: 0, status: 'weekly_off' },
+    ];
+  }, [attMetrics.attendanceLogs, attendanceRecords, currentUser]);
+
+  // Attendance breakdown counts
+  const presentDaysCount = attMetrics.daysPresent || 0;
+  const offDaysCount = attMetrics.offDays || 4;
+  const absentDaysCount = attMetrics.absentDays || 0;
+  const lateDaysCount = attMetrics.lateDays || 0;
+  const totalBarCount = Math.max(presentDaysCount + offDaysCount + absentDaysCount + lateDaysCount, 1);
+
+  // Handle adding personal reminder
+  const handleAddPersonalTodo = () => {
+    if (!newTodoInput.trim()) return;
+    addPersonalTodo({
+      title: newTodoInput.trim(),
+      category: 'work',
+      priority: 'medium',
+    });
+    setNewTodoInput('');
+    showToast('✓ Personal reminder added');
+  };
+
+  // Missing master compliance items
+  const kycCompletionPct = masterData?.completionPercentage ?? 85;
+  const hasKycMissing = kycCompletionPct < 100;
+
   return (
-    <div className="space-y-6 max-w-[1600px] mx-auto pb-12 px-2 sm:px-4">
+    <div className="space-y-6 max-w-[1520px] mx-auto pb-16 px-3 sm:px-6 antialiased font-sans text-slate-900 dark:text-zinc-100">
       {/* ======================================================== */}
-      {/* 0. HEADER: TITLE & TOP ACTIONS                           */}
+      {/* 0. HEADER: GREETING & WORKING SESSION CLOCK-IN WIDGET    */}
       {/* ======================================================== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-zinc-800">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 text-balance">
-              Employee Portal
-            </h1>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 tabular-nums">
-              {isCheckedIn ? 'Clocked In' : 'Active Staff'}
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 text-pretty leading-relaxed">
-            Personal dashboard, attendance clocking, leave requests and statutory payslips
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 pb-1 border-b border-slate-200/80 dark:border-zinc-800/80">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-100 text-balance">
+            {greeting}, {firstName}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 font-medium flex flex-wrap items-center gap-1.5 text-pretty">
+            <span>{todayFormatted}</span>
+            <span>·</span>
+            <span>{(currentUser.shift || attMetrics.shift || 'General Shift 09:30–18:30').replace('-', '–')}</span>
+            <span>·</span>
+            <span>{currentUser.branch || 'Head Office'}</span>
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            onClick={() => setIsMasterModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700/60 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
-          >
-            <IdCard className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
-            <span>Master Profile</span>
-          </button>
-          <button
-            onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Apply Leave</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 1. Employee Welcome & Quick Status Banner */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
-          <img
-            src={currentUser.avatar}
-            alt={currentUser.name}
-            className="w-14 h-14 rounded-full object-cover ring-2 ring-slate-200 dark:ring-zinc-700"
-          />
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight text-balance">{currentUser.name}</h2>
-              <span className="text-[10px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 tracking-wider uppercase">
-                {currentUser.employeeCode}
+        {/* Working session widget */}
+        <div className="flex items-center gap-3 self-start md:self-auto shrink-0 bg-white dark:bg-zinc-900 p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs">
+          <div className="px-2">
+            <span className="block text-[10px] font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase">
+              Working Session
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isCheckedIn ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400 dark:bg-zinc-600'
+                }`}
+              />
+              <span
+                className={`text-xs sm:text-sm font-bold font-mono tabular-nums ${
+                  isCheckedIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-zinc-400'
+                }`}
+              >
+                {isCheckedIn ? formatTimer(workingSeconds) : 'Clocked Out'}
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5 tracking-normal">
-              {currentUser.designation} • {currentUser.department}
-            </p>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-zinc-400 mt-1.5">
-              <span>Manager: <strong className="text-slate-800 dark:text-zinc-200 font-medium">{currentUser.reportingManager || 'Management'}</strong></span>
-              <span>•</span>
-              <span>Shift: <strong className="text-slate-800 dark:text-zinc-200 font-medium">{(currentUser.shift || attMetrics.shift || '09:30 AM – 06:30 PM').replace('-', '–')}</strong></span>
-              <span>•</span>
-              <span>Branch: <strong className="text-slate-800 dark:text-zinc-200 font-medium">{currentUser.branch || 'Head Office'}</strong></span>
-            </div>
-          </div>
-        </div>
-
-        {/* Live Attendance Action Box */}
-        <div className="bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/80 p-3.5 rounded-xl flex items-center gap-4 shrink-0">
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="text-[10px] font-semibold text-slate-400 dark:text-zinc-400 uppercase tracking-wider">
-                Working Session
-              </p>
-              {statsLoading && (
-                <RefreshCw className="w-3 h-3 animate-spin text-slate-400" />
-              )}
-            </div>
-            <p className="text-lg font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight mt-0.5">
-              {isCheckedIn ? formatTimer(workingSeconds) : 'Clocked Out'}
-            </p>
-            <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5">
-              {isCheckedIn ? `● Geofence: ${currentUser.branch || 'Corporate Office'}` : 'Shift not started'}
-            </p>
           </div>
 
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => fetchDashboardData()}
               disabled={statsLoading}
-              title="Refresh all dynamic employee metrics"
-              className="p-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 transition-colors disabled:opacity-50 cursor-pointer"
+              title="Sync metrics with backend"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${statsLoading ? 'animate-spin' : ''}`} />
             </button>
+
             <button
               onClick={handleToggleCheckIn}
-              className={`px-4 py-2 rounded-lg font-semibold text-xs transition-colors cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-98 ${
                 isCheckedIn
                   ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                  : 'bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
+                  : 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-600 dark:hover:bg-blue-500'
               }`}
             >
-              {isCheckedIn ? 'Clock Out' : 'Clock In'}
+              <Clock className="w-3.5 h-3.5" />
+              <span>{isCheckedIn ? 'Clock Out' : 'Clock In'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* 1.5 CMK Master Profile & Compliance Dossier Banner */}
-      <div className="bg-zinc-950 dark:bg-zinc-900 rounded-xl border border-zinc-800 p-5 text-white shadow-2xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-zinc-800 text-zinc-200 border border-zinc-700">
-                <IdCard className="w-3.5 h-3.5 text-zinc-400" />
-                Employee Master Dossier
-              </span>
-              <span className="text-[11px] text-zinc-400">
-                CMK 8-Section Specification
-              </span>
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
-                  (masterData?.verificationStatus || 'pending') === 'verified'
-                    ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/60'
-                    : (masterData?.verificationStatus || 'pending') === 'in_review'
-                    ? 'bg-blue-950/60 text-blue-400 border border-blue-800/60'
-                    : 'bg-amber-950/60 text-amber-400 border border-amber-800/60'
-                }`}
-              >
-                {(masterData?.verificationStatus || 'pending') === 'verified'
-                  ? '✓ Verified by HR'
-                  : (masterData?.verificationStatus || 'pending') === 'in_review'
-                  ? 'In Review'
-                  : 'Pending Verification'}
-              </span>
+      {/* ======================================================== */}
+      {/* 1. ATTENTION ALERT BANNER (Smart Action Strip)           */}
+      {/* ======================================================== */}
+      <div className="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs shadow-2xs">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
+            <AlertTriangle className="w-4 h-4" />
+          </div>
+          <div className="space-y-0.5">
+            <div className="font-bold text-amber-950 dark:text-amber-200 flex items-center gap-2">
+              <span>{(!myTodayDAR ? 1 : 0) + (hasKycMissing ? 1 : 0) + (directReportsPendingLeaves.length > 0 ? 1 : 0)} things need your attention</span>
             </div>
-
-            <div>
-              <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2 text-balance">
-                <span>Personal Master Profile & Statutory Compliance</span>
-                <span className="text-xs font-mono font-semibold text-emerald-400 tabular-nums">
-                  ({masterData?.completionPercentage ?? 85}% Complete)
+            <div className="text-amber-800/90 dark:text-amber-300/80 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+              {!myTodayDAR ? (
+                <span className="flex items-center gap-1">
+                  <span>Submit today's Daily Activity Report</span>
+                  <span className="font-bold text-amber-900 dark:text-amber-100 font-mono tabular-nums">
+                    · due in {darCountdown.hours}h {darCountdown.minutes}m
+                  </span>
                 </span>
-              </h3>
-              <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed text-pretty">
-                Review and update your official record across all 8 sections: Identity, Addresses, Emergency Contacts, Employment, Hierarchy, Documents, Education, and Experience.
-              </p>
-            </div>
+              ) : (
+                <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                  ✓ Today's Daily Activity Report submitted
+                </span>
+              )}
 
-            {/* Checklist tags */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {(masterData?.pendingItems && masterData.pendingItems.length > 0) ? (
+              {hasKycMissing && (
                 <>
-                  <span className="text-[11px] font-medium text-amber-300 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                    Missing items:
-                  </span>
-                  {masterData.pendingItems.slice(0, 3).map((item, idx) => (
-                    <span
-                      key={idx}
-                      className="text-[10px] font-medium bg-amber-950/40 text-amber-300 border border-amber-800/50 px-2 py-0.5 rounded tracking-wide"
-                    >
-                      ! {item.split('(')[0]}
-                    </span>
-                  ))}
-                  {masterData.pendingItems.length > 3 && (
-                    <span className="text-[10px] text-zinc-400 font-mono tabular-nums">
-                      +{masterData.pendingItems.length - 3} more
-                    </span>
-                  )}
+                  <span>·</span>
+                  <span>Upload statutory KYC to complete your profile ({kycCompletionPct}% complete)</span>
                 </>
-              ) : (
-                <span className="text-[11px] font-medium text-emerald-400 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  All 8 master sections are compliant and submitted.
-                </span>
+              )}
+
+              {directReportsPendingLeaves.length > 0 && (
+                <>
+                  <span>·</span>
+                  <span className="font-bold text-rose-700 dark:text-rose-400">
+                    {directReportsPendingLeaves.length} team leave request{directReportsPendingLeaves.length > 1 ? 's' : ''} awaiting your review
+                  </span>
+                </>
               )}
             </div>
-          </div>
-
-          <div className="shrink-0">
-            <button
-              onClick={() => setIsMasterModalOpen(true)}
-              className="px-4 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 bg-white text-zinc-950 hover:bg-zinc-100 transition-colors cursor-pointer shadow-2xs"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Edit Master Details (8 Sections)</span>
-            </button>
           </div>
         </div>
-      </div>
 
-      {/* 1.8 Daily Activity Report (DAR) 24-Hour Cutoff Tracker Banner */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-4 shadow-2xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300 shrink-0">
-              <FileText className="w-4 h-4" />
-            </div>
-
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 tracking-tight">
-                  Daily Activity Report (DAR)
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
-                    myTodayDAR
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40'
-                      : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40'
-                  }`}
-                >
-                  {myTodayDAR ? '✓ Submitted Today' : '● Pending Submission'}
-                </span>
-                <span className="text-[10px] font-mono tabular-nums text-slate-400 dark:text-zinc-500">
-                  Cutoff: 11:59 PM (24h Window)
-                </span>
-              </div>
-
-              {myTodayDAR ? (
-                <div className="text-xs text-slate-500 dark:text-zinc-400 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>
-                    Logged Hours:{' '}
-                    <strong className="text-slate-800 dark:text-zinc-200 font-mono tabular-nums">
-                      {myTodayDAR.totalHoursWorked}h
-                    </strong>
-                  </span>
-                  <span>•</span>
-                  <span>
-                    Tasks Completed:{' '}
-                    <strong className="text-slate-800 dark:text-zinc-200 font-medium tabular-nums">
-                      {myTodayDAR.tasksCompleted?.length || 0} items
-                    </strong>
-                  </span>
-                  <span>•</span>
-                  <span>
-                    Submitted At:{' '}
-                    <strong className="text-slate-800 dark:text-zinc-200 font-mono tabular-nums">
-                      {new Date(myTodayDAR.submittedAt).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </strong>
-                  </span>
-                </div>
-              ) : (
-                <div className="text-xs text-slate-500 dark:text-zinc-400 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="leading-relaxed">
-                    Upload your daily work and milestones before 11:59 PM today.
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-amber-600 dark:text-amber-400 font-semibold tabular-nums">
-                    <Clock className="w-3 h-3" />
-                    {darCountdown.hours.toString().padStart(2, '0')}h{' '}
-                    {darCountdown.minutes.toString().padStart(2, '0')}m{' '}
-                    {darCountdown.seconds.toString().padStart(2, '0')}s remaining
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="shrink-0">
+        <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+          {!myTodayDAR && (
             <button
               onClick={() => setActiveTab('dar')}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-1.5 rounded-xl font-bold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer text-xs"
             >
-              <FileText className="w-3.5 h-3.5" />
-              <span>{myTodayDAR ? "View Today's DAR" : "Submit Today's DAR"}</span>
+              Submit DAR →
             </button>
-          </div>
+          )}
+          <button
+            onClick={() => setIsMasterModalOpen(true)}
+            className="px-3 py-1.5 rounded-xl font-semibold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 transition-colors cursor-pointer text-xs"
+          >
+            View profile →
+          </button>
         </div>
       </div>
 
-      {/* 1.9 Upcoming Events & Celebrations Banner */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 flex items-center justify-center shrink-0">
-            <PartyPopper className="w-4 h-4" />
+      {/* ======================================================== */}
+      {/* 2. TOP 4 KPI METRIC CARDS                                */}
+      {/* ======================================================== */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Attendance */}
+        <div
+          onClick={() => setShowAttendanceSheet((prev) => !prev)}
+          className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-300 dark:hover:border-zinc-700 transition-all cursor-pointer group flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase">
+              Attendance ({new Date().toLocaleDateString('en-US', { month: 'short' }).toUpperCase()})
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
           </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-zinc-100 tracking-tight">Company Events & Celebrations Hub</h4>
-              <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">
-                {companyEvents?.length || 5} Scheduled
+          <div className="mt-4">
+            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+              {attMetrics.daysPresent}{' '}
+              <span className="text-base sm:text-lg font-medium text-slate-400 dark:text-zinc-500">
+                / {attMetrics.totalWorkingDays} days
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5 text-pretty leading-relaxed">
-              Holi celebrations, Annual Townhall, team birthdays, work anniversaries & recognition awards
+            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
+              {attMetrics.lateDays} late arrival{attMetrics.lateDays !== 1 ? 's' : ''} this month
             </p>
           </div>
         </div>
 
-        <button
-          onClick={() => setActiveTab('upcoming_events')}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+        {/* Card 2: Leave Balance */}
+        <div
+          onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
+          className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-300 dark:hover:border-zinc-700 transition-all cursor-pointer group flex flex-col justify-between"
         >
-          <span>Explore Events</span>
-          <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-        </button>
-      </div>
-
-      {/* 2. Personal KPI Cards: Present, Late, Off Days, and Attendance-Calculated Salary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Present Days"
-          value={`${attMetrics.daysPresent} Days`}
-          subtitle={`${attMetrics.totalWorkingDays} working sessions logged • On-time`}
-          icon={CheckCircle2}
-          accentColor="brand"
-        />
-        <MetricCard
-          title="Late Arrivals"
-          value={`${attMetrics.lateDays} Days`}
-          subtitle={`Shift: ${attMetrics.shiftStartTime} • Clocked in after grace period`}
-          icon={Clock}
-          accentColor="amber"
-        />
-        <MetricCard
-          title="Monthly Off Days"
-          value={`${attMetrics.offDays} Days Off`}
-          subtitle={`${attMetrics.weeklyOffDays} Weekly Offs • ${attMetrics.leaveDays} Approved Leaves`}
-          icon={Palmtree}
-          accentColor="blue"
-        />
-        <MetricCard
-          title={`${attMetrics.currentMonthName.split(' ')[0]} Net Salary`}
-          value={attMetrics.salary.netSalaryFormatted}
-          subtitle={`Calculated on ${attMetrics.payableDays}/30 Days • Gross ${attMetrics.salary.grossSalaryFormatted}`}
-          icon={CreditCard}
-          accentColor="purple"
-          onClick={() => setShowSalaryBreakdownModal(true)}
-        />
-      </div>
-
-      {/* 2.5 Live Attendance & Salary Accrual Section */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-                <Calculator className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                    Current Month Attendance & Live Salary Accrual
-                  </h3>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.2 rounded">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Live Accrual
-                  </span>
-                  {statsLoading && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400">
-                      <RefreshCw className="w-3 h-3 animate-spin" />
-                      Syncing...
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                  {attMetrics.currentMonthName} • Day {attMetrics.daysElapsed} of {attMetrics.daysInMonth} • Indian Statutory 30-Day Billing Cycle
-                </p>
-              </div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase">
+              Leave Balance
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Calendar className="w-4 h-4" />
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* View Mode Toggle Pill */}
-            <div className="flex items-center bg-slate-100 dark:bg-zinc-800 p-0.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs">
-              <button
-                onClick={() => setSalaryViewMode('accrued')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors text-[11px] cursor-pointer ${
-                  salaryViewMode === 'accrued'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
-                }`}
-              >
-                Live Accrued
-              </button>
-              <button
-                onClick={() => setSalaryViewMode('projected')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors text-[11px] cursor-pointer ${
-                  salaryViewMode === 'projected'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
-                }`}
-              >
-                Month Projected
-              </button>
+          <div className="mt-4">
+            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+              {totalAvailableLeaves}{' '}
+              <span className="text-base sm:text-lg font-medium text-slate-400 dark:text-zinc-500">days</span>
             </div>
-
-            {/* Quick Refresh Button */}
-            <button
-              onClick={() => fetchDashboardData()}
-              disabled={statsLoading}
-              title="Refresh Live Attendance & Salary Calculations"
-              className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${statsLoading ? 'animate-spin' : ''}`} />
-            </button>
-
-            {/* Inspect Modal Trigger */}
-            <button
-              onClick={() => setShowSalaryBreakdownModal(true)}
-              className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-              <Info className="w-3.5 h-3.5" />
-              <span>Inspect Formula →</span>
-            </button>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
+              +{primaryLeaveBalance.monthlyAccrual || 1.5} accrued monthly
+            </p>
           </div>
         </div>
 
-        {/* 4 Attendance Pillars Row */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
-          {/* Present */}
-          <div className="p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Present</span>
-              <span className="p-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              </span>
+        {/* Card 3: Projected Net Pay */}
+        <div
+          onClick={() => setShowSalaryBreakdownModal(true)}
+          className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-300 dark:hover:border-zinc-700 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to view itemized statutory salary formula"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase">
+              Projected Net Pay
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Wallet className="w-4 h-4" />
             </div>
-            <div className="mt-2">
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">{attMetrics.daysPresent}</span>
-                <span className="text-xs text-slate-400 dark:text-zinc-500 tabular-nums">/ 30 Days</span>
+          </div>
+          <div className="mt-4">
+            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+              {attMetrics.salary.netSalaryFormatted}
+            </div>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
+              Accrued: {attMetrics.salary.liveAccruedNetFormatted} · Credits 30th
+            </p>
+          </div>
+        </div>
+
+        {/* Card 4: Pending on you (Solid Blue Highlighted Card) */}
+        <div
+          onClick={() => setTodoTab('personal')}
+          className="bg-blue-600 dark:bg-blue-600 p-5 rounded-2xl text-white shadow-sm transition-all hover:bg-blue-700 cursor-pointer group flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-blue-100 tracking-wider uppercase">
+              Pending on you
+            </span>
+            <div className="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Info className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-4">
+            <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums tracking-tight">
+              {totalPendingOnYou}{' '}
+              <span className="text-base sm:text-lg font-medium text-blue-100">tasks</span>
+            </div>
+            <p className="text-xs text-blue-100 font-medium mt-1">
+              {urgentCount > 0 ? `${urgentCount} urgent / due today` : 'All tasks on schedule'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* ======================================================== */}
+      {/* 3. MAIN 2-COLUMN GRID (8 COLS LEFT, 4 COLS RIGHT)        */}
+      {/* ======================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* ====================================================== */}
+        {/* LEFT COLUMN (8 COLS)                                   */}
+        {/* ====================================================== */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* CARD 1: THIS MONTH'S ATTENDANCE */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                  This month's attendance
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  Biometric logs, daily shift tracking and regularization status
+                </p>
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1">
-                Shift: {attMetrics.shiftStartTime}
-              </p>
-              {isCheckedIn && (
-                <div className="mt-1.5 flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200/50 dark:border-emerald-800/40 w-fit">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Clocked In Now
+              <button
+                onClick={() => setShowAttendanceSheet((prev) => !prev)}
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <span>{showAttendanceSheet ? 'Collapse sheet' : 'Full sheet'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Segmented Progress Bar */}
+            <div className="space-y-2">
+              <div className="h-2.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden flex">
+                <div
+                  style={{ width: `${(presentDaysCount / totalBarCount) * 100}%` }}
+                  className="bg-emerald-500 transition-all duration-300"
+                  title={`Present: ${presentDaysCount} days`}
+                />
+                <div
+                  style={{ width: `${(offDaysCount / totalBarCount) * 100}%` }}
+                  className="bg-blue-500 transition-all duration-300"
+                  title={`Weekly off: ${offDaysCount} days`}
+                />
+                <div
+                  style={{ width: `${(lateDaysCount / totalBarCount) * 100}%` }}
+                  className="bg-amber-500 transition-all duration-300"
+                  title={`Late: ${lateDaysCount} days`}
+                />
+                <div
+                  style={{ width: `${(absentDaysCount / totalBarCount) * 100}%` }}
+                  className="bg-rose-500 transition-all duration-300"
+                  title={`Absent (LOP): ${absentDaysCount} days`}
+                />
+              </div>
+
+              {/* Legend with colored dots */}
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-zinc-400 pt-1">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span>Present · {presentDaysCount}</span>
+                </span>
+                <span className="flex items-center gap-1.5 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-blue-500" />
+                  <span>Weekly off · {offDaysCount}</span>
+                </span>
+                {lateDaysCount > 0 && (
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                    <span>Late · {lateDaysCount}</span>
+                  </span>
+                )}
+                <span className="flex items-center gap-1.5 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-rose-500" />
+                  <span>Unmarked (LOP) · {absentDaysCount}</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Attendance Mini Table */}
+            <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-zinc-800/80">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-slate-50/70 dark:bg-zinc-800/50 border-b border-slate-100 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 font-bold tracking-wider uppercase text-[10px]">
+                    <th className="py-2.5 px-4">Date</th>
+                    <th className="py-2.5 px-4">In / Out</th>
+                    <th className="py-2.5 px-4">Hours</th>
+                    <th className="py-2.5 px-4 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                  {recentPunchRows.map((row: any, idx: number) => {
+                    const isAbsent = row.status === 'absent' || (!row.inTime || row.inTime === '--:--');
+                    const isWeeklyOff = row.status === 'weekly_off' || row.status === 'holiday';
+                    const isPresent = row.status === 'present';
+                    const isLate = row.status === 'late';
+
+                    return (
+                      <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                        <td className="py-3 px-4 font-semibold text-slate-900 dark:text-zinc-100">
+                          {row.date}
+                        </td>
+                        <td className="py-3 px-4 text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
+                          {row.inTime || '--:--'} → {row.outTime || '--:--'}
+                        </td>
+                        <td className="py-3 px-4 text-slate-600 dark:text-zinc-300 font-mono tabular-nums">
+                          {row.hours ? `${row.hours} hrs` : '--'}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          {isAbsent ? (
+                            <button
+                              onClick={() => setModalState((prev) => ({ ...prev, regularizePunch: true }))}
+                              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40 hover:bg-rose-100 transition-colors cursor-pointer"
+                              title="Click to request punch regularization"
+                            >
+                              Absent - fix punch
+                            </button>
+                          ) : isWeeklyOff ? (
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40">
+                              Weekly off
+                            </span>
+                          ) : isLate ? (
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40">
+                              Late arrival
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+                              Present
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Expandable Full Sheet Accordion */}
+            {showAttendanceSheet && (
+              <div className="pt-4 border-t border-slate-100 dark:border-zinc-800 space-y-3 animate-in fade-in duration-200">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
+                    Full Month Attendance Sheet ({attMetrics.currentMonthName})
+                  </h4>
+                  <button
+                    onClick={() => setModalState((prev) => ({ ...prev, regularizePunch: true }))}
+                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    + Regularize a punch
+                  </button>
+                </div>
+                <div className="max-h-64 overflow-y-auto rounded-xl border border-slate-100 dark:border-zinc-800">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-slate-50 dark:bg-zinc-800/50 sticky top-0 text-[10px] uppercase font-bold text-slate-400">
+                        <th className="py-2 px-3">Date</th>
+                        <th className="py-2 px-3">In</th>
+                        <th className="py-2 px-3">Out</th>
+                        <th className="py-2 px-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                      {(attMetrics.attendanceLogs || []).map((log: any, i: number) => (
+                        <tr key={i} className="hover:bg-slate-50/50">
+                          <td className="py-2 px-3 font-medium">{log.date}</td>
+                          <td className="py-2 px-3 font-mono">{log.inTime || '--:--'}</td>
+                          <td className="py-2 px-3 font-mono">{log.outTime || '--:--'}</td>
+                          <td className="py-2 px-3">
+                            <span className="capitalize">{log.status}</span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* CARD 2: MY TO-DO & SPRINT CHECKLIST */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                  My to-do
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  Daily tasks, statutory reports, and project sprint items
+                </p>
+              </div>
+
+              {/* Tab Switcher */}
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl shrink-0">
+                <button
+                  onClick={() => setTodoTab('personal')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    todoTab === 'personal'
+                      ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900'
+                  }`}
+                >
+                  Personal ({pendingPersonalTodos.length})
+                </button>
+                <button
+                  onClick={() => setTodoTab('sprint')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    todoTab === 'sprint'
+                      ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
+                      : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900'
+                  }`}
+                >
+                  Sprint tasks ({pendingSprintTasks.length})
+                </button>
+              </div>
+            </div>
+
+            {/* Checklist items */}
+            <div className="space-y-2.5 pt-1">
+              {/* Daily Activity Report Item (Always pinned if pending) */}
+              <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 flex items-start justify-between gap-3 transition-colors hover:bg-slate-100/50">
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(myTodayDAR)}
+                    onChange={() => setActiveTab('dar')}
+                    className="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-zinc-700 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                  <div>
+                    <p
+                      className={`text-xs font-bold ${
+                        myTodayDAR ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-900 dark:text-zinc-100'
+                      }`}
+                    >
+                      Submit today's Daily Activity Report
+                    </p>
+                    <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">
+                      {myTodayDAR ? 'Completed and submitted' : `Due in ${darCountdown.hours}h ${darCountdown.minutes}m`}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setActiveTab('dar')}
+                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline shrink-0 cursor-pointer"
+                >
+                  {myTodayDAR ? 'View report' : 'Submit DAR'}
+                </button>
+              </div>
+
+              {/* Personal Todos Mode */}
+              {todoTab === 'personal' && (
+                <>
+                  {myPersonalTodos.map((todo) => (
+                    <div
+                      key={todo.id}
+                      className="p-3 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 flex items-start justify-between gap-3 transition-colors hover:bg-slate-100/50"
+                    >
+                      <div className="flex items-start gap-3">
+                        <input
+                          type="checkbox"
+                          checked={todo.completed}
+                          onChange={() => togglePersonalTodo(todo.id)}
+                          className="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-zinc-700 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                        <div>
+                          <p
+                            className={`text-xs font-medium ${
+                              todo.completed
+                                ? 'line-through text-slate-400 dark:text-zinc-500'
+                                : 'text-slate-900 dark:text-zinc-100 font-semibold'
+                            }`}
+                          >
+                            {todo.title}
+                          </p>
+                          {todo.description && (
+                            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                              {todo.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-slate-200/60 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300 shrink-0">
+                        {todo.category}
+                      </span>
+                    </div>
+                  ))}
+
+                  {/* Add personal reminder input row */}
+                  <div className="pt-2 flex items-center gap-2">
+                    <input
+                      type="text"
+                      placeholder="Add a personal reminder or task..."
+                      value={newTodoInput}
+                      onChange={(e) => setNewTodoInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleAddPersonalTodo();
+                      }}
+                      className="flex-1 h-9 px-3.5 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      onClick={handleAddPersonalTodo}
+                      className="px-4 h-9 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors cursor-pointer shrink-0 shadow-2xs"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {/* Sprint Tasks Mode */}
+              {todoTab === 'sprint' && (
+                <>
+                  {myTasks.length > 0 ? (
+                    myTasks.map((task) => (
+                      <div
+                        key={task.id}
+                        className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 space-y-2 hover:bg-slate-100/50 transition-colors"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100">{task.title}</h4>
+                              <span
+                                className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded ${
+                                  task.priority === 'urgent'
+                                    ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'
+                                    : task.priority === 'high'
+                                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
+                                    : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
+                                }`}
+                              >
+                                {task.priority}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                              {task.description}
+                            </p>
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-500 dark:text-zinc-400 shrink-0 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded border border-slate-200 dark:border-zinc-700">
+                            Due: {task.dueDate}
+                          </span>
+                        </div>
+
+                        {/* Subtasks */}
+                        {task.subtasks && task.subtasks.length > 0 && (
+                          <div className="space-y-1.5 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
+                            {task.subtasks.map((st: any) => (
+                              <label
+                                key={st.id}
+                                className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={st.done}
+                                  onChange={() => toggleSubtask(task.id, st.id)}
+                                  className="w-3.5 h-3.5 rounded border-slate-300 dark:border-zinc-700 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                />
+                                <span className={st.done ? 'line-through text-slate-400 dark:text-zinc-500' : ''}>
+                                  {st.title}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-6 text-slate-400 dark:text-zinc-500 bg-slate-50/50 dark:bg-zinc-800/20 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 text-xs">
+                      No active sprint deliverables currently assigned.
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* CARD 3: RECENT PAYSLIPS */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                  Recent payslips
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  Certified salary statements with tax & statutory deductions
+                </p>
+              </div>
+              <button
+                onClick={() => setShowSalaryBreakdownModal(true)}
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <span>Accrual breakdown</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {myPayslips.length > 0 ? (
+                myPayslips.slice(0, 3).map((slip: any) => (
+                  <div
+                    key={slip.id}
+                    className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-3 hover:bg-slate-100/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                          {slip.month} {slip.year}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
+                          Net pay ₹{Number(slip.netSalary).toLocaleString('en-IN')} · Verified
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setModalState((prev) => ({ ...prev, viewPayslip: slip }))}
+                        className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                        title="Download / View Payslip"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                        {attMetrics.currentMonthName} (Live Accruing)
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-medium">
+                        Accrued to date {attMetrics.salary.liveAccruedNetFormatted} · Verified
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowSalaryBreakdownModal(true)}
+                    className="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 transition-colors cursor-pointer"
+                    title="View Itemized Accrual"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Late */}
-          <div className="p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Late Arrivals</span>
-              <span className="p-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
-                <Clock className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="mt-2">
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">{attMetrics.lateDays}</span>
-                <span className="text-xs text-slate-400 dark:text-zinc-500">Days</span>
-              </div>
-              <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1">
-                After grace cutoff
-              </p>
-              <div className="mt-1.5 text-[10px] font-medium text-amber-700 dark:text-amber-400 tabular-nums">
-                {attMetrics.lateDays > 0 ? `${attMetrics.lateDays} Late logged` : 'Zero late arrivals'}
-              </div>
-            </div>
-          </div>
-
-          {/* Off Days */}
-          <div className="p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Paid Off Days</span>
-              <span className="p-1 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400">
-                <Palmtree className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="mt-2">
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">{attMetrics.offDays}</span>
-                <span className="text-xs text-slate-400 dark:text-zinc-500">Days</span>
-              </div>
-              <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 tabular-nums">
-                {attMetrics.weeklyOffDays} Sundays + {attMetrics.leaveDays} Leaves
-              </p>
-              <div className="mt-1.5 text-[10px] font-medium text-blue-700 dark:text-blue-400">
-                100% Paid entitlement
-              </div>
-            </div>
-          </div>
-
-          {/* Absent / LOP */}
-          <div className="p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Absent (LOP)</span>
-              <span className="p-1 rounded-md bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400">
-                <AlertCircle className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="mt-2">
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">{attMetrics.absentDays}</span>
-                <span className="text-xs text-slate-400 dark:text-zinc-500">Days</span>
-              </div>
-              <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1 tabular-nums font-mono">
-                {attMetrics.absentDays > 0 ? `-${attMetrics.salary.lopDeductionFormatted}` : '0 LOP days'}
-              </p>
-              <div className="mt-1.5 text-[10px] font-medium text-rose-700 dark:text-rose-400">
-                {attMetrics.absentDays > 0 ? `${attMetrics.absentDays} Unpaid LOP` : 'Full Attendance'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Salary Calculation Bar */}
-        <div className="bg-zinc-950 dark:bg-zinc-900 text-white rounded-xl p-4 border border-zinc-800">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-zinc-800">
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-                  Attendance-Based Formula
-                </span>
-                <span className="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded font-mono tabular-nums border border-zinc-700">
-                  Payable {attMetrics.payableDays} / 30 Days
-                </span>
-                <span className="text-[10px] bg-emerald-950/60 text-emerald-400 border border-emerald-800/60 px-2 py-0.5 rounded font-mono tabular-nums">
-                  {attMetrics.attendanceRatePercent}% Eligible
-                </span>
-              </div>
-              <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed text-pretty">
-                Net Salary = (Gross Salary − LOP Deduction) − Statutory Deductions (PF + ESIC + PT + Bonus + TDS)
-              </p>
-            </div>
-
-            {/* Dual Hero Stats: Live Accrued and Estimated Month-End Take-Home */}
-            <div className="flex flex-wrap items-center gap-4 bg-zinc-900 dark:bg-zinc-800/60 border border-zinc-800 p-3 rounded-lg">
-              <div>
-                <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold block">
-                  Live Accrued Net (Day 1-{attMetrics.daysElapsed})
-                </span>
-                <h4 className="text-lg font-bold text-emerald-400 font-mono tabular-nums tracking-tight mt-0.5">
-                  {attMetrics.salary.liveAccruedNetFormatted}
-                </h4>
-                <span className="text-[10px] text-zinc-400 font-medium tabular-nums">
-                  {attMetrics.salary.liveAccruedDays} active days
-                </span>
-              </div>
-
-              <div className="w-px h-7 bg-zinc-800 hidden sm:block" />
-
-              <div>
-                <span className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold block">
-                  Projected Month-End (Net)
-                </span>
-                <h4 className="text-lg font-bold text-zinc-100 font-mono tabular-nums tracking-tight mt-0.5">
-                  {attMetrics.salary.netSalaryFormatted}
-                </h4>
-                <span className="text-[10px] text-zinc-400 font-medium">
-                  Credit on 30th
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-3 text-xs">
-            <div>
-              <span className="text-zinc-400 text-[10px] uppercase font-semibold tracking-wider">Monthly Gross</span>
-              <p className="font-bold text-white font-mono tabular-nums mt-0.5">{attMetrics.salary.grossSalaryFormatted}</p>
-              <span className="text-[10px] text-zinc-500 font-mono tabular-nums">{attMetrics.salary.dailyWageFormatted}/d</span>
-            </div>
-            <div>
-              <span className="text-zinc-400 text-[10px] uppercase font-semibold tracking-wider">Payable Days</span>
-              <p className="font-bold text-emerald-400 font-mono tabular-nums mt-0.5">{attMetrics.payableDays} / 30d</p>
-              <span className="text-[10px] text-zinc-500 font-mono tabular-nums">{attMetrics.attendanceRatePercent}%</span>
-            </div>
-            <div>
-              <span className="text-zinc-400 text-[10px] uppercase font-semibold tracking-wider">LOP Deduction</span>
-              <p className="font-bold text-rose-400 font-mono tabular-nums mt-0.5">
-                {attMetrics.absentDays > 0 ? `-${attMetrics.salary.lopDeductionFormatted}` : '₹0'}
-              </p>
-              <span className="text-[10px] text-zinc-500 tabular-nums">{attMetrics.absentDays} Unpaid</span>
-            </div>
-            <div>
-              <span className="text-zinc-400 text-[10px] uppercase font-semibold tracking-wider">Earned Gross</span>
-              <p className="font-bold text-white font-mono tabular-nums mt-0.5">
-                {salaryViewMode === 'accrued'
-                  ? attMetrics.salary.liveAccruedGrossFormatted
-                  : attMetrics.salary.earnedGrossFormatted}
-              </p>
-              <span className="text-[10px] text-zinc-500">
-                {salaryViewMode === 'accrued' ? 'To date' : 'Full month'}
-              </span>
-            </div>
-            <div>
-              <span className="text-zinc-400 text-[10px] uppercase font-semibold tracking-wider">Deductions</span>
-              <p className="font-bold text-amber-400 font-mono tabular-nums mt-0.5">-{attMetrics.salary.totalDeductionsFormatted}</p>
-              <span className="text-[10px] text-zinc-500">PF, PT, ESIC, Tax</span>
-            </div>
-            <div>
-              <span className="text-zinc-400 text-[10px] uppercase font-semibold tracking-wider">In-Hand Salary</span>
-              <p className="font-bold text-zinc-100 font-mono tabular-nums mt-0.5">
-                {salaryViewMode === 'accrued'
-                  ? attMetrics.salary.liveAccruedNetFormatted
-                  : attMetrics.salary.netSalaryFormatted}
-              </p>
-              <span className="text-[10px] text-emerald-400 truncate block">
-                {attMetrics.salary.bankName || 'Salary Bank'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Expandable Current Month Daily Attendance Sheet Accordion */}
-        <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-col gap-2.5">
-          <div className="flex items-center justify-between">
+          {/* TOGGLE FOR SECONDARY HARDWARE & LOANS TRACKER */}
+          <div className="pt-1">
             <button
-              onClick={() => setShowAttendanceSheet((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              onClick={() => setShowAssetsAndLoans((prev) => !prev)}
+              className="text-xs font-semibold text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
-              <span>
-                {showAttendanceSheet ? 'Hide' : 'View'} Current Month Daily Attendance Sheet ({attMetrics.attendanceLogs.length} Records)
-              </span>
-              {showAttendanceSheet ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{showAssetsAndLoans ? 'Hide equipment & loans' : 'Show assigned equipment & company loans'}</span>
+              {showAssetsAndLoans ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
-            <span className="text-[11px] text-slate-500 dark:text-zinc-400">
-              Shift: <strong className="text-slate-800 dark:text-zinc-200 font-medium">{attMetrics.shift}</strong>
-            </span>
           </div>
 
-          {showAttendanceSheet && (
-            <div className="bg-slate-50/70 dark:bg-zinc-800/40 rounded-lg border border-slate-200/80 dark:border-zinc-800 p-3 overflow-x-auto">
-              {attMetrics.attendanceLogs.length === 0 ? (
-                <div className="text-center py-6 text-slate-400 dark:text-zinc-500 text-xs">
-                  No punch records logged yet for {attMetrics.currentMonthName}. Use the "Clock In" button above to start your shift session.
+          {showAssetsAndLoans && (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              {/* Allocated Hardware Card */}
+              <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Laptop className="w-4 h-4 text-slate-500" />
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
+                      My Allocated Hardware
+                    </h4>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-400">{effectiveAssets.length} devices</span>
                 </div>
-              ) : (
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 font-medium uppercase text-[10px] tracking-wider">
-                      <th className="py-2 px-3">Date</th>
-                      <th className="py-2 px-3">Punch In</th>
-                      <th className="py-2 px-3">Punch Out</th>
-                      <th className="py-2 px-3">Hours</th>
-                      <th className="py-2 px-3">Status</th>
-                      <th className="py-2 px-3">Location</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                    {attMetrics.attendanceLogs.map((log: any, idx: number) => {
-                      const isPresent = log.status === 'present';
-                      const isLate = log.status === 'late';
-                      const isAbsent = log.status === 'absent';
-                      return (
-                        <tr key={log.id || idx} className="hover:bg-white/60 dark:hover:bg-zinc-800/50 transition-colors">
-                          <td className="py-2 px-3 font-mono tabular-nums font-medium text-slate-700 dark:text-zinc-300">{log.date}</td>
-                          <td className="py-2 px-3 font-mono tabular-nums text-slate-600 dark:text-zinc-400">{log.punchIn || '--:--'}</td>
-                          <td className="py-2 px-3 font-mono tabular-nums text-slate-600 dark:text-zinc-400">{log.punchOut || '--:--'}</td>
-                          <td className="py-2 px-3 font-mono tabular-nums font-medium text-slate-700 dark:text-zinc-300">{log.workingHours || '--'}</td>
-                          <td className="py-2 px-3">
-                            <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded capitalize tracking-wide ${
-                                isPresent
-                                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                  : isLate
-                                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                                  : isAbsent
-                                  ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
-                                  : 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                              }`}
-                            >
-                              {log.status}
-                            </span>
-                          </td>
-                          <td className="py-2 px-3 text-slate-500 dark:text-zinc-400 text-[11px]">{log.location || 'Head Office'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {effectiveAssets.slice(0, 4).map((asset: any) => (
+                    <div key={asset.id} className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/70 text-xs">
+                      <p className="font-bold text-slate-900 dark:text-zinc-100">{asset.name || asset.assetName}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">SN: {asset.serialNumber || 'SN-CMK-0921'}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Company Loans Card */}
+              {myLoans.length > 0 && (
+                <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Coins className="w-4 h-4 text-slate-500" />
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
+                        Company Loans & Salary Advances
+                      </h4>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
+                      HR Administered
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {myLoans.map((loan: any) => (
+                      <div key={loan.id} className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/70 text-xs space-y-1">
+                        <div className="flex justify-between">
+                          <span className="font-bold">{loan.loanType || 'Loan'}</span>
+                          <span className="font-mono font-bold">₹{Number(loan.amount).toLocaleString('en-IN')}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500">EMI: ₹{Number(loan.emiAmount || 5000).toLocaleString('en-IN')} / mo</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           )}
         </div>
+
+        {/* ====================================================== */}
+        {/* RIGHT COLUMN (4 COLS)                                  */}
+        {/* ====================================================== */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* CARD 1: LEAVE */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                Leave
+              </h3>
+              <button
+                onClick={() => setActiveTab('leaves')}
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <span>History</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
+                {totalAvailableLeaves}{' '}
+                <span className="text-base font-medium text-slate-400 dark:text-zinc-500">
+                  / {primaryLeaveBalance.allocated || 18} days
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
+                Available balance · accrues 1.5/mo
+              </p>
+            </div>
+
+            <button
+              onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Apply for leave</span>
+            </button>
+          </div>
+
+          {/* CARD 2: MY TEAM */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                My team
+              </h3>
+              <button
+                onClick={() => setShowFullDirectoryModal(true)}
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <span>Directory</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {teamMembers.map((member) => (
+                <div key={member.id} className="flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={member.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face'}
+                      alt={member.name}
+                      className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-zinc-700"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 dark:text-zinc-100 truncate">
+                        {member.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
+                        {member.designation} · {member.status}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      member.status === 'In office'
+                        ? 'bg-emerald-500'
+                        : member.status === 'Work from home'
+                        ? 'bg-amber-500'
+                        : 'bg-purple-500'
+                    }`}
+                    title={member.status}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* CARD 3: COMING UP */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                Coming up
+              </h3>
+              <button
+                onClick={() => setActiveTab('upcoming_events')}
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+              >
+                <span>All events</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5">
+              {/* Event 1 */}
+              <div className="flex items-center gap-3 text-xs">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 flex flex-col items-center justify-center shrink-0">
+                  <span className="text-[9px] font-bold text-rose-600 uppercase tracking-wider leading-none">
+                    OCT
+                  </span>
+                  <span className="text-sm font-extrabold text-slate-900 dark:text-zinc-100 font-mono leading-none mt-0.5">
+                    14
+                  </span>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-900 dark:text-zinc-100">
+                    Diwali & Annual Townhall
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    Company holiday · Full day off
+                  </p>
+                </div>
+              </div>
+
+              {/* Event 2 */}
+              <div className="flex items-center gap-3 text-xs">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 flex flex-col items-center justify-center shrink-0">
+                  <span className="text-[9px] font-bold text-rose-600 uppercase tracking-wider leading-none">
+                    OCT
+                  </span>
+                  <span className="text-sm font-extrabold text-slate-900 dark:text-zinc-100 font-mono leading-none mt-0.5">
+                    22
+                  </span>
+                </div>
+                <div>
+                  <p className="font-bold text-slate-900 dark:text-zinc-100">
+                    Raviraj's work anniversary
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    2 years milestone at CMK
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* CARD 4: QUICK ACTIONS */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-3">
+            <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight pb-1">
+              Quick actions
+            </h3>
+
+            <div className="space-y-1.5">
+              <button
+                onClick={() => setModalState((prev) => ({ ...prev, claimExpense: true }))}
+                className="w-full p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 hover:bg-slate-100/70 dark:hover:bg-zinc-800 text-left text-xs font-semibold text-slate-800 dark:text-zinc-200 flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Submit an expense claim</span>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </button>
+
+              <button
+                onClick={() => setModalState((prev) => ({ ...prev, regularizePunch: true }))}
+                className="w-full p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 hover:bg-slate-100/70 dark:hover:bg-zinc-800 text-left text-xs font-semibold text-slate-800 dark:text-zinc-200 flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Request punch regularization</span>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </button>
+
+              <button
+                onClick={() => setModalState((prev) => ({ ...prev, requestAsset: true }))}
+                className="w-full p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 hover:bg-slate-100/70 dark:hover:bg-zinc-800 text-left text-xs font-semibold text-slate-800 dark:text-zinc-200 flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Raise an IT / asset ticket</span>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </button>
+
+              <button
+                onClick={() => setIsMasterModalOpen(true)}
+                className="w-full p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 hover:bg-slate-100/70 dark:hover:bg-zinc-800 text-left text-xs font-semibold text-slate-800 dark:text-zinc-200 flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Edit my master profile</span>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* ======================================================== */}
+      {/* 4. MODALS & DETAILED BREAKDOWN PANELS                    */}
+      {/* ======================================================== */}
 
       {/* Itemized Salary & Attendance Calculation Breakdown Modal */}
       {showSalaryBreakdownModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-2xl max-w-2xl w-full p-6 relative max-h-[90vh] overflow-y-auto text-slate-900 dark:text-zinc-100">
             <button
               onClick={() => setShowSalaryBreakdownModal(false)}
@@ -1151,11 +1421,13 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             </button>
 
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--accent-light)] border border-[var(--accent-muted)] flex items-center justify-center text-[var(--accent)] shrink-0">
-                <Calculator className="w-5 h-5 text-[var(--accent)]" />
+              <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                <Calculator className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight">Attendance-Based Salary Breakdown</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
+                  Attendance-Based Salary Breakdown
+                </h3>
                 <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                   {currentUser.name} ({currentUser.employeeCode}) • {attMetrics.currentMonthName} • {attMetrics.shift}
                 </p>
@@ -1250,7 +1522,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 </div>
               </div>
 
-              {/* Deductions Table */}
+              {/* Statutory Deductions Table */}
               <div className="border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
                 <div className="bg-slate-100/70 dark:bg-zinc-800/80 px-4 py-2 font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider text-[10px]">
                   3. Indian Statutory Deductions
@@ -1286,11 +1558,11 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               </div>
 
               {/* Dual Net Take-Home Highlight */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+              <div className="p-4 rounded-2xl bg-slate-900 dark:bg-black text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
                 <div className="space-y-1 w-full sm:w-auto">
                   <div className="flex items-center gap-4">
                     <div>
-                      <span className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider block">
+                      <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">
                         Live Accrued (To Date)
                       </span>
                       <p className="text-xl font-bold text-emerald-400 font-mono tabular-nums tracking-tight mt-0.5">
@@ -1299,22 +1571,21 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                     </div>
                     <div className="w-px h-8 bg-slate-700" />
                     <div>
-                      <span className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider block">
+                      <span className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">
                         Month-End Projected
                       </span>
-                      <p className="text-xl font-bold text-sky-400 font-mono tabular-nums tracking-tight mt-0.5">
+                      <p className="text-xl font-bold text-blue-400 font-mono tabular-nums tracking-tight mt-0.5">
                         {attMetrics.salary.netSalaryFormatted}
                       </p>
                     </div>
                   </div>
-                  <p className="text-[11px] text-slate-300">
-                    Direct Credit to {currentUser.name}'s {attMetrics.salary.bankName || 'Salary'} Account {attMetrics.salary.accountNumber ? `(${attMetrics.salary.accountNumber})` : ''}
+                  <p className="text-[11px] text-slate-400">
+                    Direct credit to {currentUser.name}'s {attMetrics.salary.bankName || 'Salary'} Account
                   </p>
                 </div>
                 <button
                   onClick={() => setShowSalaryBreakdownModal(false)}
-                  className="px-5 py-2 rounded-full font-bold text-xs transition-colors hover:opacity-90 w-full sm:w-auto cursor-pointer"
-                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+                  className="px-5 py-2 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white transition-colors w-full sm:w-auto cursor-pointer"
                 >
                   Done
                 </button>
@@ -1324,992 +1595,65 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         </div>
       )}
 
-      {/* 3. COMPANY-WIDE COLLEAGUES & EMPLOYEE DIRECTORY */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-                <Users className="w-4 h-4" />
-              </div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                  {colleagueScope === 'my_department' ? 'My Department Colleagues' : 'Company Colleagues & Directory'}
-                </h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 px-2 py-0.5 rounded">
-                  {filteredColleagues.length} Teammates
-                </span>
-              </div>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-              {colleagueScope === 'my_department'
-                ? `Direct teammates in ${currentUser.department || 'your department'} • Check in-office status and desk contacts`
-                : 'Browse colleagues across all 107 enterprise personnel and company branches'}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Scope Switcher: My Department vs All Colleagues */}
-            <div className="flex items-center bg-slate-100 dark:bg-zinc-800 p-0.5 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setColleagueScope('my_department');
-                  setDirDept('all');
-                }}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
-                  colleagueScope === 'my_department'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
-                }`}
-              >
-                My Department ({myDeptCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setColleagueScope('all')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
-                  colleagueScope === 'all'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'
-                }`}
-              >
-                All Company ({dynamicColleagues.length})
-              </button>
-            </div>
-
+      {/* Full Colleague Directory Modal */}
+      {showFullDirectoryModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-2xl max-w-2xl w-full p-6 relative max-h-[85vh] overflow-y-auto">
             <button
-              type="button"
-              onClick={() => setActiveTab('hierarchy')}
-              className="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 text-xs font-medium transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer"
-              title="View your reporting chain and team hierarchy"
+              onClick={() => setShowFullDirectoryModal(false)}
+              className="absolute top-5 right-5 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-400"
             >
-              <GitFork className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
-              <span>Team Hierarchy Tree ↗</span>
+              <X className="w-5 h-5" />
             </button>
+            <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 mb-1">
+              Company Colleague Directory
+            </h3>
+            <p className="text-xs text-slate-500 mb-4">
+              Search contact cards, departments and branch seating
+            </p>
 
-            <div className="relative w-48 sm:w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="mb-4">
               <input
                 type="text"
-                placeholder="Search name, code, role..."
+                placeholder="Search by name, role or department..."
                 value={dirSearch}
                 onChange={(e) => setDirSearch(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-zinc-800 text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-100 text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 outline-none"
+                className="w-full h-10 px-3.5 text-xs rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
               />
             </div>
 
-            {colleagueScope === 'all' && (
-              <select
-                value={dirDept}
-                onChange={(e) => setDirDept(e.target.value)}
-                className="bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs px-2.5 py-1.5 rounded-lg text-slate-700 dark:text-zinc-300 outline-none"
-              >
-                <option value="all">All Departments</option>
-                {uniqueDepts.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        </div>
-
-        {/* Directory Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filteredColleagues.map((colleague) => (
-            <div
-              key={colleague.id}
-              className="p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 flex flex-col justify-between hover:bg-slate-100/60 dark:hover:bg-zinc-800/70 transition-all"
-            >
-              <div className="flex items-start gap-3">
-                <img
-                  src={colleague.avatar}
-                  alt={colleague.name}
-                  className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-zinc-700"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <h4 className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">{colleague.name}</h4>
-                    <span
-                      className={`text-[9px] font-medium px-2 py-0.5 rounded capitalize ${
-                        colleague.status === 'In Office'
-                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-                          : colleague.status === 'Work From Home'
-                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400'
-                          : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
-                      }`}
-                    >
-                      {colleague.status}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
-                    {colleague.designation}
-                  </p>
-                  <p className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">
-                    {colleague.employeeCode} • {colleague.department}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-3 pt-2.5 border-t border-slate-200/80 dark:border-zinc-800 space-y-1 text-xs">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-                  <Mail className="w-3 h-3 text-slate-400 shrink-0" />
-                  <span className="truncate">{colleague.email}</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-                  <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                  <span className="truncate">{colleague.location}</span>
-                </div>
-              </div>
-
-              <div className="mt-3 flex items-center gap-2">
-                <button
-                  onClick={() => showToast(`Initiating direct chat message with ${colleague.name}`)}
-                  className="flex-1 py-1 px-2.5 rounded-lg bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-medium text-[11px] border border-slate-200 dark:border-zinc-700 text-center transition-colors cursor-pointer"
-                >
-                  Message
-                </button>
-                <button
-                  onClick={() => showToast(`Dialing corporate extension for ${colleague.name}`)}
-                  className="py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-medium text-[11px] text-center transition-colors cursor-pointer"
-                >
-                  Call
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {filteredColleagues.length === 0 && (
-            <div className="col-span-full py-12 text-center text-xs text-slate-400 bg-slate-50 dark:bg-zinc-800/30 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800">
-              <Users className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-              <p className="font-semibold text-slate-600 dark:text-zinc-300">No colleagues match your search.</p>
-              <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
-                Try searching by partial name or employee code, or switch to All Company.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 4. Personal To-Do List & Sprint Deliverables */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-4">
-          {/* Tab Switcher: Personal To-Do vs Sprint Deliverables */}
-          <div className="flex items-center justify-between bg-slate-100 dark:bg-zinc-800 p-1 rounded-lg border border-slate-200 dark:border-zinc-700">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setTaskTab('personal_todos')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer ${
-                  taskTab === 'personal_todos'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
-                }`}
-              >
-                <CheckSquare className="w-3.5 h-3.5" />
-                <span>My Personal To-Do List</span>
-                {personalTodos.filter((t) => !t.completed).length > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-[9px] font-bold flex items-center justify-center">
-                    {personalTodos.filter((t) => !t.completed).length}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setTaskTab('sprint_tasks')}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer ${
-                  taskTab === 'sprint_tasks'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
-                }`}
-              >
-                <span>Sprint Deliverables</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-zinc-700 font-mono font-medium text-slate-700 dark:text-zinc-300">
-                  {myTasks.length}
-                </span>
-              </button>
-            </div>
-
-            {taskTab === 'sprint_tasks' && currentUser.role !== 'employee' && (
-              <button
-                onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-                className="px-3 py-1.5 rounded-lg text-white font-medium text-xs flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors cursor-pointer shadow-2xs"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>New Task</span>
-              </button>
-            )}
-          </div>
-
-          {taskTab === 'personal_todos' ? (
-            <PersonalTodoList />
-          ) : (
-            /* Sprint Task Board */
-            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">My Sprint Deliverables</h3>
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">Active sprint checklist and project deliverables</p>
-                </div>
-                {currentUser.role !== 'employee' && (
-                  <button
-                    onClick={() => setModalState((prev) => ({ ...prev, createTask: true }))}
-                    className="px-3 py-1.5 rounded-lg text-white font-medium text-xs flex items-center gap-1 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-colors cursor-pointer shadow-2xs"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>New Task</span>
-                  </button>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {myTasks.length > 0 ? (
-                  myTasks.map((task) => (
-                    <div
-                      key={task.id}
-                      className="p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 space-y-2.5 hover:bg-slate-100/60 dark:hover:bg-zinc-800/70 transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-xs font-semibold text-slate-900 dark:text-zinc-100">{task.title}</h4>
-                            <span
-                              className={`text-[9px] font-semibold uppercase px-2 py-0.2 rounded ${
-                                task.priority === 'urgent'
-                                  ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40'
-                                  : task.priority === 'high'
-                                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40'
-                                  : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
-                              }`}
-                            >
-                              {task.priority}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 leading-relaxed">
-                            {task.description}
-                          </p>
-                        </div>
-                        <span className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 shrink-0 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded border border-slate-200 dark:border-zinc-700">
-                          Due: {task.dueDate}
-                        </span>
-                      </div>
-
-                      {/* Subtask Checkboxes */}
-                      {task.subtasks && task.subtasks.length > 0 && (
-                        <div className="space-y-1.5 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
-                          {task.subtasks.map((st: any) => (
-                            <label
-                              key={st.id}
-                              className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={st.done}
-                                onChange={() => toggleSubtask(task.id, st.id)}
-                                className="w-3.5 h-3.5 rounded border-slate-300 dark:border-zinc-700 text-zinc-900 focus:ring-zinc-900 cursor-pointer"
-                              />
-                              <span className={st.done ? 'line-through text-slate-400 dark:text-zinc-500' : ''}>
-                                {st.title}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-8 text-slate-400 dark:text-zinc-500 bg-slate-50 dark:bg-zinc-800/30 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800">
-                    <CheckSquare className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-                    <p className="font-semibold text-slate-600 dark:text-zinc-300 text-xs">No active sprint deliverables assigned</p>
-                    <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
-                      {currentUser.role !== 'employee'
-                        ? 'Click "+ New Task" above to log deliverables or create a task checklist.'
-                        : 'Sprint deliverables assigned to you by leadership will appear here.'}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Company Assets Assigned to Me */}
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-                  <Laptop className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">My Allocated Hardware</h3>
-              </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 px-2 py-0.5 rounded">
-                {myAssets.length} Devices
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mb-4">
-              Corporate equipment currently in your custody
-            </p>
-
-            <div className="space-y-2.5">
-              {myAssets.length > 0 ? (
-                myAssets.map((asset) => (
+            <div className="space-y-2.5 max-h-96 overflow-y-auto">
+              {employees
+                .filter(
+                  (e) =>
+                    !dirSearch ||
+                    e.name.toLowerCase().includes(dirSearch.toLowerCase()) ||
+                    e.department.toLowerCase().includes(dirSearch.toLowerCase()) ||
+                    e.designation.toLowerCase().includes(dirSearch.toLowerCase())
+                )
+                .map((emp) => (
                   <div
-                    key={asset.id}
-                    className="p-3 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 space-y-1 text-xs"
+                    key={emp.id}
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/80 flex items-center justify-between text-xs"
                   >
-                    <div className="flex justify-between items-center">
-                      <p className="font-semibold text-slate-900 dark:text-zinc-100 truncate">{asset.name}</p>
-                      <span className="text-[10px] font-semibold px-2 py-0.2 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">Active</span>
-                    </div>
-                    <p className="text-[11px] font-mono text-slate-500 dark:text-zinc-400">
-                      Tag: {asset.assetCode} • S/N: {asset.serialNumber}
-                    </p>
-                    <p className="text-[10px] text-slate-400 dark:text-zinc-500">
-                      Handover: {asset.assignedDate || 'Issued'} • Warranty: {asset.warrantyExpiry || 'Corporate Lifetime'}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-8 text-slate-400 dark:text-zinc-500 bg-slate-50 dark:bg-zinc-800/30 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800">
-                  <Laptop className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-                  <p className="font-semibold text-slate-600 dark:text-zinc-300 text-xs">No corporate hardware allocated</p>
-                  <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">IT equipment (laptops, monitors, SIMs) allocated to you will appear here.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400 mt-4">
-            <p className="font-medium text-slate-900 dark:text-zinc-200">Need Hardware Service?</p>
-            <p className="text-[11px] mt-0.5">Contact IT Helpdesk or raise an asset repair ticket.</p>
-          </div>
-        </div>
-      </div>
-
-      {/* 5. My Leave Applications & Two-Stage Approval Pipeline */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-              <CalendarCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">My Leave Applications & Accrual</h3>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.2 rounded">
-                  +{primaryLeaveBalance.monthlyAccrual || 1.5} Days/Mo Accrual
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                Unused quota rolls over monthly • Approval: Reporting Manager → HR Authorization
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('leaves')}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              View Full Leave Matrix →
-            </button>
-            <button
-              onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
-              className="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span>+ Apply Leave</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Direct Reports Pending Review Banner */}
-        {directReportsPendingLeaves.length > 0 && (
-          <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 animate-in fade-in">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400">
-                <Users className="w-4 h-4" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                  {directReportsPendingLeaves.length} Leave Application{directReportsPendingLeaves.length > 1 ? 's' : ''} Awaiting Your Stage 1 Approval
-                </p>
-                <p className="text-[11px] text-amber-700/80 dark:text-amber-400/80">
-                  Team members reporting to you have submitted leaves that require your approval before forwarding to HR.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setActiveTab('leaves')}
-              className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors cursor-pointer shadow-xs"
-            >
-              Review & Forward →
-            </button>
-          </div>
-        )}
-
-        {/* Dynamic Leave Balance KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 p-3.5 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800">
-          <div>
-            <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">Annual Quota</span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-base font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums">{primaryLeaveBalance.allocated || 18}</span>
-              <span className="text-[10px] text-slate-400 dark:text-zinc-500">Days / Yr</span>
-            </div>
-          </div>
-          <div>
-            <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">Accrued YTD</span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-base font-bold text-sky-600 dark:text-sky-400 font-mono tabular-nums">
-                {primaryLeaveBalance.accruedYTD || Math.round((new Date().getMonth() + 1) * 1.5 * 10) / 10}
-              </span>
-              <span className="text-[10px] text-sky-600 dark:text-sky-400">Days</span>
-            </div>
-          </div>
-          <div>
-            <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">Approved Used</span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-base font-bold text-amber-600 dark:text-amber-400 font-mono tabular-nums">{primaryLeaveBalance.used || 0}</span>
-              <span className="text-[10px] text-amber-600 dark:text-amber-400">Days</span>
-            </div>
-          </div>
-          <div>
-            <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">Available Balance</span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">{totalAvailableLeaves}</span>
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400">Days Available</span>
-            </div>
-          </div>
-        </div>
-
-        {myLeaves.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 uppercase text-[10px] font-medium tracking-wider">
-                  <th className="py-2.5 px-3">Leave Type</th>
-                  <th className="py-2.5 px-3">Duration</th>
-                  <th className="py-2.5 px-3">Days</th>
-                  <th className="py-2.5 px-3">Reason</th>
-                  <th className="py-2.5 px-3">Stage 1 (Reporting Mgr)</th>
-                  <th className="py-2.5 px-3">Stage 2 (HR)</th>
-                  <th className="py-2.5 px-3 text-right">Overall Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                {myLeaves.map((leave) => (
-                  <tr key={leave.id} className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 transition-colors">
-                    <td className="py-3 px-3 font-semibold text-slate-900 dark:text-zinc-100">{leave.type}</td>
-                    <td className="py-3 px-3 font-mono text-slate-600 dark:text-zinc-400">{leave.startDate} to {leave.endDate}</td>
-                    <td className="py-3 px-3 font-semibold font-mono text-slate-900 dark:text-zinc-100">{leave.days} d</td>
-                    <td className="py-3 px-3 text-slate-500 dark:text-zinc-400 italic max-w-xs truncate">"{leave.reason}"</td>
-                    <td className="py-3 px-3">
-                      {leave.status === 'approved' || leave.status === 'pending_hr' || leave.managerApprovalStatus === 'approved' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Approved
-                        </span>
-                      ) : leave.status === 'rejected' && leave.managerApprovalStatus === 'rejected' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-200/60 dark:border-rose-800/40">
-                          <XCircle className="w-3 h-3 text-rose-600" /> Declined
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200/60 dark:border-amber-800/40">
-                          <Clock className="w-3 h-3 text-amber-600" /> In Review
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3">
-                      {leave.status === 'approved' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-200/60 dark:border-emerald-800/40">
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" /> Authorized
-                        </span>
-                      ) : leave.status === 'pending_hr' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 px-2 py-0.5 rounded border border-sky-200/60 dark:border-sky-800/40">
-                          <Clock className="w-3 h-3 text-sky-600" /> Pending Sign-off
-                        </span>
-                      ) : leave.status === 'rejected' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-200/60 dark:border-rose-800/40">
-                          <XCircle className="w-3 h-3 text-rose-600" /> Declined
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
-                          Waiting for Mgr
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 text-right">
-                      <div className="flex flex-col items-end">
-                        <span
-                          className={`inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded uppercase ${
-                            leave.status === 'approved'
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                              : leave.status === 'pending_hr'
-                              ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
-                              : leave.status === 'pending_manager' || leave.status === 'pending'
-                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
-                          }`}
-                        >
-                          {leave.status === 'pending_manager'
-                            ? 'PENDING MGR'
-                            : leave.status === 'pending_hr'
-                            ? 'PENDING HR'
-                            : leave.status.toUpperCase()}
-                        </span>
-                        {leave.status === 'rejected' && leave.rejectionReason && (
-                          <div
-                            className="mt-1.5 flex items-start gap-1 text-[10px] text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-200/80 dark:border-rose-800/60 max-w-[220px] text-left"
-                            title={`Rejection Remarks: ${leave.rejectionReason}`}
-                          >
-                            <span className="font-semibold shrink-0 text-rose-800 dark:text-rose-200">Remarks:</span>
-                            <span className="truncate italic">{leave.rejectionReason}</span>
-                          </div>
-                        )}
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={emp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face'}
+                        alt={emp.name}
+                        className="w-9 h-9 rounded-full object-cover"
+                      />
+                      <div>
+                        <p className="font-bold text-slate-900 dark:text-zinc-100">{emp.name}</p>
+                        <p className="text-[11px] text-slate-500">{emp.designation} · {emp.department}</p>
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+                    <span className="text-[11px] font-mono text-slate-500">{emp.branch || 'Head Office'}</span>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-800/30 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-slate-400" />
-              <p>
-                You have not submitted any active leave applications yet. Your balance is accumulating 1.5 days every month.
-              </p>
             </div>
-            <button
-              onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
-              className="font-medium text-slate-900 dark:text-zinc-100 hover:underline cursor-pointer"
-            >
-              Apply now →
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* 6. Expense Claims & Recent Attendance Log */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Attendance Recent History Table */}
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs lg:col-span-2">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-                <Clock className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">My Recent Punch History</h3>
-                <p className="text-xs text-slate-500 dark:text-zinc-400">Last 5 recorded check-ins and regularization status</p>
-              </div>
-            </div>
-            {personalRecentPunchLogs.length > 0 && (
-              <button
-                onClick={() => {
-                  const irregularRecord = personalRecentPunchLogs.find(
-                    (r: any) => r.status === 'late' || r.status === 'absent'
-                  ) || personalRecentPunchLogs[0];
-                  setModalState((prev) => ({ ...prev, regularize: irregularRecord as any }));
-                }}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-medium text-xs transition-colors cursor-pointer"
-              >
-                Request Regularization
-              </button>
-            )}
-          </div>
-
-          <div className="overflow-x-auto">
-            {personalRecentPunchLogs.length > 0 ? (
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 uppercase text-[10px] font-medium tracking-wider">
-                    <th className="py-2.5 px-3">Date</th>
-                    <th className="py-2.5 px-3">Clock In</th>
-                    <th className="py-2.5 px-3">Clock Out</th>
-                    <th className="py-2.5 px-3">Hours</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-3 text-right">Regularization</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                  {personalRecentPunchLogs.map((rec: any, idx: number) => (
-                    <tr key={rec.id || idx} className="hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 transition-colors">
-                      <td className="py-3 px-3 font-medium text-slate-900 dark:text-zinc-100">{rec.date}</td>
-                      <td className="py-3 px-3 font-mono font-medium text-slate-900 dark:text-zinc-100">{rec.punchIn || '--:--'}</td>
-                      <td className="py-3 px-3 font-mono text-slate-500 dark:text-zinc-400">{rec.punchOut || '--:--'}</td>
-                      <td className="py-3 px-3 font-mono font-medium text-slate-900 dark:text-zinc-100">{rec.workingHours || '--'}</td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`inline-flex items-center text-[10px] font-medium px-2 py-0.2 rounded uppercase ${
-                            rec.status === 'present'
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                              : rec.status === 'late'
-                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
-                          }`}
-                        >
-                          {String(rec.status).toUpperCase()}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        {rec.regularizationStatus === 'pending' ? (
-                          <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.2 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                            Pending Review
-                          </span>
-                        ) : rec.regularizationStatus === 'approved' ? (
-                          <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.2 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                            Regularized
-                          </span>
-                        ) : rec.status === 'absent' || rec.status === 'late' ? (
-                          <button
-                            onClick={() => setModalState((prev) => ({ ...prev, regularize: rec }))}
-                            className="text-slate-900 dark:text-zinc-100 hover:underline font-medium text-[11px] cursor-pointer"
-                          >
-                            Fix Punch
-                          </button>
-                        ) : (
-                          <span className="text-slate-400 dark:text-zinc-500 text-[11px]">Valid</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <div className="text-center py-8 text-slate-400 dark:text-zinc-500 bg-slate-50 dark:bg-zinc-800/30 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800">
-                <Clock className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-                <p className="font-semibold text-slate-600 dark:text-zinc-300 text-xs">No check-in logs recorded yet this month</p>
-                <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">Use the "Clock In" button above to start your daily working session.</p>
-              </div>
-            )}
           </div>
         </div>
-
-        {/* My Expense Claims Tracker */}
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-                  <Receipt className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">My Expenses</h3>
-              </div>
-              <button
-                onClick={() => setModalState((prev) => ({ ...prev, claimExpense: true }))}
-                className="px-3 py-1.5 rounded-lg text-white font-medium text-xs bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white cursor-pointer transition-colors shadow-2xs"
-              >
-                + Claim
-              </button>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mb-4">
-              Track business reimbursements and settlements
-            </p>
-
-            <div className="space-y-2.5">
-              {myExpenses.length > 0 ? (
-                myExpenses.map((exp) => (
-                  <div
-                    key={exp.id}
-                    className="p-3 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 hover:bg-slate-100/60 dark:hover:bg-zinc-800/70 border border-slate-200/80 dark:border-zinc-800 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                  >
-                    <div className="flex items-start sm:items-center gap-3 min-w-0">
-                      {/* Attached Proof Thumbnail or Icon */}
-                      {exp.receiptUrl ? (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedExpenseProof(exp)}
-                          className="relative w-10 h-10 rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-700 shrink-0 group/thumb cursor-pointer bg-white dark:bg-zinc-800"
-                          title="Click to view attached proof document"
-                        >
-                          <img
-                            src={exp.receiptUrl}
-                            alt="Receipt proof"
-                            className="w-full h-full object-cover transition-transform group-hover/thumb:scale-110"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center text-white">
-                            <Eye className="w-3.5 h-3.5" />
-                          </div>
-                        </button>
-                      ) : (
-                        <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-400 dark:text-zinc-500 shrink-0">
-                          <Receipt className="w-4 h-4" />
-                        </div>
-                      )}
-
-                      <div className="min-w-0">
-                        <p className="font-semibold text-slate-900 dark:text-zinc-100 truncate">{exp.title}</p>
-                        <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                          <span className="text-[11px] text-slate-500 dark:text-zinc-400">{exp.category} • {exp.date}</span>
-                          {exp.receiptUrl ? (
-                            <button
-                              type="button"
-                              onClick={() => setSelectedExpenseProof(exp)}
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.2 rounded transition-colors cursor-pointer"
-                            >
-                              <Paperclip className="w-2.5 h-2.5" />
-                              <span>View Proof</span>
-                            </button>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-400 bg-slate-100 dark:bg-zinc-800 px-2 py-0.2 rounded">
-                              No proof attached
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-right shrink-0 flex sm:flex-col items-center sm:items-end justify-between sm:justify-center">
-                      <p className="font-bold text-slate-900 dark:text-zinc-100 font-mono">₹{Number(exp.amount).toLocaleString('en-IN')}</p>
-                      <span
-                        className={`text-[10px] font-medium px-2 py-0.2 rounded uppercase mt-0.5 ${
-                          exp.status === 'paid'
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                            : exp.status === 'approved'
-                            ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
-                            : 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-                        }`}
-                      >
-                        {String(exp.status).toUpperCase()}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-6 text-slate-400 dark:text-zinc-500 bg-slate-50 dark:bg-zinc-800/30 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800">
-                  <Receipt className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-zinc-600" />
-                  <p className="font-semibold text-slate-600 dark:text-zinc-300 text-xs">No expense claims submitted</p>
-                  <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">Click "+ Claim" above to submit travel, food or utility vouchers.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-3.5 border-t border-slate-200/80 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400 flex justify-between items-center">
-            <span>Total Claimed This Month:</span>
-            <span className="font-bold text-slate-900 dark:text-zinc-100 font-mono">₹{totalExpensesClaimed.toLocaleString('en-IN')}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 6.5 Company Loan & Advances (Employee View - HR Administered) */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-              <Coins className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">Company Loans & Advances</h3>
-                <span className="text-[10px] font-semibold uppercase tracking-wider bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 px-2 py-0.2 rounded">
-                  HR Administered
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                Corporate loan facility & monthly salary deduction records
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 px-3 py-1.5 rounded-lg font-medium">
-            <Info className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 shrink-0" />
-            <span>Direct application disabled. Loans are issued & deduction configured exclusively by HR.</span>
-          </div>
-        </div>
-
-        {myLoans.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {myLoans.map((loan) => {
-              const paidAmount = Math.max(0, Number(loan.amount || 0) - Number(loan.remainingAmount || 0));
-              const progressPct = Number(loan.amount) > 0 ? Math.min(100, Math.round((paidAmount / Number(loan.amount)) * 100)) : 0;
-
-              return (
-                <div key={loan.id} className="p-4 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
-                        {loan.loanType ? loan.loanType.replace('_', ' ') : 'Company Loan'}
-                      </span>
-                      <span className={`text-[10px] font-medium px-2 py-0.2 rounded uppercase ${
-                        loan.status === 'active'
-                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                          : loan.status === 'completed'
-                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                          : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400'
-                      }`}>
-                        {loan.status || 'Active'}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 my-3 p-3 bg-white dark:bg-zinc-800 rounded-lg border border-slate-200/80 dark:border-zinc-700">
-                      <div>
-                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 block font-medium">Total Sanctioned</span>
-                        <span className="text-sm font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums">
-                          ₹{Number(loan.amount || 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-slate-600 dark:text-zinc-400 block font-medium">Monthly Deduction (EMI)</span>
-                        <span className="text-sm font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums">
-                          ₹{Number(loan.monthlyEmi || 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 block font-medium">Remaining Principal</span>
-                        <span className="text-xs font-bold text-rose-600 dark:text-rose-400 font-mono tabular-nums">
-                          ₹{Number(loan.remainingAmount ?? loan.amount ?? 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 block font-medium">Tenure</span>
-                        <span className="text-xs font-medium text-slate-700 dark:text-zinc-300 font-mono tabular-nums">
-                          {loan.tenureMonths || 12} Months
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Progress Bar */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-[10px] text-slate-500 dark:text-zinc-400 font-medium">
-                        <span>Repayment Progress</span>
-                        <span className="tabular-nums font-mono">{progressPct}% ({paidAmount > 0 ? `₹${paidAmount.toLocaleString('en-IN')} repaid` : 'Started'})</span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-zinc-900 dark:bg-zinc-100 rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="mt-3 text-[11px] text-slate-500 dark:text-zinc-400 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
-                    Monthly EMI is deducted automatically from your certified salary slip by HR.
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-800/30 border border-slate-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-slate-200/60 dark:bg-zinc-700 flex items-center justify-center text-slate-500 dark:text-zinc-300">
-                <Coins className="w-3.5 h-3.5" />
-              </div>
-              <div>
-                <span className="font-semibold text-slate-900 dark:text-zinc-100 block">No Active Loans or Salary Advances</span>
-                <span className="text-slate-500 dark:text-zinc-400 text-[11px]">
-                  You currently have no active company loan deductions. Loans are granted and administered solely by HR.
-                </span>
-              </div>
-            </div>
-            <span className="text-[10px] font-medium text-slate-400 dark:text-zinc-400 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 px-2.5 py-1 rounded-md whitespace-nowrap self-start sm:self-auto">
-              Self-Apply Disabled
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* 7. Recent Certified Payslips & Salary Statements */}
-      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 p-5 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 flex items-center justify-center text-slate-700 dark:text-zinc-300">
-              <FileText className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">My Certified Payslips & Salary Slips</h3>
-                <span className="text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.2 rounded">
-                  Digitally Verified
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-                Official monthly salary slips with statutory PF, ESIC & tax breakdowns
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowSalaryBreakdownModal(true)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            >
-              View Current Month Accrual Formula →
-            </button>
-          </div>
-        </div>
-
-        {myPayslips.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {myPayslips.map((slip: any) => (
-              <div
-                key={slip.id}
-                className="p-4 rounded-lg bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 hover:bg-slate-100/60 dark:hover:bg-zinc-800/70 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100">{slip.month} {slip.year}</span>
-                    <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 px-2 py-0.2 rounded">
-                      Disbursed
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-2 mb-2">
-                    <span className="text-lg font-bold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
-                      ₹{Number(slip.netSalary).toLocaleString('en-IN')}
-                    </span>
-                    <span className="text-[11px] text-slate-500 dark:text-zinc-400">Net Pay</span>
-                  </div>
-                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 space-y-0.5 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
-                    <div className="flex justify-between">
-                      <span>Gross Earnings:</span>
-                      <span className="font-mono tabular-nums text-slate-700 dark:text-zinc-300">₹{Number(slip.grossSalary).toLocaleString('en-IN')}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Total Deductions:</span>
-                      <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">-₹{Number(slip.totalDeductions || (slip.grossSalary - slip.netSalary)).toLocaleString('en-IN')}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Payable Days:</span>
-                      <span className="font-mono tabular-nums text-slate-700 dark:text-zinc-300">{slip.payableDays || slip.workingDays || 30} Days</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-zinc-800 flex items-center gap-2">
-                  <button
-                    onClick={() => setModalState((prev) => ({ ...prev, viewPayslip: slip }))}
-                    className="flex-1 py-1.5 px-3 rounded-lg bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-medium text-xs border border-slate-200 dark:border-zinc-700 text-center transition-colors flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-slate-400" />
-                    <span>View Slip</span>
-                  </button>
-                  <button
-                    onClick={() => setModalState((prev) => ({ ...prev, viewPayslip: slip }))}
-                    className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white text-xs transition-colors flex items-center justify-center cursor-pointer shadow-2xs"
-                    title="Download Payslip PDF"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-800/30 border border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
-            <span>Current month ({attMetrics.currentMonthName}) certified payslip will be generated and credited on the 30th.</span>
-            <button
-              onClick={() => setShowSalaryBreakdownModal(true)}
-              className="font-medium text-slate-900 dark:text-zinc-100 hover:underline cursor-pointer"
-            >
-              Inspect Live Accrual →
-            </button>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* 8-Section Master Dossier Modal */}
       <EmployeeMasterModal

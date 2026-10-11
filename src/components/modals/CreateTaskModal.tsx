@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
-import { Modal } from '../common/Modal';
-import { Button } from '../common/Button';
-import { TaskPriority, TaskType } from '../../types/hrms';
+import { MasterModal } from '../common/MasterModal';
+import { TaskPriority } from '../../types/hrms';
 import {
   CheckSquare,
   UserCheck,
-  Building2,
   Calendar,
   AlertCircle,
   Plus,
@@ -15,6 +13,7 @@ import {
   Paperclip,
   ShieldAlert,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export const CreateTaskModal: React.FC = () => {
   const {
@@ -58,10 +57,6 @@ export const CreateTaskModal: React.FC = () => {
   const userDept = (currentUser.department || '').trim().toLowerCase();
 
   // Filter assignees per strict rules:
-  // superAdmin -> hr, departmentManager, employee
-  // hr -> departmentManager, employee (CANNOT assign to superAdmin)
-  // departmentManager -> employee (own department only) (CANNOT assign to superAdmin, hr)
-  // employee -> CANNOT assign tasks to anyone
   const allowedAssignees = useMemo(() => {
     if (currentRoleNorm === 'employee') return [];
 
@@ -70,17 +65,14 @@ export const CreateTaskModal: React.FC = () => {
       const empDept = (emp.department || '').trim().toLowerCase();
 
       if (currentRoleNorm === 'super_admin') {
-        // Can assign to hr, departmentManager, employee
         return empRoleNorm !== 'super_admin';
       }
 
       if (currentRoleNorm === 'hr_manager') {
-        // Can assign to departmentManager, employee (cannot assign to superAdmin)
         return empRoleNorm !== 'super_admin';
       }
 
       if (currentRoleNorm === 'department_manager') {
-        // Can assign to employee in own department only
         return empRoleNorm === 'employee' && (!userDept || empDept === userDept);
       }
 
@@ -143,8 +135,12 @@ export const CreateTaskModal: React.FC = () => {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleClose = () => {
+    setModalState((prev) => ({ ...prev, createTask: false, editTask: null }));
+  };
+
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!title.trim()) {
       showToast('Task title is required');
       return;
@@ -195,57 +191,85 @@ export const CreateTaskModal: React.FC = () => {
   };
 
   const isOpen = modalState.createTask || !!modalState.editTask;
-
   if (!isOpen) return null;
 
   // Block employee role from creating tasks
   if (currentRoleNorm === 'employee' && !isEditing) {
     return (
-      <Modal
+      <MasterModal
         isOpen={isOpen}
-        onClose={() => setModalState((prev) => ({ ...prev, createTask: false, editTask: null }))}
-        title="Permission Denied"
-        subtitle="Task assignment authority restriction"
-      >
-        <div className="p-6 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 mx-auto flex items-center justify-center">
-            <ShieldAlert className="w-6 h-6" />
+        onClose={handleClose}
+        width="sm"
+        leadIcon={
+          <div className="w-10 h-10 rounded-[8px] bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200/80 dark:border-red-900/60 flex items-center justify-center">
+            <ShieldAlert className="w-5 h-5" />
           </div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
-            Employees cannot create or assign tasks
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            In CMK HRMS, tasks may only be initiated and delegated by leadership (Super Admin, HR, or Department Managers).
-          </p>
-          <Button
-            variant="secondary"
-            onClick={() => setModalState((prev) => ({ ...prev, createTask: false, editTask: null }))}
-            className="w-full"
+        }
+        title="Permission Denied"
+        description="Task assignment authority restriction"
+        footerRight={
+          <button
+            type="button"
+            onClick={handleClose}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors"
           >
             Close
-          </Button>
+          </button>
+        }
+      >
+        <div className="text-[13px] text-[#52535A] dark:text-zinc-300 leading-relaxed">
+          In CMK HRMS, tasks may only be initiated and delegated by leadership (Super Admin, HR, or Department Managers).
         </div>
-      </Modal>
+      </MasterModal>
     );
   }
 
   return (
-    <Modal
+    <MasterModal
       isOpen={isOpen}
-      onClose={() => setModalState((prev) => ({ ...prev, createTask: false, editTask: null }))}
+      onClose={handleClose}
+      width="lg"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
+          <CheckSquare className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
+        </div>
+      }
       title={isEditing ? 'Edit Task Deliverable' : 'Create & Assign Task'}
-      subtitle={
+      description={
         isEditing
           ? 'Update task details, deadline, priority, or reassign'
           : `Assign responsibility to team members per role hierarchy rules (${activeRole.replace('_', ' ')})`
       }
-      maxWidth="2xl"
+      footerLeft={
+        <div className="text-xs text-[#6E7079] dark:text-[#9DA0AB]">
+          Eligible Assignees: <span className="font-semibold text-[#18191E] dark:text-white">{allowedAssignees.length} members</span>
+        </div>
+      }
+      footerRight={
+        <>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSubmit()}
+            disabled={allowedAssignees.length === 0}
+            className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-40 text-white transition-colors shadow-xs cursor-pointer"
+          >
+            {isEditing ? 'Save Changes' : 'Create & Assign Task'}
+          </button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+      <form onSubmit={handleSubmit} className="space-y-4.5 text-xs">
         {/* Title */}
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-            Task Title <span className="text-rose-500">*</span>
+          <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
+            Task Title <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -253,13 +277,13 @@ export const CreateTaskModal: React.FC = () => {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Audit Q3 Plant Attendance & Generate Discrepancy Dossier"
-            className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs"
+            className="w-full h-10 px-3.5 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 placeholder:text-[#9EA0A8] focus:outline-none focus:border-[#18191E] dark:focus:border-white text-xs transition-colors"
           />
         </div>
 
         {/* Description */}
         <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+          <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
             Description
           </label>
           <textarea
@@ -267,22 +291,22 @@ export const CreateTaskModal: React.FC = () => {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Specify deliverables, verification criteria, and guidelines..."
-            className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs"
+            className="w-full p-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 placeholder:text-[#9EA0A8] focus:outline-none focus:border-[#18191E] dark:focus:border-white text-xs transition-colors"
           />
         </div>
 
         {/* Assignee & Priority Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Assigned To Dropdown (strictly filtered by role rules) */}
+          {/* Assignee Dropdown */}
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-              Assign To <span className="text-rose-500">*</span>
+            <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
+              Assign To <span className="text-red-500">*</span>
             </label>
             {allowedAssignees.length > 0 ? (
               <select
                 value={assigneeId}
                 onChange={(e) => setAssigneeId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs"
+                className="w-full h-10 px-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 focus:outline-none focus:border-[#18191E] text-xs transition-colors cursor-pointer"
               >
                 {allowedAssignees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
@@ -291,39 +315,43 @@ export const CreateTaskModal: React.FC = () => {
                 ))}
               </select>
             ) : (
-              <div className="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs">
+              <div className="p-2.5 rounded-[8px] bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
                 No eligible candidates available under your department scope.
               </div>
             )}
-            <p className="mt-1 text-[10px] text-slate-400">
+            <p className="mt-1 text-[11px] text-[#8A8C94]">
               Filtered per role assignment hierarchy ({activeRole.replace('_', ' ')})
             </p>
           </div>
 
           {/* Priority */}
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
               Priority
             </label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(['low', 'medium', 'high'] as const).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPriority(p)}
-                  className={`py-2 px-2 rounded-xl font-bold uppercase text-[10px] border transition-all ${
-                    priority === p
-                      ? p === 'high'
-                        ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
-                        : p === 'medium'
-                        ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-                        : 'bg-emerald-500 text-white border-emerald-500 shadow-xs'
-                      : 'bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
+            <div className="grid grid-cols-3 gap-2">
+              {(['low', 'medium', 'high'] as const).map((p) => {
+                const isSelected = priority === p;
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setPriority(p)}
+                    className={cn(
+                      'h-10 rounded-[8px] font-semibold uppercase text-[11px] border transition-all cursor-pointer',
+                      isSelected
+                        ? p === 'high'
+                          ? 'bg-[#A31D1D] text-white border-[#A31D1D] shadow-xs'
+                          : p === 'medium'
+                          ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                          : 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                        : 'bg-[#F4F3ED] dark:bg-[#1A1C22] text-[#4F525B] dark:text-zinc-300 border-[#E5E3DC] dark:border-[#282A33] hover:bg-[#ECEAE2]'
+                    )}
+                  >
+                    {p}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -331,25 +359,23 @@ export const CreateTaskModal: React.FC = () => {
         {/* Deadline & Attachments */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
               Target Deadline
             </label>
-            <div className="relative">
-              <input
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#1C1C1E] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500 text-xs"
-              />
-            </div>
+            <input
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="w-full h-10 px-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 focus:outline-none focus:border-[#18191E] text-xs transition-colors"
+            />
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
               File Attachments
             </label>
-            <label className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl border border-dashed border-slate-300 dark:border-white/20 bg-slate-50 dark:bg-white/5 hover:bg-slate-100 cursor-pointer text-slate-600 dark:text-slate-300 transition-colors">
-              <Upload className="w-3.5 h-3.5 text-brand-500" />
+            <label className="flex items-center justify-center gap-2 h-10 px-3.5 rounded-[8px] border border-dashed border-[#DCD9D0] dark:border-[#333642] bg-[#FAF9F5] dark:bg-[#1A1C22] hover:bg-[#F3F2EB] cursor-pointer text-[#4F525B] dark:text-zinc-300 transition-colors">
+              <Upload className="w-3.5 h-3.5 text-[#18191E] dark:text-zinc-200" />
               <span>{attachments.length > 0 ? `${attachments.length} files attached` : 'Upload documents / PDFs'}</span>
               <input
                 type="file"
@@ -362,8 +388,8 @@ export const CreateTaskModal: React.FC = () => {
         </div>
 
         {/* Subtasks Checklist */}
-        <div>
-          <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+        <div className="pt-2">
+          <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
             Deliverable Checklist / Subtasks (Optional)
           </label>
           <div className="flex gap-2 mb-2">
@@ -378,17 +404,15 @@ export const CreateTaskModal: React.FC = () => {
                 }
               }}
               placeholder="Add check item (e.g. Verify payroll bank slips)"
-              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="flex-1 h-10 px-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 text-xs focus:outline-none focus:border-[#18191E]"
             />
-            <Button
+            <button
               type="button"
-              variant="secondary"
-              size="sm"
               onClick={handleAddSubtask}
-              className="py-1 px-3"
+              className="h-10 px-3.5 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1F2128] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer flex items-center justify-center"
             >
-              <Plus className="w-3.5 h-3.5" />
-            </Button>
+              <Plus className="w-4 h-4" />
+            </button>
           </div>
 
           {subtasks.length > 0 && (
@@ -396,13 +420,13 @@ export const CreateTaskModal: React.FC = () => {
               {subtasks.map((st, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10"
+                  className="flex items-center justify-between px-3 py-2 rounded-[8px] bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33]"
                 >
-                  <span className="text-slate-700 dark:text-slate-200 truncate">{st}</span>
+                  <span className="text-[#18191E] dark:text-zinc-200 truncate">{st}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveSubtask(idx)}
-                    className="text-slate-400 hover:text-rose-500 transition-colors"
+                    className="text-[#8A8C94] hover:text-red-600 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -411,25 +435,7 @@ export const CreateTaskModal: React.FC = () => {
             </div>
           )}
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setModalState((prev) => ({ ...prev, createTask: false, editTask: null }))}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={allowedAssignees.length === 0}
-          >
-            {isEditing ? 'Save Changes' : 'Create & Assign Task'}
-          </Button>
-        </div>
       </form>
-    </Modal>
+    </MasterModal>
   );
 };

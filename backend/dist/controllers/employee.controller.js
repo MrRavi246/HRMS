@@ -52,7 +52,8 @@ export class EmployeeController {
                     }
                 }
             }
-            const updated = await EmployeeService.updateEmployee(companyId, id, updatePayload);
+            const updaterId = req.user.employee?.id || req.user.id;
+            const updated = await EmployeeService.updateEmployee(companyId, id, updatePayload, updaterId);
             SocketService.emitEmployeeUpdated(companyId, updated);
             return sendSuccess(res, updated, 'Employee profile updated successfully');
         }

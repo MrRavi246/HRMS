@@ -345,16 +345,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sidebarBody = (
     <div className="flex flex-col h-full bg-[#F7F7F8] dark:bg-zinc-950 text-[#0A0A0A] dark:text-zinc-100 border-r border-[#E8E8EA] dark:border-zinc-800 select-none">
       {/* 1. Header / Workspace Switcher */}
-      <div className={`p-4 border-b border-[#E8E8EA] dark:border-zinc-800 flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
-        <div
-          onClick={() => handleNavClick('overview')}
-          className="flex items-center gap-3 cursor-pointer min-w-0 group"
-          title="CMK Electro Power"
-        >
-          <div className="w-10 h-10 rounded-[10px] bg-[#111111] dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 font-bold text-sm tracking-tight shadow-xs">
-            CMK
+      {isCollapsed ? (
+        <div className="py-3 px-2 border-b border-[#E8E8EA] dark:border-zinc-800 flex flex-col items-center gap-2">
+          <div
+            onClick={() => handleNavClick('overview')}
+            className="cursor-pointer group flex items-center justify-center"
+            title="CMK Electro Power"
+          >
+            <div className="w-10 h-10 rounded-[10px] bg-[#111111] dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 font-bold text-sm tracking-tight shadow-xs hover:scale-105 transition-transform">
+              CMK
+            </div>
           </div>
-          {!isCollapsed && (
+
+          {/* Desktop Rail Toggle */}
+          <button
+            onClick={handleToggleCollapse}
+            className="hidden lg:flex w-8 h-8 rounded-lg items-center justify-center text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#E8E8EA] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeftOpen className="w-4 h-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="p-4 border-b border-[#E8E8EA] dark:border-zinc-800 flex items-center justify-between">
+          <div
+            onClick={() => handleNavClick('overview')}
+            className="flex items-center gap-3 cursor-pointer min-w-0 group"
+            title="CMK Electro Power"
+          >
+            <div className="w-10 h-10 rounded-[10px] bg-[#111111] dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 font-bold text-sm tracking-tight shadow-xs">
+              CMK
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-[14px] font-semibold text-[#0A0A0A] dark:text-zinc-100 tracking-tight truncate">
@@ -371,28 +393,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'Employee (ESS)'}
               </p>
             </div>
+          </div>
+
+          {/* Desktop Rail Toggle */}
+          <button
+            onClick={handleToggleCollapse}
+            className="hidden lg:flex w-8 h-8 rounded-lg items-center justify-center text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#E8E8EA] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
+
+          {/* Mobile Close Button */}
+          {onCloseMobile && (
+            <button
+              onClick={onCloseMobile}
+              className="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#E8E8EA] dark:hover:bg-zinc-800 cursor-pointer"
+              aria-label="Close mobile navigation"
+            >
+              <X className="w-4 h-4" />
+            </button>
           )}
         </div>
-
-        {/* Desktop Rail Toggle */}
-        <button
-          onClick={handleToggleCollapse}
-          className="hidden lg:flex w-8 h-8 rounded-lg items-center justify-center text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#E8E8EA] dark:hover:bg-zinc-800 transition-colors"
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {isCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-        </button>
-
-        {/* Mobile Close Button */}
-        {onCloseMobile && (
-          <button
-            onClick={onCloseMobile}
-            className="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#E8E8EA] dark:hover:bg-zinc-800"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </div>
+      )}
 
       {/* 2. Search Field with / Chip */}
       <div className="px-3 pt-3 pb-2">

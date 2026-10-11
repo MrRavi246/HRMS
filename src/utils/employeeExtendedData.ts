@@ -23,6 +23,7 @@ export interface ExtendedEmployeeDetails {
   status: string;
   grade: string;
   tenure: string;
+  allowMobilePunch?: boolean;
 
   // Personal & Identity
   birthDate: string;
@@ -346,12 +347,17 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     branch,
     workingSite: emp?.workingSite || (seed % 2 === 0 ? 'Plant' : 'Office'),
     workingSiteId: emp?.workingSiteId,
-    reportingManager: emp?.reporting_manager || 'Raviraj Mandaliya (Vice President)',
+    reportingManager:
+      emp?.reporting_manager ||
+      (emp as any)?.reportingManager ||
+      (emp as any)?.reportingManagerName ||
+      'Raviraj Mandaliya (Vice President)',
     joiningDate,
     shift,
     status,
     grade: raw.grade || 'STAFF',
     tenure,
+    allowMobilePunch: Boolean(emp?.allowMobilePunch),
 
     birthDate,
     age,

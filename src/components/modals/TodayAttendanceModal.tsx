@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  X,
   Search,
   Clock,
   UserCheck,
@@ -9,17 +8,15 @@ import {
   Users,
   Download,
   Phone,
-  Mail,
   Building2,
   Calendar,
   ChevronRight,
-  AlertCircle,
-  ExternalLink,
-  ShieldCheck,
   Filter,
 } from 'lucide-react';
 import { DailyWorkforcePayrollMetrics, DailyEmployeeStatusItem } from '../../utils/dashboardPayrollMetrics';
 import { BackendEmployee } from '../../services/api';
+import { MasterModal } from '../common/MasterModal';
+import { cn } from '@/lib/utils';
 
 export type AttendanceTabType = 'late' | 'on_leave' | 'absent' | 'present' | 'total';
 
@@ -44,14 +41,12 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState<string>('all');
 
-  // Reset tab when modal opens with new initialTab
   React.useEffect(() => {
     if (isOpen && initialTab) {
       setActiveTab(initialTab);
     }
   }, [isOpen, initialTab]);
 
-  // Extract departments for filter dropdown
   const allDepartments = useMemo(() => {
     const set = new Set<string>();
     (metrics.breakdown || []).forEach((item) => {
@@ -62,7 +57,6 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
     return Array.from(set).sort();
   }, [metrics.breakdown]);
 
-  // Current list based on active tab
   const rawList: DailyEmployeeStatusItem[] = useMemo(() => {
     switch (activeTab) {
       case 'late':
@@ -79,7 +73,6 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
     }
   }, [activeTab, metrics]);
 
-  // Filter list by search query and department
   const filteredList = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return rawList.filter((item) => {
@@ -100,7 +93,6 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Format today's date
   const todayFormatted = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -108,7 +100,6 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
     year: 'numeric',
   });
 
-  // Export current view to CSV
   const handleExportCsv = () => {
     const headers = [
       'Employee Code',
@@ -152,255 +143,133 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
     document.body.removeChild(link);
   };
 
+  const tabsConfig = [
+    { id: 'late' as AttendanceTabType, label: 'Late Arrivals', icon: Clock, count: metrics.lateEmployees },
+    { id: 'on_leave' as AttendanceTabType, label: 'On Leave Today', icon: Palmtree, count: metrics.onLeaveEmployees },
+    { id: 'absent' as AttendanceTabType, label: 'Absent Today', icon: UserX, count: metrics.absentEmployees },
+    { id: 'present' as AttendanceTabType, label: 'Present On-Time', icon: UserCheck, count: metrics.presentEmployees },
+    { id: 'total' as AttendanceTabType, label: 'All Staff', icon: Users, count: metrics.totalEmployees },
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200">
-      <div
-        className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-slate-200 dark:border-[var(--color-border)] shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden text-slate-800 dark:text-[var(--color-text-primary)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* ======================================================== */}
-        {/* MODAL HEADER                                             */}
-        {/* ======================================================== */}
-        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 via-white to-slate-50 dark:from-[var(--surface-2)] dark:via-[var(--surface-1)] dark:to-[var(--surface-2)]">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#65A30D] animate-ping" />
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
-                Live Attendance & Workforce Roster
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-[var(--color-text-muted)] mt-1 flex items-center gap-2">
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
-              <span>{todayFormatted}</span>
-              <span>•</span>
-              <span className="text-[#65A30D] dark:text-[#A3E635] font-bold">Shift: 09:30 AM – 06:30 PM</span>
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 self-end sm:self-center">
-            <button
-              onClick={handleExportCsv}
-              className="py-2 px-3.5 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-[var(--color-text-secondary)] font-bold text-xs flex items-center gap-1.5 transition-colors border border-slate-200 dark:border-[var(--color-border)] shadow-xs"
-              title="Export this list to CSV"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export CSV</span>
-            </button>
-            <button
-              onClick={onClose}
-              className="w-9 h-9 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-[var(--color-text-secondary)] flex items-center justify-center transition-colors border border-slate-200 dark:border-[var(--color-border)]"
-              title="Close dialog"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+    <MasterModal
+      isOpen={isOpen}
+      onClose={onClose}
+      width="xl"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
+          <Clock className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
         </div>
-
-        {/* ======================================================== */}
-        {/* TAB BAR (LATE, ON LEAVE, ABSENT, PRESENT, ALL)           */}
-        {/* ======================================================== */}
-        <div className="px-5 pt-3 border-b border-slate-100 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)]">
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none">
-            {/* LATE TAB */}
-            <button
-              onClick={() => setActiveTab('late')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-2 shrink-0 border ${
-                activeTab === 'late'
-                  ? 'bg-amber-500 text-white border-amber-600 shadow-md shadow-amber-500/20'
-                  : 'bg-amber-50/70 text-amber-900 hover:bg-amber-100 border-amber-200/80'
-              }`}
-            >
-              <Clock className="w-4 h-4" />
-              <span>Late Arrivals</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-black font-mono ${
-                  activeTab === 'late'
-                    ? 'bg-amber-700 text-white'
-                    : 'bg-amber-200/80 text-amber-950'
-                }`}
-              >
-                {metrics.lateEmployees}
-              </span>
-            </button>
-
-            {/* ON LEAVE TAB */}
-            <button
-              onClick={() => setActiveTab('on_leave')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-2 shrink-0 border ${
-                activeTab === 'on_leave'
-                  ? 'bg-sky-600 text-white border-sky-700 shadow-md shadow-sky-600/20'
-                  : 'bg-sky-50/70 text-sky-900 hover:bg-sky-100 border-sky-200/80'
-              }`}
-            >
-              <Palmtree className="w-4 h-4" />
-              <span>On Leave Today</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-black font-mono ${
-                  activeTab === 'on_leave' ? 'bg-sky-800 text-white' : 'bg-sky-200/80 text-sky-950'
-                }`}
-              >
-                {metrics.onLeaveEmployees}
-              </span>
-            </button>
-
-            {/* ABSENT TAB */}
-            <button
-              onClick={() => setActiveTab('absent')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-2 shrink-0 border ${
-                activeTab === 'absent'
-                  ? 'bg-rose-600 text-white border-rose-700 shadow-md shadow-rose-600/20'
-                  : 'bg-rose-50/70 text-rose-900 hover:bg-rose-100 border-rose-200/80'
-              }`}
-            >
-              <UserX className="w-4 h-4" />
-              <span>Absent Today</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-black font-mono ${
-                  activeTab === 'absent'
-                    ? 'bg-rose-800 text-white'
-                    : 'bg-rose-200/80 text-rose-950'
-                }`}
-              >
-                {metrics.absentEmployees}
-              </span>
-            </button>
-
-            {/* PRESENT TAB */}
-            <button
-              onClick={() => setActiveTab('present')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-2 shrink-0 border ${
-                activeTab === 'present'
-                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-md shadow-emerald-600/20'
-                  : 'bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 border-emerald-200/80'
-              }`}
-            >
-              <UserCheck className="w-4 h-4" />
-              <span>Present On-Time</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-black font-mono ${
-                  activeTab === 'present'
-                    ? 'bg-emerald-800 text-white'
-                    : 'bg-emerald-200/80 text-emerald-950'
-                }`}
-              >
-                {metrics.presentEmployees}
-              </span>
-            </button>
-
-            {/* ALL STAFF TAB */}
-            <button
-              onClick={() => setActiveTab('total')}
-              className={`px-4 py-2.5 rounded-2xl text-xs font-black transition-all flex items-center gap-2 shrink-0 border ${
-                activeTab === 'total'
-                  ? 'bg-[#111214] text-white border-slate-900 shadow-md shadow-slate-900/20'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200'
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              <span>All Staff</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-black font-mono ${
-                  activeTab === 'total' ? 'bg-slate-800 text-white' : 'bg-slate-200 text-slate-800'
-                }`}
-              >
-                {metrics.totalEmployees}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* ======================================================== */}
-        {/* SEARCH, DEPARTMENT FILTER & CONTEXT BANNER               */}
-        {/* ======================================================== */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[var(--color-border)] bg-slate-50/60 dark:bg-[var(--surface-2)]/60 space-y-3">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* Live Search */}
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search staff by name, code (e.g. 12, 2002), designation..."
-                className="w-full bg-white dark:bg-[var(--surface-1)] text-xs text-slate-900 dark:text-[var(--color-text-primary)] pl-10 pr-9 py-2.5 rounded-2xl border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-[var(--surface-4)] outline-none font-medium transition-all shadow-2xs"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            {/* Department Filter */}
-            <div className="flex items-center gap-2">
-              <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <select
-                value={selectedDept}
-                onChange={(e) => setSelectedDept(e.target.value)}
-                className="bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] text-xs font-bold px-3 py-2.5 rounded-2xl text-slate-700 dark:text-[var(--color-text-secondary)] outline-none cursor-pointer shadow-2xs min-w-[170px]"
-              >
-                <option value="all">All Departments ({allDepartments.length})</option>
-                {allDepartments.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Context Banner */}
-          <div className="flex items-center justify-between text-xs font-medium px-1">
-            <div className="flex items-center gap-2">
-              {activeTab === 'late' && (
-                <span className="text-amber-800 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
-                  Shift punch-in after 09:30 AM cutoff • {filteredList.length} staff displayed
-                </span>
-              )}
-              {activeTab === 'on_leave' && (
-                <span className="text-sky-800 dark:text-sky-300 bg-sky-100/70 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
-                  Approved leaves for today • {filteredList.length} staff displayed
-                </span>
-              )}
-              {activeTab === 'absent' && (
-                <span className="text-rose-800 dark:text-rose-300 bg-rose-100/70 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
-                  No biometric or app punch recorded • {filteredList.length} staff displayed
-                </span>
-              )}
-              {activeTab === 'present' && (
-                <span className="text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
-                  Punched in on-time before 09:30 AM • {filteredList.length} staff displayed
-                </span>
-              )}
-              {activeTab === 'total' && (
-                <span className="text-slate-800 dark:text-slate-200 bg-slate-200/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
-                  Complete workforce roster • {filteredList.length} staff displayed
-                </span>
-              )}
-            </div>
-
-            {onNavigateTab && (
+      }
+      title="Live Attendance & Workforce Roster"
+      description={`${todayFormatted} • Shift: 09:30 AM – 06:30 PM`}
+      headerActions={
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          className="h-8 px-3 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] text-xs font-semibold text-[#18191E] dark:text-zinc-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Export CSV</span>
+        </button>
+      }
+      subNavigation={
+        <div className="px-6 py-2.5 flex items-center gap-2 overflow-x-auto scrollbar-none">
+          {tabsConfig.map((t) => {
+            const Icon = t.icon;
+            const isCurrent = activeTab === t.id;
+            return (
               <button
-                onClick={() => {
-                  onClose();
-                  onNavigateTab('attendance');
-                }}
-                className="text-[11px] font-bold text-slate-500 dark:text-[var(--color-text-muted)] hover:text-slate-900 dark:hover:text-[var(--color-text-primary)] flex items-center gap-1 transition-colors"
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={cn(
+                  'h-8 px-3.5 rounded-[8px] text-xs font-semibold transition-all flex items-center gap-2 shrink-0 border cursor-pointer',
+                  isCurrent
+                    ? 'bg-[#18191E] text-white border-[#18191E] shadow-xs'
+                    : 'bg-[#F4F3ED] dark:bg-[#1A1C22] text-[#4F525B] dark:text-zinc-300 hover:bg-[#ECEAE2] border-[#E5E3DC] dark:border-[#282A33]'
+                )}
               >
-                <span>View Full Attendance Register</span>
-                <ChevronRight className="w-3 h-3" />
+                <Icon className="w-3.5 h-3.5" />
+                <span>{t.label}</span>
+                <span
+                  className={cn(
+                    'px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold',
+                    isCurrent ? 'bg-white/20 text-white' : 'bg-white dark:bg-[#252731] text-[#18191E] dark:text-zinc-200 border border-[#E5E3DC] dark:border-[#282A33]'
+                  )}
+                >
+                  {t.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      }
+      footerLeft={
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E7079] dark:text-[#9DA0AB]">
+          <span>Late: <strong className="text-amber-700">{metrics.lateEmployees}</strong></span>
+          <span>•</span>
+          <span>Leave: <strong className="text-sky-700">{metrics.onLeaveEmployees}</strong></span>
+          <span>•</span>
+          <span>Absent: <strong className="text-red-700">{metrics.absentEmployees}</strong></span>
+          <span>•</span>
+          <span>Present: <strong className="text-emerald-700">{metrics.presentEmployees}</strong></span>
+          <span>•</span>
+          <span>Total: <strong className="text-[#18191E] dark:text-white">{metrics.totalEmployees}</strong></span>
+        </div>
+      }
+      footerRight={
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-10 px-5 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] font-semibold text-xs transition-colors cursor-pointer"
+        >
+          Close
+        </button>
+      }
+    >
+      <div className="space-y-4 text-xs">
+        {/* Search & Filter Bar */}
+        <div className="p-3 bg-[#F4F3ED] dark:bg-[#1A1C22] rounded-[10px] border border-[#E5E3DC] dark:border-[#282A33] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#8A8C94] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search staff by name, code (e.g. 12, 2002), designation..."
+              className="w-full h-9 bg-white dark:bg-[#16171B] text-xs text-[#18191E] dark:text-zinc-100 pl-9 pr-8 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] focus:border-[#18191E] outline-none font-medium transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A8C94] hover:text-[#18191E] text-xs font-bold"
+              >
+                ✕
               </button>
             )}
           </div>
+
+          <div className="flex items-center gap-2">
+            <Filter className="w-3.5 h-3.5 text-[#8A8C94] shrink-0" />
+            <select
+              value={selectedDept}
+              onChange={(e) => setSelectedDept(e.target.value)}
+              className="bg-white dark:bg-[#16171B] border border-[#DCD9D0] dark:border-[#282A33] text-xs font-semibold px-3 h-9 rounded-[8px] text-[#18191E] dark:text-zinc-200 outline-none cursor-pointer min-w-[170px]"
+            >
+              <option value="all">All Departments ({allDepartments.length})</option>
+              {allDepartments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* EMPLOYEE LIST / CARDS CONTAINER                          */}
-        {/* ======================================================== */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-white dark:bg-[var(--surface-1)]">
+        {/* Roster Cards List */}
+        <div className="space-y-2.5">
           {filteredList.length > 0 ? (
             filteredList.map((item) => {
               const emp = item.employee;
@@ -412,78 +281,67 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
               return (
                 <div
                   key={emp.id || emp.employee_code}
-                  className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:shadow-md ${
-                    isLate
-                      ? 'bg-amber-50/20 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-800/60 hover:border-amber-300'
-                      : isOnLeave
-                      ? 'bg-sky-50/20 dark:bg-sky-950/20 border-sky-200/80 dark:border-sky-800/60 hover:border-sky-300'
-                      : isAbsent
-                      ? 'bg-rose-50/20 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-800/60 hover:border-rose-300'
-                      : 'bg-emerald-50/10 dark:bg-emerald-950/10 border-emerald-200/60 dark:border-emerald-800/60 hover:border-emerald-300'
-                  }`}
+                  className="p-3.5 rounded-[10px] bg-white dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33] hover:border-[#DCD9D0] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
                 >
-                  {/* Left: Staff Avatar & Basic Info */}
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                  {/* Left: Staff Identity */}
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="relative shrink-0">
                       <img
                         src={emp.avatar}
                         alt={emp.name}
-                        className="w-12 h-12 rounded-2xl object-cover ring-2 ring-white dark:ring-[var(--surface-3)] shadow-xs"
+                        className="w-10 h-10 rounded-full object-cover ring-1 ring-[#E5E3DC]"
                       />
                       <span
-                        className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center ${
+                        className={cn(
+                          'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white',
                           isLate
                             ? 'bg-amber-500'
                             : isOnLeave
                             ? 'bg-sky-500'
                             : isAbsent
-                            ? 'bg-rose-500'
+                            ? 'bg-red-500'
                             : 'bg-emerald-500'
-                        }`}
+                        )}
                         title={item.status}
                       />
                     </div>
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="text-sm font-black text-slate-900 truncate">{emp.name}</h4>
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 shadow-2xs">
+                        <h4 className="text-sm font-bold text-[#18191E] dark:text-white truncate">{emp.name}</h4>
+                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-[4px] bg-[#FAF9F5] dark:bg-[#252731] border border-[#E5E3DC] dark:border-[#282A33] text-[#4F525B] dark:text-zinc-300">
                           {emp.employee_code || emp.id}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 font-medium truncate mt-0.5">
+                      <p className="text-xs text-[#6E7079] dark:text-[#9DA0AB] font-medium truncate mt-0.5">
                         {emp.designation || 'Staff'} •{' '}
-                        <strong className="text-slate-700">{emp.department || 'GENERAL'}</strong>
+                        <strong className="text-[#18191E] dark:text-zinc-200">{emp.department || 'GENERAL'}</strong>
                       </p>
-                      <p className="text-[11px] text-slate-400 font-medium flex items-center gap-2 mt-0.5">
+                      <p className="text-[11px] text-[#8A8C94] font-medium flex items-center gap-2 mt-0.5">
                         <span>{emp.branch || 'Head Office'}</span>
                         {emp.phone && (
                           <>
                             <span>•</span>
-                            <span className="font-mono text-slate-500">{emp.phone}</span>
+                            <span className="font-mono text-[#6E7079]">{emp.phone}</span>
                           </>
                         )}
                       </p>
                     </div>
                   </div>
 
-                  {/* Middle: Attendance / Leave Contextual Badge */}
-                  <div className="shrink-0 bg-white dark:bg-slate-800/80 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700 shadow-2xs min-w-[200px]">
+                  {/* Middle: Attendance Contextual Badge */}
+                  <div className="shrink-0 bg-[#FAF9F5] dark:bg-[#121316] p-2.5 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] min-w-[190px]">
                     {isLate && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 dark:text-slate-400 font-bold">Punch In:</span>
-                          <span className="font-black font-mono text-amber-700 dark:text-amber-300 text-sm">
+                          <span className="text-[#6E7079] font-medium">Punch In:</span>
+                          <span className="font-bold font-mono text-amber-700 dark:text-amber-400 text-xs">
                             {item.punchIn || '09:45 AM'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 dark:text-slate-500">Shift Cutoff:</span>
-                          <span className="font-bold text-slate-600 dark:text-slate-300">09:30 AM</span>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 dark:text-slate-500">Delay:</span>
-                          <span className="font-black text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.2 rounded border border-amber-200 dark:border-amber-800/60">
+                          <span className="text-[#8A8C94]">Delay:</span>
+                          <span className="font-bold text-amber-700 dark:text-amber-400">
                             +{item.lateMinutes || 18} mins late
                           </span>
                         </div>
@@ -493,16 +351,12 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     {isOnLeave && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 dark:text-slate-400 font-bold">Leave Type:</span>
-                          <span className="font-black text-sky-700 dark:text-sky-300 text-xs">
+                          <span className="text-[#6E7079] font-medium">Leave Type:</span>
+                          <span className="font-bold text-sky-700 dark:text-sky-400 text-xs">
                             {item.leaveType || 'Casual Leave (CL)'}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 dark:text-slate-500">Duration:</span>
-                          <span className="font-bold text-slate-600 dark:text-slate-300">Full Day (Approved)</span>
-                        </div>
-                        <p className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[190px]">
+                        <p className="text-[10px] text-[#8A8C94] italic truncate max-w-[180px]">
                           "{item.leaveReason || 'Family & personal leave'}"
                         </p>
                       </div>
@@ -511,36 +365,28 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     {isAbsent && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 dark:text-slate-400 font-bold">Status:</span>
-                          <span className="font-black text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.2 rounded border border-rose-200 dark:border-rose-800/60">
+                          <span className="text-[#6E7079] font-medium">Status:</span>
+                          <span className="font-bold text-red-700 dark:text-red-400 text-xs">
                             Absent / Unpunched
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 dark:text-slate-500">Shift:</span>
-                          <span className="font-bold text-slate-600 dark:text-slate-300">09:30 AM - 06:30 PM</span>
-                        </div>
-                        <p className="text-[10px] text-slate-400 dark:text-slate-500">No punch registered today</p>
+                        <p className="text-[10px] text-[#8A8C94]">No punch registered today</p>
                       </div>
                     )}
 
                     {isPresent && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-500 dark:text-slate-400 font-bold">Punch In:</span>
-                          <span className="font-black font-mono text-emerald-700 dark:text-emerald-300 text-sm">
+                          <span className="text-[#6E7079] font-medium">Punch In:</span>
+                          <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400 text-xs">
                             {item.punchIn || '09:15 AM'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 dark:text-slate-500">Punctuality:</span>
-                          <span className="font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.2 rounded border border-emerald-200 dark:border-emerald-800/60">
+                          <span className="text-[#8A8C94]">Punctuality:</span>
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400">
                             On-Time (Pre-09:30 AM)
                           </span>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-400 dark:text-slate-500">Working Hours:</span>
-                          <span className="font-bold text-slate-700 dark:text-slate-300">{item.workingHours || '09h 15m'}</span>
                         </div>
                       </div>
                     )}
@@ -551,23 +397,24 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     {emp.phone && (
                       <a
                         href={`tel:${emp.phone}`}
-                        className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 flex items-center justify-center transition-colors border border-slate-200 dark:border-slate-700"
+                        className="w-8 h-8 rounded-[6px] bg-[#FAF9F5] dark:bg-[#1A1C22] hover:bg-[#ECEAE2] text-[#4F525B] dark:text-zinc-300 flex items-center justify-center transition-colors border border-[#E5E3DC] dark:border-[#282A33]"
                         title={`Call ${emp.name} (${emp.phone})`}
                       >
-                        <Phone className="w-4 h-4" />
+                        <Phone className="w-3.5 h-3.5" />
                       </a>
                     )}
 
                     {onViewEmployeeDetail && (
                       <button
+                        type="button"
                         onClick={() => {
                           onViewEmployeeDetail(emp);
                           onClose();
                         }}
-                        className="py-2 px-3.5 rounded-xl bg-[#111214] dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-black text-xs flex items-center gap-1.5 transition-colors shadow-xs border border-transparent dark:border-slate-700"
+                        className="h-8 px-3 rounded-[6px] bg-[#18191E] hover:bg-[#2A2B33] text-white font-semibold text-xs flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <span>View Dossier</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[#A3E635]" />
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -575,66 +422,18 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
               );
             })
           ) : (
-            <div className="py-12 px-4 text-center space-y-3 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800">
-              <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 flex items-center justify-center mx-auto">
-                <Search className="w-6 h-6" />
+            <div className="py-10 px-4 text-center space-y-2.5 bg-[#FAF9F5] dark:bg-[#16171B] rounded-[10px] border border-dashed border-[#E5E3DC] dark:border-[#282A33]">
+              <div className="w-10 h-10 rounded-[8px] bg-white dark:bg-[#1F2128] border border-[#E5E3DC] dark:border-[#282A33] text-[#8A8C94] flex items-center justify-center mx-auto">
+                <Search className="w-5 h-5" />
               </div>
-              <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200">No personnel found</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              <h4 className="text-xs font-bold text-[#18191E] dark:text-white">No personnel found</h4>
+              <p className="text-xs text-[#6E7079] dark:text-[#9DA0AB] max-w-sm mx-auto">
                 No employees match the filter criteria in "{activeTab.toUpperCase()}" category.
               </p>
-              {(searchQuery || selectedDept !== 'all') && (
-                <button
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSelectedDept('all');
-                  }}
-                  className="py-1.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
-                >
-                  Reset Search & Filters
-                </button>
-              )}
             </div>
           )}
         </div>
-
-        {/* ======================================================== */}
-        {/* MODAL FOOTER                                             */}
-        {/* ======================================================== */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-4 text-slate-600 dark:text-slate-300 font-medium">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-              <strong>{metrics.lateEmployees}</strong> Late
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
-              <strong>{metrics.onLeaveEmployees}</strong> On Leave
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              <strong>{metrics.absentEmployees}</strong> Absent
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <strong>{metrics.presentEmployees}</strong> Present
-            </span>
-            <span className="text-slate-400">|</span>
-            <span>
-              Total: <strong>{metrics.totalEmployees}</strong> Active Staff
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onClose}
-              className="py-2 px-5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+    </MasterModal>
   );
 };

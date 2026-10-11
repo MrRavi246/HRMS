@@ -1351,6 +1351,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Selected Employee for Detailed Dossier View
   const [selectedEmployee, setSelectedEmployee] = useState<BackendEmployee | null>(() => {
     try {
+      const savedData = sessionStorage.getItem('selected_employee_data');
+      if (savedData) {
+        const parsed = JSON.parse(savedData);
+        if (parsed && (parsed.id || parsed.employee_code)) return parsed;
+      }
       const savedCode = sessionStorage.getItem('selected_employee_code');
       if (savedCode) {
         const found = MASTER_EMPLOYEES.find((e) => String(e.employee_code) === String(savedCode));
@@ -1368,6 +1373,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     try {
       sessionStorage.setItem('selected_employee_code', String(emp.employee_code));
+      sessionStorage.setItem('selected_employee_id', String(emp.id));
+      sessionStorage.setItem('selected_employee_data', JSON.stringify(emp));
     } catch {}
     setSelectedEmployee(emp);
     setActiveTab('employee_detail');
@@ -1649,20 +1656,21 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         )
       );
 
-      // 2. Update selectedEmployee if open
+      // 2. Update selectedEmployee if open and persist
       if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
-        setSelectedEmployee((prev: any) =>
-          prev
-            ? {
-                ...prev,
-                reporting_manager: managerName,
-                reportingManager: managerName,
-                reportingManagerName: managerName,
-                reporting_manager_id: managerId,
-                reportingManagerId: managerId,
-              }
-            : null
-        );
+        const updatedSelected = {
+          ...selectedEmployee,
+          reporting_manager: managerName,
+          reportingManager: managerName,
+          reportingManagerName: managerName,
+          reporting_manager_id: managerId,
+          reportingManagerId: managerId,
+        };
+        setSelectedEmployee(updatedSelected);
+        try {
+          sessionStorage.setItem('selected_employee_data', JSON.stringify(updatedSelected));
+          sessionStorage.setItem('selected_employee_code', String(updatedSelected.employee_code));
+        } catch {}
       }
 
       // 3. Update currentUser & persist in localStorage if editing self
@@ -2559,6 +2567,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (cachedRaw) activeUser = JSON.parse(cachedRaw);
         } catch {}
 
+        let employeeList = res.data;
         if (activeUser) {
           const merged = res.data.map((emp) => {
             const isSelf =
@@ -2575,10 +2584,31 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
             return emp;
           });
+          employeeList = merged;
           setEmployees(merged);
         } else {
           setEmployees(res.data);
         }
+
+        // Synchronize selectedEmployee from live backend data on hard refresh
+        const savedCode = sessionStorage.getItem('selected_employee_code');
+        const savedId = sessionStorage.getItem('selected_employee_id');
+        setSelectedEmployee((prev) => {
+          const targetCode = savedCode || prev?.employee_code;
+          const targetId = savedId || prev?.id;
+          const fresh = employeeList.find(
+            (e) =>
+              (targetCode && String(e.employee_code).toLowerCase() === String(targetCode).toLowerCase()) ||
+              (targetId && (e.id === targetId || e.id === `emp-cmk-${targetCode}` || e.id === `emp-${targetCode}`))
+          );
+          if (fresh) {
+            try {
+              sessionStorage.setItem('selected_employee_data', JSON.stringify(fresh));
+            } catch {}
+            return fresh;
+          }
+          return prev;
+        });
       }
     }).catch(() => {});
 

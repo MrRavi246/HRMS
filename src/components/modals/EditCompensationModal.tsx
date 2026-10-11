@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { loanService } from '../../services/api';
-import { Modal } from '../common/Modal';
+import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
 
 export const EditCompensationModal: React.FC = () => {
@@ -376,14 +376,47 @@ export const EditCompensationModal: React.FC = () => {
   const isOpen = Boolean(modalState.editCompensation);
 
   return (
-    <Modal
+    <MasterModal
       isOpen={isOpen}
       onClose={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
+      width="xl"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
+          <DollarSign className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
+        </div>
+      }
       title="Configure Compensation, Statutory & Loans"
-      subtitle={`Configure wage structure, Professional Tax, Employer PF, Gratuity, and Loan deductions for ${emp?.name || 'Staff Member'} (${emp?.employee_code || ''})`}
-      maxWidth="2xl"
+      description={`Wage structure, Professional Tax, Employer PF, Gratuity, and Loan deductions for ${emp?.name || 'Staff Member'} (${emp?.employee_code || ''})`}
+      footerLeft={
+        <div className="flex items-baseline gap-2">
+          <span className="text-xs text-[#6E7079] dark:text-[#9DA0AB]">Net In-Hand:</span>
+          <span className="text-base font-bold text-[#18191E] dark:text-white font-mono">
+            ₹{estimatedNetPay.toLocaleString('en-IN')}
+          </span>
+          <span className="text-[11px] text-[#8A8C94]">/ month</span>
+        </div>
+      }
+      footerRight={
+        <>
+          <button
+            type="button"
+            onClick={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={(e) => handleSave(e as any)}
+            disabled={isSaving}
+            className="h-10 px-5 rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+          >
+            {isSaving ? 'Saving Changes...' : 'Save Compensation & Details'}
+          </button>
+        </>
+      }
     >
-      <form onSubmit={handleSave} className="space-y-5 text-xs max-h-[78vh] overflow-y-auto pr-1">
+      <form onSubmit={handleSave} className="space-y-5 text-xs">
         {/* 1. GROSS SALARY & WAGE BREAKDOWN (EMPLOYER PF CUT FROM GROSS SALARY) */}
         <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-50 border border-slate-200/90 shadow-2xs space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -449,7 +482,7 @@ export const EditCompensationModal: React.FC = () => {
             <div className={`p-2.5 rounded-xl border transition-all ${
               calculationBasis === 'gross' ? 'bg-white border-emerald-300 ring-1 ring-emerald-400/40 shadow-xs' : 'bg-white border-slate-200'
             }`}>
-              <label className="block text-[10px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+              <label className="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
                 <span>Monthly Gross Salary (₹) <span className="text-rose-500">*</span></span>
                 <span className="text-[9px] text-emerald-700 font-bold">Base Wage</span>
               </label>
@@ -472,7 +505,7 @@ export const EditCompensationModal: React.FC = () => {
             <div className={`p-2.5 rounded-xl border transition-all ${
               calculationBasis === 'ctc' ? 'bg-white border-blue-300 ring-1 ring-blue-400/40 shadow-xs' : 'bg-slate-100/60 border-slate-200'
             }`}>
-              <label className="block text-[10px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+              <label className="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
                 <span>Monthly CTC Package (₹)</span>
                 <span className="text-[9px] text-slate-500 font-medium">Cost to Co.</span>
               </label>
@@ -494,7 +527,7 @@ export const EditCompensationModal: React.FC = () => {
             <div className={`p-2.5 rounded-xl border transition-all ${
               calculationBasis === 'ctc' ? 'bg-white border-blue-300 ring-1 ring-blue-400/40 shadow-xs' : 'bg-slate-100/60 border-slate-200'
             }`}>
-              <label className="block text-[10px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+              <label className="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
                 <span>Annual CTC Package</span>
                 <span className="text-[9px] text-slate-500 font-medium">12 × PM</span>
               </label>
@@ -633,7 +666,7 @@ export const EditCompensationModal: React.FC = () => {
                       type="checkbox"
                       checked={pfApplicable}
                       onChange={(e) => setPfApplicable(e.target.checked)}
-                      className="w-3.5 h-3.5 accent-[#111214] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
                     />
                     <span>Active</span>
                   </label>
@@ -763,7 +796,7 @@ export const EditCompensationModal: React.FC = () => {
                       type="checkbox"
                       checked={ptApplicable}
                       onChange={(e) => setPtApplicable(e.target.checked)}
-                      className="w-3.5 h-3.5 accent-[#111214] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
                     />
                     <span>Active</span>
                   </label>
@@ -840,7 +873,7 @@ export const EditCompensationModal: React.FC = () => {
                       type="checkbox"
                       checked={diwaliBonusApplicable}
                       onChange={(e) => setDiwaliBonusApplicable(e.target.checked)}
-                      className="w-3.5 h-3.5 accent-[#111214] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
                     />
                     <span>Active</span>
                   </label>
@@ -1010,7 +1043,7 @@ export const EditCompensationModal: React.FC = () => {
                       type="checkbox"
                       checked={employerPfApplicable}
                       onChange={(e) => handleEmployerPfChange(employerPfType, employerPfValue, e.target.checked)}
-                      className="w-3.5 h-3.5 accent-[#111214] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
                     />
                     <span>Applicable</span>
                   </label>
@@ -1051,7 +1084,7 @@ export const EditCompensationModal: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold text-secondaryText mb-1 flex items-center justify-between">
+                      <label className="flex items-center justify-between text-[10px] font-bold text-secondaryText mb-1">
                         <span>
                           {employerPfType === 'amount'
                             ? 'Enter Any Employer PF Amount (₹)'
@@ -1171,7 +1204,7 @@ export const EditCompensationModal: React.FC = () => {
                       type="checkbox"
                       checked={gratuityApplicable}
                       onChange={(e) => setGratuityApplicable(e.target.checked)}
-                      className="w-3.5 h-3.5 accent-[#111214] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
                     />
                     <span>Applicable</span>
                   </label>
@@ -1605,21 +1638,7 @@ export const EditCompensationModal: React.FC = () => {
           </div>
         </div>
 
-        {/* 7. FOOTER BUTTONS */}
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={isSaving}>
-            {isSaving ? 'Saving Changes...' : 'Save Compensation & Details'}
-          </Button>
-        </div>
       </form>
-    </Modal>
+    </MasterModal>
   );
 };

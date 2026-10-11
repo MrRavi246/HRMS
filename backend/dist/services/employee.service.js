@@ -82,12 +82,31 @@ export class EmployeeService {
             };
         });
     }
-    static async getEmployeeById(companyId, id, caller) {
-        const emp = await prisma.employee.findFirst({
-            where: {
+    static buildEmployeeLookupWhere(companyId, id) {
+        const raw = String(id || '').trim();
+        const cleanCode = raw.replace(/^emp[-_]cmk[-_]/i, '').replace(/^emp[-_]/i, '').trim();
+        const idVariants = [
+            { id: raw },
+            { employeeCode: raw },
+            { userId: raw },
+        ];
+        if (cleanCode && cleanCode !== raw) {
+            idVariants.push({ employeeCode: cleanCode }, { id: `emp-cmk-${cleanCode}` }, { id: `emp-${cleanCode}` });
+        }
+        return {
+            scoped: {
                 companyId,
-                OR: [{ id }, { employeeCode: id }],
+                OR: idVariants,
             },
+            fallback: {
+                OR: idVariants,
+            },
+        };
+    }
+    static async getEmployeeById(companyId, id, caller) {
+        const lookup = EmployeeService.buildEmployeeLookupWhere(companyId, id);
+        let emp = await prisma.employee.findFirst({
+            where: lookup.scoped,
             include: {
                 user: {
                     include: {
@@ -115,6 +134,26 @@ export class EmployeeService {
                 },
             },
         });
+        if (!emp) {
+            emp = await prisma.employee.findFirst({
+                where: lookup.fallback,
+                include: {
+                    user: {
+                        include: {
+                            role: true,
+                        },
+                    },
+                    salaryStructure: true,
+                    attendances: { take: 10, orderBy: { date: 'desc' } },
+                    leaveBalances: true,
+                    payslips: { take: 6, orderBy: { year: 'desc' } },
+                    loans: { orderBy: { createdAt: 'desc' } },
+                    assets: true,
+                    documents: { take: 10, orderBy: { createdAt: 'desc' } },
+                    lifecycleEvents: { orderBy: { effectiveDate: 'desc' }, take: 10 },
+                },
+            });
+        }
         if (!emp) {
             throw new Error('EMPLOYEE_NOT_FOUND');
         }
@@ -182,13 +221,17 @@ export class EmployeeService {
         };
     }
     static async updateEmployee(companyId, id, data, updaterId) {
-        const emp = await prisma.employee.findFirst({
-            where: {
-                companyId,
-                OR: [{ id }, { employeeCode: id }, { userId: id }],
-            },
+        const lookup = EmployeeService.buildEmployeeLookupWhere(companyId, id);
+        let emp = await prisma.employee.findFirst({
+            where: lookup.scoped,
             include: { user: true },
         });
+        if (!emp) {
+            emp = await prisma.employee.findFirst({
+                where: lookup.fallback,
+                include: { user: true },
+            });
+        }
         if (!emp)
             throw new Error('EMPLOYEE_NOT_FOUND');
         if (data.name || data.phone || data.avatar) {
@@ -301,7 +344,7 @@ export class EmployeeService {
             await prisma.employeeLifecycleEvent.create({
                 data: {
                     companyId,
-                    employeeId: id,
+                    employeeId: emp.id,
                     eventType,
                     previousValue: Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v.from])),
                     newValue: Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v.to])),
@@ -317,6 +360,7 @@ export class EmployeeService {
             email: updated.user.email,
             avatar: updated.user.avatar,
             role: updated.user.role.name,
+            allowMobilePunch: Boolean(updated.allowMobilePunch),
             reporting_manager: updated.reportingManagerName || 'Executive Team',
             reportingManager: updated.reportingManagerName || 'Executive Team',
             reportingManagerName: updated.reportingManagerName || 'Executive Team',

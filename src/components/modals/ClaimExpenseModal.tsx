@@ -3,10 +3,17 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useHRMS } from '../../context/HRMSContext';
-import { Modal } from '../common/Modal';
-import { Button } from '../common/Button';
-import { Upload } from 'lucide-react';
+import { MasterModal } from '../common/MasterModal';
+import { Receipt, Upload, Calendar } from 'lucide-react';
 import { documentService } from '../../services/api';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const claimExpenseSchema = z.object({
   title: z.string().min(3, 'Expense title must be at least 3 characters'),
@@ -27,6 +34,8 @@ export const ClaimExpenseModal: React.FC = () => {
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ClaimExpenseFormValues>({
@@ -38,6 +47,15 @@ export const ClaimExpenseModal: React.FC = () => {
       date: new Date().toISOString().split('T')[0],
     },
   });
+
+  const category = watch('category');
+
+  const handleClose = () => {
+    reset();
+    setSelectedFile(null);
+    setFilePreview(null);
+    setModalState((prev) => ({ ...prev, claimExpense: false }));
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -59,7 +77,6 @@ export const ClaimExpenseModal: React.FC = () => {
     let receiptUrl: string | undefined = undefined;
 
     if (selectedFile) {
-      // 1. Establish immediate fallback data URL so receipt is NEVER lost
       let localFallbackUrl = filePreview;
       if (!localFallbackUrl) {
         try {
@@ -74,7 +91,6 @@ export const ClaimExpenseModal: React.FC = () => {
       }
       receiptUrl = localFallbackUrl || undefined;
 
-      // 2. Also attempt genuine backend document archive upload
       try {
         setUploadingFile(true);
         const formData = new FormData();
@@ -97,75 +113,120 @@ export const ClaimExpenseModal: React.FC = () => {
     }
 
     addExpenseClaim({ ...data, receiptUrl });
-    reset();
-    setSelectedFile(null);
-    setFilePreview(null);
-    setModalState((prev) => ({ ...prev, claimExpense: false }));
+    handleClose();
   };
 
   return (
-    <Modal
+    <MasterModal
       isOpen={modalState.claimExpense}
-      onClose={() => setModalState((prev) => ({ ...prev, claimExpense: false }))}
-      title="Submit Business Expense Claim"
-      subtitle="Upload tax invoice or receipt for reimbursement"
+      onClose={handleClose}
+      width="md"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] border border-[#E4E4DE] dark:border-[#27282F] bg-[#F2F2EB] dark:bg-zinc-800/80 flex items-center justify-center text-zinc-700 dark:text-zinc-200">
+          <Receipt className="w-5 h-5 stroke-[1.8]" />
+        </div>
+      }
+      title="Submit expense claim"
+      description="Upload invoice or receipt for reimbursement"
+      footerLeft={
+        <span className="text-xs text-[#71727A] dark:text-zinc-400">
+          Reviewed by finance & department head
+        </span>
+      }
+      footerRight={
+        <>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E4E4DE] dark:border-[#27282F] bg-white dark:bg-[#1C1D22] text-[#141519] dark:text-zinc-200 hover:bg-[#F2F2EC] dark:hover:bg-[#25262C] transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting || uploadingFile}
+            className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#141519] hover:bg-[#25272F] text-white transition-colors disabled:opacity-50"
+          >
+            {uploadingFile ? 'Uploading...' : isSubmitting ? 'Submitting...' : 'Submit claim'}
+          </button>
+        </>
+      }
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-xs">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
-          <label className="block font-semibold text-primaryText mb-1">Expense Title / Purpose</label>
-          <input
+          <label className="block text-xs font-medium text-[#141519] dark:text-zinc-200 mb-1.5">
+            Expense title / Purpose <span className="text-red-500">*</span>
+          </label>
+          <Input
             type="text"
-            placeholder="e.g. Client Dinner at Marriott or Uber to Airport"
+            placeholder="e.g. Client Dinner at Marriott or Cab to Airport"
             {...register('title')}
-            className="w-full bg-slate-50 border border-border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white focus:border-brand-500 font-medium"
+            className="h-10 rounded-[8px] border-[#E4E4DE] dark:border-[#27282F] text-xs font-medium"
           />
-          {errors.title && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.title.message}</p>}
+          {errors.title && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.title.message}</p>}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold text-primaryText mb-1">Expense Category</label>
-            <select
-              {...register('category')}
-              className="w-full bg-slate-50 border border-border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white focus:border-brand-500 font-medium"
+            <label className="block text-xs font-medium text-[#141519] dark:text-zinc-200 mb-1.5">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <Select
+              value={category}
+              onValueChange={(val: any) => setValue('category', val, { shouldValidate: true })}
             >
-              <option value="Travel">Travel / Flight</option>
-              <option value="Fuel">Fuel / Local Cab</option>
-              <option value="Food">Meals & Food</option>
-              <option value="Hotel">Hotel Accommodation</option>
-              <option value="Internet">Internet / Mobile</option>
-              <option value="Office">Office Supplies</option>
-            </select>
-            {errors.category && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.category.message}</p>}
+              <SelectTrigger className="h-10 rounded-[8px] border-[#E4E4DE] dark:border-[#27282F] text-xs font-medium bg-white dark:bg-zinc-900">
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent className="rounded-[8px] border-[#E4E4DE] dark:border-[#27282F]">
+                <SelectItem value="Travel">Travel / Flight</SelectItem>
+                <SelectItem value="Fuel">Fuel / Local Cab</SelectItem>
+                <SelectItem value="Food">Meals & Food</SelectItem>
+                <SelectItem value="Hotel">Hotel Accommodation</SelectItem>
+                <SelectItem value="Internet">Internet / Mobile</SelectItem>
+                <SelectItem value="Office">Office Supplies</SelectItem>
+              </SelectContent>
+            </Select>
+            {errors.category && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.category.message}</p>}
           </div>
 
           <div>
-            <label className="block font-semibold text-primaryText mb-1">Claim Amount (INR ₹)</label>
-            <input
+            <label className="block text-xs font-medium text-[#141519] dark:text-zinc-200 mb-1.5">
+              Amount (INR ₹) <span className="text-red-500">*</span>
+            </label>
+            <Input
               type="number"
               min={1}
               step={0.01}
               placeholder="e.g. 2450"
               {...register('amount', { valueAsNumber: true })}
-              className="w-full bg-slate-50 border border-border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white focus:border-brand-500 font-medium"
+              className="h-10 rounded-[8px] border-[#E4E4DE] dark:border-[#27282F] text-xs font-medium font-mono"
             />
-            {errors.amount && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.amount.message}</p>}
+            {errors.amount && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.amount.message}</p>}
           </div>
         </div>
 
         <div>
-          <label className="block font-semibold text-primaryText mb-1">Invoice / Expense Date</label>
-          <input
-            type="date"
-            {...register('date')}
-            className="w-full bg-slate-50 border border-border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white focus:border-brand-500 font-medium"
-          />
-          {errors.date && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.date.message}</p>}
+          <label className="block text-xs font-medium text-[#141519] dark:text-zinc-200 mb-1.5">
+            Invoice / Expense date <span className="text-red-500">*</span>
+          </label>
+          <div className="relative">
+            <Input
+              type="date"
+              {...register('date')}
+              className="h-10 pr-8 rounded-[8px] border-[#E4E4DE] dark:border-[#27282F] text-xs font-medium"
+            />
+            <Calendar className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+          {errors.date && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.date.message}</p>}
         </div>
 
-        {/* Genuine File Upload Area */}
+        {/* File Upload Area */}
         <div>
-          <label className="block font-semibold text-primaryText mb-1">Attach Receipt / Tax Invoice</label>
+          <label className="block text-xs font-medium text-[#141519] dark:text-zinc-200 mb-1.5">
+            Attach receipt or bill
+          </label>
           <input
             ref={fileInputRef}
             type="file"
@@ -174,22 +235,22 @@ export const ClaimExpenseModal: React.FC = () => {
             onChange={handleFileChange}
           />
           {selectedFile ? (
-            <div className="flex items-center justify-between p-3 bg-brand-50/60 dark:bg-white/5 border border-brand-200 dark:border-white/10 rounded-2xl">
+            <div className="flex items-center justify-between p-3 bg-[#F9F9F6] dark:bg-zinc-900/40 border border-[#E4E4DE] dark:border-[#27282F] rounded-[8px]">
               <div className="flex items-center gap-3 min-w-0">
                 {filePreview ? (
                   <img
                     src={filePreview}
                     alt="Proof preview"
-                    className="w-12 h-12 rounded-xl object-cover border border-brand-200 shadow-2xs shrink-0"
+                    className="w-10 h-10 rounded-[6px] object-cover border border-[#E4E4DE] shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-brand-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                    <Upload className="w-5 h-5" />
+                  <div className="w-10 h-10 rounded-[6px] bg-[#F2F2EB] dark:bg-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300 shrink-0">
+                    <Upload className="w-4 h-4" />
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-primaryText truncate">{selectedFile.name}</p>
-                  <p className="text-[10px] text-secondaryText">{(selectedFile.size / 1024).toFixed(1)} KB • Proof Attached & Ready</p>
+                  <p className="text-xs font-semibold text-[#141519] dark:text-white truncate">{selectedFile.name}</p>
+                  <p className="text-[11px] text-[#71727A]">{(selectedFile.size / 1024).toFixed(1)} KB · Attached</p>
                 </div>
               </div>
               <button
@@ -198,7 +259,7 @@ export const ClaimExpenseModal: React.FC = () => {
                   setSelectedFile(null);
                   setFilePreview(null);
                 }}
-                className="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 cursor-pointer"
+                className="text-xs text-red-600 hover:underline font-medium px-2 py-1 cursor-pointer"
               >
                 Remove
               </button>
@@ -206,29 +267,15 @@ export const ClaimExpenseModal: React.FC = () => {
           ) : (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-slate-200 hover:border-brand-300 rounded-2xl p-4 text-center cursor-pointer bg-slate-50/50 transition-colors"
+              className="border-2 border-dashed border-[#E4E4DE] dark:border-[#27282F] hover:border-zinc-400 rounded-[8px] p-4 text-center cursor-pointer bg-[#F9F9F6] dark:bg-zinc-900/20 transition-colors"
             >
-              <Upload className="w-6 h-6 text-slate-400 mx-auto mb-1" />
-              <p className="text-xs font-semibold text-primaryText">Click to select bill image or PDF</p>
-              <p className="text-[10px] text-secondaryText">PNG, JPG, PDF up to 10MB</p>
+              <Upload className="w-5 h-5 text-zinc-400 mx-auto mb-1" />
+              <p className="text-xs font-semibold text-[#141519] dark:text-white">Click to select bill image or PDF</p>
+              <p className="text-[11px] text-zinc-500">PNG, JPG, PDF up to 10MB</p>
             </div>
           )}
         </div>
-
-        <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setModalState((prev) => ({ ...prev, claimExpense: false }))}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={isSubmitting || uploadingFile}>
-            {uploadingFile ? 'Uploading...' : isSubmitting ? 'Submitting...' : 'Submit Voucher'}
-          </Button>
-        </div>
       </form>
-    </Modal>
+    </MasterModal>
   );
 };

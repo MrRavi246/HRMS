@@ -281,7 +281,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       {/* Right Controls */}
       <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
         {/* Live Attendance Clock-In Widget */}
-        <div className="flex items-center gap-2 bg-white/90 dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full px-3 py-1.5 shadow-2xs">
+        <div className="flex items-center gap-2 bg-white/90 dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full px-1.5 py-1 shadow-2xs">
           <div className="flex items-center gap-1.5 text-xs">
             <span
               className={`w-2 h-2 rounded-full ${

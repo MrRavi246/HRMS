@@ -85,6 +85,15 @@ export declare class EmployeeService {
             confidenceThreshold: number;
         } | null;
     }[]>;
+    static buildEmployeeLookupWhere(companyId: string, id: string): {
+        scoped: {
+            companyId: string;
+            OR: any[];
+        };
+        fallback: {
+            OR: any[];
+        };
+    };
     static getEmployeeById(companyId: string, id: string, caller?: {
         role: string;
         employeeId?: string;
@@ -318,6 +327,7 @@ export declare class EmployeeService {
         email: string;
         avatar: string | null;
         role: string;
+        allowMobilePunch: boolean;
         reporting_manager: string;
         reportingManager: string;
         reportingManagerName: string;
@@ -367,7 +377,6 @@ export declare class EmployeeService {
         workingSiteId: string | null;
         joiningDate: Date;
         shiftId: string | null;
-        allowMobilePunch: boolean;
         panNumber: string | null;
         aadharNumber: string | null;
         uanNumber: string | null;

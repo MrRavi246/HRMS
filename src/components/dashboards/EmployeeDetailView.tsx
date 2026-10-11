@@ -61,6 +61,8 @@ import { BackendEmployee, employeeService, assetService, documentService } from 
 import { IdCardStudio } from '../idcard/IdCardStudio';
 import { canViewEmployeeProfile } from '../../utils/employeeScoping';
 import { ShiftItem, KycDocumentItem } from '../../types/hrms';
+import { MasterModal } from '../common/MasterModal';
+import { Input } from '../ui/input';
 
 const SUB_CATEGORY_LABELS: Record<string, string> = {
   pan_proof: 'Income Tax PAN Card',
@@ -149,16 +151,26 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     if (!selectedManager || !employee?.id) return;
     setIsUpdatingManager(true);
     try {
-      await updateEmployeeManager(employee.id, selectedManager.name, selectedManager.id);
-      setEmployee((prev: any) => ({
-        ...prev,
-        reporting_manager: selectedManager.name,
-        reportingManager: selectedManager.name,
-        reportingManagerName: selectedManager.name,
-        reporting_manager_id: selectedManager.id,
-        reportingManagerId: selectedManager.id,
-      }));
+      const targetId = employee.id || employee.employee_code;
+      const result = await updateEmployeeManager(targetId, selectedManager.name, selectedManager.id);
+      const managerName = result?.reporting_manager || result?.reportingManagerName || selectedManager.name;
+      const managerId = result?.reportingManagerId || result?.reporting_manager_id || selectedManager.id;
+      const updated = {
+        ...employee,
+        reporting_manager: managerName,
+        reportingManager: managerName,
+        reportingManagerName: managerName,
+        reporting_manager_id: managerId,
+        reportingManagerId: managerId,
+      };
+      setEmployee(updated);
+      setSelectedEmployee(updated);
+      try {
+        sessionStorage.setItem('selected_employee_data', JSON.stringify(updated));
+        sessionStorage.setItem('selected_employee_code', String(updated.employee_code));
+      } catch {}
       setIsManagerModalOpen(false);
+      refreshEmployees();
     } catch {
       // Toast handled in context
     } finally {
@@ -205,32 +217,44 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     const newStatus = !employee.allowMobilePunch;
     try {
       setUpdatingMobilePunch(true);
-      const res = await employeeService.updateEmployee(employee.id, {
+      const targetId = employee.id || employee.employee_code;
+      const res = await employeeService.updateEmployee(targetId, {
         allowMobilePunch: newStatus,
       });
-      if (res && res.success) {
-        const updated = { ...employee, allowMobilePunch: newStatus };
-        setEmployee(updated);
-        setSelectedEmployee(updated);
-        if (refreshEmployees) refreshEmployees();
-        showToast(
-          newStatus
-            ? `Granted TopCrane Mobile Punch permission for ${employee.name}`
-            : `Revoked TopCrane Mobile Punch permission for ${employee.name}`
-        );
-      } else {
-        const updated = { ...employee, allowMobilePunch: newStatus };
-        setEmployee(updated);
-        setSelectedEmployee(updated);
-        if (refreshEmployees) refreshEmployees();
-        showToast(`Updated Mobile Punch permission for ${employee.name}`);
-      }
+      const updated = {
+        ...employee,
+        allowMobilePunch: newStatus,
+        ...(res?.data || {}),
+      };
+      setEmployee(updated);
+      setSelectedEmployee(updated);
+      try {
+        sessionStorage.setItem('selected_employee_data', JSON.stringify(updated));
+        sessionStorage.setItem('selected_employee_code', String(updated.employee_code));
+      } catch {}
+      if (refreshEmployees) refreshEmployees();
+      showToast(
+        newStatus
+          ? `Granted TopCrane Mobile Punch permission for ${employee.name}`
+          : `Revoked TopCrane Mobile Punch permission for ${employee.name}`
+      );
     } catch (err: any) {
-      showToast(err.response?.data?.message || 'Failed to update mobile punch permission');
+      showToast(err.response?.data?.message || err.message || 'Failed to update mobile punch permission');
     } finally {
       setUpdatingMobilePunch(false);
     }
   };
+
+  // Always start at the top of the page when employee detail loads or employee changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      mainEl.scrollTop = 0;
+    }
+  }, [employee?.id, initialEmployeeId]);
 
   // Sync when selectedEmployee updates
   useEffect(() => {
@@ -239,22 +263,35 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     }
   }, [selectedEmployee]);
 
-  // Fetch live backend details if available
+  // Fetch live backend details if available on mount & hard refresh
   useEffect(() => {
-    if (employee?.id) {
-      employeeService.getEmployeeById(employee.id).then((res) => {
+    const targetId = employee?.id || employee?.employee_code;
+    if (targetId) {
+      employeeService.getEmployeeById(targetId).then((res) => {
         if (res.success && res.data) {
-          // preserve avatar & local fields while updating live relations
-          setEmployee((prev) => ({
-            ...prev,
-            ...res.data,
-          }));
+          const freshData: any = res.data;
+          setEmployee((prev) => {
+            const merged: any = {
+              ...prev,
+              ...freshData,
+              reporting_manager: freshData.reporting_manager || freshData.reportingManagerName || prev.reporting_manager,
+              reportingManager: freshData.reportingManager || freshData.reportingManagerName || (prev as any)?.reportingManager,
+              reportingManagerName: freshData.reportingManagerName || (prev as any)?.reportingManagerName,
+              allowMobilePunch: freshData.allowMobilePunch !== undefined ? Boolean(freshData.allowMobilePunch) : prev.allowMobilePunch,
+            };
+            try {
+              sessionStorage.setItem('selected_employee_data', JSON.stringify(merged));
+              sessionStorage.setItem('selected_employee_code', String(merged.employee_code));
+            } catch {}
+            return merged;
+          });
+          setSelectedEmployee(freshData as BackendEmployee);
         }
       }).catch(() => {
         // graceful offline fallback
       });
     }
-  }, [employee?.id]);
+  }, [employee?.id, employee?.employee_code]);
 
   const [liveAssets, setLiveAssets] = useState<any[] | null>(null);
   const [isLoadingAssets, setIsLoadingAssets] = useState(false);
@@ -431,7 +468,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           prev.map((d) => (d.id === docId ? { ...d, verificationStatus: status } : d))
         );
         if (viewingDoc && viewingDoc.id === docId) {
-          setViewingDoc((prev) => (prev ? { ...prev, verificationStatus: status } : null));
+          setViewingDoc((prev: KycDocumentItem | null) => (prev ? { ...prev, verificationStatus: status } : null));
         }
       } else {
         showToast('Failed to update verification status');
@@ -618,248 +655,293 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
         </div>
       </div>
 
-      {/* 2. HERO PROFILE HEADER CARD (Round profile picture + Core Info) */}
-      <div className="relative overflow-hidden rounded-2xl bg-slate-900 dark:bg-slate-950 text-white p-6 shadow-xl border border-slate-800">
-        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          {/* USER PROFILE PICTURE IN ROUND SHAPE */}
-          <div className="relative shrink-0">
-            <img
-              src={details.avatar}
-              alt={details.name}
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-2 ring-slate-700 shadow-lg bg-slate-800"
-            />
-            {/* Active Status Beacon */}
-            <span
-              className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-emerald-500 ring-2 ring-slate-900 shadow-sm flex items-center justify-center"
-              title="Verified Active Employee"
-            >
-              <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
-            </span>
-          </div>
-
-          {/* Core Employee Details Next to Round Avatar */}
-          <div className="flex-1 text-center sm:text-left min-w-0">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-2">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                {details.name}
-              </h1>
-              <span className="font-mono text-xs font-semibold bg-white/10 text-slate-200 px-2.5 py-0.5 rounded-full border border-white/20">
-                EMP-{details.employeeCode}
-              </span>
-              {employee.status === 'resigned' ? (
-                <span className="text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                  <UserMinus className="w-3 h-3 text-amber-400" />
-                  <span>Resigned (Exited)</span>
-                </span>
-              ) : employee.status === 'terminated' ? (
-                <span className="text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-rose-400" />
-                  <span>Terminated (Exited)</span>
-                </span>
+      {/* 2. MINIMAL CLEAN EMPLOYEE PROFILE HEADER CARD */}
+      <div className="rounded-2xl bg-white dark:bg-[#18191c] p-6 sm:p-7 border border-neutral-200/90 dark:border-neutral-800 shadow-xs">
+        {/* Top Header: Avatar + Identity and Mobile Punch Widget */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {/* Minimal Squircle Avatar */}
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#eae7df] dark:bg-neutral-800 text-[#3a3832] dark:text-neutral-200 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 select-none overflow-hidden shadow-2xs">
+              {details.avatar && !details.avatar.includes('images.unsplash.com') ? (
+                <img
+                  src={details.avatar}
+                  alt={details.name}
+                  className="w-full h-full object-cover rounded-xl sm:rounded-2xl"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = 'none';
+                  }}
+                />
               ) : (
-                <span className="text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                  {details.metrics.confirmationStatus}
+                <span>
+                  {(() => {
+                    const parts = (details.name || 'RS').trim().split(/\s+/).filter(Boolean);
+                    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+                    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+                  })()}
                 </span>
               )}
-              <span className="text-[11px] font-semibold bg-white/10 text-white border border-white/20 px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-                {details.workingSite?.toLowerCase().includes('plant') ? (
-                  <Factory className="w-3 h-3 text-emerald-400" />
-                ) : (
-                  <Building2 className="w-3 h-3 text-sky-400" />
-                )}
-                <span>Site: {details.workingSite || 'Office'}</span>
+            </div>
+
+            {/* Employee Name & Title */}
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+                {details.name}
+              </h1>
+              <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
+                {details.designation} · {details.branch || 'Head Office'}
+              </p>
+            </div>
+          </div>
+
+          {/* Mobile Punch Toggle Switch Widget */}
+          <div className="self-start sm:self-auto flex items-center gap-3 px-3.5 py-2 rounded-xl border border-neutral-200/90 dark:border-neutral-700/80 bg-white dark:bg-neutral-900/60 shadow-2xs">
+            <span className="text-xs text-neutral-500 dark:text-neutral-400 font-normal">
+              Mobile punch
+            </span>
+            <button
+              type="button"
+              onClick={canManage ? handleToggleMobilePunch : undefined}
+              disabled={updatingMobilePunch || !canManage}
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus:outline-hidden ${
+                employee.allowMobilePunch
+                  ? 'bg-[#285c47]'
+                  : 'bg-neutral-300 dark:bg-neutral-700'
+              } ${!canManage ? 'cursor-not-allowed opacity-70' : ''}`}
+              title={canManage ? 'Toggle mobile punch permission' : 'Permission required'}
+              role="switch"
+              aria-checked={Boolean(employee.allowMobilePunch)}
+            >
+              <span
+                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out mt-0.5 ${
+                  employee.allowMobilePunch ? 'translate-x-4 ml-0.5' : 'translate-x-0.5'
+                }`}
+              />
+            </button>
+            <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+              {updatingMobilePunch ? 'Updating...' : employee.allowMobilePunch ? 'Allowed' : 'Denied'}
+            </span>
+          </div>
+        </div>
+
+        {/* 4-Column x 2-Row Metadata Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-6 pt-7 pb-2 text-left">
+          {/* Row 1, Col 1: Employee ID */}
+          <div>
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Employee ID</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {details.employeeCode
+                ? `EMP - ${details.employeeCode.replace(/^EMP[-_ ]*/gi, '').replace(/^EMP[-_ ]*/gi, '').trim() || details.employeeCode}`
+                : 'EMP - 3282'}
+            </div>
+          </div>
+
+          {/* Row 1, Col 2: Employment */}
+          <div>
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Employment</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {employee.status === 'resigned'
+                ? 'Resigned'
+                : employee.status === 'terminated'
+                ? 'Terminated'
+                : `${details.metrics.confirmationStatus || 'Confirmed'}, permanent`}
+            </div>
+          </div>
+
+          {/* Row 1, Col 3: Department */}
+          <div>
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Department</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {details.department || 'IT'}
+            </div>
+          </div>
+
+          {/* Row 1, Col 4: Work site */}
+          <div>
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Work site</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {details.workingSite || 'Office'}
+            </div>
+          </div>
+
+          {/* Row 2, Col 1: Shift */}
+          <div
+            onClick={canManage ? handleOpenShiftModal : undefined}
+            className={canManage ? 'group cursor-pointer' : ''}
+            title={canManage ? 'Click to change shift timing' : undefined}
+          >
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Shift</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 group-hover:text-black dark:group-hover:text-white transition-colors">
+              <span>
+                {(() => {
+                  const s = employee.shift || details.shift || 'General, 9:30 AM – 6:30 PM';
+                  const match = s.match(/^([^(]+)\s*\((.+)\)$/);
+                  if (match) {
+                    const shiftName = match[1].replace(/Shift/i, '').trim();
+                    const timeRange = match[2].replace(/-/g, '–').replace(/\b0(\d):/g, '$1:');
+                    return `${shiftName ? shiftName + ', ' : ''}${timeRange}`;
+                  }
+                  return s.replace(/\b0(\d):/g, '$1:');
+                })()}
               </span>
-            </div>
-
-            <p className="text-sm font-medium text-slate-300 flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="text-white font-semibold">{details.designation}</span>
-              <span className="text-slate-500">•</span>
-              <span className="text-slate-300">{details.department}</span>
-              <span className="text-slate-500">•</span>
-              <span className="text-slate-300">{details.branch}</span>
-            </p>
-
-            {/* Meta Badges Row */}
-            <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2 text-xs text-slate-300">
-              <div className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-slate-200">{details.email}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-slate-200">{details.phone}</span>
-              </div>
-              <div
-                onClick={canManage ? handleOpenShiftModal : undefined}
-                className={`flex items-center gap-1.5 ${
-                  canManage
-                    ? 'cursor-pointer hover:bg-white/10 px-2 py-0.5 rounded-lg transition-colors'
-                    : ''
-                }`}
-                title={canManage ? 'Click to change shift schedule' : undefined}
-              >
-                <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-slate-200">{employee.shift || details.shift}</span>
-                {canManage && <Edit2 className="w-2.5 h-2.5 text-slate-400" />}
-              </div>
-              <div
-                onClick={canManage ? handleOpenManagerModal : undefined}
-                className={`flex items-center gap-1.5 ${
-                  canManage
-                    ? 'cursor-pointer hover:bg-white/10 px-2 py-0.5 rounded-lg transition-colors'
-                    : ''
-                }`}
-                title={canManage ? 'Click to change reporting manager' : undefined}
-              >
-                <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-slate-200">
-                  Reports to: {employee.reporting_manager || details.reportingManager}
-                </span>
-                {canManage && <Edit2 className="w-2.5 h-2.5 text-slate-400" />}
-              </div>
+              {canManage && (
+                <Edit2 className="w-2.5 h-2.5 text-neutral-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+              )}
             </div>
           </div>
 
-          {/* Quick Action Buttons */}
-          <div className="flex sm:flex-col gap-2 shrink-0 self-center sm:self-start">
-            {canManage && (
-              <button
-                onClick={handleToggleMobilePunch}
-                disabled={updatingMobilePunch}
-                className={`px-3.5 py-2 rounded-xl font-medium text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border ${
-                  employee.allowMobilePunch
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-transparent'
-                    : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-                }`}
-                title="Toggle permission for TopCrane mobile app attendance check-in"
-              >
-                <Smartphone className="w-3.5 h-3.5" />
-                <span>
-                  {updatingMobilePunch
-                    ? 'Updating...'
-                    : employee.allowMobilePunch
-                    ? 'Mobile Punch: Allowed'
-                    : 'Mobile Punch: Denied'}
-                </span>
-              </button>
-            )}
-            {canManage && (
-              <button
-                onClick={handleOpenShiftModal}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-medium text-xs hover:bg-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
-              >
-                <Timer className="w-3.5 h-3.5 text-amber-400" />
-                <span>Assign Shift Timing</span>
-              </button>
-            )}
-            {canManage && (
-              <button
-                onClick={handleOpenManagerModal}
-                className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-medium text-xs hover:bg-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
-              >
-                <Users className="w-3.5 h-3.5 text-purple-400" />
-                <span>Change Manager</span>
-              </button>
-            )}
-            {canManage && (
-              employee.status === 'resigned' || employee.status === 'terminated' ? (
-                <div className="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-medium text-xs flex items-center gap-1.5 shadow-2xs">
-                  <Lock className="w-3.5 h-3.5 text-rose-400" />
-                  <span>Access Revoked ({employee.status.toUpperCase()})</span>
-                </div>
-              ) : (
-                <button
-                  onClick={() => openExitEmployeeModal(employee)}
-                  className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-rose-600"
-                  title="Initiate Resignation or Termination and immediately revoke app & web login"
-                >
-                  <UserMinus className="w-3.5 h-3.5" />
-                  <span>Exit Employee</span>
-                </button>
-              )
-            )}
-            <button
-              onClick={() => {
-                setModalState((prev) => ({
-                  ...prev,
-                  viewIdCard: employee,
-                }));
-              }}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-medium text-xs hover:bg-slate-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer border border-slate-700"
-            >
-              <CreditCard className="w-3.5 h-3.5" />
-              <span>Generate ID Card</span>
-            </button>
-            <button
-              onClick={() => {
-                setModalState((prev) => ({
-                  ...prev,
-                  editCompensation: employee,
-                }));
-              }}
-              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
-            >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>Configure Salary & Site</span>
-            </button>
-            <button
-              onClick={() => {
-                setModalState((prev) => ({
-                  ...prev,
-                  viewPayslip: {
-                    id: `payslip-${employee.employee_code || 'emp'}-feb-2026`,
-                    employeeId: employee.id,
-                    employeeName: employee.name,
-                    employeeCode: employee.employee_code,
-                    department: employee.department,
-                    designation: employee.designation,
-                    grade: (employee as any).grade || 'STAFF',
-                    branch: employee.branch || 'Head Office',
-                    division: (employee as any).division || 'Staff Bank Salary',
-                    uanNumber: (employee as any).uanNumber || (employee as any).uan_number || '102089703960',
-                    panNumber: employee.panNumber || (employee as any).pan || 'XXXXXX070G',
-                    month: 'February',
-                    year: 2026,
-                    basicSalary: details.basicSalary,
-                    hra: details.hra,
-                    conveyance: details.conveyance,
-                    specialAllowance: details.specialAllowance,
-                    grossSalary: details.grossSalary,
-                    pf: details.pfDeduction,
-                    esic: details.esicDeduction,
-                    pt: details.ptDeduction,
-                    tds: 0,
-                    loanEmi: 0,
-                    diwaliBonusDeduction: details.diwaliBonusSavings,
-                    totalDeductions: details.totalDeductions,
-                    netSalary: details.netSalary,
-                    paidDays: 28,
-                    presentDays: 24,
-                    weeklyOffDays: 4,
-                    paidOffDays: 0,
-                    lwpDays: 0,
-                    plDays: 0,
-                    balPlDays: 5,
-                    paidOn: '2026-02-28',
-                    status: 'paid',
-                  } as any,
-                }));
-              }}
-              className="px-3.5 py-2 rounded-xl bg-white text-slate-900 font-medium text-xs hover:bg-slate-100 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 text-slate-700" />
-              <span>Latest Payslip</span>
-            </button>
-            <button
-              onClick={() => {
-                showToast(`Official verification certificate generated for ${details.name}`);
-              }}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-medium text-xs hover:bg-slate-700 transition-colors border border-slate-700 flex items-center gap-1.5 cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
-              <span>Verify KYC</span>
-            </button>
+          {/* Row 2, Col 2: Reports to */}
+          <div
+            onClick={canManage ? handleOpenManagerModal : undefined}
+            className={canManage ? 'group cursor-pointer' : ''}
+            title={canManage ? 'Click to change reporting manager' : undefined}
+          >
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Reports to</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 group-hover:text-black dark:group-hover:text-white transition-colors">
+              <span>
+                {(employee.reporting_manager || details.reportingManager || 'Ghanshyambhai Chovatiya').replace(/\s*\([^)]*\)/g, '').trim()}
+              </span>
+              {canManage && (
+                <Edit2 className="w-2.5 h-2.5 text-neutral-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+              )}
+            </div>
           </div>
+
+          {/* Row 2, Col 3: Email */}
+          <div className="min-w-0">
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Email</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate" title={details.email}>
+              {details.email}
+            </div>
+          </div>
+
+          {/* Row 2, Col 4: Phone */}
+          <div>
+            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-normal mb-1">Phone</div>
+            <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {details.phone ? details.phone.replace(/^\+91\s*/, '') : '96628 55314'}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Actions Row */}
+        <div className="flex flex-wrap items-center gap-2.5 pt-6 mt-2 border-t border-neutral-100 dark:border-neutral-800/80">
+          <button
+            onClick={() => {
+              setModalState((prev) => ({
+                ...prev,
+                editCompensation: employee,
+              }));
+            }}
+            className="px-4 py-2.5 rounded-lg bg-[#18181b] hover:bg-neutral-800 text-white font-medium text-xs transition-colors shadow-2xs cursor-pointer"
+          >
+            Configure salary & site
+          </button>
+
+          {canManage && (
+            <button
+              onClick={handleOpenShiftModal}
+              className="px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer shadow-2xs"
+            >
+              Assign shift timing
+            </button>
+          )}
+
+          {canManage && (
+            <button
+              onClick={handleOpenManagerModal}
+              className="px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer shadow-2xs"
+            >
+              Change manager
+            </button>
+          )}
+
+          <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-700 mx-1 hidden md:block" />
+
+          <button
+            onClick={() => {
+              setModalState((prev) => ({
+                ...prev,
+                viewPayslip: {
+                  id: `payslip-${employee.employee_code || 'emp'}-feb-2026`,
+                  employeeId: employee.id,
+                  employeeName: employee.name,
+                  employeeCode: employee.employee_code,
+                  department: employee.department,
+                  designation: employee.designation,
+                  grade: (employee as any).grade || 'STAFF',
+                  branch: employee.branch || 'Head Office',
+                  division: (employee as any).division || 'Staff Bank Salary',
+                  uanNumber: (employee as any).uanNumber || (employee as any).uan_number || '102089703960',
+                  panNumber: employee.panNumber || (employee as any).pan || 'XXXXXX070G',
+                  month: 'February',
+                  year: 2026,
+                  basicSalary: details.basicSalary,
+                  hra: details.hra,
+                  conveyance: details.conveyance,
+                  specialAllowance: details.specialAllowance,
+                  grossSalary: details.grossSalary,
+                  pf: details.pfDeduction,
+                  esic: details.esicDeduction,
+                  pt: details.ptDeduction,
+                  tds: 0,
+                  loanEmi: 0,
+                  diwaliBonusDeduction: details.diwaliBonusSavings,
+                  totalDeductions: details.totalDeductions,
+                  netSalary: details.netSalary,
+                  paidDays: 28,
+                  presentDays: 24,
+                  weeklyOffDays: 4,
+                  paidOffDays: 0,
+                  lwpDays: 0,
+                  plDays: 0,
+                  balPlDays: 5,
+                  paidOn: '2026-02-28',
+                  status: 'paid',
+                } as any,
+              }));
+            }}
+            className="px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer shadow-2xs"
+          >
+            Latest payslip
+          </button>
+
+          <button
+            onClick={() => {
+              setModalState((prev) => ({
+                ...prev,
+                viewIdCard: employee,
+              }));
+            }}
+            className="px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer shadow-2xs"
+          >
+            Generate ID card
+          </button>
+
+          <button
+            onClick={() => {
+              showToast(`Official verification certificate generated for ${details.name}`);
+            }}
+            className="px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer shadow-2xs"
+          >
+            Verify KYC
+          </button>
+
+          {canManage && (
+            employee.status === 'resigned' || employee.status === 'terminated' ? (
+              <div className="px-3.5 py-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/60 text-[#b93838] dark:text-rose-400 font-medium text-xs flex items-center gap-1.5 ml-auto">
+                <Lock className="w-3.5 h-3.5 text-rose-400" />
+                <span>Access Revoked ({employee.status.toUpperCase()})</span>
+              </div>
+            ) : (
+              <button
+                onClick={() => openExitEmployeeModal(employee)}
+                className="px-4 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-red-200 dark:border-red-900/60 hover:bg-red-50/60 dark:hover:bg-red-950/20 text-[#b93838] dark:text-red-400 font-medium text-xs transition-colors cursor-pointer ml-auto shadow-2xs"
+                title="Initiate Resignation or Termination and immediately revoke app & web login"
+              >
+                Exit employee...
+              </button>
+            )
+          )}
         </div>
       </div>
 
@@ -2157,140 +2239,163 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       )}
 
       {/* CHANGE REPORTING MANAGER MODAL */}
-      {isManagerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn">
-          <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="p-5 bg-gradient-to-r from-slate-900 to-purple-950 text-white shrink-0 flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="p-1 rounded-lg bg-purple-500/20 text-purple-300">
-                    <Users className="w-4 h-4" />
-                  </span>
-                  <h3 className="text-base font-black tracking-tight">Change Reporting Manager</h3>
-                </div>
-                <p className="text-xs text-purple-200 mt-0.5">
-                  Update direct supervisor line for {employee.name} ({employee.employee_code})
-                </p>
-              </div>
-              <button
-                onClick={() => setIsManagerModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <MasterModal
+        isOpen={isManagerModalOpen}
+        onClose={() => setIsManagerModalOpen(false)}
+        width="md"
+        leadIcon={
+          <div className="w-10 h-10 rounded-[8px] bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800/60 flex items-center justify-center">
+            <Users className="w-5 h-5 stroke-[1.8]" />
+          </div>
+        }
+        title="Change reporting manager"
+        description={`${employee.name} · ${employee.employee_code}`}
+        hideFooter={true}
+      >
+        {(() => {
+          const managerRoles = ['department_manager', 'hr_manager', 'super_admin'];
+          const managersList = allEmployees
+            .filter((m) => m.id !== employee.id && m.employee_code !== employee.employee_code)
+            .filter((m) => managerRoles.includes(m.role))
+            .filter((m) => {
+              if (!managerSearchQuery) return true;
+              const q = managerSearchQuery.toLowerCase();
+              return (
+                m.name.toLowerCase().includes(q) ||
+                m.employee_code.toLowerCase().includes(q) ||
+                m.department.toLowerCase().includes(q) ||
+                m.designation.toLowerCase().includes(q)
+              );
+            });
+          const currentManagerName = employee.reporting_manager || '';
+          const isManagerChanged = selectedManager && selectedManager.name !== currentManagerName;
 
-            <div className="p-4 border-b border-slate-100 bg-slate-50 shrink-0 space-y-2.5">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Search managers by name, code, department..."
-                  value={managerSearchQuery}
-                  onChange={(e) => setManagerSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 text-xs bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                />
-              </div>
-
-              {selectedManager && (
-                <div className="flex items-center justify-between px-3 py-2 bg-purple-50 rounded-xl border border-purple-200/70 text-xs">
-                  <span className="text-purple-700 font-semibold">
-                    Selected Manager: <strong>{selectedManager.name}</strong> ({selectedManager.designation})
-                  </span>
-                  <Badge variant="purple">Selected</Badge>
+          return (
+            <div className="flex flex-col -mx-6 sm:-mx-8 -mb-6 sm:-mb-8">
+              {/* Current manager indicator */}
+              {currentManagerName && (
+                <div className="mx-6 mb-3 flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <span className="text-[11px] text-slate-500">Current manager:</span>
+                  <span className="text-xs font-semibold text-[#111318]">{currentManagerName}</span>
                 </div>
               )}
-            </div>
 
-            <div className="p-4 overflow-y-auto space-y-2 divide-y divide-slate-100 grow">
-              {allEmployees
-                .filter((m) => m.id !== employee.id && m.employee_code !== employee.employee_code)
-                .filter((m) => {
-                  const q = managerSearchQuery.toLowerCase();
-                  return (
-                    m.name.toLowerCase().includes(q) ||
-                    m.employee_code.toLowerCase().includes(q) ||
-                    m.department.toLowerCase().includes(q) ||
-                    m.designation.toLowerCase().includes(q)
-                  );
-                })
-                .map((m) => {
-                  const isSelected = selectedManager?.id === m.id || selectedManager?.employee_code === m.employee_code;
-                  return (
-                    <label
-                      key={m.id}
-                      onClick={() => setSelectedManager(m)}
-                      className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${
-                        isSelected
-                          ? 'bg-purple-50 border border-purple-300 shadow-2xs'
-                          : 'hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="radio"
-                          name="managerSelect"
-                          checked={isSelected}
-                          onChange={() => setSelectedManager(m)}
-                          className="text-purple-600 focus:ring-purple-500 cursor-pointer"
-                        />
-                        <img
-                          src={m.avatar}
-                          alt={m.name}
-                          className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0"
-                        />
-                        <div>
-                          <div className="font-bold text-primaryText text-xs leading-tight">
-                            {m.name}
-                          </div>
-                          <div className="text-[10px] text-secondaryText">
-                            {m.employee_code} • {m.department}
-                          </div>
-                          <div className="text-[10px] text-purple-700 font-medium">
-                            {m.designation}
-                          </div>
-                        </div>
-                      </div>
+              {/* Search */}
+              <div className="px-6 pb-3 space-y-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <Input
+                    placeholder="Search by name, code, or department..."
+                    value={managerSearchQuery}
+                    onChange={(e) => setManagerSearchQuery(e.target.value)}
+                    className="!pl-10 !h-10 !rounded-xl"
+                    autoFocus
+                  />
+                </div>
 
-                      <div className="text-right">
-                        <span className="text-[10px] font-mono text-slate-500 block">
-                          {m.branch}
-                        </span>
-                        <Badge variant="neutral" className="text-[9px]">
-                          {m.role ? m.role.replace('_', ' ') : 'Employee'}
-                        </Badge>
-                      </div>
-                    </label>
-                  );
-                })}
-            </div>
+                {selectedManager && isManagerChanged && (
+                  <div className="flex items-center gap-2 px-3 py-2 bg-purple-50 rounded-xl border border-purple-200/60 text-xs">
+                    <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                    <span className="text-purple-700">
+                      Changing to <strong>{selectedManager.name}</strong> · {selectedManager.designation}
+                    </span>
+                  </div>
+                )}
+              </div>
 
-            <div className="p-4 border-t border-slate-200 bg-slate-50 shrink-0 flex items-center justify-between">
-              <span className="text-xs text-secondaryText">
-                Workflow approvals will route to the selected manager.
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="md"
-                  onClick={() => setIsManagerModalOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  size="md"
-                  disabled={!selectedManager || isUpdatingManager}
-                  onClick={handleSaveManager}
-                  className="bg-purple-700 hover:bg-purple-800 text-white"
-                >
-                  {isUpdatingManager ? 'Saving...' : 'Update Reporting Manager'}
-                </Button>
+              {/* Divider */}
+              <div className="border-t border-[#E8EAEF]" />
+
+              {/* Manager list */}
+              <div className="overflow-y-auto max-h-[40vh] px-4 py-2">
+                {managersList.length === 0 ? (
+                  <div className="py-10 text-center">
+                    <Users className="w-10 h-10 mx-auto mb-3 text-slate-200" />
+                    <p className="text-sm font-medium text-slate-400">No managers found</p>
+                    <p className="text-xs text-slate-400 mt-1">Try a different search term</p>
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    {managersList.map((m) => {
+                      const isSelected = selectedManager?.id === m.id || selectedManager?.employee_code === m.employee_code;
+                      const isCurrent = m.name === currentManagerName;
+                      const roleLabel = m.role === 'super_admin' ? 'Admin' : m.role === 'hr_manager' ? 'HR Manager' : 'Dept. Manager';
+
+                      return (
+                        <button
+                          type="button"
+                          key={m.id}
+                          onClick={() => setSelectedManager(m)}
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition-all text-left group ${
+                            isSelected
+                              ? 'bg-purple-50 ring-1 ring-purple-200'
+                              : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className={`w-[18px] h-[18px] rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${
+                            isSelected ? 'border-purple-600 bg-purple-600' : 'border-slate-300 group-hover:border-slate-400'
+                          }`}>
+                            {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                          </div>
+
+                          <img
+                            src={m.avatar}
+                            alt={m.name}
+                            className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0"
+                          />
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-[#111318] text-xs truncate">{m.name}</span>
+                              {isCurrent && (
+                                <Badge variant="success" className="!text-[9px] !px-1.5 !py-0">Current</Badge>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">
+                              {m.employee_code} · {m.department} · {m.designation}
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0 space-y-1">
+                            <Badge variant="purple" className="!text-[9px] !px-2 !py-0.5">
+                              {roleLabel}
+                            </Badge>
+                            <div className="text-[10px] text-slate-400">{m.branch}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-4 border-t border-[#E8EAEF] flex items-center justify-between gap-3 rounded-b-[28px]">
+                <span className="text-[11px] text-slate-400">
+                  {managersList.length} manager{managersList.length !== 1 ? 's' : ''} available
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={() => setIsManagerModalOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="dark"
+                    size="md"
+                    disabled={!selectedManager || isUpdatingManager || !isManagerChanged}
+                    onClick={handleSaveManager}
+                  >
+                    {isUpdatingManager ? 'Saving...' : 'Update Manager'}
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          );
+        })()}
+      </MasterModal>
 
       {/* ASSIGN SHIFT TIMING MODAL */}
       {isShiftModalOpen && (

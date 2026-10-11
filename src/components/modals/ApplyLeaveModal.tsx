@@ -1,11 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Sparkles, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
+import { Calendar, ShieldCheck } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
-import { Modal } from '../common/Modal';
-import { Button } from '../common/Button';
+import { MasterModal } from '../common/MasterModal';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const applyLeaveSchema = z.object({
   type: z.string().min(1, 'Please select a leave category'),
@@ -14,7 +20,7 @@ const applyLeaveSchema = z.object({
   days: z
     .number()
     .min(0.5, 'Minimum duration is 0.5 days')
-    .max(3, 'Maximum 3 leaves can be taken per application, even if you have a larger quota'),
+    .max(3, 'Maximum 3 leaves can be taken per application (policy limit)'),
   reason: z.string().min(5, 'Please provide a reason with at least 5 characters'),
 });
 
@@ -22,6 +28,7 @@ type ApplyLeaveFormValues = z.infer<typeof applyLeaveSchema>;
 
 export const ApplyLeaveModal: React.FC = () => {
   const { currentUser, modalState, setModalState, addLeaveRequest, leaveBalances } = useHRMS();
+  const [durationMode, setDurationMode] = useState<'full' | 'first_half' | 'second_half'>('full');
 
   const {
     register,
@@ -41,13 +48,19 @@ export const ApplyLeaveModal: React.FC = () => {
     },
   });
 
+  const leaveType = watch('type');
   const startDate = watch('startDate');
   const endDate = watch('endDate');
   const days = watch('days');
 
-  // Automatically calculate duration when dates change
+  // Sync dates & calculate duration based on durationMode
   React.useEffect(() => {
-    if (startDate && endDate) {
+    if (durationMode === 'first_half' || durationMode === 'second_half') {
+      setValue('days', 0.5, { shouldValidate: true });
+      if (startDate) {
+        setValue('endDate', startDate, { shouldValidate: true });
+      }
+    } else if (startDate && endDate) {
       const start = new Date(startDate);
       const end = new Date(endDate);
       if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end >= start) {
@@ -55,131 +68,204 @@ export const ApplyLeaveModal: React.FC = () => {
         setValue('days', diffDays, { shouldValidate: true });
       }
     }
-  }, [startDate, endDate, setValue]);
+  }, [startDate, endDate, durationMode, setValue]);
 
-  const onSubmit = (data: ApplyLeaveFormValues) => {
-    addLeaveRequest(data);
+  const handleDurationChange = (mode: 'full' | 'first_half' | 'second_half') => {
+    setDurationMode(mode);
+    if (mode === 'first_half' || mode === 'second_half') {
+      setValue('days', 0.5, { shouldValidate: true });
+      if (startDate) {
+        setValue('endDate', startDate, { shouldValidate: true });
+      }
+    } else {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end >= start) {
+        const diffDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        setValue('days', Math.min(3, Math.max(1, diffDays)), { shouldValidate: true });
+      } else {
+        setValue('days', 1, { shouldValidate: true });
+      }
+    }
+  };
+
+  const handleClose = () => {
     reset();
     setModalState((prev) => ({ ...prev, applyLeave: false }));
   };
 
+  const onSubmit = (data: ApplyLeaveFormValues) => {
+    addLeaveRequest(data);
+    handleClose();
+  };
+
   return (
-    <Modal
+    <MasterModal
       isOpen={modalState.applyLeave}
-      onClose={() => setModalState((prev) => ({ ...prev, applyLeave: false }))}
-      title="Apply for Leave / Time-Off"
-      subtitle="Maximum 3 leaves allowed per application (regardless of total available quota)"
-    >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-xs">
-        <div>
-          <label className="block font-semibold text-primaryText mb-1">Leave Category</label>
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#A3E635]" />
-              <div>
-                <p className="font-bold text-primaryText text-xs leading-none">Monthly Accrued Leave</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">Accrues 1.5 Days/mo • Max 3 days per application</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <span className="text-xs font-mono font-black text-[#111318] bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-xs block">
-                {leaveBalances[0]?.remaining ?? 10.5} Days Total Quota
-              </span>
-            </div>
-          </div>
-          <input type="hidden" {...register('type')} value="Monthly Leave (1.5 Days/Mo)" />
-          {errors.type && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.type.message}</p>}
+      onClose={handleClose}
+      width="md"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-800/80 flex items-center justify-center text-zinc-700 dark:text-zinc-200">
+          <Calendar className="w-5 h-5 stroke-[1.8]" />
         </div>
-
-        {/* Workflow Routing Banner */}
-        <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/25 flex items-start gap-2.5 text-purple-950">
-          <ShieldCheck className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
-          <div className="text-[11px] leading-relaxed">
-            <strong className="font-bold text-purple-900">2-Step Approval Pipeline:</strong> Leaves go to your Reporting Manager (
-            <strong className="underline text-purple-950 font-black">{currentUser.reportingManager || 'Executive Management'}</strong>
-            ) first for review, then forward to HR for final sign-off.
-          </div>
-        </div>
-
-        {/* 3-Day Maximum Policy Callout */}
-        <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-amber-900">
-          <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-          <div className="text-[11px] leading-relaxed">
-            <strong className="font-black text-amber-800">3-Day Maximum Policy Limit:</strong> Even if you have a quota of 10 or more days, employees can take a <strong>maximum of 3 days</strong> in a single leave application.
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block font-semibold text-primaryText mb-1">From Date</label>
-            <input
-              type="date"
-              {...register('startDate')}
-              className="w-full bg-slate-50 border border-border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white focus:border-brand-500 font-medium"
-            />
-            {errors.startDate && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.startDate.message}</p>}
-          </div>
-          <div>
-            <label className="block font-semibold text-primaryText mb-1">To Date</label>
-            <input
-              type="date"
-              {...register('endDate')}
-              className="w-full bg-slate-50 border border-border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white focus:border-brand-500 font-medium"
-            />
-            {errors.endDate && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.endDate.message}</p>}
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <label className="block font-semibold text-primaryText">Number of Leave Days</label>
-            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${days > 3 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}`}>
-              {days > 3 ? 'Exceeds 3-Day Max Cap' : 'Within 3-Day Limit'}
-            </span>
-          </div>
-          <input
-            type="number"
-            step="0.5"
-            min={0.5}
-            max={3}
-            {...register('days', { valueAsNumber: true })}
-            className={`w-full bg-slate-50 border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white font-medium ${
-              errors.days || days > 3 ? 'border-rose-400 bg-rose-50/50' : 'border-border focus:border-brand-500'
-            }`}
-          />
-          {errors.days && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.days.message}</p>}
-          {days > 3 && !errors.days && (
-            <p className="text-[11px] text-rose-600 mt-1 font-semibold">
-              Policy restriction: You cannot apply for more than 3 days at a time even if you have 10+ days quota.
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="block font-semibold text-primaryText mb-1">Reason for Absence</label>
-          <textarea
-            rows={3}
-            placeholder="Provide brief details for your supervisor..."
-            {...register('reason')}
-            className="w-full bg-slate-50 border border-border p-2.5 rounded-xl text-primaryText outline-none focus:bg-white focus:border-brand-500 font-medium"
-          />
-          {errors.reason && <p className="text-[11px] text-rose-500 mt-1 font-semibold">{errors.reason.message}</p>}
-        </div>
-
-        <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-          <Button
+      }
+      title="Apply for leave"
+      description="Your reporting manager is notified when you submit."
+      footerLeft={
+        <span className="text-xs text-[#71717A] dark:text-zinc-400">
+          Quota remaining: <strong className="font-semibold text-zinc-800 dark:text-zinc-200">{leaveBalances[0]?.remaining ?? 10.5} days</strong>
+        </span>
+      }
+      footerRight={
+        <>
+          <button
             type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setModalState((prev) => ({ ...prev, applyLeave: false }))}
+            onClick={handleClose}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-800 text-[#12141A] dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
           >
             Cancel
-          </Button>
-          <Button type="submit" variant="primary" size="sm" disabled={isSubmitting}>
-            {isSubmitting ? 'Submitting...' : 'Submit Application'}
-          </Button>
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting}
+            className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#12141A] hover:bg-zinc-800 text-white transition-colors disabled:opacity-50"
+          >
+            {isSubmitting ? 'Submitting...' : 'Submit request'}
+          </button>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* Leave Type */}
+        <div>
+          <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+            Leave type <span className="text-red-500">*</span>
+          </label>
+          <Select
+            value={leaveType}
+            onValueChange={(val) => setValue('type', val, { shouldValidate: true })}
+          >
+            <SelectTrigger className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900 focus:ring-1 focus:ring-zinc-900">
+              <SelectValue placeholder="Select leave type" />
+            </SelectTrigger>
+            <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800">
+              <SelectItem value="Monthly Leave (1.5 Days/Mo)">Monthly Accrued Leave (1.5 Days/Mo)</SelectItem>
+              <SelectItem value="Casual Leave">Casual Leave</SelectItem>
+              <SelectItem value="Sick Leave">Sick / Medical Leave</SelectItem>
+              <SelectItem value="Compensatory Off">Compensatory Off</SelectItem>
+            </SelectContent>
+          </Select>
+          {errors.type && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.type.message}</p>}
+        </div>
+
+        {/* Date Row (From / To) */}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+              From <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type="date"
+                {...register('startDate')}
+                className="w-full h-10 px-3 pr-8 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors"
+              />
+              <Calendar className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+            {errors.startDate && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.startDate.message}</p>}
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+              To <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type="date"
+                {...register('endDate')}
+                disabled={durationMode !== 'full'}
+                className="w-full h-10 px-3 pr-8 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors disabled:opacity-50"
+              />
+              <Calendar className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+            {errors.endDate && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.endDate.message}</p>}
+          </div>
+        </div>
+
+        {/* Duration Segmented Control */}
+        <div>
+          <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+            Duration
+          </label>
+          <div className="p-1 rounded-[8px] bg-[#F0F0EC] dark:bg-zinc-800/80 grid grid-cols-3 gap-1">
+            <button
+              type="button"
+              onClick={() => handleDurationChange('full')}
+              className={`h-8 text-xs font-medium rounded-[6px] transition-all ${
+                durationMode === 'full'
+                  ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+              }`}
+            >
+              Full day
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDurationChange('first_half')}
+              className={`h-8 text-xs font-medium rounded-[6px] transition-all ${
+                durationMode === 'first_half'
+                  ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+              }`}
+            >
+              First half
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDurationChange('second_half')}
+              className={`h-8 text-xs font-medium rounded-[6px] transition-all ${
+                durationMode === 'second_half'
+                  ? 'bg-white dark:bg-zinc-700 text-[#12141A] dark:text-white shadow-xs font-semibold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
+              }`}
+            >
+              Second half
+            </button>
+          </div>
+          <div className="flex items-center justify-between mt-1 text-[11px] text-zinc-500">
+            <span>Calculated leaves: <strong className="font-semibold text-zinc-800 dark:text-zinc-200">{days} {days === 1 ? 'day' : 'days'}</strong></span>
+            {days > 3 && <span className="text-red-600 font-semibold">Exceeds 3-day policy maximum</span>}
+          </div>
+          {errors.days && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.days.message}</p>}
+        </div>
+
+        {/* Reason Textarea */}
+        <div>
+          <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+            Reason
+          </label>
+          <textarea
+            rows={3}
+            placeholder="Optional — visible to your manager"
+            {...register('reason')}
+            className="w-full p-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors resize-none"
+          />
+          {errors.reason && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.reason.message}</p>}
+        </div>
+
+        {/* Approval Pipeline context notice */}
+        <div className="p-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-800/40 flex items-start gap-2.5 text-zinc-600 dark:text-zinc-300">
+          <ShieldCheck className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
+          <p className="text-[11px] leading-relaxed">
+            Requests route to your reporting manager (
+            <strong className="font-semibold text-zinc-900 dark:text-white">
+              {currentUser.reportingManager || 'Executive Management'}
+            </strong>
+            ) for review, followed by HR approval. Maximum 3 days per application.
+          </p>
         </div>
       </form>
-    </Modal>
+    </MasterModal>
   );
 };

@@ -67,6 +67,7 @@ export interface BackendEmployee {
   designation: string;
   branch: string;
   reporting_manager: string;
+  reportingManager?: string;
   reporting_manager_id?: string;
   reportingManagerId?: string;
   joining_date: string;
@@ -1333,6 +1334,123 @@ export const faceService = {
     deleteOnly?: boolean;
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/face/reassign-punch', payload);
+    return response.data;
+  },
+};
+
+// ==================== DASHBOARD AGGREGATION ====================
+export interface AttendanceTrendPoint {
+  date: string;
+  label: string;
+  present: number;
+  late: number;
+  absent: number;
+  onLeave: number;
+  onTimePct: number;
+}
+
+export interface DashboardWorkforceStats {
+  totalEmployees: number;
+  presentCount: number;
+  lateCount: number;
+  halfDayCount: number;
+  absentCount: number;
+  onLeaveCount: number;
+  workingEmployeesCount: number;
+  dailyWorkingPayroll: number;
+  dailyWorkingPayrollFormatted: string;
+  totalDailyPayrollBudget: number;
+  totalDailyPayrollBudgetFormatted: string;
+  pendingRegularizations: number;
+}
+
+export interface CompanyDashboardOverview {
+  generatedAt: string;
+  scope: 'company';
+  workforce: DashboardWorkforceStats;
+  headcount: { total: number; active: number; onLeave: number; probation: number; byStatus: Record<string, number> };
+  departments: {
+    total: number;
+    list: Array<{ id: string; name: string; code: string; hod: string; hodDesignation: string; membersCount: number; pct: number; status: string }>;
+  };
+  branches: {
+    count: number;
+    online: number;
+    list: Array<{ id: string; name: string; code: string; city: string | null; status: string; employeeCount: number }>;
+  };
+  newJoiners: {
+    thisMonth: number;
+    list: Array<{ id: string; employeeCode: string; name: string; avatar: string | null; department: string; designation: string; branch: string; joiningDate: string }>;
+  };
+  leaves: { pending: number };
+  payroll: {
+    month: string | null;
+    year: number | null;
+    period: string;
+    headcount: number;
+    totalGross: number;
+    totalNet: number;
+    totalGrossFormatted: string;
+    totalNetFormatted: string;
+    status: string;
+    source: 'payslips' | 'projected';
+  };
+  attendanceTrend: AttendanceTrendPoint[];
+  recruitment: { openings: number; totalCandidates: number; funnel: Array<{ stage: string; count: number }> };
+  assets: { total: number; inUse: number; available: number; underRepair: number };
+  expenses: { pending: number; pendingAmount: number; pendingAmountFormatted: string };
+  tasks: { total: number; todo: number; inProgress: number; underReview: number; completed: number };
+  dar: { pendingReview: number };
+  attendanceOps: { pendingRegularizations: number };
+  events: { upcoming: Array<{ id: string; title: string; type: string; date: string; venue: string | null }> };
+  audit: { recent: Array<{ id: string; event: string; at: string; by: string }> };
+}
+
+export interface ManagerDashboardOverview {
+  generatedAt: string;
+  scope: 'team';
+  department: string | null;
+  team: {
+    size: number;
+    present: number;
+    late: number;
+    onLeave: number;
+    absent: number;
+    members: Array<{ id: string; employeeCode: string; name: string; avatar: string | null; designation: string; department: string; status: string; punchIn: string | null }>;
+  };
+  approvals: { pendingLeaves: number; pendingDar: number; pendingExpenses: number; pendingExpensesAmount: number };
+  tasks: { pending: number };
+  attendanceTrend: AttendanceTrendPoint[];
+}
+
+export interface EmployeeDashboardOverview {
+  generatedAt: string;
+  scope: 'self';
+  attendance: any;
+  leaveBalances: Array<{ type: string; name: string; allocated: number; used: number; remaining: number; pending: number }>;
+  leaves: { pending: number };
+  payslip: { month: string; year: number; netSalary: number; netSalaryFormatted: string; grossSalary: number; status: string } | null;
+  tasks: { total: number; todo: number; inProgress: number; underReview: number; completed: number };
+  attendanceTrend: AttendanceTrendPoint[];
+  expenses: { total: number; totalAmount: number };
+  assets: { assigned: number };
+}
+
+export const dashboardService = {
+  async getOverview(): Promise<ApiResponse<CompanyDashboardOverview>> {
+    const response = await api.get<ApiResponse<CompanyDashboardOverview>>('/dashboard/overview');
+    return response.data;
+  },
+
+  async getManagerOverview(department?: string): Promise<ApiResponse<ManagerDashboardOverview>> {
+    const response = await api.get<ApiResponse<ManagerDashboardOverview>>('/dashboard/manager', {
+      params: department ? { department } : undefined,
+    });
+    return response.data;
+  },
+
+  async getMyOverview(): Promise<ApiResponse<EmployeeDashboardOverview>> {
+    const response = await api.get<ApiResponse<EmployeeDashboardOverview>>('/dashboard/me');
     return response.data;
   },
 };

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Upload, FileText, CheckCircle2, AlertCircle, X, Download, RefreshCw } from 'lucide-react';
-import { Modal } from '../common/Modal';
-import { Button } from '../common/Button';
+import { Upload, FileText, CheckCircle2, AlertCircle, Download, RefreshCw } from 'lucide-react';
+import { MasterModal } from '../common/MasterModal';
 import { useHRMS } from '../../context/HRMSContext';
 import { employeeService } from '../../services/api';
+import { cn } from '@/lib/utils';
 
 interface BulkSalaryUploadModalProps {
   isOpen: boolean;
@@ -162,83 +162,130 @@ export const BulkSalaryUploadModal: React.FC<BulkSalaryUploadModalProps> = ({
   const validCount = parsedRows.filter((r) => r.isValid).length;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Bulk CTC & Salary Revision Upload">
-      <div className="space-y-4">
-        <p className="text-xs text-secondaryText">
-          Upload or paste a CSV file to update salary packages across multiple employees simultaneously.
-        </p>
-
-        <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+    <MasterModal
+      isOpen={isOpen}
+      onClose={onClose}
+      width="lg"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
+          <Upload className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
+        </div>
+      }
+      title="Bulk CTC & Salary Revision Upload"
+      description="Update salary packages and compensation across multiple employees simultaneously"
+      footerLeft={
+        <span className="text-xs text-[#6E7079] dark:text-[#9DA0AB]">
+          {parsedRows.length > 0 ? `${validCount} of ${parsedRows.length} rows valid` : 'Upload CSV to preview updates'}
+        </span>
+      }
+      footerRight={
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isProcessing}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleApplyRevisions}
+            disabled={validCount === 0 || isProcessing}
+            className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-40 text-white transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            {isProcessing ? (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <span>Processing...</span>
+              </>
+            ) : (
+              <span>Apply {validCount} Revisions</span>
+            )}
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-4.5 text-xs">
+        {/* Template Info Card */}
+        <div className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33]">
           <div>
-            <p className="text-xs font-bold text-primaryText">Standard CSV Structure</p>
-            <p className="text-[11px] text-secondaryText">
+            <p className="text-xs font-bold text-[#18191E] dark:text-white">Standard CSV Structure</p>
+            <p className="text-[11px] text-[#6E7079] dark:text-[#9DA0AB] mt-0.5">
               Columns: employeeCode, grossSalary, basicSalary, hra, conveyance, specialAllowance
             </p>
           </div>
-          <Button variant="outline" size="sm" onClick={handleDownloadTemplate} className="gap-1.5 text-xs">
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="h-8 px-3 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] text-xs font-semibold text-[#18191E] dark:text-zinc-200 flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
             <Download className="w-3.5 h-3.5" />
             <span>Download Template</span>
-          </Button>
+          </button>
         </div>
 
+        {/* Upload File Input */}
         <div>
-          <label className="block text-xs font-semibold text-primaryText mb-1.5">
+          <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
             Upload CSV File
           </label>
           <input
             type="file"
             accept=".csv,text/csv"
             onChange={handleFileUpload}
-            className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+            className="w-full text-xs text-[#6E7079] file:mr-3 file:py-2 file:px-3.5 file:rounded-[8px] file:border file:border-[#E5E3DC] file:text-xs file:font-semibold file:bg-[#FAF9F5] file:text-[#18191E] hover:file:bg-[#ECEAE2] cursor-pointer"
           />
         </div>
 
+        {/* Paste CSV Textarea */}
         <div>
-          <label className="block text-xs font-semibold text-primaryText mb-1.5">
+          <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
             Or Paste CSV Content
           </label>
           <textarea
-            rows={4}
+            rows={3}
             value={csvText}
             onChange={(e) => handleParseCsv(e.target.value)}
             placeholder="employeeCode,grossSalary,basicSalary,hra,conveyance,specialAllowance&#10;12,45000,22500,9000,1600,11900"
-            className="w-full p-2.5 text-xs font-mono rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-[#111214] outline-none"
+            className="w-full p-3 text-xs font-mono rounded-[8px] bg-white dark:bg-[#16171B] border border-[#DCD9D0] dark:border-[#282A33] text-[#18191E] dark:text-zinc-200 focus:outline-none focus:border-[#18191E] transition-colors"
           />
         </div>
 
+        {/* Parsed Table */}
         {parsedRows.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-primaryText">
+              <span className="text-xs font-bold text-[#18191E] dark:text-white">
                 Parsed Rows: {validCount} of {parsedRows.length} Valid
               </span>
             </div>
 
-            <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 text-xs">
-              <table className="w-full text-left">
-                <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-secondaryText uppercase">
+            <div className="max-h-48 overflow-y-auto rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F4F3ED] dark:bg-[#1A1C22] border-b border-[#E5E3DC] dark:border-[#282A33] text-[10px] font-bold text-[#6E7079] dark:text-[#9DA0AB] uppercase">
                   <tr>
-                    <th className="py-2 px-2.5">Code</th>
-                    <th className="py-2 px-2.5">Name</th>
-                    <th className="py-2 px-2.5">Gross</th>
-                    <th className="py-2 px-2.5">Basic</th>
-                    <th className="py-2 px-2.5">Status</th>
+                    <th className="py-2.5 px-3">Code</th>
+                    <th className="py-2.5 px-3">Name</th>
+                    <th className="py-2.5 px-3">Gross</th>
+                    <th className="py-2.5 px-3">Basic</th>
+                    <th className="py-2.5 px-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E5E3DC] dark:divide-[#282A33] bg-white dark:bg-[#16171B]">
                   {parsedRows.map((r, i) => (
-                    <tr key={i} className={r.isValid ? '' : 'bg-rose-50/50'}>
-                      <td className="py-1.5 px-2.5 font-bold">{r.employeeCode}</td>
-                      <td className="py-1.5 px-2.5 text-secondaryText">{r.employeeName}</td>
-                      <td className="py-1.5 px-2.5 font-mono">₹{r.grossSalary.toLocaleString('en-IN')}</td>
-                      <td className="py-1.5 px-2.5 font-mono">₹{r.basicSalary.toLocaleString('en-IN')}</td>
-                      <td className="py-1.5 px-2.5">
+                    <tr key={i} className={r.isValid ? '' : 'bg-red-50/40 dark:bg-red-950/20'}>
+                      <td className="py-2 px-3 font-bold text-[#18191E] dark:text-white">{r.employeeCode}</td>
+                      <td className="py-2 px-3 text-[#4F525B] dark:text-zinc-300">{r.employeeName}</td>
+                      <td className="py-2 px-3 font-mono">₹{r.grossSalary.toLocaleString('en-IN')}</td>
+                      <td className="py-2 px-3 font-mono">₹{r.basicSalary.toLocaleString('en-IN')}</td>
+                      <td className="py-2 px-3">
                         {r.isValid ? (
-                          <span className="text-emerald-600 font-bold text-[11px] flex items-center gap-1">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-bold text-[11px] flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" /> Valid
                           </span>
                         ) : (
-                          <span className="text-rose-600 font-bold text-[11px] flex items-center gap-1" title={r.error}>
+                          <span className="text-red-700 dark:text-red-400 font-bold text-[11px] flex items-center gap-1" title={r.error}>
                             <AlertCircle className="w-3 h-3" /> {r.error}
                           </span>
                         )}
@@ -252,12 +299,12 @@ export const BulkSalaryUploadModal: React.FC<BulkSalaryUploadModalProps> = ({
         )}
 
         {isProcessing && (
-          <div className="space-y-1.5 p-3 rounded-xl bg-blue-50 border border-blue-200">
-            <div className="flex justify-between text-xs text-blue-900 font-bold">
+          <div className="space-y-1.5 p-3 rounded-[8px] bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50">
+            <div className="flex justify-between text-xs text-blue-900 dark:text-blue-300 font-bold">
               <span>Applying salary revisions...</span>
               <span>{progress.current} / {progress.total}</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-blue-200 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-blue-200 dark:bg-blue-950 overflow-hidden">
               <div
                 className="h-full bg-blue-600 transition-all duration-200"
                 style={{ width: `${(progress.current / (progress.total || 1)) * 100}%` }}
@@ -265,27 +312,7 @@ export const BulkSalaryUploadModal: React.FC<BulkSalaryUploadModalProps> = ({
             </div>
           </div>
         )}
-
-        <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <Button variant="outline" onClick={onClose} disabled={isProcessing}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleApplyRevisions}
-            disabled={validCount === 0 || isProcessing}
-            className="gap-1.5"
-          >
-            {isProcessing ? (
-              <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>Processing...</span>
-              </>
-            ) : (
-              <span>Apply {validCount} Revisions</span>
-            )}
-          </Button>
-        </div>
       </div>
-    </Modal>
+    </MasterModal>
   );
 };

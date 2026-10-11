@@ -34,6 +34,7 @@ import { Badge } from '../common/Badge';
 import { BackendEmployee, holidayService } from '../../services/api';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { useHRMS } from '../../context/HRMSContext';
+import { useMonthlyAttendanceSummaryQuery } from '../../hooks/useHRMSQueries';
 
 interface HRWorkforceAnalyticsProps {
   employees: BackendEmployee[];
@@ -83,6 +84,26 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
     jobOpenings = [],
     candidates = [],
   } = useHRMS();
+
+  // Authoritative per-employee monthly attendance aggregates from the backend.
+  // Used as the real source of present/late/absent when per-day records for an
+  // employee are not present in the attendanceRecords prop (replaces the former
+  // synthetic/seeded fallback so analytics always reflect live data).
+  const { data: monthlySummary } = useMonthlyAttendanceSummaryQuery();
+  const monthlyStatsByKey = useMemo(() => {
+    const map = new Map<string, any>();
+    const rows: any[] = (monthlySummary as any)?.employees || (monthlySummary as any) || [];
+    if (Array.isArray(rows)) {
+      for (const row of rows) {
+        const stats = row?.stats;
+        if (!stats) continue;
+        if (row.employeeCode) map.set(String(row.employeeCode).toLowerCase(), row);
+        if (row.id) map.set(String(row.id), row);
+        if (row.name) map.set(String(row.name).toLowerCase().trim(), row);
+      }
+    }
+    return map;
+  }, [monthlySummary]);
 
   const DEFAULT_HOLIDAYS = useMemo(
     () => [
@@ -228,26 +249,46 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
           }
         }
       } else {
-        // Deterministic baseline distribution matching corporate benchmarks
-        const seed = (idx * 13 + 7) % 50;
-        if (seed === 12 || seed === 34) {
-          lateCount = (idx % 3) + 2; // moderate late
-          presentCount = 18;
-          absentCount = 1;
-        } else if (seed === 7 || seed === 28) {
-          lateCount = 0;
-          presentCount = 17;
-          absentCount = 3; // absent
-        } else if (seed === 3 || seed === 41) {
-          lateCount = 6; // high late
-          presentCount = 16;
-          absentCount = 1;
-        } else {
-          presentCount = 20 + (idx % 3);
-          lateCount = idx % 9 === 0 ? 1 : 0;
-          absentCount = idx % 15 === 0 ? 1 : 0;
+        // No per-day records in the prop — fall back to the authoritative
+        // backend monthly summary for this employee (real aggregates), rather
+        // than fabricating numbers. If the employee is not in the summary yet,
+        // values remain zero so nothing is invented.
+        const summaryRow =
+          monthlyStatsByKey.get(String(emp.employee_code || '').toLowerCase()) ||
+          monthlyStatsByKey.get(String(emp.id)) ||
+          monthlyStatsByKey.get(String(emp.name || '').toLowerCase().trim());
+
+        if (summaryRow?.stats) {
+          presentCount = summaryRow.stats.present || 0;
+          lateCount = summaryRow.stats.late || 0;
+          absentCount = summaryRow.stats.absent || 0;
+          halfDayCount = summaryRow.stats.halfDay || 0;
+
+          // Parse "180h 30m" working-hours string into minutes
+          const whMatch = String(summaryRow.stats.workingHours || '').match(/(\d+)h\s*(\d+)?m?/);
+          if (whMatch) {
+            totalMinutes = parseInt(whMatch[1], 10) * 60 + (whMatch[2] ? parseInt(whMatch[2], 10) : 0);
+          } else {
+            totalMinutes = (presentCount + lateCount) * (9 * 60 + 15);
+          }
+
+          // Derive real late logs from the per-day status map when available
+          const daily = summaryRow.dailyStatus || {};
+          for (const key of Object.keys(daily)) {
+            const d = daily[key];
+            if (d && String(d.status).toLowerCase() === 'late') {
+              let lateMins = 0;
+              const pm = String(d.punchIn || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+              if (pm) {
+                let h = parseInt(pm[1], 10);
+                const mnt = parseInt(pm[2], 10);
+                if (pm[3].toUpperCase() === 'PM' && h < 12) h += 12;
+                lateMins = Math.max(0, Math.min(120, h * 60 + mnt - (9 * 60 + 30)));
+              }
+              lateLogs.push({ date: d.date || String(key), punchIn: d.punchIn || '--:--', lateMins });
+            }
+          }
         }
-        totalMinutes = (presentCount + lateCount) * (9 * 60 + 15);
       }
 
       const totalDutyDays = presentCount + lateCount;
@@ -288,7 +329,7 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
         lateLogs,
       };
     });
-  }, [employees, attendanceRecords]);
+  }, [employees, attendanceRecords, monthlyStatsByKey]);
 
   // 2. High-level Summary Metrics
   const summaryMetrics = useMemo(() => {

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   ShieldAlert,
   ShieldCheck,
   Building2,
@@ -20,6 +19,8 @@ import {
 } from 'lucide-react';
 import { adminService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
+import { MasterModal } from '../common/MasterModal';
+import { cn } from '@/lib/utils';
 
 export interface UserToManage {
   id: string;
@@ -117,9 +118,7 @@ const ROLE_OPTIONS = [
     roleId: 1,
     tag: 'Enterprise Root',
     tagColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-    borderColor: 'hover:border-purple-500 peer-checked:border-purple-600 peer-checked:bg-purple-50/40 dark:peer-checked:bg-purple-950/20',
     icon: ShieldAlert,
-    iconColor: 'text-purple-600 dark:text-purple-400',
     description: 'Enterprise Director access. Full unrestricted control across all corporate modules, security policies, and workspace configurations.',
     defaultPermissions: {
       manage_users: true,
@@ -139,9 +138,7 @@ const ROLE_OPTIONS = [
     roleId: 2,
     tag: 'People Ops Lead',
     tagColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    borderColor: 'hover:border-emerald-500 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/40 dark:peer-checked:bg-emerald-950/20',
     icon: Users,
-    iconColor: 'text-emerald-600 dark:text-emerald-400',
     description: 'HR Operations Lead. Manage staff, master dossier tracker, leave approvals, recruitment ATS, payroll processing, and assign roles.',
     defaultPermissions: {
       manage_users: true,
@@ -161,9 +158,7 @@ const ROLE_OPTIONS = [
     roleId: 3,
     tag: 'Squad Lead',
     tagColor: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-    borderColor: 'hover:border-blue-500 peer-checked:border-blue-600 peer-checked:bg-blue-50/40 dark:peer-checked:bg-blue-950/20',
     icon: Building2,
-    iconColor: 'text-blue-600 dark:text-blue-400',
     description: 'Department Head & Squad Lead. First-line leave approvals, sprint tasks, team attendance oversight, and squad directory.',
     defaultPermissions: {
       manage_users: false,
@@ -182,10 +177,8 @@ const ROLE_OPTIONS = [
     name: 'Employee (ESS)',
     roleId: 4,
     tag: 'Self-Service',
-    tagColor: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
-    borderColor: 'hover:border-slate-400 peer-checked:border-slate-600 peer-checked:bg-slate-50 dark:peer-checked:bg-slate-900/50',
+    tagColor: 'bg-[#F4F3ED] text-[#4F525B] dark:bg-[#1A1C22] dark:text-zinc-300 border-[#E5E3DC] dark:border-[#282A33]',
     icon: UserCheck,
-    iconColor: 'text-slate-600 dark:text-slate-400',
     description: 'Standard employee self-service portal. Personal master dossier submission, punch attendance, view payslips, and apply for leaves.',
     defaultPermissions: {
       manage_users: false,
@@ -214,13 +207,11 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Sync state whenever selected user changes
   useEffect(() => {
     if (user) {
       const initialRole = user.role_name || user.role || 'employee';
       setSelectedRole(initialRole);
 
-      // Match default permissions for role merged with any custom override
       const roleDef = ROLE_OPTIONS.find((r) => r.id === initialRole);
       const defaults = roleDef ? { ...roleDef.defaultPermissions } : {};
 
@@ -264,7 +255,7 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
         all[m.key] = true;
       });
       setPermissions(all);
-    } else if (type === 'none') {
+    } else {
       const none: Record<string, boolean> = {};
       MODULE_PERMISSIONS.forEach((m) => {
         none[m.key] = false;
@@ -273,8 +264,8 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (isDemotingSelfSuperAdmin) {
       setErrorMsg('You cannot remove your own Super Admin access');
       return;
@@ -306,33 +297,56 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
   const selectedRoleDef = ROLE_OPTIONS.find((r) => r.id === selectedRole);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto">
-      <div className="relative w-full max-w-3xl bg-white dark:bg-[#1E1E20] rounded-3xl shadow-2xl border border-slate-200 dark:border-white/10 overflow-hidden my-8 max-h-[92vh] flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/70 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                User Access & Permissions (RBAC)
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Assign administrative security roles, HR rights, and granular module permissions
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <MasterModal
+      isOpen={isOpen}
+      onClose={onClose}
+      width="xl"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
+          <ShieldCheck className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
         </div>
-
-        {/* Target User Banner */}
-        <div className="px-6 py-3.5 bg-slate-100/60 dark:bg-white/[0.04] border-b border-slate-200/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+      }
+      title="User Access & Permissions (RBAC)"
+      description="Assign administrative security roles, HR rights, and granular module permissions"
+      footerLeft={
+        <span className="text-xs text-[#6E7079] dark:text-[#9DA0AB]">
+          Assigned to: <strong className="text-[#18191E] dark:text-white">{user.name}</strong> ({selectedRoleDef?.name})
+        </span>
+      }
+      footerRight={
+        <>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSubmit()}
+            disabled={isSubmitting || isDemotingSelfSuperAdmin}
+            className="h-10 px-5 rounded-[8px] text-xs font-semibold text-white bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
+          >
+            {isSubmitting ? (
+              <>
+                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span>Applying Permissions...</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="w-4 h-4" />
+                <span>Save & Apply Rights</span>
+              </>
+            )}
+          </button>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5 text-xs">
+        {/* User Identity Banner */}
+        <div className="p-3.5 bg-[#F4F3ED] dark:bg-[#1A1C22] rounded-[10px] border border-[#E5E3DC] dark:border-[#282A33] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
             <img
               src={
@@ -340,233 +354,207 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
                 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
               }
               alt={user.name}
-              className="w-10 h-10 rounded-2xl object-cover ring-2 ring-white dark:ring-white/10 shadow-xs"
+              className="w-10 h-10 rounded-full object-cover ring-1 ring-[#E5E3DC]"
             />
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900 dark:text-white text-sm">{user.name}</span>
+                <span className="font-bold text-[#18191E] dark:text-white text-sm">{user.name}</span>
                 {user.employee_code && (
-                  <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-white dark:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10">
+                  <span className="px-2 py-0.5 rounded-[4px] font-mono text-[10px] font-bold bg-white dark:bg-[#121316] text-[#4F525B] dark:text-zinc-300 border border-[#E5E3DC] dark:border-[#282A33]">
                     {user.employee_code}
                   </span>
                 )}
               </div>
-              <p className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">{user.email}</p>
+              <p className="text-[#6E7079] dark:text-[#9DA0AB] font-mono text-[11px] mt-0.5">{user.email}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-slate-400">Current Role:</span>
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-slate-200 dark:bg-white/10 text-slate-800 dark:text-slate-200">
+            <span className="text-[11px] text-[#6E7079] dark:text-[#9DA0AB]">Current Role:</span>
+            <span className="px-2.5 py-1 rounded-[6px] text-[11px] font-bold uppercase tracking-wide bg-white dark:bg-[#121316] border border-[#E5E3DC] dark:border-[#282A33] text-[#18191E] dark:text-zinc-200">
               {user.role_display || user.role_name || user.role}
             </span>
           </div>
         </div>
 
-        {/* Scrollable Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-          {errorMsg && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2.5 font-medium">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
+        {errorMsg && (
+          <div className="p-3 rounded-[8px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs flex items-center gap-2.5 font-medium">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
 
-          {isDemotingSelfSuperAdmin && (
-            <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2.5">
-              <Lock className="w-4 h-4 shrink-0" />
-              <span>You cannot revoke your own Super Admin access to avoid platform lockout.</span>
-            </div>
-          )}
+        {isDemotingSelfSuperAdmin && (
+          <div className="p-3 rounded-[8px] bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2.5">
+            <Lock className="w-4 h-4 shrink-0" />
+            <span>You cannot revoke your own Super Admin access to avoid platform lockout.</span>
+          </div>
+        )}
 
-          {/* Section 1: Security Role Selection */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Key className="w-3.5 h-3.5 text-emerald-500" /> 1. Select Primary Security Role
-              </h3>
-              <span className="text-[11px] text-slate-400">Determines default permissions & navigation</span>
-            </div>
+        {/* Section 1: Security Role Selection */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#6E7079] dark:text-[#9DA0AB] flex items-center gap-1.5">
+              <Key className="w-3.5 h-3.5 text-[#18191E] dark:text-zinc-300" /> 1. Select Primary Security Role
+            </h3>
+            <span className="text-[11px] text-[#8A8C94]">Determines default permissions & navigation</span>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {ROLE_OPTIONS.map((role) => {
-                const Icon = role.icon;
-                const isSelected = selectedRole === role.id;
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {ROLE_OPTIONS.map((role) => {
+              const Icon = role.icon;
+              const isSelected = selectedRole === role.id;
 
-                return (
-                  <label
-                    key={role.id}
-                    onClick={() => handleRoleChange(role.id)}
-                    className={`relative flex flex-col justify-between p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-xs ring-1 ring-emerald-500/30'
-                        : 'border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 bg-slate-50/50 dark:bg-white/[0.02]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3 mb-2">
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                            isSelected ? 'bg-emerald-500 text-white' : 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300'
-                          }`}
-                        >
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-sm text-slate-900 dark:text-white">
-                              {role.name}
-                            </span>
-                          </div>
-                          <span
-                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-md border mt-0.5 ${role.tagColor}`}
-                          >
-                            {role.tag}
+              return (
+                <div
+                  key={role.id}
+                  onClick={() => handleRoleChange(role.id)}
+                  className={cn(
+                    'relative flex flex-col justify-between p-3.5 rounded-[10px] border transition-all cursor-pointer',
+                    isSelected
+                      ? 'border-[#18191E] dark:border-white bg-[#FAF9F5] dark:bg-[#1A1C22] shadow-xs'
+                      : 'border-[#E5E3DC] dark:border-[#282A33] hover:border-[#DCD9D0] bg-white dark:bg-[#16171B]'
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={cn(
+                          'w-9 h-9 rounded-[8px] flex items-center justify-center shrink-0 border',
+                          isSelected
+                            ? 'bg-[#18191E] text-white border-[#18191E]'
+                            : 'bg-[#EDECE4] dark:bg-[#252731] text-[#4F525B] dark:text-zinc-300 border-[#E5E3DC] dark:border-[#282A33]'
+                        )}
+                      >
+                        <Icon className="w-4.5 h-4.5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-[#18191E] dark:text-white">
+                            {role.name}
                           </span>
                         </div>
-                      </div>
-
-                      <div
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                          isSelected
-                            ? 'bg-emerald-500 border-emerald-500 text-white'
-                            : 'border-slate-300 dark:border-slate-600'
-                        }`}
-                      >
-                        {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        <span
+                          className={cn(
+                            'inline-block text-[10px] font-bold px-2 py-0.5 rounded-[4px] border mt-0.5',
+                            role.tagColor
+                          )}
+                        >
+                          {role.tag}
+                        </span>
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
-                      {role.description}
-                    </p>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Section 2: Granular Capabilities & Module Permissions */}
-          <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-white/10">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-500" /> 2. Granular Module Capabilities
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  Fine-tune functional authorities or grant specific operational overrides
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleApplyPreset('default')}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
-                >
-                  Reset Defaults
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleApplyPreset('all')}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
-                >
-                  Grant All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleApplyPreset('none')}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
-                >
-                  Clear All
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {MODULE_PERMISSIONS.map((perm) => {
-                const Icon = perm.icon;
-                const isChecked = !!permissions[perm.key];
-
-                return (
-                  <div
-                    key={perm.key}
-                    onClick={() => handleTogglePermission(perm.key)}
-                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-2.5 ${
-                      isChecked
-                        ? 'border-emerald-500/50 bg-emerald-50/30 dark:bg-emerald-950/20 text-slate-900 dark:text-white'
-                        : 'border-slate-200/80 dark:border-white/10 bg-white dark:bg-white/[0.01] text-slate-500 dark:text-slate-400 opacity-70 hover:opacity-100'
-                    }`}
-                  >
                     <div
-                      className={`w-4 h-4 mt-0.5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                        isChecked
-                          ? 'bg-emerald-500 border-emerald-500 text-white'
-                          : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-white/10'
-                      }`}
+                      className={cn(
+                        'w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors',
+                        isSelected
+                          ? 'bg-[#18191E] border-[#18191E] text-white'
+                          : 'border-[#DCD9D0] dark:border-zinc-700'
+                      )}
                     >
-                      {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                    </div>
-
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isChecked ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`} />
-                        <span className="font-bold text-xs truncate leading-snug">{perm.title}</span>
-                      </div>
-                      <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 leading-tight">
-                        {perm.description}
-                      </p>
+                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
 
-          {/* Operational Impact Notice */}
-          <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900 text-xs text-blue-900 dark:text-blue-300 flex items-start gap-3">
-            <Info className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
-            <div className="leading-relaxed">
-              <span className="font-bold">Privilege Impact: </span>
-              Assigning <span className="font-extrabold text-blue-800 dark:text-blue-200">{selectedRoleDef?.name}</span> to{' '}
-              <span className="font-bold">{user.name}</span> will take effect immediately across all active sessions and REST API endpoints.
-            </div>
-          </div>
-        </form>
-
-        {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-100 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.02] flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={isSubmitting || isDemotingSelfSuperAdmin}
-              className="px-5 py-2.5 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-emerald-600/20 transition-all flex items-center gap-2 cursor-pointer"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Applying Permissions...</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Save & Apply Rights</span>
-                </>
-              )}
-            </button>
+                  <p className="text-[11px] text-[#6E7079] dark:text-[#9DA0AB] leading-relaxed mt-1">
+                    {role.description}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
-    </div>
+
+        {/* Section 2: Granular Module Capabilities */}
+        <div className="space-y-3 pt-3 border-t border-[#E5E3DC] dark:border-[#282A33]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#6E7079] dark:text-[#9DA0AB] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#18191E] dark:text-zinc-300" /> 2. Granular Module Capabilities
+              </h3>
+              <p className="text-[11px] text-[#8A8C94] mt-0.5">
+                Fine-tune functional authorities or grant specific operational overrides
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs">
+              <button
+                type="button"
+                onClick={() => handleApplyPreset('default')}
+                className="h-7 px-2.5 rounded-[6px] bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] border border-[#E5E3DC] dark:border-[#282A33] text-[#18191E] dark:text-zinc-300 text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                Reset Defaults
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyPreset('all')}
+                className="h-7 px-2.5 rounded-[6px] bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] border border-[#E5E3DC] dark:border-[#282A33] text-[#18191E] dark:text-zinc-300 text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                Grant All
+              </button>
+              <button
+                type="button"
+                onClick={() => handleApplyPreset('none')}
+                className="h-7 px-2.5 rounded-[6px] bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] border border-[#E5E3DC] dark:border-[#282A33] text-[#18191E] dark:text-zinc-300 text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {MODULE_PERMISSIONS.map((perm) => {
+              const Icon = perm.icon;
+              const isChecked = !!permissions[perm.key];
+
+              return (
+                <div
+                  key={perm.key}
+                  onClick={() => handleTogglePermission(perm.key)}
+                  className={cn(
+                    'p-3 rounded-[8px] border transition-all cursor-pointer flex items-start gap-2.5',
+                    isChecked
+                      ? 'border-[#18191E] dark:border-white bg-[#FAF9F5] dark:bg-[#1A1C22] text-[#18191E] dark:text-white'
+                      : 'border-[#E5E3DC] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#6E7079] dark:text-[#9DA0AB]'
+                  )}
+                >
+                  <div
+                    className={cn(
+                      'w-4 h-4 mt-0.5 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors',
+                      isChecked
+                        ? 'bg-[#18191E] border-[#18191E] text-white'
+                        : 'border-[#DCD9D0] dark:border-zinc-700 bg-white dark:bg-[#16171B]'
+                    )}
+                  >
+                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                  </div>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Icon className={cn('w-3.5 h-3.5 shrink-0', isChecked ? 'text-[#18191E] dark:text-white' : 'text-[#8A8C94]')} />
+                      <span className="font-bold text-xs truncate leading-snug">{perm.title}</span>
+                    </div>
+                    <p className="text-[10px] text-[#8A8C94] mt-0.5 leading-tight">
+                      {perm.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Operational Impact Notice */}
+        <div className="p-3.5 rounded-[8px] bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33] text-xs text-[#4F525B] dark:text-zinc-300 flex items-start gap-2.5">
+          <Info className="w-4 h-4 shrink-0 text-[#18191E] dark:text-zinc-300 mt-0.5" />
+          <div className="leading-relaxed">
+            <span className="font-bold text-[#18191E] dark:text-white">Privilege Impact: </span>
+            Assigning <span className="font-semibold text-[#18191E] dark:text-white">{selectedRoleDef?.name}</span> to{' '}
+            <span className="font-bold text-[#18191E] dark:text-white">{user.name}</span> will take effect immediately across all active sessions and REST API endpoints.
+          </div>
+        </div>
+      </form>
+    </MasterModal>
   );
 };

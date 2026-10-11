@@ -202,20 +202,22 @@ export const AdminDashboard: React.FC = () => {
     (r) => r.status === 'pending_manager' || r.status === 'pending_hr' || r.status === 'pending'
   );
 
-  const departments = [
-    'all',
-    'ACCOUNT',
-    'DISPATCH',
-    'HR _ADMIN',
-    'IT',
-    'MANAGEMENT',
-    'NPD',
-    'PRODUCTION',
-    'PURCHASE',
-    'QC_QA',
-    'SALES_MARKETING',
-    'STORE',
-  ];
+  // Department filter options derived live from the employee roster, with a
+  // static fallback so the dropdown is never empty before data loads.
+  const departments = useMemo(() => {
+    const fromData = Array.from(
+      new Set(
+        (employees || [])
+          .map((e) => (e.department || '').trim())
+          .filter((d) => d.length > 0)
+      )
+    ).sort();
+    const fallback = [
+      'ACCOUNT', 'DISPATCH', 'HR _ADMIN', 'IT', 'MANAGEMENT', 'NPD',
+      'PRODUCTION', 'PURCHASE', 'QC_QA', 'SALES_MARKETING', 'STORE',
+    ];
+    return ['all', ...(fromData.length > 0 ? fromData : fallback)];
+  }, [employees]);
 
   // Derive scoped employees based on active role
   const teamEmployees = getEmployeesUnderManager(employees, currentUser);
@@ -252,6 +254,12 @@ export const AdminDashboard: React.FC = () => {
   const totalStaff = baseEmployees.length || 107;
   const attendancePercent = Math.round((presentCount / Math.max(totalStaff, 1)) * 100);
   const activeDeptCount = departments.filter((d) => d !== 'all').length;
+  const activeStaffCount = baseEmployees.filter((e) => (e.status || 'active') === 'active').length;
+  const activeContractsPct = Math.round((activeStaffCount / Math.max(baseEmployees.length, 1)) * 100);
+  const branchCount = useMemo(
+    () => new Set((employees || []).map((e) => (e.branch || '').trim()).filter(Boolean)).size,
+    [employees]
+  );
 
   const headerMeta = useMemo(() => {
     if (activeRole === 'super_admin' || activeRole === 'hr_manager') {
@@ -422,9 +430,9 @@ export const AdminDashboard: React.FC = () => {
         <MetricCard
           title="Total Workforce"
           value={`${totalStaff} Staff`}
-          subtitle="100% active contracts"
+          subtitle={`${activeContractsPct}% active contracts`}
           icon={Users}
-          trend={{ value: '100%', isPositive: true }}
+          trend={{ value: `${activeContractsPct}%`, isPositive: activeContractsPct >= 90 }}
           accentColor="brand"
         />
         <MetricCard
@@ -445,7 +453,7 @@ export const AdminDashboard: React.FC = () => {
         <MetricCard
           title="Active Departments"
           value={`${activeDeptCount} Units`}
-          subtitle="HQ & 5 Regional Branches"
+          subtitle={branchCount > 0 ? `Across ${branchCount} ${branchCount === 1 ? 'branch' : 'branches'}` : 'HQ & Regional Branches'}
           icon={Building}
           accentColor="purple"
         />

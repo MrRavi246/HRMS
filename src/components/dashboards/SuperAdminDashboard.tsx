@@ -37,11 +37,13 @@ import {
   useAttendanceStatsQuery,
   useLeaveRequestsQuery,
   useFaceSummaryQuery,
+  useDashboardOverviewQuery,
 } from '../../hooks/useHRMSQueries';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { HierarchyView } from './HierarchyView';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
+import { WorkforceOverview } from './WorkforceOverview';
 import { TodayAttendanceModal, AttendanceTabType } from '../modals/TodayAttendanceModal';
 
 export const SuperAdminDashboard: React.FC = () => {
@@ -61,6 +63,7 @@ export const SuperAdminDashboard: React.FC = () => {
   const { data: dbAttendanceStats } = useAttendanceStatsQuery();
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: faceSummary } = useFaceSummaryQuery();
+  const { data: overview } = useDashboardOverviewQuery();
 
   const leaveList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
 
@@ -167,7 +170,21 @@ export const SuperAdminDashboard: React.FC = () => {
     { id: 'dept-ops', name: 'OPERATIONS', code: 'OPS', hod: 'Operations Head', membersCount: 3 },
   ];
 
-  const departmentsList = dbDepartments.length > 0 ? dbDepartments : defaultDepartments;
+  // Prefer the live aggregated breakdown (has real member counts), then the raw
+  // departments endpoint, then the static fallback so the UI never renders empty.
+  const departmentsList =
+    overview?.departments?.list && overview.departments.list.length > 0
+      ? overview.departments.list
+      : dbDepartments.length > 0
+      ? dbDepartments
+      : defaultDepartments;
+
+  // Total headcount across departments (for the allocation % bars) — prefer the
+  // server aggregate, else sum the list, with a safe non-zero floor.
+  const departmentsTotalHeadcount =
+    overview?.departments?.total ||
+    departmentsList.reduce((sum: number, d: any) => sum + (d.membersCount || 0), 0) ||
+    1;
 
   const defaultUsers = MASTER_EMPLOYEES.map((emp) => ({
     id: emp.id,
@@ -232,11 +249,19 @@ export const SuperAdminDashboard: React.FC = () => {
   const absentEmployeesCount = dailyWorkforceMetrics.absentEmployees || 52;
   const targetPct = totalEmployeesCount > 0 ? Math.round((presentEmployeesCount / totalEmployeesCount) * 100) : 50;
 
-  // Donut chart stroke math
+  // Donut chart stroke math — PROD / SALES / DISP / OTHER split derived live from
+  // the department breakdown, matched by code/name with a static fallback.
   const donutTotal = totalEmployeesCount;
-  const prodCount = 52;
-  const salesCount = 25;
-  const dispCount = 9;
+  const deptCountFor = (keys: string[]): number | null => {
+    const list = overview?.departments?.list;
+    if (!list || list.length === 0) return null;
+    return list
+      .filter((d: any) => keys.some((k) => (d.code || '').toUpperCase().includes(k) || (d.name || '').toUpperCase().includes(k)))
+      .reduce((s: number, d: any) => s + (d.membersCount || 0), 0);
+  };
+  const prodCount = deptCountFor(['PROD']) ?? 52;
+  const salesCount = deptCountFor(['SALES']) ?? 25;
+  const dispCount = deptCountFor(['DISP']) ?? 9;
   const otherCount = Math.max(0, donutTotal - prodCount - salesCount - dispCount);
 
   const radius = 42;
@@ -255,11 +280,15 @@ export const SuperAdminDashboard: React.FC = () => {
   const attLeavePct = (onLeaveEmployeesCount || 0) / attTotal;
   const attAbsentPct = Math.max(0, 1 - attPresentPct - attLatePct - attLeavePct);
 
-  // Pending leaves count
+  // Pending leaves count — prefer the server aggregate, then derive from the
+  // leave list (pending at any approval stage), then the static fallback.
   const pendingLeavesCount = useMemo(() => {
-    const pending = leaveList.filter((l: any) => l.status === 'pending');
+    if (typeof overview?.leaves?.pending === 'number') return overview.leaves.pending;
+    const pending = leaveList.filter((l: any) =>
+      ['pending', 'pending_manager', 'pending_hr'].includes(l.status)
+    );
     return pending.length > 0 ? pending.length : 3;
-  }, [leaveList]);
+  }, [overview, leaveList]);
 
   // Operational HR & Payroll Metrics (Actionable client-facing KPIs)
   const operationalHRMetrics = [
@@ -582,56 +611,22 @@ export const SuperAdminDashboard: React.FC = () => {
       {activeViewTab === 'overview' && (
         <div className="space-y-6">
           {/* ======================================================== */}
-          {/* A. ENTERPRISE DAILY ATTENDANCE & THAT DAY PAYROLL COCKPIT */}
+          {/* A. WORKFORCE OVERVIEW (Replaced UI from Reference Design)*/}
           {/* ======================================================== */}
-          <DailyWorkforcePayrollCards
+          <WorkforceOverview
             metrics={dailyWorkforceMetrics}
-            scopeTitle="ENTERPRISE DAILY ATTENDANCE & THAT DAY PAYROLL"
-            hideTotalEmployees={true}
+            branchCount={overview?.branches?.count ?? 6}
+            pendingLeavesCount={pendingLeavesCount}
+            monthlyCTC={overview?.payroll?.totalGrossFormatted ?? '₹1.84 crore'}
+            ctcPeriod={overview?.payroll?.period ?? 'Sep run · 30 Sep'}
+            newJoinersCount={overview?.newJoiners?.thisMonth ?? 6}
             onViewEmployeeDetail={viewEmployeeDetail}
             onNavigateTab={(tab) => {
               if (tab === 'employees') setActiveViewTab('employees');
               else setActiveTab(tab);
             }}
+            onViewAllStaff={() => setActiveViewTab('employees')}
           />
-
-          {/* ======================================================== */}
-          {/* B. OPERATIONAL HR & PAYROLL METRICS (Actionable KPIs)    */}
-          {/* ======================================================== */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {operationalHRMetrics.map((kpi, idx) => {
-              const Icon = kpi.icon;
-              return (
-                <div
-                  key={idx}
-                  onClick={kpi.action}
-                  className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-zinc-800 p-5 shadow-2xs flex flex-col justify-between hover:border-slate-300 dark:hover:border-zinc-700 hover:shadow-xs transition-all cursor-pointer group"
-                  title="Click to view details"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-800 dark:text-white group-hover:scale-105 transition-transform">
-                      <Icon className="w-4.5 h-4.5" />
-                    </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${kpi.badgeColor}`}>
-                      {kpi.badge}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">
-                      {kpi.title}
-                    </p>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-0.5 tabular-nums">
-                      {kpi.value}
-                    </h3>
-                  </div>
-                  <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-2">
-                    <TrendingUp className="w-3 h-3" />
-                    <span>{kpi.change}</span>
-                  </p>
-                </div>
-              );
-            })}
-          </div>
 
           {/* ======================================================== */}
           {/* C. EXECUTIVE GOVERNANCE & ATTENDANCE PIPELINE (50% - 50%) */}
@@ -1226,8 +1221,8 @@ export const SuperAdminDashboard: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {departmentsList.map((dept: any, idx: number) => {
-              const headcount = dept.membersCount || 20;
-              const pct = Math.min(100, Math.round((headcount / 428) * 100));
+              const headcount = dept.membersCount || 0;
+              const pct = Math.min(100, Math.round((headcount / departmentsTotalHeadcount) * 100));
 
               return (
                 <div

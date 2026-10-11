@@ -35,6 +35,7 @@ import {
   MasterPreviousJobItem,
 } from '../../types/hrms';
 import { employeeMasterService, BackendEmployee } from '../../services/api';
+import { MasterModal } from '../common/MasterModal';
 
 interface EmployeeMasterModalProps {
   isOpen: boolean;
@@ -46,15 +47,22 @@ interface EmployeeMasterModalProps {
 }
 
 const SECTIONS = [
-  { id: 'identity', label: '1. Identity & Basic', icon: User },
-  { id: 'address', label: '2. Contact & Address', icon: MapPin },
-  { id: 'emergency', label: '3. Emergency Contact', icon: PhoneCall },
-  { id: 'employment', label: '4. Employment Info', icon: Briefcase },
-  { id: 'hierarchy', label: '5. Org Hierarchy', icon: GitFork },
-  { id: 'recruitment', label: '6. Recruitment & Docs', icon: UserPlus },
-  { id: 'education', label: '7. Education & Certs', icon: GraduationCap },
-  { id: 'experience', label: '8. Previous Experience', icon: Building2 },
+  { id: 'identity', label: '1. Identity & Basic', shortLabel: 'Identity & basic', icon: User },
+  { id: 'address', label: '2. Contact & Address', shortLabel: 'Contact & address', icon: MapPin },
+  { id: 'emergency', label: '3. Emergency Contact', shortLabel: 'Emergency contact', icon: PhoneCall },
+  { id: 'employment', label: '4. Employment Info', shortLabel: 'Employment', icon: Briefcase },
+  { id: 'hierarchy', label: '5. Org Hierarchy', shortLabel: 'Org hierarchy', icon: GitFork },
+  { id: 'recruitment', label: '6. Recruitment & Docs', shortLabel: 'Recruitment & documents', icon: UserPlus },
+  { id: 'education', label: '7. Education & Certs', shortLabel: 'Education & certs', icon: GraduationCap },
+  { id: 'experience', label: '8. Previous Experience', shortLabel: 'Previous experience', icon: Building2 },
 ];
+
+const getInitials = (name?: string) => {
+  if (!name) return 'DS';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+};
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const GENDERS = ['Male', 'Female', 'Other'];
@@ -448,361 +456,462 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
 
   const completionPct = formData.completionPercentage ?? 85;
   const pendingCount = (formData.pendingItems || []).length;
+  const currentSectionIndex = SECTIONS.findIndex((s) => s.id === activeSection);
+  const nextSection = currentSectionIndex < SECTIONS.length - 1 ? SECTIONS[currentSectionIndex + 1] : null;
+  const employeeCode = employeeHeader?.employee_code || employeeHeader?.employeeCode || employeeIdOrCode || '—';
+  const employeeDesignation = employeeHeader?.designation || 'Staff';
+  const employeeDepartment = employeeHeader?.department || 'Operations';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl h-[92vh] flex flex-col bg-white dark:bg-[#16171A] rounded-3xl border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden glass-card">
-        {/* TOP HEADER */}
-        <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="relative shrink-0">
-              <img
-                src={employeeHeader?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
-                alt={employeeHeader?.name || 'Employee'}
-                className="w-12 h-12 rounded-2xl object-cover ring-2 ring-white dark:ring-white/10 shadow-xs"
-              />
-              <span
-                className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white dark:border-[#16171A] flex items-center justify-center text-[9px] font-black ${
-                  completionPct >= 95 ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
-                }`}
+    <MasterModal
+      isOpen={isOpen}
+      onClose={onClose}
+      width="xl"
+      leadIcon={
+        <div className="w-10 h-10 rounded-full bg-[#F0F0EC] dark:bg-zinc-800 border border-[#E3E3DF] dark:border-zinc-700 flex items-center justify-center font-semibold text-xs text-[#12141A] dark:text-white shrink-0 overflow-hidden">
+          {employeeHeader?.avatar ? (
+            <img src={employeeHeader.avatar} alt="Avatar" className="w-full h-full object-cover" />
+          ) : (
+            <span>{getInitials(formData.fullName || employeeHeader?.name || 'DS')}</span>
+          )}
+        </div>
+      }
+      title={
+        <div className="flex items-center gap-2 flex-wrap">
+          <span>{formData.fullName || employeeHeader?.name || 'Employee Master Dossier'}</span>
+          <span
+            className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full ${
+              formData.verificationStatus === 'verified'
+                ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
+                : 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40'
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+            {formData.verificationStatus === 'verified' ? 'Verified' : 'Pending verification'}
+          </span>
+        </div>
+      }
+      description={`${employeeCode} · ${employeeDesignation} · ${employeeDepartment}`}
+      bodyClassName="p-0 flex flex-col md:flex-row h-full overflow-hidden"
+      footerLeft={
+        nextSection ? (
+          <button
+            type="button"
+            onClick={() => setActiveSection(nextSection.id)}
+            className="text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span>Next: {nextSection.shortLabel}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        ) : (
+          <span className="text-xs text-zinc-400">Section {currentSectionIndex + 1} of {SECTIONS.length}</span>
+        )
+      }
+      footerRight={
+        <>
+          {isHrView && (
+            <div className="flex items-center gap-2 mr-2">
+              <button
+                type="button"
+                onClick={() => handleVerifyDossier('verified')}
+                disabled={isSaving}
+                className="h-10 px-3.5 rounded-[8px] bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs flex items-center gap-1.5 transition-colors"
               >
-                {completionPct >= 95 ? '✓' : '!'}
-              </span>
+                <ShieldCheck className="w-4 h-4" />
+                Approve
+              </button>
+              <button
+                type="button"
+                onClick={() => handleVerifyDossier('rejected')}
+                disabled={isSaving}
+                className="h-10 px-3 rounded-[8px] border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 font-medium text-xs transition-colors"
+              >
+                Correction
+              </button>
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-black text-slate-900 dark:text-white truncate">
-                  {formData.fullName || employeeHeader?.name || 'Employee Master Dossier'}
-                </h2>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                  Code: {employeeHeader?.employee_code || employeeHeader?.employeeCode || employeeIdOrCode}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                    formData.verificationStatus === 'verified'
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-500/20'
-                      : formData.verificationStatus === 'in_review'
-                      ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-500/20'
-                      : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-500/20'
-                  }`}
-                >
-                  {formData.verificationStatus === 'verified' ? '✓ Verified by HR' : formData.verificationStatus === 'in_review' ? 'In Review Queue' : 'Pending Verification'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                {employeeHeader?.designation || 'Staff'} • {employeeHeader?.department || 'Operations'} • CMK Master Specification v2.6
-              </p>
-            </div>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-800 text-[#12141A] dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSave(false)}
+            disabled={isSaving}
+            className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#12141A] hover:bg-zinc-800 text-white transition-colors disabled:opacity-50 flex items-center gap-1.5"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{isSaving ? 'Saving...' : 'Save changes'}</span>
+          </button>
+        </>
+      }
+    >
+      {/* LEFT NAVIGATION COLUMN (240px wide, matching reference image 3) */}
+      <div className="w-full md:w-[250px] border-b md:border-b-0 md:border-r border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-[#111215] p-5 flex flex-col gap-5 shrink-0 overflow-y-auto">
+        {/* Profile Completion Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-medium">
+            <span className="text-[#71717A] dark:text-zinc-400">Profile completion</span>
+            <span className="font-semibold text-[#12141A] dark:text-white font-mono">{completionPct}%</span>
           </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Completion Gauge Widget */}
-            <div className="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-2xs">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0" style={{
-                background: `conic-gradient(var(--accent, #A3E635) ${completionPct * 3.6}deg, rgba(160,160,160,0.2) 0deg)`
-              }}>
-                <div className="w-6 h-6 rounded-full bg-white dark:bg-[#16171A] flex items-center justify-center text-[10px]">
-                  {completionPct}%
-                </div>
-              </div>
-              <div className="text-left text-[11px] leading-tight">
-                <p className="font-bold text-slate-800 dark:text-white">Profile Health</p>
-                <p className="text-[10px] text-slate-500">{pendingCount === 0 ? 'All Completed' : `${pendingCount} Items Pending`}</p>
-              </div>
-            </div>
-
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/10 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          <div className="w-full h-1.5 bg-[#E3E3DF] dark:bg-zinc-800 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-300"
+              style={{ width: `${completionPct}%` }}
+            />
           </div>
         </div>
 
-        {/* 8-SECTION HORIZONTAL NAVIGATION TABS */}
-        <div className="px-4 py-2 border-b border-slate-100 dark:border-white/10 bg-slate-50/40 dark:bg-white/[0.01] overflow-x-auto scrollbar-none flex items-center gap-1.5 shrink-0">
-          {SECTIONS.map((sec) => {
-            const Icon = sec.icon;
+        {/* Section Steps Navigation */}
+        <div className="space-y-1">
+          {SECTIONS.map((sec, idx) => {
             const isActive = activeSection === sec.id;
+            const isMissing = sec.id === 'identity' && (!formData.aadhaarNumber || !formData.panNumber);
             return (
               <button
                 key={sec.id}
+                type="button"
                 onClick={() => setActiveSection(sec.id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-[8px] text-xs font-medium transition-all text-left ${
                   isActive
-                    ? 'bg-[#111214] text-white dark:bg-white dark:text-[#111214] shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
+                    ? 'bg-white dark:bg-zinc-800 text-[#12141A] dark:text-white shadow-xs border border-[#E3E3DF] dark:border-zinc-700 font-semibold'
+                    : 'text-[#71717A] dark:text-zinc-400 hover:text-[#12141A] dark:hover:text-white hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white dark:text-[#111214]' : 'text-slate-400'}`} />
-                <span>{sec.label}</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold shrink-0 ${
+                      isActive
+                        ? 'bg-[#12141A] text-white dark:bg-white dark:text-zinc-900'
+                        : 'bg-[#E3E3DF] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="truncate">{sec.shortLabel}</span>
+                </div>
+                {isMissing ? (
+                  <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded shrink-0">
+                    1 missing
+                  </span>
+                ) : (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                )}
               </button>
             );
           })}
         </div>
+      </div>
 
-        {/* PENDING NOTIFICATION BANNER IF INCOMPLETE */}
+      {/* RIGHT CONTENT PANEL (SCROLLABLE) */}
+      <div className="flex-1 p-6 md:p-8 overflow-y-auto min-h-0 bg-white dark:bg-[#15171C] space-y-6">
+        {/* Compliance Alert Notice if missing KYC */}
         {pendingCount > 0 && (
-          <div className="px-6 py-2 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between text-xs text-amber-800 dark:text-amber-300 shrink-0">
+          <div className="p-3.5 rounded-[8px] border border-amber-200/80 dark:border-amber-900/50 bg-[#FDF8EE] dark:bg-amber-950/20 flex items-center justify-between text-xs text-amber-900 dark:text-amber-200">
             <div className="flex items-center gap-2 min-w-0">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-500" />
-              <span className="font-semibold truncate">
-                Pending Compliance Items: {(formData.pendingItems || []).slice(0, 3).join(', ')}
-                {pendingCount > 3 ? ` +${pendingCount - 3} more` : ''}
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span className="truncate">
+                {(formData.pendingItems || []).slice(0, 2).join(', ')} is required to complete KYC verification.
               </span>
             </div>
-            <span className="font-bold text-[11px] shrink-0 bg-amber-500/20 px-2 py-0.5 rounded-full">
-              {completionPct}% Complete
-            </span>
+            <button
+              type="button"
+              onClick={() => setActiveSection('identity')}
+              className="text-xs font-semibold text-amber-800 dark:text-amber-300 underline shrink-0 ml-2"
+            >
+              Go to field
+            </button>
           </div>
         )}
 
         {/* NOTIFICATIONS & ALERTS */}
         {saveSuccess && (
-          <div className="px-6 py-2.5 bg-emerald-500/10 border-b border-emerald-500/20 text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            <span>Employee Master Dossier saved and synchronized successfully!</span>
+          <div className="p-3 rounded-[8px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-xs font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Employee master dossier saved and synchronized successfully.</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="px-6 py-2.5 bg-rose-500/10 border-b border-rose-500/20 text-xs font-bold text-rose-800 dark:text-rose-300 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-500" />
+          <div className="p-3 rounded-[8px] bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-xs font-medium text-red-800 dark:text-red-300 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        {/* MAIN FORM BODY (SCROLLABLE) */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center h-64 gap-3">
-              <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-slate-500">Loading master dossier specifications...</p>
-            </div>
-          ) : (
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center h-64 gap-3">
+            <div className="w-8 h-8 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs text-zinc-500">Loading master dossier specifications...</p>
+          </div>
+        ) : (
             <>
               {/* SECTION 1: IDENTITY & BASIC */}
               {activeSection === 'identity' && (
                 <div className="space-y-6 animate-in fade-in duration-150">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/5">
-                    <div>
-                      <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                        1. Employee Identity & Basic Information
-                      </h3>
-                      <p className="text-xs text-slate-500">Official government KYC, identification, and demographic master fields.</p>
-                    </div>
-                    <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-lg">
-                      Auto-Calculated Full Name & Age
-                    </span>
+                  <div className="pb-3 border-b border-[#E3E3DF] dark:border-zinc-800">
+                    <h3 className="text-base font-semibold text-[#12141A] dark:text-white">
+                      Identity & basic information
+                    </h3>
+                    <p className="text-xs text-[#71717A] dark:text-zinc-400 mt-0.5">
+                      Government KYC, identification and demographic details.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">First Name *</label>
-                      <input
-                        type="text"
-                        value={formData.firstName || ''}
-                        onChange={(e) => handleChange('firstName', e.target.value)}
-                        placeholder="e.g. Ronak"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
+                  {/* 1. Legal Name Group */}
+                  <div className="space-y-3">
+                    <h4 className="text-xs font-semibold text-[#12141A] dark:text-white">Legal name</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          First name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.firstName || ''}
+                          onChange={(e) => handleChange('firstName', e.target.value)}
+                          placeholder="e.g. Devesh"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Middle name
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.middleName || ''}
+                          onChange={(e) => handleChange('middleName', e.target.value)}
+                          placeholder="e.g. Rajeshbhai"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Last name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.lastName || ''}
+                          onChange={(e) => handleChange('lastName', e.target.value)}
+                          placeholder="e.g. Shingala"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Middle Name</label>
-                      <input
-                        type="text"
-                        value={formData.middleName || ''}
-                        onChange={(e) => handleChange('middleName', e.target.value)}
-                        placeholder="e.g. Rajeshbhai"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
+                    {/* Derived Value: Full legal name */}
+                    <div className="p-3 rounded-[8px] bg-[#F7F7F5] dark:bg-zinc-800/60 border border-[#E3E3DF] dark:border-zinc-800 flex items-center justify-between text-xs">
+                      <div>
+                        <span className="text-[#71717A] dark:text-zinc-400 mr-2">Full legal name</span>
+                        <span className="font-semibold text-[#12141A] dark:text-white">{formData.fullName || '—'}</span>
+                      </div>
+                      <span className="text-[11px] text-[#71717A] dark:text-zinc-400">Built from the fields above</span>
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Last Name *</label>
-                      <input
-                        type="text"
-                        value={formData.lastName || ''}
-                        onChange={(e) => handleChange('lastName', e.target.value)}
-                        placeholder="e.g. Chavda"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
+                  {/* 2. Government IDs Group */}
+                  <div className="space-y-3 pt-2">
+                    <h4 className="text-xs font-semibold text-[#12141A] dark:text-white">Government IDs</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Aadhaar number <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.aadhaarNumber || ''}
+                          onChange={(e) => handleChange('aadhaarNumber', e.target.value.replace(/[^0-9 ]/g, ''))}
+                          placeholder="0000 0000 0000"
+                          maxLength={14}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-mono font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                        <span className="text-[10px] text-zinc-500 mt-1 block">Required · 12-digit UID</span>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          PAN <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.panNumber || ''}
+                          onChange={(e) => handleChange('panNumber', e.target.value.toUpperCase())}
+                          placeholder="ABCDE1234F"
+                          maxLength={10}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-mono font-medium uppercase text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Driving licence
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.drivingLicenseNumber || ''}
+                          onChange={(e) => handleChange('drivingLicenseNumber', e.target.value.toUpperCase())}
+                          placeholder="GJ03 20210001234"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-mono font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Passport number
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.passportNumber || ''}
+                          onChange={(e) => handleChange('passportNumber', e.target.value.toUpperCase())}
+                          placeholder="Z1234567"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-mono font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Passport expiry
+                        </label>
+                        <input
+                          type="date"
+                          value={formData.passportExpiryDate || ''}
+                          onChange={(e) => handleChange('passportExpiryDate', e.target.value)}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Full Legal Name (Auto)</label>
-                      <input
-                        type="text"
-                        value={formData.fullName || ''}
-                        readOnly
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/60 dark:border-white/5 bg-slate-100/70 dark:bg-white/[0.02] text-xs font-bold text-slate-700 dark:text-slate-300 cursor-not-allowed"
-                      />
-                    </div>
+                  {/* 3. Personal Details Group */}
+                  <div className="space-y-3 pt-2">
+                    <h4 className="text-xs font-semibold text-[#12141A] dark:text-white">Personal details</h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Date of birth
+                        </label>
+                        <input
+                          type="date"
+                          value={formData.dateOfBirth || ''}
+                          onChange={(e) => handleChange('dateOfBirth', e.target.value)}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Gender</label>
-                      <select
-                        value={formData.gender || 'Male'}
-                        onChange={(e) => handleChange('gender', e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      >
-                        {GENDERS.map((g) => (
-                          <option key={g} value={g}>{g}</option>
-                        ))}
-                      </select>
-                    </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Age
+                        </label>
+                        <div className="h-10 px-3 rounded-[8px] bg-[#F7F7F5] dark:bg-zinc-800/60 border border-[#E3E3DF] dark:border-zinc-800 flex items-center justify-between text-xs">
+                          <span className="font-semibold text-[#12141A] dark:text-white">
+                            {formData.age ? `${formData.age} years` : '—'}
+                          </span>
+                          <span className="text-[11px] text-[#71717A] dark:text-zinc-400">From date of birth</span>
+                        </div>
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Date of Birth</label>
-                      <input
-                        type="date"
-                        value={formData.dateOfBirth || ''}
-                        onChange={(e) => handleChange('dateOfBirth', e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Gender
+                        </label>
+                        <select
+                          value={formData.gender || 'Male'}
+                          onChange={(e) => handleChange('gender', e.target.value)}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        >
+                          {GENDERS.map((g) => (
+                            <option key={g} value={g}>{g}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Age (Auto-calculated)</label>
-                      <input
-                        type="text"
-                        value={formData.age ? `${formData.age} Years` : 'Not Available'}
-                        readOnly
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/60 dark:border-white/5 bg-slate-100/70 dark:bg-white/[0.02] text-xs font-bold text-slate-700 dark:text-slate-300 cursor-not-allowed"
-                      />
-                    </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Blood group
+                        </label>
+                        <select
+                          value={formData.bloodGroup || 'B+'}
+                          onChange={(e) => handleChange('bloodGroup', e.target.value)}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        >
+                          {BLOOD_GROUPS.map((b) => (
+                            <option key={b} value={b}>{b}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Blood Group</label>
-                      <select
-                        value={formData.bloodGroup || 'B+'}
-                        onChange={(e) => handleChange('bloodGroup', e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      >
-                        {BLOOD_GROUPS.map((b) => (
-                          <option key={b} value={b}>{b}</option>
-                        ))}
-                      </select>
-                    </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Marital status
+                        </label>
+                        <select
+                          value={formData.maritalStatus || 'Married'}
+                          onChange={(e) => handleChange('maritalStatus', e.target.value)}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        >
+                          {MARITAL_STATUSES.map((m) => (
+                            <option key={m} value={m}>{m}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Marital Status</label>
-                      <select
-                        value={formData.maritalStatus || 'Married'}
-                        onChange={(e) => handleChange('maritalStatus', e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      >
-                        {MARITAL_STATUSES.map((m) => (
-                          <option key={m} value={m}>{m}</option>
-                        ))}
-                      </select>
-                    </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Nationality
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.nationality || 'Indian'}
+                          onChange={(e) => handleChange('nationality', e.target.value)}
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nationality</label>
-                      <input
-                        type="text"
-                        value={formData.nationality || 'Indian'}
-                        onChange={(e) => handleChange('nationality', e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Personal mobile <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.personalMobile || ''}
+                          onChange={(e) => handleChange('personalMobile', e.target.value)}
+                          placeholder="+91 98765 43210"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-mono font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Personal Mobile *</label>
-                      <input
-                        type="text"
-                        value={formData.personalMobile || ''}
-                        onChange={(e) => handleChange('personalMobile', e.target.value)}
-                        placeholder="+91 98765 43210"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Personal email <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="email"
+                          value={formData.personalEmail || ''}
+                          onChange={(e) => handleChange('personalEmail', e.target.value)}
+                          placeholder="personal@gmail.com"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Personal Email *</label>
-                      <input
-                        type="email"
-                        value={formData.personalEmail || ''}
-                        onChange={(e) => handleChange('personalEmail', e.target.value)}
-                        placeholder="personal@gmail.com"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Official Email</label>
-                      <input
-                        type="email"
-                        value={formData.officialEmail || ''}
-                        onChange={(e) => handleChange('officialEmail', e.target.value)}
-                        disabled={!isHrView}
-                        placeholder="emp@cmkindia.com"
-                        className={`w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs ${
-                          isHrView
-                            ? 'bg-white dark:bg-white/5 text-slate-900 dark:text-white'
-                            : 'bg-slate-100/70 dark:bg-white/[0.02] text-slate-600 dark:text-slate-400 cursor-not-allowed'
-                        }`}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Aadhaar Card Number *</label>
-                      <input
-                        type="text"
-                        value={formData.aadhaarNumber || ''}
-                        onChange={(e) => handleChange('aadhaarNumber', e.target.value.replace(/[^0-9 ]/g, ''))}
-                        placeholder="12-digit UID"
-                        maxLength={14}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">PAN Card Number *</label>
-                      <input
-                        type="text"
-                        value={formData.panNumber || ''}
-                        onChange={(e) => handleChange('panNumber', e.target.value.toUpperCase())}
-                        placeholder="ABCDE1234F"
-                        maxLength={10}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs uppercase text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Driving Licence (Optional)</label>
-                      <input
-                        type="text"
-                        value={formData.drivingLicenseNumber || ''}
-                        onChange={(e) => handleChange('drivingLicenseNumber', e.target.value.toUpperCase())}
-                        placeholder="GJ0320210001234"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Passport Number (Optional)</label>
-                      <input
-                        type="text"
-                        value={formData.passportNumber || ''}
-                        onChange={(e) => handleChange('passportNumber', e.target.value.toUpperCase())}
-                        placeholder="Z1234567"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Passport Expiry Date</label>
-                      <input
-                        type="date"
-                        value={formData.passportExpiryDate || ''}
-                        onChange={(e) => handleChange('passportExpiryDate', e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                      />
+                      <div>
+                        <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                          Official email
+                        </label>
+                        <input
+                          type="email"
+                          value={formData.officialEmail || ''}
+                          onChange={(e) => handleChange('officialEmail', e.target.value)}
+                          disabled={!isHrView}
+                          placeholder="emp@cmkindia.com"
+                          className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors disabled:opacity-60"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -901,7 +1010,7 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
                       id="permSame"
                       checked={formData.isPermanentSameAsCurrent ?? true}
                       onChange={(e) => handleChange('isPermanentSameAsCurrent', e.target.checked)}
-                      className="w-4 h-4 rounded text-brand-500 focus:ring-brand-500 cursor-pointer"
+                      className="w-4 h-4 rounded accent-[#18191E] border border-zinc-400 dark:border-zinc-600 cursor-pointer"
                     />
                     <label htmlFor="permSame" className="text-xs font-bold text-slate-800 dark:text-white cursor-pointer">
                       Permanent Address Same as Current Address (Yes / No)
@@ -1876,64 +1985,6 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
             </>
           )}
         </div>
-
-        {/* MODAL FOOTER */}
-        <div className="px-6 py-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-white/[0.02]">
-          <div className="flex items-center gap-2">
-            {isHrView && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => handleVerifyDossier('verified')}
-                  disabled={isSaving}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  Approve & Verify
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleVerifyDossier('rejected')}
-                  disabled={isSaving}
-                  className="px-3 py-2 rounded-xl border border-rose-500/30 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-bold text-xs transition-colors"
-                >
-                  Request Correction
-                </button>
-              </>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSave(true)}
-              disabled={isSaving}
-              className="px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-sm hover:opacity-90 transition-opacity"
-            >
-              <span>Save & Next</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSave(false)}
-              disabled={isSaving}
-              className="px-5 py-2 rounded-xl bg-brand-500 text-[#111214] font-black text-xs flex items-center gap-1.5 shadow-xs hover:scale-105 transition-transform"
-            >
-              <Save className="w-4 h-4" />
-              <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </MasterModal>
   );
 };

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
-import { Modal } from '../common/Modal';
+import { MasterModal } from '../common/MasterModal';
 import { Button } from '../common/Button';
-import { Download, Printer, Check } from 'lucide-react';
+import { Download, Printer, Check, FileText } from 'lucide-react';
 import { CMK_LOGO_BASE64 } from '../../utils/cmkLogo';
 import { numberToIndianWords } from '../../utils/numberToWords';
 
@@ -438,51 +438,51 @@ export const PayslipModal: React.FC = () => {
   };
 
   return (
-    <Modal
+    <MasterModal
       isOpen={!!payslip}
       onClose={() => setModalState((prev) => ({ ...prev, viewPayslip: null }))}
+      width="xl"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
+          <FileText className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
+        </div>
+      }
       title="Salary Statement & Certified Payslip"
-      subtitle={`Official record for ${displayMonthYear} • Employee Code: ${empCode}`}
-      maxWidth="4xl"
+      description={`Official record for ${displayMonthYear} • Employee Code: ${empCode}`}
+      footerLeft={
+        <div className="flex items-center gap-2 text-xs text-[#6E7079] dark:text-[#9DA0AB]">
+          <span className="font-semibold text-[#18191E] dark:text-white">{empName}</span>
+          <span>•</span>
+          <span className="font-mono bg-white dark:bg-[#1A1C22] px-2 py-0.5 rounded border border-[#E5E3DC] dark:border-[#282A33] font-bold text-[#18191E] dark:text-white">
+            {empCode}
+          </span>
+          <span>•</span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Net: ₹{netPay.toLocaleString('en-IN')}</span>
+        </div>
+      }
+      footerRight={
+        <>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="h-10 px-3.5 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print / Save PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={isExportingSlip}
+            className="h-10 px-4 rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+          >
+            {downloadSuccess ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+            <span>{downloadSuccess ? 'Downloaded!' : isExportingSlip ? 'Generating...' : 'Download Statement'}</span>
+          </button>
+        </>
+      }
     >
       <div className="space-y-4">
-        {/* Action Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-            <span className="font-semibold text-slate-800 dark:text-slate-100">{empName}</span>
-            <span>•</span>
-            <span className="font-mono bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 font-bold">
-              {empCode}
-            </span>
-            <span>•</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Net Disbursed: ₹{netPay.toLocaleString('en-IN')}</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handlePrint}
-              icon={<Printer className="w-3.5 h-3.5" />}
-              className="text-xs font-semibold"
-            >
-              Print / Save PDF
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={handleDownload}
-              disabled={isExportingSlip}
-              icon={downloadSuccess ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
-              className="text-xs font-semibold"
-            >
-              {downloadSuccess ? 'Downloaded!' : isExportingSlip ? 'Generating...' : 'Download Statement'}
-            </Button>
-          </div>
-        </div>
-
         {/* Paper Document Preview Container */}
         <div className="bg-slate-200/60 dark:bg-slate-950 p-2 sm:p-6 rounded-2xl overflow-x-auto flex justify-center">
           <div
@@ -661,6 +661,6 @@ export const PayslipModal: React.FC = () => {
           </div>
         </div>
       </div>
-    </Modal>
+    </MasterModal>
   );
 };

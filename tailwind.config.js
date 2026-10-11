@@ -13,6 +13,16 @@ export default {
         card: "var(--color-card, #FFFFFF)",
         cardDark: "#161719",
         border: "var(--color-border, #E8EAEF)",
+        input: "var(--input-border, #D1CFCA)",
+        ring: "var(--accent, #18191E)",
+        primary: {
+          DEFAULT: "var(--primary, #18191E)",
+          foreground: "var(--primary-fg, #FFFFFF)",
+        },
+        popover: {
+          DEFAULT: "#FFFFFF",
+          foreground: "#18191E",
+        },
         primaryText: "var(--color-text-primary, #111318)",
         secondaryText: "var(--color-text-secondary, #7A8293)",
         darkPill: "#111214",

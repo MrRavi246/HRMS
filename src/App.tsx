@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { HRMSProvider, useHRMS } from './context/HRMSContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { Sidebar } from './components/layout/Sidebar';
@@ -26,6 +27,19 @@ const MainContent: React.FC = () => {
   const { isAuthenticated, toastMessage } = useHRMS();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Automatically scroll main viewport to top when route changes (e.g. employee-detail)
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [location.pathname]);
 
   // If user is not authenticated, show modern LoginPage
   if (!isAuthenticated) {
@@ -61,7 +75,7 @@ const MainContent: React.FC = () => {
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         />
         {/* Main Content - Independent Scrollable Area */}
-        <main className="p-4 sm:p-6 lg:p-8 flex-1 w-full mx-auto overflow-y-auto animate-in fade-in duration-200">
+        <main ref={mainRef} className="p-4 sm:p-6 lg:p-8 flex-1 w-full mx-auto overflow-y-auto animate-in fade-in duration-200">
           <AppRouter />
         </main>
       </div>

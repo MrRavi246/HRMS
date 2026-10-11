@@ -1,6 +1,7 @@
 import React from 'react';
-import { X, CreditCard } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
+import { MasterModal } from '../common/MasterModal';
 import { IdCardStudio } from '../idcard/IdCardStudio';
 
 export const EmployeeIdCardModal: React.FC = () => {
@@ -17,40 +18,30 @@ export const EmployeeIdCardModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div
-        className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-[#111214] text-[#A3E635] flex items-center justify-center shadow-xs">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-black text-[#111318]">
-                Employee ID Card (9:16 Aspect Ratio)
-              </h3>
-              <p className="text-xs text-slate-500">
-                Official Credential for {employee.name} • EMP-{employee.employee_code}
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={handleClose}
-            className="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+    <MasterModal
+      isOpen={!!employee}
+      onClose={handleClose}
+      width="xl"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
+          <CreditCard className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
         </div>
-
-        {/* Modal Body: ID Card Studio */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-          <IdCardStudio employee={employee} onClose={handleClose} isModal />
-        </div>
+      }
+      title="Employee ID Card Studio"
+      description={`Official Credential for ${employee.name} • EMP-${employee.employee_code || employee.id}`}
+      footerRight={
+        <button
+          type="button"
+          onClick={handleClose}
+          className="h-10 px-5 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+        >
+          Close
+        </button>
+      }
+    >
+      <div className="p-1 sm:p-2">
+        <IdCardStudio employee={employee} onClose={handleClose} isModal />
       </div>
-    </div>
+    </MasterModal>
   );
 };

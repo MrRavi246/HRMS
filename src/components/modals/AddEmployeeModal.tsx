@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { adminService } from '../../services/api';
 import {
-  X,
   UserPlus,
   FileSpreadsheet,
   Download,
@@ -10,19 +9,20 @@ import {
   CheckCircle2,
   AlertCircle,
   Users,
-  Building,
-  Mail,
-  Lock,
-  Phone,
-  Briefcase,
-  MapPin,
-  Sparkles,
-  ArrowRight,
-  Shield,
-  FileText,
-  Trash2,
   Smartphone,
+  Trash2,
 } from 'lucide-react';
+import { MasterModal } from '../common/MasterModal';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 
 interface ParsedEmployeeRow {
   employee_code?: string;
@@ -232,7 +232,7 @@ export const AddEmployeeModal: React.FC = () => {
       setLoading(true);
       const res = await adminService.createBulkUsers(validRows);
       if (res && res.success) {
-        showToast(`Successfully bulk imported ${res.data?.createdCount || validRows.length} employees to MySQL`);
+        showToast(`Successfully bulk imported ${res.data?.createdCount || validRows.length} employees`);
       } else {
         showToast(`Successfully bulk imported ${validRows.length} employees`);
       }
@@ -248,421 +248,393 @@ export const AddEmployeeModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[var(--surface-1)] rounded-[32px] border border-slate-200/90 dark:border-[var(--color-border)] shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="p-6 sm:p-7 border-b border-slate-100 dark:border-white/10 flex items-center justify-between bg-slate-50/70 dark:bg-[var(--surface-2)]">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#111214] dark:bg-emerald-500/20 text-[#A3E635] dark:text-emerald-400 flex items-center justify-center font-black shadow-sm">
-              <UserPlus className="w-6 h-6 stroke-[2.5]" />
-            </div>
-            <div>
-              <h2 className="text-xl font-black text-[#111318] dark:text-white tracking-tight font-sans">
-                Add Workforce Employee
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Provision enterprise access via single form or batch Excel/CSV file upload
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleClose}
-            className="w-8 h-8 rounded-full bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-300 hover:text-[#111318] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/20 flex items-center justify-center transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+    <MasterModal
+      isOpen={modalState.addEmployee}
+      onClose={handleClose}
+      width="lg"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-800/80 flex items-center justify-center text-zinc-700 dark:text-zinc-200">
+          <UserPlus className="w-5 h-5 stroke-[1.8]" />
         </div>
-
-        {/* Tab Selection Bar */}
-        <div className="px-7 pt-4 border-b border-slate-100 dark:border-white/10 flex items-center gap-4 bg-white dark:bg-[var(--surface-1)]">
+      }
+      title="Add employee"
+      description="Provision workforce access via single form or batch CSV upload."
+      subNavigation={
+        <div className="px-6 flex items-center gap-6">
           <button
             type="button"
             onClick={() => setActiveTab('ui_form')}
-            className={`pb-3 text-xs font-extrabold flex items-center gap-2 border-b-2 transition-all ${
+            className={`py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
               activeTab === 'ui_form'
-                ? 'border-[#111214] text-[#111214] dark:border-emerald-400 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'border-[#12141A] text-[#12141A] dark:border-white dark:text-white'
+                : 'border-transparent text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Single Employee (UI Form Menu)</span>
+            <span>Single employee</span>
           </button>
-
           <button
             type="button"
             onClick={() => setActiveTab('bulk_excel')}
-            className={`pb-3 text-xs font-extrabold flex items-center gap-2 border-b-2 transition-all ${
+            className={`py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-all ${
               activeTab === 'bulk_excel'
-                ? 'border-[#111214] text-[#111214] dark:border-emerald-400 dark:text-emerald-400'
-                : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'border-[#12141A] text-[#12141A] dark:border-white dark:text-white'
+                : 'border-transparent text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300'
             }`}
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#65A30D] dark:text-emerald-400" />
-            <span>Bulk Admin Import (Excel / CSV)</span>
-            <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] dark:bg-emerald-950/40 dark:text-emerald-400">
-              FAST BATCH
-            </span>
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Batch import (CSV)</span>
           </button>
         </div>
+      }
+      footerLeft={
+        activeTab === 'bulk_excel' && (
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white flex items-center gap-1.5 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download CSV template</span>
+          </button>
+        )
+      }
+      footerRight={
+        activeTab === 'ui_form' ? (
+          <>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-800 text-[#12141A] dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSingleSubmit}
+              disabled={loading}
+              className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#12141A] hover:bg-zinc-800 text-white transition-colors disabled:opacity-50"
+            >
+              {loading ? 'Provisioning...' : 'Provision employee'}
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-800 text-[#12141A] dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleCommitBulk}
+              disabled={loading || parsedRows.filter((r) => r.valid).length === 0}
+              className="h-10 px-5 text-xs font-semibold rounded-[8px] bg-[#12141A] hover:bg-zinc-800 text-white transition-colors disabled:opacity-50"
+            >
+              {loading
+                ? 'Importing...'
+                : `Import ${parsedRows.filter((r) => r.valid).length} employees`}
+            </button>
+          </>
+        )
+      }
+    >
+      {activeTab === 'ui_form' ? (
+        <form onSubmit={handleSingleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Full name <span className="text-red-500">*</span>
+              </label>
+              <Input
+                type="text"
+                required
+                placeholder="e.g. Vikram Sengupta"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium"
+              />
+            </div>
 
-        {/* Modal Body */}
-        <div className="p-6 sm:p-7 overflow-y-auto flex-1 space-y-6">
-          {activeTab === 'ui_form' ? (
-            /* ======================================================== */
-            /* TAB 1: UI-BASED EMPLOYEE FORM                           */
-            /* ======================================================== */
-            <form onSubmit={handleSingleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Full Name <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Vikram Sengupta"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-medium text-[#111318] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
-                  />
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Work email address <span className="text-red-500">*</span>
+              </label>
+              <Input
+                type="email"
+                required
+                placeholder="employee.name@cmkindia.com"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Access role (RBAC) <span className="text-red-500">*</span>
+              </label>
+              <Select
+                value={formData.role_name}
+                onValueChange={(val) => setFormData({ ...formData, role_name: val })}
+              >
+                <SelectTrigger className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900">
+                  <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800">
+                  <SelectItem value="employee">Employee (ESS Only)</SelectItem>
+                  <SelectItem value="department_manager">Department Manager</SelectItem>
+                  <SelectItem value="hr_manager">HR Operations Manager</SelectItem>
+                  <SelectItem value="super_admin">Super Administrator</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Department
+              </label>
+              <Select
+                value={formData.department}
+                onValueChange={(val) => setFormData({ ...formData, department: val })}
+              >
+                <SelectTrigger className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900">
+                  <SelectValue placeholder="Select department" />
+                </SelectTrigger>
+                <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800">
+                  <SelectItem value="PRODUCTION">PRODUCTION</SelectItem>
+                  <SelectItem value="SALES_MARKETING">SALES_MARKETING</SelectItem>
+                  <SelectItem value="DISPATCH">DISPATCH</SelectItem>
+                  <SelectItem value="ACCOUNT">ACCOUNT</SelectItem>
+                  <SelectItem value="MANAGEMENT">MANAGEMENT</SelectItem>
+                  <SelectItem value="QC_QA">QC_QA</SelectItem>
+                  <SelectItem value="HR _ADMIN">HR _ADMIN</SelectItem>
+                  <SelectItem value="PURCHASE">PURCHASE</SelectItem>
+                  <SelectItem value="STORE">STORE</SelectItem>
+                  <SelectItem value="NPD">NPD</SelectItem>
+                  <SelectItem value="IT">IT</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Designation / Title
+              </label>
+              <Input
+                type="text"
+                placeholder="e.g. Senior Executive"
+                value={formData.designation}
+                onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Office branch / Location
+              </label>
+              <Select
+                value={formData.branch}
+                onValueChange={(val) => setFormData({ ...formData, branch: val })}
+              >
+                <SelectTrigger className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium bg-white dark:bg-zinc-900">
+                  <SelectValue placeholder="Select location" />
+                </SelectTrigger>
+                <SelectContent className="rounded-[8px] border-[#E3E3DF] dark:border-zinc-800">
+                  <SelectItem value="Head Office">Head Office</SelectItem>
+                  <SelectItem value="Bangaluru">Bangaluru</SelectItem>
+                  <SelectItem value="Indore">Indore</SelectItem>
+                  <SelectItem value="Pune">Pune</SelectItem>
+                  <SelectItem value="Jaipur">Jaipur</SelectItem>
+                  <SelectItem value="Faridabad">Faridabad</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Phone number
+              </label>
+              <Input
+                type="tel"
+                placeholder="+91 98765 43210"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Reporting manager
+              </label>
+              <Input
+                type="text"
+                placeholder="e.g. Ghanshyambhai Chovatiya"
+                value={formData.reporting_manager}
+                onChange={(e) => setFormData({ ...formData, reporting_manager: e.target.value })}
+                className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-medium"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                Temporary initial password
+              </label>
+              <Input
+                type="text"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="h-10 rounded-[8px] border-[#E3E3DF] dark:border-zinc-800 text-xs font-mono"
+              />
+              <p className="text-[11px] text-zinc-500 mt-1">
+                Employee will be prompted to reset their password upon initial sign-in.
+              </p>
+            </div>
+
+            {/* Mobile App Punch Authorization Switch */}
+            <div
+              onClick={() => setFormData({ ...formData, allowMobilePunch: !formData.allowMobilePunch })}
+              className={cn(
+                "sm:col-span-2 p-3.5 rounded-[8px] border transition-all cursor-pointer flex items-center justify-between gap-4 select-none",
+                formData.allowMobilePunch
+                  ? "border-[#18191E] dark:border-zinc-700 bg-white dark:bg-zinc-900/60 shadow-xs"
+                  : "border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-900/40 hover:border-zinc-400 dark:hover:border-zinc-700"
+              )}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={cn(
+                    "w-9 h-9 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors",
+                    formData.allowMobilePunch
+                      ? "border-[#18191E] dark:border-white bg-[#18191E] text-white dark:bg-white dark:text-zinc-900"
+                      : "border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+                  )}
+                >
+                  <Smartphone className="w-4 h-4 stroke-[1.8]" />
                 </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Work Email Address <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="employee.name@cmkindia.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-medium text-[#111318] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Access Role (RBAC) <span className="text-rose-500">*</span>
-                  </label>
-                  <select
-                    value={formData.role_name}
-                    onChange={(e) => setFormData({ ...formData, role_name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-bold text-[#111318] dark:text-slate-100 outline-none transition-all"
-                  >
-                    <option value="employee" className="dark:bg-[#1C1C1E] dark:text-white">Employee (ESS Only)</option>
-                    <option value="department_manager" className="dark:bg-[#1C1C1E] dark:text-white">Department Manager</option>
-                    <option value="hr_manager" className="dark:bg-[#1C1C1E] dark:text-white">HR Operations Manager</option>
-                    <option value="super_admin" className="dark:bg-[#1C1C1E] dark:text-white">Super Administrator</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Department
-                  </label>
-                  <select
-                    value={formData.department}
-                    onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-bold text-[#111318] dark:text-slate-100 outline-none transition-all"
-                  >
-                    <option value="PRODUCTION" className="dark:bg-[#1C1C1E] dark:text-white">PRODUCTION</option>
-                    <option value="SALES_MARKETING" className="dark:bg-[#1C1C1E] dark:text-white">SALES_MARKETING</option>
-                    <option value="DISPATCH" className="dark:bg-[#1C1C1E] dark:text-white">DISPATCH</option>
-                    <option value="ACCOUNT" className="dark:bg-[#1C1C1E] dark:text-white">ACCOUNT</option>
-                    <option value="MANAGEMENT" className="dark:bg-[#1C1C1E] dark:text-white">MANAGEMENT</option>
-                    <option value="QC_QA" className="dark:bg-[#1C1C1E] dark:text-white">QC_QA</option>
-                    <option value="HR _ADMIN" className="dark:bg-[#1C1C1E] dark:text-white">HR _ADMIN</option>
-                    <option value="PURCHASE" className="dark:bg-[#1C1C1E] dark:text-white">PURCHASE</option>
-                    <option value="STORE" className="dark:bg-[#1C1C1E] dark:text-white">STORE</option>
-                    <option value="NPD" className="dark:bg-[#1C1C1E] dark:text-white">NPD</option>
-                    <option value="IT" className="dark:bg-[#1C1C1E] dark:text-white">IT</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Designation / Title
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Senior Executive"
-                    value={formData.designation}
-                    onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-medium text-[#111318] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Office Branch / Location
-                  </label>
-                  <select
-                    value={formData.branch}
-                    onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-bold text-[#111318] dark:text-slate-100 outline-none transition-all"
-                  >
-                    <option value="Head Office" className="dark:bg-[#1C1C1E] dark:text-white">Head Office</option>
-                    <option value="Bangaluru" className="dark:bg-[#1C1C1E] dark:text-white">Bangaluru</option>
-                    <option value="Indore" className="dark:bg-[#1C1C1E] dark:text-white">Indore</option>
-                    <option value="Pune" className="dark:bg-[#1C1C1E] dark:text-white">Pune</option>
-                    <option value="Jaipur" className="dark:bg-[#1C1C1E] dark:text-white">Jaipur</option>
-                    <option value="Faridabad" className="dark:bg-[#1C1C1E] dark:text-white">Faridabad</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="+91 98765 43210"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-medium text-[#111318] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all tabular-nums"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Reporting Manager
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Ghanshyambhai Chovatiya"
-                    value={formData.reporting_manager}
-                    onChange={(e) => setFormData({ ...formData, reporting_manager: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-medium text-[#111318] dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                    Temporary Initial Password
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] focus:border-[#111214] dark:focus:border-slate-500 focus:bg-white dark:focus:bg-[var(--surface-2)] text-xs font-mono font-bold text-[#111318] dark:text-slate-100 outline-none transition-all"
-                  />
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-                    Employee will be prompted to reset password upon their initial sign-in.
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#12141A] dark:text-white flex items-center gap-2">
+                    <span>Authorize mobile punch access</span>
+                    {formData.allowMobilePunch && (
+                      <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-900/50">
+                        Authorized
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-zinc-500 leading-normal">
+                    Permits employee to clock in and out using mobile punch.
                   </p>
                 </div>
-
-                {/* TopCrane Mobile App Punch Authorization Toggle */}
-                <div className={`sm:col-span-2 p-4 rounded-2xl border transition-all ${
-                  formData.allowMobilePunch
-                    ? 'bg-[#F4F9EB] dark:bg-[var(--surface-2)] border-[#D5EFA0] dark:border-[var(--color-border)]'
-                    : 'bg-slate-50 dark:bg-[var(--surface-2)] border-slate-200 dark:border-[var(--color-border)]'
-                } flex items-center justify-between gap-4`}>
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                      formData.allowMobilePunch ? 'bg-[#111214] dark:bg-emerald-500/20 text-[#A3E635] dark:text-emerald-400' : 'bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400'
-                    }`}>
-                      <Smartphone className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-[#111318] dark:text-white">
-                          Authorize TopCrane Mobile Punch
-                        </span>
-                        <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider ${
-                          formData.allowMobilePunch
-                            ? 'bg-[#ECFCCB] text-[#3F6212] dark:bg-emerald-950/40 dark:text-emerald-400'
-                            : 'bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-300'
-                        }`}>
-                          {formData.allowMobilePunch ? 'Enabled' : 'Disabled'}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate sm:whitespace-normal">
-                        Permit employee to clock in and out using the TopCrane mobile app. When turned off, mobile punches are locked.
-                      </p>
-                    </div>
-                  </div>
-
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input
-                      type="checkbox"
-                      checked={formData.allowMobilePunch}
-                      onChange={(e) => setFormData({ ...formData, allowMobilePunch: e.target.checked })}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-slate-300 dark:bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#111214] dark:peer-checked:bg-emerald-500"></div>
-                  </label>
-                </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="px-5 py-2.5 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="px-6 py-2.5 rounded-full bg-[#111214] hover:bg-slate-800 text-white dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 text-xs font-black flex items-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50"
-                >
-                  <span>{loading ? 'Provisioning...' : 'Provision Employee Account'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#A3E635] dark:text-slate-950" />
-                </button>
-              </div>
-            </form>
-          ) : (
-            /* ======================================================== */
-            /* TAB 2: BULK IMPORT WITH EXCEL / CSV                     */
-            /* ======================================================== */
-            <div className="space-y-5">
-              {/* Pre-written Template Download Banner */}
-              <div className="p-4 rounded-2xl bg-[#F4F9EB] dark:bg-[var(--surface-2)] border border-[#D5EFA0] dark:border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#A3E635] text-[#111214] flex items-center justify-center shrink-0">
-                    <FileSpreadsheet className="w-5 h-5 stroke-[2.5]" />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-black text-[#111318] dark:text-white">Pre-written Excel / CSV Format Template</h4>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">
-                      Download our verified template with headers and 5 sample rows ready for filling.
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadTemplate}
-                  className="px-4 py-2 rounded-full bg-[#111214] hover:bg-slate-800 text-white dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 text-xs font-black flex items-center justify-center gap-1.5 shrink-0 shadow-sm transition-all"
-                >
-                  <Download className="w-3.5 h-3.5 text-[#A3E635] dark:text-slate-950" />
-                  <span>Download Format File (.CSV)</span>
-                </button>
-              </div>
-
-              {/* Drag and Drop Zone */}
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOver(true);
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                className={`p-7 rounded-[26px] border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
-                  dragOver
-                    ? 'border-[#A3E635] dark:border-emerald-500 bg-[#F4F9EB] dark:bg-[var(--surface-2)]'
-                    : 'border-slate-200 dark:border-[var(--color-border)] bg-slate-50/70 dark:bg-[var(--surface-2)]/50 hover:bg-slate-100/60 dark:hover:bg-[var(--surface-2)]'
-                }`}
-              >
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  accept=".csv, .xlsx, .xls"
-                  className="hidden"
+              <div onClick={(e) => e.stopPropagation()}>
+                <Switch
+                  checked={formData.allowMobilePunch}
+                  onCheckedChange={(checked) => setFormData({ ...formData, allowMobilePunch: checked })}
+                  aria-label="Authorize mobile punch access"
                 />
-                <div className="w-12 h-12 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] shadow-sm flex items-center justify-center text-[#111214] dark:text-white mb-2.5">
-                  <UploadCloud className="w-6 h-6 stroke-[2]" />
-                </div>
-                <h5 className="text-xs font-black text-[#111318] dark:text-white">
-                  {fileName ? fileName : 'Drag & drop Excel or CSV file here, or click to browse'}
-                </h5>
-                <p className="text-[10px] text-slate-400 dark:text-slate-400 font-medium mt-0.5">
-                  Supports .csv and standard exported worksheets
-                </p>
+              </div>
+            </div>
+          </div>
+        </form>
+      ) : (
+        <div className="space-y-4">
+          {/* Drag & Drop Zone */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+            onClick={() => fileInputRef.current?.click()}
+            className={`p-8 rounded-[8px] border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer transition-colors ${
+              dragOver
+                ? 'border-zinc-900 dark:border-white bg-zinc-50 dark:bg-zinc-800/40'
+                : 'border-[#E3E3DF] dark:border-zinc-800 bg-[#FAFAF8] dark:bg-zinc-900/30 hover:border-zinc-400'
+            }`}
+          >
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileUpload}
+              accept=".csv, .xlsx, .xls"
+              className="hidden"
+            />
+            <div className="w-10 h-10 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-800 shadow-xs flex items-center justify-center text-zinc-700 dark:text-zinc-300 mb-2">
+              <UploadCloud className="w-5 h-5 stroke-[1.8]" />
+            </div>
+            <div className="text-xs font-semibold text-[#12141A] dark:text-white">
+              {fileName ? fileName : 'Drag and drop CSV file here, or click to browse'}
+            </div>
+            <p className="text-[11px] text-zinc-500 mt-0.5">
+              Supports .csv files with standard header columns
+            </p>
+          </div>
+
+          {/* Parsed Preview Table */}
+          {parsedRows.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#12141A] dark:text-white">
+                  Detected {parsedRows.length} records ({parsedRows.filter((r) => r.valid).length} valid)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setParsedRows([]);
+                    setFileName(null);
+                  }}
+                  className="text-red-600 hover:underline flex items-center gap-1 text-[11px] font-medium"
+                >
+                  <Trash2 className="w-3 h-3" /> Clear upload
+                </button>
               </div>
 
-              {/* Live Parsed Preview Table */}
-              {parsedRows.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-extrabold text-[#111318] dark:text-white">
-                      Detected {parsedRows.length} Records ({parsedRows.filter((r) => r.valid).length} Valid)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setParsedRows([]);
-                        setFileName(null);
-                      }}
-                      className="text-rose-600 hover:underline flex items-center gap-1 text-[11px] font-bold"
-                    >
-                      <Trash2 className="w-3 h-3" /> Clear Upload
-                    </button>
-                  </div>
-
-                  <div className="border border-slate-200 dark:border-[var(--color-border)] rounded-2xl overflow-hidden max-h-56 overflow-y-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-100 dark:bg-[var(--surface-2)] text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 sticky top-0">
-                        <tr>
-                          <th className="p-2.5">Status</th>
-                          <th className="p-2.5">Code</th>
-                          <th className="p-2.5">Name</th>
-                          <th className="p-2.5">Email</th>
-                          <th className="p-2.5">Role</th>
-                          <th className="p-2.5">Department</th>
-                          <th className="p-2.5">Designation</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-white/10">
-                        {parsedRows.map((row, idx) => (
-                          <tr key={idx} className={row.valid ? 'hover:bg-slate-50 dark:hover:bg-white/[0.04]' : 'bg-rose-50/50 dark:bg-rose-950/20'}>
-                            <td className="p-2.5">
-                              {row.valid ? (
-                                <span className="inline-flex items-center gap-1 text-[9px] font-black text-emerald-700 bg-emerald-100/70 dark:bg-emerald-950/50 dark:text-emerald-400 px-1.5 py-0.5 rounded">
-                                  <CheckCircle2 className="w-2.5 h-2.5" /> Ready
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-[9px] font-black text-rose-700 bg-rose-100/70 dark:bg-rose-950/50 dark:text-rose-400 px-1.5 py-0.5 rounded">
-                                  <AlertCircle className="w-2.5 h-2.5" /> Error
-                                </span>
-                              )}
-                            </td>
-                            <td className="p-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">{row.employee_code}</td>
-                            <td className="p-2.5 font-bold text-[#111318] dark:text-white">{row.name}</td>
-                            <td className="p-2.5 text-slate-600 dark:text-slate-300 font-mono text-[11px]">{row.email}</td>
-                            <td className="p-2.5">
-                              <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200">
-                                {row.role_name}
-                              </span>
-                            </td>
-                            <td className="p-2.5 text-slate-600 dark:text-slate-300">{row.department}</td>
-                            <td className="p-2.5 text-slate-600 dark:text-slate-300">{row.designation}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Bulk Action Trigger */}
-                  <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                      All accounts will receive standard General Shift and company onboarding.
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleCommitBulk}
-                      disabled={loading || parsedRows.filter((r) => r.valid).length === 0}
-                      className="px-6 py-2.5 rounded-full bg-[#111214] hover:bg-slate-800 text-white dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 text-xs font-black flex items-center gap-2 shadow-md transition-all active:scale-95 disabled:opacity-50"
-                    >
-                      <span>
-                        {loading
-                          ? 'Importing Batch...'
-                          : `Import ${parsedRows.filter((r) => r.valid).length} Employees`}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#A3E635] dark:text-slate-950" />
-                    </button>
-                  </div>
-                </div>
-              )}
+              <div className="border border-[#E3E3DF] dark:border-zinc-800 rounded-[8px] overflow-hidden max-h-56 overflow-y-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#FAFAF8] dark:bg-zinc-800/60 text-[10px] font-semibold uppercase text-zinc-500 border-b border-[#E3E3DF] dark:border-zinc-800 sticky top-0">
+                    <tr>
+                      <th className="p-2.5">Status</th>
+                      <th className="p-2.5">Code</th>
+                      <th className="p-2.5">Name</th>
+                      <th className="p-2.5">Email</th>
+                      <th className="p-2.5">Role</th>
+                      <th className="p-2.5">Department</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3E3DF] dark:divide-zinc-800">
+                    {parsedRows.map((row, idx) => (
+                      <tr key={idx} className={row.valid ? 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40' : 'bg-red-50/50 dark:bg-red-950/20'}>
+                        <td className="p-2.5">
+                          {row.valid ? (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                              <CheckCircle2 className="w-3 h-3" /> Ready
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-red-600 dark:text-red-400">
+                              <AlertCircle className="w-3 h-3" /> Error
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-2.5 font-mono text-[11px] text-zinc-500">{row.employee_code || '—'}</td>
+                        <td className="p-2.5 font-medium text-[#12141A] dark:text-white">{row.name}</td>
+                        <td className="p-2.5 text-zinc-500 font-mono text-[11px]">{row.email}</td>
+                        <td className="p-2.5 capitalize">{row.role_name}</td>
+                        <td className="p-2.5 text-zinc-500">{row.department}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
-      </div>
-    </div>
+      )}
+    </MasterModal>
   );
 };

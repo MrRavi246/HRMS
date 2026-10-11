@@ -1,0 +1,481 @@
+import { prisma } from '../config/prisma.js';
+import { AttendanceService } from './attendance.service.js';
+
+/**
+ * DashboardService
+ * -----------------
+ * Server-side aggregation for the role-based dashboards (Super Admin, HR,
+ * Department Manager, Employee). Everything the dashboards render as KPIs,
+ * donut charts, trend lines and funnels is computed here from live data so the
+ * frontend no longer has to rely on hardcoded placeholder numbers.
+ *
+ * All aggregates are scoped to the caller's company (multi-tenant) and, where
+ * relevant, to a department (manager) or a single employee (self view).
+ */
+export class DashboardService {
+  // ---------------------------------------------------------------------------
+  // Formatting helpers
+  // ---------------------------------------------------------------------------
+  static formatINR(amount: number): string {
+    return `₹${Math.round(amount || 0).toLocaleString('en-IN')}`;
+  }
+
+  /** Short Indian notation: crore / lakh / thousand (e.g. ₹1.84 crore). */
+  static formatINRShort(amount: number): string {
+    const value = Math.round(amount || 0);
+    if (value >= 1e7) return `₹${(value / 1e7).toFixed(2)} crore`;
+    if (value >= 1e5) return `₹${(value / 1e5).toFixed(2)} lakh`;
+    if (value >= 1e3) return `₹${(value / 1e3).toFixed(1)}k`;
+    return `₹${value.toLocaleString('en-IN')}`;
+  }
+
+  static monthStart(date = new Date()): Date {
+    return new Date(date.getFullYear(), date.getMonth(), 1);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Attendance trend (last N days) — powers the on-time % donut and trend charts
+  // ---------------------------------------------------------------------------
+  static async getAttendanceTrend(companyId: string, days = 7, employeeIds?: string[]) {
+    const today = AttendanceService.getISTDate();
+    const start = new Date(today);
+    start.setDate(start.getDate() - (days - 1));
+
+    const where: any = { companyId, date: { gte: start, lte: today } };
+    if (employeeIds && employeeIds.length > 0) where.employeeId = { in: employeeIds };
+
+    const records = await prisma.attendance.findMany({
+      where,
+      select: { date: true, status: true },
+    });
+
+    const buckets = new Map<string, { present: number; late: number; absent: number; onLeave: number; total: number }>();
+    for (let i = 0; i < days; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const key = d.toISOString().slice(0, 10);
+      buckets.set(key, { present: 0, late: 0, absent: 0, onLeave: 0, total: 0 });
+    }
+
+    for (const rec of records) {
+      const key = new Date(rec.date).toISOString().slice(0, 10);
+      const b = buckets.get(key);
+      if (!b) continue;
+      b.total++;
+      if (rec.status === 'present') b.present++;
+      else if (rec.status === 'late') b.late++;
+      else if (rec.status === 'on_leave') b.onLeave++;
+      else if (rec.status === 'weekly_off' || rec.status === 'holiday') {
+        /* scheduled off — do not count as attendance denominator noise */
+      } else b.absent++;
+    }
+
+    return Array.from(buckets.entries()).map(([date, b]) => {
+      const marked = b.present + b.late + b.absent;
+      const onTimePct = marked > 0 ? Math.round((b.present / marked) * 100) : 0;
+      return {
+        date,
+        label: new Date(date).toLocaleDateString('en-GB', { weekday: 'short' }),
+        present: b.present,
+        late: b.late,
+        absent: b.absent,
+        onLeave: b.onLeave,
+        onTimePct,
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Payroll run summary — latest disbursed run (powers "CTC disbursement")
+  // ---------------------------------------------------------------------------
+  static async getLatestPayrollRun(companyId: string) {
+    const latest = await prisma.payslip.findFirst({
+      where: { companyId },
+      orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
+      select: { month: true, year: true },
+    });
+
+    if (latest) {
+      const slips = await prisma.payslip.findMany({
+        where: { companyId, month: latest.month, year: latest.year },
+        select: { grossSalary: true, netSalary: true, status: true },
+      });
+      const totalGross = slips.reduce((s, p) => s + (p.grossSalary || 0), 0);
+      const totalNet = slips.reduce((s, p) => s + (p.netSalary || 0), 0);
+      const allPaid = slips.length > 0 && slips.every((p) => p.status === 'paid');
+      return {
+        month: latest.month,
+        year: latest.year,
+        period: `${String(latest.month).split(' ')[0].slice(0, 3)} run · ${latest.month}`,
+        headcount: slips.length,
+        totalGross,
+        totalNet,
+        totalGrossFormatted: this.formatINRShort(totalGross),
+        totalNetFormatted: this.formatINRShort(totalNet),
+        status: allPaid ? 'Disbursed on schedule' : 'Pending disbursement',
+        source: 'payslips' as const,
+      };
+    }
+
+    // Fallback: no payslips yet — project from salary structures (monthly gross)
+    const structures = await prisma.salaryStructure.findMany({
+      where: { companyId, employee: { status: 'active' } },
+      select: { grossSalary: true, ctc: true },
+    });
+    const projectedMonthly = structures.reduce((s, x) => s + (x.grossSalary || (x.ctc || 0) / 12), 0);
+    return {
+      month: null,
+      year: null,
+      period: 'Projected monthly',
+      headcount: structures.length,
+      totalGross: projectedMonthly,
+      totalNet: projectedMonthly,
+      totalGrossFormatted: this.formatINRShort(projectedMonthly),
+      totalNetFormatted: this.formatINRShort(projectedMonthly),
+      status: 'Projected from salary structures',
+      source: 'projected' as const,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Department breakdown with live member counts (powers donut + dept cards)
+  // ---------------------------------------------------------------------------
+  static async getDepartmentBreakdown(companyId: string) {
+    const [departments, grouped] = await Promise.all([
+      prisma.department.findMany({
+        where: { companyId },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, code: true, hodName: true, hodDesignation: true, status: true },
+      }),
+      prisma.employee.groupBy({
+        by: ['department'],
+        where: { companyId, status: 'active' },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const liveCount = new Map<string, number>();
+    for (const g of grouped) liveCount.set((g.department || '').toUpperCase(), g._count._all);
+
+    const total = grouped.reduce((s, g) => s + g._count._all, 0) || 1;
+
+    const list = departments.map((d) => {
+      const count = liveCount.get((d.name || '').toUpperCase()) ?? 0;
+      return {
+        id: d.id,
+        name: d.name,
+        code: d.code,
+        hod: d.hodName || 'Executive Lead',
+        hodDesignation: d.hodDesignation || 'Department Head',
+        membersCount: count,
+        pct: Math.round((count / total) * 100),
+        status: d.status,
+      };
+    });
+
+    // Include departments that exist on employees but not in the departments table
+    for (const g of grouped) {
+      const name = g.department || 'UNASSIGNED';
+      if (!departments.some((d) => (d.name || '').toUpperCase() === name.toUpperCase())) {
+        list.push({
+          id: `virtual-${name}`,
+          name,
+          code: name.slice(0, 5).toUpperCase(),
+          hod: 'Executive Lead',
+          hodDesignation: 'Department Head',
+          membersCount: g._count._all,
+          pct: Math.round((g._count._all / total) * 100),
+          status: 'active',
+        });
+      }
+    }
+
+    return { total, list: list.sort((a, b) => b.membersCount - a.membersCount) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Company-wide overview — Super Admin, HR Manager, Admin dashboards
+  // ---------------------------------------------------------------------------
+  static async getCompanyOverview(companyId: string) {
+    const monthStart = this.monthStart();
+
+    const [
+      workforce,
+      departmentBreakdown,
+      branches,
+      newJoinersThisMonth,
+      pendingLeaves,
+      payrollRun,
+      attendanceTrend,
+      jobOpenings,
+      candidatesByStage,
+      assetsByStatus,
+      expensesPending,
+      tasksByStatus,
+      pendingDar,
+      pendingRegularizations,
+      upcomingEvents,
+      recentAudit,
+      headcountByStatus,
+    ] = await Promise.all([
+      AttendanceService.getStats(companyId),
+      this.getDepartmentBreakdown(companyId),
+      prisma.branch.findMany({
+        where: { companyId },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, code: true, city: true, status: true, _count: { select: { employees: true } } },
+      }),
+      prisma.employee.findMany({
+        where: { companyId, status: 'active', joiningDate: { gte: monthStart } },
+        orderBy: { joiningDate: 'desc' },
+        select: { id: true, employeeCode: true, department: true, designation: true, branch: true, joiningDate: true, user: { select: { name: true, avatar: true } } },
+      }),
+      prisma.leaveRequest.count({ where: { companyId, status: { in: ['pending_manager', 'pending_hr'] } } }),
+      this.getLatestPayrollRun(companyId),
+      this.getAttendanceTrend(companyId, 7),
+      prisma.jobOpening.count({ where: { companyId, status: 'active' } }),
+      prisma.candidate.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+      prisma.asset.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+      prisma.expenseClaim.aggregate({ where: { companyId, status: 'pending' }, _count: { _all: true }, _sum: { amount: true } }),
+      prisma.task.groupBy({ by: ['status'], where: { companyId, isDeleted: false }, _count: { _all: true } }),
+      prisma.dailyActivityReport.count({ where: { companyId, status: { in: ['submitted', 'pending', 'late'] } } }),
+      prisma.attendance.count({ where: { companyId, regularizationStatus: 'pending' } }),
+      prisma.companyEvent.findMany({
+        where: { companyId, eventDate: { gte: AttendanceService.getISTDate() }, status: { in: ['upcoming', 'ongoing'] } },
+        orderBy: { eventDate: 'asc' },
+        take: 5,
+        select: { id: true, title: true, eventType: true, eventDate: true, venue: true },
+      }),
+      prisma.auditLog.findMany({
+        where: { companyId },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        select: { id: true, event: true, createdAt: true, user: { select: { name: true } } },
+      }),
+      prisma.employee.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+    ]);
+
+    const funnelOrder = ['recommended', 'shortlisted', 'in_interview', 'offered', 'rejected'];
+    const candidateCounts: Record<string, number> = {};
+    for (const c of candidatesByStage) candidateCounts[c.status] = c._count._all;
+    const recruitmentFunnel = funnelOrder.map((stage) => ({ stage, count: candidateCounts[stage] || 0 }));
+    const totalCandidates = candidatesByStage.reduce((s, c) => s + c._count._all, 0);
+
+    const assetCounts: Record<string, number> = {};
+    for (const a of assetsByStatus) assetCounts[a.status] = a._count._all;
+
+    const taskCounts: Record<string, number> = {};
+    for (const t of tasksByStatus) taskCounts[t.status] = t._count._all;
+
+    const statusCounts: Record<string, number> = {};
+    for (const s of headcountByStatus) statusCounts[s.status] = s._count._all;
+
+    return {
+      generatedAt: new Date().toISOString(),
+      scope: 'company',
+      workforce, // present/late/absent/onLeave/payroll (AttendanceService.getStats)
+      headcount: {
+        total: headcountByStatus.reduce((s, x) => s + x._count._all, 0),
+        active: statusCounts['active'] || 0,
+        onLeave: statusCounts['on_leave'] || 0,
+        probation: statusCounts['probation'] || 0,
+        byStatus: statusCounts,
+      },
+      departments: departmentBreakdown,
+      branches: {
+        count: branches.length,
+        online: branches.filter((b) => b.status === 'active').length,
+        list: branches.map((b) => ({ id: b.id, name: b.name, code: b.code, city: b.city, status: b.status, employeeCount: b._count.employees })),
+      },
+      newJoiners: {
+        thisMonth: newJoinersThisMonth.length,
+        list: newJoinersThisMonth.map((e) => ({
+          id: e.id,
+          employeeCode: e.employeeCode,
+          name: e.user?.name || 'New Joiner',
+          avatar: e.user?.avatar || null,
+          department: e.department,
+          designation: e.designation,
+          branch: e.branch,
+          joiningDate: e.joiningDate,
+        })),
+      },
+      leaves: { pending: pendingLeaves },
+      payroll: payrollRun,
+      attendanceTrend,
+      recruitment: {
+        openings: jobOpenings,
+        totalCandidates,
+        funnel: recruitmentFunnel,
+      },
+      assets: {
+        total: assetsByStatus.reduce((s, a) => s + a._count._all, 0),
+        inUse: assetCounts['in_use'] || 0,
+        available: assetCounts['available'] || 0,
+        underRepair: assetCounts['under_repair'] || 0,
+      },
+      expenses: {
+        pending: expensesPending._count._all,
+        pendingAmount: expensesPending._sum.amount || 0,
+        pendingAmountFormatted: this.formatINR(expensesPending._sum.amount || 0),
+      },
+      tasks: {
+        total: tasksByStatus.reduce((s, t) => s + t._count._all, 0),
+        todo: taskCounts['todo'] || 0,
+        inProgress: taskCounts['in_progress'] || 0,
+        underReview: taskCounts['under_review'] || 0,
+        completed: (taskCounts['completed'] || 0) + (taskCounts['closed'] || 0),
+      },
+      dar: { pendingReview: pendingDar },
+      attendanceOps: { pendingRegularizations },
+      events: {
+        upcoming: upcomingEvents.map((e) => ({ id: e.id, title: e.title, type: e.eventType, date: e.eventDate, venue: e.venue })),
+      },
+      audit: {
+        recent: recentAudit.map((a) => ({ id: a.id, event: a.event, at: a.createdAt, by: a.user?.name || 'System' })),
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Department-manager overview — scoped to the manager's department / reports
+  // ---------------------------------------------------------------------------
+  static async getManagerOverview(companyId: string, managerEmployeeId?: string, department?: string) {
+    const today = AttendanceService.getISTDate();
+
+    // Team = direct reports + same-department active employees
+    const team = await prisma.employee.findMany({
+      where: {
+        companyId,
+        status: 'active',
+        OR: [
+          managerEmployeeId ? { reportingManagerId: managerEmployeeId } : undefined,
+          department ? { department } : undefined,
+        ].filter(Boolean) as any[],
+      },
+      select: {
+        id: true,
+        employeeCode: true,
+        department: true,
+        designation: true,
+        user: { select: { name: true, avatar: true } },
+        attendances: { where: { date: today }, take: 1, select: { status: true, punchIn: true } },
+        salaryStructure: { select: { grossSalary: true } },
+      },
+    });
+
+    const teamIds = team.map((t) => t.id);
+
+    let present = 0, late = 0, onLeave = 0, absent = 0;
+    for (const m of team) {
+      const status = m.attendances[0]?.status || 'absent';
+      if (status === 'present') present++;
+      else if (status === 'late') late++;
+      else if (status === 'on_leave') onLeave++;
+      else if (status === 'weekly_off' || status === 'holiday') {/* off */}
+      else absent++;
+    }
+
+    const [pendingLeaves, pendingDar, pendingTasks, attendanceTrend, pendingExpenses] = await Promise.all([
+      teamIds.length
+        ? prisma.leaveRequest.count({ where: { companyId, employeeId: { in: teamIds }, status: 'pending_manager' } })
+        : 0,
+      teamIds.length
+        ? prisma.dailyActivityReport.count({ where: { companyId, employeeId: { in: teamIds }, status: { in: ['submitted', 'pending', 'late'] } } })
+        : 0,
+      teamIds.length
+        ? prisma.task.count({ where: { companyId, assignedToId: { in: teamIds }, isDeleted: false, status: { notIn: ['completed', 'closed'] } } })
+        : 0,
+      this.getAttendanceTrend(companyId, 7, teamIds),
+      teamIds.length
+        ? prisma.expenseClaim.aggregate({ where: { companyId, employeeId: { in: teamIds }, status: 'pending' }, _count: { _all: true }, _sum: { amount: true } })
+        : { _count: { _all: 0 }, _sum: { amount: 0 } },
+    ]);
+
+    return {
+      generatedAt: new Date().toISOString(),
+      scope: 'team',
+      department: department || null,
+      team: {
+        size: team.length,
+        present,
+        late,
+        onLeave,
+        absent,
+        members: team.map((m) => ({
+          id: m.id,
+          employeeCode: m.employeeCode,
+          name: m.user?.name || 'Member',
+          avatar: m.user?.avatar || null,
+          designation: m.designation,
+          department: m.department,
+          status: m.attendances[0]?.status || 'absent',
+          punchIn: m.attendances[0]?.punchIn || null,
+        })),
+      },
+      approvals: {
+        pendingLeaves,
+        pendingDar,
+        pendingExpenses: pendingExpenses._count._all,
+        pendingExpensesAmount: pendingExpenses._sum.amount || 0,
+      },
+      tasks: { pending: pendingTasks },
+      attendanceTrend,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Employee self overview
+  // ---------------------------------------------------------------------------
+  static async getEmployeeOverview(companyId: string, employeeId: string) {
+    const [myStats, leaveBalances, pendingLeaves, latestPayslip, myTasks, myAttendanceTrend, myExpenses, myAssets] =
+      await Promise.all([
+        AttendanceService.getMyStats(companyId, employeeId).catch(() => null),
+        prisma.leaveBalance.findMany({
+          where: { companyId, employeeId },
+          select: { type: true, name: true, allocated: true, used: true, remaining: true, pending: true },
+        }),
+        prisma.leaveRequest.count({ where: { companyId, employeeId, status: { in: ['pending_manager', 'pending_hr'] } } }),
+        prisma.payslip.findFirst({
+          where: { companyId, employeeId },
+          orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
+          select: { month: true, year: true, netSalary: true, grossSalary: true, status: true },
+        }),
+        prisma.task.groupBy({ by: ['status'], where: { companyId, assignedToId: employeeId, isDeleted: false }, _count: { _all: true } }),
+        this.getAttendanceTrend(companyId, 7, [employeeId]),
+        prisma.expenseClaim.aggregate({ where: { companyId, employeeId }, _count: { _all: true }, _sum: { amount: true } }),
+        prisma.asset.count({ where: { companyId, employeeId } }),
+      ]);
+
+    const taskCounts: Record<string, number> = {};
+    for (const t of myTasks) taskCounts[t.status] = t._count._all;
+
+    return {
+      generatedAt: new Date().toISOString(),
+      scope: 'self',
+      attendance: myStats,
+      leaveBalances,
+      leaves: { pending: pendingLeaves },
+      payslip: latestPayslip
+        ? {
+            month: latestPayslip.month,
+            year: latestPayslip.year,
+            netSalary: latestPayslip.netSalary,
+            netSalaryFormatted: this.formatINR(latestPayslip.netSalary),
+            grossSalary: latestPayslip.grossSalary,
+            status: latestPayslip.status,
+          }
+        : null,
+      tasks: {
+        total: myTasks.reduce((s, t) => s + t._count._all, 0),
+        todo: taskCounts['todo'] || 0,
+        inProgress: taskCounts['in_progress'] || 0,
+        underReview: taskCounts['under_review'] || 0,
+        completed: (taskCounts['completed'] || 0) + (taskCounts['closed'] || 0),
+      },
+      attendanceTrend: myAttendanceTrend,
+      expenses: { total: myExpenses._count._all, totalAmount: myExpenses._sum.amount || 0 },
+      assets: { assigned: myAssets },
+    };
+  }
+}

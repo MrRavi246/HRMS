@@ -1,0 +1,354 @@
+/**
+ * DashboardService
+ * -----------------
+ * Server-side aggregation for the role-based dashboards (Super Admin, HR,
+ * Department Manager, Employee). Everything the dashboards render as KPIs,
+ * donut charts, trend lines and funnels is computed here from live data so the
+ * frontend no longer has to rely on hardcoded placeholder numbers.
+ *
+ * All aggregates are scoped to the caller's company (multi-tenant) and, where
+ * relevant, to a department (manager) or a single employee (self view).
+ */
+export declare class DashboardService {
+    static formatINR(amount: number): string;
+    /** Short Indian notation: crore / lakh / thousand (e.g. ₹1.84 crore). */
+    static formatINRShort(amount: number): string;
+    static monthStart(date?: Date): Date;
+    static getAttendanceTrend(companyId: string, days?: number, employeeIds?: string[]): Promise<{
+        date: string;
+        label: string;
+        present: number;
+        late: number;
+        absent: number;
+        onLeave: number;
+        onTimePct: number;
+    }[]>;
+    static getLatestPayrollRun(companyId: string): Promise<{
+        month: string;
+        year: number;
+        period: string;
+        headcount: number;
+        totalGross: number;
+        totalNet: number;
+        totalGrossFormatted: string;
+        totalNetFormatted: string;
+        status: string;
+        source: "payslips";
+    } | {
+        month: null;
+        year: null;
+        period: string;
+        headcount: number;
+        totalGross: number;
+        totalNet: number;
+        totalGrossFormatted: string;
+        totalNetFormatted: string;
+        status: string;
+        source: "projected";
+    }>;
+    static getDepartmentBreakdown(companyId: string): Promise<{
+        total: number;
+        list: {
+            id: string;
+            name: string;
+            code: string;
+            hod: string;
+            hodDesignation: string;
+            membersCount: number;
+            pct: number;
+            status: string;
+        }[];
+    }>;
+    static getCompanyOverview(companyId: string): Promise<{
+        generatedAt: string;
+        scope: string;
+        workforce: {
+            totalEmployees: number;
+            presentCount: number;
+            lateCount: number;
+            halfDayCount: number;
+            absentCount: number;
+            onLeaveCount: number;
+            workingEmployeesCount: number;
+            dailyWorkingPayroll: number;
+            dailyWorkingPayrollFormatted: string;
+            totalDailyPayrollBudget: number;
+            totalDailyPayrollBudgetFormatted: string;
+            pendingRegularizations: number;
+        };
+        headcount: {
+            total: number;
+            active: number;
+            onLeave: number;
+            probation: number;
+            byStatus: Record<string, number>;
+        };
+        departments: {
+            total: number;
+            list: {
+                id: string;
+                name: string;
+                code: string;
+                hod: string;
+                hodDesignation: string;
+                membersCount: number;
+                pct: number;
+                status: string;
+            }[];
+        };
+        branches: {
+            count: number;
+            online: number;
+            list: {
+                id: string;
+                name: string;
+                code: string;
+                city: string | null;
+                status: string;
+                employeeCount: number;
+            }[];
+        };
+        newJoiners: {
+            thisMonth: number;
+            list: {
+                id: string;
+                employeeCode: string;
+                name: string;
+                avatar: string | null;
+                department: string;
+                designation: string;
+                branch: string;
+                joiningDate: Date;
+            }[];
+        };
+        leaves: {
+            pending: number;
+        };
+        payroll: {
+            month: string;
+            year: number;
+            period: string;
+            headcount: number;
+            totalGross: number;
+            totalNet: number;
+            totalGrossFormatted: string;
+            totalNetFormatted: string;
+            status: string;
+            source: "payslips";
+        } | {
+            month: null;
+            year: null;
+            period: string;
+            headcount: number;
+            totalGross: number;
+            totalNet: number;
+            totalGrossFormatted: string;
+            totalNetFormatted: string;
+            status: string;
+            source: "projected";
+        };
+        attendanceTrend: {
+            date: string;
+            label: string;
+            present: number;
+            late: number;
+            absent: number;
+            onLeave: number;
+            onTimePct: number;
+        }[];
+        recruitment: {
+            openings: number;
+            totalCandidates: number;
+            funnel: {
+                stage: string;
+                count: number;
+            }[];
+        };
+        assets: {
+            total: number;
+            inUse: number;
+            available: number;
+            underRepair: number;
+        };
+        expenses: {
+            pending: number;
+            pendingAmount: number;
+            pendingAmountFormatted: string;
+        };
+        tasks: {
+            total: number;
+            todo: number;
+            inProgress: number;
+            underReview: number;
+            completed: number;
+        };
+        dar: {
+            pendingReview: number;
+        };
+        attendanceOps: {
+            pendingRegularizations: number;
+        };
+        events: {
+            upcoming: {
+                id: string;
+                title: string;
+                type: string;
+                date: Date;
+                venue: string | null;
+            }[];
+        };
+        audit: {
+            recent: {
+                id: string;
+                event: string;
+                at: Date;
+                by: string;
+            }[];
+        };
+    }>;
+    static getManagerOverview(companyId: string, managerEmployeeId?: string, department?: string): Promise<{
+        generatedAt: string;
+        scope: string;
+        department: string | null;
+        team: {
+            size: number;
+            present: number;
+            late: number;
+            onLeave: number;
+            absent: number;
+            members: {
+                id: string;
+                employeeCode: string;
+                name: string;
+                avatar: string | null;
+                designation: string;
+                department: string;
+                status: string;
+                punchIn: string | null;
+            }[];
+        };
+        approvals: {
+            pendingLeaves: number;
+            pendingDar: number;
+            pendingExpenses: number;
+            pendingExpensesAmount: number;
+        };
+        tasks: {
+            pending: number;
+        };
+        attendanceTrend: {
+            date: string;
+            label: string;
+            present: number;
+            late: number;
+            absent: number;
+            onLeave: number;
+            onTimePct: number;
+        }[];
+    }>;
+    static getEmployeeOverview(companyId: string, employeeId: string): Promise<{
+        generatedAt: string;
+        scope: string;
+        attendance: {
+            currentMonthName: string;
+            totalMonthDays: number;
+            daysInMonth: number;
+            daysElapsed: number;
+            daysPresent: number;
+            lateDays: number;
+            halfDays: number;
+            totalWorkingDays: number;
+            weeklyOffDays: number;
+            leaveDays: number;
+            offDays: number;
+            absentDays: number;
+            payableDays: number;
+            workingHoursThisMonth: number;
+            pendingRegularizations: number;
+            liveAccruedDays: number;
+            liveAccruedGross: number;
+            liveAccruedNet: number;
+            shift: string;
+            attendanceLogs: {
+                id: string;
+                date: string;
+                punchIn: string;
+                punchOut: string;
+                workingHours: string;
+                status: string;
+                location: string;
+                regularizationStatus: string;
+                regularizationReason: string | null;
+            }[];
+            salary: {
+                grossSalary: number;
+                basicSalary: number;
+                hra: number;
+                conveyance: number;
+                specialAllowance: number;
+                dailyWage: number;
+                payableDays: number;
+                unpaidDays: number;
+                lopDeduction: number;
+                earnedGross: number;
+                pfDeduction: number;
+                esicDeduction: number;
+                ptDeduction: number;
+                tdsMonthly: number;
+                diwaliBonusDeduction: number;
+                totalDeductions: number;
+                netSalary: number;
+                liveAccruedDays: number;
+                liveAccruedGross: number;
+                liveAccruedNet: number;
+                bankName: string | null;
+                accountNumber: string | null;
+                ifscCode: string | null;
+                currency: string;
+                currencySymbol: string;
+            };
+        } | null;
+        leaveBalances: {
+            type: string;
+            name: string;
+            allocated: number;
+            used: number;
+            pending: number;
+            remaining: number;
+        }[];
+        leaves: {
+            pending: number;
+        };
+        payslip: {
+            month: string;
+            year: number;
+            netSalary: number;
+            netSalaryFormatted: string;
+            grossSalary: number;
+            status: string;
+        } | null;
+        tasks: {
+            total: number;
+            todo: number;
+            inProgress: number;
+            underReview: number;
+            completed: number;
+        };
+        attendanceTrend: {
+            date: string;
+            label: string;
+            present: number;
+            late: number;
+            absent: number;
+            onLeave: number;
+            onTimePct: number;
+        }[];
+        expenses: {
+            total: number;
+            totalAmount: number;
+        };
+        assets: {
+            assigned: number;
+        };
+    }>;
+}

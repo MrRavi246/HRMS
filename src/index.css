@@ -16,9 +16,17 @@
   --header-bg: rgba(255, 255, 255, 0.85);
   --sidebar-bg: #F7F7F8;
   --sidebar-active: #FFFFFF;
-  --sidebar-active-text: #0A0A0A;
   --input-bg: #F8FAFC;
   --input-border: #E2E8F0;
+
+  /* Creative Minimal Neutral Palette Tokens (Alabaster / Warm Stone / Bone) */
+  --neutral-surface-main: #FAF9F5;
+  --neutral-surface-subtle: #F3F2EB;
+  --neutral-surface-hover: #ECEAE2;
+  --neutral-border-main: #E5E3DC;
+  --neutral-border-subtle: #EFECE6;
+  --neutral-text-main: #18191E;
+  --neutral-text-muted: #6E7079;
 
   /* CMK Clean Design Tokens (design.md) */
   --bg: #FFFFFF;
@@ -104,6 +112,15 @@ html.dark {
   --sidebar-active-text: #FFFFFF;
   --input-bg: #1C1C1E;
   --input-border: #38383A;
+
+  /* Creative Minimal Neutral Palette Tokens (dark mode) */
+  --neutral-surface-main: #121316;
+  --neutral-surface-subtle: #181A1F;
+  --neutral-surface-hover: #1E2028;
+  --neutral-border-main: #282A33;
+  --neutral-border-subtle: #1F2128;
+  --neutral-text-main: #F3F3F5;
+  --neutral-text-muted: #9DA0AB;
 
   /* CMK Clean Design Tokens (dark mode) */
   --bg: #000000;

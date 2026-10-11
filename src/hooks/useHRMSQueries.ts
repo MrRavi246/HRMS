@@ -9,6 +9,7 @@ import {
   taskService,
   eventService,
   faceService,
+  dashboardService,
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
@@ -362,4 +363,42 @@ export const useFaceEnrolledQuery = () => {
   });
 };
 
+// ==================== DASHBOARD AGGREGATION ====================
+// Company-wide overview for Super Admin / HR Manager / Admin dashboards.
+export const useDashboardOverviewQuery = (enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ['dashboard-overview'],
+    queryFn: async () => {
+      const res = await dashboardService.getOverview();
+      return res.data;
+    },
+    enabled,
+    staleTime: 60 * 1000,
+  });
+};
 
+// Department / team scoped overview for the Department Manager dashboard.
+export const useManagerDashboardQuery = (department?: string, enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ['dashboard-manager', department ?? null],
+    queryFn: async () => {
+      const res = await dashboardService.getManagerOverview(department);
+      return res.data;
+    },
+    enabled,
+    staleTime: 60 * 1000,
+  });
+};
+
+// Self-scoped overview for the Employee dashboard.
+export const useEmployeeDashboardQuery = (enabled: boolean = true) => {
+  return useQuery({
+    queryKey: ['dashboard-me'],
+    queryFn: async () => {
+      const res = await dashboardService.getMyOverview();
+      return res.data;
+    },
+    enabled,
+    staleTime: 60 * 1000,
+  });
+};
