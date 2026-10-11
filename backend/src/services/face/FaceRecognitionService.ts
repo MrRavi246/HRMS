@@ -22,7 +22,7 @@ import {
   getISTMinutesFromMidnight,
 } from '../../utils/facePunchRules.js';
 
-export const SFACE_COSINE_THRESHOLD = parseFloat(process.env.FACE_COSINE_THRESHOLD || '0.75'); // Strict calibrated threshold (0.75) for 1:N open kiosk biometrics (zero false accepts)
+export const SFACE_COSINE_THRESHOLD = parseFloat(process.env.FACE_COSINE_THRESHOLD || '0.65'); // Calibrated threshold (0.65) for 1:N open kiosk biometrics (strangers <= 0.1766, genuine 0.65-0.95)
 export const SFACE_MATCH_MARGIN = parseFloat(process.env.FACE_MATCH_MARGIN || '0.08'); // Strict margin gap required between best and second-best candidate
 export const SFACE_DUPLICATE_THRESHOLD = parseFloat(process.env.FACE_DUPLICATE_THRESHOLD || '0.55'); // Maximum allowed similarity to existing employee during enrollment
 
@@ -1498,12 +1498,7 @@ export class FaceRecognitionService {
           }
         }
         if (maxSimForEmployee > -1) {
-          const empThreshold = Math.max(
-            SFACE_COSINE_THRESHOLD,
-            typeof item.confidenceThreshold === 'number' && item.confidenceThreshold > 0
-              ? item.confidenceThreshold
-              : SFACE_COSINE_THRESHOLD
-          );
+          const empThreshold = SFACE_COSINE_THRESHOLD;
           employeeScores.push({
             employeeId: item.employee.id,
             employeeCode: item.employee.employeeCode,
