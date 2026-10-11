@@ -325,6 +325,19 @@ CREATE TABLE IF NOT EXISTS `attendance_punch_logs` (
   CONSTRAINT `fk_att_punch_log_device` FOREIGN KEY (`integrationDeviceId`) REFERENCES `attendance_integration_devices` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ------------------------------------------------------------------------------------
+-- 7. Data Integrity Cleanup: Remove Orphan Loans (Fixes GET /api/v1/loans 500)
+-- ------------------------------------------------------------------------------------
+
+DELETE lr FROM `loan_repayments` lr
+INNER JOIN `loans` l ON lr.`loanId` = l.`id`
+LEFT JOIN `employees` e ON l.`employeeId` = e.`id`
+WHERE e.`id` IS NULL;
+
+DELETE l FROM `loans` l
+LEFT JOIN `employees` e ON l.`employeeId` = e.`id`
+WHERE e.`id` IS NULL;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Verification query
