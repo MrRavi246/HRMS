@@ -340,7 +340,10 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     alternatePhone: `+91 98${String(seed * 2222222).slice(0, 8)}`,
     avatar:
       emp?.avatar ||
-      `https://images.unsplash.com/photo-${1500000000000 + seed * 1000000}?w=150&auto=format&fit=crop&q=80`,
+      (emp as any)?.user?.avatar ||
+      (emp as any)?.faceEnrollment?.facePhotoUrl ||
+      (emp as any)?.photoUrl ||
+      '',
     role,
     department,
     designation,

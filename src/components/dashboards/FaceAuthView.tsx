@@ -6,7 +6,6 @@ import {
   UserX,
   Search,
   Filter,
-  Plus,
   RefreshCw,
   Camera,
   CheckCircle2,
@@ -17,7 +16,6 @@ import {
   Briefcase,
   Clock,
   Fingerprint,
-  Upload,
   X,
   LayoutGrid,
   Table as TableIcon,
@@ -60,16 +58,8 @@ export const FaceAuthView: React.FC = () => {
 
   // Modals state
   const [inspectEmployee, setInspectEmployee] = useState<FaceEmployeeItem | null>(null);
-  const [enrollModalEmployee, setEnrollModalEmployee] = useState<FaceEmployeeItem | null>(null);
-  const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
   const [unenrollEmployee, setUnenrollEmployee] = useState<FaceEmployeeItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Enroll modal form state
-  const [enrollSelectedEmpId, setEnrollSelectedEmpId] = useState('');
-  const [enrollFile, setEnrollFile] = useState<File | null>(null);
-  const [enrollPreviewUrl, setEnrollPreviewUrl] = useState<string | null>(null);
-  const [enrollErrorMessage, setEnrollErrorMessage] = useState<string | null>(null);
 
   // Biometric Audit Fetcher
   const fetchAudit = async () => {
@@ -214,81 +204,6 @@ export const FaceAuthView: React.FC = () => {
     });
   }, [employees, activeTab, selectedDept, selectedBranch, searchQuery]);
 
-  // Handle File Input Change for Enrollment
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        setEnrollErrorMessage('Please select a valid image file (JPEG, PNG, WebP)');
-        return;
-      }
-      setEnrollFile(file);
-      setEnrollErrorMessage(null);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setEnrollPreviewUrl(event.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  // Open Enroll Modal for specific employee or general
-  const handleOpenEnrollModal = (emp?: FaceEmployeeItem) => {
-    if (emp) {
-      setEnrollModalEmployee(emp);
-      setEnrollSelectedEmpId(emp.id);
-    } else {
-      setEnrollModalEmployee(null);
-      const firstUnenrolled = employees.find((e) => !e.hasFaceLinked);
-      setEnrollSelectedEmpId(firstUnenrolled ? firstUnenrolled.id : (employees[0]?.id || ''));
-    }
-    setEnrollFile(null);
-    setEnrollPreviewUrl(null);
-    setEnrollErrorMessage(null);
-    setIsEnrollModalOpen(true);
-  };
-
-  // Submit Enrollment
-  const handleSubmitEnrollment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!enrollSelectedEmpId) {
-      setEnrollErrorMessage('Please select an employee');
-      return;
-    }
-    if (!enrollFile) {
-      setEnrollErrorMessage('Please capture or upload a face photograph');
-      return;
-    }
-
-    try {
-      setIsSubmitting(true);
-      setEnrollErrorMessage(null);
-
-      const formData = new FormData();
-      formData.append('employeeId', enrollSelectedEmpId);
-      formData.append('face', enrollFile);
-      formData.append('enrolledBy', 'HR Portal Admin');
-
-      await faceService.enrollFace(formData);
-
-      showToast('Facial biometric enrolled successfully');
-      setIsEnrollModalOpen(false);
-      setEnrollFile(null);
-      setEnrollPreviewUrl(null);
-
-      // Invalidate queries to refresh list & summaries immediately
-      await queryClient.invalidateQueries({ queryKey: ['face-kiosk-employees'] });
-      await queryClient.invalidateQueries({ queryKey: ['face-kiosk-summary'] });
-      await queryClient.invalidateQueries({ queryKey: ['face-kiosk-enrolled'] });
-      await queryClient.invalidateQueries({ queryKey: ['employees'] });
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.message || 'Face enrollment failed';
-      setEnrollErrorMessage(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   // Handle Unenroll
   const handleConfirmUnenroll = async () => {
     if (!unenrollEmployee) return;
@@ -344,14 +259,6 @@ export const FaceAuthView: React.FC = () => {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isEmployeesLoading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
-
-          <button
-            onClick={() => handleOpenEnrollModal()}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-md shadow-brand-500/25 flex items-center gap-2 transition-transform active:scale-95"
-          >
-            <Plus className="w-4 h-4" />
-            Enroll Face Photo
           </button>
         </div>
       </div>
@@ -723,11 +630,11 @@ export const FaceAuthView: React.FC = () => {
                           <button
                             onClick={() => {
                               const emp = employees.find((e) => e.id === pair.emp1.id);
-                              if (emp) handleOpenEnrollModal(emp);
+                              if (emp) setUnenrollEmployee(emp);
                             }}
-                            className="px-2.5 py-1 rounded-lg text-xs font-semibold text-brand-600 hover:bg-brand-50 transition-colors"
+                            className="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                           >
-                            Re-enroll {pair.emp1.name}
+                            Unenroll {pair.emp1.name}
                           </button>
                         </td>
                       </tr>
@@ -1082,13 +989,10 @@ export const FaceAuthView: React.FC = () => {
                       </button>
                     </>
                   ) : (
-                    <button
-                      onClick={() => handleOpenEnrollModal(emp)}
-                      className="w-full py-1.5 px-3 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500 hover:text-white text-amber-600 dark:text-amber-400 border border-amber-500/30 transition-all flex items-center justify-center gap-1.5"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      Enroll Face
-                    </button>
+                    <div className="w-full py-1.5 px-3 rounded-xl text-xs font-semibold text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[var(--surface-2)]/60 border border-dashed border-slate-200 dark:border-white/10 flex items-center justify-center gap-1.5 select-none">
+                      <Camera className="w-3.5 h-3.5 opacity-60" />
+                      Pending Kiosk Enrollment
+                    </div>
                   )}
                 </div>
               </div>
@@ -1124,12 +1028,12 @@ export const FaceAuthView: React.FC = () => {
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-11 h-11 rounded-xl overflow-hidden shrink-0 cursor-pointer ${
+                            className={`w-11 h-11 rounded-xl overflow-hidden shrink-0 ${
                               hasFace
-                                ? 'ring-2 ring-emerald-500/40'
-                                : 'ring-1 ring-dashed ring-amber-400/40 bg-slate-100'
+                                ? 'ring-2 ring-emerald-500/40 cursor-pointer'
+                                : 'ring-1 ring-dashed ring-amber-400/40 bg-slate-100 dark:bg-[var(--surface-2)]'
                             }`}
-                            onClick={() => (hasFace ? setInspectEmployee(emp) : handleOpenEnrollModal(emp))}
+                            onClick={() => (hasFace ? setInspectEmployee(emp) : undefined)}
                           >
                             {photoUrl ? (
                               <img
@@ -1228,13 +1132,9 @@ export const FaceAuthView: React.FC = () => {
                               </button>
                             </>
                           ) : (
-                            <button
-                              onClick={() => handleOpenEnrollModal(emp)}
-                              className="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-white border border-amber-500/20 transition-all flex items-center gap-1"
-                            >
-                              <Camera className="w-3 h-3" />
-                              Enroll
-                            </button>
+                            <span className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20">
+                              Pending Kiosk
+                            </span>
                           )}
                         </div>
                       </td>
@@ -1382,147 +1282,7 @@ export const FaceAuthView: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== 6. ENROLL FACE MODAL ==================== */}
-      {isEnrollModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
-            {/* Modal Header */}
-            <div className="p-5 border-b border-slate-100 dark:border-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center">
-                  <Camera className="w-4 h-4 stroke-[2.2]" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Enroll Employee Face
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    Upload or capture a face photo to link with employee kiosk profile
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsEnrollModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            {/* Modal Form */}
-            <form onSubmit={handleSubmitEnrollment} className="p-6 space-y-4">
-              {enrollErrorMessage && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{enrollErrorMessage}</span>
-                </div>
-              )}
-
-              {/* Employee Selection */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Select Employee
-                </label>
-                <select
-                  value={enrollSelectedEmpId}
-                  onChange={(e) => setEnrollSelectedEmpId(e.target.value)}
-                  disabled={!!enrollModalEmployee}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-                >
-                  <option value="">-- Choose Employee --</option>
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.name} ({emp.employeeCode || emp.employeeId}) — {emp.department} {emp.hasFaceLinked ? '✓ (Enrolled)' : '⚠️ (Not Enrolled)'}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Photo Upload Zone */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Captured Face Photograph
-                </label>
-
-                {enrollPreviewUrl ? (
-                  <div className="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-700/50 p-2 flex flex-col items-center">
-                    <img
-                      src={enrollPreviewUrl}
-                      alt="Preview"
-                      className="max-h-60 w-auto rounded-xl object-contain"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEnrollFile(null);
-                        setEnrollPreviewUrl(null);
-                      }}
-                      className="mt-2 text-xs text-rose-400 hover:text-rose-300 font-bold flex items-center gap-1"
-                    >
-                      <X className="w-3.5 h-3.5" /> Remove & Choose Another
-                    </button>
-                  </div>
-                ) : (
-                  <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-brand-500 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-all">
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
-                    <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center mb-2">
-                      <Upload className="w-6 h-6" />
-                    </div>
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                      Click to upload face photo
-                    </span>
-                    <span className="text-[11px] text-slate-400 mt-1">
-                      JPEG, PNG or WebP • Clear front-facing portrait
-                    </span>
-                  </label>
-                )}
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-                <div className="font-bold text-slate-700 dark:text-slate-300">
-                  Tip for optimal kiosk matching:
-                </div>
-                <div>• Ensure good lighting without deep shadows on the face.</div>
-                <div>• Employee should look directly at the camera with a neutral expression.</div>
-              </div>
-
-              {/* Submit Buttons */}
-              <div className="pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsEnrollModalOpen(false)}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !enrollFile || !enrollSelectedEmpId}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-md shadow-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Enrolling...
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-4 h-4" />
-                      Save & Enroll Face
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* ==================== 7. UNENROLL CONFIRMATION MODAL ==================== */}
       {unenrollEmployee && (

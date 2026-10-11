@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   ArrowLeft,
@@ -122,6 +122,12 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
   const [activeTab, setActiveDetailTab] = useState<'salary' | 'personal' | 'statutory' | 'job' | 'timeline' | 'assets' | 'idcard'>('salary');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+
+  // Reset avatar error when inspecting a different employee
+  useEffect(() => {
+    setAvatarError(false);
+  }, [employee?.id, employee?.employee_code, (employee as any)?.avatar]);
 
   // Change Manager Modal State
   const [isManagerModalOpen, setIsManagerModalOpen] = useState(false);
@@ -506,6 +512,35 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   const details: ExtendedEmployeeDetails = getExtendedEmployeeDetails(employee);
 
+  // Resolved profile photo: check employee.avatar, user.avatar, face photo, or details.avatar
+  const profilePhoto = useMemo(() => {
+    const directPhoto =
+      employee?.avatar?.trim() ||
+      (employee as any)?.user?.avatar?.trim() ||
+      (employee as any)?.faceEnrollment?.facePhotoUrl?.trim() ||
+      (employee as any)?.photoUrl?.trim() ||
+      (employee as any)?.profilePhoto?.trim();
+
+    if (directPhoto) return directPhoto;
+
+    // Use details.avatar if valid and not a dummy placeholder
+    if (details?.avatar && !details.avatar.includes('photo-1500000000000')) {
+      return details.avatar.trim();
+    }
+
+    return '';
+  }, [employee, details?.avatar]);
+
+  const hasProfilePhoto = Boolean(profilePhoto && !avatarError);
+
+  // First two letters of name initials fallback (e.g., 'RS' for Ravi Sardhara)
+  const employeeInitials = useMemo(() => {
+    const parts = (details.name || employee?.name || 'RS').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'EM';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }, [details.name, employee?.name]);
+
   // Only permit searching employees that the viewer is authorized to inspect
   const accessibleEmployees = allEmployees.filter((e) => canViewEmployeeProfile(currentUser, e));
 
@@ -622,11 +657,29 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                       onClick={() => handleSelectEmployee(resEmp)}
                       className="w-full px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 text-left transition-colors border-b border-slate-50 last:border-0 cursor-pointer"
                     >
-                      <img
-                        src={resEmp.avatar}
-                        alt={resEmp.name}
-                        className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200"
-                      />
+                      {resEmp.avatar ? (
+                        <img
+                          src={resEmp.avatar}
+                          alt={resEmp.name}
+                          className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLElement).style.display = 'none';
+                            const sibling = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
+                            if (sibling) sibling.style.display = 'flex';
+                          }}
+                        />
+                      ) : null}
+                      <div
+                        className="w-8 h-8 rounded-full bg-[#eae7df] dark:bg-neutral-800 text-[#3a3832] dark:text-neutral-200 font-bold text-[10px] flex items-center justify-center shrink-0 ring-1 ring-slate-200"
+                        style={{ display: resEmp.avatar ? 'none' : 'flex' }}
+                      >
+                        {(() => {
+                          const p = (resEmp.name || '').trim().split(/\s+/).filter(Boolean);
+                          if (p.length === 0) return 'EM';
+                          if (p.length === 1) return p[0].slice(0, 2).toUpperCase();
+                          return (p[0][0] + p[p.length - 1][0]).toUpperCase();
+                        })()}
+                      </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-primaryText truncate">{resEmp.name}</span>
@@ -662,23 +715,15 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           <div className="flex items-center gap-4">
             {/* Minimal Squircle Avatar */}
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#eae7df] dark:bg-neutral-800 text-[#3a3832] dark:text-neutral-200 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 select-none overflow-hidden shadow-2xs">
-              {details.avatar && !details.avatar.includes('images.unsplash.com') ? (
+              {hasProfilePhoto ? (
                 <img
-                  src={details.avatar}
+                  src={profilePhoto}
                   alt={details.name}
                   className="w-full h-full object-cover rounded-xl sm:rounded-2xl"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLElement).style.display = 'none';
-                  }}
+                  onError={() => setAvatarError(true)}
                 />
               ) : (
-                <span>
-                  {(() => {
-                    const parts = (details.name || 'RS').trim().split(/\s+/).filter(Boolean);
-                    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-                    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-                  })()}
-                </span>
+                <span>{employeeInitials}</span>
               )}
             </div>
 
