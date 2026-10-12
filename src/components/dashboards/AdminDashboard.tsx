@@ -42,6 +42,7 @@ import { Badge } from '../common/Badge';
 import { employeeService, BackendEmployee } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
+import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 
 import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile } from '../../utils/employeeScoping';
 
@@ -155,6 +156,7 @@ export const AdminDashboard: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedUserForRole, setSelectedUserForRole] = useState<any | null>(null);
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
+  const [resetPasswordEmp, setResetPasswordEmp] = useState<BackendEmployee | null>(null);
 
   // Role-based scope filter
   // Dept Manager defaults to 'my_team' (employees under manager)
@@ -784,6 +786,16 @@ export const AdminDashboard: React.FC = () => {
                             <Smartphone className="w-3.5 h-3.5" />
                           </button>
 
+                          {/* Reset Password Action */}
+                          <button
+                            type="button"
+                            onClick={() => setResetPasswordEmp(emp)}
+                            className="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/80 flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                            title={`Reset password for ${emp.name}`}
+                          >
+                            <Key className="w-3.5 h-3.5 text-amber-600" />
+                          </button>
+
                           {/* Exit Employee Separation Action */}
                           {isExited ? (
                             <span
@@ -973,6 +985,14 @@ export const AdminDashboard: React.FC = () => {
                                     title="Rights"
                                   >
                                     <Key className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setResetPasswordEmp(emp)}
+                                    className="p-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition-all cursor-pointer"
+                                    title={`Reset password for ${emp.name}`}
+                                  >
+                                    <Lock className="w-3.5 h-3.5 text-amber-600" />
                                   </button>
                                   {!isExited && (
                                     <button
@@ -1182,6 +1202,13 @@ export const AdminDashboard: React.FC = () => {
             })
           );
         }}
+      />
+
+      {/* Reset Employee Password Modal */}
+      <ResetPasswordModal
+        isOpen={Boolean(resetPasswordEmp)}
+        onClose={() => setResetPasswordEmp(null)}
+        employee={resetPasswordEmp}
       />
     </div>
   );

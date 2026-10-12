@@ -18,3 +18,7 @@ export const createEmployeeSchema = z.object({
   phone: z.string().optional(),
   shift: z.string().optional(),
 });
+
+export const resetPasswordSchema = z.object({
+  newPassword: z.string().min(6, 'Password must be at least 6 characters').optional(),
+});

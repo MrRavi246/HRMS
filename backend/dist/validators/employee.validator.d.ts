@@ -46,3 +46,10 @@ export declare const createEmployeeSchema: z.ZodObject<{
     branch?: string | undefined;
     reportingManager?: string | undefined;
 }>;
+export declare const resetPasswordSchema: z.ZodObject<{
+    newPassword: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    newPassword?: string | undefined;
+}, {
+    newPassword?: string | undefined;
+}>;

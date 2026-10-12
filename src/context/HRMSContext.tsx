@@ -162,6 +162,8 @@ interface HRMSContextType {
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
+    profileTab?: 'basic' | 'official' | 'security';
+    resetPasswordEmployee?: BackendEmployee | null;
     rejectLeave: LeaveRequest | null;
     exitEmployee: BackendEmployee | null;
   };
@@ -179,6 +181,8 @@ interface HRMSContextType {
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
+    profileTab?: 'basic' | 'official' | 'security';
+    resetPasswordEmployee?: BackendEmployee | null;
     rejectLeave: LeaveRequest | null;
     exitEmployee: BackendEmployee | null;
   }>>;
@@ -196,8 +200,10 @@ interface HRMSContextType {
     }
   ) => Promise<void>;
 
-  // User Profile
+  // User Profile & Password
   updateCurrentUserData: (updated: Partial<User>) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message?: string }>;
+  resetEmployeePassword: (employeeId: string, newPassword?: string) => Promise<{ success: boolean; message?: string; temporaryPassword?: string }>;
 
   // Auth
   isAuthenticated: boolean;
@@ -1398,6 +1404,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
+    profileTab?: 'basic' | 'official' | 'security';
+    resetPasswordEmployee?: BackendEmployee | null;
     rejectLeave: LeaveRequest | null;
     exitEmployee: BackendEmployee | null;
   }>({
@@ -1414,6 +1422,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     editCompensation: null,
     viewIdCard: null,
     viewProfile: false,
+    profileTab: 'basic',
+    resetPasswordEmployee: null,
     rejectLeave: null,
     exitEmployee: null,
   });
@@ -2787,6 +2797,35 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    try {
+      const res = await authService.changePassword({ currentPassword, newPassword });
+      showToast('Account password updated successfully!');
+      return { success: true, message: res?.message || 'Password updated successfully' };
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Failed to update account password';
+      showToast(msg);
+      return { success: false, message: msg };
+    }
+  };
+
+  const resetEmployeePassword = async (employeeId: string, newPassword?: string) => {
+    try {
+      const res = await employeeService.resetPassword(employeeId, { newPassword });
+      const pass = res?.data?.temporaryPassword || newPassword || 'Employee@2026';
+      showToast(`Password for ${res?.data?.employeeName || 'employee'} reset to: ${pass}`);
+      return {
+        success: true,
+        message: res?.message || 'Password reset successfully',
+        temporaryPassword: pass,
+      };
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || 'Failed to reset employee password';
+      showToast(msg);
+      return { success: false, message: msg };
+    }
+  };
+
   return (
     <HRMSContext.Provider
       value={{
@@ -2858,6 +2897,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateEmployeeShift,
         updateEmployeeManager,
         updateCurrentUserData,
+        changePassword,
+        resetEmployeePassword,
         refreshEmployees,
         dailyActivityReports,
         submitDAR,

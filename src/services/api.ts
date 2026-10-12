@@ -138,6 +138,11 @@ export const authService = {
     const response = await api.put<ApiResponse<any>>('/auth/profile', data);
     return response.data;
   },
+
+  async changePassword(payload: { currentPassword: string; newPassword: string }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/auth/change-password', payload);
+    return response.data;
+  },
 };
 
 export const employeeService = {
@@ -162,6 +167,11 @@ export const employeeService = {
 
   async updateEmployee(id: string, data: any): Promise<ApiResponse<BackendEmployee>> {
     const response = await api.put<ApiResponse<BackendEmployee>>(`/employees/${id}`, data);
+    return response.data;
+  },
+
+  async resetPassword(id: string, payload?: { newPassword?: string }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/employees/${id}/reset-password`, payload || {});
     return response.data;
   },
 

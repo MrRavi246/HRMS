@@ -15,6 +15,11 @@ import {
   Save,
   Crop,
   IdCard,
+  Key,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  AlertCircle,
 } from 'lucide-react';
 import { MasterModal } from '../common/MasterModal';
 import { EmployeeMasterModal } from './EmployeeMasterModal';
@@ -30,7 +35,7 @@ const AVATAR_PRESETS = [
 ];
 
 export const UserProfileModal: React.FC = () => {
-  const { currentUser, modalState, setModalState, updateCurrentUserData } = useHRMS();
+  const { currentUser, modalState, setModalState, updateCurrentUserData, changePassword, showToast } = useHRMS();
 
   const isOpen = modalState.viewProfile;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -45,10 +50,23 @@ export const UserProfileModal: React.FC = () => {
   });
 
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
-  const [activeSection, setActiveSection] = useState<'basic' | 'official'>('basic');
+  const [activeSection, setActiveSection] = useState<'basic' | 'official' | 'security'>('basic');
   const [isSaving, setIsSaving] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [showMasterModal, setShowMasterModal] = useState(false);
+
+  // Password Change State
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
 
   useEffect(() => {
     if (currentUser) {
@@ -61,10 +79,13 @@ export const UserProfileModal: React.FC = () => {
         emergencyContactPhone: currentUser.emergencyContactPhone || '+91 98000 12345',
       });
       setShowAvatarPicker(false);
-      setActiveSection('basic');
+      setActiveSection(modalState.profileTab || 'basic');
       setUploadSuccess(false);
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordError(null);
+      setPasswordSuccess(false);
     }
-  }, [currentUser, isOpen]);
+  }, [currentUser, isOpen, modalState.profileTab]);
 
   if (!isOpen) return null;
 
@@ -133,6 +154,46 @@ export const UserProfileModal: React.FC = () => {
     }
   };
 
+  const handleChangePassword = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setPasswordError(null);
+
+    if (!passwordForm.currentPassword) {
+      setPasswordError('Please enter your current password.');
+      return;
+    }
+
+    if (!passwordForm.newPassword || passwordForm.newPassword.length < 6) {
+      setPasswordError('New password must be at least 6 characters long.');
+      return;
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError('New password and confirmation password do not match.');
+      return;
+    }
+
+    if (passwordForm.currentPassword === passwordForm.newPassword) {
+      setPasswordError('New password cannot be identical to your current password.');
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      const res = await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+      if (res.success) {
+        setPasswordSuccess(true);
+        setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      } else {
+        setPasswordError(res.message || 'Failed to update password.');
+      }
+    } catch (err: any) {
+      setPasswordError(err.message || 'An error occurred while updating your password.');
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
   return (
     <>
       <input
@@ -184,6 +245,24 @@ export const UserProfileModal: React.FC = () => {
                 <Lock className="w-3.5 h-3.5" />
                 <span>Official Records (Read Only)</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSection('security');
+                  setPasswordError(null);
+                  setPasswordSuccess(false);
+                }}
+                className={cn(
+                  'h-8 px-3 rounded-[6px] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer',
+                  activeSection === 'security'
+                    ? 'bg-[#18191E] text-white shadow-xs'
+                    : 'bg-[#F4F3ED] dark:bg-[#1A1C22] text-[#4F525B] dark:text-zinc-300 hover:bg-[#ECEAE2] border border-[#E5E3DC] dark:border-[#282A33]'
+                )}
+              >
+                <Key className="w-3.5 h-3.5" />
+                <span>Security & Password</span>
+              </button>
             </div>
 
             <button
@@ -220,6 +299,17 @@ export const UserProfileModal: React.FC = () => {
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{isSaving ? 'Saving Changes...' : 'Save Basic Info'}</span>
+              </button>
+            )}
+            {activeSection === 'security' && !passwordSuccess && (
+              <button
+                type="button"
+                onClick={() => handleChangePassword()}
+                disabled={isChangingPassword}
+                className="h-10 px-5 rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+              >
+                <Key className="w-3.5 h-3.5" />
+                <span>{isChangingPassword ? 'Updating Password...' : 'Update Password'}</span>
               </button>
             )}
           </>
@@ -446,7 +536,7 @@ export const UserProfileModal: React.FC = () => {
                 </div>
               </div>
             </form>
-          ) : (
+          ) : activeSection === 'official' ? (
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
@@ -497,6 +587,190 @@ export const UserProfileModal: React.FC = () => {
                   </div>
                 </div>
               </div>
+            </div>
+          ) : (
+            /* SECURITY & CHANGE PASSWORD SECTION */
+            <div className="space-y-4">
+              {passwordSuccess ? (
+                <div className="p-4 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="font-bold text-emerald-900 dark:text-emerald-200 text-sm">
+                        Password Updated Successfully!
+                      </h4>
+                      <p className="text-emerald-700 dark:text-emerald-300 text-xs mt-0.5">
+                        Your account password has been changed. Use this new password for your next login on both the web portal and mobile app.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPasswordSuccess(false);
+                        setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+                      }}
+                      className="h-8 px-3 rounded-[6px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Change Password Again
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleChangePassword} className="space-y-3.5">
+                  {passwordError && (
+                    <div className="p-3 rounded-[8px] bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{passwordError}</span>
+                    </div>
+                  )}
+
+                  {/* Current Password */}
+                  <div>
+                    <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
+                      Current Password <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-[#8A8C94] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type={showCurrentPassword ? 'text' : 'password'}
+                        required
+                        value={passwordForm.currentPassword}
+                        onChange={(e) => {
+                          setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }));
+                          setPasswordError(null);
+                        }}
+                        placeholder="Enter your current password"
+                        className="w-full bg-white dark:bg-[#16171B] text-xs pl-9 pr-10 h-10 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] focus:border-[#18191E] outline-none font-medium transition-colors"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8C94] hover:text-[#18191E] dark:hover:text-white transition-colors cursor-pointer"
+                      >
+                        {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* New Password & Confirm */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
+                        New Password <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <Key className="w-4 h-4 text-[#8A8C94] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type={showNewPassword ? 'text' : 'password'}
+                          required
+                          value={passwordForm.newPassword}
+                          onChange={(e) => {
+                            setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }));
+                            setPasswordError(null);
+                          }}
+                          placeholder="Min. 6 characters"
+                          className="w-full bg-white dark:bg-[#16171B] text-xs pl-9 pr-10 h-10 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] focus:border-[#18191E] outline-none font-medium transition-colors"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8C94] hover:text-[#18191E] dark:hover:text-white transition-colors cursor-pointer"
+                        >
+                          {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
+                        Confirm New Password <span className="text-red-500">*</span>
+                      </label>
+                      <div className="relative">
+                        <Key className="w-4 h-4 text-[#8A8C94] absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          required
+                          value={passwordForm.confirmPassword}
+                          onChange={(e) => {
+                            setPasswordForm((prev) => ({ ...prev, confirmPassword: e.target.value }));
+                            setPasswordError(null);
+                          }}
+                          placeholder="Re-enter new password"
+                          className="w-full bg-white dark:bg-[#16171B] text-xs pl-9 pr-10 h-10 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] focus:border-[#18191E] outline-none font-medium transition-colors"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A8C94] hover:text-[#18191E] dark:hover:text-white transition-colors cursor-pointer"
+                        >
+                          {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Password Match / Strength Indicator */}
+                  {passwordForm.newPassword && (
+                    <div className="p-2.5 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33] text-[11px] space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#6E7079] dark:text-zinc-400">Password Strength:</span>
+                        <span
+                          className={cn(
+                            'font-bold',
+                            passwordForm.newPassword.length < 6
+                              ? 'text-red-600'
+                              : passwordForm.newPassword.length < 8
+                              ? 'text-amber-600'
+                              : 'text-emerald-600'
+                          )}
+                        >
+                          {passwordForm.newPassword.length < 6
+                            ? 'Too Short'
+                            : passwordForm.newPassword.length < 8
+                            ? 'Fair'
+                            : 'Strong'}
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className={cn(
+                            'h-full transition-all duration-300',
+                            passwordForm.newPassword.length < 6
+                              ? 'w-1/4 bg-red-500'
+                              : passwordForm.newPassword.length < 8
+                              ? 'w-2/3 bg-amber-500'
+                              : 'w-full bg-emerald-500'
+                          )}
+                        />
+                      </div>
+                      {passwordForm.confirmPassword && (
+                        <div className="flex items-center gap-1.5 pt-0.5">
+                          {passwordForm.newPassword === passwordForm.confirmPassword ? (
+                            <span className="text-emerald-600 font-semibold flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3" /> Passwords match
+                            </span>
+                          ) : (
+                            <span className="text-rose-600 font-semibold flex items-center gap-1">
+                              <AlertCircle className="w-3 h-3" /> Passwords do not match
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Security Policy Reminder */}
+                  <div className="p-3 rounded-[8px] bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 text-[11px] text-[#6E7079] dark:text-zinc-400 flex items-start gap-2">
+                    <ShieldCheck className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+                    <span>
+                      For best security, use at least 8 characters with a combination of uppercase letters, numbers, and symbols.
+                    </span>
+                  </div>
+                </form>
+              )}
             </div>
           )}
         </div>

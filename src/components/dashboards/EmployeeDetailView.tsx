@@ -50,6 +50,7 @@ import {
   Image as ImageIcon,
   Smartphone,
   UserMinus,
+  Key,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -63,6 +64,7 @@ import { canViewEmployeeProfile } from '../../utils/employeeScoping';
 import { ShiftItem, KycDocumentItem } from '../../types/hrms';
 import { MasterModal } from '../common/MasterModal';
 import { Input } from '../ui/input';
+import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 
 const SUB_CATEGORY_LABELS: Record<string, string> = {
   pan_proof: 'Income Tax PAN Card',
@@ -139,6 +141,9 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
   const [isShiftModalOpen, setIsShiftModalOpen] = useState(false);
   const [selectedShiftItem, setSelectedShiftItem] = useState<ShiftItem | null>(null);
   const [isUpdatingShift, setIsUpdatingShift] = useState(false);
+
+  // Reset Password Modal State
+  const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
 
   const handleOpenManagerModal = () => {
     const curMgrName = (employee.reporting_manager || '').trim().toLowerCase();
@@ -897,6 +902,17 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               className="px-3.5 py-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium text-xs transition-colors cursor-pointer shadow-2xs"
             >
               Change manager
+            </button>
+          )}
+
+          {canManage && (
+            <button
+              onClick={() => setIsResetPasswordModalOpen(true)}
+              className="px-3.5 py-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              title={`Reset account password for ${employee.name}`}
+            >
+              <Key className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <span>Reset password</span>
             </button>
           )}
 
@@ -3076,6 +3092,13 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           </div>
         </div>
       )}
+
+      {/* Reset Employee Password Modal */}
+      <ResetPasswordModal
+        isOpen={isResetPasswordModalOpen}
+        onClose={() => setIsResetPasswordModalOpen(false)}
+        employee={employee}
+      />
     </div>
   );
 };

@@ -535,4 +535,16 @@ export declare class EmployeeService {
         kycVerifiedAt: Date | null;
         kycVerifiedBy: string | null;
     }>;
+    static resetPassword(companyId: string, id: string, payload: {
+        newPassword?: string;
+    }, updaterId: string, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        employeeId: string;
+        employeeCode: string;
+        employeeName: string;
+        employeeEmail: string;
+        temporaryPassword: string;
+    }>;
 }

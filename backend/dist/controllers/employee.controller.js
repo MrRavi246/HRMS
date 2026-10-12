@@ -75,6 +75,29 @@ export class EmployeeController {
             return sendError(res, 'Failed to deactivate employee', 500, error.message);
         }
     }
+    static async resetPassword(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            if (req.user.role !== 'super_admin' && req.user.role !== 'hr_manager') {
+                return sendForbidden(res, 'Access denied: Only Super Admin and HR Managers can reset employee passwords');
+            }
+            const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const { newPassword } = req.body;
+            const updaterId = req.user.id;
+            const meta = {
+                ipAddress: req.ip || req.socket.remoteAddress,
+                userAgent: req.headers['user-agent'],
+            };
+            const result = await EmployeeService.resetPassword(companyId, id, { newPassword }, updaterId, meta);
+            return sendSuccess(res, result, `Password for ${result.employeeName} has been reset successfully`);
+        }
+        catch (error) {
+            if (error.message === 'EMPLOYEE_NOT_FOUND') {
+                return sendNotFound(res, 'Employee record not found');
+            }
+            return sendError(res, 'Failed to reset employee password', 500, error.message);
+        }
+    }
     static async exitEmployee(req, res) {
         try {
             const companyId = req.user.companyId;

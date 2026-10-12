@@ -19,6 +19,7 @@ import {
   Plus,
   Sun,
   Moon,
+  Key,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -581,7 +582,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 <button
                   onClick={() => {
                     setShowRoleMenu(false);
-                    setModalState((prev) => ({ ...prev, viewProfile: true }));
+                    setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }));
                   }}
                   className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-between transition-colors cursor-pointer tap-spring"
                 >
@@ -591,6 +592,22 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                   </div>
                   <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">
                     Basic Info
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setShowRoleMenu(false);
+                    setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'security' }));
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-between transition-colors cursor-pointer tap-spring"
+                >
+                  <div className="flex items-center gap-2">
+                    <Key className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Change Password</span>
+                  </div>
+                  <span className="text-[9px] font-black bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
+                    Security
                   </span>
                 </button>
 

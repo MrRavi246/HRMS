@@ -87,6 +87,15 @@ export declare class AuthService {
             name: string;
         };
     }>;
+    static changePassword(userId: string, payload: {
+        currentPassword: string;
+        newPassword: string;
+    }, meta: {
+        ipAddress?: string;
+        userAgent?: string;
+    }): Promise<{
+        message: string;
+    }>;
     static logout(userId: string, meta: {
         ipAddress?: string;
         userAgent?: string;

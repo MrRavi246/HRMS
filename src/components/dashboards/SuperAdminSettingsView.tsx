@@ -31,7 +31,7 @@ import {
 import { ThemeSettingsPanel } from '../settings/ThemeSettingsPanel';
 
 export const SuperAdminSettingsView: React.FC = () => {
-  const { showToast, activeRole } = useHRMS();
+  const { showToast, activeRole, setModalState } = useHRMS();
   const [activeCategory, setActiveCategory] = useState<'general' | 'security' | 'notifications' | 'database' | 'api' | 'appearance'>(
     activeRole === 'super_admin' ? 'general' : 'appearance'
   );
@@ -482,6 +482,24 @@ export const SuperAdminSettingsView: React.FC = () => {
                 </p>
               </div>
               <ToggleSwitch enabled={securityConfig.ssoGoogleEnabled} onToggle={() => setSecurityConfig({ ...securityConfig, ssoGoogleEnabled: !securityConfig.ssoGoogleEnabled })} />
+            </div>
+
+            {/* Account Password Card */}
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/80 dark:border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 interactive-card">
+              <div>
+                <h4 className="type-h3 text-[var(--color-text-primary)]">Personal Account Password</h4>
+                <p className="type-body mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
+                  Update your personal login password for web portal and mobile app access.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'security' }))}
+                className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              >
+                <Key className="w-3.5 h-3.5" />
+                <span>Change Password</span>
+              </button>
             </div>
           </div>
 

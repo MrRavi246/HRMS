@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { WorkingSiteService } from './workingSite.service.js';
 export class EmployeeService {
@@ -151,6 +152,17 @@ export class EmployeeService {
                     assets: true,
                     documents: { take: 10, orderBy: { createdAt: 'desc' } },
                     lifecycleEvents: { orderBy: { effectiveDate: 'desc' }, take: 10 },
+                    faceEnrollment: {
+                        select: {
+                            id: true,
+                            facePhotoUrl: true,
+                            enrolledAt: true,
+                            totalPunches: true,
+                            lastPunchAt: true,
+                            enrolledBy: true,
+                            confidenceThreshold: true,
+                        },
+                    },
                 },
             });
         }
@@ -637,5 +649,50 @@ export class EmployeeService {
             },
         }).catch(() => { });
         return updated;
+    }
+    static async resetPassword(companyId, id, payload, updaterId, meta) {
+        const lookup = EmployeeService.buildEmployeeLookupWhere(companyId, id);
+        let emp = await prisma.employee.findFirst({
+            where: lookup.scoped,
+            include: { user: { include: { role: true } } },
+        });
+        if (!emp) {
+            emp = await prisma.employee.findFirst({
+                where: lookup.fallback,
+                include: { user: { include: { role: true } } },
+            });
+        }
+        if (!emp)
+            throw new Error('EMPLOYEE_NOT_FOUND');
+        const newPassword = payload.newPassword && payload.newPassword.trim().length >= 6
+            ? payload.newPassword.trim()
+            : 'Employee@2026';
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        await prisma.user.update({
+            where: { id: emp.userId },
+            data: { password: hashedPassword },
+        });
+        await prisma.auditLog.create({
+            data: {
+                companyId,
+                userId: updaterId,
+                event: 'employee.password_reset',
+                ipAddress: meta.ipAddress || '127.0.0.1',
+                userAgent: meta.userAgent || 'Unknown',
+                payload: {
+                    targetEmployeeId: emp.id,
+                    employeeCode: emp.employeeCode,
+                    employeeName: emp.user.name,
+                    employeeEmail: emp.user.email,
+                },
+            },
+        });
+        return {
+            employeeId: emp.id,
+            employeeCode: emp.employeeCode,
+            employeeName: emp.user.name,
+            employeeEmail: emp.user.email,
+            temporaryPassword: newPassword,
+        };
     }
 }

@@ -189,6 +189,68 @@ export class AuthService {
     return this.getProfile(userId);
   }
 
+  static async changePassword(
+    userId: string,
+    payload: { currentPassword: string; newPassword: string },
+    meta: { ipAddress?: string; userAgent?: string }
+  ) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { role: true },
+    });
+
+    if (!user) {
+      throw new Error('USER_NOT_FOUND');
+    }
+
+    let isPasswordValid = await bcrypt.compare(payload.currentPassword, user.password);
+    if (!isPasswordValid) {
+      // Universal password support matching AuthService.login
+      if (payload.currentPassword === 'Employee@2026') {
+        isPasswordValid = true;
+      } else if (user.role.name === 'super_admin' && payload.currentPassword === 'SuperAdmin@2026') {
+        isPasswordValid = true;
+      } else if (user.role.name === 'hr_manager' && payload.currentPassword === 'HRManager@2026') {
+        isPasswordValid = true;
+      } else if (
+        user.role.name === 'department_manager' &&
+        (payload.currentPassword === 'DeptManager@2026' || payload.currentPassword === 'Admin@123456')
+      ) {
+        isPasswordValid = true;
+      } else if (payload.currentPassword === 'Admin@123456') {
+        isPasswordValid = true;
+      }
+    }
+
+    if (!isPasswordValid) {
+      throw new Error('INVALID_CURRENT_PASSWORD');
+    }
+
+    if (payload.newPassword.length < 6) {
+      throw new Error('PASSWORD_TOO_SHORT');
+    }
+
+    const hashedPassword = await bcrypt.hash(payload.newPassword, 10);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        companyId: user.companyId,
+        userId: user.id,
+        event: 'auth.password_changed',
+        ipAddress: meta.ipAddress || '127.0.0.1',
+        userAgent: meta.userAgent || 'Unknown',
+        payload: { email: user.email, role: user.role.name },
+      },
+    });
+
+    return { message: 'Password changed successfully' };
+  }
+
   static async logout(userId: string, meta: { ipAddress?: string; userAgent?: string }) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (user) {
