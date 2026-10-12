@@ -95,6 +95,7 @@ import personalTodoRoutes from './personalTodo.routes.js';
 import integrationRoutes from './integration.routes.js';
 import faceRoutes from './face.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
+import ctcRoutes from './ctc.routes.js';
 
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
@@ -106,6 +107,7 @@ router.use('/integrations', integrationRoutes);
 router.use('/leaves', leaveRoutes);
 router.use('/holidays', holidayRoutes);
 router.use('/payroll', payrollRoutes);
+router.use('/ctc', ctcRoutes);
 router.use('/loans', loanRoutes);
 router.use('/expenses', expenseRoutes);
 router.use('/assets', assetRoutes);

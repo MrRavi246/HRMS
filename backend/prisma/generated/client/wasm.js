@@ -334,6 +334,63 @@ exports.Prisma.SalaryStructureScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SalaryRevisionScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  ctc: 'ctc',
+  basicSalary: 'basicSalary',
+  hra: 'hra',
+  otherAllowance: 'otherAllowance',
+  pfEmployee: 'pfEmployee',
+  pfEmployer: 'pfEmployer',
+  pt: 'pt',
+  tds: 'tds',
+  bonus: 'bonus',
+  employeeType: 'employeeType',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  status: 'status',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.BulkCtcUploadScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  token: 'token',
+  uploadedById: 'uploadedById',
+  fileName: 'fileName',
+  mode: 'mode',
+  status: 'status',
+  rowsInFile: 'rowsInFile',
+  matchedCount: 'matchedCount',
+  missingCount: 'missingCount',
+  notInSystemCount: 'notInSystemCount',
+  errorCount: 'errorCount',
+  payloadJson: 'payloadJson',
+  expiresAt: 'expiresAt',
+  appliedAt: 'appliedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CtcChangeHistoryScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  bulkUploadId: 'bulkUploadId',
+  previousCtc: 'previousCtc',
+  newCtc: 'newCtc',
+  previousBasic: 'previousBasic',
+  newBasic: 'newBasic',
+  effectiveFrom: 'effectiveFrom',
+  reason: 'reason',
+  changedById: 'changedById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.LoanScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
@@ -901,6 +958,9 @@ exports.Prisma.ModelName = {
   LeaveRequest: 'LeaveRequest',
   Payslip: 'Payslip',
   SalaryStructure: 'SalaryStructure',
+  SalaryRevision: 'SalaryRevision',
+  BulkCtcUpload: 'BulkCtcUpload',
+  CtcChangeHistory: 'CtcChangeHistory',
   Loan: 'Loan',
   LoanRepayment: 'LoanRepayment',
   JobOpening: 'JobOpening',

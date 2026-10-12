@@ -31,11 +31,12 @@ import {
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
+import { BulkCtcUploadModal } from '../modals/BulkCtcUploadModal';
 import { FileSpreadsheet } from 'lucide-react';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
-import { payrollService, loanService, exportService, attendanceService } from '../../services/api';
+import { payrollService, loanService, exportService, attendanceService, bulkCtcService } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 
@@ -78,6 +79,8 @@ export const PayrollView: React.FC = () => {
   // New Loan Modal State
   const [showApplyLoanModal, setShowApplyLoanModal] = useState(false);
   const [showBulkUploadModal, setShowBulkUploadModal] = useState(false);
+  const [showBulkCtcModal, setShowBulkCtcModal] = useState(false);
+  const [isDownloadingCtcTemplate, setIsDownloadingCtcTemplate] = useState(false);
   const [loanForm, setLoanForm] = useState({
     employeeId: '',
     loanType: 'festival_advance',
@@ -220,6 +223,26 @@ export const PayrollView: React.FC = () => {
       showToast('Failed to export salary register: ' + (err.response?.data?.message || err.message));
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const handleDownloadCtcTemplate = async () => {
+    try {
+      setIsDownloadingCtcTemplate(true);
+      const blob = await bulkCtcService.downloadTemplate();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'cmk_bulk_ctc_upload_template.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      showToast('Downloaded Excel CTC upload template format.');
+    } catch (err: any) {
+      showToast('Failed to download template: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setIsDownloadingCtcTemplate(false);
     }
   };
 
@@ -1211,11 +1234,30 @@ export const PayrollView: React.FC = () => {
                 <button
                   onClick={handleExportRegister}
                   disabled={isExporting}
-                  className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                   title="Export full monthly salary register as CSV"
                 >
                   <Download className="w-3.5 h-3.5 text-slate-600" />
                   <span>Salary CSV</span>
+                </button>
+
+                <button
+                  onClick={handleDownloadCtcTemplate}
+                  disabled={isDownloadingCtcTemplate}
+                  className="px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 text-blue-700 dark:text-blue-300 font-bold text-xs flex items-center gap-1.5 transition-colors border border-blue-200 dark:border-blue-800 cursor-pointer disabled:opacity-50"
+                  title="Download standard Excel format for CTC bulk upload"
+                >
+                  <Download className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>Download Excel Format</span>
+                </button>
+
+                <button
+                  onClick={() => setShowBulkCtcModal(true)}
+                  className="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                  title="Upload new CTC and salary structures in bulk"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Bulk CTC Upload</span>
                 </button>
               </div>
             </div>
@@ -1885,6 +1927,16 @@ export const PayrollView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Bulk CTC Upload Modal */}
+      <BulkCtcUploadModal
+        isOpen={showBulkCtcModal}
+        onClose={() => setShowBulkCtcModal(false)}
+        onSuccess={() => {
+          loadPayrollData();
+          showToast('Workforce CTC compensation updated successfully!');
+        }}
+      />
     </div>
   );
 };

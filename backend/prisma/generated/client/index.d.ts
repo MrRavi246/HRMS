@@ -64,6 +64,21 @@ export type Payslip = $Result.DefaultSelection<Prisma.$PayslipPayload>
  */
 export type SalaryStructure = $Result.DefaultSelection<Prisma.$SalaryStructurePayload>
 /**
+ * Model SalaryRevision
+ * 
+ */
+export type SalaryRevision = $Result.DefaultSelection<Prisma.$SalaryRevisionPayload>
+/**
+ * Model BulkCtcUpload
+ * 
+ */
+export type BulkCtcUpload = $Result.DefaultSelection<Prisma.$BulkCtcUploadPayload>
+/**
+ * Model CtcChangeHistory
+ * 
+ */
+export type CtcChangeHistory = $Result.DefaultSelection<Prisma.$CtcChangeHistoryPayload>
+/**
  * Model Loan
  * 
  */
@@ -421,6 +436,36 @@ export class PrismaClient<
     * ```
     */
   get salaryStructure(): Prisma.SalaryStructureDelegate<ExtArgs>;
+
+  /**
+   * `prisma.salaryRevision`: Exposes CRUD operations for the **SalaryRevision** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SalaryRevisions
+    * const salaryRevisions = await prisma.salaryRevision.findMany()
+    * ```
+    */
+  get salaryRevision(): Prisma.SalaryRevisionDelegate<ExtArgs>;
+
+  /**
+   * `prisma.bulkCtcUpload`: Exposes CRUD operations for the **BulkCtcUpload** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BulkCtcUploads
+    * const bulkCtcUploads = await prisma.bulkCtcUpload.findMany()
+    * ```
+    */
+  get bulkCtcUpload(): Prisma.BulkCtcUploadDelegate<ExtArgs>;
+
+  /**
+   * `prisma.ctcChangeHistory`: Exposes CRUD operations for the **CtcChangeHistory** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CtcChangeHistories
+    * const ctcChangeHistories = await prisma.ctcChangeHistory.findMany()
+    * ```
+    */
+  get ctcChangeHistory(): Prisma.CtcChangeHistoryDelegate<ExtArgs>;
 
   /**
    * `prisma.loan`: Exposes CRUD operations for the **Loan** model.
@@ -1142,6 +1187,9 @@ export namespace Prisma {
     LeaveRequest: 'LeaveRequest',
     Payslip: 'Payslip',
     SalaryStructure: 'SalaryStructure',
+    SalaryRevision: 'SalaryRevision',
+    BulkCtcUpload: 'BulkCtcUpload',
+    CtcChangeHistory: 'CtcChangeHistory',
     Loan: 'Loan',
     LoanRepayment: 'LoanRepayment',
     JobOpening: 'JobOpening',
@@ -1184,7 +1232,7 @@ export namespace Prisma {
 
   export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, ClientOptions = {}> = {
     meta: {
-      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment"
+      modelProps: "company" | "role" | "user" | "department" | "employee" | "attendance" | "leaveBalance" | "leaveRequest" | "payslip" | "salaryStructure" | "salaryRevision" | "bulkCtcUpload" | "ctcChangeHistory" | "loan" | "loanRepayment" | "jobOpening" | "candidate" | "expenseClaim" | "asset" | "task" | "subtask" | "auditLog" | "branch" | "workingSite" | "designation" | "document" | "employeeLifecycleEvent" | "userPreference" | "shift" | "employeeMaster" | "holiday" | "dailyActivityReport" | "companyEvent" | "employeeAchievement" | "personalTodo" | "attendanceIntegrationDevice" | "attendanceSyncLog" | "attendanceSyncError" | "attendancePunchLog" | "faceEnrollment"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1845,6 +1893,204 @@ export namespace Prisma {
           count: {
             args: Prisma.SalaryStructureCountArgs<ExtArgs>
             result: $Utils.Optional<SalaryStructureCountAggregateOutputType> | number
+          }
+        }
+      }
+      SalaryRevision: {
+        payload: Prisma.$SalaryRevisionPayload<ExtArgs>
+        fields: Prisma.SalaryRevisionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SalaryRevisionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SalaryRevisionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload>
+          }
+          findFirst: {
+            args: Prisma.SalaryRevisionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SalaryRevisionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload>
+          }
+          findMany: {
+            args: Prisma.SalaryRevisionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload>[]
+          }
+          create: {
+            args: Prisma.SalaryRevisionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload>
+          }
+          createMany: {
+            args: Prisma.SalaryRevisionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.SalaryRevisionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload>
+          }
+          update: {
+            args: Prisma.SalaryRevisionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload>
+          }
+          deleteMany: {
+            args: Prisma.SalaryRevisionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SalaryRevisionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.SalaryRevisionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SalaryRevisionPayload>
+          }
+          aggregate: {
+            args: Prisma.SalaryRevisionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSalaryRevision>
+          }
+          groupBy: {
+            args: Prisma.SalaryRevisionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SalaryRevisionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SalaryRevisionCountArgs<ExtArgs>
+            result: $Utils.Optional<SalaryRevisionCountAggregateOutputType> | number
+          }
+        }
+      }
+      BulkCtcUpload: {
+        payload: Prisma.$BulkCtcUploadPayload<ExtArgs>
+        fields: Prisma.BulkCtcUploadFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BulkCtcUploadFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BulkCtcUploadFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload>
+          }
+          findFirst: {
+            args: Prisma.BulkCtcUploadFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BulkCtcUploadFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload>
+          }
+          findMany: {
+            args: Prisma.BulkCtcUploadFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload>[]
+          }
+          create: {
+            args: Prisma.BulkCtcUploadCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload>
+          }
+          createMany: {
+            args: Prisma.BulkCtcUploadCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.BulkCtcUploadDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload>
+          }
+          update: {
+            args: Prisma.BulkCtcUploadUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload>
+          }
+          deleteMany: {
+            args: Prisma.BulkCtcUploadDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BulkCtcUploadUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.BulkCtcUploadUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BulkCtcUploadPayload>
+          }
+          aggregate: {
+            args: Prisma.BulkCtcUploadAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBulkCtcUpload>
+          }
+          groupBy: {
+            args: Prisma.BulkCtcUploadGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BulkCtcUploadGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BulkCtcUploadCountArgs<ExtArgs>
+            result: $Utils.Optional<BulkCtcUploadCountAggregateOutputType> | number
+          }
+        }
+      }
+      CtcChangeHistory: {
+        payload: Prisma.$CtcChangeHistoryPayload<ExtArgs>
+        fields: Prisma.CtcChangeHistoryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CtcChangeHistoryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CtcChangeHistoryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload>
+          }
+          findFirst: {
+            args: Prisma.CtcChangeHistoryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CtcChangeHistoryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload>
+          }
+          findMany: {
+            args: Prisma.CtcChangeHistoryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload>[]
+          }
+          create: {
+            args: Prisma.CtcChangeHistoryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload>
+          }
+          createMany: {
+            args: Prisma.CtcChangeHistoryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.CtcChangeHistoryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload>
+          }
+          update: {
+            args: Prisma.CtcChangeHistoryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload>
+          }
+          deleteMany: {
+            args: Prisma.CtcChangeHistoryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CtcChangeHistoryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.CtcChangeHistoryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CtcChangeHistoryPayload>
+          }
+          aggregate: {
+            args: Prisma.CtcChangeHistoryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCtcChangeHistory>
+          }
+          groupBy: {
+            args: Prisma.CtcChangeHistoryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CtcChangeHistoryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CtcChangeHistoryCountArgs<ExtArgs>
+            result: $Utils.Optional<CtcChangeHistoryCountAggregateOutputType> | number
           }
         }
       }
@@ -3806,6 +4052,9 @@ export namespace Prisma {
     auditLogs: number
     loans: number
     salaryStructures: number
+    salaryRevisions: number
+    bulkCtcUploads: number
+    ctcChangeHistory: number
     branches: number
     workingSites: number
     designations: number
@@ -3840,6 +4089,9 @@ export namespace Prisma {
     auditLogs?: boolean | CompanyCountOutputTypeCountAuditLogsArgs
     loans?: boolean | CompanyCountOutputTypeCountLoansArgs
     salaryStructures?: boolean | CompanyCountOutputTypeCountSalaryStructuresArgs
+    salaryRevisions?: boolean | CompanyCountOutputTypeCountSalaryRevisionsArgs
+    bulkCtcUploads?: boolean | CompanyCountOutputTypeCountBulkCtcUploadsArgs
+    ctcChangeHistory?: boolean | CompanyCountOutputTypeCountCtcChangeHistoryArgs
     branches?: boolean | CompanyCountOutputTypeCountBranchesArgs
     workingSites?: boolean | CompanyCountOutputTypeCountWorkingSitesArgs
     designations?: boolean | CompanyCountOutputTypeCountDesignationsArgs
@@ -3972,6 +4224,27 @@ export namespace Prisma {
    */
   export type CompanyCountOutputTypeCountSalaryStructuresArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SalaryStructureWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountSalaryRevisionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SalaryRevisionWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountBulkCtcUploadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BulkCtcUploadWhereInput
+  }
+
+  /**
+   * CompanyCountOutputType without action
+   */
+  export type CompanyCountOutputTypeCountCtcChangeHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CtcChangeHistoryWhereInput
   }
 
   /**
@@ -4211,6 +4484,8 @@ export namespace Prisma {
     assets: number
     assignedTasks: number
     loans: number
+    salaryRevisions: number
+    ctcChangeHistory: number
     documents: number
     lifecycleEvents: number
     dailyActivityReports: number
@@ -4227,6 +4502,8 @@ export namespace Prisma {
     assets?: boolean | EmployeeCountOutputTypeCountAssetsArgs
     assignedTasks?: boolean | EmployeeCountOutputTypeCountAssignedTasksArgs
     loans?: boolean | EmployeeCountOutputTypeCountLoansArgs
+    salaryRevisions?: boolean | EmployeeCountOutputTypeCountSalaryRevisionsArgs
+    ctcChangeHistory?: boolean | EmployeeCountOutputTypeCountCtcChangeHistoryArgs
     documents?: boolean | EmployeeCountOutputTypeCountDocumentsArgs
     lifecycleEvents?: boolean | EmployeeCountOutputTypeCountLifecycleEventsArgs
     dailyActivityReports?: boolean | EmployeeCountOutputTypeCountDailyActivityReportsArgs
@@ -4304,6 +4581,20 @@ export namespace Prisma {
   /**
    * EmployeeCountOutputType without action
    */
+  export type EmployeeCountOutputTypeCountSalaryRevisionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SalaryRevisionWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountCtcChangeHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CtcChangeHistoryWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
   export type EmployeeCountOutputTypeCountDocumentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DocumentWhereInput
   }
@@ -4365,6 +4656,37 @@ export namespace Prisma {
    */
   export type PayslipCountOutputTypeCountLoanRepaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: LoanRepaymentWhereInput
+  }
+
+
+  /**
+   * Count Type BulkCtcUploadCountOutputType
+   */
+
+  export type BulkCtcUploadCountOutputType = {
+    changeHistories: number
+  }
+
+  export type BulkCtcUploadCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    changeHistories?: boolean | BulkCtcUploadCountOutputTypeCountChangeHistoriesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * BulkCtcUploadCountOutputType without action
+   */
+  export type BulkCtcUploadCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUploadCountOutputType
+     */
+    select?: BulkCtcUploadCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * BulkCtcUploadCountOutputType without action
+   */
+  export type BulkCtcUploadCountOutputTypeCountChangeHistoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CtcChangeHistoryWhereInput
   }
 
 
@@ -4873,6 +5195,9 @@ export namespace Prisma {
     auditLogs?: boolean | Company$auditLogsArgs<ExtArgs>
     loans?: boolean | Company$loansArgs<ExtArgs>
     salaryStructures?: boolean | Company$salaryStructuresArgs<ExtArgs>
+    salaryRevisions?: boolean | Company$salaryRevisionsArgs<ExtArgs>
+    bulkCtcUploads?: boolean | Company$bulkCtcUploadsArgs<ExtArgs>
+    ctcChangeHistory?: boolean | Company$ctcChangeHistoryArgs<ExtArgs>
     branches?: boolean | Company$branchesArgs<ExtArgs>
     workingSites?: boolean | Company$workingSitesArgs<ExtArgs>
     designations?: boolean | Company$designationsArgs<ExtArgs>
@@ -4919,6 +5244,9 @@ export namespace Prisma {
     auditLogs?: boolean | Company$auditLogsArgs<ExtArgs>
     loans?: boolean | Company$loansArgs<ExtArgs>
     salaryStructures?: boolean | Company$salaryStructuresArgs<ExtArgs>
+    salaryRevisions?: boolean | Company$salaryRevisionsArgs<ExtArgs>
+    bulkCtcUploads?: boolean | Company$bulkCtcUploadsArgs<ExtArgs>
+    ctcChangeHistory?: boolean | Company$ctcChangeHistoryArgs<ExtArgs>
     branches?: boolean | Company$branchesArgs<ExtArgs>
     workingSites?: boolean | Company$workingSitesArgs<ExtArgs>
     designations?: boolean | Company$designationsArgs<ExtArgs>
@@ -4956,6 +5284,9 @@ export namespace Prisma {
       auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
       loans: Prisma.$LoanPayload<ExtArgs>[]
       salaryStructures: Prisma.$SalaryStructurePayload<ExtArgs>[]
+      salaryRevisions: Prisma.$SalaryRevisionPayload<ExtArgs>[]
+      bulkCtcUploads: Prisma.$BulkCtcUploadPayload<ExtArgs>[]
+      ctcChangeHistory: Prisma.$CtcChangeHistoryPayload<ExtArgs>[]
       branches: Prisma.$BranchPayload<ExtArgs>[]
       workingSites: Prisma.$WorkingSitePayload<ExtArgs>[]
       designations: Prisma.$DesignationPayload<ExtArgs>[]
@@ -5336,6 +5667,9 @@ export namespace Prisma {
     auditLogs<T extends Company$auditLogsArgs<ExtArgs> = {}>(args?: Subset<T, Company$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany"> | Null>
     loans<T extends Company$loansArgs<ExtArgs> = {}>(args?: Subset<T, Company$loansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findMany"> | Null>
     salaryStructures<T extends Company$salaryStructuresArgs<ExtArgs> = {}>(args?: Subset<T, Company$salaryStructuresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryStructurePayload<ExtArgs>, T, "findMany"> | Null>
+    salaryRevisions<T extends Company$salaryRevisionsArgs<ExtArgs> = {}>(args?: Subset<T, Company$salaryRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findMany"> | Null>
+    bulkCtcUploads<T extends Company$bulkCtcUploadsArgs<ExtArgs> = {}>(args?: Subset<T, Company$bulkCtcUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findMany"> | Null>
+    ctcChangeHistory<T extends Company$ctcChangeHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Company$ctcChangeHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany"> | Null>
     branches<T extends Company$branchesArgs<ExtArgs> = {}>(args?: Subset<T, Company$branchesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findMany"> | Null>
     workingSites<T extends Company$workingSitesArgs<ExtArgs> = {}>(args?: Subset<T, Company$workingSitesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WorkingSitePayload<ExtArgs>, T, "findMany"> | Null>
     designations<T extends Company$designationsArgs<ExtArgs> = {}>(args?: Subset<T, Company$designationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DesignationPayload<ExtArgs>, T, "findMany"> | Null>
@@ -5984,6 +6318,66 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SalaryStructureScalarFieldEnum | SalaryStructureScalarFieldEnum[]
+  }
+
+  /**
+   * Company.salaryRevisions
+   */
+  export type Company$salaryRevisionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    where?: SalaryRevisionWhereInput
+    orderBy?: SalaryRevisionOrderByWithRelationInput | SalaryRevisionOrderByWithRelationInput[]
+    cursor?: SalaryRevisionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SalaryRevisionScalarFieldEnum | SalaryRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * Company.bulkCtcUploads
+   */
+  export type Company$bulkCtcUploadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    where?: BulkCtcUploadWhereInput
+    orderBy?: BulkCtcUploadOrderByWithRelationInput | BulkCtcUploadOrderByWithRelationInput[]
+    cursor?: BulkCtcUploadWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: BulkCtcUploadScalarFieldEnum | BulkCtcUploadScalarFieldEnum[]
+  }
+
+  /**
+   * Company.ctcChangeHistory
+   */
+  export type Company$ctcChangeHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    where?: CtcChangeHistoryWhereInput
+    orderBy?: CtcChangeHistoryOrderByWithRelationInput | CtcChangeHistoryOrderByWithRelationInput[]
+    cursor?: CtcChangeHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CtcChangeHistoryScalarFieldEnum | CtcChangeHistoryScalarFieldEnum[]
   }
 
   /**
@@ -9788,6 +10182,8 @@ export namespace Prisma {
     assignedTasks?: boolean | Employee$assignedTasksArgs<ExtArgs>
     loans?: boolean | Employee$loansArgs<ExtArgs>
     salaryStructure?: boolean | Employee$salaryStructureArgs<ExtArgs>
+    salaryRevisions?: boolean | Employee$salaryRevisionsArgs<ExtArgs>
+    ctcChangeHistory?: boolean | Employee$ctcChangeHistoryArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
     master?: boolean | Employee$masterArgs<ExtArgs>
@@ -9851,6 +10247,8 @@ export namespace Prisma {
     assignedTasks?: boolean | Employee$assignedTasksArgs<ExtArgs>
     loans?: boolean | Employee$loansArgs<ExtArgs>
     salaryStructure?: boolean | Employee$salaryStructureArgs<ExtArgs>
+    salaryRevisions?: boolean | Employee$salaryRevisionsArgs<ExtArgs>
+    ctcChangeHistory?: boolean | Employee$ctcChangeHistoryArgs<ExtArgs>
     documents?: boolean | Employee$documentsArgs<ExtArgs>
     lifecycleEvents?: boolean | Employee$lifecycleEventsArgs<ExtArgs>
     master?: boolean | Employee$masterArgs<ExtArgs>
@@ -9880,6 +10278,8 @@ export namespace Prisma {
       assignedTasks: Prisma.$TaskPayload<ExtArgs>[]
       loans: Prisma.$LoanPayload<ExtArgs>[]
       salaryStructure: Prisma.$SalaryStructurePayload<ExtArgs> | null
+      salaryRevisions: Prisma.$SalaryRevisionPayload<ExtArgs>[]
+      ctcChangeHistory: Prisma.$CtcChangeHistoryPayload<ExtArgs>[]
       documents: Prisma.$DocumentPayload<ExtArgs>[]
       lifecycleEvents: Prisma.$EmployeeLifecycleEventPayload<ExtArgs>[]
       master: Prisma.$EmployeeMasterPayload<ExtArgs> | null
@@ -10277,6 +10677,8 @@ export namespace Prisma {
     assignedTasks<T extends Employee$assignedTasksArgs<ExtArgs> = {}>(args?: Subset<T, Employee$assignedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany"> | Null>
     loans<T extends Employee$loansArgs<ExtArgs> = {}>(args?: Subset<T, Employee$loansArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LoanPayload<ExtArgs>, T, "findMany"> | Null>
     salaryStructure<T extends Employee$salaryStructureArgs<ExtArgs> = {}>(args?: Subset<T, Employee$salaryStructureArgs<ExtArgs>>): Prisma__SalaryStructureClient<$Result.GetResult<Prisma.$SalaryStructurePayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    salaryRevisions<T extends Employee$salaryRevisionsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$salaryRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findMany"> | Null>
+    ctcChangeHistory<T extends Employee$ctcChangeHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Employee$ctcChangeHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany"> | Null>
     documents<T extends Employee$documentsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany"> | Null>
     lifecycleEvents<T extends Employee$lifecycleEventsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$lifecycleEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeLifecycleEventPayload<ExtArgs>, T, "findMany"> | Null>
     master<T extends Employee$masterArgs<ExtArgs> = {}>(args?: Subset<T, Employee$masterArgs<ExtArgs>>): Prisma__EmployeeMasterClient<$Result.GetResult<Prisma.$EmployeeMasterPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
@@ -10891,6 +11293,46 @@ export namespace Prisma {
      */
     include?: SalaryStructureInclude<ExtArgs> | null
     where?: SalaryStructureWhereInput
+  }
+
+  /**
+   * Employee.salaryRevisions
+   */
+  export type Employee$salaryRevisionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    where?: SalaryRevisionWhereInput
+    orderBy?: SalaryRevisionOrderByWithRelationInput | SalaryRevisionOrderByWithRelationInput[]
+    cursor?: SalaryRevisionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SalaryRevisionScalarFieldEnum | SalaryRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * Employee.ctcChangeHistory
+   */
+  export type Employee$ctcChangeHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    where?: CtcChangeHistoryWhereInput
+    orderBy?: CtcChangeHistoryOrderByWithRelationInput | CtcChangeHistoryOrderByWithRelationInput[]
+    cursor?: CtcChangeHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CtcChangeHistoryScalarFieldEnum | CtcChangeHistoryScalarFieldEnum[]
   }
 
   /**
@@ -16755,6 +17197,3221 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: SalaryStructureInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SalaryRevision
+   */
+
+  export type AggregateSalaryRevision = {
+    _count: SalaryRevisionCountAggregateOutputType | null
+    _avg: SalaryRevisionAvgAggregateOutputType | null
+    _sum: SalaryRevisionSumAggregateOutputType | null
+    _min: SalaryRevisionMinAggregateOutputType | null
+    _max: SalaryRevisionMaxAggregateOutputType | null
+  }
+
+  export type SalaryRevisionAvgAggregateOutputType = {
+    ctc: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    tds: number | null
+    bonus: number | null
+  }
+
+  export type SalaryRevisionSumAggregateOutputType = {
+    ctc: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    tds: number | null
+    bonus: number | null
+  }
+
+  export type SalaryRevisionMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    ctc: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    tds: number | null
+    bonus: number | null
+    employeeType: string | null
+    effectiveFrom: Date | null
+    effectiveTo: Date | null
+    status: string | null
+    remarks: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SalaryRevisionMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    ctc: number | null
+    basicSalary: number | null
+    hra: number | null
+    otherAllowance: number | null
+    pfEmployee: number | null
+    pfEmployer: number | null
+    pt: number | null
+    tds: number | null
+    bonus: number | null
+    employeeType: string | null
+    effectiveFrom: Date | null
+    effectiveTo: Date | null
+    status: string | null
+    remarks: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type SalaryRevisionCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    ctc: number
+    basicSalary: number
+    hra: number
+    otherAllowance: number
+    pfEmployee: number
+    pfEmployer: number
+    pt: number
+    tds: number
+    bonus: number
+    employeeType: number
+    effectiveFrom: number
+    effectiveTo: number
+    status: number
+    remarks: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type SalaryRevisionAvgAggregateInputType = {
+    ctc?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    tds?: true
+    bonus?: true
+  }
+
+  export type SalaryRevisionSumAggregateInputType = {
+    ctc?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    tds?: true
+    bonus?: true
+  }
+
+  export type SalaryRevisionMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    ctc?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    tds?: true
+    bonus?: true
+    employeeType?: true
+    effectiveFrom?: true
+    effectiveTo?: true
+    status?: true
+    remarks?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SalaryRevisionMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    ctc?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    tds?: true
+    bonus?: true
+    employeeType?: true
+    effectiveFrom?: true
+    effectiveTo?: true
+    status?: true
+    remarks?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type SalaryRevisionCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    ctc?: true
+    basicSalary?: true
+    hra?: true
+    otherAllowance?: true
+    pfEmployee?: true
+    pfEmployer?: true
+    pt?: true
+    tds?: true
+    bonus?: true
+    employeeType?: true
+    effectiveFrom?: true
+    effectiveTo?: true
+    status?: true
+    remarks?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type SalaryRevisionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SalaryRevision to aggregate.
+     */
+    where?: SalaryRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryRevisions to fetch.
+     */
+    orderBy?: SalaryRevisionOrderByWithRelationInput | SalaryRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SalaryRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SalaryRevisions
+    **/
+    _count?: true | SalaryRevisionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SalaryRevisionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SalaryRevisionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SalaryRevisionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SalaryRevisionMaxAggregateInputType
+  }
+
+  export type GetSalaryRevisionAggregateType<T extends SalaryRevisionAggregateArgs> = {
+        [P in keyof T & keyof AggregateSalaryRevision]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSalaryRevision[P]>
+      : GetScalarType<T[P], AggregateSalaryRevision[P]>
+  }
+
+
+
+
+  export type SalaryRevisionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SalaryRevisionWhereInput
+    orderBy?: SalaryRevisionOrderByWithAggregationInput | SalaryRevisionOrderByWithAggregationInput[]
+    by: SalaryRevisionScalarFieldEnum[] | SalaryRevisionScalarFieldEnum
+    having?: SalaryRevisionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SalaryRevisionCountAggregateInputType | true
+    _avg?: SalaryRevisionAvgAggregateInputType
+    _sum?: SalaryRevisionSumAggregateInputType
+    _min?: SalaryRevisionMinAggregateInputType
+    _max?: SalaryRevisionMaxAggregateInputType
+  }
+
+  export type SalaryRevisionGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    ctc: number
+    basicSalary: number
+    hra: number
+    otherAllowance: number
+    pfEmployee: number
+    pfEmployer: number
+    pt: number
+    tds: number
+    bonus: number
+    employeeType: string | null
+    effectiveFrom: Date | null
+    effectiveTo: Date | null
+    status: string
+    remarks: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: SalaryRevisionCountAggregateOutputType | null
+    _avg: SalaryRevisionAvgAggregateOutputType | null
+    _sum: SalaryRevisionSumAggregateOutputType | null
+    _min: SalaryRevisionMinAggregateOutputType | null
+    _max: SalaryRevisionMaxAggregateOutputType | null
+  }
+
+  type GetSalaryRevisionGroupByPayload<T extends SalaryRevisionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SalaryRevisionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SalaryRevisionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SalaryRevisionGroupByOutputType[P]>
+            : GetScalarType<T[P], SalaryRevisionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SalaryRevisionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    ctc?: boolean
+    basicSalary?: boolean
+    hra?: boolean
+    otherAllowance?: boolean
+    pfEmployee?: boolean
+    pfEmployer?: boolean
+    pt?: boolean
+    tds?: boolean
+    bonus?: boolean
+    employeeType?: boolean
+    effectiveFrom?: boolean
+    effectiveTo?: boolean
+    status?: boolean
+    remarks?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["salaryRevision"]>
+
+
+  export type SalaryRevisionSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    ctc?: boolean
+    basicSalary?: boolean
+    hra?: boolean
+    otherAllowance?: boolean
+    pfEmployee?: boolean
+    pfEmployer?: boolean
+    pt?: boolean
+    tds?: boolean
+    bonus?: boolean
+    employeeType?: boolean
+    effectiveFrom?: boolean
+    effectiveTo?: boolean
+    status?: boolean
+    remarks?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type SalaryRevisionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $SalaryRevisionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SalaryRevision"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      ctc: number
+      basicSalary: number
+      hra: number
+      otherAllowance: number
+      pfEmployee: number
+      pfEmployer: number
+      pt: number
+      tds: number
+      bonus: number
+      employeeType: string | null
+      effectiveFrom: Date | null
+      effectiveTo: Date | null
+      status: string
+      remarks: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["salaryRevision"]>
+    composites: {}
+  }
+
+  type SalaryRevisionGetPayload<S extends boolean | null | undefined | SalaryRevisionDefaultArgs> = $Result.GetResult<Prisma.$SalaryRevisionPayload, S>
+
+  type SalaryRevisionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<SalaryRevisionFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: SalaryRevisionCountAggregateInputType | true
+    }
+
+  export interface SalaryRevisionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SalaryRevision'], meta: { name: 'SalaryRevision' } }
+    /**
+     * Find zero or one SalaryRevision that matches the filter.
+     * @param {SalaryRevisionFindUniqueArgs} args - Arguments to find a SalaryRevision
+     * @example
+     * // Get one SalaryRevision
+     * const salaryRevision = await prisma.salaryRevision.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SalaryRevisionFindUniqueArgs>(args: SelectSubset<T, SalaryRevisionFindUniqueArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one SalaryRevision that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {SalaryRevisionFindUniqueOrThrowArgs} args - Arguments to find a SalaryRevision
+     * @example
+     * // Get one SalaryRevision
+     * const salaryRevision = await prisma.salaryRevision.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SalaryRevisionFindUniqueOrThrowArgs>(args: SelectSubset<T, SalaryRevisionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first SalaryRevision that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryRevisionFindFirstArgs} args - Arguments to find a SalaryRevision
+     * @example
+     * // Get one SalaryRevision
+     * const salaryRevision = await prisma.salaryRevision.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SalaryRevisionFindFirstArgs>(args?: SelectSubset<T, SalaryRevisionFindFirstArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first SalaryRevision that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryRevisionFindFirstOrThrowArgs} args - Arguments to find a SalaryRevision
+     * @example
+     * // Get one SalaryRevision
+     * const salaryRevision = await prisma.salaryRevision.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SalaryRevisionFindFirstOrThrowArgs>(args?: SelectSubset<T, SalaryRevisionFindFirstOrThrowArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more SalaryRevisions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryRevisionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SalaryRevisions
+     * const salaryRevisions = await prisma.salaryRevision.findMany()
+     * 
+     * // Get first 10 SalaryRevisions
+     * const salaryRevisions = await prisma.salaryRevision.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const salaryRevisionWithIdOnly = await prisma.salaryRevision.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SalaryRevisionFindManyArgs>(args?: SelectSubset<T, SalaryRevisionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a SalaryRevision.
+     * @param {SalaryRevisionCreateArgs} args - Arguments to create a SalaryRevision.
+     * @example
+     * // Create one SalaryRevision
+     * const SalaryRevision = await prisma.salaryRevision.create({
+     *   data: {
+     *     // ... data to create a SalaryRevision
+     *   }
+     * })
+     * 
+     */
+    create<T extends SalaryRevisionCreateArgs>(args: SelectSubset<T, SalaryRevisionCreateArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many SalaryRevisions.
+     * @param {SalaryRevisionCreateManyArgs} args - Arguments to create many SalaryRevisions.
+     * @example
+     * // Create many SalaryRevisions
+     * const salaryRevision = await prisma.salaryRevision.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SalaryRevisionCreateManyArgs>(args?: SelectSubset<T, SalaryRevisionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a SalaryRevision.
+     * @param {SalaryRevisionDeleteArgs} args - Arguments to delete one SalaryRevision.
+     * @example
+     * // Delete one SalaryRevision
+     * const SalaryRevision = await prisma.salaryRevision.delete({
+     *   where: {
+     *     // ... filter to delete one SalaryRevision
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SalaryRevisionDeleteArgs>(args: SelectSubset<T, SalaryRevisionDeleteArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one SalaryRevision.
+     * @param {SalaryRevisionUpdateArgs} args - Arguments to update one SalaryRevision.
+     * @example
+     * // Update one SalaryRevision
+     * const salaryRevision = await prisma.salaryRevision.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SalaryRevisionUpdateArgs>(args: SelectSubset<T, SalaryRevisionUpdateArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more SalaryRevisions.
+     * @param {SalaryRevisionDeleteManyArgs} args - Arguments to filter SalaryRevisions to delete.
+     * @example
+     * // Delete a few SalaryRevisions
+     * const { count } = await prisma.salaryRevision.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SalaryRevisionDeleteManyArgs>(args?: SelectSubset<T, SalaryRevisionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SalaryRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryRevisionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SalaryRevisions
+     * const salaryRevision = await prisma.salaryRevision.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SalaryRevisionUpdateManyArgs>(args: SelectSubset<T, SalaryRevisionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one SalaryRevision.
+     * @param {SalaryRevisionUpsertArgs} args - Arguments to update or create a SalaryRevision.
+     * @example
+     * // Update or create a SalaryRevision
+     * const salaryRevision = await prisma.salaryRevision.upsert({
+     *   create: {
+     *     // ... data to create a SalaryRevision
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SalaryRevision we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SalaryRevisionUpsertArgs>(args: SelectSubset<T, SalaryRevisionUpsertArgs<ExtArgs>>): Prisma__SalaryRevisionClient<$Result.GetResult<Prisma.$SalaryRevisionPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of SalaryRevisions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryRevisionCountArgs} args - Arguments to filter SalaryRevisions to count.
+     * @example
+     * // Count the number of SalaryRevisions
+     * const count = await prisma.salaryRevision.count({
+     *   where: {
+     *     // ... the filter for the SalaryRevisions we want to count
+     *   }
+     * })
+    **/
+    count<T extends SalaryRevisionCountArgs>(
+      args?: Subset<T, SalaryRevisionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SalaryRevisionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SalaryRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryRevisionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SalaryRevisionAggregateArgs>(args: Subset<T, SalaryRevisionAggregateArgs>): Prisma.PrismaPromise<GetSalaryRevisionAggregateType<T>>
+
+    /**
+     * Group by SalaryRevision.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SalaryRevisionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SalaryRevisionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SalaryRevisionGroupByArgs['orderBy'] }
+        : { orderBy?: SalaryRevisionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SalaryRevisionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSalaryRevisionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SalaryRevision model
+   */
+  readonly fields: SalaryRevisionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SalaryRevision.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SalaryRevisionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SalaryRevision model
+   */ 
+  interface SalaryRevisionFieldRefs {
+    readonly id: FieldRef<"SalaryRevision", 'String'>
+    readonly companyId: FieldRef<"SalaryRevision", 'String'>
+    readonly employeeId: FieldRef<"SalaryRevision", 'String'>
+    readonly ctc: FieldRef<"SalaryRevision", 'Float'>
+    readonly basicSalary: FieldRef<"SalaryRevision", 'Float'>
+    readonly hra: FieldRef<"SalaryRevision", 'Float'>
+    readonly otherAllowance: FieldRef<"SalaryRevision", 'Float'>
+    readonly pfEmployee: FieldRef<"SalaryRevision", 'Float'>
+    readonly pfEmployer: FieldRef<"SalaryRevision", 'Float'>
+    readonly pt: FieldRef<"SalaryRevision", 'Float'>
+    readonly tds: FieldRef<"SalaryRevision", 'Float'>
+    readonly bonus: FieldRef<"SalaryRevision", 'Float'>
+    readonly employeeType: FieldRef<"SalaryRevision", 'String'>
+    readonly effectiveFrom: FieldRef<"SalaryRevision", 'DateTime'>
+    readonly effectiveTo: FieldRef<"SalaryRevision", 'DateTime'>
+    readonly status: FieldRef<"SalaryRevision", 'String'>
+    readonly remarks: FieldRef<"SalaryRevision", 'String'>
+    readonly createdAt: FieldRef<"SalaryRevision", 'DateTime'>
+    readonly updatedAt: FieldRef<"SalaryRevision", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SalaryRevision findUnique
+   */
+  export type SalaryRevisionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryRevision to fetch.
+     */
+    where: SalaryRevisionWhereUniqueInput
+  }
+
+  /**
+   * SalaryRevision findUniqueOrThrow
+   */
+  export type SalaryRevisionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryRevision to fetch.
+     */
+    where: SalaryRevisionWhereUniqueInput
+  }
+
+  /**
+   * SalaryRevision findFirst
+   */
+  export type SalaryRevisionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryRevision to fetch.
+     */
+    where?: SalaryRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryRevisions to fetch.
+     */
+    orderBy?: SalaryRevisionOrderByWithRelationInput | SalaryRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SalaryRevisions.
+     */
+    cursor?: SalaryRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SalaryRevisions.
+     */
+    distinct?: SalaryRevisionScalarFieldEnum | SalaryRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SalaryRevision findFirstOrThrow
+   */
+  export type SalaryRevisionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryRevision to fetch.
+     */
+    where?: SalaryRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryRevisions to fetch.
+     */
+    orderBy?: SalaryRevisionOrderByWithRelationInput | SalaryRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SalaryRevisions.
+     */
+    cursor?: SalaryRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryRevisions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SalaryRevisions.
+     */
+    distinct?: SalaryRevisionScalarFieldEnum | SalaryRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SalaryRevision findMany
+   */
+  export type SalaryRevisionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * Filter, which SalaryRevisions to fetch.
+     */
+    where?: SalaryRevisionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SalaryRevisions to fetch.
+     */
+    orderBy?: SalaryRevisionOrderByWithRelationInput | SalaryRevisionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SalaryRevisions.
+     */
+    cursor?: SalaryRevisionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SalaryRevisions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SalaryRevisions.
+     */
+    skip?: number
+    distinct?: SalaryRevisionScalarFieldEnum | SalaryRevisionScalarFieldEnum[]
+  }
+
+  /**
+   * SalaryRevision create
+   */
+  export type SalaryRevisionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SalaryRevision.
+     */
+    data: XOR<SalaryRevisionCreateInput, SalaryRevisionUncheckedCreateInput>
+  }
+
+  /**
+   * SalaryRevision createMany
+   */
+  export type SalaryRevisionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SalaryRevisions.
+     */
+    data: SalaryRevisionCreateManyInput | SalaryRevisionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SalaryRevision update
+   */
+  export type SalaryRevisionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SalaryRevision.
+     */
+    data: XOR<SalaryRevisionUpdateInput, SalaryRevisionUncheckedUpdateInput>
+    /**
+     * Choose, which SalaryRevision to update.
+     */
+    where: SalaryRevisionWhereUniqueInput
+  }
+
+  /**
+   * SalaryRevision updateMany
+   */
+  export type SalaryRevisionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SalaryRevisions.
+     */
+    data: XOR<SalaryRevisionUpdateManyMutationInput, SalaryRevisionUncheckedUpdateManyInput>
+    /**
+     * Filter which SalaryRevisions to update
+     */
+    where?: SalaryRevisionWhereInput
+  }
+
+  /**
+   * SalaryRevision upsert
+   */
+  export type SalaryRevisionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SalaryRevision to update in case it exists.
+     */
+    where: SalaryRevisionWhereUniqueInput
+    /**
+     * In case the SalaryRevision found by the `where` argument doesn't exist, create a new SalaryRevision with this data.
+     */
+    create: XOR<SalaryRevisionCreateInput, SalaryRevisionUncheckedCreateInput>
+    /**
+     * In case the SalaryRevision was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SalaryRevisionUpdateInput, SalaryRevisionUncheckedUpdateInput>
+  }
+
+  /**
+   * SalaryRevision delete
+   */
+  export type SalaryRevisionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+    /**
+     * Filter which SalaryRevision to delete.
+     */
+    where: SalaryRevisionWhereUniqueInput
+  }
+
+  /**
+   * SalaryRevision deleteMany
+   */
+  export type SalaryRevisionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SalaryRevisions to delete
+     */
+    where?: SalaryRevisionWhereInput
+  }
+
+  /**
+   * SalaryRevision without action
+   */
+  export type SalaryRevisionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SalaryRevision
+     */
+    select?: SalaryRevisionSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SalaryRevisionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model BulkCtcUpload
+   */
+
+  export type AggregateBulkCtcUpload = {
+    _count: BulkCtcUploadCountAggregateOutputType | null
+    _avg: BulkCtcUploadAvgAggregateOutputType | null
+    _sum: BulkCtcUploadSumAggregateOutputType | null
+    _min: BulkCtcUploadMinAggregateOutputType | null
+    _max: BulkCtcUploadMaxAggregateOutputType | null
+  }
+
+  export type BulkCtcUploadAvgAggregateOutputType = {
+    rowsInFile: number | null
+    matchedCount: number | null
+    missingCount: number | null
+    notInSystemCount: number | null
+    errorCount: number | null
+  }
+
+  export type BulkCtcUploadSumAggregateOutputType = {
+    rowsInFile: number | null
+    matchedCount: number | null
+    missingCount: number | null
+    notInSystemCount: number | null
+    errorCount: number | null
+  }
+
+  export type BulkCtcUploadMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    token: string | null
+    uploadedById: string | null
+    fileName: string | null
+    mode: string | null
+    status: string | null
+    rowsInFile: number | null
+    matchedCount: number | null
+    missingCount: number | null
+    notInSystemCount: number | null
+    errorCount: number | null
+    payloadJson: string | null
+    expiresAt: Date | null
+    appliedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BulkCtcUploadMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    token: string | null
+    uploadedById: string | null
+    fileName: string | null
+    mode: string | null
+    status: string | null
+    rowsInFile: number | null
+    matchedCount: number | null
+    missingCount: number | null
+    notInSystemCount: number | null
+    errorCount: number | null
+    payloadJson: string | null
+    expiresAt: Date | null
+    appliedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type BulkCtcUploadCountAggregateOutputType = {
+    id: number
+    companyId: number
+    token: number
+    uploadedById: number
+    fileName: number
+    mode: number
+    status: number
+    rowsInFile: number
+    matchedCount: number
+    missingCount: number
+    notInSystemCount: number
+    errorCount: number
+    payloadJson: number
+    expiresAt: number
+    appliedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type BulkCtcUploadAvgAggregateInputType = {
+    rowsInFile?: true
+    matchedCount?: true
+    missingCount?: true
+    notInSystemCount?: true
+    errorCount?: true
+  }
+
+  export type BulkCtcUploadSumAggregateInputType = {
+    rowsInFile?: true
+    matchedCount?: true
+    missingCount?: true
+    notInSystemCount?: true
+    errorCount?: true
+  }
+
+  export type BulkCtcUploadMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    uploadedById?: true
+    fileName?: true
+    mode?: true
+    status?: true
+    rowsInFile?: true
+    matchedCount?: true
+    missingCount?: true
+    notInSystemCount?: true
+    errorCount?: true
+    payloadJson?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BulkCtcUploadMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    uploadedById?: true
+    fileName?: true
+    mode?: true
+    status?: true
+    rowsInFile?: true
+    matchedCount?: true
+    missingCount?: true
+    notInSystemCount?: true
+    errorCount?: true
+    payloadJson?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type BulkCtcUploadCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    token?: true
+    uploadedById?: true
+    fileName?: true
+    mode?: true
+    status?: true
+    rowsInFile?: true
+    matchedCount?: true
+    missingCount?: true
+    notInSystemCount?: true
+    errorCount?: true
+    payloadJson?: true
+    expiresAt?: true
+    appliedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type BulkCtcUploadAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BulkCtcUpload to aggregate.
+     */
+    where?: BulkCtcUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkCtcUploads to fetch.
+     */
+    orderBy?: BulkCtcUploadOrderByWithRelationInput | BulkCtcUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BulkCtcUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkCtcUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkCtcUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BulkCtcUploads
+    **/
+    _count?: true | BulkCtcUploadCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BulkCtcUploadAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BulkCtcUploadSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BulkCtcUploadMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BulkCtcUploadMaxAggregateInputType
+  }
+
+  export type GetBulkCtcUploadAggregateType<T extends BulkCtcUploadAggregateArgs> = {
+        [P in keyof T & keyof AggregateBulkCtcUpload]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBulkCtcUpload[P]>
+      : GetScalarType<T[P], AggregateBulkCtcUpload[P]>
+  }
+
+
+
+
+  export type BulkCtcUploadGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BulkCtcUploadWhereInput
+    orderBy?: BulkCtcUploadOrderByWithAggregationInput | BulkCtcUploadOrderByWithAggregationInput[]
+    by: BulkCtcUploadScalarFieldEnum[] | BulkCtcUploadScalarFieldEnum
+    having?: BulkCtcUploadScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BulkCtcUploadCountAggregateInputType | true
+    _avg?: BulkCtcUploadAvgAggregateInputType
+    _sum?: BulkCtcUploadSumAggregateInputType
+    _min?: BulkCtcUploadMinAggregateInputType
+    _max?: BulkCtcUploadMaxAggregateInputType
+  }
+
+  export type BulkCtcUploadGroupByOutputType = {
+    id: string
+    companyId: string
+    token: string
+    uploadedById: string | null
+    fileName: string
+    mode: string
+    status: string
+    rowsInFile: number
+    matchedCount: number
+    missingCount: number
+    notInSystemCount: number
+    errorCount: number
+    payloadJson: string | null
+    expiresAt: Date
+    appliedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: BulkCtcUploadCountAggregateOutputType | null
+    _avg: BulkCtcUploadAvgAggregateOutputType | null
+    _sum: BulkCtcUploadSumAggregateOutputType | null
+    _min: BulkCtcUploadMinAggregateOutputType | null
+    _max: BulkCtcUploadMaxAggregateOutputType | null
+  }
+
+  type GetBulkCtcUploadGroupByPayload<T extends BulkCtcUploadGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BulkCtcUploadGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BulkCtcUploadGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BulkCtcUploadGroupByOutputType[P]>
+            : GetScalarType<T[P], BulkCtcUploadGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BulkCtcUploadSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    token?: boolean
+    uploadedById?: boolean
+    fileName?: boolean
+    mode?: boolean
+    status?: boolean
+    rowsInFile?: boolean
+    matchedCount?: boolean
+    missingCount?: boolean
+    notInSystemCount?: boolean
+    errorCount?: boolean
+    payloadJson?: boolean
+    expiresAt?: boolean
+    appliedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    changeHistories?: boolean | BulkCtcUpload$changeHistoriesArgs<ExtArgs>
+    _count?: boolean | BulkCtcUploadCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["bulkCtcUpload"]>
+
+
+  export type BulkCtcUploadSelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    token?: boolean
+    uploadedById?: boolean
+    fileName?: boolean
+    mode?: boolean
+    status?: boolean
+    rowsInFile?: boolean
+    matchedCount?: boolean
+    missingCount?: boolean
+    notInSystemCount?: boolean
+    errorCount?: boolean
+    payloadJson?: boolean
+    expiresAt?: boolean
+    appliedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type BulkCtcUploadInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    changeHistories?: boolean | BulkCtcUpload$changeHistoriesArgs<ExtArgs>
+    _count?: boolean | BulkCtcUploadCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $BulkCtcUploadPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BulkCtcUpload"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      changeHistories: Prisma.$CtcChangeHistoryPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      token: string
+      uploadedById: string | null
+      fileName: string
+      mode: string
+      status: string
+      rowsInFile: number
+      matchedCount: number
+      missingCount: number
+      notInSystemCount: number
+      errorCount: number
+      payloadJson: string | null
+      expiresAt: Date
+      appliedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["bulkCtcUpload"]>
+    composites: {}
+  }
+
+  type BulkCtcUploadGetPayload<S extends boolean | null | undefined | BulkCtcUploadDefaultArgs> = $Result.GetResult<Prisma.$BulkCtcUploadPayload, S>
+
+  type BulkCtcUploadCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<BulkCtcUploadFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: BulkCtcUploadCountAggregateInputType | true
+    }
+
+  export interface BulkCtcUploadDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BulkCtcUpload'], meta: { name: 'BulkCtcUpload' } }
+    /**
+     * Find zero or one BulkCtcUpload that matches the filter.
+     * @param {BulkCtcUploadFindUniqueArgs} args - Arguments to find a BulkCtcUpload
+     * @example
+     * // Get one BulkCtcUpload
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BulkCtcUploadFindUniqueArgs>(args: SelectSubset<T, BulkCtcUploadFindUniqueArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one BulkCtcUpload that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {BulkCtcUploadFindUniqueOrThrowArgs} args - Arguments to find a BulkCtcUpload
+     * @example
+     * // Get one BulkCtcUpload
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BulkCtcUploadFindUniqueOrThrowArgs>(args: SelectSubset<T, BulkCtcUploadFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first BulkCtcUpload that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkCtcUploadFindFirstArgs} args - Arguments to find a BulkCtcUpload
+     * @example
+     * // Get one BulkCtcUpload
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BulkCtcUploadFindFirstArgs>(args?: SelectSubset<T, BulkCtcUploadFindFirstArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first BulkCtcUpload that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkCtcUploadFindFirstOrThrowArgs} args - Arguments to find a BulkCtcUpload
+     * @example
+     * // Get one BulkCtcUpload
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BulkCtcUploadFindFirstOrThrowArgs>(args?: SelectSubset<T, BulkCtcUploadFindFirstOrThrowArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more BulkCtcUploads that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkCtcUploadFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BulkCtcUploads
+     * const bulkCtcUploads = await prisma.bulkCtcUpload.findMany()
+     * 
+     * // Get first 10 BulkCtcUploads
+     * const bulkCtcUploads = await prisma.bulkCtcUpload.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const bulkCtcUploadWithIdOnly = await prisma.bulkCtcUpload.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BulkCtcUploadFindManyArgs>(args?: SelectSubset<T, BulkCtcUploadFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a BulkCtcUpload.
+     * @param {BulkCtcUploadCreateArgs} args - Arguments to create a BulkCtcUpload.
+     * @example
+     * // Create one BulkCtcUpload
+     * const BulkCtcUpload = await prisma.bulkCtcUpload.create({
+     *   data: {
+     *     // ... data to create a BulkCtcUpload
+     *   }
+     * })
+     * 
+     */
+    create<T extends BulkCtcUploadCreateArgs>(args: SelectSubset<T, BulkCtcUploadCreateArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many BulkCtcUploads.
+     * @param {BulkCtcUploadCreateManyArgs} args - Arguments to create many BulkCtcUploads.
+     * @example
+     * // Create many BulkCtcUploads
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BulkCtcUploadCreateManyArgs>(args?: SelectSubset<T, BulkCtcUploadCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a BulkCtcUpload.
+     * @param {BulkCtcUploadDeleteArgs} args - Arguments to delete one BulkCtcUpload.
+     * @example
+     * // Delete one BulkCtcUpload
+     * const BulkCtcUpload = await prisma.bulkCtcUpload.delete({
+     *   where: {
+     *     // ... filter to delete one BulkCtcUpload
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BulkCtcUploadDeleteArgs>(args: SelectSubset<T, BulkCtcUploadDeleteArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one BulkCtcUpload.
+     * @param {BulkCtcUploadUpdateArgs} args - Arguments to update one BulkCtcUpload.
+     * @example
+     * // Update one BulkCtcUpload
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BulkCtcUploadUpdateArgs>(args: SelectSubset<T, BulkCtcUploadUpdateArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more BulkCtcUploads.
+     * @param {BulkCtcUploadDeleteManyArgs} args - Arguments to filter BulkCtcUploads to delete.
+     * @example
+     * // Delete a few BulkCtcUploads
+     * const { count } = await prisma.bulkCtcUpload.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BulkCtcUploadDeleteManyArgs>(args?: SelectSubset<T, BulkCtcUploadDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BulkCtcUploads.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkCtcUploadUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BulkCtcUploads
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BulkCtcUploadUpdateManyArgs>(args: SelectSubset<T, BulkCtcUploadUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one BulkCtcUpload.
+     * @param {BulkCtcUploadUpsertArgs} args - Arguments to update or create a BulkCtcUpload.
+     * @example
+     * // Update or create a BulkCtcUpload
+     * const bulkCtcUpload = await prisma.bulkCtcUpload.upsert({
+     *   create: {
+     *     // ... data to create a BulkCtcUpload
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BulkCtcUpload we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BulkCtcUploadUpsertArgs>(args: SelectSubset<T, BulkCtcUploadUpsertArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of BulkCtcUploads.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkCtcUploadCountArgs} args - Arguments to filter BulkCtcUploads to count.
+     * @example
+     * // Count the number of BulkCtcUploads
+     * const count = await prisma.bulkCtcUpload.count({
+     *   where: {
+     *     // ... the filter for the BulkCtcUploads we want to count
+     *   }
+     * })
+    **/
+    count<T extends BulkCtcUploadCountArgs>(
+      args?: Subset<T, BulkCtcUploadCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BulkCtcUploadCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BulkCtcUpload.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkCtcUploadAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BulkCtcUploadAggregateArgs>(args: Subset<T, BulkCtcUploadAggregateArgs>): Prisma.PrismaPromise<GetBulkCtcUploadAggregateType<T>>
+
+    /**
+     * Group by BulkCtcUpload.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BulkCtcUploadGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BulkCtcUploadGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BulkCtcUploadGroupByArgs['orderBy'] }
+        : { orderBy?: BulkCtcUploadGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BulkCtcUploadGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBulkCtcUploadGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BulkCtcUpload model
+   */
+  readonly fields: BulkCtcUploadFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BulkCtcUpload.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BulkCtcUploadClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    changeHistories<T extends BulkCtcUpload$changeHistoriesArgs<ExtArgs> = {}>(args?: Subset<T, BulkCtcUpload$changeHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany"> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BulkCtcUpload model
+   */ 
+  interface BulkCtcUploadFieldRefs {
+    readonly id: FieldRef<"BulkCtcUpload", 'String'>
+    readonly companyId: FieldRef<"BulkCtcUpload", 'String'>
+    readonly token: FieldRef<"BulkCtcUpload", 'String'>
+    readonly uploadedById: FieldRef<"BulkCtcUpload", 'String'>
+    readonly fileName: FieldRef<"BulkCtcUpload", 'String'>
+    readonly mode: FieldRef<"BulkCtcUpload", 'String'>
+    readonly status: FieldRef<"BulkCtcUpload", 'String'>
+    readonly rowsInFile: FieldRef<"BulkCtcUpload", 'Int'>
+    readonly matchedCount: FieldRef<"BulkCtcUpload", 'Int'>
+    readonly missingCount: FieldRef<"BulkCtcUpload", 'Int'>
+    readonly notInSystemCount: FieldRef<"BulkCtcUpload", 'Int'>
+    readonly errorCount: FieldRef<"BulkCtcUpload", 'Int'>
+    readonly payloadJson: FieldRef<"BulkCtcUpload", 'String'>
+    readonly expiresAt: FieldRef<"BulkCtcUpload", 'DateTime'>
+    readonly appliedAt: FieldRef<"BulkCtcUpload", 'DateTime'>
+    readonly createdAt: FieldRef<"BulkCtcUpload", 'DateTime'>
+    readonly updatedAt: FieldRef<"BulkCtcUpload", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BulkCtcUpload findUnique
+   */
+  export type BulkCtcUploadFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkCtcUpload to fetch.
+     */
+    where: BulkCtcUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkCtcUpload findUniqueOrThrow
+   */
+  export type BulkCtcUploadFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkCtcUpload to fetch.
+     */
+    where: BulkCtcUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkCtcUpload findFirst
+   */
+  export type BulkCtcUploadFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkCtcUpload to fetch.
+     */
+    where?: BulkCtcUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkCtcUploads to fetch.
+     */
+    orderBy?: BulkCtcUploadOrderByWithRelationInput | BulkCtcUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BulkCtcUploads.
+     */
+    cursor?: BulkCtcUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkCtcUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkCtcUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BulkCtcUploads.
+     */
+    distinct?: BulkCtcUploadScalarFieldEnum | BulkCtcUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkCtcUpload findFirstOrThrow
+   */
+  export type BulkCtcUploadFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkCtcUpload to fetch.
+     */
+    where?: BulkCtcUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkCtcUploads to fetch.
+     */
+    orderBy?: BulkCtcUploadOrderByWithRelationInput | BulkCtcUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BulkCtcUploads.
+     */
+    cursor?: BulkCtcUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkCtcUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkCtcUploads.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BulkCtcUploads.
+     */
+    distinct?: BulkCtcUploadScalarFieldEnum | BulkCtcUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkCtcUpload findMany
+   */
+  export type BulkCtcUploadFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * Filter, which BulkCtcUploads to fetch.
+     */
+    where?: BulkCtcUploadWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BulkCtcUploads to fetch.
+     */
+    orderBy?: BulkCtcUploadOrderByWithRelationInput | BulkCtcUploadOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BulkCtcUploads.
+     */
+    cursor?: BulkCtcUploadWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BulkCtcUploads from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BulkCtcUploads.
+     */
+    skip?: number
+    distinct?: BulkCtcUploadScalarFieldEnum | BulkCtcUploadScalarFieldEnum[]
+  }
+
+  /**
+   * BulkCtcUpload create
+   */
+  export type BulkCtcUploadCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * The data needed to create a BulkCtcUpload.
+     */
+    data: XOR<BulkCtcUploadCreateInput, BulkCtcUploadUncheckedCreateInput>
+  }
+
+  /**
+   * BulkCtcUpload createMany
+   */
+  export type BulkCtcUploadCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BulkCtcUploads.
+     */
+    data: BulkCtcUploadCreateManyInput | BulkCtcUploadCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BulkCtcUpload update
+   */
+  export type BulkCtcUploadUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * The data needed to update a BulkCtcUpload.
+     */
+    data: XOR<BulkCtcUploadUpdateInput, BulkCtcUploadUncheckedUpdateInput>
+    /**
+     * Choose, which BulkCtcUpload to update.
+     */
+    where: BulkCtcUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkCtcUpload updateMany
+   */
+  export type BulkCtcUploadUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BulkCtcUploads.
+     */
+    data: XOR<BulkCtcUploadUpdateManyMutationInput, BulkCtcUploadUncheckedUpdateManyInput>
+    /**
+     * Filter which BulkCtcUploads to update
+     */
+    where?: BulkCtcUploadWhereInput
+  }
+
+  /**
+   * BulkCtcUpload upsert
+   */
+  export type BulkCtcUploadUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * The filter to search for the BulkCtcUpload to update in case it exists.
+     */
+    where: BulkCtcUploadWhereUniqueInput
+    /**
+     * In case the BulkCtcUpload found by the `where` argument doesn't exist, create a new BulkCtcUpload with this data.
+     */
+    create: XOR<BulkCtcUploadCreateInput, BulkCtcUploadUncheckedCreateInput>
+    /**
+     * In case the BulkCtcUpload was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BulkCtcUploadUpdateInput, BulkCtcUploadUncheckedUpdateInput>
+  }
+
+  /**
+   * BulkCtcUpload delete
+   */
+  export type BulkCtcUploadDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    /**
+     * Filter which BulkCtcUpload to delete.
+     */
+    where: BulkCtcUploadWhereUniqueInput
+  }
+
+  /**
+   * BulkCtcUpload deleteMany
+   */
+  export type BulkCtcUploadDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BulkCtcUploads to delete
+     */
+    where?: BulkCtcUploadWhereInput
+  }
+
+  /**
+   * BulkCtcUpload.changeHistories
+   */
+  export type BulkCtcUpload$changeHistoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    where?: CtcChangeHistoryWhereInput
+    orderBy?: CtcChangeHistoryOrderByWithRelationInput | CtcChangeHistoryOrderByWithRelationInput[]
+    cursor?: CtcChangeHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CtcChangeHistoryScalarFieldEnum | CtcChangeHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * BulkCtcUpload without action
+   */
+  export type BulkCtcUploadDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CtcChangeHistory
+   */
+
+  export type AggregateCtcChangeHistory = {
+    _count: CtcChangeHistoryCountAggregateOutputType | null
+    _avg: CtcChangeHistoryAvgAggregateOutputType | null
+    _sum: CtcChangeHistorySumAggregateOutputType | null
+    _min: CtcChangeHistoryMinAggregateOutputType | null
+    _max: CtcChangeHistoryMaxAggregateOutputType | null
+  }
+
+  export type CtcChangeHistoryAvgAggregateOutputType = {
+    previousCtc: number | null
+    newCtc: number | null
+    previousBasic: number | null
+    newBasic: number | null
+  }
+
+  export type CtcChangeHistorySumAggregateOutputType = {
+    previousCtc: number | null
+    newCtc: number | null
+    previousBasic: number | null
+    newBasic: number | null
+  }
+
+  export type CtcChangeHistoryMinAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    bulkUploadId: string | null
+    previousCtc: number | null
+    newCtc: number | null
+    previousBasic: number | null
+    newBasic: number | null
+    effectiveFrom: Date | null
+    reason: string | null
+    changedById: string | null
+    createdAt: Date | null
+  }
+
+  export type CtcChangeHistoryMaxAggregateOutputType = {
+    id: string | null
+    companyId: string | null
+    employeeId: string | null
+    bulkUploadId: string | null
+    previousCtc: number | null
+    newCtc: number | null
+    previousBasic: number | null
+    newBasic: number | null
+    effectiveFrom: Date | null
+    reason: string | null
+    changedById: string | null
+    createdAt: Date | null
+  }
+
+  export type CtcChangeHistoryCountAggregateOutputType = {
+    id: number
+    companyId: number
+    employeeId: number
+    bulkUploadId: number
+    previousCtc: number
+    newCtc: number
+    previousBasic: number
+    newBasic: number
+    effectiveFrom: number
+    reason: number
+    changedById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type CtcChangeHistoryAvgAggregateInputType = {
+    previousCtc?: true
+    newCtc?: true
+    previousBasic?: true
+    newBasic?: true
+  }
+
+  export type CtcChangeHistorySumAggregateInputType = {
+    previousCtc?: true
+    newCtc?: true
+    previousBasic?: true
+    newBasic?: true
+  }
+
+  export type CtcChangeHistoryMinAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    bulkUploadId?: true
+    previousCtc?: true
+    newCtc?: true
+    previousBasic?: true
+    newBasic?: true
+    effectiveFrom?: true
+    reason?: true
+    changedById?: true
+    createdAt?: true
+  }
+
+  export type CtcChangeHistoryMaxAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    bulkUploadId?: true
+    previousCtc?: true
+    newCtc?: true
+    previousBasic?: true
+    newBasic?: true
+    effectiveFrom?: true
+    reason?: true
+    changedById?: true
+    createdAt?: true
+  }
+
+  export type CtcChangeHistoryCountAggregateInputType = {
+    id?: true
+    companyId?: true
+    employeeId?: true
+    bulkUploadId?: true
+    previousCtc?: true
+    newCtc?: true
+    previousBasic?: true
+    newBasic?: true
+    effectiveFrom?: true
+    reason?: true
+    changedById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type CtcChangeHistoryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CtcChangeHistory to aggregate.
+     */
+    where?: CtcChangeHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CtcChangeHistories to fetch.
+     */
+    orderBy?: CtcChangeHistoryOrderByWithRelationInput | CtcChangeHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CtcChangeHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CtcChangeHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CtcChangeHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CtcChangeHistories
+    **/
+    _count?: true | CtcChangeHistoryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CtcChangeHistoryAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CtcChangeHistorySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CtcChangeHistoryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CtcChangeHistoryMaxAggregateInputType
+  }
+
+  export type GetCtcChangeHistoryAggregateType<T extends CtcChangeHistoryAggregateArgs> = {
+        [P in keyof T & keyof AggregateCtcChangeHistory]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCtcChangeHistory[P]>
+      : GetScalarType<T[P], AggregateCtcChangeHistory[P]>
+  }
+
+
+
+
+  export type CtcChangeHistoryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CtcChangeHistoryWhereInput
+    orderBy?: CtcChangeHistoryOrderByWithAggregationInput | CtcChangeHistoryOrderByWithAggregationInput[]
+    by: CtcChangeHistoryScalarFieldEnum[] | CtcChangeHistoryScalarFieldEnum
+    having?: CtcChangeHistoryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CtcChangeHistoryCountAggregateInputType | true
+    _avg?: CtcChangeHistoryAvgAggregateInputType
+    _sum?: CtcChangeHistorySumAggregateInputType
+    _min?: CtcChangeHistoryMinAggregateInputType
+    _max?: CtcChangeHistoryMaxAggregateInputType
+  }
+
+  export type CtcChangeHistoryGroupByOutputType = {
+    id: string
+    companyId: string
+    employeeId: string
+    bulkUploadId: string | null
+    previousCtc: number | null
+    newCtc: number
+    previousBasic: number | null
+    newBasic: number
+    effectiveFrom: Date | null
+    reason: string | null
+    changedById: string | null
+    createdAt: Date
+    _count: CtcChangeHistoryCountAggregateOutputType | null
+    _avg: CtcChangeHistoryAvgAggregateOutputType | null
+    _sum: CtcChangeHistorySumAggregateOutputType | null
+    _min: CtcChangeHistoryMinAggregateOutputType | null
+    _max: CtcChangeHistoryMaxAggregateOutputType | null
+  }
+
+  type GetCtcChangeHistoryGroupByPayload<T extends CtcChangeHistoryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CtcChangeHistoryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CtcChangeHistoryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CtcChangeHistoryGroupByOutputType[P]>
+            : GetScalarType<T[P], CtcChangeHistoryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CtcChangeHistorySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    bulkUploadId?: boolean
+    previousCtc?: boolean
+    newCtc?: boolean
+    previousBasic?: boolean
+    newBasic?: boolean
+    effectiveFrom?: boolean
+    reason?: boolean
+    changedById?: boolean
+    createdAt?: boolean
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    bulkUpload?: boolean | CtcChangeHistory$bulkUploadArgs<ExtArgs>
+  }, ExtArgs["result"]["ctcChangeHistory"]>
+
+
+  export type CtcChangeHistorySelectScalar = {
+    id?: boolean
+    companyId?: boolean
+    employeeId?: boolean
+    bulkUploadId?: boolean
+    previousCtc?: boolean
+    newCtc?: boolean
+    previousBasic?: boolean
+    newBasic?: boolean
+    effectiveFrom?: boolean
+    reason?: boolean
+    changedById?: boolean
+    createdAt?: boolean
+  }
+
+  export type CtcChangeHistoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    company?: boolean | CompanyDefaultArgs<ExtArgs>
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+    bulkUpload?: boolean | CtcChangeHistory$bulkUploadArgs<ExtArgs>
+  }
+
+  export type $CtcChangeHistoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CtcChangeHistory"
+    objects: {
+      company: Prisma.$CompanyPayload<ExtArgs>
+      employee: Prisma.$EmployeePayload<ExtArgs>
+      bulkUpload: Prisma.$BulkCtcUploadPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      companyId: string
+      employeeId: string
+      bulkUploadId: string | null
+      previousCtc: number | null
+      newCtc: number
+      previousBasic: number | null
+      newBasic: number
+      effectiveFrom: Date | null
+      reason: string | null
+      changedById: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["ctcChangeHistory"]>
+    composites: {}
+  }
+
+  type CtcChangeHistoryGetPayload<S extends boolean | null | undefined | CtcChangeHistoryDefaultArgs> = $Result.GetResult<Prisma.$CtcChangeHistoryPayload, S>
+
+  type CtcChangeHistoryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = 
+    Omit<CtcChangeHistoryFindManyArgs, 'select' | 'include' | 'distinct'> & {
+      select?: CtcChangeHistoryCountAggregateInputType | true
+    }
+
+  export interface CtcChangeHistoryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CtcChangeHistory'], meta: { name: 'CtcChangeHistory' } }
+    /**
+     * Find zero or one CtcChangeHistory that matches the filter.
+     * @param {CtcChangeHistoryFindUniqueArgs} args - Arguments to find a CtcChangeHistory
+     * @example
+     * // Get one CtcChangeHistory
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CtcChangeHistoryFindUniqueArgs>(args: SelectSubset<T, CtcChangeHistoryFindUniqueArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findUnique"> | null, null, ExtArgs>
+
+    /**
+     * Find one CtcChangeHistory that matches the filter or throw an error with `error.code='P2025'` 
+     * if no matches were found.
+     * @param {CtcChangeHistoryFindUniqueOrThrowArgs} args - Arguments to find a CtcChangeHistory
+     * @example
+     * // Get one CtcChangeHistory
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CtcChangeHistoryFindUniqueOrThrowArgs>(args: SelectSubset<T, CtcChangeHistoryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findUniqueOrThrow">, never, ExtArgs>
+
+    /**
+     * Find the first CtcChangeHistory that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CtcChangeHistoryFindFirstArgs} args - Arguments to find a CtcChangeHistory
+     * @example
+     * // Get one CtcChangeHistory
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CtcChangeHistoryFindFirstArgs>(args?: SelectSubset<T, CtcChangeHistoryFindFirstArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findFirst"> | null, null, ExtArgs>
+
+    /**
+     * Find the first CtcChangeHistory that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CtcChangeHistoryFindFirstOrThrowArgs} args - Arguments to find a CtcChangeHistory
+     * @example
+     * // Get one CtcChangeHistory
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CtcChangeHistoryFindFirstOrThrowArgs>(args?: SelectSubset<T, CtcChangeHistoryFindFirstOrThrowArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findFirstOrThrow">, never, ExtArgs>
+
+    /**
+     * Find zero or more CtcChangeHistories that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CtcChangeHistoryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CtcChangeHistories
+     * const ctcChangeHistories = await prisma.ctcChangeHistory.findMany()
+     * 
+     * // Get first 10 CtcChangeHistories
+     * const ctcChangeHistories = await prisma.ctcChangeHistory.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const ctcChangeHistoryWithIdOnly = await prisma.ctcChangeHistory.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CtcChangeHistoryFindManyArgs>(args?: SelectSubset<T, CtcChangeHistoryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "findMany">>
+
+    /**
+     * Create a CtcChangeHistory.
+     * @param {CtcChangeHistoryCreateArgs} args - Arguments to create a CtcChangeHistory.
+     * @example
+     * // Create one CtcChangeHistory
+     * const CtcChangeHistory = await prisma.ctcChangeHistory.create({
+     *   data: {
+     *     // ... data to create a CtcChangeHistory
+     *   }
+     * })
+     * 
+     */
+    create<T extends CtcChangeHistoryCreateArgs>(args: SelectSubset<T, CtcChangeHistoryCreateArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "create">, never, ExtArgs>
+
+    /**
+     * Create many CtcChangeHistories.
+     * @param {CtcChangeHistoryCreateManyArgs} args - Arguments to create many CtcChangeHistories.
+     * @example
+     * // Create many CtcChangeHistories
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CtcChangeHistoryCreateManyArgs>(args?: SelectSubset<T, CtcChangeHistoryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a CtcChangeHistory.
+     * @param {CtcChangeHistoryDeleteArgs} args - Arguments to delete one CtcChangeHistory.
+     * @example
+     * // Delete one CtcChangeHistory
+     * const CtcChangeHistory = await prisma.ctcChangeHistory.delete({
+     *   where: {
+     *     // ... filter to delete one CtcChangeHistory
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CtcChangeHistoryDeleteArgs>(args: SelectSubset<T, CtcChangeHistoryDeleteArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "delete">, never, ExtArgs>
+
+    /**
+     * Update one CtcChangeHistory.
+     * @param {CtcChangeHistoryUpdateArgs} args - Arguments to update one CtcChangeHistory.
+     * @example
+     * // Update one CtcChangeHistory
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CtcChangeHistoryUpdateArgs>(args: SelectSubset<T, CtcChangeHistoryUpdateArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "update">, never, ExtArgs>
+
+    /**
+     * Delete zero or more CtcChangeHistories.
+     * @param {CtcChangeHistoryDeleteManyArgs} args - Arguments to filter CtcChangeHistories to delete.
+     * @example
+     * // Delete a few CtcChangeHistories
+     * const { count } = await prisma.ctcChangeHistory.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CtcChangeHistoryDeleteManyArgs>(args?: SelectSubset<T, CtcChangeHistoryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CtcChangeHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CtcChangeHistoryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CtcChangeHistories
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CtcChangeHistoryUpdateManyArgs>(args: SelectSubset<T, CtcChangeHistoryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one CtcChangeHistory.
+     * @param {CtcChangeHistoryUpsertArgs} args - Arguments to update or create a CtcChangeHistory.
+     * @example
+     * // Update or create a CtcChangeHistory
+     * const ctcChangeHistory = await prisma.ctcChangeHistory.upsert({
+     *   create: {
+     *     // ... data to create a CtcChangeHistory
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CtcChangeHistory we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CtcChangeHistoryUpsertArgs>(args: SelectSubset<T, CtcChangeHistoryUpsertArgs<ExtArgs>>): Prisma__CtcChangeHistoryClient<$Result.GetResult<Prisma.$CtcChangeHistoryPayload<ExtArgs>, T, "upsert">, never, ExtArgs>
+
+
+    /**
+     * Count the number of CtcChangeHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CtcChangeHistoryCountArgs} args - Arguments to filter CtcChangeHistories to count.
+     * @example
+     * // Count the number of CtcChangeHistories
+     * const count = await prisma.ctcChangeHistory.count({
+     *   where: {
+     *     // ... the filter for the CtcChangeHistories we want to count
+     *   }
+     * })
+    **/
+    count<T extends CtcChangeHistoryCountArgs>(
+      args?: Subset<T, CtcChangeHistoryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CtcChangeHistoryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CtcChangeHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CtcChangeHistoryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CtcChangeHistoryAggregateArgs>(args: Subset<T, CtcChangeHistoryAggregateArgs>): Prisma.PrismaPromise<GetCtcChangeHistoryAggregateType<T>>
+
+    /**
+     * Group by CtcChangeHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CtcChangeHistoryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CtcChangeHistoryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CtcChangeHistoryGroupByArgs['orderBy'] }
+        : { orderBy?: CtcChangeHistoryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CtcChangeHistoryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCtcChangeHistoryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CtcChangeHistory model
+   */
+  readonly fields: CtcChangeHistoryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CtcChangeHistory.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CtcChangeHistoryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    company<T extends CompanyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CompanyDefaultArgs<ExtArgs>>): Prisma__CompanyClient<$Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow"> | Null, Null, ExtArgs>
+    bulkUpload<T extends CtcChangeHistory$bulkUploadArgs<ExtArgs> = {}>(args?: Subset<T, CtcChangeHistory$bulkUploadArgs<ExtArgs>>): Prisma__BulkCtcUploadClient<$Result.GetResult<Prisma.$BulkCtcUploadPayload<ExtArgs>, T, "findUniqueOrThrow"> | null, null, ExtArgs>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CtcChangeHistory model
+   */ 
+  interface CtcChangeHistoryFieldRefs {
+    readonly id: FieldRef<"CtcChangeHistory", 'String'>
+    readonly companyId: FieldRef<"CtcChangeHistory", 'String'>
+    readonly employeeId: FieldRef<"CtcChangeHistory", 'String'>
+    readonly bulkUploadId: FieldRef<"CtcChangeHistory", 'String'>
+    readonly previousCtc: FieldRef<"CtcChangeHistory", 'Float'>
+    readonly newCtc: FieldRef<"CtcChangeHistory", 'Float'>
+    readonly previousBasic: FieldRef<"CtcChangeHistory", 'Float'>
+    readonly newBasic: FieldRef<"CtcChangeHistory", 'Float'>
+    readonly effectiveFrom: FieldRef<"CtcChangeHistory", 'DateTime'>
+    readonly reason: FieldRef<"CtcChangeHistory", 'String'>
+    readonly changedById: FieldRef<"CtcChangeHistory", 'String'>
+    readonly createdAt: FieldRef<"CtcChangeHistory", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CtcChangeHistory findUnique
+   */
+  export type CtcChangeHistoryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CtcChangeHistory to fetch.
+     */
+    where: CtcChangeHistoryWhereUniqueInput
+  }
+
+  /**
+   * CtcChangeHistory findUniqueOrThrow
+   */
+  export type CtcChangeHistoryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CtcChangeHistory to fetch.
+     */
+    where: CtcChangeHistoryWhereUniqueInput
+  }
+
+  /**
+   * CtcChangeHistory findFirst
+   */
+  export type CtcChangeHistoryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CtcChangeHistory to fetch.
+     */
+    where?: CtcChangeHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CtcChangeHistories to fetch.
+     */
+    orderBy?: CtcChangeHistoryOrderByWithRelationInput | CtcChangeHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CtcChangeHistories.
+     */
+    cursor?: CtcChangeHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CtcChangeHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CtcChangeHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CtcChangeHistories.
+     */
+    distinct?: CtcChangeHistoryScalarFieldEnum | CtcChangeHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * CtcChangeHistory findFirstOrThrow
+   */
+  export type CtcChangeHistoryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CtcChangeHistory to fetch.
+     */
+    where?: CtcChangeHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CtcChangeHistories to fetch.
+     */
+    orderBy?: CtcChangeHistoryOrderByWithRelationInput | CtcChangeHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CtcChangeHistories.
+     */
+    cursor?: CtcChangeHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CtcChangeHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CtcChangeHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CtcChangeHistories.
+     */
+    distinct?: CtcChangeHistoryScalarFieldEnum | CtcChangeHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * CtcChangeHistory findMany
+   */
+  export type CtcChangeHistoryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which CtcChangeHistories to fetch.
+     */
+    where?: CtcChangeHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CtcChangeHistories to fetch.
+     */
+    orderBy?: CtcChangeHistoryOrderByWithRelationInput | CtcChangeHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CtcChangeHistories.
+     */
+    cursor?: CtcChangeHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CtcChangeHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CtcChangeHistories.
+     */
+    skip?: number
+    distinct?: CtcChangeHistoryScalarFieldEnum | CtcChangeHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * CtcChangeHistory create
+   */
+  export type CtcChangeHistoryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CtcChangeHistory.
+     */
+    data: XOR<CtcChangeHistoryCreateInput, CtcChangeHistoryUncheckedCreateInput>
+  }
+
+  /**
+   * CtcChangeHistory createMany
+   */
+  export type CtcChangeHistoryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CtcChangeHistories.
+     */
+    data: CtcChangeHistoryCreateManyInput | CtcChangeHistoryCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CtcChangeHistory update
+   */
+  export type CtcChangeHistoryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CtcChangeHistory.
+     */
+    data: XOR<CtcChangeHistoryUpdateInput, CtcChangeHistoryUncheckedUpdateInput>
+    /**
+     * Choose, which CtcChangeHistory to update.
+     */
+    where: CtcChangeHistoryWhereUniqueInput
+  }
+
+  /**
+   * CtcChangeHistory updateMany
+   */
+  export type CtcChangeHistoryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CtcChangeHistories.
+     */
+    data: XOR<CtcChangeHistoryUpdateManyMutationInput, CtcChangeHistoryUncheckedUpdateManyInput>
+    /**
+     * Filter which CtcChangeHistories to update
+     */
+    where?: CtcChangeHistoryWhereInput
+  }
+
+  /**
+   * CtcChangeHistory upsert
+   */
+  export type CtcChangeHistoryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CtcChangeHistory to update in case it exists.
+     */
+    where: CtcChangeHistoryWhereUniqueInput
+    /**
+     * In case the CtcChangeHistory found by the `where` argument doesn't exist, create a new CtcChangeHistory with this data.
+     */
+    create: XOR<CtcChangeHistoryCreateInput, CtcChangeHistoryUncheckedCreateInput>
+    /**
+     * In case the CtcChangeHistory was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CtcChangeHistoryUpdateInput, CtcChangeHistoryUncheckedUpdateInput>
+  }
+
+  /**
+   * CtcChangeHistory delete
+   */
+  export type CtcChangeHistoryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
+    /**
+     * Filter which CtcChangeHistory to delete.
+     */
+    where: CtcChangeHistoryWhereUniqueInput
+  }
+
+  /**
+   * CtcChangeHistory deleteMany
+   */
+  export type CtcChangeHistoryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CtcChangeHistories to delete
+     */
+    where?: CtcChangeHistoryWhereInput
+  }
+
+  /**
+   * CtcChangeHistory.bulkUpload
+   */
+  export type CtcChangeHistory$bulkUploadArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BulkCtcUpload
+     */
+    select?: BulkCtcUploadSelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: BulkCtcUploadInclude<ExtArgs> | null
+    where?: BulkCtcUploadWhereInput
+  }
+
+  /**
+   * CtcChangeHistory without action
+   */
+  export type CtcChangeHistoryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CtcChangeHistory
+     */
+    select?: CtcChangeHistorySelect<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CtcChangeHistoryInclude<ExtArgs> | null
   }
 
 
@@ -45387,6 +49044,72 @@ export namespace Prisma {
   export type SalaryStructureScalarFieldEnum = (typeof SalaryStructureScalarFieldEnum)[keyof typeof SalaryStructureScalarFieldEnum]
 
 
+  export const SalaryRevisionScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    ctc: 'ctc',
+    basicSalary: 'basicSalary',
+    hra: 'hra',
+    otherAllowance: 'otherAllowance',
+    pfEmployee: 'pfEmployee',
+    pfEmployer: 'pfEmployer',
+    pt: 'pt',
+    tds: 'tds',
+    bonus: 'bonus',
+    employeeType: 'employeeType',
+    effectiveFrom: 'effectiveFrom',
+    effectiveTo: 'effectiveTo',
+    status: 'status',
+    remarks: 'remarks',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type SalaryRevisionScalarFieldEnum = (typeof SalaryRevisionScalarFieldEnum)[keyof typeof SalaryRevisionScalarFieldEnum]
+
+
+  export const BulkCtcUploadScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    token: 'token',
+    uploadedById: 'uploadedById',
+    fileName: 'fileName',
+    mode: 'mode',
+    status: 'status',
+    rowsInFile: 'rowsInFile',
+    matchedCount: 'matchedCount',
+    missingCount: 'missingCount',
+    notInSystemCount: 'notInSystemCount',
+    errorCount: 'errorCount',
+    payloadJson: 'payloadJson',
+    expiresAt: 'expiresAt',
+    appliedAt: 'appliedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type BulkCtcUploadScalarFieldEnum = (typeof BulkCtcUploadScalarFieldEnum)[keyof typeof BulkCtcUploadScalarFieldEnum]
+
+
+  export const CtcChangeHistoryScalarFieldEnum: {
+    id: 'id',
+    companyId: 'companyId',
+    employeeId: 'employeeId',
+    bulkUploadId: 'bulkUploadId',
+    previousCtc: 'previousCtc',
+    newCtc: 'newCtc',
+    previousBasic: 'previousBasic',
+    newBasic: 'newBasic',
+    effectiveFrom: 'effectiveFrom',
+    reason: 'reason',
+    changedById: 'changedById',
+    createdAt: 'createdAt'
+  };
+
+  export type CtcChangeHistoryScalarFieldEnum = (typeof CtcChangeHistoryScalarFieldEnum)[keyof typeof CtcChangeHistoryScalarFieldEnum]
+
+
   export const LoanScalarFieldEnum: {
     id: 'id',
     companyId: 'companyId',
@@ -46114,6 +49837,9 @@ export namespace Prisma {
     auditLogs?: AuditLogListRelationFilter
     loans?: LoanListRelationFilter
     salaryStructures?: SalaryStructureListRelationFilter
+    salaryRevisions?: SalaryRevisionListRelationFilter
+    bulkCtcUploads?: BulkCtcUploadListRelationFilter
+    ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     branches?: BranchListRelationFilter
     workingSites?: WorkingSiteListRelationFilter
     designations?: DesignationListRelationFilter
@@ -46155,6 +49881,9 @@ export namespace Prisma {
     auditLogs?: AuditLogOrderByRelationAggregateInput
     loans?: LoanOrderByRelationAggregateInput
     salaryStructures?: SalaryStructureOrderByRelationAggregateInput
+    salaryRevisions?: SalaryRevisionOrderByRelationAggregateInput
+    bulkCtcUploads?: BulkCtcUploadOrderByRelationAggregateInput
+    ctcChangeHistory?: CtcChangeHistoryOrderByRelationAggregateInput
     branches?: BranchOrderByRelationAggregateInput
     workingSites?: WorkingSiteOrderByRelationAggregateInput
     designations?: DesignationOrderByRelationAggregateInput
@@ -46199,6 +49928,9 @@ export namespace Prisma {
     auditLogs?: AuditLogListRelationFilter
     loans?: LoanListRelationFilter
     salaryStructures?: SalaryStructureListRelationFilter
+    salaryRevisions?: SalaryRevisionListRelationFilter
+    bulkCtcUploads?: BulkCtcUploadListRelationFilter
+    ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     branches?: BranchListRelationFilter
     workingSites?: WorkingSiteListRelationFilter
     designations?: DesignationListRelationFilter
@@ -46567,6 +50299,8 @@ export namespace Prisma {
     assignedTasks?: TaskListRelationFilter
     loans?: LoanListRelationFilter
     salaryStructure?: XOR<SalaryStructureNullableRelationFilter, SalaryStructureWhereInput> | null
+    salaryRevisions?: SalaryRevisionListRelationFilter
+    ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
@@ -46625,6 +50359,8 @@ export namespace Prisma {
     assignedTasks?: TaskOrderByRelationAggregateInput
     loans?: LoanOrderByRelationAggregateInput
     salaryStructure?: SalaryStructureOrderByWithRelationInput
+    salaryRevisions?: SalaryRevisionOrderByRelationAggregateInput
+    ctcChangeHistory?: CtcChangeHistoryOrderByRelationAggregateInput
     documents?: DocumentOrderByRelationAggregateInput
     lifecycleEvents?: EmployeeLifecycleEventOrderByRelationAggregateInput
     master?: EmployeeMasterOrderByWithRelationInput
@@ -46686,6 +50422,8 @@ export namespace Prisma {
     assignedTasks?: TaskListRelationFilter
     loans?: LoanListRelationFilter
     salaryStructure?: XOR<SalaryStructureNullableRelationFilter, SalaryStructureWhereInput> | null
+    salaryRevisions?: SalaryRevisionListRelationFilter
+    ctcChangeHistory?: CtcChangeHistoryListRelationFilter
     documents?: DocumentListRelationFilter
     lifecycleEvents?: EmployeeLifecycleEventListRelationFilter
     master?: XOR<EmployeeMasterNullableRelationFilter, EmployeeMasterWhereInput> | null
@@ -47509,6 +51247,354 @@ export namespace Prisma {
     ifscCode?: StringNullableWithAggregatesFilter<"SalaryStructure"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"SalaryStructure"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SalaryStructure"> | Date | string
+  }
+
+  export type SalaryRevisionWhereInput = {
+    AND?: SalaryRevisionWhereInput | SalaryRevisionWhereInput[]
+    OR?: SalaryRevisionWhereInput[]
+    NOT?: SalaryRevisionWhereInput | SalaryRevisionWhereInput[]
+    id?: StringFilter<"SalaryRevision"> | string
+    companyId?: StringFilter<"SalaryRevision"> | string
+    employeeId?: StringFilter<"SalaryRevision"> | string
+    ctc?: FloatFilter<"SalaryRevision"> | number
+    basicSalary?: FloatFilter<"SalaryRevision"> | number
+    hra?: FloatFilter<"SalaryRevision"> | number
+    otherAllowance?: FloatFilter<"SalaryRevision"> | number
+    pfEmployee?: FloatFilter<"SalaryRevision"> | number
+    pfEmployer?: FloatFilter<"SalaryRevision"> | number
+    pt?: FloatFilter<"SalaryRevision"> | number
+    tds?: FloatFilter<"SalaryRevision"> | number
+    bonus?: FloatFilter<"SalaryRevision"> | number
+    employeeType?: StringNullableFilter<"SalaryRevision"> | string | null
+    effectiveFrom?: DateTimeNullableFilter<"SalaryRevision"> | Date | string | null
+    effectiveTo?: DateTimeNullableFilter<"SalaryRevision"> | Date | string | null
+    status?: StringFilter<"SalaryRevision"> | string
+    remarks?: StringNullableFilter<"SalaryRevision"> | string | null
+    createdAt?: DateTimeFilter<"SalaryRevision"> | Date | string
+    updatedAt?: DateTimeFilter<"SalaryRevision"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }
+
+  export type SalaryRevisionOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    ctc?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    bonus?: SortOrder
+    employeeType?: SortOrderInput | SortOrder
+    effectiveFrom?: SortOrderInput | SortOrder
+    effectiveTo?: SortOrderInput | SortOrder
+    status?: SortOrder
+    remarks?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type SalaryRevisionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: SalaryRevisionWhereInput | SalaryRevisionWhereInput[]
+    OR?: SalaryRevisionWhereInput[]
+    NOT?: SalaryRevisionWhereInput | SalaryRevisionWhereInput[]
+    companyId?: StringFilter<"SalaryRevision"> | string
+    employeeId?: StringFilter<"SalaryRevision"> | string
+    ctc?: FloatFilter<"SalaryRevision"> | number
+    basicSalary?: FloatFilter<"SalaryRevision"> | number
+    hra?: FloatFilter<"SalaryRevision"> | number
+    otherAllowance?: FloatFilter<"SalaryRevision"> | number
+    pfEmployee?: FloatFilter<"SalaryRevision"> | number
+    pfEmployer?: FloatFilter<"SalaryRevision"> | number
+    pt?: FloatFilter<"SalaryRevision"> | number
+    tds?: FloatFilter<"SalaryRevision"> | number
+    bonus?: FloatFilter<"SalaryRevision"> | number
+    employeeType?: StringNullableFilter<"SalaryRevision"> | string | null
+    effectiveFrom?: DateTimeNullableFilter<"SalaryRevision"> | Date | string | null
+    effectiveTo?: DateTimeNullableFilter<"SalaryRevision"> | Date | string | null
+    status?: StringFilter<"SalaryRevision"> | string
+    remarks?: StringNullableFilter<"SalaryRevision"> | string | null
+    createdAt?: DateTimeFilter<"SalaryRevision"> | Date | string
+    updatedAt?: DateTimeFilter<"SalaryRevision"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+  }, "id">
+
+  export type SalaryRevisionOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    ctc?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    bonus?: SortOrder
+    employeeType?: SortOrderInput | SortOrder
+    effectiveFrom?: SortOrderInput | SortOrder
+    effectiveTo?: SortOrderInput | SortOrder
+    status?: SortOrder
+    remarks?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: SalaryRevisionCountOrderByAggregateInput
+    _avg?: SalaryRevisionAvgOrderByAggregateInput
+    _max?: SalaryRevisionMaxOrderByAggregateInput
+    _min?: SalaryRevisionMinOrderByAggregateInput
+    _sum?: SalaryRevisionSumOrderByAggregateInput
+  }
+
+  export type SalaryRevisionScalarWhereWithAggregatesInput = {
+    AND?: SalaryRevisionScalarWhereWithAggregatesInput | SalaryRevisionScalarWhereWithAggregatesInput[]
+    OR?: SalaryRevisionScalarWhereWithAggregatesInput[]
+    NOT?: SalaryRevisionScalarWhereWithAggregatesInput | SalaryRevisionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SalaryRevision"> | string
+    companyId?: StringWithAggregatesFilter<"SalaryRevision"> | string
+    employeeId?: StringWithAggregatesFilter<"SalaryRevision"> | string
+    ctc?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    basicSalary?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    hra?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    otherAllowance?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    pfEmployee?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    pfEmployer?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    pt?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    tds?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    bonus?: FloatWithAggregatesFilter<"SalaryRevision"> | number
+    employeeType?: StringNullableWithAggregatesFilter<"SalaryRevision"> | string | null
+    effectiveFrom?: DateTimeNullableWithAggregatesFilter<"SalaryRevision"> | Date | string | null
+    effectiveTo?: DateTimeNullableWithAggregatesFilter<"SalaryRevision"> | Date | string | null
+    status?: StringWithAggregatesFilter<"SalaryRevision"> | string
+    remarks?: StringNullableWithAggregatesFilter<"SalaryRevision"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SalaryRevision"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"SalaryRevision"> | Date | string
+  }
+
+  export type BulkCtcUploadWhereInput = {
+    AND?: BulkCtcUploadWhereInput | BulkCtcUploadWhereInput[]
+    OR?: BulkCtcUploadWhereInput[]
+    NOT?: BulkCtcUploadWhereInput | BulkCtcUploadWhereInput[]
+    id?: StringFilter<"BulkCtcUpload"> | string
+    companyId?: StringFilter<"BulkCtcUpload"> | string
+    token?: StringFilter<"BulkCtcUpload"> | string
+    uploadedById?: StringNullableFilter<"BulkCtcUpload"> | string | null
+    fileName?: StringFilter<"BulkCtcUpload"> | string
+    mode?: StringFilter<"BulkCtcUpload"> | string
+    status?: StringFilter<"BulkCtcUpload"> | string
+    rowsInFile?: IntFilter<"BulkCtcUpload"> | number
+    matchedCount?: IntFilter<"BulkCtcUpload"> | number
+    missingCount?: IntFilter<"BulkCtcUpload"> | number
+    notInSystemCount?: IntFilter<"BulkCtcUpload"> | number
+    errorCount?: IntFilter<"BulkCtcUpload"> | number
+    payloadJson?: StringNullableFilter<"BulkCtcUpload"> | string | null
+    expiresAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkCtcUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    updatedAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    changeHistories?: CtcChangeHistoryListRelationFilter
+  }
+
+  export type BulkCtcUploadOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    fileName?: SortOrder
+    mode?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    matchedCount?: SortOrder
+    missingCount?: SortOrder
+    notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrderInput | SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    changeHistories?: CtcChangeHistoryOrderByRelationAggregateInput
+  }
+
+  export type BulkCtcUploadWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: BulkCtcUploadWhereInput | BulkCtcUploadWhereInput[]
+    OR?: BulkCtcUploadWhereInput[]
+    NOT?: BulkCtcUploadWhereInput | BulkCtcUploadWhereInput[]
+    companyId?: StringFilter<"BulkCtcUpload"> | string
+    uploadedById?: StringNullableFilter<"BulkCtcUpload"> | string | null
+    fileName?: StringFilter<"BulkCtcUpload"> | string
+    mode?: StringFilter<"BulkCtcUpload"> | string
+    status?: StringFilter<"BulkCtcUpload"> | string
+    rowsInFile?: IntFilter<"BulkCtcUpload"> | number
+    matchedCount?: IntFilter<"BulkCtcUpload"> | number
+    missingCount?: IntFilter<"BulkCtcUpload"> | number
+    notInSystemCount?: IntFilter<"BulkCtcUpload"> | number
+    errorCount?: IntFilter<"BulkCtcUpload"> | number
+    payloadJson?: StringNullableFilter<"BulkCtcUpload"> | string | null
+    expiresAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkCtcUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    updatedAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    changeHistories?: CtcChangeHistoryListRelationFilter
+  }, "id" | "token">
+
+  export type BulkCtcUploadOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrderInput | SortOrder
+    fileName?: SortOrder
+    mode?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    matchedCount?: SortOrder
+    missingCount?: SortOrder
+    notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrderInput | SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: BulkCtcUploadCountOrderByAggregateInput
+    _avg?: BulkCtcUploadAvgOrderByAggregateInput
+    _max?: BulkCtcUploadMaxOrderByAggregateInput
+    _min?: BulkCtcUploadMinOrderByAggregateInput
+    _sum?: BulkCtcUploadSumOrderByAggregateInput
+  }
+
+  export type BulkCtcUploadScalarWhereWithAggregatesInput = {
+    AND?: BulkCtcUploadScalarWhereWithAggregatesInput | BulkCtcUploadScalarWhereWithAggregatesInput[]
+    OR?: BulkCtcUploadScalarWhereWithAggregatesInput[]
+    NOT?: BulkCtcUploadScalarWhereWithAggregatesInput | BulkCtcUploadScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BulkCtcUpload"> | string
+    companyId?: StringWithAggregatesFilter<"BulkCtcUpload"> | string
+    token?: StringWithAggregatesFilter<"BulkCtcUpload"> | string
+    uploadedById?: StringNullableWithAggregatesFilter<"BulkCtcUpload"> | string | null
+    fileName?: StringWithAggregatesFilter<"BulkCtcUpload"> | string
+    mode?: StringWithAggregatesFilter<"BulkCtcUpload"> | string
+    status?: StringWithAggregatesFilter<"BulkCtcUpload"> | string
+    rowsInFile?: IntWithAggregatesFilter<"BulkCtcUpload"> | number
+    matchedCount?: IntWithAggregatesFilter<"BulkCtcUpload"> | number
+    missingCount?: IntWithAggregatesFilter<"BulkCtcUpload"> | number
+    notInSystemCount?: IntWithAggregatesFilter<"BulkCtcUpload"> | number
+    errorCount?: IntWithAggregatesFilter<"BulkCtcUpload"> | number
+    payloadJson?: StringNullableWithAggregatesFilter<"BulkCtcUpload"> | string | null
+    expiresAt?: DateTimeWithAggregatesFilter<"BulkCtcUpload"> | Date | string
+    appliedAt?: DateTimeNullableWithAggregatesFilter<"BulkCtcUpload"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"BulkCtcUpload"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"BulkCtcUpload"> | Date | string
+  }
+
+  export type CtcChangeHistoryWhereInput = {
+    AND?: CtcChangeHistoryWhereInput | CtcChangeHistoryWhereInput[]
+    OR?: CtcChangeHistoryWhereInput[]
+    NOT?: CtcChangeHistoryWhereInput | CtcChangeHistoryWhereInput[]
+    id?: StringFilter<"CtcChangeHistory"> | string
+    companyId?: StringFilter<"CtcChangeHistory"> | string
+    employeeId?: StringFilter<"CtcChangeHistory"> | string
+    bulkUploadId?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    previousCtc?: FloatNullableFilter<"CtcChangeHistory"> | number | null
+    newCtc?: FloatFilter<"CtcChangeHistory"> | number
+    previousBasic?: FloatNullableFilter<"CtcChangeHistory"> | number | null
+    newBasic?: FloatFilter<"CtcChangeHistory"> | number
+    effectiveFrom?: DateTimeNullableFilter<"CtcChangeHistory"> | Date | string | null
+    reason?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    changedById?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    createdAt?: DateTimeFilter<"CtcChangeHistory"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    bulkUpload?: XOR<BulkCtcUploadNullableRelationFilter, BulkCtcUploadWhereInput> | null
+  }
+
+  export type CtcChangeHistoryOrderByWithRelationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    bulkUploadId?: SortOrderInput | SortOrder
+    previousCtc?: SortOrderInput | SortOrder
+    newCtc?: SortOrder
+    previousBasic?: SortOrderInput | SortOrder
+    newBasic?: SortOrder
+    effectiveFrom?: SortOrderInput | SortOrder
+    reason?: SortOrderInput | SortOrder
+    changedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    company?: CompanyOrderByWithRelationInput
+    employee?: EmployeeOrderByWithRelationInput
+    bulkUpload?: BulkCtcUploadOrderByWithRelationInput
+  }
+
+  export type CtcChangeHistoryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: CtcChangeHistoryWhereInput | CtcChangeHistoryWhereInput[]
+    OR?: CtcChangeHistoryWhereInput[]
+    NOT?: CtcChangeHistoryWhereInput | CtcChangeHistoryWhereInput[]
+    companyId?: StringFilter<"CtcChangeHistory"> | string
+    employeeId?: StringFilter<"CtcChangeHistory"> | string
+    bulkUploadId?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    previousCtc?: FloatNullableFilter<"CtcChangeHistory"> | number | null
+    newCtc?: FloatFilter<"CtcChangeHistory"> | number
+    previousBasic?: FloatNullableFilter<"CtcChangeHistory"> | number | null
+    newBasic?: FloatFilter<"CtcChangeHistory"> | number
+    effectiveFrom?: DateTimeNullableFilter<"CtcChangeHistory"> | Date | string | null
+    reason?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    changedById?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    createdAt?: DateTimeFilter<"CtcChangeHistory"> | Date | string
+    company?: XOR<CompanyRelationFilter, CompanyWhereInput>
+    employee?: XOR<EmployeeRelationFilter, EmployeeWhereInput>
+    bulkUpload?: XOR<BulkCtcUploadNullableRelationFilter, BulkCtcUploadWhereInput> | null
+  }, "id">
+
+  export type CtcChangeHistoryOrderByWithAggregationInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    bulkUploadId?: SortOrderInput | SortOrder
+    previousCtc?: SortOrderInput | SortOrder
+    newCtc?: SortOrder
+    previousBasic?: SortOrderInput | SortOrder
+    newBasic?: SortOrder
+    effectiveFrom?: SortOrderInput | SortOrder
+    reason?: SortOrderInput | SortOrder
+    changedById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: CtcChangeHistoryCountOrderByAggregateInput
+    _avg?: CtcChangeHistoryAvgOrderByAggregateInput
+    _max?: CtcChangeHistoryMaxOrderByAggregateInput
+    _min?: CtcChangeHistoryMinOrderByAggregateInput
+    _sum?: CtcChangeHistorySumOrderByAggregateInput
+  }
+
+  export type CtcChangeHistoryScalarWhereWithAggregatesInput = {
+    AND?: CtcChangeHistoryScalarWhereWithAggregatesInput | CtcChangeHistoryScalarWhereWithAggregatesInput[]
+    OR?: CtcChangeHistoryScalarWhereWithAggregatesInput[]
+    NOT?: CtcChangeHistoryScalarWhereWithAggregatesInput | CtcChangeHistoryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CtcChangeHistory"> | string
+    companyId?: StringWithAggregatesFilter<"CtcChangeHistory"> | string
+    employeeId?: StringWithAggregatesFilter<"CtcChangeHistory"> | string
+    bulkUploadId?: StringNullableWithAggregatesFilter<"CtcChangeHistory"> | string | null
+    previousCtc?: FloatNullableWithAggregatesFilter<"CtcChangeHistory"> | number | null
+    newCtc?: FloatWithAggregatesFilter<"CtcChangeHistory"> | number
+    previousBasic?: FloatNullableWithAggregatesFilter<"CtcChangeHistory"> | number | null
+    newBasic?: FloatWithAggregatesFilter<"CtcChangeHistory"> | number
+    effectiveFrom?: DateTimeNullableWithAggregatesFilter<"CtcChangeHistory"> | Date | string | null
+    reason?: StringNullableWithAggregatesFilter<"CtcChangeHistory"> | string | null
+    changedById?: StringNullableWithAggregatesFilter<"CtcChangeHistory"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CtcChangeHistory"> | Date | string
   }
 
   export type LoanWhereInput = {
@@ -50728,6 +54814,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -50769,6 +54858,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -50810,6 +54902,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -50851,6 +54946,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -51243,6 +55341,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -51294,6 +55394,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -51345,6 +55447,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -51396,6 +55500,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -52384,6 +56490,403 @@ export namespace Prisma {
     ifscCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryRevisionCreateInput = {
+    id?: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutSalaryRevisionsInput
+    employee: EmployeeCreateNestedOneWithoutSalaryRevisionsInput
+  }
+
+  export type SalaryRevisionUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryRevisionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutSalaryRevisionsNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutSalaryRevisionsNestedInput
+  }
+
+  export type SalaryRevisionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryRevisionCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryRevisionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryRevisionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkCtcUploadCreateInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBulkCtcUploadsInput
+    changeHistories?: CtcChangeHistoryCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkCtcUploadUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    changeHistories?: CtcChangeHistoryUncheckedCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkCtcUploadUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBulkCtcUploadsNestedInput
+    changeHistories?: CtcChangeHistoryUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkCtcUploadUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    changeHistories?: CtcChangeHistoryUncheckedUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkCtcUploadCreateManyInput = {
+    id?: string
+    companyId: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkCtcUploadUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkCtcUploadUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryCreateInput = {
+    id?: string
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutCtcChangeHistoryInput
+    employee: EmployeeCreateNestedOneWithoutCtcChangeHistoryInput
+    bulkUpload?: BulkCtcUploadCreateNestedOneWithoutChangeHistoriesInput
+  }
+
+  export type CtcChangeHistoryUncheckedCreateInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    bulkUploadId?: string | null
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CtcChangeHistoryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutCtcChangeHistoryNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutCtcChangeHistoryNestedInput
+    bulkUpload?: BulkCtcUploadUpdateOneWithoutChangeHistoriesNestedInput
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryCreateManyInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    bulkUploadId?: string | null
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CtcChangeHistoryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type LoanCreateInput = {
@@ -56226,6 +60729,24 @@ export namespace Prisma {
     none?: SalaryStructureWhereInput
   }
 
+  export type SalaryRevisionListRelationFilter = {
+    every?: SalaryRevisionWhereInput
+    some?: SalaryRevisionWhereInput
+    none?: SalaryRevisionWhereInput
+  }
+
+  export type BulkCtcUploadListRelationFilter = {
+    every?: BulkCtcUploadWhereInput
+    some?: BulkCtcUploadWhereInput
+    none?: BulkCtcUploadWhereInput
+  }
+
+  export type CtcChangeHistoryListRelationFilter = {
+    every?: CtcChangeHistoryWhereInput
+    some?: CtcChangeHistoryWhereInput
+    none?: CtcChangeHistoryWhereInput
+  }
+
   export type BranchListRelationFilter = {
     every?: BranchWhereInput
     some?: BranchWhereInput
@@ -56384,6 +60905,18 @@ export namespace Prisma {
   }
 
   export type SalaryStructureOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SalaryRevisionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type BulkCtcUploadOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CtcChangeHistoryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -57528,6 +62061,263 @@ export namespace Prisma {
     diwaliBonusMonthlyDeduction?: SortOrder
   }
 
+  export type SalaryRevisionCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    ctc?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    bonus?: SortOrder
+    employeeType?: SortOrder
+    effectiveFrom?: SortOrder
+    effectiveTo?: SortOrder
+    status?: SortOrder
+    remarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SalaryRevisionAvgOrderByAggregateInput = {
+    ctc?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    bonus?: SortOrder
+  }
+
+  export type SalaryRevisionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    ctc?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    bonus?: SortOrder
+    employeeType?: SortOrder
+    effectiveFrom?: SortOrder
+    effectiveTo?: SortOrder
+    status?: SortOrder
+    remarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SalaryRevisionMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    ctc?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    bonus?: SortOrder
+    employeeType?: SortOrder
+    effectiveFrom?: SortOrder
+    effectiveTo?: SortOrder
+    status?: SortOrder
+    remarks?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type SalaryRevisionSumOrderByAggregateInput = {
+    ctc?: SortOrder
+    basicSalary?: SortOrder
+    hra?: SortOrder
+    otherAllowance?: SortOrder
+    pfEmployee?: SortOrder
+    pfEmployer?: SortOrder
+    pt?: SortOrder
+    tds?: SortOrder
+    bonus?: SortOrder
+  }
+
+  export type BulkCtcUploadCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrder
+    fileName?: SortOrder
+    mode?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    matchedCount?: SortOrder
+    missingCount?: SortOrder
+    notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BulkCtcUploadAvgOrderByAggregateInput = {
+    rowsInFile?: SortOrder
+    matchedCount?: SortOrder
+    missingCount?: SortOrder
+    notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+  }
+
+  export type BulkCtcUploadMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrder
+    fileName?: SortOrder
+    mode?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    matchedCount?: SortOrder
+    missingCount?: SortOrder
+    notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BulkCtcUploadMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    token?: SortOrder
+    uploadedById?: SortOrder
+    fileName?: SortOrder
+    mode?: SortOrder
+    status?: SortOrder
+    rowsInFile?: SortOrder
+    matchedCount?: SortOrder
+    missingCount?: SortOrder
+    notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+    payloadJson?: SortOrder
+    expiresAt?: SortOrder
+    appliedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BulkCtcUploadSumOrderByAggregateInput = {
+    rowsInFile?: SortOrder
+    matchedCount?: SortOrder
+    missingCount?: SortOrder
+    notInSystemCount?: SortOrder
+    errorCount?: SortOrder
+  }
+
+  export type FloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type BulkCtcUploadNullableRelationFilter = {
+    is?: BulkCtcUploadWhereInput | null
+    isNot?: BulkCtcUploadWhereInput | null
+  }
+
+  export type CtcChangeHistoryCountOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    bulkUploadId?: SortOrder
+    previousCtc?: SortOrder
+    newCtc?: SortOrder
+    previousBasic?: SortOrder
+    newBasic?: SortOrder
+    effectiveFrom?: SortOrder
+    reason?: SortOrder
+    changedById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CtcChangeHistoryAvgOrderByAggregateInput = {
+    previousCtc?: SortOrder
+    newCtc?: SortOrder
+    previousBasic?: SortOrder
+    newBasic?: SortOrder
+  }
+
+  export type CtcChangeHistoryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    bulkUploadId?: SortOrder
+    previousCtc?: SortOrder
+    newCtc?: SortOrder
+    previousBasic?: SortOrder
+    newBasic?: SortOrder
+    effectiveFrom?: SortOrder
+    reason?: SortOrder
+    changedById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CtcChangeHistoryMinOrderByAggregateInput = {
+    id?: SortOrder
+    companyId?: SortOrder
+    employeeId?: SortOrder
+    bulkUploadId?: SortOrder
+    previousCtc?: SortOrder
+    newCtc?: SortOrder
+    previousBasic?: SortOrder
+    newBasic?: SortOrder
+    effectiveFrom?: SortOrder
+    reason?: SortOrder
+    changedById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type CtcChangeHistorySumOrderByAggregateInput = {
+    previousCtc?: SortOrder
+    newCtc?: SortOrder
+    previousBasic?: SortOrder
+    newBasic?: SortOrder
+  }
+
+  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
   export type LoanCountOrderByAggregateInput = {
     id?: SortOrder
     companyId?: SortOrder
@@ -58023,17 +62813,6 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
-  export type FloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
   export type BranchCompanyIdCodeCompoundUniqueInput = {
     companyId: string
     code: string
@@ -58103,22 +62882,6 @@ export namespace Prisma {
     geofenceLat?: SortOrder
     geofenceLng?: SortOrder
     geofenceRadius?: SortOrder
-  }
-
-  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedFloatNullableFilter<$PrismaModel>
-    _min?: NestedFloatNullableFilter<$PrismaModel>
-    _max?: NestedFloatNullableFilter<$PrismaModel>
   }
 
   export type WorkingSiteCompanyIdNameCompoundUniqueInput = {
@@ -59525,6 +64288,27 @@ export namespace Prisma {
     connect?: SalaryStructureWhereUniqueInput | SalaryStructureWhereUniqueInput[]
   }
 
+  export type SalaryRevisionCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<SalaryRevisionCreateWithoutCompanyInput, SalaryRevisionUncheckedCreateWithoutCompanyInput> | SalaryRevisionCreateWithoutCompanyInput[] | SalaryRevisionUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutCompanyInput | SalaryRevisionCreateOrConnectWithoutCompanyInput[]
+    createMany?: SalaryRevisionCreateManyCompanyInputEnvelope
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+  }
+
+  export type BulkCtcUploadCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BulkCtcUploadCreateWithoutCompanyInput, BulkCtcUploadUncheckedCreateWithoutCompanyInput> | BulkCtcUploadCreateWithoutCompanyInput[] | BulkCtcUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutCompanyInput | BulkCtcUploadCreateOrConnectWithoutCompanyInput[]
+    createMany?: BulkCtcUploadCreateManyCompanyInputEnvelope
+    connect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+  }
+
+  export type CtcChangeHistoryCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutCompanyInput, CtcChangeHistoryUncheckedCreateWithoutCompanyInput> | CtcChangeHistoryCreateWithoutCompanyInput[] | CtcChangeHistoryUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutCompanyInput | CtcChangeHistoryCreateOrConnectWithoutCompanyInput[]
+    createMany?: CtcChangeHistoryCreateManyCompanyInputEnvelope
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+  }
+
   export type BranchCreateNestedManyWithoutCompanyInput = {
     create?: XOR<BranchCreateWithoutCompanyInput, BranchUncheckedCreateWithoutCompanyInput> | BranchCreateWithoutCompanyInput[] | BranchUncheckedCreateWithoutCompanyInput[]
     connectOrCreate?: BranchCreateOrConnectWithoutCompanyInput | BranchCreateOrConnectWithoutCompanyInput[]
@@ -59740,6 +64524,27 @@ export namespace Prisma {
     connectOrCreate?: SalaryStructureCreateOrConnectWithoutCompanyInput | SalaryStructureCreateOrConnectWithoutCompanyInput[]
     createMany?: SalaryStructureCreateManyCompanyInputEnvelope
     connect?: SalaryStructureWhereUniqueInput | SalaryStructureWhereUniqueInput[]
+  }
+
+  export type SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<SalaryRevisionCreateWithoutCompanyInput, SalaryRevisionUncheckedCreateWithoutCompanyInput> | SalaryRevisionCreateWithoutCompanyInput[] | SalaryRevisionUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutCompanyInput | SalaryRevisionCreateOrConnectWithoutCompanyInput[]
+    createMany?: SalaryRevisionCreateManyCompanyInputEnvelope
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+  }
+
+  export type BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<BulkCtcUploadCreateWithoutCompanyInput, BulkCtcUploadUncheckedCreateWithoutCompanyInput> | BulkCtcUploadCreateWithoutCompanyInput[] | BulkCtcUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutCompanyInput | BulkCtcUploadCreateOrConnectWithoutCompanyInput[]
+    createMany?: BulkCtcUploadCreateManyCompanyInputEnvelope
+    connect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+  }
+
+  export type CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutCompanyInput, CtcChangeHistoryUncheckedCreateWithoutCompanyInput> | CtcChangeHistoryCreateWithoutCompanyInput[] | CtcChangeHistoryUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutCompanyInput | CtcChangeHistoryCreateOrConnectWithoutCompanyInput[]
+    createMany?: CtcChangeHistoryCreateManyCompanyInputEnvelope
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
   }
 
   export type BranchUncheckedCreateNestedManyWithoutCompanyInput = {
@@ -60074,6 +64879,48 @@ export namespace Prisma {
     update?: SalaryStructureUpdateWithWhereUniqueWithoutCompanyInput | SalaryStructureUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: SalaryStructureUpdateManyWithWhereWithoutCompanyInput | SalaryStructureUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: SalaryStructureScalarWhereInput | SalaryStructureScalarWhereInput[]
+  }
+
+  export type SalaryRevisionUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<SalaryRevisionCreateWithoutCompanyInput, SalaryRevisionUncheckedCreateWithoutCompanyInput> | SalaryRevisionCreateWithoutCompanyInput[] | SalaryRevisionUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutCompanyInput | SalaryRevisionCreateOrConnectWithoutCompanyInput[]
+    upsert?: SalaryRevisionUpsertWithWhereUniqueWithoutCompanyInput | SalaryRevisionUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: SalaryRevisionCreateManyCompanyInputEnvelope
+    set?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    disconnect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    delete?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    update?: SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput | SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: SalaryRevisionUpdateManyWithWhereWithoutCompanyInput | SalaryRevisionUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type BulkCtcUploadUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BulkCtcUploadCreateWithoutCompanyInput, BulkCtcUploadUncheckedCreateWithoutCompanyInput> | BulkCtcUploadCreateWithoutCompanyInput[] | BulkCtcUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutCompanyInput | BulkCtcUploadCreateOrConnectWithoutCompanyInput[]
+    upsert?: BulkCtcUploadUpsertWithWhereUniqueWithoutCompanyInput | BulkCtcUploadUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BulkCtcUploadCreateManyCompanyInputEnvelope
+    set?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    disconnect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    delete?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    connect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    update?: BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput | BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BulkCtcUploadScalarWhereInput | BulkCtcUploadScalarWhereInput[]
+  }
+
+  export type CtcChangeHistoryUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutCompanyInput, CtcChangeHistoryUncheckedCreateWithoutCompanyInput> | CtcChangeHistoryCreateWithoutCompanyInput[] | CtcChangeHistoryUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutCompanyInput | CtcChangeHistoryCreateOrConnectWithoutCompanyInput[]
+    upsert?: CtcChangeHistoryUpsertWithWhereUniqueWithoutCompanyInput | CtcChangeHistoryUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: CtcChangeHistoryCreateManyCompanyInputEnvelope
+    set?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    disconnect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    delete?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    update?: CtcChangeHistoryUpdateWithWhereUniqueWithoutCompanyInput | CtcChangeHistoryUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: CtcChangeHistoryUpdateManyWithWhereWithoutCompanyInput | CtcChangeHistoryUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
   }
 
   export type BranchUpdateManyWithoutCompanyNestedInput = {
@@ -60508,6 +65355,48 @@ export namespace Prisma {
     update?: SalaryStructureUpdateWithWhereUniqueWithoutCompanyInput | SalaryStructureUpdateWithWhereUniqueWithoutCompanyInput[]
     updateMany?: SalaryStructureUpdateManyWithWhereWithoutCompanyInput | SalaryStructureUpdateManyWithWhereWithoutCompanyInput[]
     deleteMany?: SalaryStructureScalarWhereInput | SalaryStructureScalarWhereInput[]
+  }
+
+  export type SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<SalaryRevisionCreateWithoutCompanyInput, SalaryRevisionUncheckedCreateWithoutCompanyInput> | SalaryRevisionCreateWithoutCompanyInput[] | SalaryRevisionUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutCompanyInput | SalaryRevisionCreateOrConnectWithoutCompanyInput[]
+    upsert?: SalaryRevisionUpsertWithWhereUniqueWithoutCompanyInput | SalaryRevisionUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: SalaryRevisionCreateManyCompanyInputEnvelope
+    set?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    disconnect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    delete?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    update?: SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput | SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: SalaryRevisionUpdateManyWithWhereWithoutCompanyInput | SalaryRevisionUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<BulkCtcUploadCreateWithoutCompanyInput, BulkCtcUploadUncheckedCreateWithoutCompanyInput> | BulkCtcUploadCreateWithoutCompanyInput[] | BulkCtcUploadUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutCompanyInput | BulkCtcUploadCreateOrConnectWithoutCompanyInput[]
+    upsert?: BulkCtcUploadUpsertWithWhereUniqueWithoutCompanyInput | BulkCtcUploadUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: BulkCtcUploadCreateManyCompanyInputEnvelope
+    set?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    disconnect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    delete?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    connect?: BulkCtcUploadWhereUniqueInput | BulkCtcUploadWhereUniqueInput[]
+    update?: BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput | BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput | BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: BulkCtcUploadScalarWhereInput | BulkCtcUploadScalarWhereInput[]
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutCompanyInput, CtcChangeHistoryUncheckedCreateWithoutCompanyInput> | CtcChangeHistoryCreateWithoutCompanyInput[] | CtcChangeHistoryUncheckedCreateWithoutCompanyInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutCompanyInput | CtcChangeHistoryCreateOrConnectWithoutCompanyInput[]
+    upsert?: CtcChangeHistoryUpsertWithWhereUniqueWithoutCompanyInput | CtcChangeHistoryUpsertWithWhereUniqueWithoutCompanyInput[]
+    createMany?: CtcChangeHistoryCreateManyCompanyInputEnvelope
+    set?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    disconnect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    delete?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    update?: CtcChangeHistoryUpdateWithWhereUniqueWithoutCompanyInput | CtcChangeHistoryUpdateWithWhereUniqueWithoutCompanyInput[]
+    updateMany?: CtcChangeHistoryUpdateManyWithWhereWithoutCompanyInput | CtcChangeHistoryUpdateManyWithWhereWithoutCompanyInput[]
+    deleteMany?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
   }
 
   export type BranchUncheckedUpdateManyWithoutCompanyNestedInput = {
@@ -61166,6 +66055,20 @@ export namespace Prisma {
     connect?: SalaryStructureWhereUniqueInput
   }
 
+  export type SalaryRevisionCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<SalaryRevisionCreateWithoutEmployeeInput, SalaryRevisionUncheckedCreateWithoutEmployeeInput> | SalaryRevisionCreateWithoutEmployeeInput[] | SalaryRevisionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutEmployeeInput | SalaryRevisionCreateOrConnectWithoutEmployeeInput[]
+    createMany?: SalaryRevisionCreateManyEmployeeInputEnvelope
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+  }
+
+  export type CtcChangeHistoryCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutEmployeeInput, CtcChangeHistoryUncheckedCreateWithoutEmployeeInput> | CtcChangeHistoryCreateWithoutEmployeeInput[] | CtcChangeHistoryUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutEmployeeInput | CtcChangeHistoryCreateOrConnectWithoutEmployeeInput[]
+    createMany?: CtcChangeHistoryCreateManyEmployeeInputEnvelope
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+  }
+
   export type DocumentCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<DocumentCreateWithoutEmployeeInput, DocumentUncheckedCreateWithoutEmployeeInput> | DocumentCreateWithoutEmployeeInput[] | DocumentUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: DocumentCreateOrConnectWithoutEmployeeInput | DocumentCreateOrConnectWithoutEmployeeInput[]
@@ -61273,6 +66176,20 @@ export namespace Prisma {
     create?: XOR<SalaryStructureCreateWithoutEmployeeInput, SalaryStructureUncheckedCreateWithoutEmployeeInput>
     connectOrCreate?: SalaryStructureCreateOrConnectWithoutEmployeeInput
     connect?: SalaryStructureWhereUniqueInput
+  }
+
+  export type SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<SalaryRevisionCreateWithoutEmployeeInput, SalaryRevisionUncheckedCreateWithoutEmployeeInput> | SalaryRevisionCreateWithoutEmployeeInput[] | SalaryRevisionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutEmployeeInput | SalaryRevisionCreateOrConnectWithoutEmployeeInput[]
+    createMany?: SalaryRevisionCreateManyEmployeeInputEnvelope
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+  }
+
+  export type CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutEmployeeInput, CtcChangeHistoryUncheckedCreateWithoutEmployeeInput> | CtcChangeHistoryCreateWithoutEmployeeInput[] | CtcChangeHistoryUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutEmployeeInput | CtcChangeHistoryCreateOrConnectWithoutEmployeeInput[]
+    createMany?: CtcChangeHistoryCreateManyEmployeeInputEnvelope
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
   }
 
   export type DocumentUncheckedCreateNestedManyWithoutEmployeeInput = {
@@ -61514,6 +66431,34 @@ export namespace Prisma {
     update?: XOR<XOR<SalaryStructureUpdateToOneWithWhereWithoutEmployeeInput, SalaryStructureUpdateWithoutEmployeeInput>, SalaryStructureUncheckedUpdateWithoutEmployeeInput>
   }
 
+  export type SalaryRevisionUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<SalaryRevisionCreateWithoutEmployeeInput, SalaryRevisionUncheckedCreateWithoutEmployeeInput> | SalaryRevisionCreateWithoutEmployeeInput[] | SalaryRevisionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutEmployeeInput | SalaryRevisionCreateOrConnectWithoutEmployeeInput[]
+    upsert?: SalaryRevisionUpsertWithWhereUniqueWithoutEmployeeInput | SalaryRevisionUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: SalaryRevisionCreateManyEmployeeInputEnvelope
+    set?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    disconnect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    delete?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    update?: SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput | SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput | SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutEmployeeInput, CtcChangeHistoryUncheckedCreateWithoutEmployeeInput> | CtcChangeHistoryCreateWithoutEmployeeInput[] | CtcChangeHistoryUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutEmployeeInput | CtcChangeHistoryCreateOrConnectWithoutEmployeeInput[]
+    upsert?: CtcChangeHistoryUpsertWithWhereUniqueWithoutEmployeeInput | CtcChangeHistoryUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: CtcChangeHistoryCreateManyEmployeeInputEnvelope
+    set?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    disconnect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    delete?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    update?: CtcChangeHistoryUpdateWithWhereUniqueWithoutEmployeeInput | CtcChangeHistoryUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: CtcChangeHistoryUpdateManyWithWhereWithoutEmployeeInput | CtcChangeHistoryUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
+  }
+
   export type DocumentUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<DocumentCreateWithoutEmployeeInput, DocumentUncheckedCreateWithoutEmployeeInput> | DocumentCreateWithoutEmployeeInput[] | DocumentUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: DocumentCreateOrConnectWithoutEmployeeInput | DocumentCreateOrConnectWithoutEmployeeInput[]
@@ -61724,6 +66669,34 @@ export namespace Prisma {
     delete?: SalaryStructureWhereInput | boolean
     connect?: SalaryStructureWhereUniqueInput
     update?: XOR<XOR<SalaryStructureUpdateToOneWithWhereWithoutEmployeeInput, SalaryStructureUpdateWithoutEmployeeInput>, SalaryStructureUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<SalaryRevisionCreateWithoutEmployeeInput, SalaryRevisionUncheckedCreateWithoutEmployeeInput> | SalaryRevisionCreateWithoutEmployeeInput[] | SalaryRevisionUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: SalaryRevisionCreateOrConnectWithoutEmployeeInput | SalaryRevisionCreateOrConnectWithoutEmployeeInput[]
+    upsert?: SalaryRevisionUpsertWithWhereUniqueWithoutEmployeeInput | SalaryRevisionUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: SalaryRevisionCreateManyEmployeeInputEnvelope
+    set?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    disconnect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    delete?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    connect?: SalaryRevisionWhereUniqueInput | SalaryRevisionWhereUniqueInput[]
+    update?: SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput | SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput | SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutEmployeeInput, CtcChangeHistoryUncheckedCreateWithoutEmployeeInput> | CtcChangeHistoryCreateWithoutEmployeeInput[] | CtcChangeHistoryUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutEmployeeInput | CtcChangeHistoryCreateOrConnectWithoutEmployeeInput[]
+    upsert?: CtcChangeHistoryUpsertWithWhereUniqueWithoutEmployeeInput | CtcChangeHistoryUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: CtcChangeHistoryCreateManyEmployeeInputEnvelope
+    set?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    disconnect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    delete?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    update?: CtcChangeHistoryUpdateWithWhereUniqueWithoutEmployeeInput | CtcChangeHistoryUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: CtcChangeHistoryUpdateManyWithWhereWithoutEmployeeInput | CtcChangeHistoryUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
   }
 
   export type DocumentUncheckedUpdateManyWithoutEmployeeNestedInput = {
@@ -62012,6 +66985,142 @@ export namespace Prisma {
     upsert?: EmployeeUpsertWithoutSalaryStructureInput
     connect?: EmployeeWhereUniqueInput
     update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutSalaryStructureInput, EmployeeUpdateWithoutSalaryStructureInput>, EmployeeUncheckedUpdateWithoutSalaryStructureInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutSalaryRevisionsInput = {
+    create?: XOR<CompanyCreateWithoutSalaryRevisionsInput, CompanyUncheckedCreateWithoutSalaryRevisionsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSalaryRevisionsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutSalaryRevisionsInput = {
+    create?: XOR<EmployeeCreateWithoutSalaryRevisionsInput, EmployeeUncheckedCreateWithoutSalaryRevisionsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSalaryRevisionsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type CompanyUpdateOneRequiredWithoutSalaryRevisionsNestedInput = {
+    create?: XOR<CompanyCreateWithoutSalaryRevisionsInput, CompanyUncheckedCreateWithoutSalaryRevisionsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutSalaryRevisionsInput
+    upsert?: CompanyUpsertWithoutSalaryRevisionsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutSalaryRevisionsInput, CompanyUpdateWithoutSalaryRevisionsInput>, CompanyUncheckedUpdateWithoutSalaryRevisionsInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutSalaryRevisionsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutSalaryRevisionsInput, EmployeeUncheckedCreateWithoutSalaryRevisionsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSalaryRevisionsInput
+    upsert?: EmployeeUpsertWithoutSalaryRevisionsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutSalaryRevisionsInput, EmployeeUpdateWithoutSalaryRevisionsInput>, EmployeeUncheckedUpdateWithoutSalaryRevisionsInput>
+  }
+
+  export type CompanyCreateNestedOneWithoutBulkCtcUploadsInput = {
+    create?: XOR<CompanyCreateWithoutBulkCtcUploadsInput, CompanyUncheckedCreateWithoutBulkCtcUploadsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBulkCtcUploadsInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type CtcChangeHistoryCreateNestedManyWithoutBulkUploadInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutBulkUploadInput, CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput> | CtcChangeHistoryCreateWithoutBulkUploadInput[] | CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput | CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput[]
+    createMany?: CtcChangeHistoryCreateManyBulkUploadInputEnvelope
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+  }
+
+  export type CtcChangeHistoryUncheckedCreateNestedManyWithoutBulkUploadInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutBulkUploadInput, CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput> | CtcChangeHistoryCreateWithoutBulkUploadInput[] | CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput | CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput[]
+    createMany?: CtcChangeHistoryCreateManyBulkUploadInputEnvelope
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+  }
+
+  export type CompanyUpdateOneRequiredWithoutBulkCtcUploadsNestedInput = {
+    create?: XOR<CompanyCreateWithoutBulkCtcUploadsInput, CompanyUncheckedCreateWithoutBulkCtcUploadsInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutBulkCtcUploadsInput
+    upsert?: CompanyUpsertWithoutBulkCtcUploadsInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutBulkCtcUploadsInput, CompanyUpdateWithoutBulkCtcUploadsInput>, CompanyUncheckedUpdateWithoutBulkCtcUploadsInput>
+  }
+
+  export type CtcChangeHistoryUpdateManyWithoutBulkUploadNestedInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutBulkUploadInput, CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput> | CtcChangeHistoryCreateWithoutBulkUploadInput[] | CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput | CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput[]
+    upsert?: CtcChangeHistoryUpsertWithWhereUniqueWithoutBulkUploadInput | CtcChangeHistoryUpsertWithWhereUniqueWithoutBulkUploadInput[]
+    createMany?: CtcChangeHistoryCreateManyBulkUploadInputEnvelope
+    set?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    disconnect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    delete?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    update?: CtcChangeHistoryUpdateWithWhereUniqueWithoutBulkUploadInput | CtcChangeHistoryUpdateWithWhereUniqueWithoutBulkUploadInput[]
+    updateMany?: CtcChangeHistoryUpdateManyWithWhereWithoutBulkUploadInput | CtcChangeHistoryUpdateManyWithWhereWithoutBulkUploadInput[]
+    deleteMany?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateManyWithoutBulkUploadNestedInput = {
+    create?: XOR<CtcChangeHistoryCreateWithoutBulkUploadInput, CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput> | CtcChangeHistoryCreateWithoutBulkUploadInput[] | CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput[]
+    connectOrCreate?: CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput | CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput[]
+    upsert?: CtcChangeHistoryUpsertWithWhereUniqueWithoutBulkUploadInput | CtcChangeHistoryUpsertWithWhereUniqueWithoutBulkUploadInput[]
+    createMany?: CtcChangeHistoryCreateManyBulkUploadInputEnvelope
+    set?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    disconnect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    delete?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    connect?: CtcChangeHistoryWhereUniqueInput | CtcChangeHistoryWhereUniqueInput[]
+    update?: CtcChangeHistoryUpdateWithWhereUniqueWithoutBulkUploadInput | CtcChangeHistoryUpdateWithWhereUniqueWithoutBulkUploadInput[]
+    updateMany?: CtcChangeHistoryUpdateManyWithWhereWithoutBulkUploadInput | CtcChangeHistoryUpdateManyWithWhereWithoutBulkUploadInput[]
+    deleteMany?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
+  }
+
+  export type CompanyCreateNestedOneWithoutCtcChangeHistoryInput = {
+    create?: XOR<CompanyCreateWithoutCtcChangeHistoryInput, CompanyUncheckedCreateWithoutCtcChangeHistoryInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutCtcChangeHistoryInput
+    connect?: CompanyWhereUniqueInput
+  }
+
+  export type EmployeeCreateNestedOneWithoutCtcChangeHistoryInput = {
+    create?: XOR<EmployeeCreateWithoutCtcChangeHistoryInput, EmployeeUncheckedCreateWithoutCtcChangeHistoryInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutCtcChangeHistoryInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type BulkCtcUploadCreateNestedOneWithoutChangeHistoriesInput = {
+    create?: XOR<BulkCtcUploadCreateWithoutChangeHistoriesInput, BulkCtcUploadUncheckedCreateWithoutChangeHistoriesInput>
+    connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutChangeHistoriesInput
+    connect?: BulkCtcUploadWhereUniqueInput
+  }
+
+  export type NullableFloatFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type CompanyUpdateOneRequiredWithoutCtcChangeHistoryNestedInput = {
+    create?: XOR<CompanyCreateWithoutCtcChangeHistoryInput, CompanyUncheckedCreateWithoutCtcChangeHistoryInput>
+    connectOrCreate?: CompanyCreateOrConnectWithoutCtcChangeHistoryInput
+    upsert?: CompanyUpsertWithoutCtcChangeHistoryInput
+    connect?: CompanyWhereUniqueInput
+    update?: XOR<XOR<CompanyUpdateToOneWithWhereWithoutCtcChangeHistoryInput, CompanyUpdateWithoutCtcChangeHistoryInput>, CompanyUncheckedUpdateWithoutCtcChangeHistoryInput>
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutCtcChangeHistoryNestedInput = {
+    create?: XOR<EmployeeCreateWithoutCtcChangeHistoryInput, EmployeeUncheckedCreateWithoutCtcChangeHistoryInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutCtcChangeHistoryInput
+    upsert?: EmployeeUpsertWithoutCtcChangeHistoryInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutCtcChangeHistoryInput, EmployeeUpdateWithoutCtcChangeHistoryInput>, EmployeeUncheckedUpdateWithoutCtcChangeHistoryInput>
+  }
+
+  export type BulkCtcUploadUpdateOneWithoutChangeHistoriesNestedInput = {
+    create?: XOR<BulkCtcUploadCreateWithoutChangeHistoriesInput, BulkCtcUploadUncheckedCreateWithoutChangeHistoriesInput>
+    connectOrCreate?: BulkCtcUploadCreateOrConnectWithoutChangeHistoriesInput
+    upsert?: BulkCtcUploadUpsertWithoutChangeHistoriesInput
+    disconnect?: BulkCtcUploadWhereInput | boolean
+    delete?: BulkCtcUploadWhereInput | boolean
+    connect?: BulkCtcUploadWhereUniqueInput
+    update?: XOR<XOR<BulkCtcUploadUpdateToOneWithWhereWithoutChangeHistoriesInput, BulkCtcUploadUpdateWithoutChangeHistoriesInput>, BulkCtcUploadUncheckedUpdateWithoutChangeHistoriesInput>
   }
 
   export type CompanyCreateNestedOneWithoutLoansInput = {
@@ -62404,14 +67513,6 @@ export namespace Prisma {
     connectOrCreate?: HolidayCreateOrConnectWithoutBranchInput | HolidayCreateOrConnectWithoutBranchInput[]
     createMany?: HolidayCreateManyBranchInputEnvelope
     connect?: HolidayWhereUniqueInput | HolidayWhereUniqueInput[]
-  }
-
-  export type NullableFloatFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type CompanyUpdateOneRequiredWithoutBranchesNestedInput = {
@@ -63574,6 +68675,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -63624,6 +68727,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -64274,6 +69379,146 @@ export namespace Prisma {
 
   export type SalaryStructureCreateManyCompanyInputEnvelope = {
     data: SalaryStructureCreateManyCompanyInput | SalaryStructureCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SalaryRevisionCreateWithoutCompanyInput = {
+    id?: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutSalaryRevisionsInput
+  }
+
+  export type SalaryRevisionUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryRevisionCreateOrConnectWithoutCompanyInput = {
+    where: SalaryRevisionWhereUniqueInput
+    create: XOR<SalaryRevisionCreateWithoutCompanyInput, SalaryRevisionUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type SalaryRevisionCreateManyCompanyInputEnvelope = {
+    data: SalaryRevisionCreateManyCompanyInput | SalaryRevisionCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type BulkCtcUploadCreateWithoutCompanyInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    changeHistories?: CtcChangeHistoryCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkCtcUploadUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    changeHistories?: CtcChangeHistoryUncheckedCreateNestedManyWithoutBulkUploadInput
+  }
+
+  export type BulkCtcUploadCreateOrConnectWithoutCompanyInput = {
+    where: BulkCtcUploadWhereUniqueInput
+    create: XOR<BulkCtcUploadCreateWithoutCompanyInput, BulkCtcUploadUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BulkCtcUploadCreateManyCompanyInputEnvelope = {
+    data: BulkCtcUploadCreateManyCompanyInput | BulkCtcUploadCreateManyCompanyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CtcChangeHistoryCreateWithoutCompanyInput = {
+    id?: string
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+    employee: EmployeeCreateNestedOneWithoutCtcChangeHistoryInput
+    bulkUpload?: BulkCtcUploadCreateNestedOneWithoutChangeHistoriesInput
+  }
+
+  export type CtcChangeHistoryUncheckedCreateWithoutCompanyInput = {
+    id?: string
+    employeeId: string
+    bulkUploadId?: string | null
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CtcChangeHistoryCreateOrConnectWithoutCompanyInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    create: XOR<CtcChangeHistoryCreateWithoutCompanyInput, CtcChangeHistoryUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type CtcChangeHistoryCreateManyCompanyInputEnvelope = {
+    data: CtcChangeHistoryCreateManyCompanyInput | CtcChangeHistoryCreateManyCompanyInput[]
     skipDuplicates?: boolean
   }
 
@@ -65584,6 +70829,120 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"SalaryStructure"> | Date | string
   }
 
+  export type SalaryRevisionUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: SalaryRevisionWhereUniqueInput
+    update: XOR<SalaryRevisionUpdateWithoutCompanyInput, SalaryRevisionUncheckedUpdateWithoutCompanyInput>
+    create: XOR<SalaryRevisionCreateWithoutCompanyInput, SalaryRevisionUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type SalaryRevisionUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: SalaryRevisionWhereUniqueInput
+    data: XOR<SalaryRevisionUpdateWithoutCompanyInput, SalaryRevisionUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type SalaryRevisionUpdateManyWithWhereWithoutCompanyInput = {
+    where: SalaryRevisionScalarWhereInput
+    data: XOR<SalaryRevisionUpdateManyMutationInput, SalaryRevisionUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type SalaryRevisionScalarWhereInput = {
+    AND?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+    OR?: SalaryRevisionScalarWhereInput[]
+    NOT?: SalaryRevisionScalarWhereInput | SalaryRevisionScalarWhereInput[]
+    id?: StringFilter<"SalaryRevision"> | string
+    companyId?: StringFilter<"SalaryRevision"> | string
+    employeeId?: StringFilter<"SalaryRevision"> | string
+    ctc?: FloatFilter<"SalaryRevision"> | number
+    basicSalary?: FloatFilter<"SalaryRevision"> | number
+    hra?: FloatFilter<"SalaryRevision"> | number
+    otherAllowance?: FloatFilter<"SalaryRevision"> | number
+    pfEmployee?: FloatFilter<"SalaryRevision"> | number
+    pfEmployer?: FloatFilter<"SalaryRevision"> | number
+    pt?: FloatFilter<"SalaryRevision"> | number
+    tds?: FloatFilter<"SalaryRevision"> | number
+    bonus?: FloatFilter<"SalaryRevision"> | number
+    employeeType?: StringNullableFilter<"SalaryRevision"> | string | null
+    effectiveFrom?: DateTimeNullableFilter<"SalaryRevision"> | Date | string | null
+    effectiveTo?: DateTimeNullableFilter<"SalaryRevision"> | Date | string | null
+    status?: StringFilter<"SalaryRevision"> | string
+    remarks?: StringNullableFilter<"SalaryRevision"> | string | null
+    createdAt?: DateTimeFilter<"SalaryRevision"> | Date | string
+    updatedAt?: DateTimeFilter<"SalaryRevision"> | Date | string
+  }
+
+  export type BulkCtcUploadUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: BulkCtcUploadWhereUniqueInput
+    update: XOR<BulkCtcUploadUpdateWithoutCompanyInput, BulkCtcUploadUncheckedUpdateWithoutCompanyInput>
+    create: XOR<BulkCtcUploadCreateWithoutCompanyInput, BulkCtcUploadUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type BulkCtcUploadUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: BulkCtcUploadWhereUniqueInput
+    data: XOR<BulkCtcUploadUpdateWithoutCompanyInput, BulkCtcUploadUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type BulkCtcUploadUpdateManyWithWhereWithoutCompanyInput = {
+    where: BulkCtcUploadScalarWhereInput
+    data: XOR<BulkCtcUploadUpdateManyMutationInput, BulkCtcUploadUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type BulkCtcUploadScalarWhereInput = {
+    AND?: BulkCtcUploadScalarWhereInput | BulkCtcUploadScalarWhereInput[]
+    OR?: BulkCtcUploadScalarWhereInput[]
+    NOT?: BulkCtcUploadScalarWhereInput | BulkCtcUploadScalarWhereInput[]
+    id?: StringFilter<"BulkCtcUpload"> | string
+    companyId?: StringFilter<"BulkCtcUpload"> | string
+    token?: StringFilter<"BulkCtcUpload"> | string
+    uploadedById?: StringNullableFilter<"BulkCtcUpload"> | string | null
+    fileName?: StringFilter<"BulkCtcUpload"> | string
+    mode?: StringFilter<"BulkCtcUpload"> | string
+    status?: StringFilter<"BulkCtcUpload"> | string
+    rowsInFile?: IntFilter<"BulkCtcUpload"> | number
+    matchedCount?: IntFilter<"BulkCtcUpload"> | number
+    missingCount?: IntFilter<"BulkCtcUpload"> | number
+    notInSystemCount?: IntFilter<"BulkCtcUpload"> | number
+    errorCount?: IntFilter<"BulkCtcUpload"> | number
+    payloadJson?: StringNullableFilter<"BulkCtcUpload"> | string | null
+    expiresAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    appliedAt?: DateTimeNullableFilter<"BulkCtcUpload"> | Date | string | null
+    createdAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+    updatedAt?: DateTimeFilter<"BulkCtcUpload"> | Date | string
+  }
+
+  export type CtcChangeHistoryUpsertWithWhereUniqueWithoutCompanyInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    update: XOR<CtcChangeHistoryUpdateWithoutCompanyInput, CtcChangeHistoryUncheckedUpdateWithoutCompanyInput>
+    create: XOR<CtcChangeHistoryCreateWithoutCompanyInput, CtcChangeHistoryUncheckedCreateWithoutCompanyInput>
+  }
+
+  export type CtcChangeHistoryUpdateWithWhereUniqueWithoutCompanyInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    data: XOR<CtcChangeHistoryUpdateWithoutCompanyInput, CtcChangeHistoryUncheckedUpdateWithoutCompanyInput>
+  }
+
+  export type CtcChangeHistoryUpdateManyWithWhereWithoutCompanyInput = {
+    where: CtcChangeHistoryScalarWhereInput
+    data: XOR<CtcChangeHistoryUpdateManyMutationInput, CtcChangeHistoryUncheckedUpdateManyWithoutCompanyInput>
+  }
+
+  export type CtcChangeHistoryScalarWhereInput = {
+    AND?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
+    OR?: CtcChangeHistoryScalarWhereInput[]
+    NOT?: CtcChangeHistoryScalarWhereInput | CtcChangeHistoryScalarWhereInput[]
+    id?: StringFilter<"CtcChangeHistory"> | string
+    companyId?: StringFilter<"CtcChangeHistory"> | string
+    employeeId?: StringFilter<"CtcChangeHistory"> | string
+    bulkUploadId?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    previousCtc?: FloatNullableFilter<"CtcChangeHistory"> | number | null
+    newCtc?: FloatFilter<"CtcChangeHistory"> | number
+    previousBasic?: FloatNullableFilter<"CtcChangeHistory"> | number | null
+    newBasic?: FloatFilter<"CtcChangeHistory"> | number
+    effectiveFrom?: DateTimeNullableFilter<"CtcChangeHistory"> | Date | string | null
+    reason?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    changedById?: StringNullableFilter<"CtcChangeHistory"> | string | null
+    createdAt?: DateTimeFilter<"CtcChangeHistory"> | Date | string
+  }
+
   export type BranchUpsertWithWhereUniqueWithoutCompanyInput = {
     where: BranchWhereUniqueInput
     update: XOR<BranchUpdateWithoutCompanyInput, BranchUncheckedUpdateWithoutCompanyInput>
@@ -66257,6 +71616,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -66297,6 +71659,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -66385,6 +71750,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -66435,6 +71802,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -66575,6 +71944,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -66615,6 +71987,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -66715,6 +72090,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -66765,6 +72142,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -66855,6 +72234,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -66895,6 +72277,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -66959,6 +72344,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -67009,6 +72396,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -67097,6 +72486,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -67137,6 +72529,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -67209,6 +72604,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -67249,6 +72647,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -67959,6 +73360,96 @@ export namespace Prisma {
     create: XOR<SalaryStructureCreateWithoutEmployeeInput, SalaryStructureUncheckedCreateWithoutEmployeeInput>
   }
 
+  export type SalaryRevisionCreateWithoutEmployeeInput = {
+    id?: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutSalaryRevisionsInput
+  }
+
+  export type SalaryRevisionUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type SalaryRevisionCreateOrConnectWithoutEmployeeInput = {
+    where: SalaryRevisionWhereUniqueInput
+    create: XOR<SalaryRevisionCreateWithoutEmployeeInput, SalaryRevisionUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type SalaryRevisionCreateManyEmployeeInputEnvelope = {
+    data: SalaryRevisionCreateManyEmployeeInput | SalaryRevisionCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CtcChangeHistoryCreateWithoutEmployeeInput = {
+    id?: string
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutCtcChangeHistoryInput
+    bulkUpload?: BulkCtcUploadCreateNestedOneWithoutChangeHistoriesInput
+  }
+
+  export type CtcChangeHistoryUncheckedCreateWithoutEmployeeInput = {
+    id?: string
+    companyId: string
+    bulkUploadId?: string | null
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CtcChangeHistoryCreateOrConnectWithoutEmployeeInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    create: XOR<CtcChangeHistoryCreateWithoutEmployeeInput, CtcChangeHistoryUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type CtcChangeHistoryCreateManyEmployeeInputEnvelope = {
+    data: CtcChangeHistoryCreateManyEmployeeInput | CtcChangeHistoryCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type DocumentCreateWithoutEmployeeInput = {
     id?: string
     title: string
@@ -68456,6 +73947,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -68496,6 +73990,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -68969,6 +74466,38 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SalaryRevisionUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: SalaryRevisionWhereUniqueInput
+    update: XOR<SalaryRevisionUpdateWithoutEmployeeInput, SalaryRevisionUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<SalaryRevisionCreateWithoutEmployeeInput, SalaryRevisionUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type SalaryRevisionUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: SalaryRevisionWhereUniqueInput
+    data: XOR<SalaryRevisionUpdateWithoutEmployeeInput, SalaryRevisionUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type SalaryRevisionUpdateManyWithWhereWithoutEmployeeInput = {
+    where: SalaryRevisionScalarWhereInput
+    data: XOR<SalaryRevisionUpdateManyMutationInput, SalaryRevisionUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type CtcChangeHistoryUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    update: XOR<CtcChangeHistoryUpdateWithoutEmployeeInput, CtcChangeHistoryUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<CtcChangeHistoryCreateWithoutEmployeeInput, CtcChangeHistoryUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type CtcChangeHistoryUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    data: XOR<CtcChangeHistoryUpdateWithoutEmployeeInput, CtcChangeHistoryUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type CtcChangeHistoryUpdateManyWithWhereWithoutEmployeeInput = {
+    where: CtcChangeHistoryScalarWhereInput
+    data: XOR<CtcChangeHistoryUpdateManyMutationInput, CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
   export type DocumentUpsertWithWhereUniqueWithoutEmployeeInput = {
     where: DocumentWhereUniqueInput
     update: XOR<DocumentUpdateWithoutEmployeeInput, DocumentUncheckedUpdateWithoutEmployeeInput>
@@ -69323,6 +74852,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -69363,6 +74895,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -69427,6 +74962,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -69477,6 +75014,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -69524,6 +75063,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -69564,6 +75106,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -69634,6 +75179,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -69684,6 +75231,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -69715,6 +75264,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -69755,6 +75307,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -69819,6 +75374,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -69869,6 +75426,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -69916,6 +75475,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -69956,6 +75518,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -70026,6 +75591,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -70076,6 +75643,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -70107,6 +75676,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -70147,6 +75719,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -70211,6 +75786,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -70261,6 +75838,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -70308,6 +75887,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -70348,6 +75930,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -70418,6 +76003,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -70468,6 +76055,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -70499,6 +76088,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -70539,6 +76131,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -70603,6 +76198,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -70653,6 +76250,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -70726,6 +76325,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -70766,6 +76368,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -70836,6 +76441,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -70886,6 +76493,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -70945,6 +76554,9 @@ export namespace Prisma {
     tasks?: TaskCreateNestedManyWithoutCompanyInput
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -70985,6 +76597,9 @@ export namespace Prisma {
     tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -71049,6 +76664,8 @@ export namespace Prisma {
     assets?: AssetCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -71099,6 +76716,8 @@ export namespace Prisma {
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -71146,6 +76765,9 @@ export namespace Prisma {
     tasks?: TaskUpdateManyWithoutCompanyNestedInput
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -71186,6 +76808,9 @@ export namespace Prisma {
     tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -71256,6 +76881,8 @@ export namespace Prisma {
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -71306,6 +76933,8 @@ export namespace Prisma {
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -71313,6 +76942,1168 @@ export namespace Prisma {
     achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
     punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
     faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutSalaryRevisionsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutSalaryRevisionsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutSalaryRevisionsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutSalaryRevisionsInput, CompanyUncheckedCreateWithoutSalaryRevisionsInput>
+  }
+
+  export type EmployeeCreateWithoutSalaryRevisionsInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutSalaryRevisionsInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutSalaryRevisionsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutSalaryRevisionsInput, EmployeeUncheckedCreateWithoutSalaryRevisionsInput>
+  }
+
+  export type CompanyUpsertWithoutSalaryRevisionsInput = {
+    update: XOR<CompanyUpdateWithoutSalaryRevisionsInput, CompanyUncheckedUpdateWithoutSalaryRevisionsInput>
+    create: XOR<CompanyCreateWithoutSalaryRevisionsInput, CompanyUncheckedCreateWithoutSalaryRevisionsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutSalaryRevisionsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutSalaryRevisionsInput, CompanyUncheckedUpdateWithoutSalaryRevisionsInput>
+  }
+
+  export type CompanyUpdateWithoutSalaryRevisionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutSalaryRevisionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutSalaryRevisionsInput = {
+    update: XOR<EmployeeUpdateWithoutSalaryRevisionsInput, EmployeeUncheckedUpdateWithoutSalaryRevisionsInput>
+    create: XOR<EmployeeCreateWithoutSalaryRevisionsInput, EmployeeUncheckedCreateWithoutSalaryRevisionsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutSalaryRevisionsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutSalaryRevisionsInput, EmployeeUncheckedUpdateWithoutSalaryRevisionsInput>
+  }
+
+  export type EmployeeUpdateWithoutSalaryRevisionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutSalaryRevisionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+  }
+
+  export type CompanyCreateWithoutBulkCtcUploadsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutBulkCtcUploadsInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutBulkCtcUploadsInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutBulkCtcUploadsInput, CompanyUncheckedCreateWithoutBulkCtcUploadsInput>
+  }
+
+  export type CtcChangeHistoryCreateWithoutBulkUploadInput = {
+    id?: string
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+    company: CompanyCreateNestedOneWithoutCtcChangeHistoryInput
+    employee: EmployeeCreateNestedOneWithoutCtcChangeHistoryInput
+  }
+
+  export type CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CtcChangeHistoryCreateOrConnectWithoutBulkUploadInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    create: XOR<CtcChangeHistoryCreateWithoutBulkUploadInput, CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput>
+  }
+
+  export type CtcChangeHistoryCreateManyBulkUploadInputEnvelope = {
+    data: CtcChangeHistoryCreateManyBulkUploadInput | CtcChangeHistoryCreateManyBulkUploadInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompanyUpsertWithoutBulkCtcUploadsInput = {
+    update: XOR<CompanyUpdateWithoutBulkCtcUploadsInput, CompanyUncheckedUpdateWithoutBulkCtcUploadsInput>
+    create: XOR<CompanyCreateWithoutBulkCtcUploadsInput, CompanyUncheckedCreateWithoutBulkCtcUploadsInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutBulkCtcUploadsInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutBulkCtcUploadsInput, CompanyUncheckedUpdateWithoutBulkCtcUploadsInput>
+  }
+
+  export type CompanyUpdateWithoutBulkCtcUploadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutBulkCtcUploadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CtcChangeHistoryUpsertWithWhereUniqueWithoutBulkUploadInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    update: XOR<CtcChangeHistoryUpdateWithoutBulkUploadInput, CtcChangeHistoryUncheckedUpdateWithoutBulkUploadInput>
+    create: XOR<CtcChangeHistoryCreateWithoutBulkUploadInput, CtcChangeHistoryUncheckedCreateWithoutBulkUploadInput>
+  }
+
+  export type CtcChangeHistoryUpdateWithWhereUniqueWithoutBulkUploadInput = {
+    where: CtcChangeHistoryWhereUniqueInput
+    data: XOR<CtcChangeHistoryUpdateWithoutBulkUploadInput, CtcChangeHistoryUncheckedUpdateWithoutBulkUploadInput>
+  }
+
+  export type CtcChangeHistoryUpdateManyWithWhereWithoutBulkUploadInput = {
+    where: CtcChangeHistoryScalarWhereInput
+    data: XOR<CtcChangeHistoryUpdateManyMutationInput, CtcChangeHistoryUncheckedUpdateManyWithoutBulkUploadInput>
+  }
+
+  export type CompanyCreateWithoutCtcChangeHistoryInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutCompanyInput
+    assets?: AssetCreateNestedManyWithoutCompanyInput
+    tasks?: TaskCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
+    loans?: LoanCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    branches?: BranchCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
+    designations?: DesignationCreateNestedManyWithoutCompanyInput
+    documents?: DocumentCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyUncheckedCreateWithoutCtcChangeHistoryInput = {
+    id?: string
+    name: string
+    slug: string
+    domain?: string | null
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    users?: UserUncheckedCreateNestedManyWithoutCompanyInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutCompanyInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutCompanyInput
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutCompanyInput
+    leaves?: LeaveRequestUncheckedCreateNestedManyWithoutCompanyInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutCompanyInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutCompanyInput
+    jobs?: JobOpeningUncheckedCreateNestedManyWithoutCompanyInput
+    candidates?: CandidateUncheckedCreateNestedManyWithoutCompanyInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutCompanyInput
+    assets?: AssetUncheckedCreateNestedManyWithoutCompanyInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
+    loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
+    salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
+    workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
+    designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutCompanyInput
+    shifts?: ShiftUncheckedCreateNestedManyWithoutCompanyInput
+    holidays?: HolidayUncheckedCreateNestedManyWithoutCompanyInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutCompanyInput
+    companyEvents?: CompanyEventUncheckedCreateNestedManyWithoutCompanyInput
+    employeeAchievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutCompanyInput
+    personalTodos?: PersonalTodoUncheckedCreateNestedManyWithoutCompanyInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedCreateNestedManyWithoutCompanyInput
+    syncLogs?: AttendanceSyncLogUncheckedCreateNestedManyWithoutCompanyInput
+    syncErrors?: AttendanceSyncErrorUncheckedCreateNestedManyWithoutCompanyInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutCompanyInput
+    faceEnrollments?: FaceEnrollmentUncheckedCreateNestedManyWithoutCompanyInput
+  }
+
+  export type CompanyCreateOrConnectWithoutCtcChangeHistoryInput = {
+    where: CompanyWhereUniqueInput
+    create: XOR<CompanyCreateWithoutCtcChangeHistoryInput, CompanyUncheckedCreateWithoutCtcChangeHistoryInput>
+  }
+
+  export type EmployeeCreateWithoutCtcChangeHistoryInput = {
+    id?: string
+    employeeCode: string
+    department: string
+    designation: string
+    branch?: string
+    workingSite?: string
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutEmployeesInput
+    user: UserCreateNestedOneWithoutEmployeeInput
+    departmentRel?: DepartmentCreateNestedOneWithoutEmployeesInput
+    branchRel?: BranchCreateNestedOneWithoutEmployeesInput
+    workingSiteRel?: WorkingSiteCreateNestedOneWithoutEmployeesInput
+    designationRel?: DesignationCreateNestedOneWithoutEmployeesInput
+    shiftRel?: ShiftCreateNestedOneWithoutEmployeesInput
+    attendances?: AttendanceCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimCreateNestedManyWithoutEmployeeInput
+    assets?: AssetCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
+    loans?: LoanCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentCreateNestedOneWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutCtcChangeHistoryInput = {
+    id?: string
+    companyId: string
+    userId: string
+    employeeCode: string
+    departmentId?: string | null
+    department: string
+    designationId?: string | null
+    designation: string
+    branchId?: string | null
+    branch?: string
+    workingSite?: string
+    workingSiteId?: string | null
+    reportingManagerId?: string | null
+    reportingManagerName?: string | null
+    joiningDate?: Date | string
+    phone?: string | null
+    shift?: string
+    shiftId?: string | null
+    status?: string
+    allowMobilePunch?: boolean
+    panNumber?: string | null
+    aadharNumber?: string | null
+    uanNumber?: string | null
+    esicNumber?: string | null
+    drivingLicense?: string | null
+    passportNumber?: string | null
+    voterId?: string | null
+    kycStatus?: string
+    kycVerifiedAt?: Date | string | null
+    kycVerifiedBy?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    attendances?: AttendanceUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
+    leaveBalances?: LeaveBalanceUncheckedCreateNestedManyWithoutEmployeeInput
+    payslips?: PayslipUncheckedCreateNestedManyWithoutEmployeeInput
+    expenses?: ExpenseClaimUncheckedCreateNestedManyWithoutEmployeeInput
+    assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
+    assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
+    loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
+    salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
+    master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
+    dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
+    achievements?: EmployeeAchievementUncheckedCreateNestedManyWithoutEmployeeInput
+    punchLogs?: AttendancePunchLogUncheckedCreateNestedManyWithoutEmployeeInput
+    faceEnrollment?: FaceEnrollmentUncheckedCreateNestedOneWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutCtcChangeHistoryInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutCtcChangeHistoryInput, EmployeeUncheckedCreateWithoutCtcChangeHistoryInput>
+  }
+
+  export type BulkCtcUploadCreateWithoutChangeHistoriesInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    company: CompanyCreateNestedOneWithoutBulkCtcUploadsInput
+  }
+
+  export type BulkCtcUploadUncheckedCreateWithoutChangeHistoriesInput = {
+    id?: string
+    companyId: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkCtcUploadCreateOrConnectWithoutChangeHistoriesInput = {
+    where: BulkCtcUploadWhereUniqueInput
+    create: XOR<BulkCtcUploadCreateWithoutChangeHistoriesInput, BulkCtcUploadUncheckedCreateWithoutChangeHistoriesInput>
+  }
+
+  export type CompanyUpsertWithoutCtcChangeHistoryInput = {
+    update: XOR<CompanyUpdateWithoutCtcChangeHistoryInput, CompanyUncheckedUpdateWithoutCtcChangeHistoryInput>
+    create: XOR<CompanyCreateWithoutCtcChangeHistoryInput, CompanyUncheckedCreateWithoutCtcChangeHistoryInput>
+    where?: CompanyWhereInput
+  }
+
+  export type CompanyUpdateToOneWithWhereWithoutCtcChangeHistoryInput = {
+    where?: CompanyWhereInput
+    data: XOR<CompanyUpdateWithoutCtcChangeHistoryInput, CompanyUncheckedUpdateWithoutCtcChangeHistoryInput>
+  }
+
+  export type CompanyUpdateWithoutCtcChangeHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type CompanyUncheckedUpdateWithoutCtcChangeHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    domain?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    users?: UserUncheckedUpdateManyWithoutCompanyNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutCompanyNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutCompanyNestedInput
+    attendances?: AttendanceUncheckedUpdateManyWithoutCompanyNestedInput
+    leaves?: LeaveRequestUncheckedUpdateManyWithoutCompanyNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutCompanyNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutCompanyNestedInput
+    jobs?: JobOpeningUncheckedUpdateManyWithoutCompanyNestedInput
+    candidates?: CandidateUncheckedUpdateManyWithoutCompanyNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutCompanyNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutCompanyNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
+    workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
+    designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutCompanyNestedInput
+    shifts?: ShiftUncheckedUpdateManyWithoutCompanyNestedInput
+    holidays?: HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutCompanyNestedInput
+    companyEvents?: CompanyEventUncheckedUpdateManyWithoutCompanyNestedInput
+    employeeAchievements?: EmployeeAchievementUncheckedUpdateManyWithoutCompanyNestedInput
+    personalTodos?: PersonalTodoUncheckedUpdateManyWithoutCompanyNestedInput
+    integrationDevices?: AttendanceIntegrationDeviceUncheckedUpdateManyWithoutCompanyNestedInput
+    syncLogs?: AttendanceSyncLogUncheckedUpdateManyWithoutCompanyNestedInput
+    syncErrors?: AttendanceSyncErrorUncheckedUpdateManyWithoutCompanyNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutCompanyNestedInput
+    faceEnrollments?: FaceEnrollmentUncheckedUpdateManyWithoutCompanyNestedInput
+  }
+
+  export type EmployeeUpsertWithoutCtcChangeHistoryInput = {
+    update: XOR<EmployeeUpdateWithoutCtcChangeHistoryInput, EmployeeUncheckedUpdateWithoutCtcChangeHistoryInput>
+    create: XOR<EmployeeCreateWithoutCtcChangeHistoryInput, EmployeeUncheckedCreateWithoutCtcChangeHistoryInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutCtcChangeHistoryInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutCtcChangeHistoryInput, EmployeeUncheckedUpdateWithoutCtcChangeHistoryInput>
+  }
+
+  export type EmployeeUpdateWithoutCtcChangeHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    department?: StringFieldUpdateOperationsInput | string
+    designation?: StringFieldUpdateOperationsInput | string
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneRequiredWithoutEmployeeNestedInput
+    departmentRel?: DepartmentUpdateOneWithoutEmployeesNestedInput
+    branchRel?: BranchUpdateOneWithoutEmployeesNestedInput
+    workingSiteRel?: WorkingSiteUpdateOneWithoutEmployeesNestedInput
+    designationRel?: DesignationUpdateOneWithoutEmployeesNestedInput
+    shiftRel?: ShiftUpdateOneWithoutEmployeesNestedInput
+    attendances?: AttendanceUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUpdateOneWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutCtcChangeHistoryInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    employeeCode?: StringFieldUpdateOperationsInput | string
+    departmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: StringFieldUpdateOperationsInput | string
+    designationId?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: StringFieldUpdateOperationsInput | string
+    branchId?: NullableStringFieldUpdateOperationsInput | string | null
+    branch?: StringFieldUpdateOperationsInput | string
+    workingSite?: StringFieldUpdateOperationsInput | string
+    workingSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerId?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingManagerName?: NullableStringFieldUpdateOperationsInput | string | null
+    joiningDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    shift?: StringFieldUpdateOperationsInput | string
+    shiftId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    allowMobilePunch?: BoolFieldUpdateOperationsInput | boolean
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadharNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    uanNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    esicNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    drivingLicense?: NullableStringFieldUpdateOperationsInput | string | null
+    passportNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    voterId?: NullableStringFieldUpdateOperationsInput | string | null
+    kycStatus?: StringFieldUpdateOperationsInput | string
+    kycVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    kycVerifiedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    attendances?: AttendanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
+    leaveBalances?: LeaveBalanceUncheckedUpdateManyWithoutEmployeeNestedInput
+    payslips?: PayslipUncheckedUpdateManyWithoutEmployeeNestedInput
+    expenses?: ExpenseClaimUncheckedUpdateManyWithoutEmployeeNestedInput
+    assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
+    assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
+    loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
+    salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
+    lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
+    master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
+    dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
+    achievements?: EmployeeAchievementUncheckedUpdateManyWithoutEmployeeNestedInput
+    punchLogs?: AttendancePunchLogUncheckedUpdateManyWithoutEmployeeNestedInput
+    faceEnrollment?: FaceEnrollmentUncheckedUpdateOneWithoutEmployeeNestedInput
+  }
+
+  export type BulkCtcUploadUpsertWithoutChangeHistoriesInput = {
+    update: XOR<BulkCtcUploadUpdateWithoutChangeHistoriesInput, BulkCtcUploadUncheckedUpdateWithoutChangeHistoriesInput>
+    create: XOR<BulkCtcUploadCreateWithoutChangeHistoriesInput, BulkCtcUploadUncheckedCreateWithoutChangeHistoriesInput>
+    where?: BulkCtcUploadWhereInput
+  }
+
+  export type BulkCtcUploadUpdateToOneWithWhereWithoutChangeHistoriesInput = {
+    where?: BulkCtcUploadWhereInput
+    data: XOR<BulkCtcUploadUpdateWithoutChangeHistoriesInput, BulkCtcUploadUncheckedUpdateWithoutChangeHistoriesInput>
+  }
+
+  export type BulkCtcUploadUpdateWithoutChangeHistoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutBulkCtcUploadsNestedInput
+  }
+
+  export type BulkCtcUploadUncheckedUpdateWithoutChangeHistoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CompanyCreateWithoutLoansInput = {
@@ -71337,6 +78128,9 @@ export namespace Prisma {
     tasks?: TaskCreateNestedManyWithoutCompanyInput
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -71377,6 +78171,9 @@ export namespace Prisma {
     tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -71441,6 +78238,8 @@ export namespace Prisma {
     assets?: AssetCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -71491,6 +78290,8 @@ export namespace Prisma {
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -71564,6 +78365,9 @@ export namespace Prisma {
     tasks?: TaskUpdateManyWithoutCompanyNestedInput
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -71604,6 +78408,9 @@ export namespace Prisma {
     tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -71674,6 +78481,8 @@ export namespace Prisma {
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -71724,6 +78533,8 @@ export namespace Prisma {
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -72011,6 +78822,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -72051,6 +78865,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -72153,6 +78970,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -72193,6 +79013,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -72249,6 +79072,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -72289,6 +79115,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -72380,6 +79209,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -72420,6 +79252,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -72501,6 +79336,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -72541,6 +79379,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -72605,6 +79446,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -72655,6 +79498,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -72702,6 +79547,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -72742,6 +79590,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -72812,6 +79663,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -72862,6 +79715,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -72893,6 +79748,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -72933,6 +79791,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -72997,6 +79858,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -73047,6 +79910,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -73094,6 +79959,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -73134,6 +80002,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -73204,6 +80075,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -73254,6 +80127,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -73285,6 +80160,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -73325,6 +80203,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -73389,6 +80270,8 @@ export namespace Prisma {
     assets?: AssetCreateNestedManyWithoutEmployeeInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -73439,6 +80322,8 @@ export namespace Prisma {
     assets?: AssetUncheckedCreateNestedManyWithoutEmployeeInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -73512,6 +80397,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -73552,6 +80440,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -73622,6 +80513,8 @@ export namespace Prisma {
     assets?: AssetUpdateManyWithoutEmployeeNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -73672,6 +80565,8 @@ export namespace Prisma {
     assets?: AssetUncheckedUpdateManyWithoutEmployeeNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -73847,6 +80742,9 @@ export namespace Prisma {
     tasks?: TaskCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -73887,6 +80785,9 @@ export namespace Prisma {
     tasks?: TaskUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -73986,6 +80887,9 @@ export namespace Prisma {
     tasks?: TaskUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -74026,6 +80930,9 @@ export namespace Prisma {
     tasks?: TaskUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -74116,6 +81023,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
@@ -74156,6 +81066,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
@@ -74219,6 +81132,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -74269,6 +81184,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -74362,6 +81279,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
@@ -74402,6 +81322,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
@@ -74474,6 +81397,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
@@ -74514,6 +81440,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
@@ -74577,6 +81506,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -74627,6 +81558,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -74680,6 +81613,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
@@ -74720,6 +81656,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
@@ -74776,6 +81715,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     documents?: DocumentCreateNestedManyWithoutCompanyInput
@@ -74816,6 +81758,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     documents?: DocumentUncheckedCreateNestedManyWithoutCompanyInput
@@ -74914,6 +81859,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -74964,6 +81911,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -75017,6 +81966,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUpdateManyWithoutCompanyNestedInput
@@ -75057,6 +82009,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutCompanyNestedInput
@@ -75154,6 +82109,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -75194,6 +82152,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -75258,6 +82219,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -75308,6 +82271,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -75355,6 +82320,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -75395,6 +82363,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -75465,6 +82436,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -75515,6 +82488,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -75546,6 +82521,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -75586,6 +82564,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -75650,6 +82631,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -75700,6 +82683,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -75747,6 +82732,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -75787,6 +82775,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -75857,6 +82848,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -75907,6 +82900,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -76030,6 +83025,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -76070,6 +83068,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -76133,6 +83134,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -76183,6 +83186,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -76236,6 +83241,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -76276,6 +83284,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -76351,6 +83362,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportCreateNestedManyWithoutEmployeeInput
@@ -76401,6 +83414,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     dailyActivityReports?: DailyActivityReportUncheckedCreateNestedManyWithoutEmployeeInput
@@ -76467,6 +83482,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUpdateManyWithoutEmployeeNestedInput
@@ -76517,6 +83534,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     dailyActivityReports?: DailyActivityReportUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -76548,6 +83567,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -76588,6 +83610,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -76687,6 +83712,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -76727,6 +83755,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -76816,6 +83847,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -76856,6 +83890,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -76920,6 +83957,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -76970,6 +84009,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -77017,6 +84058,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -77057,6 +84101,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -77127,6 +84174,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -77177,6 +84226,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -77208,6 +84259,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -77248,6 +84302,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -77304,6 +84361,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -77344,6 +84404,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -77384,6 +84447,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -77424,6 +84490,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -77488,6 +84557,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -77538,6 +84609,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -77585,6 +84658,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -77625,6 +84701,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -77695,6 +84774,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -77745,6 +84826,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -77776,6 +84859,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -77816,6 +84902,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -77915,6 +85004,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -77955,6 +85047,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -78044,6 +85139,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -78084,6 +85182,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -78280,6 +85381,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -78320,6 +85424,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -78408,6 +85515,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -78448,6 +85558,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -78601,6 +85714,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -78641,6 +85757,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -78758,6 +85877,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -78798,6 +85920,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -78954,6 +86079,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -78994,6 +86122,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -79146,6 +86277,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -79186,6 +86320,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -79250,6 +86387,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -79300,6 +86439,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -79402,6 +86543,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -79442,6 +86586,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -79512,6 +86659,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -79562,6 +86711,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -79654,6 +86805,9 @@ export namespace Prisma {
     auditLogs?: AuditLogCreateNestedManyWithoutCompanyInput
     loans?: LoanCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutCompanyInput
     branches?: BranchCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteCreateNestedManyWithoutCompanyInput
     designations?: DesignationCreateNestedManyWithoutCompanyInput
@@ -79694,6 +86848,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutCompanyInput
     loans?: LoanUncheckedCreateNestedManyWithoutCompanyInput
     salaryStructures?: SalaryStructureUncheckedCreateNestedManyWithoutCompanyInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutCompanyInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedCreateNestedManyWithoutCompanyInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutCompanyInput
     branches?: BranchUncheckedCreateNestedManyWithoutCompanyInput
     workingSites?: WorkingSiteUncheckedCreateNestedManyWithoutCompanyInput
     designations?: DesignationUncheckedCreateNestedManyWithoutCompanyInput
@@ -79758,6 +86915,8 @@ export namespace Prisma {
     assignedTasks?: TaskCreateNestedManyWithoutAssignedToInput
     loans?: LoanCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryCreateNestedManyWithoutEmployeeInput
     documents?: DocumentCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterCreateNestedOneWithoutEmployeeInput
@@ -79808,6 +86967,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedCreateNestedManyWithoutAssignedToInput
     loans?: LoanUncheckedCreateNestedManyWithoutEmployeeInput
     salaryStructure?: SalaryStructureUncheckedCreateNestedOneWithoutEmployeeInput
+    salaryRevisions?: SalaryRevisionUncheckedCreateNestedManyWithoutEmployeeInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedCreateNestedManyWithoutEmployeeInput
     documents?: DocumentUncheckedCreateNestedManyWithoutEmployeeInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedCreateNestedManyWithoutEmployeeInput
     master?: EmployeeMasterUncheckedCreateNestedOneWithoutEmployeeInput
@@ -79855,6 +87016,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUpdateManyWithoutCompanyNestedInput
     loans?: LoanUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutCompanyNestedInput
     branches?: BranchUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUpdateManyWithoutCompanyNestedInput
@@ -79895,6 +87059,9 @@ export namespace Prisma {
     auditLogs?: AuditLogUncheckedUpdateManyWithoutCompanyNestedInput
     loans?: LoanUncheckedUpdateManyWithoutCompanyNestedInput
     salaryStructures?: SalaryStructureUncheckedUpdateManyWithoutCompanyNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutCompanyNestedInput
+    bulkCtcUploads?: BulkCtcUploadUncheckedUpdateManyWithoutCompanyNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutCompanyNestedInput
     branches?: BranchUncheckedUpdateManyWithoutCompanyNestedInput
     workingSites?: WorkingSiteUncheckedUpdateManyWithoutCompanyNestedInput
     designations?: DesignationUncheckedUpdateManyWithoutCompanyNestedInput
@@ -79965,6 +87132,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -80015,6 +87184,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -80316,6 +87487,60 @@ export namespace Prisma {
     ifscCode?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type SalaryRevisionCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type BulkCtcUploadCreateManyCompanyInput = {
+    id?: string
+    token: string
+    uploadedById?: string | null
+    fileName: string
+    mode: string
+    status?: string
+    rowsInFile?: number
+    matchedCount?: number
+    missingCount?: number
+    notInSystemCount?: number
+    errorCount?: number
+    payloadJson?: string | null
+    expiresAt: Date | string
+    appliedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CtcChangeHistoryCreateManyCompanyInput = {
+    id?: string
+    employeeId: string
+    bulkUploadId?: string | null
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
   }
 
   export type BranchCreateManyCompanyInput = {
@@ -80679,6 +87904,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -80729,6 +87956,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -81520,6 +88749,170 @@ export namespace Prisma {
     ifscCode?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryRevisionUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutSalaryRevisionsNestedInput
+  }
+
+  export type SalaryRevisionUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryRevisionUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type BulkCtcUploadUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    changeHistories?: CtcChangeHistoryUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkCtcUploadUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    changeHistories?: CtcChangeHistoryUncheckedUpdateManyWithoutBulkUploadNestedInput
+  }
+
+  export type BulkCtcUploadUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    uploadedById?: NullableStringFieldUpdateOperationsInput | string | null
+    fileName?: StringFieldUpdateOperationsInput | string
+    mode?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    rowsInFile?: IntFieldUpdateOperationsInput | number
+    matchedCount?: IntFieldUpdateOperationsInput | number
+    missingCount?: IntFieldUpdateOperationsInput | number
+    notInSystemCount?: IntFieldUpdateOperationsInput | number
+    errorCount?: IntFieldUpdateOperationsInput | number
+    payloadJson?: NullableStringFieldUpdateOperationsInput | string | null
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appliedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employee?: EmployeeUpdateOneRequiredWithoutCtcChangeHistoryNestedInput
+    bulkUpload?: BulkCtcUploadUpdateOneWithoutChangeHistoriesNestedInput
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateManyWithoutCompanyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type BranchUpdateWithoutCompanyInput = {
@@ -82600,6 +89993,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -82650,6 +90045,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -82887,6 +90284,41 @@ export namespace Prisma {
     reason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type SalaryRevisionCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    ctc?: number
+    basicSalary?: number
+    hra?: number
+    otherAllowance?: number
+    pfEmployee?: number
+    pfEmployer?: number
+    pt?: number
+    tds?: number
+    bonus?: number
+    employeeType?: string | null
+    effectiveFrom?: Date | string | null
+    effectiveTo?: Date | string | null
+    status?: string
+    remarks?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CtcChangeHistoryCreateManyEmployeeInput = {
+    id?: string
+    companyId: string
+    bulkUploadId?: string | null
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
   }
 
   export type DocumentCreateManyEmployeeInput = {
@@ -83456,6 +90888,111 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type SalaryRevisionUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutSalaryRevisionsNestedInput
+  }
+
+  export type SalaryRevisionUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SalaryRevisionUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    ctc?: FloatFieldUpdateOperationsInput | number
+    basicSalary?: FloatFieldUpdateOperationsInput | number
+    hra?: FloatFieldUpdateOperationsInput | number
+    otherAllowance?: FloatFieldUpdateOperationsInput | number
+    pfEmployee?: FloatFieldUpdateOperationsInput | number
+    pfEmployer?: FloatFieldUpdateOperationsInput | number
+    pt?: FloatFieldUpdateOperationsInput | number
+    tds?: FloatFieldUpdateOperationsInput | number
+    bonus?: FloatFieldUpdateOperationsInput | number
+    employeeType?: NullableStringFieldUpdateOperationsInput | string | null
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    effectiveTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutCtcChangeHistoryNestedInput
+    bulkUpload?: BulkCtcUploadUpdateOneWithoutChangeHistoriesNestedInput
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    bulkUploadId?: NullableStringFieldUpdateOperationsInput | string | null
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type DocumentUpdateWithoutEmployeeInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -83749,6 +91286,62 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CtcChangeHistoryCreateManyBulkUploadInput = {
+    id?: string
+    companyId: string
+    employeeId: string
+    previousCtc?: number | null
+    newCtc: number
+    previousBasic?: number | null
+    newBasic: number
+    effectiveFrom?: Date | string | null
+    reason?: string | null
+    changedById?: string | null
+    createdAt?: Date | string
+  }
+
+  export type CtcChangeHistoryUpdateWithoutBulkUploadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    company?: CompanyUpdateOneRequiredWithoutCtcChangeHistoryNestedInput
+    employee?: EmployeeUpdateOneRequiredWithoutCtcChangeHistoryNestedInput
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateWithoutBulkUploadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CtcChangeHistoryUncheckedUpdateManyWithoutBulkUploadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    companyId?: StringFieldUpdateOperationsInput | string
+    employeeId?: StringFieldUpdateOperationsInput | string
+    previousCtc?: NullableFloatFieldUpdateOperationsInput | number | null
+    newCtc?: FloatFieldUpdateOperationsInput | number
+    previousBasic?: NullableFloatFieldUpdateOperationsInput | number | null
+    newBasic?: FloatFieldUpdateOperationsInput | number
+    effectiveFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reason?: NullableStringFieldUpdateOperationsInput | string | null
+    changedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type LoanRepaymentCreateManyLoanInput = {
     id?: string
     payslipId?: string | null
@@ -83975,6 +91568,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -84025,6 +91620,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -84188,6 +91785,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -84238,6 +91837,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -84356,6 +91957,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -84406,6 +92009,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -84524,6 +92129,8 @@ export namespace Prisma {
     assignedTasks?: TaskUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUpdateOneWithoutEmployeeNestedInput
@@ -84574,6 +92181,8 @@ export namespace Prisma {
     assignedTasks?: TaskUncheckedUpdateManyWithoutAssignedToNestedInput
     loans?: LoanUncheckedUpdateManyWithoutEmployeeNestedInput
     salaryStructure?: SalaryStructureUncheckedUpdateOneWithoutEmployeeNestedInput
+    salaryRevisions?: SalaryRevisionUncheckedUpdateManyWithoutEmployeeNestedInput
+    ctcChangeHistory?: CtcChangeHistoryUncheckedUpdateManyWithoutEmployeeNestedInput
     documents?: DocumentUncheckedUpdateManyWithoutEmployeeNestedInput
     lifecycleEvents?: EmployeeLifecycleEventUncheckedUpdateManyWithoutEmployeeNestedInput
     master?: EmployeeMasterUncheckedUpdateOneWithoutEmployeeNestedInput
@@ -84929,6 +92538,10 @@ export namespace Prisma {
      */
     export type PayslipCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = PayslipCountOutputTypeDefaultArgs<ExtArgs>
     /**
+     * @deprecated Use BulkCtcUploadCountOutputTypeDefaultArgs instead
+     */
+    export type BulkCtcUploadCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BulkCtcUploadCountOutputTypeDefaultArgs<ExtArgs>
+    /**
      * @deprecated Use LoanCountOutputTypeDefaultArgs instead
      */
     export type LoanCountOutputTypeArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = LoanCountOutputTypeDefaultArgs<ExtArgs>
@@ -85004,6 +92617,18 @@ export namespace Prisma {
      * @deprecated Use SalaryStructureDefaultArgs instead
      */
     export type SalaryStructureArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SalaryStructureDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use SalaryRevisionDefaultArgs instead
+     */
+    export type SalaryRevisionArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = SalaryRevisionDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use BulkCtcUploadDefaultArgs instead
+     */
+    export type BulkCtcUploadArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = BulkCtcUploadDefaultArgs<ExtArgs>
+    /**
+     * @deprecated Use CtcChangeHistoryDefaultArgs instead
+     */
+    export type CtcChangeHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = CtcChangeHistoryDefaultArgs<ExtArgs>
     /**
      * @deprecated Use LoanDefaultArgs instead
      */

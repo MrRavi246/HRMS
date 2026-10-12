@@ -588,6 +588,33 @@ export const payrollService = {
   },
 };
 
+export const bulkCtcService = {
+  async scan(file: File, mode: string = 'next_month'): Promise<ApiResponse<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('mode', mode);
+
+    const response = await api.post<ApiResponse<any>>('/ctc/bulk-upload/scan', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  async apply(token: string, mode?: string): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/ctc/bulk-upload/apply', { token, mode });
+    return response.data;
+  },
+
+  async downloadTemplate(): Promise<Blob> {
+    const response = await api.get('/ctc/bulk-upload/template', {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+};
+
 export const loanService = {
   async getLoans(params?: { employeeId?: string; status?: string }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/loans', { params });

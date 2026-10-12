@@ -33,6 +33,9 @@ model Company {
   auditLogs   AuditLog[]
   loans       Loan[]
   salaryStructures SalaryStructure[]
+  salaryRevisions  SalaryRevision[]
+  bulkCtcUploads   BulkCtcUpload[]
+  ctcChangeHistory CtcChangeHistory[]
   branches    Branch[]
   workingSites WorkingSite[]
   designations Designation[]
@@ -166,6 +169,8 @@ model Employee {
   assignedTasks       Task[]         @relation("AssignedTasks")
   loans               Loan[]
   salaryStructure     SalaryStructure?
+  salaryRevisions     SalaryRevision[]
+  ctcChangeHistory    CtcChangeHistory[]
   documents           Document[]
   lifecycleEvents     EmployeeLifecycleEvent[]
   master              EmployeeMaster?
@@ -346,6 +351,87 @@ model SalaryStructure {
 
   @@index([companyId])
   @@map("salary_structures")
+}
+
+model SalaryRevision {
+  id              String    @id @default(uuid())
+  companyId       String
+  employeeId      String
+  ctc             Float     @default(0)
+  basicSalary     Float     @default(0)
+  hra             Float     @default(0)
+  otherAllowance  Float     @default(0)
+  pfEmployee      Float     @default(0)
+  pfEmployer      Float     @default(0)
+  pt              Float     @default(0)
+  tds             Float     @default(0)
+  bonus           Float     @default(0)
+  employeeType    String?   @db.VarChar(50) // Staff, Worker
+  effectiveFrom   DateTime? @db.Date
+  effectiveTo     DateTime? @db.Date
+  status          String    @default("active") @db.VarChar(30) // active, superseded, closed
+  remarks         String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([effectiveFrom, effectiveTo])
+  @@map("salary_revisions")
+}
+
+model BulkCtcUpload {
+  id               String             @id @default(uuid())
+  companyId        String
+  token            String             @unique @db.VarChar(100)
+  uploadedById     String?            @db.VarChar(100)
+  fileName         String             @db.VarChar(255)
+  mode             String             @db.VarChar(50) // next_month, current_month, all_time
+  status           String             @default("scanned") @db.VarChar(30) // scanned, applied, expired, failed
+  rowsInFile       Int                @default(0)
+  matchedCount     Int                @default(0)
+  missingCount     Int                @default(0)
+  notInSystemCount Int                @default(0)
+  errorCount       Int                @default(0)
+  payloadJson      String?            @db.LongText
+  expiresAt        DateTime
+  appliedAt        DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  changeHistories  CtcChangeHistory[]
+
+  @@index([companyId])
+  @@index([token])
+  @@map("bulk_ctc_uploads")
+}
+
+model CtcChangeHistory {
+  id             String         @id @default(uuid())
+  companyId      String
+  employeeId     String
+  bulkUploadId   String?
+  previousCtc    Float?
+  newCtc         Float
+  previousBasic  Float?
+  newBasic       Float
+  effectiveFrom  DateTime?      @db.Date
+  reason         String?        @db.VarChar(255)
+  changedById    String?        @db.VarChar(100)
+  createdAt      DateTime       @default(now())
+
+  company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  bulkUpload     BulkCtcUpload? @relation(fields: [bulkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([bulkUploadId])
+  @@map("ctc_change_histories")
 }
 
 model Loan {
