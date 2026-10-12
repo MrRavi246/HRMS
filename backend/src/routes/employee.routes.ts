@@ -7,6 +7,9 @@ import { EmployeeMasterController } from '../controllers/employeeMaster.controll
 
 const router = Router();
 
+// Public employee photo endpoint — placed before authenticate so standard <img> tags can load & cache photos
+router.get('/:id/photo', EmployeeController.getPhoto);
+
 router.use(authenticate);
 
 router.get('/', EmployeeController.index);

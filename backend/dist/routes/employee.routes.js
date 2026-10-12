@@ -4,6 +4,8 @@ import { authenticate } from '../middleware/auth.middleware.js';
 import { authorize } from '../middleware/rbac.middleware.js';
 import { EmployeeMasterController } from '../controllers/employeeMaster.controller.js';
 const router = Router();
+// Public employee photo endpoint — placed before authenticate so standard <img> tags can load & cache photos
+router.get('/:id/photo', EmployeeController.getPhoto);
 router.use(authenticate);
 router.get('/', EmployeeController.index);
 router.get('/:id', EmployeeController.show);

@@ -3,7 +3,7 @@ export declare class EmployeeService {
         department?: string;
         status?: string;
         search?: string;
-    }): Promise<{
+    }, apiBase?: string): Promise<{
         id: string;
         employee_code: string;
         name: string;
@@ -77,7 +77,7 @@ export declare class EmployeeService {
         facePhotoUrl: string | null;
         faceEnrollment: {
             id: string;
-            facePhotoUrl: string | null;
+            facePhotoUrl: string;
             enrolledAt: Date;
             totalPunches: number;
             lastPunchAt: Date | null;
@@ -97,17 +97,17 @@ export declare class EmployeeService {
     static getEmployeeById(companyId: string, id: string, caller?: {
         role: string;
         employeeId?: string;
-    }): Promise<{
+    }, apiBase?: string): Promise<{
         id: string;
         employee_code: string;
         name: string;
         email: string;
-        avatar: string | null;
+        avatar: string;
         facePhotoUrl: string | null;
         hasFaceLinked: boolean;
         faceEnrollment: {
             id: string;
-            facePhotoUrl: string | null;
+            facePhotoUrl: string;
             enrolledAt: Date;
             totalPunches: number;
             lastPunchAt: Date | null;
@@ -547,4 +547,12 @@ export declare class EmployeeService {
         employeeEmail: string;
         temporaryPassword: string;
     }>;
+    static getEmployeePhoto(idOrCode: string): Promise<{
+        type: 'buffer';
+        buffer: Buffer;
+        contentType: string;
+    } | {
+        type: 'redirect';
+        url: string;
+    } | null>;
 }

@@ -560,7 +560,6 @@ export class FaceController {
               id: true,
               enrolledAt: true,
               totalPunches: true,
-              facePhotoUrl: true,
               confidenceThreshold: true,
               lastPunchAt: true,
               lastMatchedAt: true,
@@ -571,9 +570,25 @@ export class FaceController {
         orderBy: { employeeCode: 'asc' },
       });
 
+      const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+      const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
+      const base = `${proto}://${host}/api/v1`;
+
       const formatted = employees.map((emp) => {
-        const capturedPhoto = emp.faceEnrollment?.facePhotoUrl || null;
-        const profilePhoto = capturedPhoto || emp.user?.avatar || null;
+        const hasFace = !!emp.faceEnrollment;
+        const photoEndpoint = `${base}/employees/${emp.id}/photo`;
+        let profilePhoto: string | null = null;
+
+        if (hasFace) {
+          profilePhoto = photoEndpoint;
+        } else if (emp.user?.avatar) {
+          if (emp.user.avatar.startsWith('data:') || emp.user.avatar.length > 200) {
+            profilePhoto = photoEndpoint;
+          } else {
+            profilePhoto = emp.user.avatar;
+          }
+        }
+
         return {
           id: emp.id,
           employeeId: emp.employeeCode,
@@ -586,8 +601,8 @@ export class FaceController {
           branch: emp.branch,
           avatar: profilePhoto,
           profileImage: profilePhoto,
-          facePhotoUrl: capturedPhoto,
-          hasFaceLinked: !!emp.faceEnrollment,
+          facePhotoUrl: hasFace ? photoEndpoint : null,
+          hasFaceLinked: hasFace,
           faceEmbeddingId: emp.faceEnrollment?.id || null,
           confidenceThreshold: emp.faceEnrollment?.confidenceThreshold || 0.70,
           totalPunches: emp.faceEnrollment?.totalPunches || 0,
@@ -645,6 +660,10 @@ export class FaceController {
       const unenrolledCount = Math.max(0, totalEmployees - enrolledCount);
       const enrollmentRate = totalEmployees > 0 ? Math.round((enrolledCount / totalEmployees) * 100) : 0;
 
+      const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+      const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
+      const base = `${proto}://${host}/api/v1`;
+
       const recentEnrollments = await prisma.faceEnrollment.findMany({
         where: {
           companyId,
@@ -652,9 +671,17 @@ export class FaceController {
         },
         take: 6,
         orderBy: { enrolledAt: 'desc' },
-        include: {
+        select: {
+          id: true,
+          enrolledAt: true,
+          totalPunches: true,
           employee: {
-            include: {
+            select: {
+              id: true,
+              employeeCode: true,
+              department: true,
+              designation: true,
+              branch: true,
               user: { select: { name: true, email: true, avatar: true } },
             },
           },
@@ -662,7 +689,7 @@ export class FaceController {
       });
 
       const formattedRecent = recentEnrollments.map((e) => {
-        const photo = e.facePhotoUrl || e.employee.user.avatar || null;
+        const photoEndpoint = `${base}/employees/${e.employee.id}/photo`;
         return {
           enrollmentId: e.id,
           employeeId: e.employee.id,
@@ -671,8 +698,8 @@ export class FaceController {
           department: e.employee.department,
           designation: e.employee.designation,
           branch: e.employee.branch,
-          avatar: photo,
-          facePhotoUrl: e.facePhotoUrl || null,
+          avatar: photoEndpoint,
+          facePhotoUrl: photoEndpoint,
           enrolledAt: e.enrolledAt,
           totalPunches: e.totalPunches,
         };

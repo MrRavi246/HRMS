@@ -303,9 +303,9 @@ export declare class FaceRecognitionService {
         department: string;
         designation: string;
         branch: string;
-        avatar: string | null;
-        profileImage: string | null;
-        facePhotoUrl: string | null;
+        avatar: string;
+        profileImage: string;
+        facePhotoUrl: string;
         confidenceThreshold: number;
         totalPunches: number;
         lastPunchAt: Date | null;

@@ -7,7 +7,10 @@ export class EmployeeController {
         try {
             const companyId = req.user.companyId;
             const { department, status, search } = req.query;
-            const employees = await EmployeeService.getEmployees(companyId, { department, status, search });
+            const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+            const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
+            const apiBase = `${proto}://${host}/api/v1`;
+            const employees = await EmployeeService.getEmployees(companyId, { department, status, search }, apiBase);
             return sendSuccess(res, employees, 'Company employees retrieved successfully');
         }
         catch (error) {
@@ -18,11 +21,14 @@ export class EmployeeController {
         try {
             const companyId = req.user.companyId;
             const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+            const host = req.headers['x-forwarded-host'] || req.get('host') || 'api.cmkhr.com';
+            const apiBase = `${proto}://${host}/api/v1`;
             const caller = {
                 role: req.user.role,
                 employeeId: req.user.employee?.id,
             };
-            const employee = await EmployeeService.getEmployeeById(companyId, id, caller);
+            const employee = await EmployeeService.getEmployeeById(companyId, id, caller, apiBase);
             return sendSuccess(res, employee, 'Employee details retrieved successfully');
         }
         catch (error) {
@@ -147,6 +153,32 @@ export class EmployeeController {
         }
         catch (error) {
             return sendError(res, error.message || 'Failed to update working site', 400, error.message);
+        }
+    }
+    static async getPhoto(req, res) {
+        try {
+            const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+            const photo = await EmployeeService.getEmployeePhoto(id);
+            if (!photo) {
+                return res.redirect(302, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80');
+            }
+            if (photo.type === 'redirect') {
+                return res.redirect(302, photo.url);
+            }
+            const etag = `W/"photo-${id}-${photo.buffer.length}"`;
+            res.setHeader('Content-Type', photo.contentType);
+            res.setHeader('Content-Length', photo.buffer.length);
+            res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+            res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('ETag', etag);
+            if (req.headers['if-none-match'] === etag) {
+                return res.status(304).end();
+            }
+            return res.end(photo.buffer);
+        }
+        catch {
+            return res.redirect(302, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80');
         }
     }
 }

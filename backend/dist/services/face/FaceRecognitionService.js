@@ -1045,12 +1045,12 @@ export class FaceRecognitionService {
                 updatedAt: new Date(),
             },
         });
-        // Also sync the captured photo to the employee user avatar so it reflects across the HRMS
+        // Also sync the captured photo endpoint to the employee user avatar so it reflects across the HRMS without bloating the DB
         if (photoUrl) {
             try {
                 await prisma.user.updateMany({
                     where: { employee: { id: employeeId } },
-                    data: { avatar: photoUrl },
+                    data: { avatar: `/api/v1/employees/${employeeId}/photo` },
                 });
             }
             catch (err) {
@@ -1951,7 +1951,7 @@ export class FaceRecognitionService {
                     password: defaultPassword,
                     phone: phone || '+91 98765 43210',
                     status: 'active',
-                    avatar: photoUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
+                    avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
                 },
             });
             const newEmp = await tx.employee.create({
@@ -1978,6 +1978,12 @@ export class FaceRecognitionService {
                     enrolledBy: enrolledBy || 'Admin Kiosk',
                 },
             });
+            if (photoUrl) {
+                await tx.user.update({
+                    where: { id: newUser.id },
+                    data: { avatar: `/api/v1/employees/${newEmp.id}/photo` },
+                });
+            }
             return { user: newUser, employee: newEmp, enrollment };
         });
         timing.database = Date.now() - dbStart;
@@ -2042,9 +2048,20 @@ export class FaceRecognitionService {
                     status: 'active',
                 },
             },
-            include: {
+            select: {
+                id: true,
+                confidenceThreshold: true,
+                totalPunches: true,
+                lastPunchAt: true,
+                enrolledAt: true,
+                enrolledBy: true,
                 employee: {
-                    include: {
+                    select: {
+                        id: true,
+                        employeeCode: true,
+                        department: true,
+                        designation: true,
+                        branch: true,
                         user: { select: { name: true, email: true, avatar: true } },
                     },
                 },
@@ -2052,8 +2069,7 @@ export class FaceRecognitionService {
             orderBy: { updatedAt: 'desc' },
         });
         return enrollments.map((e) => {
-            const capturedPhoto = e.facePhotoUrl || null;
-            const profilePhoto = capturedPhoto || e.employee.user?.avatar || null;
+            const photoEndpoint = `/api/v1/employees/${e.employee.id}/photo`;
             return {
                 enrollmentId: e.id,
                 employeeId: e.employee.id,
@@ -2063,9 +2079,9 @@ export class FaceRecognitionService {
                 department: e.employee.department,
                 designation: e.employee.designation,
                 branch: e.employee.branch,
-                avatar: profilePhoto,
-                profileImage: profilePhoto,
-                facePhotoUrl: capturedPhoto,
+                avatar: photoEndpoint,
+                profileImage: photoEndpoint,
+                facePhotoUrl: photoEndpoint,
                 confidenceThreshold: e.confidenceThreshold,
                 totalPunches: e.totalPunches,
                 lastPunchAt: e.lastPunchAt,

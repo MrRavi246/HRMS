@@ -3,7 +3,7 @@ import { prisma } from '../config/prisma.js';
 import { WorkingSiteService } from './workingSite.service.js';
 
 export class EmployeeService {
-  static async getEmployees(companyId: string, filters: { department?: string; status?: string; search?: string }) {
+  static async getEmployees(companyId: string, filters: { department?: string; status?: string; search?: string }, apiBase?: string) {
     const where: any = { companyId };
 
     if (filters.department && filters.department !== 'all') {
@@ -38,7 +38,6 @@ export class EmployeeService {
         faceEnrollment: {
           select: {
             id: true,
-            facePhotoUrl: true,
             enrolledAt: true,
             totalPunches: true,
             lastPunchAt: true,
@@ -50,9 +49,27 @@ export class EmployeeService {
       orderBy: { createdAt: 'desc' },
     });
 
+    const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+    const base = (apiBase || '').replace(/\/$/, '') || '/api/v1';
+
     return employees.map((emp) => {
-      const capturedPhoto = emp.faceEnrollment?.facePhotoUrl || null;
-      const profilePhoto = capturedPhoto || emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+      const hasFace = Boolean(emp.faceEnrollment);
+      const photoEndpoint = `${base}/employees/${emp.id}/photo`;
+
+      let profilePhoto = defaultAvatar;
+      let facePhotoUrl: string | null = null;
+
+      if (hasFace) {
+        profilePhoto = photoEndpoint;
+        facePhotoUrl = photoEndpoint;
+      } else if (emp.user.avatar) {
+        if (emp.user.avatar.startsWith('data:') || (!emp.user.avatar.startsWith('http://') && !emp.user.avatar.startsWith('https://') && emp.user.avatar.length > 200)) {
+          profilePhoto = photoEndpoint;
+        } else {
+          profilePhoto = emp.user.avatar;
+        }
+      }
+
       return {
         id: emp.id,
         employee_code: emp.employeeCode,
@@ -75,11 +92,11 @@ export class EmployeeService {
         role: emp.user.role.name,
         salaryStructure: emp.salaryStructure,
         activeLoan: emp.loans?.[0] || null,
-        hasFaceLinked: Boolean(emp.faceEnrollment),
-        facePhotoUrl: capturedPhoto,
+        hasFaceLinked: hasFace,
+        facePhotoUrl,
         faceEnrollment: emp.faceEnrollment ? {
           id: emp.faceEnrollment.id,
-          facePhotoUrl: emp.faceEnrollment.facePhotoUrl,
+          facePhotoUrl: photoEndpoint,
           enrolledAt: emp.faceEnrollment.enrolledAt,
           totalPunches: emp.faceEnrollment.totalPunches,
           lastPunchAt: emp.faceEnrollment.lastPunchAt,
@@ -116,7 +133,7 @@ export class EmployeeService {
     };
   }
 
-  static async getEmployeeById(companyId: string, id: string, caller?: { role: string; employeeId?: string }) {
+  static async getEmployeeById(companyId: string, id: string, caller?: { role: string; employeeId?: string }, apiBase?: string) {
     const lookup = EmployeeService.buildEmployeeLookupWhere(companyId, id);
     let emp = await prisma.employee.findFirst({
       where: lookup.scoped,
@@ -137,7 +154,6 @@ export class EmployeeService {
         faceEnrollment: {
           select: {
             id: true,
-            facePhotoUrl: true,
             enrolledAt: true,
             totalPunches: true,
             lastPunchAt: true,
@@ -168,7 +184,6 @@ export class EmployeeService {
           faceEnrollment: {
             select: {
               id: true,
-              facePhotoUrl: true,
               enrolledAt: true,
               totalPunches: true,
               lastPunchAt: true,
@@ -190,8 +205,24 @@ export class EmployeeService {
     // Field-level masking: regular employees viewing a colleague should not see confidential financial or balance data
     const canViewFinancials = isElevated || isSelf;
 
-    const capturedPhoto = emp.faceEnrollment?.facePhotoUrl || null;
-    const profilePhoto = capturedPhoto || emp.user.avatar;
+    const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+    const base = (apiBase || '').replace(/\/$/, '') || '/api/v1';
+    const hasFace = Boolean(emp.faceEnrollment);
+    const photoEndpoint = `${base}/employees/${emp.id}/photo`;
+
+    let profilePhoto = defaultAvatar;
+    let facePhotoUrl: string | null = null;
+
+    if (hasFace) {
+      profilePhoto = photoEndpoint;
+      facePhotoUrl = photoEndpoint;
+    } else if (emp.user.avatar) {
+      if (emp.user.avatar.startsWith('data:') || (!emp.user.avatar.startsWith('http://') && !emp.user.avatar.startsWith('https://') && emp.user.avatar.length > 200)) {
+        profilePhoto = photoEndpoint;
+      } else {
+        profilePhoto = emp.user.avatar;
+      }
+    }
 
     return {
       id: emp.id,
@@ -199,11 +230,11 @@ export class EmployeeService {
       name: emp.user.name,
       email: emp.user.email,
       avatar: profilePhoto,
-      facePhotoUrl: capturedPhoto,
-      hasFaceLinked: Boolean(emp.faceEnrollment),
+      facePhotoUrl,
+      hasFaceLinked: hasFace,
       faceEnrollment: emp.faceEnrollment ? {
         id: emp.faceEnrollment.id,
-        facePhotoUrl: emp.faceEnrollment.facePhotoUrl,
+        facePhotoUrl: photoEndpoint,
         enrolledAt: emp.faceEnrollment.enrolledAt,
         totalPunches: emp.faceEnrollment.totalPunches,
         lastPunchAt: emp.faceEnrollment.lastPunchAt,
@@ -808,5 +839,85 @@ export class EmployeeService {
       employeeEmail: emp.user.email,
       temporaryPassword: newPassword,
     };
+  }
+
+  static async getEmployeePhoto(idOrCode: string): Promise<
+    | { type: 'buffer'; buffer: Buffer; contentType: string }
+    | { type: 'redirect'; url: string }
+    | null
+  > {
+    const raw = String(idOrCode || '').trim();
+    if (!raw) return null;
+    const cleanCode = raw.replace(/^emp[-_]cmk[-_]/i, '').replace(/^emp[-_]/i, '').trim();
+
+    const lookupVariants: any[] = [
+      { id: raw },
+      { employeeCode: raw },
+      { userId: raw },
+    ];
+    if (cleanCode && cleanCode !== raw) {
+      lookupVariants.push(
+        { employeeCode: cleanCode },
+        { id: `emp-cmk-${cleanCode}` },
+        { id: `emp-${cleanCode}` }
+      );
+    }
+
+    const emp = await prisma.employee.findFirst({
+      where: {
+        OR: lookupVariants,
+      },
+      select: {
+        id: true,
+        user: {
+          select: {
+            avatar: true,
+          },
+        },
+        faceEnrollment: {
+          select: {
+            facePhotoUrl: true,
+          },
+        },
+      },
+    });
+
+    let rawPhoto: string | null = emp?.faceEnrollment?.facePhotoUrl || emp?.user?.avatar || null;
+
+    if (!rawPhoto) {
+      // Fallback check on user directly (e.g. if queried by userId)
+      const user = await prisma.user.findFirst({
+        where: { id: raw },
+        select: { avatar: true },
+      });
+      rawPhoto = user?.avatar || null;
+    }
+
+    if (!rawPhoto) return null;
+
+    // Check if it's an external remote HTTP(S) URL
+    if (rawPhoto.startsWith('http://') || rawPhoto.startsWith('https://')) {
+      return { type: 'redirect', url: rawPhoto };
+    }
+
+    // Check if it's a data URI
+    if (rawPhoto.startsWith('data:')) {
+      const match = rawPhoto.match(/^data:([^;]+);base64,(.+)$/s);
+      if (match) {
+        const contentType = match[1] || 'image/jpeg';
+        const buffer = Buffer.from(match[2], 'base64');
+        return { type: 'buffer', buffer, contentType };
+      }
+    }
+
+    // Check if it's a raw base64 string
+    if (rawPhoto.length > 100) {
+      try {
+        const buffer = Buffer.from(rawPhoto, 'base64');
+        return { type: 'buffer', buffer, contentType: 'image/jpeg' };
+      } catch {}
+    }
+
+    return null;
   }
 }

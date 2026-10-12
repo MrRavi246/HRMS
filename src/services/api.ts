@@ -6,6 +6,32 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.PROD ? 'https://api.cmkhr.com/api/v1' : 'http://localhost:5001/api/v1');
 
+/**
+ * Safely resolves an employee avatar / photo URL.
+ * If backend returns a relative endpoint like `/api/v1/employees/:id/photo`,
+ * this prepends the active API server origin to ensure images load properly anywhere.
+ */
+export function resolveAvatarUrl(url?: string | null): string {
+  if (!url) {
+    return 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+  }
+  if (url.startsWith('data:') || url.startsWith('blob:')) {
+    return url;
+  }
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  if (url.startsWith('/api/')) {
+    const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+    return `${origin}${url}`;
+  }
+  if (url.startsWith('/')) {
+    const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+    return `${origin}${url}`;
+  }
+  return url;
+}
+
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -151,6 +177,13 @@ export const employeeService = {
       console.log('[EMPLOYEES] request started');
     }
     const response = await api.get<ApiResponse<BackendEmployee[]>>('/employees', { params });
+    if (response.data?.data && Array.isArray(response.data.data)) {
+      response.data.data = response.data.data.map((emp) => ({
+        ...emp,
+        avatar: resolveAvatarUrl(emp.avatar),
+        facePhotoUrl: emp.facePhotoUrl ? resolveAvatarUrl(emp.facePhotoUrl) : null,
+      }));
+    }
     if (process.env.NODE_ENV !== 'production' || import.meta.env.DEV) {
       console.log(`[EMPLOYEES] response status: ${response.status}`);
       const count = Array.isArray(response.data?.data) ? response.data.data.length : 0;
@@ -162,6 +195,13 @@ export const employeeService = {
 
   async getEmployeeById(id: string): Promise<ApiResponse<BackendEmployee>> {
     const response = await api.get<ApiResponse<BackendEmployee>>(`/employees/${id}`);
+    if (response.data?.data) {
+      response.data.data = {
+        ...response.data.data,
+        avatar: resolveAvatarUrl(response.data.data.avatar),
+        facePhotoUrl: response.data.data.facePhotoUrl ? resolveAvatarUrl(response.data.data.facePhotoUrl) : null,
+      };
+    }
     return response.data;
   },
 
@@ -1302,11 +1342,27 @@ export const faceService = {
 
   async getEmployees(params?: { search?: string; take?: number }): Promise<ApiResponse<FaceEmployeeItem[]>> {
     const response = await api.get<ApiResponse<FaceEmployeeItem[]>>('/face/employees', { params });
+    if (response.data?.data && Array.isArray(response.data.data)) {
+      response.data.data = response.data.data.map((emp) => ({
+        ...emp,
+        avatar: resolveAvatarUrl(emp.avatar),
+        profileImage: resolveAvatarUrl(emp.profileImage || emp.avatar),
+        facePhotoUrl: emp.facePhotoUrl ? resolveAvatarUrl(emp.facePhotoUrl) : null,
+      }));
+    }
     return response.data;
   },
 
   async getEnrolled(): Promise<ApiResponse<FaceEmployeeItem[]>> {
     const response = await api.get<ApiResponse<FaceEmployeeItem[]>>('/face/enrolled');
+    if (response.data?.data && Array.isArray(response.data.data)) {
+      response.data.data = response.data.data.map((emp) => ({
+        ...emp,
+        avatar: resolveAvatarUrl(emp.avatar),
+        profileImage: resolveAvatarUrl(emp.profileImage || emp.avatar),
+        facePhotoUrl: emp.facePhotoUrl ? resolveAvatarUrl(emp.facePhotoUrl) : null,
+      }));
+    }
     return response.data;
   },
 
