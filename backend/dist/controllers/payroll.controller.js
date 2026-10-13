@@ -1,3 +1,4 @@
+import { prisma } from '../config/prisma.js';
 import { PayrollService } from '../services/payroll.service.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
@@ -5,8 +6,15 @@ export class PayrollController {
     static async getPayslips(req, res) {
         try {
             const companyId = req.user.companyId;
-            const target = req.query.employeeId || (req.user.role === 'employee' ? req.user.employee?.id || req.user.id : undefined);
-            const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
+            let employeeId;
+            // IDOR Protection: Employees can strictly only query their own payslips
+            if (req.user.role === 'employee') {
+                employeeId = req.user.employee?.id || req.user.id;
+            }
+            else {
+                const target = req.query.employeeId;
+                employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
+            }
             const month = req.query.month;
             const year = req.query.year ? Number(req.query.year) : undefined;
             const status = req.query.status;
@@ -99,6 +107,12 @@ export class PayrollController {
         try {
             const companyId = req.user.companyId;
             const employeeId = Array.isArray(req.params.employeeId) ? req.params.employeeId[0] : req.params.employeeId;
+            // IDOR Protection: Employees can strictly only view their own compensation structure
+            if (req.user.role === 'employee' &&
+                employeeId !== req.user.employee?.id &&
+                employeeId !== req.user.id) {
+                return sendForbidden(res, 'Access denied: You are not authorized to view another employee\'s salary structure');
+            }
             const structure = await PayrollService.getOrCreateSalaryStructure(companyId, employeeId);
             return sendSuccess(res, structure, 'Salary structure retrieved successfully');
         }
@@ -113,7 +127,24 @@ export class PayrollController {
                 return sendForbidden(res, 'Only HR Managers and Administrators can modify salary structures');
             }
             const employeeId = Array.isArray(req.params.employeeId) ? req.params.employeeId[0] : req.params.employeeId;
+            const prevStructure = await prisma.salaryStructure.findUnique({ where: { employeeId } });
             const updated = await PayrollService.updateSalaryStructure(companyId, employeeId, req.body);
+            // Enterprise Audit Log Recording
+            await prisma.auditLog.create({
+                data: {
+                    companyId,
+                    userId: req.user.id,
+                    event: 'SALARY_STRUCTURE_MODIFIED',
+                    payload: {
+                        employeeId,
+                        modifiedFields: Object.keys(req.body),
+                        previousGross: prevStructure?.grossSalary,
+                        newGross: updated.grossSalary,
+                        previousBasic: prevStructure?.basicSalary,
+                        newBasic: updated.basicSalary,
+                    },
+                },
+            }).catch((err) => console.error('Failed to write audit log for salary modification:', err));
             return sendSuccess(res, updated, 'Salary structure updated successfully');
         }
         catch (error) {

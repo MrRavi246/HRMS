@@ -201,15 +201,15 @@ export class PayrollService {
 
     const empIds = employees.map((e) => e.id);
 
-    // 2. Count Sundays (statutory paid weekly offs)
+    // 2. Count Sundays and holidays in the month
     let weeklyOffDays = 0;
     for (let d = 1; d <= totalDaysInMonth; d++) {
       const dt = new Date(Date.UTC(year, monthIdx, d));
       if (dt.getUTCDay() === 0) weeklyOffDays++;
     }
 
-    // 3. Batch pre-fetch salary structures, active loans, attendances, and approved leaves
-    const [existingStructures, activeLoans, monthAttendances, monthLeaves, existingPayslips] = await Promise.all([
+    // 3. Batch pre-fetch salary structures, active loans, attendances, approved leaves, and company holidays
+    const [existingStructures, activeLoans, monthAttendances, monthLeaves, existingPayslips, monthHolidays] = await Promise.all([
       prisma.salaryStructure.findMany({
         where: { companyId, employeeId: { in: empIds } },
       }),
@@ -243,7 +243,23 @@ export class PayrollService {
           employeeId: { in: empIds },
         },
       }),
+      prisma.holiday.findMany({
+        where: {
+          companyId,
+          status: 'active',
+          date: { gte: startOfMonth, lte: endOfMonth },
+        },
+      }),
     ]);
+
+    // Set of non-Sunday holiday dates in this month
+    const holidayDateSet = new Set<string>();
+    for (const h of monthHolidays) {
+      const hDate = new Date(h.date);
+      if (hDate.getUTCDay() !== 0) {
+        holidayDateSet.add(hDate.toISOString().split('T')[0]);
+      }
+    }
 
     const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
     const loanMap = new Map(activeLoans.map((l) => [l.employeeId, l]));
@@ -281,24 +297,35 @@ export class PayrollService {
           });
         }
 
-        // Check if payslip is already locked/paid
+        // Check if payslip is already locked/paid (respect immutability)
         const existingSlip = payslipMap.get(emp.id);
         if (existingSlip && existingSlip.status === 'paid' && !disburseNow) {
           generatedPayslips.push(existingSlip);
-          continue; // Respect immutability of finalized salary runs
+          continue;
         }
 
-        // Attendance & LOP calculation using actual Biometric and Mobile punches
+        // Employment period proration (joiners)
+        const empJoinDate = emp.joiningDate ? new Date(emp.joiningDate) : startOfMonth;
+        const empEffectiveStart = empJoinDate > startOfMonth ? empJoinDate : startOfMonth;
+        const joinDayOfMonth = empJoinDate > startOfMonth ? empJoinDate.getUTCDate() : 1;
+        const scheduledEmploymentDays = totalDaysInMonth - joinDayOfMonth + 1;
+
+        // Attendance & LOP calculation
         const empAtts = attByEmp.get(emp.id) || [];
         const empLeaves = leavesByEmp.get(emp.id) || [];
 
         let presentDays = 0;
         let lateDays = 0;
         let halfDays = 0;
+        let holidayAttDays = 0;
         let biometricPunchCount = 0;
         let mobilePunchCount = 0;
+        const attendedDates = new Set<string>();
 
         for (const a of empAtts) {
+          const dStr = new Date(a.date).toISOString().split('T')[0];
+          attendedDates.add(dStr);
+
           const loc = (a.location || '').toLowerCase();
           const metaStr = (a.regularizationReason || '').toLowerCase();
           if (metaStr.includes('"source":"biometric"') || loc.includes('biometric') || loc.includes('machine') || loc.includes('realtime') || loc.includes('office-pc')) {
@@ -307,47 +334,72 @@ export class PayrollService {
             mobilePunchCount++;
           }
 
-          if (a.status === 'present') presentDays++;
-          else if (a.status === 'late') lateDays++;
+          // Exclude unapproved pending regularizations from granting present credit
+          const isPendingRegularization = a.regularizationStatus === 'pending';
+          if (a.status === 'present' && !isPendingRegularization) presentDays++;
+          else if (a.status === 'late' && !isPendingRegularization) lateDays++;
           else if (a.status === 'half_day') halfDays++;
+          else if (a.status === 'holiday') holidayAttDays++;
         }
 
-        // Count approved paid leave days within this month (excluding Sundays)
+        // Count approved paid leave days within this month (excluding Sundays, holidays, and dates already attended)
         let paidLeaveDays = 0;
         for (const l of empLeaves) {
-          const cur = new Date(Math.max(new Date(l.startDate).getTime(), startOfMonth.getTime()));
+          const cur = new Date(Math.max(new Date(l.startDate).getTime(), empEffectiveStart.getTime()));
           const end = new Date(Math.min(new Date(l.endDate).getTime(), endOfMonth.getTime()));
+          const leaveCreditPerDay = typeof l.days === 'number' && l.days < 1.0 ? l.days : 1.0;
           while (cur <= end) {
-            if (cur.getUTCDay() !== 0) {
-              paidLeaveDays++;
+            const dStr = cur.toISOString().split('T')[0];
+            if (cur.getUTCDay() !== 0 && !holidayDateSet.has(dStr) && !attendedDates.has(dStr)) {
+              paidLeaveDays += leaveCreditPerDay;
             }
             cur.setUTCDate(cur.getUTCDate() + 1);
           }
         }
 
-        const workingDays = 30; // Statutory Indian payroll calculation basis
-        let payableDays = 30;
+        // Public holidays falling on non-Sundays within employment period
+        let applicableHolidays = 0;
+        for (const hStr of holidayDateSet) {
+          const hDate = new Date(`${hStr}T00:00:00.000Z`);
+          if (hDate >= empEffectiveStart && !attendedDates.has(hStr)) {
+            applicableHolidays++;
+          }
+        }
+
+        // Scheduled Sundays during employment period
+        let applicableSundays = 0;
+        for (let d = joinDayOfMonth; d <= totalDaysInMonth; d++) {
+          const dt = new Date(Date.UTC(year, monthIdx, d));
+          if (dt.getUTCDay() === 0) applicableSundays++;
+        }
+
+        // Late penalty: 3 unapproved late marks = 0.5 day LOP deduction
+        const latePenaltyDays = Math.floor(lateDays / 3) * 0.5;
+
+        // Dynamic Working Days (actual days in month: 28, 29, 30, or 31)
+        const workingDays = totalDaysInMonth;
+        let payableDays = totalDaysInMonth;
         let unpaidDays = 0;
 
         const isFutureCycle = (year > new Date().getFullYear()) ||
           (year === new Date().getFullYear() && monthIdx > new Date().getMonth());
 
         if (monthAttendances.length > 0 && !isFutureCycle) {
-          // Attendance data exists in the database for this month: Calculate duty credit
-          const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + paidLeaveDays + weeklyOffDays;
-          payableDays = Math.max(0, Math.min(30, Math.round(dutyCredits)));
-          unpaidDays = Math.max(0, 30 - payableDays);
+          const dutyCredits = presentDays + lateDays + (halfDays * 0.5) + holidayAttDays + applicableHolidays + paidLeaveDays + applicableSundays - latePenaltyDays;
+          payableDays = Math.max(0, Math.min(scheduledEmploymentDays, Math.round(dutyCredits * 10) / 10));
+          unpaidDays = Math.max(0, Math.round((scheduledEmploymentDays - payableDays) * 10) / 10);
         } else if (isFutureCycle) {
-          // Prospective upcoming cycle: Full attendance provision
-          payableDays = 30;
+          payableDays = scheduledEmploymentDays;
           unpaidDays = 0;
         } else {
-          // Cycle with no punches logged yet: default full
-          payableDays = 30;
+          payableDays = scheduledEmploymentDays;
           unpaidDays = 0;
         }
 
-        const perDayWage = structure.grossSalary / 30;
+        const perDayWage = structure.grossSalary / totalDaysInMonth;
+        // Pre-joining unworked days proration for mid-month joiners
+        const unworkedPreJoiningDays = totalDaysInMonth - scheduledEmploymentDays;
+        const preJoiningDeduction = Math.round(perDayWage * unworkedPreJoiningDays);
         const lopDeduction = Math.round(perDayWage * unpaidDays);
 
         // Earnings
@@ -360,7 +412,7 @@ export class PayrollService {
         const diwaliBonusPayout = 0;
         const totalEarnings = grossSalary + overtimePay + diwaliBonusPayout;
 
-        // Configurable Indian Statutory Deductions (Basic >= 25,000: fixed ₹3,000; Basic < 25,000: 12%)
+        // Configurable Indian Statutory Deductions
         let pf = 0;
         if (structure.pfApplicable) {
           if (structure.pfType === 'amount') {
@@ -373,7 +425,7 @@ export class PayrollService {
           }
         }
 
-        // Employer PF Contribution (Basic >= 25,000: fixed ₹3,250; Basic < 25,000: 13%)
+        // Employer PF Contribution (recorded on payslip for EPFO / CTC reporting, NOT cut from net pay)
         let employerPf = 0;
         if (structure.employerPfApplicable ?? true) {
           if (structure.employerPfType === 'amount') {
@@ -390,7 +442,7 @@ export class PayrollService {
         const pt = structure.ptApplicable ? (structure.ptAmount ?? 200) : 0;
         const tds = structure.tdsMonthly || 0;
 
-        // Gratuity provision / accrual (fixed amount or percentage of basic salary)
+        // Gratuity provision / accrual (for reporting)
         let gratuity = 0;
         if (structure.gratuityApplicable) {
           if (structure.gratuityType === 'amount') {
@@ -401,14 +453,17 @@ export class PayrollService {
           }
         }
 
-        // Active Loan EMI
+        // Active Loan EMI (capped at available disposable earnings)
         let loanEmi = 0;
         const activeLoan = loanMap.get(emp.id);
+        const statutoryDeductionsTotal = pf + esic + pt + tds + lopDeduction + preJoiningDeduction;
+        const maxAvailableForLoan = Math.max(0, totalEarnings - statutoryDeductionsTotal);
+
         if (activeLoan && activeLoan.balanceAmount > 0) {
-          loanEmi = Math.min(activeLoan.monthlyEmi, activeLoan.balanceAmount);
+          loanEmi = Math.min(activeLoan.monthlyEmi, activeLoan.balanceAmount, maxAvailableForLoan);
         }
 
-        // Diwali Bonus Savings Fund (respect individual employee diwaliBonusType & diwaliBonusValue)
+        // Festive Bonus / Voluntary Savings Fund
         let diwaliBonusDeduction = 0;
         if (structure.diwaliBonusApplicable !== false) {
           if (structure.diwaliBonusType === 'amount') {
@@ -419,8 +474,8 @@ export class PayrollService {
           }
         }
 
-        // Net Salary (Employer-side PF is cut from gross salary alongside employee PF and other deductions)
-        const totalDeductions = pf + employerPf + esic + pt + tds + loanEmi + diwaliBonusDeduction + lopDeduction;
+        // Correct Net Salary: Employer PF is NOT deducted from employee take-home pay
+        const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + lopDeduction + preJoiningDeduction;
         const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
 
         const payslipData = {
@@ -443,17 +498,17 @@ export class PayrollService {
           tds,
           loanEmi,
           diwaliBonusDeduction,
-          lopDeduction,
+          lopDeduction: lopDeduction + preJoiningDeduction,
           gratuity,
           totalDeductions,
           netSalary,
           workingDays,
-          unpaidDays,
-          remarks: unpaidDays > 0
-            ? `${payableDays} Payable Days (${presentDays + lateDays} Present [${biometricPunchCount} Biometric, ${mobilePunchCount} Mobile], ${halfDays} Half-Day, ${paidLeaveDays} Leave, ${weeklyOffDays} Offs). ${unpaidDays} day(s) LOP deduction applied.`
-            : `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Biometric, ${mobilePunchCount} Mobile], ${paidLeaveDays} Leave, ${weeklyOffDays} Offs).`,
-          status: disburseNow ? 'paid' : 'processed',
-          paidOn: disburseNow ? new Date().toISOString().split('T')[0] : null,
+          unpaidDays: Math.round(unpaidDays),
+          remarks: unpaidDays > 0 || unworkedPreJoiningDays > 0
+            ? `${payableDays} Payable Days (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${halfDays} Half-Day, ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays). ${unpaidDays + unworkedPreJoiningDays} day(s) deduction applied.`
+            : `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays).`,
+          status: disburseNow ? 'paid' : (existingSlip?.status === 'paid' ? 'paid' : 'processed'),
+          paidOn: disburseNow ? new Date().toISOString().split('T')[0] : (existingSlip?.paidOn || null),
         };
 
         let payslip;
@@ -468,38 +523,52 @@ export class PayrollService {
           });
         }
 
-        // Process Loan Repayment deduction atomically
+        // Idempotent Loan Repayment deduction (prevent duplicate deductions on re-run)
         if (loanEmi > 0 && activeLoan) {
-          await tx.loanRepayment.create({
-            data: {
+          const existingRepayment = await tx.loanRepayment.findFirst({
+            where: {
               loanId: activeLoan.id,
-              payslipId: payslip.id,
-              amount: loanEmi,
               deductedMonth: formattedMonth,
             },
           });
 
-          const newBalance = Math.max(0, activeLoan.balanceAmount - loanEmi);
-          const newPaidMonths = activeLoan.paidMonths + 1;
-          const newStatus = newBalance === 0 ? 'completed' : 'active';
+          if (!existingRepayment) {
+            await tx.loanRepayment.create({
+              data: {
+                loanId: activeLoan.id,
+                payslipId: payslip.id,
+                amount: loanEmi,
+                deductedMonth: formattedMonth,
+              },
+            });
 
-          await tx.loan.update({
-            where: { id: activeLoan.id },
-            data: {
-              balanceAmount: newBalance,
-              totalPaid: activeLoan.totalPaid + loanEmi,
-              paidMonths: newPaidMonths,
-              status: newStatus,
-            },
-          });
+            const newBalance = Math.max(0, activeLoan.balanceAmount - loanEmi);
+            const newPaidMonths = activeLoan.paidMonths + 1;
+            const newStatus = newBalance === 0 ? 'completed' : 'active';
 
-          loanDeductionsProcessed.push({
-            employeeName: emp.user.name,
-            employeeCode: emp.employeeCode,
-            loanId: activeLoan.id,
-            deductedEmi: loanEmi,
-            remainingBalance: newBalance,
-          });
+            await tx.loan.update({
+              where: { id: activeLoan.id },
+              data: {
+                balanceAmount: newBalance,
+                totalPaid: activeLoan.totalPaid + loanEmi,
+                paidMonths: newPaidMonths,
+                status: newStatus,
+              },
+            });
+
+            loanDeductionsProcessed.push({
+              employeeName: emp.user.name,
+              employeeCode: emp.employeeCode,
+              loanId: activeLoan.id,
+              deductedEmi: loanEmi,
+              remainingBalance: newBalance,
+            });
+          } else if (existingRepayment.payslipId !== payslip.id) {
+            await tx.loanRepayment.update({
+              where: { id: existingRepayment.id },
+              data: { payslipId: payslip.id },
+            });
+          }
         }
 
         generatedPayslips.push(payslip);
@@ -586,16 +655,16 @@ export class PayrollService {
       grade: p.employee.master?.grade || 'STAFF',
       branch: p.employee.branch || 'Head Office',
       division: p.employee.master?.division || 'Staff Bank Salary',
-      uanNumber: p.employee.uanNumber || '102089703960',
+      uanNumber: p.employee.uanNumber || '',
       pfNumber: '',
-      panNumber: p.employee.panNumber ? ('XXXXXX' + p.employee.panNumber.slice(-4)) : 'XXXXXX070G',
-      paidDays: p.workingDays || 31,
-      presentDays: (p.workingDays || 31) - (p.unpaidDays || 0) - 6 > 0 ? (p.workingDays || 31) - (p.unpaidDays || 0) - 6 : ((p.workingDays || 31) - (p.unpaidDays || 0)),
-      weeklyOffDays: 5,
-      paidOffDays: 1,
+      panNumber: p.employee.panNumber ? ('XXXXXX' + p.employee.panNumber.slice(-4)) : '',
+      paidDays: (p.workingDays || 30) - (p.unpaidDays || 0),
+      presentDays: (p.workingDays || 30) - (p.unpaidDays || 0),
+      weeklyOffDays: Math.floor((p.workingDays || 30) / 7),
+      paidOffDays: 0,
       lwpDays: p.unpaidDays || 0,
       plDays: 0,
-      balPlDays: 5,
+      balPlDays: 0,
       salaryStructure: p.employee.salaryStructure ? {
         ctc: p.employee.salaryStructure.ctc,
         grossSalary: p.employee.salaryStructure.grossSalary,

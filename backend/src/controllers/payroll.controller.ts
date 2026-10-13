@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { prisma } from '../config/prisma.js';
 import { PayrollService } from '../services/payroll.service.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
 import { resolveEmployeeId } from '../utils/resolveEmployee.js';
@@ -7,8 +8,15 @@ export class PayrollController {
   static async getPayslips(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const target = (req.query.employeeId as string) || (req.user!.role === 'employee' ? req.user!.employee?.id || req.user!.id : undefined);
-      const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
+      let employeeId: string | undefined;
+
+      // IDOR Protection: Employees can strictly only query their own payslips
+      if (req.user!.role === 'employee') {
+        employeeId = req.user!.employee?.id || req.user!.id;
+      } else {
+        const target = req.query.employeeId as string | undefined;
+        employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
+      }
       const month = req.query.month as string;
       const year = req.query.year ? Number(req.query.year) : undefined;
       const status = req.query.status as string;
@@ -112,6 +120,15 @@ export class PayrollController {
       const companyId = req.user!.companyId;
       const employeeId = Array.isArray(req.params.employeeId) ? req.params.employeeId[0] : req.params.employeeId;
 
+      // IDOR Protection: Employees can strictly only view their own compensation structure
+      if (
+        req.user!.role === 'employee' &&
+        employeeId !== req.user!.employee?.id &&
+        employeeId !== req.user!.id
+      ) {
+        return sendForbidden(res, 'Access denied: You are not authorized to view another employee\'s salary structure');
+      }
+
       const structure = await PayrollService.getOrCreateSalaryStructure(companyId, employeeId);
       return sendSuccess(res, structure, 'Salary structure retrieved successfully');
     } catch (error: any) {
@@ -127,7 +144,26 @@ export class PayrollController {
       }
 
       const employeeId = Array.isArray(req.params.employeeId) ? req.params.employeeId[0] : req.params.employeeId;
+      const prevStructure = await prisma.salaryStructure.findUnique({ where: { employeeId } });
       const updated = await PayrollService.updateSalaryStructure(companyId, employeeId, req.body);
+
+      // Enterprise Audit Log Recording
+      await prisma.auditLog.create({
+        data: {
+          companyId,
+          userId: req.user!.id,
+          event: 'SALARY_STRUCTURE_MODIFIED',
+          payload: {
+            employeeId,
+            modifiedFields: Object.keys(req.body),
+            previousGross: prevStructure?.grossSalary,
+            newGross: updated.grossSalary,
+            previousBasic: prevStructure?.basicSalary,
+            newBasic: updated.basicSalary,
+          },
+        },
+      }).catch((err) => console.error('Failed to write audit log for salary modification:', err));
+
       return sendSuccess(res, updated, 'Salary structure updated successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to update salary structure', 500, error.message);

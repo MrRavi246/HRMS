@@ -1591,7 +1591,7 @@ export class ReportsService {
           allowances: (p.conveyance || 0) + (p.specialAllowance || 0),
           grossSalary: p.grossSalary,
           pf: p.pf,
-          employerPf: p.employerPf || Math.round(p.basicSalary * 0.12),
+          employerPf: p.employerPf || (p.basicSalary >= 25000 ? 3250 : Math.round(p.basicSalary * 0.13)),
           pt: p.pt,
           tds: p.tds,
           netSalary: p.netSalary,

@@ -1019,10 +1019,10 @@ export class AttendanceService {
         punchIn: payload.punchIn,
         punchOut: payload.punchOut,
         workingHours: durationStr,
-        status: 'present',
+        status: 'absent',
         regularizationStatus: 'pending',
         regularizationReason: payload.reason,
-        location: 'Regularized via ESS',
+        location: 'Regularization Pending Approval',
       },
     });
 

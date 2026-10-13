@@ -199,7 +199,7 @@ export class ExportService {
             const pt = 200;
             const tds = s?.tdsMonthly || 0;
             const diwali = Math.round(basic * 0.0833);
-            const totalDed = pf + employerPf + esic + pt + tds + diwali;
+            const totalDed = pf + esic + pt + tds + diwali;
             const net = Math.max(0, gross - totalDed);
             return [
                 idx + 1,
@@ -328,7 +328,7 @@ export class ExportService {
             const pt = 200;
             const tds = s?.tdsMonthly || 0;
             const diwali = Math.round(basic * 0.0833);
-            const net = Math.max(0, gross - (pf + employerPf + esic + pt + tds + diwali));
+            const net = Math.max(0, gross - (pf + esic + pt + tds + diwali));
             const txRef = `CMK-NEFT-${year}${monthBase.substring(0, 3).toUpperCase()}-${String(idx + 1).padStart(4, '0')}`;
             const narration = `SAL-${monthBase.substring(0, 3).toUpperCase()}${year}-${emp.employeeCode}`;
             const bankAcc = s?.accountNumber || `50100${emp.employeeCode.replace(/\\D/g, '')}89`;

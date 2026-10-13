@@ -352,10 +352,9 @@ export const PayrollView: React.FC = () => {
         const slipDiwaliBonus = Number(existingSlip.diwaliBonusDeduction) || 2499;
         const slipLop = Number(existingSlip.lopDeduction) || 0;
 
-        // Employer-side PF is cut from gross salary alongside employee PF and other deductions
+        // Employee deductions (Employer PF is company CTC cost, not deducted from net pay)
         const calculatedTotalDeductions =
           slipPf +
-          slipEmployerPf +
           slipEsic +
           slipPt +
           slipTds +
@@ -363,12 +362,7 @@ export const PayrollView: React.FC = () => {
           slipDiwaliBonus +
           slipLop;
 
-        const totalDeductions =
-          existingSlip.totalDeductions !== undefined &&
-          existingSlip.totalDeductions !== null &&
-          Number(existingSlip.totalDeductions) >= calculatedTotalDeductions
-            ? Number(existingSlip.totalDeductions)
-            : calculatedTotalDeductions;
+        const totalDeductions = calculatedTotalDeductions;
         const netSalary = Math.max(0, grossSalary - totalDeductions);
 
         return {

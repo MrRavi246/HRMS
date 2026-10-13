@@ -293,8 +293,8 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
     annualCtc = struct.ctc || (grossSalary + employerPfContribution) * 12;
   }
 
-  // Both Employee PF and Employer PF are cut from gross salary alongside other deductions
-  const totalDeductions = pfDeduction + employerPfContribution + esicDeduction + ptDeduction + diwaliBonusSavings;
+  // Employee deductions (Employer PF is company CTC cost, not deducted from employee pay)
+  const totalDeductions = pfDeduction + esicDeduction + ptDeduction + diwaliBonusSavings;
   const netSalary = Math.max(0, grossSalary - totalDeductions);
 
   // Master record fallback / override
