@@ -1,0 +1,255 @@
+-- ==============================================================================
+-- CMK HRMS - 100% Idempotent Safe Database Migration Script (MySQL)
+-- Updates: Bulk CTC Upload, Salary Revisions, Projects, Task Assignees, Notifications
+-- Guaranteed: Safe to run multiple times, skips existing columns & constraints!
+-- ==============================================================================
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ------------------------------------------------------------------------------
+-- 1. Helper Stored Procedure to Safely Add Columns Only If Missing
+-- ------------------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS cmk_add_col_safe;
+DELIMITER $$
+CREATE PROCEDURE cmk_add_col_safe(
+    IN p_tbl VARCHAR(64),
+    IN p_col VARCHAR(64),
+    IN p_def TEXT
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.COLUMNS 
+        WHERE TABLE_SCHEMA = DATABASE() 
+          AND TABLE_NAME = p_tbl 
+          AND COLUMN_NAME = p_col
+    ) THEN
+        SET @sql = CONCAT('ALTER TABLE `', p_tbl, '` ADD COLUMN `', p_col, '` ', p_def);
+        PREPARE stmt FROM @sql;
+        EXECUTE stmt;
+        DEALLOCATE PREPARE stmt;
+    END IF;
+END $$
+DELIMITER ;
+
+-- Apply safe column additions
+CALL cmk_add_col_safe('daily_activity_reports', 'rejectionReason', 'TEXT NULL');
+CALL cmk_add_col_safe('daily_activity_reports', 'revisionCount', 'INT NOT NULL DEFAULT 0');
+
+CALL cmk_add_col_safe('tasks', 'projectId', 'VARCHAR(191) NULL');
+CALL cmk_add_col_safe('tasks', 'assignedById', 'VARCHAR(191) NULL');
+CALL cmk_add_col_safe('tasks', 'deadline', 'DATETIME(3) NULL');
+CALL cmk_add_col_safe('tasks', 'department', 'VARCHAR(100) NULL');
+CALL cmk_add_col_safe('tasks', 'attachments', 'JSON NULL');
+CALL cmk_add_col_safe('tasks', 'comments', 'JSON NULL');
+CALL cmk_add_col_safe('tasks', 'isDeleted', 'BOOLEAN NOT NULL DEFAULT false');
+
+DROP PROCEDURE IF EXISTS cmk_add_col_safe;
+
+-- ------------------------------------------------------------------------------
+-- 2. New Table: salary_revisions (Track employee CTC/Salary history)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `salary_revisions` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `ctc` DOUBLE NOT NULL DEFAULT 0,
+    `basicSalary` DOUBLE NOT NULL DEFAULT 0,
+    `hra` DOUBLE NOT NULL DEFAULT 0,
+    `otherAllowance` DOUBLE NOT NULL DEFAULT 0,
+    `pfEmployee` DOUBLE NOT NULL DEFAULT 0,
+    `pfEmployer` DOUBLE NOT NULL DEFAULT 0,
+    `pt` DOUBLE NOT NULL DEFAULT 0,
+    `tds` DOUBLE NOT NULL DEFAULT 0,
+    `bonus` DOUBLE NOT NULL DEFAULT 0,
+    `employeeType` VARCHAR(50) NULL,
+    `effectiveFrom` DATE NULL,
+    `effectiveTo` DATE NULL,
+    `status` VARCHAR(30) NOT NULL DEFAULT 'active',
+    `remarks` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `salary_revisions_companyId_idx`(`companyId`),
+    INDEX `salary_revisions_employeeId_idx`(`employeeId`),
+    INDEX `salary_revisions_effectiveFrom_effectiveTo_idx`(`effectiveFrom`, `effectiveTo`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 3. New Table: bulk_ctc_uploads (Bulk CTC Excel uploads and preview batches)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bulk_ctc_uploads` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `token` VARCHAR(100) NOT NULL,
+    `uploadedById` VARCHAR(100) NULL,
+    `fileName` VARCHAR(255) NOT NULL,
+    `mode` VARCHAR(50) NOT NULL,
+    `status` VARCHAR(30) NOT NULL DEFAULT 'scanned',
+    `rowsInFile` INT NOT NULL DEFAULT 0,
+    `matchedCount` INT NOT NULL DEFAULT 0,
+    `missingCount` INT NOT NULL DEFAULT 0,
+    `notInSystemCount` INT NOT NULL DEFAULT 0,
+    `errorCount` INT NOT NULL DEFAULT 0,
+    `payloadJson` LONGTEXT NULL,
+    `expiresAt` DATETIME(3) NOT NULL,
+    `appliedAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `bulk_ctc_uploads_token_key`(`token`),
+    INDEX `bulk_ctc_uploads_companyId_idx`(`companyId`),
+    INDEX `bulk_ctc_uploads_token_idx`(`token`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 4. New Table: ctc_change_histories (Audit trail of salary modifications)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `ctc_change_histories` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `bulkUploadId` VARCHAR(191) NULL,
+    `previousCtc` DOUBLE NULL,
+    `newCtc` DOUBLE NOT NULL,
+    `previousBasic` DOUBLE NULL,
+    `newBasic` DOUBLE NOT NULL,
+    `effectiveFrom` DATE NULL,
+    `reason` VARCHAR(255) NULL,
+    `changedById` VARCHAR(100) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `ctc_change_histories_companyId_idx`(`companyId`),
+    INDEX `ctc_change_histories_employeeId_idx`(`employeeId`),
+    INDEX `ctc_change_histories_bulkUploadId_idx`(`bulkUploadId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 5. New Table: projects (Project workspace)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `projects` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `name` VARCHAR(200) NOT NULL,
+    `description` TEXT NULL,
+    `status` VARCHAR(30) NOT NULL DEFAULT 'active',
+    `color` VARCHAR(20) NULL,
+    `department` VARCHAR(100) NULL,
+    `ownerId` VARCHAR(191) NULL,
+    `ownerName` VARCHAR(100) NULL,
+    `startDate` DATETIME(3) NULL,
+    `deadline` DATETIME(3) NULL,
+    `isDeleted` BOOLEAN NOT NULL DEFAULT false,
+    `createdById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `projects_companyId_idx`(`companyId`),
+    INDEX `projects_ownerId_idx`(`ownerId`),
+    INDEX `projects_isDeleted_idx`(`isDeleted`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 6. New Table: project_members (Multi-member assignments)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `project_members` (
+    `id` VARCHAR(191) NOT NULL,
+    `projectId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `role` VARCHAR(20) NOT NULL DEFAULT 'member',
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `project_members_projectId_idx`(`projectId`),
+    UNIQUE INDEX `project_members_projectId_employeeId_key`(`projectId`, `employeeId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 7. New Table: task_assignees (Multi-assignees for tasks)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `task_assignees` (
+    `id` VARCHAR(191) NOT NULL,
+    `taskId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `role` VARCHAR(20) NOT NULL DEFAULT 'member',
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `task_assignees_taskId_idx`(`taskId`),
+    UNIQUE INDEX `task_assignees_taskId_employeeId_key`(`taskId`, `employeeId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 8. New Table: notifications (Real-time and deadline alerts)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `notifications` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `type` VARCHAR(50) NOT NULL,
+    `title` VARCHAR(200) NOT NULL,
+    `body` TEXT NULL,
+    `entityType` VARCHAR(50) NULL,
+    `entityId` VARCHAR(100) NULL,
+    `actorName` VARCHAR(100) NULL,
+    `isRead` BOOLEAN NOT NULL DEFAULT false,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `notifications_companyId_userId_isRead_idx`(`companyId`, `userId`, `isRead`),
+    INDEX `notifications_userId_createdAt_idx`(`userId`, `createdAt`),
+    INDEX `notifications_entityId_idx`(`entityId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 9. Helper Stored Procedure to Safely Add Foreign Keys Only If Missing
+-- ------------------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS cmk_add_fk_safe;
+DELIMITER $$
+CREATE PROCEDURE cmk_add_fk_safe(
+    IN p_tbl VARCHAR(64),
+    IN p_fk VARCHAR(64),
+    IN p_def TEXT
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.TABLE_CONSTRAINTS 
+        WHERE CONSTRAINT_SCHEMA = DATABASE() 
+          AND TABLE_NAME = p_tbl 
+          AND CONSTRAINT_NAME = p_fk
+    ) THEN
+        SET @sql = CONCAT('ALTER TABLE `', p_tbl, '` ADD CONSTRAINT `', p_fk, '` ', p_def);
+        PREPARE stmt FROM @sql;
+        EXECUTE stmt;
+        DEALLOCATE PREPARE stmt;
+    END IF;
+END $$
+DELIMITER ;
+
+-- Apply safe foreign keys
+CALL cmk_add_fk_safe('tasks', 'tasks_projectId_fkey', 'FOREIGN KEY (`projectId`) REFERENCES `projects`(`id`) ON DELETE SET NULL ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('salary_revisions', 'salary_revisions_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('salary_revisions', 'salary_revisions_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('bulk_ctc_uploads', 'bulk_ctc_uploads_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('ctc_change_histories', 'ctc_change_histories_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('ctc_change_histories', 'ctc_change_histories_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('ctc_change_histories', 'ctc_change_histories_bulkUploadId_fkey', 'FOREIGN KEY (`bulkUploadId`) REFERENCES `bulk_ctc_uploads`(`id`) ON DELETE SET NULL ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('projects', 'projects_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('project_members', 'project_members_projectId_fkey', 'FOREIGN KEY (`projectId`) REFERENCES `projects`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('project_members', 'project_members_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('task_assignees', 'task_assignees_taskId_fkey', 'FOREIGN KEY (`taskId`) REFERENCES `tasks`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('task_assignees', 'task_assignees_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+DROP PROCEDURE IF EXISTS cmk_add_fk_safe;
+
+SET FOREIGN_KEY_CHECKS = 1;

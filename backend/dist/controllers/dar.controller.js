@@ -1,4 +1,5 @@
 import { DARService } from '../services/dar.service.js';
+import { prisma } from '../config/prisma.js';
 export class DARController {
     /**
      * Submit or update DAR for an employee
@@ -8,9 +9,9 @@ export class DARController {
         try {
             const companyId = req.user.companyId;
             // If employee submits their own, resolve their employee ID from user
-            let employeeId = req.body.employeeId;
+            let employeeId = req.body.employeeId || req.user?.employee?.id;
             if (!employeeId) {
-                const emp = await req.prisma?.employee?.findUnique?.({
+                const emp = await prisma.employee.findUnique({
                     where: { userId: req.user.id },
                 });
                 employeeId = emp?.id;
