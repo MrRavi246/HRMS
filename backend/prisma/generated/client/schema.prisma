@@ -32,6 +32,7 @@ model Company {
   tasks                Task[]
   auditLogs            AuditLog[]
   loans                Loan[]
+  projects             Project[]
   salaryStructures     SalaryStructure[]
   salaryRevisions      SalaryRevision[]
   bulkCtcUploads       BulkCtcUpload[]
@@ -178,6 +179,8 @@ model Employee {
   achievements         EmployeeAchievement[]
   punchLogs            AttendancePunchLog[]
   faceEnrollment       FaceEnrollment?
+  taskAssignments      TaskAssignee[]           @relation("TaskAssignees")
+  projectMemberships   ProjectMember[]          @relation("ProjectMemberships")
 
   @@index([companyId])
   @@index([department])
@@ -588,18 +591,82 @@ model Task {
   taskType     String    @default("task") @db.VarChar(50) // task, review_request, approval_request, delegation
   reviewerId   String?
   reviewStatus String    @default("none") @db.VarChar(50) // none, pending_review, approved, changes_requested
+  projectId    String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  assignedTo Employee  @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: Cascade)
+  company    Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  assignedTo Employee       @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: Cascade)
+  project    Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
   subtasks   Subtask[]
+  assignees  TaskAssignee[]
 
   @@index([companyId])
   @@index([assignedToId])
   @@index([status])
   @@index([isDeleted])
+  @@index([projectId])
   @@map("tasks")
+}
+
+/// A Project groups related tasks and has a team (owner / lead / members).
+model Project {
+  id          String    @id @default(uuid())
+  companyId   String
+  name        String    @db.VarChar(200)
+  description String?   @db.Text
+  status      String    @default("active") @db.VarChar(30) // active, on_hold, completed, archived
+  color       String?   @db.VarChar(20)
+  department  String?   @db.VarChar(100)
+  ownerId     String? // Employee id of the project owner
+  ownerName   String?   @db.VarChar(100)
+  startDate   DateTime?
+  deadline    DateTime?
+  isDeleted   Boolean   @default(false)
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  company Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+  members ProjectMember[]
+
+  @@index([companyId])
+  @@index([ownerId])
+  @@index([isDeleted])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id         String   @id @default(uuid())
+  projectId  String
+  employeeId String
+  role       String   @default("member") @db.VarChar(20) // owner, lead, member
+  createdAt  DateTime @default(now())
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee Employee @relation("ProjectMemberships", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, employeeId])
+  @@index([projectId])
+  @@map("project_members")
+}
+
+/// Membership of a task's working group. The "lead" (also Task.assignedToId) drives
+/// status; "member" assignees collaborate (comments, attachments, subtasks).
+model TaskAssignee {
+  id         String   @id @default(uuid())
+  taskId     String
+  employeeId String
+  role       String   @default("member") @db.VarChar(20) // lead, member
+  createdAt  DateTime @default(now())
+
+  task     Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  employee Employee @relation("TaskAssignees", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, employeeId])
+  @@index([taskId])
+  @@map("task_assignees")
 }
 
 model Subtask {
@@ -633,6 +700,26 @@ model AuditLog {
   @@index([userId])
   @@index([event])
   @@map("audit_logs")
+}
+
+/// Persistent in-app notification for the web bell (complements Expo push).
+model Notification {
+  id         String   @id @default(uuid())
+  companyId  String
+  userId     String // recipient User id
+  type       String   @db.VarChar(50) // task_assigned, task_review_requested, task_approved, task_changes_requested, task_due_soon, mention
+  title      String   @db.VarChar(200)
+  body       String?  @db.Text
+  entityType String?  @db.VarChar(50) // task, project
+  entityId   String?  @db.VarChar(100)
+  actorName  String?  @db.VarChar(100)
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([companyId, userId, isRead])
+  @@index([userId, createdAt])
+  @@index([entityId])
+  @@map("notifications")
 }
 
 model Branch {
@@ -953,12 +1040,14 @@ model DailyActivityReport {
   challenges       String?   @db.Text
   nextDayPlan      String?   @db.Text
   attachments      Json?
-  status           String    @default("submitted") @db.VarChar(50) // submitted, pending, reviewed, late
+  status           String    @default("submitted") @db.VarChar(50) // draft, submitted, late, reviewed, approved, rejected
   submittedAt      DateTime  @default(now())
   reviewedById     String?   @db.VarChar(100)
   reviewedByName   String?   @db.VarChar(100)
   reviewedAt       DateTime?
   reviewRemarks    String?   @db.Text
+  rejectionReason  String?   @db.Text
+  revisionCount    Int       @default(0)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
