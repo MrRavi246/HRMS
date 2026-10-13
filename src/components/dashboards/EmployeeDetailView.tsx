@@ -52,6 +52,7 @@ import {
   UserMinus,
   Key,
   Camera,
+  Wallet,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -68,6 +69,10 @@ import { Input } from '../ui/input';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
 import { AvatarCropModal } from '../modals/AvatarCropModal';
+import { EmployeeAttendanceTab } from './employee-detail/EmployeeAttendanceTab';
+import { EmployeePayslipsTab } from './employee-detail/EmployeePayslipsTab';
+import { EmployeeLeavesTab } from './employee-detail/EmployeeLeavesTab';
+import { EmployeeLoansTab } from './employee-detail/EmployeeLoansTab';
 
 const SUB_CATEGORY_LABELS: Record<string, string> = {
   pan_proof: 'Income Tax PAN Card',
@@ -124,7 +129,9 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
     allEmployees[0];
 
   const [employee, setEmployee] = useState<BackendEmployee>(currentEmp);
-  const [activeTab, setActiveDetailTab] = useState<'salary' | 'personal' | 'statutory' | 'job' | 'timeline' | 'assets' | 'idcard'>('salary');
+  const [activeTab, setActiveDetailTab] = useState<
+    'attendance' | 'payslips' | 'leaves' | 'salary' | 'loans' | 'personal' | 'statutory' | 'job' | 'timeline' | 'assets' | 'idcard'
+  >('attendance');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
@@ -1259,9 +1266,13 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       {/* 4. DETAIL NAVIGATION TABS */}
       <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-[var(--color-border)] pb-1 overflow-x-auto">
         {[
+          { id: 'attendance', label: 'Attendance History', icon: <Clock className="w-3.5 h-3.5" /> },
+          { id: 'payslips', label: 'Monthly Payslips', icon: <FileText className="w-3.5 h-3.5" /> },
+          { id: 'leaves', label: 'Leave History & Balances', icon: <CalendarCheck className="w-3.5 h-3.5" /> },
           { id: 'salary', label: 'Salary & Compensation', icon: <Coins className="w-3.5 h-3.5" /> },
-          { id: 'personal', label: 'Personal & Family Info', icon: <User className="w-3.5 h-3.5" /> },
+          { id: 'loans', label: 'Loans & Advances', icon: <Wallet className="w-3.5 h-3.5" /> },
           { id: 'statutory', label: 'Statutory & Government Compliance', icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+          { id: 'personal', label: 'Personal & Family Info', icon: <User className="w-3.5 h-3.5" /> },
           { id: 'job', label: 'Job & Organizational Hierarchy', icon: <Briefcase className="w-3.5 h-3.5" /> },
           { id: 'timeline', label: 'Career Lifecycle & Milestones', icon: <TrendingUp className="w-3.5 h-3.5" /> },
           { id: 'assets', label: 'Company Equipment & Assets', icon: <Laptop className="w-3.5 h-3.5" /> },
@@ -1283,6 +1294,47 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       </div>
 
       {/* 5. TAB CONTENT PANELS */}
+
+      {/* TAB: ATTENDANCE HISTORY (SINCE JOINING) */}
+      {activeTab === 'attendance' && (
+        <EmployeeAttendanceTab
+          employee={employee}
+          details={details}
+          canManage={canManage}
+          showToast={showToast}
+        />
+      )}
+
+      {/* TAB: MONTHLY PAYSLIPS REGISTER (SINCE JOINING) */}
+      {activeTab === 'payslips' && (
+        <EmployeePayslipsTab
+          employee={employee}
+          details={details}
+          canManage={canManage}
+          showToast={showToast}
+          setModalState={setModalState}
+        />
+      )}
+
+      {/* TAB: LEAVE HISTORY & REQUESTS */}
+      {activeTab === 'leaves' && (
+        <EmployeeLeavesTab
+          employee={employee}
+          details={details}
+          canManage={canManage}
+          showToast={showToast}
+        />
+      )}
+
+      {/* TAB: LOANS & ADVANCES */}
+      {activeTab === 'loans' && (
+        <EmployeeLoansTab
+          employee={employee}
+          details={details}
+          canManage={canManage}
+          showToast={showToast}
+        />
+      )}
 
       {/* TAB 1: SALARY & STATUTORY STRUCTURE */}
       {activeTab === 'salary' && (

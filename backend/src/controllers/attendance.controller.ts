@@ -4,12 +4,14 @@ import { prisma } from '../config/prisma.js';
 import { AttendanceService } from '../services/attendance.service.js';
 import { BiometricIngestionService } from '../services/biometric/BiometricIngestionService.js';
 import { sendSuccess, sendError, sendForbidden } from '../utils/response.js';
+import { resolveEmployeeId } from '../utils/resolveEmployee.js';
 
 export class AttendanceController {
   static async index(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.role === 'employee' ? req.user!.employee?.id : (req.query.employeeId as string);
+      const targetEmp = req.user!.role === 'employee' ? req.user!.employee?.id : (req.query.employeeId as string);
+      const employeeId = targetEmp ? ((await resolveEmployeeId(companyId, targetEmp)) || targetEmp) : undefined;
       const startDate = req.query.startDate as string;
       const endDate = req.query.endDate as string;
       const month = req.query.month as string;

@@ -186,8 +186,8 @@ export class AttendanceService {
                 ],
             };
         }
-        // Default take limit: 5000 for month/date queries, 200 for generic feed
-        const takeLimit = filters?.take || (monthIdx !== null || filters?.startDate ? 5000 : 200);
+        // Default take limit: 5000 for single employee / month / date queries, 200 for generic feed
+        const takeLimit = filters?.take || (employeeId || monthIdx !== null || filters?.startDate ? 5000 : 200);
         const [records, approvedLeaves] = await Promise.all([
             prisma.attendance.findMany({
                 where,
