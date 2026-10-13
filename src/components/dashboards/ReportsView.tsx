@@ -652,6 +652,7 @@ export const ReportsView: React.FC = () => {
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-900/90 backdrop-blur-xs sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                   <tr>
+                    <th className="py-3 px-4 w-14 text-center whitespace-nowrap">Sr No</th>
                     {activeDef.columns.map((col: any) => (
                       <th key={col.key} className="py-3 px-4 whitespace-nowrap">
                         {col.label}
@@ -662,14 +663,14 @@ export const ReportsView: React.FC = () => {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                   {isLoadingReport ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length} className="py-16 text-center text-slate-400">
+                      <td colSpan={activeDef.columns.length + 1} className="py-16 text-center text-slate-400">
                         <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2.5 text-indigo-600" />
                         <span className="text-xs font-medium">Querying and calculating report dataset...</span>
                       </td>
                     </tr>
                   ) : filteredTableRows.length === 0 ? (
                     <tr>
-                      <td colSpan={activeDef.columns.length} className="py-16 text-center text-slate-400">
+                      <td colSpan={activeDef.columns.length + 1} className="py-16 text-center text-slate-400">
                         <HelpCircle className="w-7 h-7 mx-auto mb-2 opacity-40 text-slate-400" />
                         <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">No records found matching the specified parameters.</p>
                         <p className="text-[11px] text-slate-400 mt-0.5">Try widening your filters or clearing search terms.</p>
@@ -678,6 +679,9 @@ export const ReportsView: React.FC = () => {
                   ) : (
                     filteredTableRows.map((row: any, rIdx: number) => (
                       <tr key={rIdx} className="hover:bg-slate-50/80 dark:hover:bg-slate-900/50 transition-colors">
+                        <td className="py-3 px-4 text-center font-mono text-slate-400 font-medium">
+                          {rIdx + 1}
+                        </td>
                         {activeDef.columns.map((col: any) => {
                           const val = row[col.key];
                           const strVal = String(val ?? '').toLowerCase();

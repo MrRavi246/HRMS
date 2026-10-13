@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem, FaceKioskSummary, FaceEmployeeItem } from '../types/hrms';
+import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem, FaceKioskSummary, FaceEmployeeItem, AttendancePermissionItem, PermissionBalanceResponse } from '../types/hrms';
 
 // Default to production API https://api.cmkhr.com/api/v1 to route to the backend server
 export const API_BASE_URL =
@@ -1647,6 +1647,53 @@ export const dashboardService = {
   async getMyOverview(): Promise<ApiResponse<EmployeeDashboardOverview>> {
     const response = await api.get<ApiResponse<EmployeeDashboardOverview>>('/dashboard/me');
     return response.data;
+  },
+};
+
+export const attendancePermissionService = {
+  async getMyBalance(month?: number, year?: number): Promise<PermissionBalanceResponse> {
+    const response = await api.get<ApiResponse<PermissionBalanceResponse>>('/attendance-permissions/my-balance', {
+      params: { month, year },
+    });
+    return response.data.data;
+  },
+
+  async apply(data: {
+    type: 'late_coming' | 'early_going';
+    date: string;
+    durationMinutes?: number;
+    expectedTime?: string;
+    reason: string;
+  }): Promise<AttendancePermissionItem> {
+    const response = await api.post<ApiResponse<AttendancePermissionItem>>('/attendance-permissions/apply', data);
+    return response.data.data;
+  },
+
+  async list(params?: {
+    employeeId?: string;
+    month?: number;
+    year?: number;
+    status?: string;
+    type?: string;
+  }): Promise<AttendancePermissionItem[]> {
+    const response = await api.get<ApiResponse<AttendancePermissionItem[]>>('/attendance-permissions', { params });
+    return response.data.data;
+  },
+
+  async updateStatus(
+    id: string,
+    status: 'approved' | 'rejected',
+    rejectionReason?: string
+  ): Promise<AttendancePermissionItem> {
+    const response = await api.patch<ApiResponse<AttendancePermissionItem>>(`/attendance-permissions/${id}/status`, {
+      status,
+      rejectionReason,
+    });
+    return response.data.data;
+  },
+
+  async delete(id: string): Promise<void> {
+    await api.delete(`/attendance-permissions/${id}`);
   },
 };
 

@@ -110,6 +110,14 @@ export declare class AttendanceService {
         leaveType: string | undefined;
         leaveReason: string | undefined;
         leaveApprovalStatus: any;
+        permission: {
+            id: any;
+            type: any;
+            durationMinutes: any;
+            expectedTime: any;
+            status: any;
+            reason: any;
+        } | null;
     }[]>;
     /**
      * Enterprise Monthly Attendance Matrix & Summary Register
@@ -168,7 +176,10 @@ export declare class AttendanceService {
                 workingHours: string;
                 payableDays: number;
                 attendanceRate: number;
+                earlyGoingUsed: number;
+                lateComingUsed: number;
             };
+            permissionsTaken: any[];
             leavesTaken: {
                 id: string;
                 type: string;

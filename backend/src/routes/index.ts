@@ -99,11 +99,14 @@ import dashboardRoutes from './dashboard.routes.js';
 import ctcRoutes from './ctc.routes.js';
 import reportsRoutes from './reports.routes.js';
 
+import attendancePermissionRoutes from './attendancePermission.routes.js';
+
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
 router.use('/employee-masters', employeeMasterRoutes);
 router.use('/admin', adminRoutes);
 router.use('/attendance', attendanceRoutes);
+router.use('/attendance-permissions', attendancePermissionRoutes);
 router.use('/face', faceRoutes);
 router.use('/integrations', integrationRoutes);
 router.use('/leaves', leaveRoutes);

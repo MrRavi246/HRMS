@@ -298,9 +298,25 @@ export class AttendanceService {
       }
     }
 
+    // Map active/approved attendance permissions (Late Coming & Early Going 1hr)
+    const permissions = await prisma.attendancePermission.findMany({
+      where: {
+        companyId,
+        status: { in: ['approved', 'pending'] },
+        ...(where.date ? { date: where.date } : {}),
+      },
+    });
+
+    const permMap = new Map<string, any>();
+    for (const p of permissions) {
+      const dStr = p.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      permMap.set(`${p.employeeId}_${dStr}`, p);
+    }
+
     const mappedLogs = records.map((r) => {
       const dStr = r.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
       const matchedLeave = leaveMap.get(`${r.employeeId}_${dStr}`);
+      const matchedPerm = permMap.get(`${r.employeeId}_${dStr}`);
 
       let effectiveStatus = r.status;
       let leaveType: string | undefined = undefined;
@@ -405,6 +421,16 @@ export class AttendanceService {
         leaveType,
         leaveReason,
         leaveApprovalStatus: matchedLeave ? matchedLeave.status : (r.status === 'on_leave' ? 'approved' : undefined),
+        permission: matchedPerm
+          ? {
+              id: matchedPerm.id,
+              type: matchedPerm.type,
+              durationMinutes: matchedPerm.durationMinutes,
+              expectedTime: matchedPerm.expectedTime,
+              status: matchedPerm.status,
+              reason: matchedPerm.reason,
+            }
+          : null,
       };
     });
 
@@ -495,6 +521,13 @@ export class AttendanceService {
           },
           orderBy: { date: 'asc' },
         },
+        attendancePermissions: {
+          where: {
+            date: { gte: startOfMonth, lte: endOfMonth },
+            status: { in: ['approved', 'pending'] },
+          },
+          orderBy: { date: 'asc' },
+        },
       },
       orderBy: { employeeCode: 'asc' },
     });
@@ -529,6 +562,29 @@ export class AttendanceService {
           const dStr = cur.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
           leaveByDate.set(dStr, l);
           cur.setUTCDate(cur.getUTCDate() + 1);
+        }
+      }
+
+      // Map early going & late coming permissions by YYYY-MM-DD
+      const permByDate = new Map<string, any>();
+      const permissionsTaken: any[] = [];
+      let earlyGoingUsedCount = 0;
+      let lateComingUsedCount = 0;
+      for (const p of (emp as any).attendancePermissions || []) {
+        const dStr = p.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        permByDate.set(dStr, p);
+        if (p.status === 'approved') {
+          if (p.type === 'early_going') earlyGoingUsedCount++;
+          if (p.type === 'late_coming') lateComingUsedCount++;
+          permissionsTaken.push({
+            id: p.id,
+            type: p.type,
+            date: dStr,
+            durationMinutes: p.durationMinutes,
+            expectedTime: p.expectedTime,
+            reason: p.reason,
+            status: p.status,
+          });
         }
       }
 
@@ -654,6 +710,16 @@ export class AttendanceService {
           deviceId,
           deviceName,
           location: att?.location || (status === 'on_leave' ? 'Approved Leave' : (status === 'weekly_off' ? 'Weekly Off' : status === 'upcoming' ? 'Scheduled Shift' : 'Unpunched')),
+          permission: permByDate.get(cDay.date)
+            ? {
+                id: permByDate.get(cDay.date).id,
+                type: permByDate.get(cDay.date).type,
+                durationMinutes: permByDate.get(cDay.date).durationMinutes,
+                expectedTime: permByDate.get(cDay.date).expectedTime,
+                status: permByDate.get(cDay.date).status,
+                reason: permByDate.get(cDay.date).reason,
+              }
+            : null,
         };
       }
 
@@ -707,7 +773,10 @@ export class AttendanceService {
           workingHours: workingHoursStr,
           payableDays,
           attendanceRate,
+          earlyGoingUsed: earlyGoingUsedCount,
+          lateComingUsed: lateComingUsedCount,
         },
+        permissionsTaken,
         leavesTaken: emp.leaveRequests.map((l) => ({
           id: l.id,
           type: l.type,

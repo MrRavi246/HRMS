@@ -163,6 +163,7 @@ interface HRMSContextType {
   // Modals
   modalState: {
     applyLeave: boolean;
+    applyPermission: boolean;
     regularize: AttendanceRecord | null;
     claimExpense: boolean;
     createTask: boolean;
@@ -182,6 +183,7 @@ interface HRMSContextType {
   };
   setModalState: React.Dispatch<React.SetStateAction<{
     applyLeave: boolean;
+    applyPermission: boolean;
     regularize: AttendanceRecord | null;
     claimExpense: boolean;
     createTask: boolean;
@@ -1490,6 +1492,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Modals
   const [modalState, setModalState] = useState<{
     applyLeave: boolean;
+    applyPermission: boolean;
     regularize: AttendanceRecord | null;
     claimExpense: boolean;
     createTask: boolean;
@@ -1508,6 +1511,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     exitEmployee: BackendEmployee | null;
   }>({
     applyLeave: false,
+    applyPermission: false,
     regularize: null,
     claimExpense: false,
     createTask: false,

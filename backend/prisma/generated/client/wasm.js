@@ -227,6 +227,24 @@ exports.Prisma.AttendanceScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AttendancePermissionScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  type: 'type',
+  date: 'date',
+  durationMinutes: 'durationMinutes',
+  expectedTime: 'expectedTime',
+  shiftTiming: 'shiftTiming',
+  reason: 'reason',
+  status: 'status',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.LeaveBalanceScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
@@ -1005,6 +1023,7 @@ exports.Prisma.ModelName = {
   Department: 'Department',
   Employee: 'Employee',
   Attendance: 'Attendance',
+  AttendancePermission: 'AttendancePermission',
   LeaveBalance: 'LeaveBalance',
   LeaveRequest: 'LeaveRequest',
   Payslip: 'Payslip',

@@ -1,4 +1,5 @@
 import assert from 'assert';
+import xlsx from 'xlsx';
 import { ReportsService, REPORT_CATALOG } from '../services/reports.service.js';
 
 console.log('--- Starting Reports & Analytics 42-Report Test Suite ---');
@@ -76,10 +77,21 @@ async function runReportTests() {
     assert.ok(excelRes.buffer.length > 1000, 'Excel buffer must be non-empty');
     assert.ok(excelRes.filename.endsWith('.xlsx'), 'Filename must have .xlsx extension');
 
+    // Parse Excel workbook to verify Sr. No. column
+    const wb = xlsx.read(excelRes.buffer, { type: 'buffer' });
+    const firstSheetName = wb.SheetNames[0];
+    const sheetData: any[][] = xlsx.utils.sheet_to_json(wb.Sheets[firstSheetName], { header: 1 });
+    assert.strictEqual(sheetData[0][0], 'Sr. No.', 'First column of Excel report must be Sr. No.');
+    if (sheetData.length > 1) {
+      assert.strictEqual(sheetData[1][0], 1, 'First row index must be 1');
+    }
+
     // Test CSV export
     const csvRes = await ReportsService.exportReport(companyId, 'salary-register', { month: 'September', year: 2026 }, 'super_admin', undefined, 'csv');
     assert.ok(csvRes.buffer.length > 500, 'CSV buffer must be non-empty');
     assert.ok(csvRes.filename.endsWith('.csv'), 'Filename must have .csv extension');
+    const csvContent = csvRes.buffer.toString('utf-8');
+    assert.ok(csvContent.startsWith('"Sr. No."') || csvContent.startsWith('Sr. No.'), 'CSV must start with Sr. No.');
   });
 
   console.log(`\n========================================`);

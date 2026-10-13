@@ -1,0 +1,154 @@
+import { prisma } from '../config/prisma.js';
+import { AttendancePermissionService } from '../services/attendancePermission.service.js';
+import { sendSuccess, sendError } from '../utils/response.js';
+export class AttendancePermissionController {
+    /**
+     * Helper to resolve employee ID from request
+     */
+    static async resolveEmployeeId(req) {
+        const rawEmployeeQuery = req.query.employeeId?.trim();
+        const companyId = req.user.companyId;
+        if (rawEmployeeQuery) {
+            const emp = await prisma.employee.findFirst({
+                where: {
+                    companyId,
+                    OR: [
+                        { id: rawEmployeeQuery },
+                        { employeeCode: rawEmployeeQuery },
+                        { id: `emp-cmk-${rawEmployeeQuery}` },
+                        { userId: rawEmployeeQuery },
+                    ],
+                },
+                select: { id: true },
+            });
+            if (emp)
+                return emp.id;
+        }
+        if (req.user?.employee?.id) {
+            return req.user.employee.id;
+        }
+        if (req.user?.id) {
+            const emp = await prisma.employee.findFirst({
+                where: { companyId, userId: req.user.id },
+                select: { id: true },
+            });
+            if (emp)
+                return emp.id;
+        }
+        return null;
+    }
+    /**
+     * GET /attendance-permissions/my-balance
+     * Retrieve employee's Early Going (2 allowed) and Late Coming (3 allowed) quota & pending hours
+     */
+    static async getMyBalance(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const employeeId = await AttendancePermissionController.resolveEmployeeId(req);
+            if (!employeeId) {
+                return sendError(res, 'No employee record found for user', 400);
+            }
+            const year = req.query.year ? Number(req.query.year) : undefined;
+            const month = req.query.month ? Number(req.query.month) : undefined;
+            const balance = await AttendancePermissionService.getMyBalance(companyId, employeeId, year, month);
+            return sendSuccess(res, balance, 'Permission balance and remaining hours retrieved');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to fetch permission balance', 500);
+        }
+    }
+    /**
+     * POST /attendance-permissions/apply
+     * Apply for Early Going or Late Coming permission
+     */
+    static async apply(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const employeeId = await AttendancePermissionController.resolveEmployeeId(req);
+            if (!employeeId) {
+                return sendError(res, 'No employee record found for user', 400);
+            }
+            const { type, date, durationMinutes, expectedTime, reason } = req.body;
+            const permission = await AttendancePermissionService.applyPermission(companyId, employeeId, {
+                type,
+                date,
+                durationMinutes: durationMinutes ? Number(durationMinutes) : 60,
+                expectedTime,
+                reason,
+            });
+            return sendSuccess(res, permission, `Successfully applied for ${type === 'early_going' ? 'Early Going' : 'Late Coming'} permission`);
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to apply for permission', 400);
+        }
+    }
+    /**
+     * GET /attendance-permissions
+     * List permission requests (for admin, HR, managers or self)
+     */
+    static async list(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const userRole = req.user?.role;
+            const isElevated = userRole === 'super_admin' || userRole === 'hr_manager' || userRole === 'department_manager';
+            let employeeIdFilter = req.query.employeeId;
+            // If regular employee, force filter to their own record
+            if (!isElevated) {
+                const myEmpId = await AttendancePermissionController.resolveEmployeeId(req);
+                if (!myEmpId) {
+                    return sendSuccess(res, [], 'No permission records found');
+                }
+                employeeIdFilter = myEmpId;
+            }
+            const filters = {
+                employeeId: employeeIdFilter,
+                month: req.query.month ? Number(req.query.month) : undefined,
+                year: req.query.year ? Number(req.query.year) : undefined,
+                status: req.query.status,
+                type: req.query.type,
+            };
+            const permissions = await AttendancePermissionService.listPermissions(companyId, filters);
+            return sendSuccess(res, permissions, 'Attendance permissions retrieved');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to list permissions', 500);
+        }
+    }
+    /**
+     * PATCH /attendance-permissions/:id/status
+     * Reviewer approval / rejection of permission request
+     */
+    static async updateStatus(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const permissionId = req.params.id;
+            const { status, rejectionReason } = req.body;
+            if (!status || (status !== 'approved' && status !== 'rejected')) {
+                return sendError(res, "Status must be either 'approved' or 'rejected'", 400);
+            }
+            const updated = await AttendancePermissionService.updatePermissionStatus(companyId, permissionId, status, req.user?.id, rejectionReason);
+            return sendSuccess(res, updated, `Permission request marked as ${status}`);
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to update permission status', 400);
+        }
+    }
+    /**
+     * DELETE /attendance-permissions/:id
+     * Cancel pending permission request
+     */
+    static async delete(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const permissionId = req.params.id;
+            const userRole = req.user?.role;
+            const isElevated = userRole === 'super_admin' || userRole === 'hr_manager';
+            const employeeId = isElevated ? undefined : (await AttendancePermissionController.resolveEmployeeId(req)) || undefined;
+            await AttendancePermissionService.deletePermission(companyId, permissionId, employeeId);
+            return sendSuccess(res, null, 'Permission request cancelled successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to cancel permission request', 400);
+        }
+    }
+}

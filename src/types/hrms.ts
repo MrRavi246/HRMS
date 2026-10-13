@@ -97,6 +97,54 @@ export interface AttendanceRecord {
   department?: string;
 }
 
+export interface AttendancePermissionItem {
+  id: string;
+  companyId: string;
+  employeeId: string;
+  type: 'late_coming' | 'early_going';
+  date: string;
+  durationMinutes: number;
+  expectedTime?: string;
+  shiftTiming?: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  approvedById?: string;
+  approvedAt?: string;
+  rejectionReason?: string;
+  createdAt: string;
+  updatedAt: string;
+  employee?: {
+    id: string;
+    employeeCode: string;
+    department: string;
+    designation: string;
+    shift?: string;
+    user?: {
+      name: string;
+      email: string;
+    };
+  };
+}
+
+export interface PermissionQuota {
+  totalAllowed: number;
+  maxHoursPerPermission: number;
+  approved: number;
+  pending: number;
+  used: number;
+  remaining: number;
+  remainingHours: number;
+}
+
+export interface PermissionBalanceResponse {
+  month: number;
+  year: number;
+  shiftTiming: string;
+  earlyGoing: PermissionQuota;
+  lateComing: PermissionQuota;
+  recentRequests: AttendancePermissionItem[];
+}
+
 export interface LeaveBalance {
   type: 'LEAVE' | 'PL' | 'CL' | 'SL' | 'LOP' | 'Comp-Off' | string;
   name: string;

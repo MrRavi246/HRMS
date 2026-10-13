@@ -33,6 +33,7 @@ export class ExportService {
             orderBy: { employeeCode: 'asc' },
         });
         const headers = [
+            'Sr. No.',
             'Employee Code',
             'Full Name',
             'Email',
@@ -51,7 +52,8 @@ export class ExportService {
             'ESIC Applicable',
             'PT Applicable',
         ];
-        const rows = employees.map((emp) => [
+        const rows = employees.map((emp, idx) => [
+            idx + 1,
             emp.employeeCode,
             emp.user.name,
             emp.user.email,
@@ -99,6 +101,7 @@ export class ExportService {
             orderBy: { employee: { employeeCode: 'asc' } },
         });
         const headers = [
+            'Sr. No.',
             'Employee Code',
             'Employee Name',
             'Department',
@@ -123,7 +126,8 @@ export class ExportService {
             'Disbursement Date',
         ];
         if (payslips.length > 0) {
-            const rows = payslips.map((p) => [
+            const rows = payslips.map((p, idx) => [
+                idx + 1,
                 p.employee.employeeCode,
                 p.employee.user.name,
                 p.employee.departmentRel?.name || p.employee.department,
@@ -160,7 +164,7 @@ export class ExportService {
             },
             orderBy: { employeeCode: 'asc' },
         });
-        const fallbackRows = employees.map((emp) => {
+        const fallbackRows = employees.map((emp, idx) => {
             const s = emp.salaryStructure;
             const gross = s?.grossSalary || 45000;
             const basic = s?.basicSalary || Math.round(gross * 0.6);
@@ -198,6 +202,7 @@ export class ExportService {
             const totalDed = pf + employerPf + esic + pt + tds + diwali;
             const net = Math.max(0, gross - totalDed);
             return [
+                idx + 1,
                 emp.employeeCode,
                 emp.user.name,
                 emp.departmentRel?.name || emp.department || '',
@@ -349,6 +354,7 @@ export class ExportService {
         const summary = await AttendanceService.getMonthlySummary(companyId, { month, year });
         const dayHeaders = summary.calendarDays.map((c) => `Day ${c.day} (${c.dayOfWeek})`);
         const headers = [
+            'Sr. No.',
             'Employee Code',
             'Employee Name',
             'Department',
@@ -368,7 +374,7 @@ export class ExportService {
             'Attendance Rate %',
             ...dayHeaders,
         ];
-        const rows = summary.employees.map((emp) => {
+        const rows = summary.employees.map((emp, idx) => {
             const leaveSummaryStr = emp.leavesTaken && emp.leavesTaken.length > 0
                 ? emp.leavesTaken.map((l) => `${l.type} (${l.days}d: ${l.startDate} to ${l.endDate})`).join('; ')
                 : 'None';
@@ -389,6 +395,7 @@ export class ExportService {
                 return 'ABSENT';
             });
             return [
+                idx + 1,
                 emp.employeeCode,
                 emp.name,
                 emp.department,

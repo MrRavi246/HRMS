@@ -342,7 +342,12 @@ export const AttendanceView: React.FC = () => {
       );
     }
 
-    const { status, punchIn, punchOut, leaveType, leaveReason, day, source, location: cellLocation, regularizationReason } = cell;
+    const { status, punchIn, punchOut, leaveType, leaveReason, day, source, location: cellLocation, regularizationReason, permission } = cell;
+
+    const isLateComing = permission?.type === 'late_coming' ||
+      String(regularizationReason || '').toLowerCase().includes('late coming');
+    const isEarlyGoing = permission?.type === 'early_going' ||
+      String(regularizationReason || '').toLowerCase().includes('early going');
 
     if (status === 'upcoming') {
       return (
@@ -351,6 +356,34 @@ export const AttendanceView: React.FC = () => {
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono text-[11px] text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]"
         >
           -
+        </span>
+      );
+    } else if (isLateComing) {
+      const dur = permission?.durationMinutes || 60;
+      const exp = permission?.expectedTime || '10:30 AM';
+      const rsn = permission?.reason || regularizationReason || 'Approved 1-hr Late Coming';
+      return (
+        <span
+          title={`Day ${day}: 1-Hr Late Coming Permission (${dur}m) (Punch In: ${punchIn || '--:--'}, Allowed up to: ${exp}) - "${rsn}"`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          LC
+          <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-cyan-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="1-Hr Late Coming Permission" />
+        </span>
+      );
+    } else if (isEarlyGoing) {
+      const dur = permission?.durationMinutes || 60;
+      const exp = permission?.expectedTime || '05:30 PM';
+      const rsn = permission?.reason || regularizationReason || 'Approved 1-hr Early Going';
+      return (
+        <span
+          title={`Day ${day}: 1-Hr Early Going Permission (${dur}m) (Punch Out: ${punchOut || '--:--'}, Departed from: ${exp}) - "${rsn}"`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          EG
+          <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-teal-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="1-Hr Early Going Permission" />
         </span>
       );
     } else if (status === 'present') {
@@ -527,6 +560,18 @@ export const AttendanceView: React.FC = () => {
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
             </button>
+
+            {/* 1-Hr Shift Permission Button */}
+            <Button
+              onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
+              variant="outline"
+              size="sm"
+              className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-blue-500/30 bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
+              title="Apply for up to 1 hr early going or late coming permission (2 Early Going & 3 Late Coming monthly)"
+            >
+              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span>Apply Permission (1 hr)</span>
+            </Button>
 
             {/* Export CSV Button */}
             <Button
@@ -929,6 +974,12 @@ export const AttendanceView: React.FC = () => {
               <span className="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/50">
                 <span className="font-semibold">P</span>: Present
               </span>
+              <span className="flex items-center gap-1 bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-800/50" title="1-Hour Late Coming Permission Used">
+                <span className="font-semibold">LC</span>: Late Coming (1h)
+              </span>
+              <span className="flex items-center gap-1 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-400 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800/50" title="1-Hour Early Going Permission Used">
+                <span className="font-semibold">EG</span>: Early Going (1h)
+              </span>
               <span className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
                 <span className="font-semibold">L</span>: Late
               </span>
@@ -1171,6 +1222,26 @@ export const AttendanceView: React.FC = () => {
                                   "{log.leaveReason}"
                                 </p>
                               )}
+                            </div>
+                          ) : (log.permission?.type === 'late_coming' || (log.regularizationReason || '').toLowerCase().includes('late coming')) ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
+                                <Clock className="w-2.5 h-2.5" />
+                                Late Coming (1h)
+                              </span>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]" title={log.permission?.reason || log.regularizationReason}>
+                                {log.permission?.reason || log.regularizationReason}
+                              </p>
+                            </div>
+                          ) : (log.permission?.type === 'early_going' || (log.regularizationReason || '').toLowerCase().includes('early going')) ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                                <Clock className="w-2.5 h-2.5" />
+                                Early Going (1h)
+                              </span>
+                              <p className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]" title={log.permission?.reason || log.regularizationReason}>
+                                {log.permission?.reason || log.regularizationReason}
+                              </p>
                             </div>
                           ) : (
                             <Badge
@@ -1730,30 +1801,38 @@ export const AttendanceView: React.FC = () => {
             </div>
 
             {/* Monthly KPI Stats for This Employee */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
               <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 text-center">
-                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 block">Present Days</span>
-                <span className="text-lg font-bold font-mono text-emerald-900 dark:text-emerald-200 tabular-nums">{selectedEmployeeDossier.stats.present}</span>
+                <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 block">Present Days</span>
+                <span className="text-base font-bold font-mono text-emerald-900 dark:text-emerald-200 tabular-nums">{selectedEmployeeDossier.stats.present}</span>
+              </div>
+              <div className="p-3 rounded-xl bg-cyan-50/50 dark:bg-cyan-950/20 border border-cyan-200/60 dark:border-cyan-800/40 text-center">
+                <span className="text-[10px] font-medium text-cyan-700 dark:text-cyan-400 block">Late Coming</span>
+                <span className="text-base font-bold font-mono text-cyan-900 dark:text-cyan-200 tabular-nums">{selectedEmployeeDossier.stats.lateComingUsed || 0} / 3</span>
+              </div>
+              <div className="p-3 rounded-xl bg-teal-50/50 dark:bg-teal-950/20 border border-teal-200/60 dark:border-teal-800/40 text-center">
+                <span className="text-[10px] font-medium text-teal-700 dark:text-teal-400 block">Early Going</span>
+                <span className="text-base font-bold font-mono text-teal-900 dark:text-teal-200 tabular-nums">{selectedEmployeeDossier.stats.earlyGoingUsed || 0} / 2</span>
               </div>
               <div className="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 text-center">
-                <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 block">Late Marks</span>
-                <span className="text-lg font-bold font-mono text-amber-900 dark:text-amber-200 tabular-nums">{selectedEmployeeDossier.stats.late}</span>
+                <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 block">Late Marks</span>
+                <span className="text-base font-bold font-mono text-amber-900 dark:text-amber-200 tabular-nums">{selectedEmployeeDossier.stats.late}</span>
               </div>
               <div className="p-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 text-center">
-                <span className="text-[11px] font-medium text-purple-700 dark:text-purple-400 block">Half Days</span>
-                <span className="text-lg font-bold font-mono text-purple-900 dark:text-purple-200 tabular-nums">{selectedEmployeeDossier.stats.halfDay}</span>
+                <span className="text-[10px] font-medium text-purple-700 dark:text-purple-400 block">Half Days</span>
+                <span className="text-base font-bold font-mono text-purple-900 dark:text-purple-200 tabular-nums">{selectedEmployeeDossier.stats.halfDay}</span>
               </div>
               <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/40 text-center">
-                <span className="text-[11px] font-medium text-blue-700 dark:text-blue-400 block">Leaves Taken</span>
-                <span className="text-lg font-bold font-mono text-blue-900 dark:text-blue-200 tabular-nums">{selectedEmployeeDossier.stats.leave} Days</span>
+                <span className="text-[10px] font-medium text-blue-700 dark:text-blue-400 block">Leaves Taken</span>
+                <span className="text-base font-bold font-mono text-blue-900 dark:text-blue-200 tabular-nums">{selectedEmployeeDossier.stats.leave} Days</span>
               </div>
               <div className="p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-800/40 text-center">
-                <span className="text-[11px] font-medium text-rose-700 dark:text-rose-400 block">Absent / LOP</span>
-                <span className="text-lg font-bold font-mono text-rose-900 dark:text-rose-200 tabular-nums">{selectedEmployeeDossier.stats.absent}</span>
+                <span className="text-[10px] font-medium text-rose-700 dark:text-rose-400 block">Absent / LOP</span>
+                <span className="text-base font-bold font-mono text-rose-900 dark:text-rose-200 tabular-nums">{selectedEmployeeDossier.stats.absent}</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-center">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Hours Logged</span>
-                <span className="text-base font-bold font-mono text-slate-800 dark:text-slate-200 tabular-nums">{selectedEmployeeDossier.stats.workingHours}</span>
+                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Hours Logged</span>
+                <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-200 tabular-nums">{selectedEmployeeDossier.stats.workingHours}</span>
               </div>
             </div>
 
@@ -1832,7 +1911,15 @@ export const AttendanceView: React.FC = () => {
                         <span className="font-mono font-medium text-slate-500 dark:text-slate-400 w-16 tabular-nums">
                           Day {item.day} ({item.dayOfWeek})
                         </span>
-                        {isOD ? (
+                        {item.permission?.type === 'late_coming' || (item.regularizationReason || '').toLowerCase().includes('late coming') ? (
+                          <span className="text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-100/70 dark:bg-cyan-950/60 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-800" title={item.permission?.reason || 'Approved Late Coming'}>
+                            Late Coming (1h Permission) · In: {item.punchIn}
+                          </span>
+                        ) : item.permission?.type === 'early_going' || (item.regularizationReason || '').toLowerCase().includes('early going') ? (
+                          <span className="text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-100/70 dark:bg-teal-950/60 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800" title={item.permission?.reason || 'Approved Early Going'}>
+                            Early Going (1h Permission) · Out: {item.punchOut}
+                          </span>
+                        ) : isOD ? (
                           <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-100/70 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800">
                             Gone for Outdoor Duty (Present)
                           </span>

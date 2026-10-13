@@ -71,6 +71,7 @@ import { EmployeeMasterData, ExpenseClaim } from '../../types/hrms';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
 import { ExpenseProofModal } from '../modals/ExpenseProofModal';
 import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
+import { usePermissionBalanceQuery } from '../../hooks/useHRMSQueries';
 
 interface EmployeeDashboardProps {
   initialTab?: string;
@@ -108,6 +109,9 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   const [showSalaryBreakdownModal, setShowSalaryBreakdownModal] = useState(false);
   const [showAttendanceSheet, setShowAttendanceSheet] = useState(false);
   const [showAssetsAndLoans, setShowAssetsAndLoans] = useState(false);
+
+  // Live Early Going & Late Coming Permission Balance
+  const { data: permissionBalance } = usePermissionBalanceQuery();
   const [showFullDirectoryModal, setShowFullDirectoryModal] = useState(false);
   const [dirSearch, setDirSearch] = useState('');
 
@@ -707,13 +711,23 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   Biometric logs, daily shift tracking and regularization status
                 </p>
               </div>
-              <button
-                onClick={() => setShowAttendanceSheet((prev) => !prev)}
-                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
-              >
-                <span>{showAttendanceSheet ? 'Collapse sheet' : 'Full sheet'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 transition-colors cursor-pointer flex items-center gap-1.5"
+                  title="Apply for up to 1 hr early going or late coming permission"
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Apply permission</span>
+                </button>
+                <button
+                  onClick={() => setShowAttendanceSheet((prev) => !prev)}
+                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <span>{showAttendanceSheet ? 'Collapse sheet' : 'Full sheet'}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             {/* Segmented Progress Bar */}
@@ -1245,6 +1259,101 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Apply for leave</span>
+            </button>
+          </div>
+
+          {/* CARD 2: SHIFT PERMISSIONS (EARLY GOING & LATE COMING - 1HR SYSTEM) */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <span>Shift Permissions</span>
+                </h3>
+                <p className="text-[11px] text-slate-400">1-hour monthly allowance system</p>
+              </div>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/50">
+                1 hr / request
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/60 dark:border-zinc-800 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Late Coming
+                </span>
+                <div className="text-xl font-extrabold font-mono text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {permissionBalance?.lateComing.remaining ?? 3}{' '}
+                  <span className="text-xs font-normal text-slate-400">/ 3</span>
+                </div>
+                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {permissionBalance?.lateComing.remainingHours ?? 3} hrs available
+                </p>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/60 dark:border-zinc-800 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Early Going
+                </span>
+                <div className="text-xl font-extrabold font-mono text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {permissionBalance?.earlyGoing.remaining ?? 2}{' '}
+                  <span className="text-xs font-normal text-slate-400">/ 2</span>
+                </div>
+                <p className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
+                  {permissionBalance?.earlyGoing.remainingHours ?? 2} hrs available
+                </p>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+              <span>Shift timing:</span>
+              <strong className="text-slate-800 dark:text-zinc-200 font-medium truncate max-w-[180px]">
+                {permissionBalance?.shiftTiming || '09:30 AM - 06:30 PM'}
+              </strong>
+            </div>
+
+            {permissionBalance?.recentRequests && permissionBalance.recentRequests.length > 0 && (
+              <div className="space-y-1.5 pt-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Recent Requests
+                </span>
+                <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
+                  {permissionBalance.recentRequests.slice(0, 3).map((req) => (
+                    <div
+                      key={req.id}
+                      className="p-2 rounded-lg bg-slate-50 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800/60 flex items-center justify-between text-[11px]"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <span className="font-semibold text-slate-800 dark:text-zinc-200 block truncate">
+                          {req.type === 'early_going' ? 'Early Going' : 'Late Coming'} ({req.durationMinutes}m)
+                        </span>
+                        <span className="text-[10px] text-slate-400">
+                          {new Date(req.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })} · {req.expectedTime || '1 hr'}
+                        </span>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold capitalize shrink-0 ${
+                          req.status === 'approved'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200/50'
+                            : req.status === 'rejected'
+                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200/50'
+                            : 'bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200/50'
+                        }`}
+                      >
+                        {req.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+            >
+              <Clock className="w-3.5 h-3.5 text-blue-400" />
+              <span>Apply early going / late coming</span>
             </button>
           </div>
 

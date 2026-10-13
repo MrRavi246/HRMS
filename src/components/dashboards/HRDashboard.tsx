@@ -24,6 +24,8 @@ import {
   useExpenseClaimsQuery,
   useTasksQuery,
   useFaceSummaryQuery,
+  useAttendancePermissionsQuery,
+  useUpdatePermissionStatusMutation,
 } from '../../hooks/useHRMSQueries';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
@@ -58,8 +60,10 @@ export const HRDashboard: React.FC = () => {
   const { data: dbExpenses = [] } = useExpenseClaimsQuery();
   const { data: dbTasks = [] } = useTasksQuery();
   const { data: faceSummary } = useFaceSummaryQuery();
+  const { data: dbPermissions = [] } = useAttendancePermissionsQuery();
+  const updatePermissionMutation = useUpdatePermissionStatusMutation();
 
-  const [approvalTab, setApprovalTab] = useState<'leaves' | 'regularizations' | 'expenses'>('leaves');
+  const [approvalTab, setApprovalTab] = useState<'leaves' | 'regularizations' | 'expenses' | 'permissions'>('leaves');
   const [selectedExpenseForProof, setSelectedExpenseForProof] = useState<any | null>(null);
 
   // Consolidate Data
@@ -108,7 +112,12 @@ export const HRDashboard: React.FC = () => {
     );
   }, [attendanceList]);
 
-  const totalPendingApprovals = pendingLeaves.length + pendingExpenses.length + pendingRegularizations.length;
+  const pendingPermissions = useMemo(() => {
+    return (dbPermissions || []).filter((p: any) => p.status === 'pending');
+  }, [dbPermissions]);
+
+  const totalPendingApprovals =
+    pendingLeaves.length + pendingExpenses.length + pendingRegularizations.length + pendingPermissions.length;
 
   // DAR Submissions count today
   const todayDARs = useMemo(() => {
@@ -381,6 +390,17 @@ export const HRDashboard: React.FC = () => {
               >
                 Expenses ({pendingExpenses.length})
               </button>
+
+              <button
+                onClick={() => setApprovalTab('permissions')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  approvalTab === 'permissions'
+                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900'
+                }`}
+              >
+                1-Hr Permissions ({pendingPermissions.length})
+              </button>
             </div>
           </div>
 
@@ -555,6 +575,94 @@ export const HRDashboard: React.FC = () => {
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Approve</span>
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* TAB 4: PENDING 1-HR SHIFT PERMISSIONS */}
+          {approvalTab === 'permissions' && (
+            <div className="space-y-3">
+              {pendingPermissions.length === 0 ? (
+                <div className="py-12 text-center text-slate-500 dark:text-zinc-400 space-y-2">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
+                  <p className="text-xs font-medium">All Early Going & Late Coming permissions processed!</p>
+                </div>
+              ) : (
+                pendingPermissions.map((perm: any) => (
+                  <div
+                    key={perm.id}
+                    className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-xs text-slate-900 dark:text-zinc-100">
+                          {perm.employee?.user?.name || perm.employee?.employeeCode || 'Employee'}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                            perm.type === 'early_going'
+                              ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+                              : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
+                          }`}
+                        >
+                          {perm.type === 'early_going' ? 'Early Going (-1h)' : 'Late Coming (+1h)'}
+                        </span>
+                        <span className="text-[10px] text-slate-400">
+                          ({perm.durationMinutes} min)
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-zinc-400">
+                        Date: <strong>{new Date(perm.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</strong> • Expected: <strong>{perm.expectedTime || '1 hr'}</strong>
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Shift: {perm.shiftTiming || perm.employee?.shift || '09:30 AM - 06:30 PM'}
+                      </p>
+                      {perm.reason && (
+                        <p className="text-xs text-slate-500 dark:text-zinc-400 italic">
+                          "{perm.reason}"
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={async () => {
+                          try {
+                            await updatePermissionMutation.mutateAsync({ id: perm.id, status: 'approved' });
+                            showToast('Shift permission approved');
+                          } catch (e: any) {
+                            showToast('Failed to approve permission');
+                          }
+                        }}
+                        disabled={updatePermissionMutation.isPending}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Approve</span>
+                      </button>
+
+                      <button
+                        onClick={async () => {
+                          try {
+                            await updatePermissionMutation.mutateAsync({
+                              id: perm.id,
+                              status: 'rejected',
+                              rejectionReason: 'Declined by HR',
+                            });
+                            showToast('Shift permission rejected');
+                          } catch (e: any) {
+                            showToast('Failed to reject permission');
+                          }
+                        }}
+                        disabled={updatePermissionMutation.isPending}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-zinc-700 hover:bg-slate-300 dark:hover:bg-zinc-600 text-slate-700 dark:text-zinc-200 flex items-center gap-1 cursor-pointer transition-all disabled:opacity-50"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Reject</span>
                       </button>
                     </div>
                   </div>

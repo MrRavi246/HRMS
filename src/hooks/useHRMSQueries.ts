@@ -10,6 +10,7 @@ import {
   eventService,
   faceService,
   dashboardService,
+  attendancePermissionService,
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
@@ -400,5 +401,76 @@ export const useEmployeeDashboardQuery = (enabled: boolean = true) => {
     },
     enabled,
     staleTime: 60 * 1000,
+  });
+};
+
+// ==================== ATTENDANCE PERMISSIONS (EARLY GOING & LATE COMING 1HR) ====================
+export const usePermissionBalanceQuery = (month?: number, year?: number) => {
+  return useQuery({
+    queryKey: ['attendance-permission-balance', month, year],
+    queryFn: async () => {
+      return await attendancePermissionService.getMyBalance(month, year);
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useAttendancePermissionsQuery = (filters?: {
+  employeeId?: string;
+  month?: number;
+  year?: number;
+  status?: string;
+  type?: string;
+}) => {
+  return useQuery({
+    queryKey: ['attendance-permissions', filters],
+    queryFn: async () => {
+      return await attendancePermissionService.list(filters);
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useApplyPermissionMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: {
+      type: 'late_coming' | 'early_going';
+      date: string;
+      durationMinutes?: number;
+      expectedTime?: string;
+      reason: string;
+    }) => {
+      return await attendancePermissionService.apply(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['attendance-permission-balance'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-permissions'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+    },
+  });
+};
+
+export const useUpdatePermissionStatusMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      status,
+      rejectionReason,
+    }: {
+      id: string;
+      status: 'approved' | 'rejected';
+      rejectionReason?: string;
+    }) => {
+      return await attendancePermissionService.updateStatus(id, status, rejectionReason);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['attendance-permission-balance'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-permissions'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+    },
   });
 };

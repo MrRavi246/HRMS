@@ -8,6 +8,7 @@ import { LoginPage } from './components/auth/LoginPage';
 import { AppRouter } from './routes/AppRouter';
 import { CommandPalette } from './components/common/CommandPalette';
 import { ApplyLeaveModal } from './components/modals/ApplyLeaveModal';
+import { ApplyPermissionModal } from './components/modals/ApplyPermissionModal';
 import { RegularizeAttendanceModal } from './components/modals/RegularizeAttendanceModal';
 import { ClaimExpenseModal } from './components/modals/ClaimExpenseModal';
 import { CreateTaskModal } from './components/modals/CreateTaskModal';
@@ -99,6 +100,7 @@ const MainContent: React.FC = () => {
 
       {/* Interactive Global Modals */}
       <ApplyLeaveModal />
+      <ApplyPermissionModal />
       <RegularizeAttendanceModal />
       <ClaimExpenseModal />
       <CreateTaskModal />

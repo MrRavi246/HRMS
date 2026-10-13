@@ -2139,25 +2139,32 @@ export class ReportsService {
     const reportData = await this.generateReport(companyId, reportKey, filters, userRole, userDept);
     const def = reportData.definition;
 
-    // Build tabular array with headers
-    const headers = def.columns.map((c) => c.label);
+    // Build tabular array with headers (including Sr. No.)
+    const headers = ['Sr. No.', ...def.columns.map((c) => c.label)];
     const rows = [headers];
 
-    for (const item of reportData.data) {
-      const row = def.columns.map((c) => {
-        const val = item[c.key];
-        return val === undefined || val === null ? '' : val;
-      });
+    for (let i = 0; i < reportData.data.length; i++) {
+      const item = reportData.data[i];
+      const row = [
+        i + 1,
+        ...def.columns.map((c) => {
+          const val = item[c.key];
+          return val === undefined || val === null ? '' : val;
+        }),
+      ];
       rows.push(row);
     }
 
     const wb = xlsx.utils.book_new();
     const ws = xlsx.utils.aoa_to_sheet(rows);
 
-    // Auto-fit column widths
-    ws['!cols'] = def.columns.map((col) => ({
-      wch: Math.max(col.label.length + 4, 14),
-    }));
+    // Auto-fit column widths (with Sr. No. column)
+    ws['!cols'] = [
+      { wch: 8 },
+      ...def.columns.map((col) => ({
+        wch: Math.max(col.label.length + 4, 14),
+      })),
+    ];
 
     xlsx.utils.book_append_sheet(wb, ws, def.title.slice(0, 31));
 
