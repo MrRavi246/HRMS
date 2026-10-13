@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { DARService } from '../services/dar.service.js';
+import { prisma } from '../config/prisma.js';
 
 export class DARController {
   /**
@@ -10,9 +11,9 @@ export class DARController {
     try {
       const companyId = req.user!.companyId;
       // If employee submits their own, resolve their employee ID from user
-      let employeeId = req.body.employeeId;
+      let employeeId = req.body.employeeId || req.user?.employee?.id;
       if (!employeeId) {
-        const emp = await (req as any).prisma?.employee?.findUnique?.({
+        const emp = await prisma.employee.findUnique({
           where: { userId: req.user!.id },
         });
         employeeId = emp?.id;
@@ -25,9 +26,9 @@ export class DARController {
         });
       }
 
-      const { date, tasksCompleted, totalHoursWorked, summary, challenges, nextDayPlan, attachments } = req.body;
+      const { date, tasksCompleted, totalHoursWorked, summary, challenges, nextDayPlan, attachments, isDraft } = req.body;
 
-      if (!date || !summary) {
+      if (!date || (!isDraft && !summary)) {
         return res.status(400).json({
           success: false,
           message: 'Work date and overall summary are required to submit DAR.',
@@ -38,15 +39,16 @@ export class DARController {
         date,
         tasksCompleted: tasksCompleted || [],
         totalHoursWorked: totalHoursWorked ? Number(totalHoursWorked) : undefined,
-        summary,
+        summary: summary || '',
         challenges,
         nextDayPlan,
         attachments,
+        isDraft: !!isDraft,
       });
 
       return res.status(200).json({
         success: true,
-        message: 'Daily Activity Report submitted successfully.',
+        message: isDraft ? 'DAR saved as draft.' : 'Daily Activity Report submitted successfully.',
         data: dar,
       });
     } catch (error: any) {
@@ -97,12 +99,15 @@ export class DARController {
       const dateStr = (req.query.date as string) || new Date().toISOString().split('T')[0];
       const department = req.query.department as string;
 
-      const pending = await DARService.getPendingDARs(companyId, dateStr, { department });
+      const result = await DARService.getPendingDARs(companyId, dateStr, { department });
 
       return res.status(200).json({
         success: true,
-        data: pending,
+        data: result.employees ?? result,
         date: dateStr,
+        isHoliday: result.isHoliday ?? false,
+        holidayName: result.holidayName ?? null,
+        onLeaveCount: result.onLeaveCount ?? 0,
       });
     } catch (error: any) {
       console.error('[DARController.getPending] Error:', error);
@@ -138,7 +143,7 @@ export class DARController {
   }
 
   /**
-   * Review/Acknowledge a DAR
+   * Review/Acknowledge/Approve a DAR
    * POST /api/v1/dar/:id/review
    */
   static async review(req: Request, res: Response) {
@@ -156,15 +161,91 @@ export class DARController {
         remarks
       );
 
+      const statusLabel = status === 'approved' ? 'approved' : 'reviewed';
       return res.status(200).json({
         success: true,
-        message: 'Daily Activity Report acknowledged and marked as reviewed.',
+        message: `Daily Activity Report ${statusLabel} successfully.`,
       });
     } catch (error: any) {
       console.error('[DARController.review] Error:', error);
       return res.status(500).json({
         success: false,
         message: error.message || 'Failed to review DAR.',
+      });
+    }
+  }
+
+  /**
+   * Reject a DAR and send it back for revision
+   * POST /api/v1/dar/:id/reject
+   */
+  static async reject(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const id = req.params.id as string;
+      const { rejectionReason } = req.body;
+
+      if (!rejectionReason?.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'A rejection reason is required when sending a DAR back for revision.',
+        });
+      }
+
+      await DARService.rejectDAR(
+        companyId,
+        id,
+        req.user!.id,
+        req.user!.name || 'HR Admin',
+        rejectionReason
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: 'DAR rejected and sent back to employee for revision.',
+      });
+    } catch (error: any) {
+      console.error('[DARController.reject] Error:', error);
+      return res.status(500).json({
+        success: false,
+        message: error.message || 'Failed to reject DAR.',
+      });
+    }
+  }
+
+  /**
+   * Get DAR compliance trends over a date range
+   * GET /api/v1/dar/trends
+   */
+  static async getTrends(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const { startDate, endDate, groupBy } = req.query;
+
+      // Default to last 7 days if no range provided
+      const end = (endDate as string) || new Date().toISOString().split('T')[0];
+      const start = (startDate as string) || (() => {
+        const d = new Date();
+        d.setDate(d.getDate() - 6);
+        return d.toISOString().split('T')[0];
+      })();
+
+      const trends = await DARService.getDARTrends(
+        companyId,
+        start,
+        end,
+        (groupBy as 'day' | 'department') || 'day'
+      );
+
+      return res.status(200).json({
+        success: true,
+        data: trends,
+      });
+    } catch (error: any) {
+      console.error('[DARController.getTrends] Error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to retrieve DAR trends.',
       });
     }
   }

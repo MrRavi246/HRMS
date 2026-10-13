@@ -352,8 +352,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="cursor-pointer group flex items-center justify-center"
             title="CMK Electro Power"
           >
-            <div className="w-10 h-10 rounded-[10px] bg-[#111111] dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 font-bold text-sm tracking-tight shadow-xs hover:scale-105 transition-transform">
-              CMK
+            <div className="w-10 h-10 rounded-[10px] bg-white border border-[#E8E8EA] dark:border-zinc-800 flex items-center justify-center shrink-0 p-1 shadow-xs hover:scale-105 transition-transform overflow-hidden">
+              <img
+                src="/cmk-logo.png"
+                alt="CMK Electro Power"
+                className="w-full h-full object-contain"
+              />
             </div>
           </div>
 
@@ -374,8 +378,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex items-center gap-3 cursor-pointer min-w-0 group"
             title="CMK Electro Power"
           >
-            <div className="w-10 h-10 rounded-[10px] bg-[#111111] dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0 font-bold text-sm tracking-tight shadow-xs">
-              CMK
+            <div className="w-10 h-10 rounded-[10px] bg-white border border-[#E8E8EA] dark:border-zinc-800 flex items-center justify-center shrink-0 p-1 shadow-xs overflow-hidden">
+              <img
+                src="/cmk-logo.png"
+                alt="CMK Electro Power"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">

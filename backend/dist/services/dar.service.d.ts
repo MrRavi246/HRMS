@@ -13,6 +13,7 @@ export interface SubmitDARInput {
     challenges?: string;
     nextDayPlan?: string;
     attachments?: string[];
+    isDraft?: boolean;
 }
 export declare class DARService {
     /**
@@ -24,8 +25,8 @@ export declare class DARService {
         closesAt: string;
     };
     /**
-     * Submit or update an employee's Daily Activity Report (DAR)
-     * Allowed throughout the 24-hour day until 11:59:59 PM
+     * Submit, update, or revise an employee's Daily Activity Report (DAR)
+     * Handles: new submission, update of existing, revision of rejected, and draft saves
      */
     static submitDAR(companyId: string, employeeId: string, input: SubmitDARInput): Promise<{
         employee: {
@@ -76,6 +77,7 @@ export declare class DARService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;
@@ -87,6 +89,7 @@ export declare class DARService {
         reviewedByName: string | null;
         reviewedAt: Date | null;
         reviewRemarks: string | null;
+        revisionCount: number;
     }>;
     /**
      * Get submitted DARs with filters
@@ -146,6 +149,7 @@ export declare class DARService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;
@@ -157,55 +161,117 @@ export declare class DARService {
         reviewedByName: string | null;
         reviewedAt: Date | null;
         reviewRemarks: string | null;
+        revisionCount: number;
     })[]>;
     /**
-     * Get all active employees who have NOT yet submitted their DAR for the given date (Pending DARs)
+     * Get all active employees who have NOT yet submitted their DAR for the given date
+     * Excludes employees on approved leave and accounts for company holidays
      */
     static getPendingDARs(companyId: string, dateStr: string, filters?: {
         department?: string;
     }): Promise<{
-        employeeId: string;
-        employeeCode: string;
-        name: string;
-        email: string;
-        phone: string | null;
-        avatar: string | null;
-        department: string;
-        designation: string;
-        branch: string;
-        shift: string;
-        reportingManager: string | null;
-        status: string;
-        date: string;
-        windowIsOpen: boolean;
-        cutoffTime: string;
-    }[]>;
+        isHoliday: boolean;
+        holidayName: string;
+        holidayType: string;
+        employees: never[];
+        onLeaveCount?: undefined;
+    } | {
+        isHoliday: boolean;
+        holidayName: null;
+        holidayType: null;
+        employees: {
+            employeeId: string;
+            employeeCode: string;
+            name: string;
+            email: string;
+            phone: string | null;
+            avatar: string | null;
+            department: string;
+            designation: string;
+            branch: string;
+            shift: string;
+            reportingManager: string | null;
+            status: string;
+            date: string;
+            windowIsOpen: boolean;
+            cutoffTime: string;
+        }[];
+        onLeaveCount: number;
+    }>;
     /**
      * Get KPI metrics & submission summary for a specific date
      */
     static getDARSummary(companyId: string, dateStr: string): Promise<{
         date: string;
         totalExpected: number;
+        totalWorkforce: number;
         submittedCount: number;
         pendingCount: number;
         reviewedCount: number;
+        approvedCount: number;
+        rejectedCount: number;
+        onLeaveCount: number;
         complianceRate: number;
         averageHours: number;
         isWindowOpen: boolean;
         isToday: boolean;
         cutoffTime: string;
+        isHoliday: boolean;
+        holidayName: string | null;
     }>;
     /**
      * Review & acknowledge a DAR (HR / Super Admin)
      */
-    static reviewDAR(companyId: string, id: string, reviewerId: string, reviewerName: string, status?: string, remarks?: string): Promise<import("../../prisma/generated/client/index.js").Prisma.BatchPayload>;
+    static reviewDAR(companyId: string, id: string, reviewerId: string, reviewerName: string, status?: string, remarks?: string): Promise<{
+        success: boolean;
+    }>;
     /**
-     * Send notification/reminder for pending DAR
+     * Reject a DAR and send it back to the employee for revision
+     */
+    static rejectDAR(companyId: string, id: string, reviewerId: string, reviewerName: string, rejectionReason: string): Promise<{
+        success: boolean;
+    }>;
+    /**
+     * Send notification/reminder for pending DAR via Socket
      */
     static sendReminder(companyId: string, employeeId: string, dateStr: string, senderName: string): Promise<{
         success: boolean;
         message: string;
         employeeName: string;
         employeeCode: string;
+    }>;
+    /**
+     * Get DAR compliance trends for a date range (weekly/monthly analytics)
+     */
+    static getDARTrends(companyId: string, startDate: string, endDate: string, groupBy?: 'day' | 'department'): Promise<{
+        groupBy: string;
+        startDate: string;
+        endDate: string;
+        data: {
+            avgHours: number;
+            submitted: number;
+            reviewed: number;
+            approved: number;
+            rejected: number;
+            totalHours: number;
+            department: string;
+        }[];
+        totalWorkforce?: undefined;
+    } | {
+        groupBy: string;
+        startDate: string;
+        endDate: string;
+        totalWorkforce: number;
+        data: {
+            complianceRate: number;
+            avgHours: number;
+            submitted: number;
+            reviewed: number;
+            approved: number;
+            rejected: number;
+            late: number;
+            totalHours: number;
+            date: string;
+        }[];
     }>;
 }

@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
 import { useTheme } from '../../context/ThemeContext';
+import { notificationService } from '../../services/api';
+import { socketManager } from '../../services/socket';
+import { NotificationItem } from '../../types/hrms';
 import {
   Search,
   Settings,
@@ -56,10 +59,74 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
 
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [showQuickTodos, setShowQuickTodos] = useState(false);
   const [quickTodoInput, setQuickTodoInput] = useState('');
 
   const { isDark, setThemeMode } = useTheme();
+
+  // ==================== In-app notifications ====================
+  const loadNotifications = React.useCallback(async () => {
+    try {
+      const res = await notificationService.list({ limit: 20 });
+      if (res?.data) {
+        setNotifications(res.data.notifications || []);
+        setUnreadCount(res.data.unreadCount || 0);
+      }
+    } catch {
+      /* non-fatal */
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+    const socket = socketManager.getSocket();
+    const onNew = (notif: NotificationItem) => {
+      setNotifications((prev) => [notif, ...prev.filter((n) => n.id !== notif.id)].slice(0, 30));
+      setUnreadCount((c) => c + 1);
+    };
+    socket?.on('notification:new', onNew);
+    const poll = setInterval(loadNotifications, 45000);
+    return () => {
+      socket?.off('notification:new', onNew);
+      clearInterval(poll);
+    };
+  }, [loadNotifications]);
+
+  const handleMarkAllRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadCount(0);
+    try {
+      await notificationService.markAllRead();
+    } catch {
+      /* non-fatal */
+    }
+  };
+
+  const handleNotifClick = async (n: NotificationItem) => {
+    if (!n.isRead) {
+      setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
+      setUnreadCount((c) => Math.max(0, c - 1));
+      try {
+        await notificationService.markRead(n.id);
+      } catch {
+        /* non-fatal */
+      }
+    }
+  };
+
+  const formatNotifTime = (iso: string) => {
+    const diff = Date.now() - new Date(iso).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return `${days}d ago`;
+    return new Date(iso).toLocaleDateString('en-GB');
+  };
   const toggleTheme = () => setThemeMode(isDark ? 'light' : 'dark');
 
   const isMac = typeof window !== 'undefined' && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform || navigator.userAgent || '');
@@ -467,29 +534,76 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white dark:ring-[var(--surface-1)] badge-pulse"></span>
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full ring-2 ring-white dark:ring-[var(--surface-1)] flex items-center justify-center tabular-nums badge-pulse">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
           </button>
 
           {showNotifications && (
             <div className="absolute right-0 mt-2 w-72 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-dropdown p-4 z-50 animate-in fade-in zoom-in-95 duration-150 text-xs specular-top">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[var(--color-border)] mb-2">
-                <span className="font-semibold text-[var(--color-text-primary)] text-[11px]">HR alerts & tasks</span>
-                <span
-                  onClick={() => setShowNotifications(false)}
-                  className="font-bold text-[10px] cursor-pointer hover:underline" style={{ color: 'var(--accent)' }}
-                >
-                  Close
+                <span className="font-semibold text-[var(--color-text-primary)] text-[11px]">
+                  Notifications {unreadCount > 0 && <span className="text-rose-500">({unreadCount})</span>}
                 </span>
+                <div className="flex items-center gap-2.5">
+                  {unreadCount > 0 && (
+                    <span
+                      onClick={handleMarkAllRead}
+                      className="font-bold text-[10px] cursor-pointer hover:underline flex items-center gap-1"
+                      style={{ color: 'var(--accent)' }}
+                    >
+                      <Check className="w-3 h-3" /> Mark all read
+                    </span>
+                  )}
+                  <span
+                    onClick={() => setShowNotifications(false)}
+                    className="font-bold text-[10px] cursor-pointer hover:underline text-slate-400"
+                  >
+                    Close
+                  </span>
+                </div>
               </div>
-              <div className="space-y-2">
-                <div className="p-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)]">
-                  <p className="font-bold text-[#111318] dark:text-[var(--color-text-primary)]">8 Leaves Pending Review</p>
-                  <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)]">Department manager sign-off needed in queue.</p>
-                </div>
-                <div className="p-2.5 rounded-2xl border" style={{ backgroundColor: 'var(--color-success-muted)', borderColor: 'rgba(48, 209, 88, 0.2)' }}>
-                  <p className="font-bold" style={{ color: 'var(--color-text-primary)' }}>AI Resume Match Score 96%</p>
-                  <p className="text-[10px]" style={{ color: 'var(--color-success-text)' }}>Vikram Sengupta screened for Senior Full Stack.</p>
-                </div>
+              <div className="space-y-1.5 max-h-[320px] overflow-y-auto pr-0.5">
+                {notifications.length === 0 ? (
+                  <div className="py-8 text-center">
+                    <Bell className="w-6 h-6 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+                    <p className="text-[11px] text-slate-400 dark:text-[var(--color-text-muted)]">You're all caught up.</p>
+                  </div>
+                ) : (
+                  notifications.map((n) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => handleNotifClick(n)}
+                      className={`w-full text-left p-2.5 rounded-2xl border transition-colors ${
+                        n.isRead
+                          ? 'bg-transparent border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
+                          : 'bg-slate-50 dark:bg-[var(--surface-2)] border-slate-200 dark:border-[var(--color-border)]'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        {!n.isRead && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />}
+                        <div className={`flex-1 min-w-0 ${n.isRead ? 'pl-3.5' : ''}`}>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="font-bold text-[11px] text-[#111318] dark:text-[var(--color-text-primary)] truncate">
+                              {n.title}
+                            </p>
+                            <span className="text-[9px] text-slate-400 dark:text-[var(--color-text-muted)] shrink-0">
+                              {formatNotifTime(n.createdAt)}
+                            </span>
+                          </div>
+                          {n.body && (
+                            <p className="text-[10px] text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5 line-clamp-2">
+                              {n.body}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -509,11 +623,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               className="relative rounded-full focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer group/avatar shrink-0 tap-spring"
               title="Click profile picture to view profile & edit basic info"
             >
-              <img
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                className="w-7 h-7 rounded-full object-cover ring-2 ring-slate-200 dark:ring-[var(--surface-4)] group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
-              />
+              <div className="w-7 h-7 rounded-full overflow-hidden ring-2 ring-slate-200 dark:ring-[var(--surface-4)] bg-slate-100 dark:bg-zinc-800 flex items-center justify-center">
+                <img
+                  src={currentUser.avatar}
+                  alt={currentUser.name}
+                  className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = 'none';
+                    const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
+                    if (fallback) fallback.style.display = 'flex';
+                  }}
+                />
+                <span className="hidden w-full h-full text-[10px] font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
+                  {(currentUser.name || 'U').charAt(0)}
+                </span>
+              </div>
             </button>
 
             {/* User First Name (Clicking also opens Profile modal) */}
@@ -557,11 +681,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors mb-3 cursor-pointer group"
                 title="Click to view & edit profile"
               >
-                <img
-                  src={currentUser.avatar}
-                  alt={currentUser.name}
-                  className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-2xs group-hover:scale-105 transition-transform"
-                />
+                <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform bg-slate-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                  <img
+                    src={currentUser.avatar}
+                    alt={currentUser.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLElement).style.display = 'none';
+                      const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
+                      if (fallback) fallback.style.display = 'flex';
+                    }}
+                  />
+                  <span className="hidden w-full h-full text-xs font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
+                    {(currentUser.name || 'U').slice(0, 2)}
+                  </span>
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-black text-[#111318] dark:text-[var(--color-text-primary)] truncate">{currentUser.name}</p>

@@ -50,6 +50,14 @@ declare class SocketManager {
      * Broadcast face biometric enrollment update
      */
     emitFaceEnrollmentUpdated(companyId: string, enrollmentData: any): void;
+    /**
+     * Deliver a new in-app notification to a specific user in real time.
+     */
+    emitNotification(userId: string, notification: any): void;
+    emitDARSubmitted(companyId: string, darData: any): void;
+    emitDARReviewed(companyId: string, userId: string, darData: any): void;
+    emitDARRejected(companyId: string, userId: string, darData: any): void;
+    emitDARReminder(userId: string, reminderData: any): void;
     getIO(): SocketIOServer | null;
 }
 export declare const SocketService: SocketManager;

@@ -15,6 +15,7 @@ import apiRoutes from './routes/index.js';
 import ctcRoutes from './routes/ctc.routes.js';
 import reportsRoutes from './routes/reports.routes.js';
 import { AttendanceService } from './services/attendance.service.js';
+import { NotificationService } from './services/notification.service.js';
 import { prisma } from './config/prisma.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -182,6 +183,21 @@ const eodTimer = setInterval(async () => {
     }
 }, 60 * 1000);
 eodTimer.unref();
+// Task deadline reminder scanner — notifies assignees of tasks due within 24h.
+// Runs every 15 minutes (deduped per task/day); one initial pass shortly after boot.
+const runReminders = async () => {
+    try {
+        const count = await NotificationService.runDeadlineReminders();
+        if (count > 0)
+            logger.info(`[Reminder] Dispatched due-soon notifications for ${count} task(s).`);
+    }
+    catch (err) {
+        logger.error(`[Reminder] Execution error: ${err.message}`);
+    }
+};
+const reminderTimer = setInterval(runReminders, 15 * 60 * 1000);
+reminderTimer.unref();
+setTimeout(runReminders, 30 * 1000).unref();
 // Graceful Shutdown
 let isShuttingDown = false;
 const gracefulShutdown = async (signal) => {

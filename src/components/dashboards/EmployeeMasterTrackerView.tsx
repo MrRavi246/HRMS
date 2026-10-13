@@ -228,9 +228,6 @@ export const EmployeeMasterTrackerView: React.FC = () => {
               8-Section Specification
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Real-time workforce compliance tracker for CMK Employee Master records. Audit incomplete items, review submissions, and enter missing details.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">

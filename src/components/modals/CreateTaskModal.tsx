@@ -12,6 +12,7 @@ import {
   Upload,
   Paperclip,
   ShieldAlert,
+  Search,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +25,8 @@ export const CreateTaskModal: React.FC = () => {
     currentUser,
     activeRole,
     employees,
+    projects,
+    createProject,
     showToast,
   } = useHRMS();
 
@@ -42,6 +45,11 @@ export const CreateTaskModal: React.FC = () => {
   const [attachments, setAttachments] = useState<string[]>([]);
   const [subtasks, setSubtasks] = useState<string[]>([]);
   const [newSubtaskInput, setNewSubtaskInput] = useState('');
+  const [projectId, setProjectId] = useState('');
+  const [showNewProject, setShowNewProject] = useState(false);
+  const [newProjectName, setNewProjectName] = useState('');
+  const [memberIds, setMemberIds] = useState<string[]>([]);
+  const [memberSearch, setMemberSearch] = useState('');
 
   // Normalize role helper
   const normalizeRoleName = (role?: string) => {
@@ -55,6 +63,18 @@ export const CreateTaskModal: React.FC = () => {
 
   const currentRoleNorm = normalizeRoleName(activeRole);
   const userDept = (currentUser.department || '').trim().toLowerCase();
+
+  // Local (not UTC) YYYY-MM-DD so the date picker's minimum matches the user's calendar day
+  const toLocalDateStr = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+  const todayStr = toLocalDateStr(new Date());
+  // When editing a task whose deadline is already in the past, still allow keeping
+  // that earlier date; otherwise the minimum selectable date is today.
+  const minDeadline = isEditing && deadline && deadline < todayStr ? deadline : todayStr;
 
   // Filter assignees per strict rules:
   const allowedAssignees = useMemo(() => {
@@ -94,6 +114,11 @@ export const CreateTaskModal: React.FC = () => {
       setAssigneeId(editingTask.assignedToId || editingTask.assignedTo);
       setAttachments(editingTask.attachments || []);
       setSubtasks((editingTask.subtasks || []).map((s) => s.title));
+      setProjectId(editingTask.projectId || '');
+      setMemberIds([]);
+      setMemberSearch('');
+      setShowNewProject(false);
+      setNewProjectName('');
     } else {
       setTitle('');
       setDescription('');
@@ -106,6 +131,11 @@ export const CreateTaskModal: React.FC = () => {
       }
       setAttachments([]);
       setSubtasks([]);
+      setProjectId('');
+      setMemberIds([]);
+      setMemberSearch('');
+      setShowNewProject(false);
+      setNewProjectName('');
     }
   }, [isEditing, editingTask, allowedAssignees]);
 
@@ -151,6 +181,12 @@ export const CreateTaskModal: React.FC = () => {
       return;
     }
 
+    // Guard against past deadlines (browsers without native date-picker min support)
+    if (deadline && deadline < minDeadline) {
+      showToast('Deadline cannot be a past date. Please pick today or a later date.');
+      return;
+    }
+
     const selectedEmployee = employees.find((e) => e.id === assigneeId);
     const assignedName = selectedEmployee ? selectedEmployee.name : 'Assignee';
     const dept = selectedEmployee?.department || currentUser.department || 'Operations';
@@ -169,6 +205,20 @@ export const CreateTaskModal: React.FC = () => {
       });
       setModalState((prev) => ({ ...prev, editTask: null }));
     } else {
+      // Resolve the project: either a newly-created one or an existing selection
+      let finalProjectId: string | null = projectId || null;
+      if (showNewProject && newProjectName.trim()) {
+        const created = await createProject({
+          name: newProjectName.trim(),
+          department: dept,
+          deadline,
+          memberIds: [assigneeId, ...memberIds].filter(Boolean),
+        });
+        if (created) finalProjectId = created.id;
+      }
+
+      const cleanMembers = memberIds.filter((id) => id && id !== assigneeId);
+
       addTask({
         title: title.trim(),
         description: description.trim(),
@@ -180,6 +230,8 @@ export const CreateTaskModal: React.FC = () => {
         assignedToId: assigneeId,
         department: dept,
         attachments,
+        projectId: finalProjectId,
+        memberIds: cleanMembers,
         subtasks: subtasks.map((st, i) => ({
           id: `st-${Date.now()}-${i}`,
           title: st,
@@ -276,7 +328,7 @@ export const CreateTaskModal: React.FC = () => {
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Audit Q3 Plant Attendance & Generate Discrepancy Dossier"
+            placeholder="Enter Task Title"
             className="w-full h-10 px-3.5 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 placeholder:text-[#9EA0A8] focus:outline-none focus:border-[#18191E] dark:focus:border-white text-xs transition-colors"
           />
         </div>
@@ -290,7 +342,7 @@ export const CreateTaskModal: React.FC = () => {
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Specify deliverables, verification criteria, and guidelines..."
+            placeholder="Enter Task Description"
             className="w-full p-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 placeholder:text-[#9EA0A8] focus:outline-none focus:border-[#18191E] dark:focus:border-white text-xs transition-colors"
           />
         </div>
@@ -300,7 +352,7 @@ export const CreateTaskModal: React.FC = () => {
           {/* Assignee Dropdown */}
           <div>
             <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
-              Assign To <span className="text-red-500">*</span>
+              Assign To {!isEditing && <span className="text-[#8A8C94] font-normal">(Lead)</span>} <span className="text-red-500">*</span>
             </label>
             {allowedAssignees.length > 0 ? (
               <select
@@ -356,6 +408,150 @@ export const CreateTaskModal: React.FC = () => {
           </div>
         </div>
 
+        {/* Project (group) & Team Members — create mode only */}
+        {!isEditing && (
+          <div className="space-y-4 p-3.5 rounded-[10px] bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33]">
+            <div>
+              <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
+                Project / Group (Optional)
+              </label>
+              {!showNewProject ? (
+                <div className="flex gap-2">
+                  <select
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    className="flex-1 h-10 px-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 focus:outline-none focus:border-[#18191E] text-xs transition-colors cursor-pointer"
+                  >
+                    <option value="">— No project —</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNewProject(true);
+                      setProjectId('');
+                    }}
+                    className="h-10 px-3 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-white dark:bg-[#1F2128] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> New
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newProjectName}
+                    onChange={(e) => setNewProjectName(e.target.value)}
+                    placeholder="New project name"
+                    className="flex-1 h-10 px-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 placeholder:text-[#9EA0A8] focus:outline-none focus:border-[#18191E] text-xs transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNewProject(false);
+                      setNewProjectName('');
+                    }}
+                    className="h-10 px-3 rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-white dark:bg-[#1F2128] text-[#4F525B] dark:text-zinc-300 hover:bg-[#ECEAE2] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#18191E] dark:text-zinc-200 mb-1.5">
+                Team Members (Collaborators)
+              </label>
+              {(() => {
+                const q = memberSearch.trim().toLowerCase();
+                const base = allowedAssignees.filter((emp) => emp.id !== assigneeId);
+                const candidates = base.filter(
+                  (emp) =>
+                    !q ||
+                    emp.name.toLowerCase().includes(q) ||
+                    (emp.department || '').toLowerCase().includes(q)
+                );
+
+                if (base.length === 0) {
+                  return (
+                    <p className="text-[11px] text-[#8A8C94]">No additional members available in your scope.</p>
+                  );
+                }
+
+                return (
+                  <>
+                    {/* Member search */}
+                    <div className="relative mb-2">
+                      <Search className="w-3.5 h-3.5 text-[#8A8C94] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={memberSearch}
+                        onChange={(e) => setMemberSearch(e.target.value)}
+                        placeholder="Search members"
+                        className="w-full h-9 pl-9 pr-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 placeholder:text-[#9EA0A8] focus:outline-none focus:border-[#18191E] text-xs transition-colors"
+                      />
+                    </div>
+
+                    {candidates.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[140px] overflow-y-auto pr-1">
+                        {candidates.map((emp) => {
+                          const checked = memberIds.includes(emp.id);
+                          return (
+                            <label
+                              key={emp.id}
+                              className={cn(
+                                'flex items-center gap-2 px-2.5 py-2 rounded-[8px] border cursor-pointer transition-colors',
+                                checked
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/60'
+                                  : 'bg-white dark:bg-[#16171B] border-[#E5E3DC] dark:border-[#282A33] hover:bg-[#ECEAE2] dark:hover:bg-[#1F2128]'
+                              )}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() =>
+                                  setMemberIds((prev) =>
+                                    prev.includes(emp.id)
+                                      ? prev.filter((id) => id !== emp.id)
+                                      : [...prev, emp.id]
+                                  )
+                                }
+                                className="accent-emerald-600"
+                              />
+                              <span className="truncate text-[#18191E] dark:text-zinc-200">
+                                {emp.name}
+                                <span className="text-[#8A8C94]"> • {emp.department}</span>
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#8A8C94] py-1">
+                        No members match “{memberSearch}”.
+                      </p>
+                    )}
+
+                    {memberIds.length > 0 && (
+                      <p className="mt-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                        {memberIds.length} member{memberIds.length > 1 ? 's' : ''} selected
+                      </p>
+                    )}
+                  </>
+                );
+              })()}
+              <p className="mt-1.5 text-[11px] text-[#8A8C94]">
+                The assignee above is the <span className="font-semibold">lead</span> (drives status &amp; submits for review). Members collaborate via comments, files &amp; checklist.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Deadline & Attachments */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -365,6 +561,7 @@ export const CreateTaskModal: React.FC = () => {
             <input
               type="date"
               value={deadline}
+              min={minDeadline}
               onChange={(e) => setDeadline(e.target.value)}
               className="w-full h-10 px-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 focus:outline-none focus:border-[#18191E] text-xs transition-colors"
             />
@@ -403,7 +600,7 @@ export const CreateTaskModal: React.FC = () => {
                   handleAddSubtask();
                 }
               }}
-              placeholder="Add check item (e.g. Verify payroll bank slips)"
+              placeholder="Add check item"
               className="flex-1 h-10 px-3 rounded-[8px] border border-[#DCD9D0] dark:border-[#282A33] bg-white dark:bg-[#16171B] text-[#18191E] dark:text-zinc-100 text-xs focus:outline-none focus:border-[#18191E]"
             />
             <button

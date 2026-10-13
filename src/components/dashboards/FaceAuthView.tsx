@@ -244,9 +244,6 @@ export const FaceAuthView: React.FC = () => {
                   Kiosk AI Active
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Monitor face-kiosk app enrolled employees, captured profiles, and pending registrations
-              </p>
             </div>
           </div>
         </div>

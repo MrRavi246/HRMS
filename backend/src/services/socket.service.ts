@@ -213,6 +213,40 @@ class SocketManager {
     this.io.to(`company_${companyId}`).emit('face:enrolled', enrollmentData);
   }
 
+  /**
+   * Deliver a new in-app notification to a specific user in real time.
+   */
+  public emitNotification(userId: string, notification: any) {
+    if (!this.io) return;
+    this.io.to(`user_${userId}`).emit('notification:new', notification);
+  }
+
+  public emitDARSubmitted(companyId: string, darData: any) {
+    if (!this.io) return;
+    this.io.to(`company_${companyId}`).emit('dar:submitted', darData);
+  }
+
+  public emitDARReviewed(companyId: string, userId: string, darData: any) {
+    if (!this.io) return;
+    if (userId) {
+      this.io.to(`user_${userId}`).emit('dar:reviewed', darData);
+    }
+    this.io.to(`company_${companyId}`).emit('dar:reviewed', darData);
+  }
+
+  public emitDARRejected(companyId: string, userId: string, darData: any) {
+    if (!this.io) return;
+    if (userId) {
+      this.io.to(`user_${userId}`).emit('dar:rejected', darData);
+    }
+    this.io.to(`company_${companyId}`).emit('dar:rejected', darData);
+  }
+
+  public emitDARReminder(userId: string, reminderData: any) {
+    if (!this.io) return;
+    this.io.to(`user_${userId}`).emit('dar:reminder', reminderData);
+  }
+
   public getIO(): SocketIOServer | null {
     return this.io;
   }

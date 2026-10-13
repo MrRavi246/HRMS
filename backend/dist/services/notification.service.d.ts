@@ -28,4 +28,49 @@ export declare class NotificationService {
      * Send notification to employee when new payslip is generated
      */
     static notifyPayslipGenerated(employeeId: string, month: string, year: number, netSalary: number): Promise<void>;
+    /**
+     * Create an in-app notification for each (unique) recipient, deliver it over
+     * Socket.io in real time, and best-effort push to any registered mobile device.
+     */
+    static createForUsers(companyId: string, userIds: (string | undefined | null)[], data: {
+        type: string;
+        title: string;
+        body?: string;
+        entityType?: string;
+        entityId?: string;
+        actorName?: string;
+    }): Promise<any[]>;
+    static getForUser(companyId: string, userId: string, opts?: {
+        unreadOnly?: boolean;
+        limit?: number;
+    }): Promise<{
+        type: string;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        userId: string;
+        body: string | null;
+        title: string;
+        entityType: string | null;
+        entityId: string | null;
+        actorName: string | null;
+        isRead: boolean;
+    }[]>;
+    static getUnreadCount(companyId: string, userId: string): Promise<number>;
+    static markRead(companyId: string, userId: string, id: string): Promise<{
+        id: string;
+        isRead: boolean;
+    }>;
+    static markAllRead(companyId: string, userId: string): Promise<{
+        success: boolean;
+    }>;
+    /**
+     * Resolve the recipient User ids for a task (lead + members + creator).
+     */
+    private static resolveTaskRecipients;
+    /**
+     * Scan for tasks due within 24h and create `task_due_soon` notifications
+     * (deduplicated — at most one per task per ~day). Intended to run hourly.
+     */
+    static runDeadlineReminders(): Promise<number>;
 }

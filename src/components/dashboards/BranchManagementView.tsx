@@ -424,9 +424,6 @@ export const BranchManagementView: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
               Branch Network & Holiday Hub
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl font-normal">
-              Provision multi-campus enterprise hubs, audit stationed workforce rosters, and synchronize regional statutory holiday calendars via batch Excel uploads.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">

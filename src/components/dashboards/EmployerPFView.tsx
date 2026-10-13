@@ -351,9 +351,6 @@ export const EmployerPFView: React.FC = () => {
                   Cycle: {selectedCycle}
                 </span>
               </div>
-              <p className="text-xs text-secondaryText mt-0.5">
-                Official company-side Provident Fund register. Employer PF is deducted directly from employee gross salary alongside employee PF (`Net = Gross − PF − Employer PF − Other Deductions`).
-              </p>
             </div>
           </div>
         </div>
