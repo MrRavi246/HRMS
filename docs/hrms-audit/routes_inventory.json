@@ -1,0 +1,1762 @@
+[
+  {
+    "file": "admin.routes.ts",
+    "line": 13,
+    "method": "GET",
+    "endpoint": "/roles",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/roles', AdminController.getRoles);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 16,
+    "method": "GET",
+    "endpoint": "/users",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/users', authorize(['super_admin', 'hr_manager']), AdminController.getUsers);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 17,
+    "method": "PUT",
+    "endpoint": "/users/:id/role",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.put('/users/:id/role', authorize(['super_admin', 'hr_manager']), AdminController.updateUserRoleAndPermissions);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 20,
+    "method": "POST",
+    "endpoint": "/users",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/users', authorize(['super_admin', 'hr_manager']), validate(createUserSchema), AdminController.createUser);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 21,
+    "method": "POST",
+    "endpoint": "/users/bulk",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/users/bulk', authorize(['super_admin', 'hr_manager']), AdminController.createBulkUsers);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 24,
+    "method": "POST",
+    "endpoint": "/users/:id/toggle-status",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/users/:id/toggle-status', authorize(['super_admin', 'hr_manager']), AdminController.toggleUserStatus);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 27,
+    "method": "GET",
+    "endpoint": "/departments",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/departments', AdminController.getDepartments);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 28,
+    "method": "POST",
+    "endpoint": "/departments",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/departments', authorize(['super_admin', 'hr_manager']), AdminController.createDepartment);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 29,
+    "method": "GET",
+    "endpoint": "/branches",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/branches', AdminController.getBranches);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 30,
+    "method": "POST",
+    "endpoint": "/branches",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/branches', authorize(['super_admin', 'hr_manager']), AdminController.createBranch);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 31,
+    "method": "DELETE",
+    "endpoint": "/branches/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/branches/:id', authorize(['super_admin', 'hr_manager']), AdminController.deleteBranch);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 32,
+    "method": "GET",
+    "endpoint": "/branches/:id/employees",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/branches/:id/employees', authorize(['super_admin', 'hr_manager']), AdminController.getBranchEmployees);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 33,
+    "method": "GET",
+    "endpoint": "/designations",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/designations', AdminController.getDesignations);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 34,
+    "method": "POST",
+    "endpoint": "/designations",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/designations', authorize(['super_admin', 'hr_manager']), AdminController.createDesignation);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 35,
+    "method": "GET",
+    "endpoint": "/org-hierarchy",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/org-hierarchy', AdminController.getOrgHierarchy);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 38,
+    "method": "GET",
+    "endpoint": "/audit-logs/stats",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/audit-logs/stats', authorize(['super_admin', 'hr_manager']), AdminController.getAuditStats);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 39,
+    "method": "GET",
+    "endpoint": "/audit-logs",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/audit-logs', authorize(['super_admin', 'hr_manager']), AdminController.getAuditLogs);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 42,
+    "method": "GET",
+    "endpoint": "/settings",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/settings', authorize(['super_admin', 'hr_manager']), AdminController.getSettings);"
+  },
+  {
+    "file": "admin.routes.ts",
+    "line": 43,
+    "method": "POST",
+    "endpoint": "/settings",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin",
+    "snippet": "router.post('/settings', authorize(['super_admin']), AdminController.updateSettings);"
+  },
+  {
+    "file": "asset.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', AssetController.getAssets);"
+  },
+  {
+    "file": "asset.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/', authorize(['super_admin', 'hr_manager']), AssetController.create);"
+  },
+  {
+    "file": "asset.routes.ts",
+    "line": 12,
+    "method": "POST",
+    "endpoint": "/:id/assign",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/:id/assign', authorize(['super_admin', 'hr_manager']), AssetController.assign);"
+  },
+  {
+    "file": "asset.routes.ts",
+    "line": 13,
+    "method": "PATCH",
+    "endpoint": "/:id/status",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.patch('/:id/status', authorize(['super_admin', 'hr_manager']), AssetController.updateStatus);"
+  },
+  {
+    "file": "asset.routes.ts",
+    "line": 14,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/:id', authorize(['super_admin', 'hr_manager']), AssetController.delete);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 9,
+    "method": "POST",
+    "endpoint": "/biometric-webhook",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/biometric-webhook', AttendanceController.biometricWebhook);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 13,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', AttendanceController.index);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 14,
+    "method": "GET",
+    "endpoint": "/monthly-summary",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/monthly-summary', AttendanceController.getMonthlySummary);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 15,
+    "method": "POST",
+    "endpoint": "/punch",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/punch', AttendanceController.punch);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 16,
+    "method": "POST",
+    "endpoint": "/regularize",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/regularize', AttendanceController.regularize);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 17,
+    "method": "PATCH",
+    "endpoint": "/regularize/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.patch('/regularize/:id', authorize(['super_admin', 'hr_manager', 'department_manager']), AttendanceController.updateRegularization);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 18,
+    "method": "GET",
+    "endpoint": "/today",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/today', AttendanceController.getToday);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 19,
+    "method": "GET",
+    "endpoint": "/my-stats",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/my-stats', AttendanceController.getMyStats);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 20,
+    "method": "GET",
+    "endpoint": "/stats",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.get('/stats', authorize(['super_admin', 'hr_manager', 'department_manager']), AttendanceController.getStats);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 23,
+    "method": "POST",
+    "endpoint": "/modify",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 24,
+    "method": "PUT",
+    "endpoint": "/modify",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.put('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 25,
+    "method": "PATCH",
+    "endpoint": "/modify",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.patch('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 28,
+    "method": "POST",
+    "endpoint": "/biometric-sync",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/biometric-sync', authorize(['super_admin', 'hr_manager']), AttendanceController.biometricSync);"
+  },
+  {
+    "file": "attendance.routes.ts",
+    "line": 29,
+    "method": "POST",
+    "endpoint": "/auto-close-day",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/auto-close-day', authorize(['super_admin', 'hr_manager']), AttendanceController.autoCloseDay);"
+  },
+  {
+    "file": "attendancePermission.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/my-balance",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/my-balance', AttendancePermissionController.getMyBalance);"
+  },
+  {
+    "file": "attendancePermission.routes.ts",
+    "line": 14,
+    "method": "POST",
+    "endpoint": "/apply",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/apply', AttendancePermissionController.apply);"
+  },
+  {
+    "file": "attendancePermission.routes.ts",
+    "line": 17,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', AttendancePermissionController.list);"
+  },
+  {
+    "file": "attendancePermission.routes.ts",
+    "line": 27,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.delete('/:id', AttendancePermissionController.delete);"
+  },
+  {
+    "file": "auditLog.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/stats",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/stats', AdminController.getAuditStats);"
+  },
+  {
+    "file": "auditLog.routes.ts",
+    "line": 13,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/', AdminController.getAuditLogs);"
+  },
+  {
+    "file": "auth.routes.ts",
+    "line": 10,
+    "method": "POST",
+    "endpoint": "/login",
+    "isAuth": false,
+    "hasRouterAuth": false,
+    "roles": "public/unprotected",
+    "snippet": "router.post('/login', authLimiter, validate(loginSchema), AuthController.login);"
+  },
+  {
+    "file": "auth.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/me",
+    "isAuth": true,
+    "hasRouterAuth": false,
+    "roles": "authenticated",
+    "snippet": "router.get('/me', authenticate, AuthController.me);"
+  },
+  {
+    "file": "auth.routes.ts",
+    "line": 12,
+    "method": "PUT",
+    "endpoint": "/profile",
+    "isAuth": true,
+    "hasRouterAuth": false,
+    "roles": "authenticated",
+    "snippet": "router.put('/profile', authenticate, AuthController.updateProfile);"
+  },
+  {
+    "file": "auth.routes.ts",
+    "line": 13,
+    "method": "POST",
+    "endpoint": "/change-password",
+    "isAuth": true,
+    "hasRouterAuth": false,
+    "roles": "authenticated",
+    "snippet": "router.post('/change-password', authenticate, validate(changePasswordSchema), AuthController.changePassword);"
+  },
+  {
+    "file": "auth.routes.ts",
+    "line": 14,
+    "method": "POST",
+    "endpoint": "/logout",
+    "isAuth": true,
+    "hasRouterAuth": false,
+    "roles": "authenticated",
+    "snippet": "router.post('/logout', authenticate, AuthController.logout);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 12,
+    "method": "POST",
+    "endpoint": "/submit",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/submit', DARController.submit);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 15,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', DARController.getAll);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 18,
+    "method": "GET",
+    "endpoint": "/pending",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.get('/pending', authorize(['super_admin', 'hr_manager', 'department_manager']), DARController.getPending);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 21,
+    "method": "GET",
+    "endpoint": "/summary",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/summary', DARController.getSummary);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 24,
+    "method": "GET",
+    "endpoint": "/trends",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.get('/trends', authorize(['super_admin', 'hr_manager', 'department_manager']), DARController.getTrends);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 27,
+    "method": "POST",
+    "endpoint": "/:id/review",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.post('/:id/review', authorize(['super_admin', 'hr_manager', 'department_manager']), DARController.review);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 30,
+    "method": "POST",
+    "endpoint": "/:id/reject",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.post('/:id/reject', authorize(['super_admin', 'hr_manager', 'department_manager']), DARController.reject);"
+  },
+  {
+    "file": "dar.routes.ts",
+    "line": 33,
+    "method": "POST",
+    "endpoint": "/remind",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.post('/remind', authorize(['super_admin', 'hr_manager', 'department_manager']), DARController.remind);"
+  },
+  {
+    "file": "dashboard.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/overview",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,admin",
+    "snippet": "router.get('/overview', authorize(['super_admin', 'hr_manager', 'admin']), DashboardController.getOverview);"
+  },
+  {
+    "file": "dashboard.routes.ts",
+    "line": 14,
+    "method": "GET",
+    "endpoint": "/manager",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,admin,department_manager",
+    "snippet": "router.get('/manager', authorize(['super_admin', 'hr_manager', 'admin', 'department_manager']), DashboardController.getManagerOverview);"
+  },
+  {
+    "file": "dashboard.routes.ts",
+    "line": 17,
+    "method": "GET",
+    "endpoint": "/me",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/me', DashboardController.getMyOverview);"
+  },
+  {
+    "file": "document.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', DocumentController.index);"
+  },
+  {
+    "file": "document.routes.ts",
+    "line": 13,
+    "method": "GET",
+    "endpoint": "/:id/download",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id/download', DocumentController.download);"
+  },
+  {
+    "file": "document.routes.ts",
+    "line": 14,
+    "method": "GET",
+    "endpoint": "/:id/view",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id/view', DocumentController.view);"
+  },
+  {
+    "file": "document.routes.ts",
+    "line": 17,
+    "method": "POST",
+    "endpoint": "/upload",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/upload', uploadMiddleware.single('file'), DocumentController.upload);"
+  },
+  {
+    "file": "document.routes.ts",
+    "line": 20,
+    "method": "PATCH",
+    "endpoint": "/:id/verify",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.patch('/:id/verify', authorize(['super_admin', 'hr_manager']), DocumentController.verify);"
+  },
+  {
+    "file": "document.routes.ts",
+    "line": 21,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/:id', authorize(['super_admin', 'hr_manager']), DocumentController.destroy);"
+  },
+  {
+    "file": "document.routes.ts",
+    "line": 24,
+    "method": "POST",
+    "endpoint": "/generate-letter",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/generate-letter', authorize(['super_admin', 'hr_manager']), DocumentController.generateLetter);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/:id/photo",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id/photo', EmployeeController.getPhoto);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 15,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', EmployeeController.index);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 16,
+    "method": "GET",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id', EmployeeController.show);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 17,
+    "method": "PUT",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.put('/:id', EmployeeController.update);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 18,
+    "method": "GET",
+    "endpoint": "/:id/master",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id/master', EmployeeMasterController.show);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 19,
+    "method": "PUT",
+    "endpoint": "/:id/master",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.put('/:id/master', EmployeeMasterController.update);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 20,
+    "method": "PUT",
+    "endpoint": "/:id/compensation",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.put('/:id/compensation', authorize(['super_admin', 'hr_manager']), EmployeeController.updateCompensation);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 21,
+    "method": "PUT",
+    "endpoint": "/:id/workplace",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.put('/:id/workplace', authorize(['super_admin', 'hr_manager']), EmployeeController.updateWorkingSite);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 22,
+    "method": "POST",
+    "endpoint": "/:id/reset-password",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/:id/reset-password', authorize(['super_admin', 'hr_manager']), EmployeeController.resetPassword);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 23,
+    "method": "POST",
+    "endpoint": "/:id/exit",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/:id/exit', authorize(['super_admin', 'hr_manager']), EmployeeController.exitEmployee);"
+  },
+  {
+    "file": "employee.routes.ts",
+    "line": 24,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/:id', authorize(['super_admin', 'hr_manager']), EmployeeController.delete);"
+  },
+  {
+    "file": "employeeMaster.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/pending-tracker",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.get('/pending-tracker', authorize(['super_admin', 'hr_manager', 'department_manager']), EmployeeMasterController.getPendingTracker);"
+  },
+  {
+    "file": "employeeMaster.routes.ts",
+    "line": 14,
+    "method": "POST",
+    "endpoint": "/:id/verify",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/:id/verify', authorize(['super_admin', 'hr_manager']), EmployeeMasterController.verify);"
+  },
+  {
+    "file": "employeeMaster.routes.ts",
+    "line": 15,
+    "method": "POST",
+    "endpoint": "/:id/remind",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/:id/remind', authorize(['super_admin', 'hr_manager']), EmployeeMasterController.remind);"
+  },
+  {
+    "file": "employeeMaster.routes.ts",
+    "line": 18,
+    "method": "GET",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id', EmployeeMasterController.show);"
+  },
+  {
+    "file": "employeeMaster.routes.ts",
+    "line": 19,
+    "method": "PUT",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.put('/:id', EmployeeMasterController.update);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/celebrations/summary",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/celebrations/summary', EventController.getCelebrationsSummary);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 15,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', EventController.getEvents);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 18,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/', authorize(['super_admin', 'hr_manager']), EventController.createEvent);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 21,
+    "method": "PUT",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.put('/:id', authorize(['super_admin', 'hr_manager']), EventController.updateEvent);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 24,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/:id', authorize(['super_admin', 'hr_manager']), EventController.deleteEvent);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 27,
+    "method": "POST",
+    "endpoint": "/:id/rsvp",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/:id/rsvp', EventController.rsvpEvent);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 30,
+    "method": "GET",
+    "endpoint": "/achievements",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/achievements', EventController.getAchievements);"
+  },
+  {
+    "file": "event.routes.ts",
+    "line": 33,
+    "method": "POST",
+    "endpoint": "/achievements",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/achievements', authorize(['super_admin', 'hr_manager']), EventController.createAchievement);"
+  },
+  {
+    "file": "expense.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', ExpenseController.getClaims);"
+  },
+  {
+    "file": "expense.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/claim",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/claim', ExpenseController.submit);"
+  },
+  {
+    "file": "expense.routes.ts",
+    "line": 12,
+    "method": "PATCH",
+    "endpoint": "/:id/status",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager,department_manager",
+    "snippet": "router.patch('/:id/status', authorize(['super_admin', 'hr_manager', 'department_manager']), ExpenseController.updateStatus);"
+  },
+  {
+    "file": "export.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/employees",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/employees', ExportController.exportEmployees);"
+  },
+  {
+    "file": "export.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/payroll/register",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/payroll/register', ExportController.exportPayrollRegister);"
+  },
+  {
+    "file": "export.routes.ts",
+    "line": 13,
+    "method": "GET",
+    "endpoint": "/payroll-register-csv",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/payroll-register-csv', ExportController.exportPayrollRegister);"
+  },
+  {
+    "file": "export.routes.ts",
+    "line": 14,
+    "method": "GET",
+    "endpoint": "/payroll/neft",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/payroll/neft', ExportController.exportNeftBatch);"
+  },
+  {
+    "file": "export.routes.ts",
+    "line": 15,
+    "method": "GET",
+    "endpoint": "/neft-batch",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/neft-batch', ExportController.exportNeftBatch);"
+  },
+  {
+    "file": "export.routes.ts",
+    "line": 16,
+    "method": "GET",
+    "endpoint": "/attendance",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/attendance', ExportController.exportAttendance);"
+  },
+  {
+    "file": "holiday.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', HolidayController.getHolidays);"
+  },
+  {
+    "file": "holiday.routes.ts",
+    "line": 15,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/', authorize(['super_admin', 'hr_manager']), HolidayController.createHoliday);"
+  },
+  {
+    "file": "holiday.routes.ts",
+    "line": 16,
+    "method": "POST",
+    "endpoint": "/bulk",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/bulk', authorize(['super_admin', 'hr_manager']), HolidayController.bulkImport);"
+  },
+  {
+    "file": "holiday.routes.ts",
+    "line": 17,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/:id', authorize(['super_admin', 'hr_manager']), HolidayController.deleteHoliday);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 14,
+    "method": "POST",
+    "endpoint": "/heartbeat",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/heartbeat', authenticateIntegration, IntegrationController.heartbeat);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 17,
+    "method": "POST",
+    "endpoint": "/attendance/sync",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/attendance/sync', authenticateIntegration, IntegrationController.attendanceSync);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 27,
+    "method": "GET",
+    "endpoint": "/devices",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/devices', IntegrationController.listDevices);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 28,
+    "method": "POST",
+    "endpoint": "/devices",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/devices', IntegrationController.registerDevice);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 29,
+    "method": "GET",
+    "endpoint": "/devices/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/devices/:id', IntegrationController.getDevice);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 30,
+    "method": "PATCH",
+    "endpoint": "/devices/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.patch('/devices/:id', IntegrationController.updateDevice);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 31,
+    "method": "DELETE",
+    "endpoint": "/devices/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/devices/:id', IntegrationController.deleteDevice);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 32,
+    "method": "POST",
+    "endpoint": "/devices/:id/regenerate-key",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/devices/:id/regenerate-key', IntegrationController.regenerateKey);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 33,
+    "method": "POST",
+    "endpoint": "/devices/:id/sync-request",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/devices/:id/sync-request', IntegrationController.requestSync);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 36,
+    "method": "GET",
+    "endpoint": "/sync-logs",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/sync-logs', IntegrationController.getSyncLogs);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 37,
+    "method": "GET",
+    "endpoint": "/sync-errors",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/sync-errors', IntegrationController.getSyncErrors);"
+  },
+  {
+    "file": "integration.routes.ts",
+    "line": 38,
+    "method": "POST",
+    "endpoint": "/sync-errors/:id/resolve",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/sync-errors/:id/resolve', IntegrationController.resolveSyncError);"
+  },
+  {
+    "file": "leave.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/balances",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/balances', LeaveController.getBalances);"
+  },
+  {
+    "file": "leave.routes.ts",
+    "line": 13,
+    "method": "GET",
+    "endpoint": "/requests",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/requests', LeaveController.getRequests);"
+  },
+  {
+    "file": "leave.routes.ts",
+    "line": 14,
+    "method": "POST",
+    "endpoint": "/apply",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/apply', validate(applyLeaveSchema), LeaveController.apply);"
+  },
+  {
+    "file": "loan.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', LoanController.getLoans);"
+  },
+  {
+    "file": "loan.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/apply",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/apply', authorize(['super_admin', 'hr_manager']), LoanController.apply);"
+  },
+  {
+    "file": "loan.routes.ts",
+    "line": 12,
+    "method": "PATCH",
+    "endpoint": "/:id/emi",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.patch('/:id/emi', authorize(['super_admin', 'hr_manager']), LoanController.updateEmi);"
+  },
+  {
+    "file": "loan.routes.ts",
+    "line": 13,
+    "method": "PATCH",
+    "endpoint": "/:id/status",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.patch('/:id/status', authorize(['super_admin', 'hr_manager']), LoanController.updateStatus);"
+  },
+  {
+    "file": "loan.routes.ts",
+    "line": 14,
+    "method": "GET",
+    "endpoint": "/summary",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/summary', authorize(['super_admin', 'hr_manager']), LoanController.getSummary);"
+  },
+  {
+    "file": "notification.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', NotificationController.index);"
+  },
+  {
+    "file": "notification.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/unread-count",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/unread-count', NotificationController.unreadCount);"
+  },
+  {
+    "file": "notification.routes.ts",
+    "line": 12,
+    "method": "PATCH",
+    "endpoint": "/read-all",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/read-all', NotificationController.markAllRead);"
+  },
+  {
+    "file": "notification.routes.ts",
+    "line": 13,
+    "method": "PATCH",
+    "endpoint": "/:id/read",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/:id/read', NotificationController.markRead);"
+  },
+  {
+    "file": "notification.routes.ts",
+    "line": 16,
+    "method": "POST",
+    "endpoint": "/register-token",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/register-token', NotificationController.registerToken);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 11,
+    "method": "GET",
+    "endpoint": "/payslips",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/payslips', PayrollController.getPayslips);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/payslips/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/payslips/:id', PayrollController.getPayslipById);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 15,
+    "method": "POST",
+    "endpoint": "/generate",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/generate', authorize(['super_admin', 'hr_manager']), PayrollController.generate);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 16,
+    "method": "POST",
+    "endpoint": "/disburse",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/disburse', authorize(['super_admin', 'hr_manager']), PayrollController.disburse);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 19,
+    "method": "GET",
+    "endpoint": "/summary",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/summary', authorize(['super_admin', 'hr_manager']), PayrollController.getSummary);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 20,
+    "method": "GET",
+    "endpoint": "/diwali-bonus",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.get('/diwali-bonus', authorize(['super_admin', 'hr_manager']), PayrollController.getDiwaliBonusSummary);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 23,
+    "method": "GET",
+    "endpoint": "/structure/:employeeId",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/structure/:employeeId', PayrollController.getSalaryStructure);"
+  },
+  {
+    "file": "payroll.routes.ts",
+    "line": 24,
+    "method": "PUT",
+    "endpoint": "/structure/:employeeId",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.put('/structure/:employeeId', authorize(['super_admin', 'hr_manager']), PayrollController.updateSalaryStructure);"
+  },
+  {
+    "file": "personalTodo.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', PersonalTodoController.index);"
+  },
+  {
+    "file": "personalTodo.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/', PersonalTodoController.create);"
+  },
+  {
+    "file": "personalTodo.routes.ts",
+    "line": 12,
+    "method": "POST",
+    "endpoint": "/clear-completed",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/clear-completed', PersonalTodoController.clearCompleted);"
+  },
+  {
+    "file": "personalTodo.routes.ts",
+    "line": 13,
+    "method": "POST",
+    "endpoint": "/reorder",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/reorder', PersonalTodoController.reorder);"
+  },
+  {
+    "file": "personalTodo.routes.ts",
+    "line": 14,
+    "method": "PATCH",
+    "endpoint": "/:id/toggle",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/:id/toggle', PersonalTodoController.toggle);"
+  },
+  {
+    "file": "personalTodo.routes.ts",
+    "line": 15,
+    "method": "PATCH",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/:id', PersonalTodoController.update);"
+  },
+  {
+    "file": "personalTodo.routes.ts",
+    "line": 16,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.delete('/:id', PersonalTodoController.delete);"
+  },
+  {
+    "file": "preference.routes.ts",
+    "line": 9,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', PreferenceController.getPreferences);"
+  },
+  {
+    "file": "preference.routes.ts",
+    "line": 10,
+    "method": "PUT",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.put('/', PreferenceController.updatePreferences);"
+  },
+  {
+    "file": "project.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', ProjectController.index);"
+  },
+  {
+    "file": "project.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/', requireTaskCreationPermission, ProjectController.create);"
+  },
+  {
+    "file": "project.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id', ProjectController.show);"
+  },
+  {
+    "file": "project.routes.ts",
+    "line": 13,
+    "method": "PUT",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.put('/:id', ProjectController.update);"
+  },
+  {
+    "file": "project.routes.ts",
+    "line": 14,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.delete('/:id', ProjectController.delete);"
+  },
+  {
+    "file": "project.routes.ts",
+    "line": 17,
+    "method": "POST",
+    "endpoint": "/:id/members",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/:id/members', ProjectController.addMembers);"
+  },
+  {
+    "file": "project.routes.ts",
+    "line": 18,
+    "method": "DELETE",
+    "endpoint": "/:id/members/:employeeId",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.delete('/:id/members/:employeeId', ProjectController.removeMember);"
+  },
+  {
+    "file": "recruitment.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/jobs",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/jobs', RecruitmentController.getJobs);"
+  },
+  {
+    "file": "recruitment.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/jobs",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/jobs', authorize(['super_admin', 'hr_manager']), RecruitmentController.createJob);"
+  },
+  {
+    "file": "recruitment.routes.ts",
+    "line": 12,
+    "method": "GET",
+    "endpoint": "/candidates",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/candidates', RecruitmentController.getCandidates);"
+  },
+  {
+    "file": "recruitment.routes.ts",
+    "line": 13,
+    "method": "POST",
+    "endpoint": "/candidates",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/candidates', authorize(['super_admin', 'hr_manager']), RecruitmentController.createCandidate);"
+  },
+  {
+    "file": "recruitment.routes.ts",
+    "line": 14,
+    "method": "PATCH",
+    "endpoint": "/candidates/:id/status",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.patch('/candidates/:id/status', authorize(['super_admin', 'hr_manager']), RecruitmentController.updateCandidateStatus);"
+  },
+  {
+    "file": "shift.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', ShiftController.getShifts);"
+  },
+  {
+    "file": "shift.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/', authorize(['super_admin', 'hr_manager']), ShiftController.createShift);"
+  },
+  {
+    "file": "shift.routes.ts",
+    "line": 12,
+    "method": "PUT",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.put('/:id', authorize(['super_admin', 'hr_manager']), ShiftController.updateShift);"
+  },
+  {
+    "file": "shift.routes.ts",
+    "line": 13,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.delete('/:id', authorize(['super_admin', 'hr_manager']), ShiftController.deleteShift);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 13,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', TaskController.index);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 14,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/', requireTaskCreationPermission, TaskController.create);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 15,
+    "method": "GET",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/:id', TaskController.show);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 16,
+    "method": "PUT",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.put('/:id', TaskController.update);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 17,
+    "method": "DELETE",
+    "endpoint": "/:id",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.delete('/:id', TaskController.delete);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 18,
+    "method": "PATCH",
+    "endpoint": "/:id/status",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/:id/status', TaskController.updateStatus);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 21,
+    "method": "POST",
+    "endpoint": "/:id/comments",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/:id/comments', TaskController.addComment);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 22,
+    "method": "POST",
+    "endpoint": "/:id/attachments",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.post('/:id/attachments', uploadMiddleware.array('files', 5), TaskController.uploadAttachments);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 25,
+    "method": "PATCH",
+    "endpoint": "/:id/toggle",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/:id/toggle', TaskController.toggle);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 26,
+    "method": "PATCH",
+    "endpoint": "/:id/review",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/:id/review', TaskController.updateReview);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 27,
+    "method": "PATCH",
+    "endpoint": "/subtasks/:subtaskId/toggle",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/subtasks/:subtaskId/toggle', TaskController.toggleSubtask);"
+  },
+  {
+    "file": "task.routes.ts",
+    "line": 28,
+    "method": "PATCH",
+    "endpoint": "/:taskId/subtasks/:subtaskId/toggle",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.patch('/:taskId/subtasks/:subtaskId/toggle', TaskController.toggleSubtask);"
+  },
+  {
+    "file": "workingSite.routes.ts",
+    "line": 10,
+    "method": "GET",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "authenticated",
+    "snippet": "router.get('/', WorkingSiteController.getWorkingSites);"
+  },
+  {
+    "file": "workingSite.routes.ts",
+    "line": 11,
+    "method": "POST",
+    "endpoint": "/",
+    "isAuth": true,
+    "hasRouterAuth": true,
+    "roles": "super_admin,hr_manager",
+    "snippet": "router.post('/', authorize(['super_admin', 'hr_manager']), WorkingSiteController.createWorkingSite);"
+  }
+]

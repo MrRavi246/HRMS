@@ -7,7 +7,11 @@ export class ExpenseController {
   static async getClaims(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const target = (req.query.employeeId as string) || (req.user!.role === 'employee' ? req.user!.employee?.id || req.user!.id : undefined);
+      const isElevated = ['super_admin', 'hr_manager'].includes(req.user!.role);
+      // Non-elevated users can strictly only view their own expense claims
+      const target = isElevated
+        ? (req.query.employeeId as string | undefined)
+        : (req.user!.employee?.id || req.user!.id);
       const employeeId = target ? ((await resolveEmployeeId(companyId, target)) || target) : undefined;
 
       const claims = await ExpenseService.getClaims(companyId, employeeId);
@@ -20,7 +24,11 @@ export class ExpenseController {
   static async submit(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const target = (req.body.employeeId as string) || req.user!.employee?.id || req.user!.id;
+      const isElevated = ['super_admin', 'hr_manager'].includes(req.user!.role);
+      // Non-elevated users can strictly only submit expense claims for themselves
+      const target = isElevated && req.body.employeeId
+        ? (req.body.employeeId as string)
+        : (req.user!.employee?.id || req.user!.id);
       const employeeId = await resolveEmployeeId(companyId, target);
 
       if (!employeeId) {

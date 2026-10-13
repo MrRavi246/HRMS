@@ -36,7 +36,7 @@ const envSchema = z.object({
         .default('mysql://root:@localhost:3306/cmk_hrms'),
     JWT_SECRET: z
         .string()
-        .default('cmk_hrms_super_secure_enterprise_jwt_secret_key_2026_!@#$'),
+        .min(32, 'JWT_SECRET must be at least 32 characters long for security.'),
     JWT_EXPIRES_IN: z.string().default('7d'),
     CORS_ORIGIN: z.string().default('https://cmkhr.com,https://www.cmkhr.com'),
     ALLOW_DEMO_AUTH: z
@@ -48,7 +48,13 @@ const envSchema = z.object({
 });
 const parsedEnv = envSchema.safeParse(process.env);
 if (!parsedEnv.success) {
-    console.warn('⚠️ Environment validation warning:', parsedEnv.error.format());
+    const errorMsg = `FATAL: Environment validation failed: ${JSON.stringify(parsedEnv.error.format())}`;
+    if (process.env.NODE_ENV === 'production') {
+        throw new Error(errorMsg);
+    }
+    else {
+        console.warn('⚠️ Environment validation warning:', parsedEnv.error.format());
+    }
 }
 export const env = parsedEnv.success
     ? parsedEnv.data
@@ -56,14 +62,14 @@ export const env = parsedEnv.success
         PORT: process.env.PORT
             ? (!isNaN(Number(process.env.PORT)) ? Number(process.env.PORT) : process.env.PORT)
             : 5001,
-        NODE_ENV: process.env.NODE_ENV || 'production',
+        NODE_ENV: process.env.NODE_ENV || 'development',
         DATABASE_URL: process.env.DATABASE_URL || 'mysql://root:@localhost:3306/cmk_hrms',
-        JWT_SECRET: process.env.JWT_SECRET || 'cmk_hrms_super_secure_enterprise_jwt_secret_key_2026_!@#$',
+        JWT_SECRET: process.env.JWT_SECRET || 'dev_secret_key_needs_32_characters_minimum_length_strictly!',
         JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
-        CORS_ORIGIN: process.env.CORS_ORIGIN || 'https://cmkhr.com,https://www.cmkhr.com',
-        ALLOW_DEMO_AUTH: process.env.ALLOW_DEMO_AUTH === 'true',
+        CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
+        ALLOW_DEMO_AUTH: false,
         STORAGE_PATH: process.env.STORAGE_PATH || './uploads',
     };
-if (env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
-    console.warn('⚠️ Security Notice: JWT_SECRET environment variable is not explicitly set in production.');
+if (env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
+    throw new Error('FATAL SECURITY ERROR: JWT_SECRET must be explicitly configured with at least 32 characters in production.');
 }

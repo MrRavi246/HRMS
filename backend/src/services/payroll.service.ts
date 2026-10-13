@@ -208,8 +208,8 @@ export class PayrollService {
       if (dt.getUTCDay() === 0) weeklyOffDays++;
     }
 
-    // 3. Batch pre-fetch salary structures, active loans, attendances, approved leaves, and company holidays
-    const [existingStructures, activeLoans, monthAttendances, monthLeaves, existingPayslips, monthHolidays] = await Promise.all([
+    // 3. Batch pre-fetch salary structures, active loans, attendances, approved leaves, existing payslips, holidays, and recorded loan repayments
+    const [existingStructures, activeLoans, monthAttendances, monthLeaves, existingPayslips, monthHolidays, monthRepayments] = await Promise.all([
       prisma.salaryStructure.findMany({
         where: { companyId, employeeId: { in: empIds } },
       }),
@@ -250,6 +250,11 @@ export class PayrollService {
           date: { gte: startOfMonth, lte: endOfMonth },
         },
       }),
+      prisma.loanRepayment.findMany({
+        where: {
+          deductedMonth: formattedMonth,
+        },
+      }),
     ]);
 
     // Set of non-Sunday holiday dates in this month
@@ -263,6 +268,7 @@ export class PayrollService {
 
     const structureMap = new Map(existingStructures.map((s) => [s.employeeId, s]));
     const loanMap = new Map(activeLoans.map((l) => [l.employeeId, l]));
+    const loanRepaymentMap = new Map(monthRepayments.map((r) => [r.loanId, r]));
     const payslipMap = new Map(existingPayslips.map((p) => [p.employeeId, p]));
 
     // Group attendances and leaves by employeeId
@@ -456,10 +462,14 @@ export class PayrollService {
         // Active Loan EMI (capped at available disposable earnings)
         let loanEmi = 0;
         const activeLoan = loanMap.get(emp.id);
+        const existingRepayment = activeLoan ? loanRepaymentMap.get(activeLoan.id) : null;
         const statutoryDeductionsTotal = pf + esic + pt + tds + lopDeduction + preJoiningDeduction;
         const maxAvailableForLoan = Math.max(0, totalEarnings - statutoryDeductionsTotal);
 
-        if (activeLoan && activeLoan.balanceAmount > 0) {
+        if (existingRepayment) {
+          // If a repayment was already recorded in this month, preserve the exact recorded EMI amount
+          loanEmi = existingRepayment.amount;
+        } else if (activeLoan && activeLoan.balanceAmount > 0) {
           loanEmi = Math.min(activeLoan.monthlyEmi, activeLoan.balanceAmount, maxAvailableForLoan);
         }
 

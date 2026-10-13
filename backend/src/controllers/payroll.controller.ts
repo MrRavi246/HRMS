@@ -120,12 +120,10 @@ export class PayrollController {
       const companyId = req.user!.companyId;
       const employeeId = Array.isArray(req.params.employeeId) ? req.params.employeeId[0] : req.params.employeeId;
 
-      // IDOR Protection: Employees can strictly only view their own compensation structure
-      if (
-        req.user!.role === 'employee' &&
-        employeeId !== req.user!.employee?.id &&
-        employeeId !== req.user!.id
-      ) {
+      // IDOR Protection: Only Super Admin and HR Manager can view other employees' salary structures
+      const isElevated = ['super_admin', 'hr_manager'].includes(req.user!.role);
+      const isSelf = employeeId === req.user!.employee?.id || employeeId === req.user!.id;
+      if (!isElevated && !isSelf) {
         return sendForbidden(res, 'Access denied: You are not authorized to view another employee\'s salary structure');
       }
 

@@ -25,12 +25,12 @@ export const globalLimiter = rateLimit({
 // Sensitive endpoints limiter (auth, login)
 export const authLimiter = rateLimit({
     windowMs: 1 * 60 * 1000, // 1 minute
-    max: 30, // max 30 login attempts per minute
+    max: 10, // max 10 login attempts per minute per IP to prevent brute-force
     standardHeaders: true,
     legacyHeaders: false,
     message: {
         success: false,
-        message: 'Too many authentication attempts, please try again shortly',
+        message: 'Too many authentication attempts, please try again in 1 minute',
         data: null,
         error: 'AUTH_RATE_LIMIT_EXCEEDED',
     },

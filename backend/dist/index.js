@@ -12,8 +12,7 @@ import { globalLimiter } from './middleware/rateLimiter.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { logger } from './utils/logger.js';
 import apiRoutes from './routes/index.js';
-import ctcRoutes from './routes/ctc.routes.js';
-import reportsRoutes from './routes/reports.routes.js';
+import { authenticate } from './middleware/auth.middleware.js';
 import { AttendanceService } from './services/attendance.service.js';
 import { NotificationService } from './services/notification.service.js';
 import { prisma } from './config/prisma.js';
@@ -100,14 +99,12 @@ app.use((req, res, next) => {
 });
 // API Routes
 app.use('/api/v1', apiRoutes);
-app.use('/ctc', ctcRoutes);
-app.use('/reports', reportsRoutes);
-// Static Uploads Serving for Proofs and Attachments
+// Protected Uploads Serving for Proofs and Attachments (Requires Active Authenticated Session)
 const uploadsDir = path.resolve(env.STORAGE_PATH || 'uploads');
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads', authenticate, express.static(uploadsDir));
 // Static Client Asset Serving & SPA Routing (Production & Unified Server Mode)
 const candidateStaticPaths = [
     process.env.CLIENT_DIST_PATH,
