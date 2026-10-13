@@ -1898,7 +1898,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addLeaveRequest = (
     req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>
   ) => {
-    if (req.days > 3) {
+    const isOD =
+      req.type.toLowerCase().includes('outdoor') || req.type.trim().toUpperCase() === 'OD';
+
+    if (!isOD && req.days > 3) {
       showToast('Error: Maximum 3 leaves can be taken per application, even with a larger quota.');
       return;
     }
@@ -1923,15 +1926,20 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       hrApprovalStatus: 'pending',
     };
     setLeaveRequests([newReq, ...leaveRequests]);
-    // update balance pending
-    setLeaveBalances((prev) =>
-      prev.map((bal) => ({
-        ...bal,
-        pending: bal.pending + req.days,
-        remaining: Math.max(0, bal.remaining - req.days),
-      }))
-    );
-    showToast(`Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`);
+
+    // Update balance pending ONLY for regular leaves. Outdoor Duty does NOT cut leave balance.
+    if (!isOD) {
+      setLeaveBalances((prev) =>
+        prev.map((bal) => ({
+          ...bal,
+          pending: bal.pending + req.days,
+          remaining: Math.max(0, bal.remaining - req.days),
+        }))
+      );
+      showToast(`Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`);
+    } else {
+      showToast(`Outdoor Duty request for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial review.`);
+    }
 
     leaveService.apply({
       type: req.type,
@@ -1966,10 +1974,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const hrApproveLeave = (id: string, notes?: string) => {
     let targetDays = 0;
+    let isOD = false;
     setLeaveRequests((prev) =>
       prev.map((r) => {
         if (r.id === id) {
           targetDays = r.days;
+          isOD = r.type.toLowerCase().includes('outdoor') || r.type.trim().toUpperCase() === 'OD';
           return {
             ...r,
             status: 'approved',
@@ -1983,16 +1993,21 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       })
     );
 
-    // Finalize balance deduction
-    setLeaveBalances((prev) =>
-      prev.map((bal) => ({
-        ...bal,
-        used: bal.used + targetDays,
-        pending: Math.max(0, bal.pending - targetDays),
-        remaining: Math.max(0, bal.remaining - targetDays),
-      }))
-    );
-    showToast('Leave request authorized and finalized by HR!');
+    // Finalize balance deduction ONLY for standard leaves. Outdoor Duty does not reduce leave balance.
+    if (!isOD) {
+      setLeaveBalances((prev) =>
+        prev.map((bal) => ({
+          ...bal,
+          used: bal.used + targetDays,
+          pending: Math.max(0, bal.pending - targetDays),
+          remaining: Math.max(0, bal.remaining - targetDays),
+        }))
+      );
+      showToast('Leave request authorized and finalized by HR!');
+    } else {
+      showToast('Outdoor Duty authorized and approved by HR! Marked as Present (Gone for Outdoor Duty).');
+    }
+
     leaveService.updateStatus(id, 'approved', undefined, 'hr_approve').catch((err) => {
       showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
     });
@@ -2015,10 +2030,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const rejectLeaveRequest = (id: string, reason?: string) => {
     let targetDays = 0;
+    let isOD = false;
     setLeaveRequests((prev) =>
       prev.map((r) => {
         if (r.id === id) {
           targetDays = r.days;
+          isOD = r.type.toLowerCase().includes('outdoor') || r.type.trim().toUpperCase() === 'OD';
           const isManagerStage = r.status === 'pending_manager' || r.status === 'pending';
           return {
             ...r,
@@ -2033,15 +2050,17 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       })
     );
 
-    // Refund pending balance back to available
-    setLeaveBalances((prev) =>
-      prev.map((bal) => ({
-        ...bal,
-        pending: Math.max(0, bal.pending - targetDays),
-        remaining: bal.remaining + targetDays,
-      }))
-    );
-    showToast(reason ? `Leave declined: "${reason}"` : 'Leave request declined.');
+    // Refund pending balance back to available ONLY for regular leaves
+    if (!isOD) {
+      setLeaveBalances((prev) =>
+        prev.map((bal) => ({
+          ...bal,
+          pending: Math.max(0, bal.pending - targetDays),
+          remaining: bal.remaining + targetDays,
+        }))
+      );
+    }
+    showToast(reason ? `Request declined: "${reason}"` : 'Request declined.');
     leaveService.updateStatus(id, 'rejected', reason, 'reject').catch((err) => {
       showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
     });

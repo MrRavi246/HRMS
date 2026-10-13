@@ -377,15 +377,29 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                     {isPresent && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="text-[#6E7079] font-medium">Punch In:</span>
-                          <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400 text-xs">
-                            {item.punchIn || '09:15 AM'}
+                          <span className="text-[#6E7079] font-medium">
+                            {(item.location || '').toLowerCase().includes('outdoor') ? 'Duty Status:' : 'Punch In:'}
+                          </span>
+                          <span className={`font-bold text-xs ${
+                            (item.location || '').toLowerCase().includes('outdoor')
+                              ? 'text-indigo-700 dark:text-indigo-400'
+                              : 'font-mono text-emerald-700 dark:text-emerald-400'
+                          }`}>
+                            {(item.location || '').toLowerCase().includes('outdoor')
+                              ? 'Gone for Outdoor Duty'
+                              : item.punchIn || '09:15 AM'}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-[#8A8C94]">Punctuality:</span>
-                          <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                            On-Time (Pre-09:30 AM)
+                          <span className="text-[#8A8C94]">Attendance:</span>
+                          <span className={`font-bold ${
+                            (item.location || '').toLowerCase().includes('outdoor')
+                              ? 'text-indigo-600 dark:text-indigo-400'
+                              : 'text-emerald-700 dark:text-emerald-400'
+                          }`}>
+                            {(item.location || '').toLowerCase().includes('outdoor')
+                              ? 'Present (On-Duty)'
+                              : 'On-Time (Pre-09:30 AM)'}
                           </span>
                         </div>
                       </div>

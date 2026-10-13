@@ -13,6 +13,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { logger } from './utils/logger.js';
 import apiRoutes from './routes/index.js';
 import ctcRoutes from './routes/ctc.routes.js';
+import reportsRoutes from './routes/reports.routes.js';
 import { AttendanceService } from './services/attendance.service.js';
 import { prisma } from './config/prisma.js';
 const __filename = fileURLToPath(import.meta.url);
@@ -98,6 +99,7 @@ app.use((req, res, next) => {
 // API Routes
 app.use('/api/v1', apiRoutes);
 app.use('/ctc', ctcRoutes);
+app.use('/reports', reportsRoutes);
 // Static Uploads Serving for Proofs and Attachments
 const uploadsDir = path.resolve(env.STORAGE_PATH || 'uploads');
 if (!fs.existsSync(uploadsDir)) {

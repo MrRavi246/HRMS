@@ -682,7 +682,18 @@ export const LeaveView: React.FC = () => {
 
                       {/* 2. Leave type */}
                       <td className="py-3.5 px-3 font-medium text-slate-800 dark:text-zinc-200 whitespace-nowrap">
-                        {req.type}
+                        {req.type.toLowerCase().includes('outdoor') || req.type.toUpperCase() === 'OD' ? (
+                          <div className="flex flex-col">
+                            <span className="inline-flex items-center gap-1 font-bold text-xs text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/80 px-2.5 py-0.5 rounded-full w-fit">
+                              Outdoor Duty (OD)
+                            </span>
+                            <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-medium mt-0.5">
+                              Counts as Present • 0 leave cut
+                            </span>
+                          </div>
+                        ) : (
+                          req.type
+                        )}
                       </td>
 
                       {/* 3. Dates */}
@@ -693,6 +704,11 @@ export const LeaveView: React.FC = () => {
                           </p>
                           <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
                             {durationText}
+                            {(req.type.toLowerCase().includes('outdoor') || req.type.toUpperCase() === 'OD') && (
+                              <span className="text-indigo-600 dark:text-indigo-400 ml-1 font-semibold">
+                                (On-Duty)
+                              </span>
+                            )}
                           </p>
                         </div>
                       </td>
@@ -718,7 +734,9 @@ export const LeaveView: React.FC = () => {
                               </span>
                             </div>
                             <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
-                              Manager and HR approved
+                              {req.type.toLowerCase().includes('outdoor') || req.type.toUpperCase() === 'OD'
+                                ? 'Manager & HR approved (Present)'
+                                : 'Manager and HR approved'}
                             </p>
                           </div>
                         ) : isDeclined ? (

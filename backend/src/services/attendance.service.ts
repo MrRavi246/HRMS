@@ -307,7 +307,22 @@ export class AttendanceService {
       let leaveReason: string | undefined = undefined;
       let isLeaveDay = false;
 
-      if (matchedLeave) {
+      const isODFromRecord =
+        (r.location || '').toLowerCase().includes('outdoor') ||
+        (r.regularizationReason || '').toLowerCase().includes('outdoor duty');
+      const isODFromLeave =
+        matchedLeave &&
+        ((matchedLeave.type || '').toLowerCase().includes('outdoor') ||
+          (matchedLeave.type || '').trim().toUpperCase() === 'OD');
+
+      const isOutdoorDuty = Boolean(isODFromLeave || isODFromRecord);
+
+      if (isOutdoorDuty) {
+        effectiveStatus = 'present';
+        isLeaveDay = false;
+        leaveType = 'Outdoor Duty';
+        leaveReason = matchedLeave?.reason || r.regularizationReason || 'Official Outdoor Duty';
+      } else if (matchedLeave) {
         isLeaveDay = true;
         leaveType = matchedLeave.type;
         leaveReason = matchedLeave.reason;
@@ -354,15 +369,17 @@ export class AttendanceService {
       return {
         id: r.id,
         date: dStr,
-        punchIn: r.punchIn || '--:--',
+        punchIn: isOutdoorDuty && (!r.punchIn || r.punchIn === '--:--') ? '09:30 AM' : (r.punchIn || '--:--'),
         lunchOut: r.lunchOut || null,
         lunchIn: r.lunchIn || null,
         lunchMinutes: r.lunchMinutes || null,
-        punchOut: r.punchOut || '--:--',
-        workingHours: r.punchOut ? (r.workingHours || durationStr) : (r.workingHours || '0 hrs'),
+        punchOut: isOutdoorDuty && (!r.punchOut || r.punchOut === '--:--') ? '06:00 PM' : (r.punchOut || '--:--'),
+        workingHours: isOutdoorDuty && (!r.workingHours || r.workingHours === '0 hrs')
+          ? '8 hrs 30 mins'
+          : r.punchOut ? (r.workingHours || durationStr) : (r.workingHours || '0 hrs'),
         overtime: overtimeStr,
         status: effectiveStatus,
-        location: r.location,
+        location: isOutdoorDuty && !r.location ? 'Gone for Outdoor Duty' : r.location,
         geofenceValid: r.geofenceValid,
         regularizationStatus: r.regularizationStatus,
         regularizationReason: r.regularizationReason,
@@ -371,7 +388,7 @@ export class AttendanceService {
         sourceDetails: {
           deviceId: meta.deviceId || null,
           deviceName: meta.deviceName || null,
-          location: r.location,
+          location: isOutdoorDuty && !r.location ? 'Gone for Outdoor Duty' : r.location,
         },
         employeeId: r.employeeId,
         breaks: meta.breaks || [],
@@ -384,6 +401,7 @@ export class AttendanceService {
         shift: r.employee.shift || 'General Shift (09:30 AM - 06:30 PM)',
         avatar: r.employee.user.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
         isLeaveDay,
+        isOutdoorDuty,
         leaveType,
         leaveReason,
         leaveApprovalStatus: matchedLeave ? matchedLeave.status : (r.status === 'on_leave' ? 'approved' : undefined),
@@ -1088,6 +1106,11 @@ export class AttendanceService {
     let leaveDays = 0;
     let leaveDaysToDate = 0;
     for (const l of approvedLeaves) {
+      const isOD =
+        (l.type || '').toLowerCase().includes('outdoor') ||
+        (l.type || '').trim().toUpperCase() === 'OD';
+      if (isOD) continue; // Outdoor duty counts as Present, NOT as a deducted leave day!
+
       const daysCount = Number(l.days) || 1;
       leaveDays += daysCount;
       const lStart = new Date(l.startDate).getUTCDate();
@@ -1453,9 +1476,9 @@ export class AttendanceService {
           startDate: { lte: normalizedTarget },
           endDate: { gte: normalizedTarget },
         },
-        select: { employeeId: true },
+        select: { employeeId: true, type: true, reason: true },
       });
-      const leaveSet = new Set(approvedLeaves.map((l) => l.employeeId));
+      const leaveMap = new Map(approvedLeaves.map((l) => [l.employeeId, l]));
 
       let markedAbsentCount = 0;
       let markedWeeklyOffCount = 0;
@@ -1468,19 +1491,40 @@ export class AttendanceService {
 
         if (!existing) {
           // Employee did not punch at all today
-          if (leaveSet.has(emp.id)) {
-            markedOnLeaveCount++;
-            recordsToCreate.push({
-              companyId: cid,
-              employeeId: emp.id,
-              date: normalizedTarget,
-              punchIn: null,
-              punchOut: null,
-              workingHours: '0 hrs',
-              status: 'on_leave',
-              location: 'Approved Leave',
-              geofenceValid: true,
-            });
+          const matchedLeave = leaveMap.get(emp.id);
+          if (matchedLeave) {
+            const isOD =
+              (matchedLeave.type || '').toLowerCase().includes('outdoor') ||
+              (matchedLeave.type || '').trim().toUpperCase() === 'OD';
+
+            if (isOD) {
+              recordsToCreate.push({
+                companyId: cid,
+                employeeId: emp.id,
+                date: normalizedTarget,
+                punchIn: '09:30',
+                punchOut: '18:00',
+                workingHours: '8 hrs 30 mins',
+                status: 'present',
+                location: 'Gone for Outdoor Duty',
+                geofenceValid: true,
+                regularizationStatus: 'approved',
+                regularizationReason: `Outdoor Duty: ${matchedLeave.reason}`,
+              });
+            } else {
+              markedOnLeaveCount++;
+              recordsToCreate.push({
+                companyId: cid,
+                employeeId: emp.id,
+                date: normalizedTarget,
+                punchIn: null,
+                punchOut: null,
+                workingHours: '0 hrs',
+                status: 'on_leave',
+                location: 'Approved Leave',
+                geofenceValid: true,
+              });
+            }
           } else if (isSunday) {
             markedWeeklyOffCount++;
             recordsToCreate.push({

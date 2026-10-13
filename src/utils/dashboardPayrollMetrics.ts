@@ -123,11 +123,21 @@ export function calculateDailyWorkforceMetrics(
     let leaveEndDate: string | undefined = undefined;
 
     if (leave) {
-      status = 'on_leave';
-      leaveType = leave.type || 'Casual Leave (CL)';
-      leaveReason = leave.reason || 'Personal leave approved by manager';
-      leaveStartDate = leave.startDate || todayStr;
-      leaveEndDate = leave.endDate || todayStr;
+      const isOD =
+        (leave.type || '').toLowerCase().includes('outdoor') ||
+        (leave.type || '').trim().toUpperCase() === 'OD';
+      if (isOD) {
+        status = 'present';
+        punchIn = '09:30 AM';
+        punchOut = '06:00 PM';
+        workingHours = '08h 30m';
+      } else {
+        status = 'on_leave';
+        leaveType = leave.type || 'Casual Leave (CL)';
+        leaveReason = leave.reason || 'Personal leave approved by manager';
+        leaveStartDate = leave.startDate || todayStr;
+        leaveEndDate = leave.endDate || todayStr;
+      }
     } else if (log) {
       if (log.status === 'late') {
         status = 'late';
@@ -150,9 +160,19 @@ export function calculateDailyWorkforceMetrics(
           lateMinutes = 18;
         }
       } else if (log.status === 'on_leave') {
-        status = 'on_leave';
-        leaveType = 'Approved Leave';
-        leaveReason = 'Scheduled leave on roster';
+        const isOD =
+          (log.location || '').toLowerCase().includes('outdoor') ||
+          (log.regularizationReason || '').toLowerCase().includes('outdoor');
+        if (isOD) {
+          status = 'present';
+          punchIn = '09:30 AM';
+          punchOut = '06:00 PM';
+          workingHours = '08h 30m';
+        } else {
+          status = 'on_leave';
+          leaveType = 'Approved Leave';
+          leaveReason = 'Scheduled leave on roster';
+        }
       } else if (log.status === 'absent') {
         status = 'absent';
         punchIn = null;

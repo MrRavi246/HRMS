@@ -82,11 +82,16 @@ export class LeaveService {
     employeeId: string,
     payload: { type: string; startDate: string; endDate: string; days: number; reason: string }
   ) {
-    if (payload.days > 3) {
+    const isOutdoorDuty =
+      (payload.type || '').toLowerCase().includes('outdoor') ||
+      (payload.type || '').trim().toUpperCase() === 'OD';
+
+    // Standard leaves have a 3-day max application limit; Outdoor Duty is official work and can span the assignment period
+    if (!isOutdoorDuty && payload.days > 3) {
       throw new Error('MAX_LEAVE_LIMIT_EXCEEDED: Employees can take a maximum of 3 leaves per application, even if total quota is higher.');
     }
 
-    // Initial status is pending_manager
+    // Initial status is pending_manager (requires Department Manager approval first, then HR)
     const newLeave = await prisma.leaveRequest.create({
       data: {
         companyId,
@@ -102,11 +107,13 @@ export class LeaveService {
       },
     });
 
-    // Mark pending in single leave balance
-    await prisma.leaveBalance.updateMany({
-      where: { companyId, employeeId },
-      data: { pending: { increment: payload.days } },
-    }).catch(() => {});
+    // Mark pending in single leave balance ONLY for regular leaves. Outdoor Duty does NOT cut leave balance.
+    if (!isOutdoorDuty) {
+      await prisma.leaveBalance.updateMany({
+        where: { companyId, employeeId },
+        data: { pending: { increment: payload.days } },
+      }).catch(() => {});
+    }
 
     return newLeave;
   }
@@ -114,7 +121,7 @@ export class LeaveService {
   /**
    * Two-stage workflow:
    * 1. Manager approval: status -> 'pending_hr', managerApprovalStatus -> 'approved'
-   * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted
+   * 2. HR approval: status -> 'approved', hrApprovalStatus -> 'approved', final balance deducted (unless Outdoor Duty)
    * 3. Rejection at any stage: status -> 'rejected'
    */
   static async updateStatus(
@@ -132,6 +139,10 @@ export class LeaveService {
     if (!existing) {
       throw new Error('LEAVE_REQUEST_NOT_FOUND');
     }
+
+    const isOutdoorDuty =
+      (existing.type || '').toLowerCase().includes('outdoor') ||
+      (existing.type || '').trim().toUpperCase() === 'OD';
 
     const updateData: any = {};
 
@@ -155,114 +166,176 @@ export class LeaveService {
       updateData.hrApprovedById = approverId;
       updateData.approvedById = approverId;
 
-      // Finalize leave balance deduction on the employee's single leave balance
-      const balance = await prisma.leaveBalance.findFirst({
-        where: {
-          companyId: existing.companyId,
-          employeeId: existing.employeeId,
-        },
-      });
-
-      if (balance) {
-        await prisma.leaveBalance.update({
-          where: { id: balance.id },
-          data: {
-            used: { increment: existing.days },
-            pending: { decrement: Math.min(balance.pending, existing.days) },
-            remaining: { decrement: existing.days },
+      // Finalize leave balance deduction ONLY for standard leaves. Outdoor Duty does NOT reduce leave balance.
+      if (!isOutdoorDuty) {
+        const balance = await prisma.leaveBalance.findFirst({
+          where: {
+            companyId: existing.companyId,
+            employeeId: existing.employeeId,
           },
         });
+
+        if (balance) {
+          await prisma.leaveBalance.update({
+            where: { id: balance.id },
+            data: {
+              used: { increment: existing.days },
+              pending: { decrement: Math.min(balance.pending, existing.days) },
+              remaining: { decrement: existing.days },
+            },
+          });
+        }
       }
 
-      // Synchronize approved leave dates into attendance table as 'on_leave'
+      // Synchronize approved dates into attendance table
+      // Outdoor Duty: marked as 'present' with location 'Gone for Outdoor Duty'
+      // Standard Leave: marked as 'on_leave' with '0 hrs'
       const curDate = new Date(existing.startDate);
       const endDate = new Date(existing.endDate);
       while (curDate <= endDate) {
         const istDate = new Date(Date.UTC(curDate.getUTCFullYear(), curDate.getUTCMonth(), curDate.getUTCDate()));
-        await prisma.attendance.upsert({
-          where: {
-            employeeId_date: {
+        if (isOutdoorDuty) {
+          await prisma.attendance.upsert({
+            where: {
+              employeeId_date: {
+                employeeId: existing.employeeId,
+                date: istDate,
+              },
+            },
+            update: {
+              status: 'present',
+              workingHours: '8 hrs 30 mins',
+              punchIn: '09:30',
+              punchOut: '18:00',
+              location: 'Gone for Outdoor Duty',
+              geofenceValid: true,
+              regularizationStatus: 'approved',
+              regularizationReason: `Outdoor Duty: ${existing.reason}`,
+            },
+            create: {
+              companyId: existing.companyId,
               employeeId: existing.employeeId,
               date: istDate,
+              status: 'present',
+              workingHours: '8 hrs 30 mins',
+              punchIn: '09:30',
+              punchOut: '18:00',
+              location: 'Gone for Outdoor Duty',
+              geofenceValid: true,
+              regularizationStatus: 'approved',
+              regularizationReason: `Outdoor Duty: ${existing.reason}`,
             },
-          },
-          update: {
-            status: 'on_leave',
-            workingHours: '0 hrs',
-            regularizationStatus: 'approved',
-            regularizationReason: `${existing.type}: ${existing.reason}`,
-          },
-          create: {
-            companyId: existing.companyId,
-            employeeId: existing.employeeId,
-            date: istDate,
-            status: 'on_leave',
-            workingHours: '0 hrs',
-            location: 'Approved Leave',
-            geofenceValid: true,
-            regularizationStatus: 'approved',
-            regularizationReason: `${existing.type}: ${existing.reason}`,
-          },
-        }).catch(() => {});
+          }).catch(() => {});
+        } else {
+          await prisma.attendance.upsert({
+            where: {
+              employeeId_date: {
+                employeeId: existing.employeeId,
+                date: istDate,
+              },
+            },
+            update: {
+              status: 'on_leave',
+              workingHours: '0 hrs',
+              regularizationStatus: 'approved',
+              regularizationReason: `${existing.type}: ${existing.reason}`,
+            },
+            create: {
+              companyId: existing.companyId,
+              employeeId: existing.employeeId,
+              date: istDate,
+              status: 'on_leave',
+              workingHours: '0 hrs',
+              location: 'Approved Leave',
+              geofenceValid: true,
+              regularizationStatus: 'approved',
+              regularizationReason: `${existing.type}: ${existing.reason}`,
+            },
+          }).catch(() => {});
+        }
         curDate.setUTCDate(curDate.getUTCDate() + 1);
       }
     } else if (status === 'rejected' || status === 'cancelled') {
       updateData.status = status;
-      updateData.rejectionReason = rejectionReason || (status === 'cancelled' ? 'Leave cancelled/revoked' : 'Leave request declined');
+      updateData.rejectionReason = rejectionReason || (status === 'cancelled' ? 'Request cancelled/revoked' : 'Request declined');
       if (approverRole === 'department_manager') {
         updateData.managerApprovalStatus = 'rejected';
       } else {
         updateData.hrApprovalStatus = 'rejected';
       }
 
-      const balance = await prisma.leaveBalance.findFirst({
-        where: {
-          companyId: existing.companyId,
-          employeeId: existing.employeeId,
-        },
-      });
+      if (!isOutdoorDuty) {
+        const balance = await prisma.leaveBalance.findFirst({
+          where: {
+            companyId: existing.companyId,
+            employeeId: existing.employeeId,
+          },
+        });
 
-      if (balance) {
-        if (existing.status === 'approved') {
-          // Revoke approved leave: restore used balance
-          await prisma.leaveBalance.update({
-            where: { id: balance.id },
-            data: {
-              used: { decrement: Math.min(balance.used, existing.days) },
-              remaining: { increment: existing.days },
-            },
-          });
+        if (balance) {
+          if (existing.status === 'approved') {
+            // Revoke approved leave: restore used balance
+            await prisma.leaveBalance.update({
+              where: { id: balance.id },
+              data: {
+                used: { decrement: Math.min(balance.used, existing.days) },
+                remaining: { increment: existing.days },
+              },
+            });
 
-          // Revert attendance status from 'on_leave'
-          try {
-            const start = new Date(existing.startDate);
-            const end = new Date(existing.endDate);
-            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-              const dateStr = d.toISOString().split('T')[0];
-              const attDate = new Date(`${dateStr}T00:00:00.000Z`);
-              await prisma.attendance.updateMany({
-                where: {
-                  companyId: existing.companyId,
-                  employeeId: existing.employeeId,
-                  date: attDate,
-                  status: 'on_leave',
-                },
-                data: {
-                  status: 'absent',
-                  regularizationReason: 'Revoked Leave',
-                },
-              }).catch(() => {});
-            }
-          } catch (e) {}
-        } else if (balance.pending >= existing.days) {
-          // Release pending hold
-          await prisma.leaveBalance.update({
-            where: { id: balance.id },
-            data: {
-              pending: { decrement: existing.days },
-            },
-          });
+            // Revert attendance status from 'on_leave'
+            try {
+              const start = new Date(existing.startDate);
+              const end = new Date(existing.endDate);
+              for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                const dateStr = d.toISOString().split('T')[0];
+                const attDate = new Date(`${dateStr}T00:00:00.000Z`);
+                await prisma.attendance.updateMany({
+                  where: {
+                    companyId: existing.companyId,
+                    employeeId: existing.employeeId,
+                    date: attDate,
+                    status: 'on_leave',
+                  },
+                  data: {
+                    status: 'absent',
+                    regularizationReason: 'Revoked Leave',
+                  },
+                }).catch(() => {});
+              }
+            } catch (e) {}
+          } else if (balance.pending >= existing.days) {
+            // Release pending hold
+            await prisma.leaveBalance.update({
+              where: { id: balance.id },
+              data: {
+                pending: { decrement: existing.days },
+              },
+            });
+          }
         }
+      } else if (existing.status === 'approved') {
+        // Revert approved Outdoor Duty attendance
+        try {
+          const start = new Date(existing.startDate);
+          const end = new Date(existing.endDate);
+          for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+            const dateStr = d.toISOString().split('T')[0];
+            const attDate = new Date(`${dateStr}T00:00:00.000Z`);
+            await prisma.attendance.updateMany({
+              where: {
+                companyId: existing.companyId,
+                employeeId: existing.employeeId,
+                date: attDate,
+                location: 'Gone for Outdoor Duty',
+              },
+              data: {
+                status: 'absent',
+                regularizationReason: 'Revoked Outdoor Duty',
+              },
+            }).catch(() => {});
+          }
+        } catch (e) {}
       }
     }
 

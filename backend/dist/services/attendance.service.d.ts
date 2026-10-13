@@ -106,6 +106,7 @@ export declare class AttendanceService {
         shift: string;
         avatar: string;
         isLeaveDay: boolean;
+        isOutdoorDuty: boolean;
         leaveType: string | undefined;
         leaveReason: string | undefined;
         leaveApprovalStatus: any;

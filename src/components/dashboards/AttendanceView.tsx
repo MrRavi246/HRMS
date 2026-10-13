@@ -354,6 +354,25 @@ export const AttendanceView: React.FC = () => {
         </span>
       );
     } else if (status === 'present') {
+      const isOutdoorDuty = Boolean(
+        (location || '').toLowerCase().includes('outdoor') ||
+        (leaveType || '').toLowerCase().includes('outdoor') ||
+        (regularizationReason || '').toLowerCase().includes('outdoor duty')
+      );
+
+      if (isOutdoorDuty) {
+        return (
+          <span
+            title={`Day ${day}: Gone for Outdoor Duty (Present) (${punchIn || '09:30 AM'} - ${punchOut || '06:00 PM'})`}
+            className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
+            onClick={() => setSelectedEmployeeDossier(emp)}
+          >
+            OD
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-indigo-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Outdoor Duty" />
+          </span>
+        );
+      }
+
       const isBio = source === 'biometric';
       const isMob = source === 'mobile';
       const sourceTag = isBio ? ' [Biometric Machine]' : isMob ? ' [Mobile GPS]' : '';
@@ -1796,20 +1815,33 @@ export const AttendanceView: React.FC = () => {
               </h4>
               <div className="max-h-60 overflow-y-auto border border-slate-200/80 dark:border-[var(--color-border)] rounded-xl divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {Object.values(selectedEmployeeDossier.dailyStatus || {}).map((item: any) => {
-                  const isLv = item.status === 'on_leave';
+                  const isOD =
+                    Boolean((item.location || '').toLowerCase().includes('outdoor') ||
+                    (item.leaveType || '').toLowerCase().includes('outdoor'));
+                  const isLv = item.status === 'on_leave' && !isOD;
                   const isSun = item.isWeeklyOff;
                   return (
                     <div
                       key={item.day}
                       className={`px-4 py-2.5 flex items-center justify-between text-xs ${
-                        isLv ? 'bg-blue-50/40 dark:bg-blue-950/20' : isSun ? 'bg-slate-50 dark:bg-[var(--surface-2)]/50' : 'hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]'
+                        isOD
+                          ? 'bg-indigo-50/40 dark:bg-indigo-950/20'
+                          : isLv
+                          ? 'bg-blue-50/40 dark:bg-blue-950/20'
+                          : isSun
+                          ? 'bg-slate-50 dark:bg-[var(--surface-2)]/50'
+                          : 'hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <span className="font-mono font-medium text-slate-500 dark:text-slate-400 w-16 tabular-nums">
                           Day {item.day} ({item.dayOfWeek})
                         </span>
-                        {isLv ? (
+                        {isOD ? (
+                          <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-100/70 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800">
+                            Gone for Outdoor Duty (Present)
+                          </span>
+                        ) : isLv ? (
                           <span className="text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800">
                             Leave: {item.leaveType || 'Approved'}
                           </span>

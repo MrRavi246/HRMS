@@ -21,6 +21,7 @@ import {
   Settings,
   HelpCircle,
   ScanFace,
+  BarChart3,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -195,6 +196,13 @@ export const SIDEBAR_GROUPS: MenuGroupConfig[] = [
         shortLabel: 'Asset Custody',
         icon: Laptop,
         roles: ['super_admin', 'hr_manager'],
+      },
+      {
+        id: 'reports',
+        label: 'Reports & Analytics',
+        shortLabel: 'Reports Hub',
+        icon: BarChart3,
+        roles: ['super_admin', 'hr_manager', 'department_manager'],
       },
     ],
   },

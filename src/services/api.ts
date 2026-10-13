@@ -615,6 +615,26 @@ export const bulkCtcService = {
   },
 };
 
+export const reportsService = {
+  async getCatalog(): Promise<ApiResponse<{ totalReports: number; categories: any[]; reports: any[] }>> {
+    const response = await api.get<ApiResponse<any>>('/reports/catalog');
+    return response.data;
+  },
+
+  async getReportData(reportKey: string, params: Record<string, any> = {}): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/reports/data/${reportKey}`, { params });
+    return response.data;
+  },
+
+  async exportReport(reportKey: string, params: Record<string, any> = {}, format: 'xlsx' | 'csv' = 'xlsx'): Promise<Blob> {
+    const response = await api.get(`/reports/export/${reportKey}`, {
+      params: { ...params, format },
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+};
+
 export const loanService = {
   async getLoans(params?: { employeeId?: string; status?: string }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/loans', { params });

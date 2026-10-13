@@ -125,7 +125,15 @@ export const DeptManagerDashboard: React.FC = () => {
       let statusKey: 'present' | 'remote' | 'late' | 'leave' | 'absent' = 'absent';
 
       if (bItem) {
-        if (bItem.status === 'on_leave') {
+        const isOD =
+          Boolean((bItem.location || '').toLowerCase().includes('outdoor') ||
+          (bItem.regularizationReason || '').toLowerCase().includes('outdoor duty'));
+
+        if (isOD) {
+          status = 'In Office';
+          checkIn = 'Gone for Outdoor Duty';
+          statusKey = 'present';
+        } else if (bItem.status === 'on_leave') {
           status = 'On Leave';
           checkIn = 'Approved Leave';
           statusKey = 'leave';

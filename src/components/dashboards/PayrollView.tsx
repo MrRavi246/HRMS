@@ -28,6 +28,7 @@ import {
   AlertCircle,
   ArrowUpRight,
   User,
+  Upload,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
