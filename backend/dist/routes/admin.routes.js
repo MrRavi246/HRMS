@@ -26,8 +26,9 @@ router.get('/branches/:id/employees', authorize(['super_admin', 'hr_manager']), 
 router.get('/designations', AdminController.getDesignations);
 router.post('/designations', authorize(['super_admin', 'hr_manager']), AdminController.createDesignation);
 router.get('/org-hierarchy', AdminController.getOrgHierarchy);
-// Super Admin Audit Logs
-router.get('/audit-logs', authorize(['super_admin']), AdminController.getAuditLogs);
+// Audit Logs & Enterprise Activity Trail (Super Admin & HR Manager)
+router.get('/audit-logs/stats', authorize(['super_admin', 'hr_manager']), AdminController.getAuditStats);
+router.get('/audit-logs', authorize(['super_admin', 'hr_manager']), AdminController.getAuditLogs);
 // System Settings & Configuration
 router.get('/settings', authorize(['super_admin', 'hr_manager']), AdminController.getSettings);
 router.post('/settings', authorize(['super_admin']), AdminController.updateSettings);

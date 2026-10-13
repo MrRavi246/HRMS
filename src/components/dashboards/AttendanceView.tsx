@@ -33,7 +33,9 @@ import {
   Info,
   Tag,
   ShieldCheck,
+  Edit3,
 } from 'lucide-react';
+import { ModifyAttendanceModal, ModifyAttendanceRecord } from '../modals/ModifyAttendanceModal';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
@@ -106,6 +108,10 @@ export const AttendanceView: React.FC = () => {
   // Inspection Modal States
   const [selectedEmployeeDossier, setSelectedEmployeeDossier] = useState<any | null>(null);
   const [auditLog, setAuditLog] = useState<any | null>(null);
+
+  // Administrative Attendance Modification State
+  const [modifyAttendanceRecord, setModifyAttendanceRecord] = useState<ModifyAttendanceRecord | null>(null);
+  const [isModifyModalOpen, setIsModifyModalOpen] = useState<boolean>(false);
 
   // Real-time socket listener
   const { isConnected: isSocketConnected } = useLiveSocket((punchData) => {
@@ -594,6 +600,22 @@ export const AttendanceView: React.FC = () => {
               >
                 <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Face-Kiosk Biometrics</span>
+              </Button>
+            )}
+
+            {/* Direct Attendance Modification for HR & Admin */}
+            {isHRorAdmin && (
+              <Button
+                onClick={() => {
+                  setModifyAttendanceRecord(null);
+                  setIsModifyModalOpen(true);
+                }}
+                variant="outline"
+                size="sm"
+                className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Modify Attendance</span>
               </Button>
             )}
           </div>
@@ -1336,12 +1358,38 @@ export const AttendanceView: React.FC = () => {
 
                         {/* Action / Audit */}
                         <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={() => setAuditLog(log)}
-                            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                          >
-                            Audit ↗
-                          </button>
+                          <div className="flex items-center justify-end gap-2">
+                            {isHRorAdmin && (
+                              <button
+                                onClick={() => {
+                                  setModifyAttendanceRecord({
+                                    id: log.id,
+                                    attendanceId: log.id,
+                                    employeeId: log.employeeId || log.employee?.id,
+                                    employeeName: log.employeeName || log.employee?.user?.name,
+                                    employeeCode: log.employeeCode || log.employee?.employeeCode,
+                                    date: log.date,
+                                    status: log.status,
+                                    punchIn: log.punchIn,
+                                    punchOut: log.punchOut,
+                                    workingHours: log.workingHours,
+                                    remarks: log.regularizationReason || '',
+                                    location: log.location,
+                                  });
+                                  setIsModifyModalOpen(true);
+                                }}
+                                className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                              >
+                                Modify
+                              </button>
+                            )}
+                            <button
+                              onClick={() => setAuditLog(log)}
+                              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                            >
+                              Audit ↗
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -2150,6 +2198,33 @@ export const AttendanceView: React.FC = () => {
               >
                 Close Record
               </button>
+              {isHRorAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModifyAttendanceRecord({
+                      id: auditLog.id,
+                      attendanceId: auditLog.id,
+                      employeeId: auditLog.employeeId || auditLog.employee?.id,
+                      employeeName: auditLog.employeeName || auditLog.employee?.user?.name,
+                      employeeCode: auditLog.employeeCode || auditLog.employee?.employeeCode,
+                      date: auditLog.date,
+                      status: auditLog.status,
+                      punchIn: auditLog.punchIn,
+                      punchOut: auditLog.punchOut,
+                      workingHours: auditLog.workingHours,
+                      remarks: auditLog.regularizationReason || '',
+                      location: auditLog.location,
+                    });
+                    setIsModifyModalOpen(true);
+                    setAuditLog(null);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5 text-white" />
+                  <span>Modify Attendance</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -2165,6 +2240,14 @@ export const AttendanceView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Administrative Attendance Modification Modal */}
+      <ModifyAttendanceModal
+        isOpen={isModifyModalOpen}
+        onClose={() => setIsModifyModalOpen(false)}
+        record={modifyAttendanceRecord}
+        onSuccess={fetchAttendanceData}
+      />
     </div>
   );
 };

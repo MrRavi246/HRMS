@@ -270,6 +270,80 @@ export declare class AttendanceService {
         regularizationReason: string | null;
     }>;
     /**
+     * Modify attendance record by HR or Admin with mandatory remarks and audit trail
+     */
+    static modifyAttendance(companyId: string, actorUserId: string, payload: {
+        attendanceId?: string;
+        employeeId?: string;
+        date: string;
+        status: string;
+        punchIn?: string | null;
+        punchOut?: string | null;
+        workingHours?: string | null;
+        remarks: string;
+        location?: string;
+    }): Promise<{
+        employee: {
+            user: {
+                id: string;
+                name: string;
+                email: string;
+                avatar: string | null;
+            };
+        } & {
+            shift: string;
+            status: string;
+            id: string;
+            companyId: string;
+            phone: string | null;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string;
+            employeeCode: string;
+            departmentId: string | null;
+            department: string;
+            designationId: string | null;
+            designation: string;
+            branchId: string | null;
+            branch: string;
+            workingSite: string;
+            workingSiteId: string | null;
+            reportingManagerId: string | null;
+            reportingManagerName: string | null;
+            joiningDate: Date;
+            shiftId: string | null;
+            allowMobilePunch: boolean;
+            panNumber: string | null;
+            aadharNumber: string | null;
+            uanNumber: string | null;
+            esicNumber: string | null;
+            drivingLicense: string | null;
+            passportNumber: string | null;
+            voterId: string | null;
+            kycStatus: string;
+            kycVerifiedAt: Date | null;
+            kycVerifiedBy: string | null;
+        };
+    } & {
+        status: string;
+        date: Date;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        employeeId: string;
+        punchIn: string | null;
+        lunchOut: string | null;
+        lunchIn: string | null;
+        lunchMinutes: number | null;
+        punchOut: string | null;
+        workingHours: string | null;
+        location: string;
+        geofenceValid: boolean;
+        regularizationStatus: string;
+        regularizationReason: string | null;
+    }>;
+    /**
      * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)
      */
     static getTodayStatus(companyId: string, employeeId: string): Promise<{

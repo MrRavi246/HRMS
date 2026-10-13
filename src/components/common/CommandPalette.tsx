@@ -19,6 +19,7 @@ import {
   X,
   CornerDownLeft,
   ScanFace,
+  ScrollText,
 } from 'lucide-react';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 
@@ -93,6 +94,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     { id: 'settings', title: 'Enterprise System Settings', subtitle: 'Security policies, geofence & database backup', icon: Settings, category: 'Navigation', action: () => { setActiveTab('settings'); onClose(); } },
     { id: 'ai_insights', title: 'AI Workforce Copilot', subtitle: 'Predictive attrition & talent insights', icon: Sparkles, category: 'Navigation', action: () => { setActiveTab('ai_insights'); onClose(); } },
     { id: 'face_auth', title: 'Face-Kiosk Biometrics & Enrollment', subtitle: 'Enrolled vs unenrolled staff with captured photos', icon: ScanFace, category: 'Navigation', action: () => { setActiveTab('face_auth'); onClose(); } },
+    { id: 'audit_logs', title: 'Enterprise Audit & Activity Logs', subtitle: 'Inspect system events, attendance modifications & approvals', icon: ScrollText, category: 'Navigation', action: () => { setActiveTab('audit_logs'); onClose(); } },
   ];
 
   // Quick Action items

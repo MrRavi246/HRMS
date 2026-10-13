@@ -136,6 +136,10 @@ const ALIASES: Record<string, string[]> = {
     'emp type',
   ],
   ctc: [
+    'ctc (per month)*',
+    'ctc (per month)',
+    'per month ctc',
+    'ctc per month',
     'ctc (monthly)*',
     'ctc (monthly)',
     'ctc',
@@ -146,6 +150,9 @@ const ALIASES: Record<string, string[]> = {
     'monthly gross',
     'gross salary',
     'monthly salary',
+    'ctc pm',
+    'ctc / month',
+    'ctc / mo',
   ],
   basic: [
     'basic*',
@@ -161,14 +168,18 @@ const ALIASES: Record<string, string[]> = {
     'house rent allowance',
   ],
   otherAllowance: [
+    'special allowance',
+    'special allowance*',
+    'special_allowance',
+    'spl allowance',
+    'spl_allowance',
+    'special',
+    'spl',
     'other allowance',
     'other allowances',
     'other_allowance',
     'allowance',
     'allowances',
-    'special allowance',
-    'special_allowance',
-    'spl allowance',
     'other',
   ],
   pfEmployee: [
@@ -928,10 +939,10 @@ export class BulkCtcUploadService {
       'Department',
       'Designation',
       'Employee Type (Staff/Worker)',
-      'CTC (Monthly)*',
+      'CTC (Per Month)*',
       'Basic*',
       'HRA',
-      'Other Allowance',
+      'Special Allowance',
       'PF Employee',
       'PF Employer',
       'Professional Tax',
@@ -945,9 +956,9 @@ export class BulkCtcUploadService {
       for (const emp of sampleEmployees) {
         const sal = emp.salaryStructure;
         const monthlyCtc = sal ? (sal.ctc > 500000 && sal.grossSalary > 0 ? sal.grossSalary : sal.ctc || sal.grossSalary || 45000) : 45000;
-        const basic = sal ? sal.basicSalary || Math.round(monthlyCtc * 0.6) : 27000;
-        const hra = sal ? sal.hra || Math.round(monthlyCtc * 0.25) : 11250;
-        const other = sal ? sal.specialAllowance || Math.max(0, monthlyCtc - basic - hra) : 6750;
+        const basic = sal ? sal.basicSalary || Math.round(monthlyCtc * 0.5) : 22500;
+        const hra = sal ? sal.hra || Math.round(monthlyCtc * 0.3) : 13500;
+        const special = sal ? sal.specialAllowance || Math.max(0, monthlyCtc - basic - hra) : 9000;
 
         dataRows.push([
           emp.employeeCode,
@@ -959,7 +970,7 @@ export class BulkCtcUploadService {
           monthlyCtc,
           basic,
           hra,
-          other,
+          special,
           sal?.pfValue || 1800,
           sal?.employerPfValue || 1950,
           sal?.ptAmount || 200,
@@ -977,9 +988,9 @@ export class BulkCtcUploadService {
         'MANAGER',
         'Staff',
         45000,
-        27000,
-        11250,
-        6750,
+        22500,
+        13500,
+        9000,
         1800,
         1950,
         200,
@@ -996,10 +1007,10 @@ export class BulkCtcUploadService {
       ['Department', 'Optional', 'Department designation.'],
       ['Designation', 'Optional', 'Employee designation.'],
       ['Employee Type (Staff/Worker)', 'Optional', 'Must be Staff or Worker. Defaults to Staff unless on Worker sheet.'],
-      ['CTC (Monthly)*', 'Yes (Mandatory)', 'Total monthly Cost to Company in INR. Must be a positive numeric value.'],
-      ['Basic*', 'Yes (Mandatory)', 'Basic monthly salary component. Typically ~50% to 60% of CTC.'],
-      ['HRA', 'Optional', 'House Rent Allowance component.'],
-      ['Other Allowance', 'Optional', 'Special allowance or conveyance. Note: Basic + HRA + Other should equal CTC.'],
+      ['CTC (Per Month)*', 'Yes (Mandatory)', 'Total monthly Cost to Company (Per Month CTC) in INR. Must be a positive numeric value.'],
+      ['Basic*', 'Yes (Mandatory)', 'Basic monthly salary component. Typically ~50% of monthly CTC.'],
+      ['HRA', 'Optional', 'House Rent Allowance component. Typically ~30% of monthly CTC.'],
+      ['Special Allowance', 'Optional', 'Special allowance component. Note: Basic + HRA + Special Allowance should equal CTC (Per Month).'],
       ['PF Employee', 'Optional', 'Employee provident fund monthly deduction (e.g. 1800 or 12% basic).'],
       ['PF Employer', 'Optional', 'Employer provident fund contribution.'],
       ['Professional Tax', 'Optional', 'State PT deduction (standard ₹200).'],

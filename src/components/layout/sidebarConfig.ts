@@ -22,6 +22,7 @@ import {
   HelpCircle,
   ScanFace,
   BarChart3,
+  ScrollText,
 } from 'lucide-react';
 import { Role } from '../../types/hrms';
 
@@ -231,6 +232,13 @@ export const SIDEBAR_GROUPS: MenuGroupConfig[] = [
         shortLabel: 'Master Dossiers',
         icon: ClipboardCheck,
         roles: ['super_admin', 'hr_manager', 'department_manager'],
+      },
+      {
+        id: 'audit_logs',
+        label: 'System & HRMS Audit Logs',
+        shortLabel: 'Activity Logs',
+        icon: ScrollText,
+        roles: ['super_admin', 'hr_manager'],
       },
     ],
   },

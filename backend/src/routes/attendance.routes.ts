@@ -19,6 +19,11 @@ router.get('/today', AttendanceController.getToday);
 router.get('/my-stats', AttendanceController.getMyStats);
 router.get('/stats', authorize(['super_admin', 'hr_manager', 'department_manager']), AttendanceController.getStats);
 
+// Super Admin & HR Attendance Direct Modification (Remarks Mandatory)
+router.post('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);
+router.put('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);
+router.patch('/modify', authorize(['super_admin', 'hr_manager']), AttendanceController.modifyAttendance);
+
 // Super Admin & HR Biometric Device Log Synchronization
 router.post('/biometric-sync', authorize(['super_admin', 'hr_manager']), AttendanceController.biometricSync);
 router.post('/auto-close-day', authorize(['super_admin', 'hr_manager']), AttendanceController.autoCloseDay);

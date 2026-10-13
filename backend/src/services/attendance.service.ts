@@ -1047,6 +1047,157 @@ export class AttendanceService {
   }
 
   /**
+   * Modify attendance record by HR or Admin with mandatory remarks and audit trail
+   */
+  static async modifyAttendance(
+    companyId: string,
+    actorUserId: string,
+    payload: {
+      attendanceId?: string;
+      employeeId?: string;
+      date: string;
+      status: string;
+      punchIn?: string | null;
+      punchOut?: string | null;
+      workingHours?: string | null;
+      remarks: string;
+      location?: string;
+    }
+  ) {
+    if (!payload.remarks || typeof payload.remarks !== 'string' || !payload.remarks.trim()) {
+      throw new Error('Remarks are mandatory for attendance modification');
+    }
+
+    let employeeId = payload.employeeId;
+    if (!employeeId && payload.attendanceId) {
+      const att = await prisma.attendance.findUnique({
+        where: { id: payload.attendanceId },
+        select: { employeeId: true },
+      });
+      if (att) employeeId = att.employeeId;
+    }
+
+    if (!employeeId) {
+      throw new Error('Employee ID is required to modify attendance');
+    }
+
+    const employee = await prisma.employee.findFirst({
+      where: {
+        id: employeeId,
+        companyId,
+      },
+      include: {
+        user: { select: { id: true, name: true, email: true, avatar: true } },
+      },
+    });
+
+    if (!employee) {
+      throw new Error('Employee not found in the organization');
+    }
+
+    const targetDate = new Date(payload.date);
+    const normalizedTarget = isNaN(targetDate.getTime()) ? this.getISTDate() : this.getISTDate(targetDate);
+
+    // Capture previous attendance status for audit trail diff
+    const existing = await prisma.attendance.findUnique({
+      where: {
+        employeeId_date: {
+          employeeId,
+          date: normalizedTarget,
+        },
+      },
+    });
+
+    // Compute working duration
+    let durationStr = payload.workingHours;
+    if (!durationStr && payload.punchIn && payload.punchOut) {
+      const calc = this.calculateWorkingDuration(payload.punchIn, payload.punchOut);
+      durationStr = calc.durationStr;
+    } else if (!durationStr) {
+      if (payload.status === 'absent' || payload.status === 'holiday' || payload.status === 'weekly_off') {
+        durationStr = '0 hrs';
+      } else if (payload.status === 'half_day') {
+        durationStr = '4.5 hrs';
+      } else if (payload.status === 'present' || payload.status === 'late') {
+        durationStr = '9 hrs';
+      }
+    }
+
+    const updated = await prisma.attendance.upsert({
+      where: {
+        employeeId_date: {
+          employeeId,
+          date: normalizedTarget,
+        },
+      },
+      update: {
+        status: payload.status,
+        punchIn: payload.punchIn !== undefined ? (payload.punchIn || null) : undefined,
+        punchOut: payload.punchOut !== undefined ? (payload.punchOut || null) : undefined,
+        workingHours: durationStr || undefined,
+        regularizationStatus: 'approved',
+        regularizationReason: payload.remarks.trim(),
+        location: payload.location || 'Manual Override (HR/Admin)',
+      },
+      create: {
+        companyId,
+        employeeId,
+        date: normalizedTarget,
+        status: payload.status,
+        punchIn: payload.punchIn || null,
+        punchOut: payload.punchOut || null,
+        workingHours: durationStr || '9 hrs',
+        regularizationStatus: 'approved',
+        regularizationReason: payload.remarks.trim(),
+        location: payload.location || 'Manual Override (HR/Admin)',
+      },
+      include: {
+        employee: {
+          include: {
+            user: { select: { id: true, name: true, email: true, avatar: true } },
+          },
+        },
+      },
+    });
+
+    // Retrieve actor user details
+    const actorUser = await prisma.user.findUnique({
+      where: { id: actorUserId },
+      include: { role: true },
+    });
+
+    // Enterprise Audit Log Recording
+    await prisma.auditLog.create({
+      data: {
+        companyId,
+        userId: actorUserId,
+        event: 'ATTENDANCE_MODIFIED',
+        payload: {
+          attendanceId: updated.id,
+          employeeId: employee.id,
+          employeeCode: employee.employeeCode,
+          employeeName: employee.user?.name || employee.employeeCode,
+          date: typeof payload.date === 'string' ? payload.date.split('T')[0] : payload.date,
+          previousStatus: existing ? existing.status : 'unrecorded',
+          newStatus: payload.status,
+          previousPunchIn: existing?.punchIn || null,
+          newPunchIn: payload.punchIn || null,
+          previousPunchOut: existing?.punchOut || null,
+          newPunchOut: payload.punchOut || null,
+          previousWorkingHours: existing?.workingHours || null,
+          newWorkingHours: durationStr || updated.workingHours,
+          remarks: payload.remarks.trim(),
+          modifiedBy: actorUser?.name || 'Administrator',
+          modifiedByRole: actorUser?.role?.displayName || actorUser?.role?.name || 'hr_manager',
+          timestamp: new Date().toISOString(),
+        },
+      },
+    });
+
+    return updated;
+  }
+
+  /**
    * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)
    */
   static async getTodayStatus(companyId: string, employeeId: string) {

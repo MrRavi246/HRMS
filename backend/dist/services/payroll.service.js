@@ -104,18 +104,55 @@ export class PayrollService {
         const existing = await prisma.salaryStructure.findUnique({
             where: { employeeId },
         });
+        const allowedFields = [
+            'ctc',
+            'grossSalary',
+            'basicSalary',
+            'hra',
+            'conveyance',
+            'specialAllowance',
+            'pfApplicable',
+            'pfType',
+            'pfValue',
+            'employerPfApplicable',
+            'employerPfType',
+            'employerPfValue',
+            'esicApplicable',
+            'ptApplicable',
+            'ptAmount',
+            'tdsMonthly',
+            'gratuityApplicable',
+            'gratuityType',
+            'gratuityValue',
+            'diwaliBonusApplicable',
+            'diwaliBonusType',
+            'diwaliBonusValue',
+            'diwaliBonusMonthlyDeduction',
+            'bankName',
+            'accountNumber',
+            'ifscCode',
+        ];
+        const cleanData = {};
+        for (const key of allowedFields) {
+            if (data[key] !== undefined) {
+                cleanData[key] = data[key];
+            }
+        }
+        if (cleanData.ctc === undefined && data.monthlyCtc !== undefined) {
+            cleanData.ctc = Number(data.monthlyCtc) * 12;
+        }
         if (!existing) {
             return await prisma.salaryStructure.create({
                 data: {
                     companyId,
                     employeeId,
-                    ...data,
+                    ...cleanData,
                 },
             });
         }
         return await prisma.salaryStructure.update({
             where: { employeeId },
-            data,
+            data: cleanData,
         });
     }
     /**

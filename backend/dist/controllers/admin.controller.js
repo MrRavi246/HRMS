@@ -132,11 +132,31 @@ export class AdminController {
     static async getAuditLogs(req, res) {
         try {
             const companyId = req.user.companyId;
-            const logs = await AdminService.getAuditLogs(companyId);
+            const { module, event, search, startDate, endDate, page, limit, paginated } = req.query;
+            const logs = await AdminService.getAuditLogs(companyId, {
+                module: module,
+                event: event,
+                search: search,
+                startDate: startDate,
+                endDate: endDate,
+                page: page ? Number(page) : undefined,
+                limit: limit ? Number(limit) : undefined,
+                paginated: paginated === 'true',
+            });
             return sendSuccess(res, logs, 'Audit logs retrieved successfully');
         }
         catch (error) {
             return sendError(res, 'Failed to fetch enterprise audit logs', 500, error.message);
+        }
+    }
+    static async getAuditStats(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const stats = await AdminService.getAuditStats(companyId);
+            return sendSuccess(res, stats, 'Audit statistics retrieved successfully');
+        }
+        catch (error) {
+            return sendError(res, 'Failed to fetch audit stats', 500, error.message);
         }
     }
     static async getBranches(req, res) {

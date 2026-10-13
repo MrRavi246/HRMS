@@ -225,13 +225,16 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
             <div>
               <h2 id="bulk-ctc-modal-title" className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Bulk CTC Upload</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold uppercase tracking-wider">
+                  Per Month CTC
+                </span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 font-medium">
                   {step === 1 ? 'Step 1: Upload & Config' : 'Step 2: Scan & Reconcile'}
                 </span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {step === 1
-                  ? 'Configure the revision timeline, upload Excel/CSV sheet, and scan for reconciliation.'
+                  ? 'Upload Excel/CSV with Per Month CTC, Basic, HRA & Special Allowance for workforce salary structures.'
                   : `Parsed ${summary.rowsInFile} rows against ${summary.matchedCount + summary.missingFromCount} workforce profiles.`}
               </p>
             </div>
@@ -623,10 +626,10 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                           <th className="py-2.5 px-3">Code</th>
                           <th className="py-2.5 px-3">Employee Name</th>
                           <th className="py-2.5 px-3">Dept / Desig</th>
-                          <th className="py-2.5 px-3">Old CTC</th>
-                          <th className="py-2.5 px-3">New CTC</th>
+                          <th className="py-2.5 px-3">Old CTC (Per Month)</th>
+                          <th className="py-2.5 px-3">New CTC (Per Month)</th>
                           <th className="py-2.5 px-3">Difference</th>
-                          <th className="py-2.5 px-3">Breakdown (Basic / HRA / Other)</th>
+                          <th className="py-2.5 px-3">Breakdown (Basic / HRA / Spl Allowance)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -755,7 +758,7 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                           <th className="py-2.5 px-3">Code in File</th>
                           <th className="py-2.5 px-3">Name in File</th>
                           <th className="py-2.5 px-3">Department</th>
-                          <th className="py-2.5 px-3">CTC</th>
+                          <th className="py-2.5 px-3">CTC (Per Month)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

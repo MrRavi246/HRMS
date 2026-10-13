@@ -1255,10 +1255,10 @@ export const PayrollView: React.FC = () => {
                 <button
                   onClick={() => setShowBulkCtcModal(true)}
                   className="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
-                  title="Upload new CTC and salary structures in bulk"
+                  title="Upload per-month CTC and salary structures in bulk"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Bulk CTC Upload</span>
+                  <span>Bulk CTC Upload (Monthly CTC)</span>
                 </button>
               </div>
             </div>

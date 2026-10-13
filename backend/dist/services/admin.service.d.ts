@@ -1,3 +1,4 @@
+import { AuditLogOptions } from './audit.service.js';
 export declare class AdminService {
     static getUsers(companyId: string): Promise<{
         id: string;
@@ -240,15 +241,43 @@ export declare class AdminService {
             teamSize: number;
         }[];
     }>;
-    static getAuditLogs(companyId: string): Promise<{
+    static getAuditLogs(companyId: string, options?: AuditLogOptions): Promise<{
         id: string;
         event: string;
         user_name: string;
         user_email: string;
+        user_avatar: string | null;
+        user_role: string;
         ip_address: string;
+        user_agent: string | null;
         payload: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         created_at: string;
-    }[]>;
+    }[] | {
+        logs: {
+            id: string;
+            event: string;
+            user_name: string;
+            user_email: string;
+            user_avatar: string | null;
+            user_role: string;
+            ip_address: string;
+            user_agent: string | null;
+            payload: import("../../prisma/generated/client/runtime/library.js").JsonValue;
+            created_at: string;
+        }[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    }>;
+    static getAuditStats(companyId: string): Promise<{
+        totalLogs: number;
+        todayLogs: number;
+        attendanceModifications: number;
+        leaveActions: number;
+        payrollActions: number;
+        securityEvents: number;
+    }>;
     static getBranches(companyId: string): Promise<{
         id: string;
         code: string;

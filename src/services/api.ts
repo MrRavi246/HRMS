@@ -357,8 +357,22 @@ export const adminService = {
     return response.data;
   },
 
-  async getAuditLogs(): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/admin/audit-logs');
+  async getAuditLogs(params?: {
+    module?: string;
+    event?: string;
+    search?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    limit?: number;
+    paginated?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/audit-logs', { params });
+    return response.data;
+  },
+
+  async getAuditStats(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/audit-logs/stats');
     return response.data;
   },
 
@@ -483,6 +497,21 @@ export const attendanceService = {
 
   async updateRegularization(id: string, status: 'approved' | 'rejected'): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>(`/attendance/regularize/${id}`, { status });
+    return response.data;
+  },
+
+  async modifyAttendance(payload: {
+    attendanceId?: string;
+    employeeId?: string;
+    date: string;
+    status: string;
+    punchIn?: string | null;
+    punchOut?: string | null;
+    workingHours?: string | null;
+    remarks: string;
+    location?: string;
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/attendance/modify', payload);
     return response.data;
   },
 
@@ -1695,6 +1724,11 @@ export const attendancePermissionService = {
   async delete(id: string): Promise<void> {
     await api.delete(`/attendance-permissions/${id}`);
   },
+};
+
+export const auditService = {
+  getAuditLogs: adminService.getAuditLogs,
+  getAuditStats: adminService.getAuditStats,
 };
 
 export default api;

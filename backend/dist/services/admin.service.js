@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
+import { AuditService } from './audit.service.js';
 export class AdminService {
     static async getUsers(companyId) {
         const users = await prisma.user.findMany({
@@ -489,22 +490,11 @@ export class AdminService {
             ],
         };
     }
-    static async getAuditLogs(companyId) {
-        const logs = await prisma.auditLog.findMany({
-            where: { companyId },
-            include: { user: true },
-            orderBy: { createdAt: 'desc' },
-            take: 50,
-        });
-        return logs.map((l) => ({
-            id: l.id,
-            event: l.event,
-            user_name: l.user ? l.user.name : 'System',
-            user_email: l.user ? l.user.email : 'system@cmkhrms.com',
-            ip_address: l.ipAddress || '127.0.0.1',
-            payload: l.payload,
-            created_at: l.createdAt.toISOString(),
-        }));
+    static async getAuditLogs(companyId, options) {
+        return await AuditService.getAuditLogs(companyId, options);
+    }
+    static async getAuditStats(companyId) {
+        return await AuditService.getAuditStats(companyId);
     }
     static async getBranches(companyId) {
         let branches = await prisma.branch.findMany({

@@ -30,6 +30,7 @@ const UpcomingEventsView = lazy(() => import('../components/dashboards/UpcomingE
 const AttendanceSyncView = lazy(() => import('../components/dashboards/AttendanceSyncView').then((m) => ({ default: m.AttendanceSyncView })));
 const FaceAuthView = lazy(() => import('../components/dashboards/FaceAuthView').then((m) => ({ default: m.FaceAuthView })));
 const ReportsView = lazy(() => import('../components/dashboards/ReportsView').then((m) => ({ default: m.ReportsView })));
+const AuditLogsView = lazy(() => import('../components/dashboards/AuditLogsView').then((m) => ({ default: m.AuditLogsView })));
 
 const ViewLoader: React.FC = () => (
   <div className="flex items-center justify-center min-h-[400px]">
@@ -68,6 +69,7 @@ export const TAB_ROUTES: Record<string, string> = {
   integrations: '/integrations',
   face_auth: '/face-auth',
   reports: '/reports',
+  audit_logs: '/logs',
 };
 
 // Path to Tab mapping
@@ -100,6 +102,8 @@ export const PATH_TO_TAB: Record<string, string> = {
   '/face-auth': 'face_auth',
   '/face-kiosk': 'face_auth',
   '/reports': 'reports',
+  '/logs': 'audit_logs',
+  '/audit-logs': 'audit_logs',
 };
 
 export const AppRouter: React.FC = () => {
@@ -151,6 +155,8 @@ export const AppRouter: React.FC = () => {
         <Route path="/face-auth" element={<FaceAuthView />} />
         <Route path="/face-kiosk" element={<FaceAuthView />} />
         <Route path="/reports" element={<ReportsView />} />
+        <Route path="/logs" element={<AuditLogsView />} />
+        <Route path="/audit-logs" element={<AuditLogsView />} />
         {/* Catch-all fallback */}
         <Route path="*" element={renderDashboard()} />
       </Routes>

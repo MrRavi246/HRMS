@@ -176,6 +176,40 @@ export class AttendanceController {
             return sendError(res, 'Failed to update regularization status', 500, error.message);
         }
     }
+    static async modifyAttendance(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const actorUserId = req.user.id;
+            const { attendanceId, employeeId, date, status, punchIn, punchOut, workingHours, remarks, location } = req.body;
+            if (!remarks || typeof remarks !== 'string' || !remarks.trim()) {
+                return sendError(res, 'Remarks field is mandatory for attendance modification', 400);
+            }
+            if (!date) {
+                return sendError(res, 'Date is required to modify attendance', 400);
+            }
+            if (!status) {
+                return sendError(res, 'Attendance status is required', 400);
+            }
+            if (!employeeId && !attendanceId) {
+                return sendError(res, 'Employee ID or Attendance ID is required', 400);
+            }
+            const updated = await AttendanceService.modifyAttendance(companyId, actorUserId, {
+                attendanceId,
+                employeeId,
+                date,
+                status,
+                punchIn,
+                punchOut,
+                workingHours,
+                remarks: remarks.trim(),
+                location,
+            });
+            return sendSuccess(res, updated, 'Attendance record modified and audit trail updated successfully');
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to modify attendance record', 400, error.message);
+        }
+    }
     static async getToday(req, res) {
         try {
             const companyId = req.user.companyId;

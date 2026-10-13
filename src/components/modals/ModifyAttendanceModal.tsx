@@ -1,0 +1,1151 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { MasterModal } from '../common/MasterModal';
+import { useHRMS } from '../../context/HRMSContext';
+import { attendanceService } from '../../services/api';
+import {
+  Clock,
+  AlertCircle,
+  CheckCircle2,
+  Calendar,
+  User,
+  FileText,
+  ShieldCheck,
+  Building,
+  Timer,
+  Search,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  X,
+} from 'lucide-react';
+
+export interface ModifyAttendanceRecord {
+  id?: string;
+  attendanceId?: string;
+  employeeId?: string;
+  employeeCode?: string;
+  employeeName?: string;
+  date?: string;
+  status?: string;
+  punchIn?: string | null;
+  punchOut?: string | null;
+  workingHours?: string | null;
+  remarks?: string;
+  location?: string;
+}
+
+interface ModifyAttendanceModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  record?: ModifyAttendanceRecord | null;
+  onSuccess?: () => void;
+}
+
+const CALENDAR_MONTH_NAMES = [
+  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+  'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+];
+
+// 7-day columns matching Image 1: S M T W T F S (Sunday to Saturday)
+const WEEKDAY_HEADERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
+  isOpen,
+  onClose,
+  record,
+  onSuccess,
+}) => {
+  const { employees = [], attendanceRecords = [], showToast } = useHRMS();
+
+  // Form State
+  const [selectedEmpId, setSelectedEmpId] = useState<string>('');
+  const [activeAttendanceId, setActiveAttendanceId] = useState<string | undefined>(undefined);
+  const [date, setDate] = useState<string>(
+    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+  );
+  const [status, setStatus] = useState<string>('present');
+  const [punchIn, setPunchIn] = useState<string>('09:30 AM');
+  const [punchOut, setPunchOut] = useState<string>('06:30 PM');
+  const [workingHours, setWorkingHours] = useState<string>('9.0 hrs');
+  const [remarks, setRemarks] = useState<string>('');
+  const [location, setLocation] = useState<string>('Manual Override (HR/Admin)');
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+
+  // Hovered day for interactive tooltip (matching Image 2)
+  const [hoveredDay, setHoveredDay] = useState<number | null>(null);
+
+  // Month & Year State (Layout matching Image 1)
+  const [calMonth, setCalMonth] = useState<number>(() => {
+    if (record?.date) return new Date(record.date).getMonth();
+    return new Date().getMonth();
+  });
+  const [calYear, setCalYear] = useState<number>(() => {
+    if (record?.date) return new Date(record.date).getFullYear();
+    return new Date().getFullYear();
+  });
+
+  const [monthlyLogs, setMonthlyLogs] = useState<any[]>([]);
+  const [loadingCalendar, setLoadingCalendar] = useState<boolean>(false);
+
+  // Searchable employee selection state
+  const [employeeSearchQuery, setEmployeeSearchQuery] = useState<string>('');
+  const [isEmployeeDropdownOpen, setIsEmployeeDropdownOpen] = useState<boolean>(false);
+  const employeeSelectorRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        employeeSelectorRef.current &&
+        !employeeSelectorRef.current.contains(event.target as Node)
+      ) {
+        setIsEmployeeDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  // Filtered employees list based on search query
+  const filteredEmployees = useMemo(() => {
+    if (!employees || employees.length === 0) return [];
+    if (!employeeSearchQuery.trim()) return employees;
+    const q = employeeSearchQuery.toLowerCase().trim();
+    return employees.filter((emp: any) => {
+      const name = (emp.name || '').toLowerCase();
+      const code = (emp.employee_code || '').toLowerCase();
+      const dept = (emp.department || '').toLowerCase();
+      const desig = (emp.designation || '').toLowerCase();
+      return name.includes(q) || code.includes(q) || dept.includes(q) || desig.includes(q);
+    });
+  }, [employees, employeeSearchQuery]);
+
+  // Sync initial state when modal opens or record changes
+  useEffect(() => {
+    if (isOpen) {
+      setError(null);
+      setEmployeeSearchQuery('');
+      setIsEmployeeDropdownOpen(false);
+
+      if (record) {
+        const empId = record.employeeId || '';
+        setSelectedEmpId(empId);
+        setActiveAttendanceId(record.id || record.attendanceId);
+        if (record.date) {
+          const cleanDate = record.date.split('T')[0];
+          setDate(cleanDate);
+          const dObj = new Date(cleanDate + 'T00:00:00');
+          if (!isNaN(dObj.getTime())) {
+            setCalMonth(dObj.getMonth());
+            setCalYear(dObj.getFullYear());
+          }
+        }
+        setStatus(record.status || 'present');
+        setPunchIn(record.punchIn || (record.status === 'absent' ? '' : '09:30 AM'));
+        setPunchOut(record.punchOut || (record.status === 'absent' ? '' : '06:30 PM'));
+        setWorkingHours(record.workingHours || (record.status === 'absent' ? '0 hrs' : '9.0 hrs'));
+        setRemarks(record.remarks || '');
+        setLocation(record.location || 'Manual Override (HR/Admin)');
+      } else {
+        // Defaults for fresh manual entry
+        if (employees && employees.length > 0 && !selectedEmpId) {
+          setSelectedEmpId(employees[0].id);
+        }
+        setActiveAttendanceId(undefined);
+        const now = new Date();
+        const nowIST = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        setDate(nowIST);
+        setCalMonth(now.getMonth());
+        setCalYear(now.getFullYear());
+        setStatus('present');
+        setPunchIn('09:30 AM');
+        setPunchOut('06:30 PM');
+        setWorkingHours('9.0 hrs');
+        setRemarks('');
+        setLocation('Manual Override (HR/Admin)');
+      }
+    }
+  }, [isOpen, record, employees]);
+
+  // Fetch employee's monthly attendance logs to populate calendar marks
+  useEffect(() => {
+    if (!isOpen || !selectedEmpId) return;
+
+    let isCancelled = false;
+    setLoadingCalendar(true);
+
+    attendanceService
+      .getAttendance({
+        employeeId: selectedEmpId,
+        month: calMonth + 1,
+        year: calYear,
+      })
+      .then((res) => {
+        if (!isCancelled && res.success && res.data) {
+          setMonthlyLogs(Array.isArray(res.data) ? res.data : []);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load employee attendance for calendar:', err);
+      })
+      .finally(() => {
+        if (!isCancelled) setLoadingCalendar(false);
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [isOpen, selectedEmpId, calMonth, calYear]);
+
+  // Selected employee metadata
+  const currentEmp = useMemo(() => {
+    return (employees || []).find(
+      (e: any) =>
+        e.id === selectedEmpId ||
+        e.employee_code === selectedEmpId
+    );
+  }, [employees, selectedEmpId]);
+
+  // Map each day number (1..31) to its corresponding attendance log
+  const dayStatusMap = useMemo(() => {
+    const map: Record<number, any> = {};
+
+    // 1. Initial fallback from context attendance records
+    const matchingContextRecords = (attendanceRecords || []).filter((rec: any) => {
+      const matchesEmp =
+        rec.employeeId === selectedEmpId ||
+        rec.employeeCode === selectedEmpId ||
+        (currentEmp && rec.employeeCode === currentEmp.employee_code);
+      return matchesEmp;
+    });
+
+    for (const rec of matchingContextRecords) {
+      if (!rec.date) continue;
+      const dOnly = rec.date.split('T')[0].split(' ')[0];
+      const parts = dOnly.split('-');
+      if (parts.length === 3) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (y === calYear && m === calMonth) {
+          map[d] = rec;
+        }
+      }
+    }
+
+    // 2. Overlay fresh backend API logs
+    for (const log of monthlyLogs) {
+      if (!log.date) continue;
+      const dOnly = (typeof log.date === 'string' ? log.date.split('T')[0] : '').split(' ')[0];
+      if (dOnly) {
+        const parts = dOnly.split('-');
+        if (parts.length === 3) {
+          const y = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10) - 1;
+          const d = parseInt(parts[2], 10);
+          if (y === calYear && m === calMonth) {
+            map[d] = { ...map[d], ...log };
+          }
+        }
+      }
+    }
+
+    return map;
+  }, [monthlyLogs, attendanceRecords, selectedEmpId, currentEmp, calYear, calMonth]);
+
+  const daysInMonth = useMemo(() => {
+    return new Date(calYear, calMonth + 1, 0).getDate();
+  }, [calYear, calMonth]);
+
+  // Day offset matching Image 1: Sunday = 0, Monday = 1 ... Saturday = 6
+  const firstDayOffset = useMemo(() => {
+    return new Date(calYear, calMonth, 1).getDay();
+  }, [calYear, calMonth]);
+
+  const selectedDayNum = useMemo(() => {
+    if (!date) return null;
+    const parts = date.split('T')[0].split(' ')[0].split('-');
+    if (parts.length === 3) {
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      if (y === calYear && m === calMonth) {
+        return d;
+      }
+    }
+    return null;
+  }, [date, calYear, calMonth]);
+
+  // Determine mark badge (P, A, L, HD, OD, EG, WO, LV, H) with exact UI styling from Image 2
+  const getDayStatusBadge = (day: number) => {
+    const log = dayStatusMap[day];
+    const dayDate = new Date(calYear, calMonth, day);
+    const isSunday = dayDate.getDay() === 0;
+
+    if (!log) {
+      if (isSunday) {
+        return {
+          code: 'WO',
+          label: 'Weekly Off',
+          dotColor: undefined,
+          tooltipText: `Day ${day}: Weekly Off (Sunday)`,
+          className:
+            'bg-[#f1f5f9] dark:bg-slate-800/90 text-[#94a3b8] dark:text-slate-400 border border-[#e2e8f0] dark:border-slate-700',
+        };
+      }
+      return {
+        code: '-',
+        label: 'No Record',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: No Punch Recorded`,
+        className:
+          'bg-slate-50 dark:bg-slate-800/40 text-slate-300 dark:text-slate-600 border border-dashed border-slate-200 dark:border-slate-700',
+      };
+    }
+
+    const st = (log.status || '').toLowerCase();
+    const loc = (log.location || '').toLowerCase();
+    const reason = (log.regularizationReason || '').toLowerCase();
+
+    const isOD =
+      loc.includes('outdoor') ||
+      reason.includes('outdoor duty') ||
+      reason.includes('od') ||
+      st === 'outdoor_duty';
+
+    if (isOD) {
+      return {
+        code: 'OD',
+        label: 'Outdoor Duty',
+        dotColor: 'bg-indigo-500',
+        tooltipText: `Day ${day}: Outdoor Duty (${log.workingHours || 'Active'})`,
+        className:
+          'bg-[#eef2ff] dark:bg-indigo-950/70 text-[#4f46e5] dark:text-indigo-400 border border-[#c7d2fe] dark:border-indigo-800 font-bold',
+      };
+    }
+
+    if (st === 'present') {
+      const isRegularized = !!log.regularizationReason;
+      return {
+        code: 'P',
+        label: 'Present',
+        dotColor: isRegularized ? 'bg-[#0284c7]' : 'bg-[#10b981]',
+        tooltipText: `Day ${day}: Present (${log.punchIn || '09:30 AM'} - ${log.punchOut || '06:30 PM'})`,
+        className:
+          'bg-[#ecfdf5] dark:bg-emerald-950/70 text-[#16a34a] dark:text-emerald-400 border border-[#86efac] dark:border-emerald-800 font-bold',
+      };
+    }
+
+    if (st === 'late') {
+      return {
+        code: 'L',
+        label: 'Late Arrival',
+        dotColor: 'bg-[#f59e0b]',
+        tooltipText: `Day ${day}: Late Arrival (In: ${log.punchIn || 'Late'})`,
+        className:
+          'bg-[#fffbeb] dark:bg-amber-950/70 text-[#d97706] dark:text-amber-400 border border-[#fde68a] dark:border-amber-800 font-bold',
+      };
+    }
+
+    if (st === 'half_day' || st.includes('half')) {
+      return {
+        code: 'HD',
+        label: 'Half Day',
+        dotColor: 'bg-[#a855f7]',
+        tooltipText: `Day ${day}: Half Day (Working: ${log.workingHours || '4.5 hrs'})`,
+        className:
+          'bg-[#faf5ff] dark:bg-purple-950/70 text-[#9333ea] dark:text-purple-400 border border-[#e9d5ff] dark:border-purple-800 font-bold',
+      };
+    }
+
+    if (st === 'absent') {
+      return {
+        code: 'A',
+        label: 'Absent / Unpunched',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: Absent / Unpunched`,
+        className:
+          'bg-[#fff1f2] dark:bg-rose-950/70 text-[#e11d48] dark:text-rose-400 border border-[#fecdd3] dark:border-rose-800 font-bold',
+      };
+    }
+
+    if (st === 'early_going' || st.includes('early')) {
+      return {
+        code: 'EG',
+        label: 'Early Going',
+        dotColor: 'bg-[#8b5cf6]',
+        tooltipText: `Day ${day}: Early Going (Out: ${log.punchOut || 'Early'})`,
+        className:
+          'bg-[#f5f3ff] dark:bg-violet-950/70 text-[#7c3aed] dark:text-violet-400 border border-[#ddd6fe] dark:border-violet-800 font-bold',
+      };
+    }
+
+    if (st === 'on_leave' || st.includes('leave')) {
+      return {
+        code: 'LV',
+        label: 'On Leave',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: Approved Leave`,
+        className:
+          'bg-[#f0f9ff] dark:bg-sky-950/70 text-[#0284c7] dark:text-sky-400 border border-[#bae6fd] dark:border-sky-800 font-bold',
+      };
+    }
+
+    if (st === 'weekly_off' || st.includes('off')) {
+      return {
+        code: 'WO',
+        label: 'Weekly Off',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: Weekly Off`,
+        className:
+          'bg-[#f1f5f9] dark:bg-slate-800/90 text-[#94a3b8] dark:text-slate-400 border border-[#e2e8f0] dark:border-slate-700',
+      };
+    }
+
+    if (st === 'holiday') {
+      return {
+        code: 'H',
+        label: 'Official Holiday',
+        dotColor: undefined,
+        tooltipText: `Day ${day}: Official Holiday`,
+        className:
+          'bg-[#f0fdfa] dark:bg-teal-950/70 text-[#0d9488] dark:text-teal-400 border border-[#99f6e4] dark:border-teal-800 font-bold',
+      };
+    }
+
+    return {
+      code: st.slice(0, 2).toUpperCase() || '-',
+      label: st || 'Status',
+      dotColor: undefined,
+      tooltipText: `Day ${day}: ${st}`,
+      className: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700',
+    };
+  };
+
+  // Active tooltip text for hovered day or selected day (called unconditionally before any return)
+  const activeTooltipText = useMemo(() => {
+    const dayToInspect = hoveredDay || selectedDayNum;
+    if (!dayToInspect) return 'Select a date to inspect or modify';
+    const badge = getDayStatusBadge(dayToInspect);
+    return badge.tooltipText;
+  }, [hoveredDay, selectedDayNum, dayStatusMap, calYear, calMonth]);
+
+  const handleDayClick = (day: number) => {
+    const selectedDateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    setDate(selectedDateStr);
+
+    const existingLog = dayStatusMap[day];
+    if (existingLog) {
+      if (existingLog.id) {
+        setActiveAttendanceId(existingLog.id);
+      }
+      setStatus(existingLog.status || 'present');
+      setPunchIn(existingLog.punchIn || (existingLog.status === 'absent' ? '' : '09:30 AM'));
+      setPunchOut(existingLog.punchOut || (existingLog.status === 'absent' ? '' : '06:30 PM'));
+      setWorkingHours(
+        existingLog.workingHours || (existingLog.status === 'absent' ? '0 hrs' : '9.0 hrs')
+      );
+      if (existingLog.regularizationReason) {
+        setRemarks(existingLog.regularizationReason);
+      }
+      if (existingLog.location) {
+        setLocation(existingLog.location);
+      }
+    } else {
+      setActiveAttendanceId(undefined);
+      const isSun = new Date(calYear, calMonth, day).getDay() === 0;
+      if (isSun) {
+        setStatus('weekly_off');
+        setPunchIn('');
+        setPunchOut('');
+        setWorkingHours('0 hrs');
+      } else {
+        setStatus('present');
+        setPunchIn('09:30 AM');
+        setPunchOut('06:30 PM');
+        setWorkingHours('9.0 hrs');
+      }
+    }
+  };
+
+  const handlePrevMonth = () => {
+    if (calMonth === 0) {
+      setCalMonth(11);
+      setCalYear((prev) => prev - 1);
+    } else {
+      setCalMonth((prev) => prev - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (calMonth === 11) {
+      setCalMonth(0);
+      setCalYear((prev) => prev + 1);
+    } else {
+      setCalMonth((prev) => prev + 1);
+    }
+  };
+
+  const handleSelectEmployee = (emp: any) => {
+    setSelectedEmpId(emp.id);
+    setIsEmployeeDropdownOpen(false);
+    setEmployeeSearchQuery('');
+  };
+
+  const handleStatusChange = (newStatus: string) => {
+    setStatus(newStatus);
+    if (newStatus === 'absent' || newStatus === 'holiday' || newStatus === 'weekly_off') {
+      setPunchIn('');
+      setPunchOut('');
+      setWorkingHours('0 hrs');
+    } else if (newStatus === 'half_day') {
+      setPunchIn('09:30 AM');
+      setPunchOut('02:00 PM');
+      setWorkingHours('4.5 hrs');
+    } else if (newStatus === 'present' || newStatus === 'late') {
+      if (!punchIn) setPunchIn('09:30 AM');
+      if (!punchOut) setPunchOut('06:30 PM');
+      setWorkingHours('9.0 hrs');
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    // CRITICAL REQUIREMENT: Remarks field must be strictly mandatory
+    if (!remarks || !remarks.trim()) {
+      setError(
+        'Remarks are strictly mandatory. Please provide a clear audit explanation for this attendance change.'
+      );
+      return;
+    }
+
+    if (remarks.trim().length < 5) {
+      setError('Remarks must be at least 5 characters explaining the modification rationale.');
+      return;
+    }
+
+    if (!selectedEmpId) {
+      setError('Please select an employee.');
+      return;
+    }
+
+    if (!date) {
+      setError('Please select a valid date.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await attendanceService.modifyAttendance({
+        attendanceId: activeAttendanceId || record?.id || record?.attendanceId,
+        employeeId: selectedEmpId,
+        date,
+        status,
+        punchIn: punchIn.trim() || null,
+        punchOut: punchOut.trim() || null,
+        workingHours: workingHours.trim() || null,
+        remarks: remarks.trim(),
+        location: location.trim() || 'Manual Override (HR/Admin)',
+      });
+
+      if (res.success) {
+        showToast('Attendance record modified and audit log successfully recorded.');
+        if (onSuccess) onSuccess();
+        onClose();
+      } else {
+        setError(res.message || 'Failed to modify attendance');
+      }
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || 'Failed to modify attendance';
+      setError(msg);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <MasterModal
+      isOpen={isOpen}
+      onClose={onClose}
+      width="lg"
+      leadIcon={
+        <div className="w-10 h-10 rounded-xl border border-brand-500/20 bg-brand-500/10 dark:bg-brand-400/10 flex items-center justify-center text-brand-600 dark:text-brand-400">
+          <Clock className="w-5 h-5 stroke-[2]" />
+        </div>
+      }
+      title="Modify Attendance Record"
+      description="Direct administrative attendance override. Changes are permanently audited."
+      footerLeft={
+        <div className="flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-md border border-amber-200 dark:border-amber-800/60 font-medium">
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span>Audit Log entry will be permanently recorded</span>
+        </div>
+      }
+      footerRight={
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="h-9 px-4 text-xs font-semibold rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-3)] transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={submitting || !remarks.trim()}
+            className="h-9 px-5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-xs"
+          >
+            {submitting ? (
+              <>
+                <div className="w-3.5 h-3.5 border-2 border-white/40 dark:border-slate-900/40 border-t-white dark:border-t-slate-900 rounded-full animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600" />
+                <span>Save Modification</span>
+              </>
+            )}
+          </button>
+        </div>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4 pt-1">
+        {/* Error Alert */}
+        {error && (
+          <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-300 animate-in fade-in">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">Validation Required</p>
+              <p className="mt-0.5">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Searchable Employee Selection */}
+        <div ref={employeeSelectorRef} className="relative">
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-slate-500" />
+              <span>Target Employee</span>
+              <span className="text-[11px] text-slate-400 font-normal">
+                ({employees.length} Personnel)
+              </span>
+            </label>
+            {currentEmp && !record?.employeeId && (
+              <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1">
+                <Check className="w-3 h-3 stroke-[2.5]" /> Selected
+              </span>
+            )}
+          </div>
+
+          {/* If record employeeId is locked from existing auditLog / row click */}
+          {record?.employeeId ? (
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {currentEmp?.avatar ? (
+                  <img
+                    src={currentEmp.avatar}
+                    alt={currentEmp.name}
+                    className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs shrink-0">
+                    {((currentEmp?.name || record.employeeName || 'E')[0]).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      {currentEmp?.name || record.employeeName}
+                    </p>
+                    <span className="text-[10px] font-mono font-semibold bg-slate-200/80 dark:bg-[var(--surface-3)] px-1.5 py-0.2 rounded border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-300">
+                      {currentEmp?.employee_code || record.employeeCode}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {currentEmp?.department} • {currentEmp?.designation || 'Staff'}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-medium text-slate-500 bg-slate-100 dark:bg-[var(--surface-3)] px-2 py-1 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
+                Locked (Editing Record)
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {/* Selected Employee Card with "Change" button */}
+              {currentEmp && !isEmployeeDropdownOpen ? (
+                <div
+                  onClick={() => setIsEmployeeDropdownOpen(true)}
+                  className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/90 dark:bg-[var(--surface-2)] dark:hover:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] flex items-center justify-between gap-3 cursor-pointer transition-all group shadow-2xs"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {currentEmp.avatar ? (
+                      <img
+                        src={currentEmp.avatar}
+                        alt={currentEmp.name}
+                        className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs shrink-0">
+                        {((currentEmp.name || 'E')[0]).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-brand-600 transition-colors">
+                          {currentEmp.name}
+                        </span>
+                        <span className="text-[10px] font-mono font-semibold bg-slate-200/70 dark:bg-[var(--surface-3)] px-1.5 py-0.2 rounded border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-300">
+                          {currentEmp.employee_code}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        {currentEmp.department} • {currentEmp.designation || 'Staff'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[11px] font-semibold text-brand-600 dark:text-brand-400 group-hover:underline">
+                      Change Employee
+                    </span>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform" />
+                  </div>
+                </div>
+              ) : (
+                /* Search Input when open or searching */
+                <div className="relative">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      autoFocus
+                      value={employeeSearchQuery}
+                      onChange={(e) => {
+                        setEmployeeSearchQuery(e.target.value);
+                        if (!isEmployeeDropdownOpen) setIsEmployeeDropdownOpen(true);
+                      }}
+                      onFocus={() => setIsEmployeeDropdownOpen(true)}
+                      placeholder="Search employee by name, code, department, designation..."
+                      className="w-full h-10 pl-9 pr-8 rounded-xl border border-brand-500 ring-2 ring-brand-500/20 bg-white dark:bg-[var(--surface-1)] text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none font-medium"
+                    />
+                    {employeeSearchQuery ? (
+                      <button
+                        type="button"
+                        onClick={() => setEmployeeSearchQuery('')}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs p-1"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    ) : currentEmp ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsEmployeeDropdownOpen(false)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold px-1"
+                      >
+                        Close
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {/* Filtered Dropdown Popover List */}
+                  {isEmployeeDropdownOpen && (
+                    <div className="absolute left-0 right-0 z-50 mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] shadow-xl p-1.5 space-y-1">
+                      {filteredEmployees.length === 0 ? (
+                        <div className="p-4 text-center text-xs text-slate-400">
+                          <User className="w-5 h-5 mx-auto mb-1 opacity-50" />
+                          <p>No personnel matching "{employeeSearchQuery}"</p>
+                        </div>
+                      ) : (
+                        filteredEmployees.map((emp: any) => {
+                          const isSelected =
+                            selectedEmpId === emp.id ||
+                            selectedEmpId === emp.employee_code;
+
+                          return (
+                            <div
+                              key={emp.id}
+                              onClick={() => handleSelectEmployee(emp)}
+                              className={`p-2 rounded-lg transition-colors cursor-pointer flex items-center justify-between gap-2.5 ${
+                                isSelected
+                                  ? 'bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-300 dark:border-slate-600'
+                                  : 'hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]/70'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                {emp.avatar ? (
+                                  <img
+                                    src={emp.avatar}
+                                    alt={emp.name}
+                                    className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-[10px] shrink-0">
+                                    {((emp.name || 'E')[0]).toUpperCase()}
+                                  </div>
+                                )}
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <p
+                                      className={`text-xs font-semibold truncate ${
+                                        isSelected
+                                          ? 'text-slate-900 dark:text-white'
+                                          : 'text-slate-800 dark:text-slate-200'
+                                      }`}
+                                    >
+                                      {emp.name}
+                                    </p>
+                                    <span className="text-[10px] font-mono font-medium bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 px-1.5 py-0.2 rounded border border-slate-200/80 dark:border-[var(--color-border)] shrink-0">
+                                      {emp.employee_code}
+                                    </span>
+                                  </div>
+                                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                    {emp.department} • {emp.designation || 'Staff'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {isSelected && (
+                                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* =========================================================================
+            TWO-COLUMN GRID: SQUARE CALENDAR (LEFT ~50%) + TIMING & STATUS (RIGHT ~50%)
+           ========================================================================= */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
+          {/* LEFT COLUMN: SQUARE CALENDAR WIDGET */}
+          <div className="rounded-2xl p-2.5 bg-slate-50/80 dark:bg-[var(--surface-2)]/50 border border-slate-200/90 dark:border-[var(--color-border)] shadow-2xs space-y-2 max-w-[360px] w-full mx-auto aspect-square flex flex-col justify-between">
+            {/* Header: Month Name & Navigation */}
+            <div className="flex items-center justify-between px-0.5">
+              <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900 dark:text-white">
+                <Calendar className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+                <span className="uppercase tracking-wider font-extrabold text-slate-800 dark:text-slate-100 text-[11px] sm:text-xs">
+                  {CALENDAR_MONTH_NAMES[calMonth]}
+                </span>
+                <span className="text-slate-400 dark:text-slate-500 font-semibold text-[10px]">
+                  {calYear}
+                </span>
+                {loadingCalendar && (
+                  <div className="w-2.5 h-2.5 border-2 border-brand-500 border-t-transparent rounded-full animate-spin ml-0.5" />
+                )}
+              </div>
+
+              {/* Month Switcher & Quick Navigation */}
+              <div className="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={handlePrevMonth}
+                  className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-md border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors shadow-2xs cursor-pointer"
+                  title="Previous Month"
+                >
+                  <ChevronLeft className="w-3 h-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const now = new Date();
+                    setCalMonth(now.getMonth());
+                    setCalYear(now.getFullYear());
+                    const nowIST = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                    setDate(nowIST);
+                  }}
+                  className="h-5.5 sm:h-6 px-1.5 text-[9px] sm:text-[10px] font-bold rounded-md border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 transition-colors shadow-2xs cursor-pointer"
+                  title="Jump to Today"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextMonth}
+                  className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-md border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors shadow-2xs cursor-pointer"
+                  title="Next Month"
+                >
+                  <ChevronRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            {/* Weekday Columns: S M T W T F S */}
+            <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center">
+              {WEEKDAY_HEADERS.map((w, idx) => (
+                <div
+                  key={`weekday-${idx}`}
+                  className="text-[9px] sm:text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider py-0.5 select-none"
+                >
+                  {w}
+                </div>
+              ))}
+            </div>
+
+            {/* Monthly Days Grid: 7-column square cells */}
+            <div className="grid grid-cols-7 gap-0.5 sm:gap-1 flex-1">
+              {/* Blank offset days before the 1st of month */}
+              {Array.from({ length: firstDayOffset }).map((_, idx) => (
+                <div key={`offset-${idx}`} className="aspect-square w-full" />
+              ))}
+
+              {/* Days 1 to End of Month */}
+              {Array.from({ length: daysInMonth }).map((_, idx) => {
+                const day = idx + 1;
+                const isSelected = selectedDayNum === day;
+                const badge = getDayStatusBadge(day);
+                const isSunday = new Date(calYear, calMonth, day).getDay() === 0;
+
+                return (
+                  <button
+                    key={`day-${day}`}
+                    type="button"
+                    onClick={() => handleDayClick(day)}
+                    onMouseEnter={() => setHoveredDay(day)}
+                    onMouseLeave={() => setHoveredDay(null)}
+                    className={`aspect-square w-full rounded-md sm:rounded-lg p-0.5 flex flex-col items-center justify-between transition-all cursor-pointer select-none relative group border ${
+                      isSelected
+                        ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-50/70 dark:bg-brand-950/40 shadow-2xs scale-[1.03] z-10'
+                        : isSunday
+                        ? 'border-slate-200/50 dark:border-[var(--color-border)]/50 bg-slate-100/40 dark:bg-[var(--surface-1)]/40 hover:border-slate-300'
+                        : 'border-slate-200/70 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] hover:border-slate-300 hover:shadow-2xs'
+                    }`}
+                    title={badge.tooltipText}
+                  >
+                    {/* Day Number */}
+                    <div className="flex items-center justify-center w-full leading-none pt-0.5">
+                      {isSelected ? (
+                        <span className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-brand-600 text-white flex items-center justify-center font-extrabold text-[8px] sm:text-[9px] shadow-2xs">
+                          {day}
+                        </span>
+                      ) : (
+                        <span
+                          className={`text-[9px] sm:text-[10px] font-bold ${
+                            isSunday ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {day}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Attendance Mark Pill */}
+                    <div
+                      className={`w-full max-w-[26px] h-3 sm:h-3.5 rounded-[3px] sm:rounded-md flex items-center justify-center text-[7px] sm:text-[8px] font-extrabold font-mono relative leading-none mb-0.5 ${badge.className} ${
+                        isSelected ? 'font-black' : ''
+                      }`}
+                    >
+                      <span>{badge.code}</span>
+                      {badge.dotColor && (
+                        <span
+                          className={`absolute -top-0.5 -right-0.5 w-1 h-1 rounded-full ring-1 ring-white dark:ring-slate-900 ${badge.dotColor}`}
+                        />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Interactive Tooltip Bar */}
+            <div className="flex items-center justify-between text-[10px] py-1 px-2 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] text-slate-600 dark:text-slate-300 shadow-2xs">
+              <div className="flex items-center gap-1 min-w-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" />
+                <span className="font-semibold truncate text-[9px] sm:text-[10px]">
+                  {activeTooltipText}
+                </span>
+              </div>
+              <span className="text-[9px] text-slate-400 shrink-0">Click to select</span>
+            </div>
+
+            {/* Compact Legend Tags */}
+            <div className="flex items-center gap-1 flex-wrap text-[8px] pt-1 border-t border-slate-200/60 dark:border-[var(--color-border)]">
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#ecfdf5] dark:bg-emerald-950/40 text-[#16a34a] dark:text-emerald-300 border border-[#86efac] dark:border-emerald-800 font-bold">
+                <span className="w-1 h-1 rounded-full bg-[#10b981]" />
+                <strong>P</strong> Present
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#fff1f2] dark:bg-rose-950/40 text-[#e11d48] dark:text-rose-300 border border-[#fecdd3] dark:border-rose-800 font-bold">
+                <strong>A</strong> Absent
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#fffbeb] dark:bg-amber-950/40 text-[#d97706] dark:text-amber-300 border border-[#fde68a] dark:border-amber-800 font-bold">
+                <span className="w-1 h-1 rounded-full bg-[#f59e0b]" />
+                <strong>L</strong> Late
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#faf5ff] dark:bg-purple-950/40 text-[#9333ea] dark:text-purple-300 border border-[#e9d5ff] dark:border-purple-800 font-bold">
+                <strong>HD</strong> Half
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#eef2ff] dark:bg-indigo-950/40 text-[#4f46e5] dark:text-indigo-300 border border-[#c7d2fe] dark:border-indigo-800 font-bold">
+                <strong>OD</strong> Duty
+              </span>
+              <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#f1f5f9] dark:bg-slate-800 text-[#94a3b8] dark:text-slate-400 border border-[#e2e8f0] dark:border-slate-700 font-bold">
+                <strong>WO</strong> Off
+              </span>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: TIMING, STATUS & LOCATION INPUTS */}
+          <div className="space-y-3">
+            {/* Selected Date Summary & Status Picker */}
+            <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-[var(--surface-2)]/50 border border-slate-200/90 dark:border-[var(--color-border)] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                  Selected Date:
+                </span>
+                <span className="font-mono text-xs font-bold text-slate-900 dark:text-white bg-white dark:bg-[var(--surface-1)] px-2 py-0.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] shadow-2xs">
+                  {date
+                    ? new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
+                        weekday: 'short',
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })
+                    : 'Click a day cell'}
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Attendance Status
+                </label>
+                <select
+                  value={status}
+                  onChange={(e) => handleStatusChange(e.target.value)}
+                  className="w-full h-8.5 px-3 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 font-bold cursor-pointer"
+                >
+                  <option value="present">Present (Full Day)</option>
+                  <option value="late">Late Arrival (L)</option>
+                  <option value="half_day">Half Day (HD)</option>
+                  <option value="absent">Absent (A)</option>
+                  <option value="on_leave">On Leave (LV)</option>
+                  <option value="weekly_off">Weekly Off (WO)</option>
+                  <option value="holiday">Official Holiday (H)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Punches & Working Duration */}
+            <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-[var(--surface-2)]/50 border border-slate-200/90 dark:border-[var(--color-border)] space-y-2.5">
+              <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                <Timer className="w-3.5 h-3.5" /> Clock Timing & Duration
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                    Punch In Time
+                  </label>
+                  <input
+                    type="text"
+                    value={punchIn}
+                    onChange={(e) => setPunchIn(e.target.value)}
+                    placeholder="09:30 AM"
+                    className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-800 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                    Punch Out Time
+                  </label>
+                  <input
+                    type="text"
+                    value={punchOut}
+                    onChange={(e) => setPunchOut(e.target.value)}
+                    placeholder="06:30 PM"
+                    className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-800 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-300 mb-1">
+                    Working Hours
+                  </label>
+                  <input
+                    type="text"
+                    value={workingHours}
+                    onChange={(e) => setWorkingHours(e.target.value)}
+                    placeholder="9.0 hrs"
+                    className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-800 dark:text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
+                    <Building className="w-3 h-3 text-slate-400" /> Location Tag
+                  </label>
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Manual Override"
+                    className="w-full h-8 px-2.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* MANDATORY REMARKS FIELD */}
+        <div className="rounded-xl p-3 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40">
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1">
+              <FileText className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+              <span>Modification Remarks / Justification</span>
+              <span className="text-rose-600 dark:text-rose-400 font-extrabold text-sm">
+                * (MANDATORY)
+              </span>
+            </label>
+            <span
+              className={`text-[10px] font-mono font-semibold ${
+                remarks.trim().length >= 5
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-rose-600 dark:text-rose-400'
+              }`}
+            >
+              {remarks.trim().length >= 5 ? '✓ Valid' : 'Required (min 5 chars)'}
+            </span>
+          </div>
+
+          <textarea
+            rows={3}
+            required
+            value={remarks}
+            onChange={(e) => {
+              setRemarks(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="Mandatory: State the official reason for modifying this attendance (e.g. 'Biometric machine offline during shift punch; verified by departmental supervisor approval')"
+            className={`w-full p-2.5 text-xs rounded-lg border bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 resize-none ${
+              !remarks.trim() && error
+                ? 'border-rose-400 dark:border-rose-600 ring-1 ring-rose-400'
+                : 'border-amber-200 dark:border-amber-800/60 focus:ring-amber-500'
+            }`}
+          />
+          <p className="mt-1 text-[11px] text-amber-800/80 dark:text-amber-300/80">
+            This justification is strictly audited and permanently visible in the HRMS System Logs.
+          </p>
+        </div>
+      </form>
+    </MasterModal>
+  );
+};
