@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import type { PrismaClient as PrismaClientType } from '../../prisma/generated/client/index.js';
+import { env } from './env.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,6 +51,10 @@ declare global {
 export const prisma: PrismaClientType =
   global.prisma ||
   new PrismaClientConstructor({
+    // Use the validated/defaulted URL from env.ts rather than relying on the raw
+    // process.env, which may be unset when a backend/.env is not present. This keeps
+    // the datasource in sync with env.ts and avoids "Environment variable not found".
+    datasources: { db: { url: env.DATABASE_URL } },
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
   });
 

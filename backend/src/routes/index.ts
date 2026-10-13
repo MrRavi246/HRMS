@@ -9,6 +9,7 @@ import loanRoutes from './loan.routes.js';
 import expenseRoutes from './expense.routes.js';
 import assetRoutes from './asset.routes.js';
 import taskRoutes from './task.routes.js';
+import projectRoutes from './project.routes.js';
 import recruitmentRoutes from './recruitment.routes.js';
 
 import fs from 'fs';
@@ -112,6 +113,7 @@ router.use('/loans', loanRoutes);
 router.use('/expenses', expenseRoutes);
 router.use('/assets', assetRoutes);
 router.use('/tasks', taskRoutes);
+router.use('/projects', projectRoutes);
 router.use('/recruitment', recruitmentRoutes);
 router.use('/documents', documentRoutes);
 router.use('/export', exportRoutes);

@@ -380,9 +380,6 @@ export const SuperAdminDashboard: React.FC = () => {
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
                 Enterprise Global Governance & Workforce
               </h1>
-              <p className="text-xs sm:text-[13px] font-normal opacity-90 mt-1.5 max-w-xl leading-relaxed">
-                Add single employees via UI menu, bulk import workforces via Excel/CSV templates, visualize the company hierarchy tree, and manage organizational departments.
-              </p>
             </div>
           </div>
 
@@ -443,29 +440,49 @@ export const SuperAdminDashboard: React.FC = () => {
           <div className="my-3 flex items-center justify-center relative">
             <div className="relative w-44 h-44 flex items-center justify-center">
               <svg className="w-44 h-44 -rotate-90" viewBox="0 0 100 100">
-                {/* Circle 1: Production (Dark Gray) */}
+                {/* Circle 1: Production (Minimal Blue) */}
                 <circle
                   cx="50"
                   cy="50"
                   r={radius}
                   fill="none"
-                  stroke="#1E293B"
+                  stroke="#3B82F6"
                   strokeWidth="13"
                   strokeDasharray={`${circumference * prodPct} ${circumference * (1 - prodPct)}`}
                   strokeDashoffset="0"
-                />
-                {/* Circle 2: Sales (Medium Slate) */}
+                  className="transition-all duration-300"
+                >
+                  <title>{`Production: ${prodCount} staff (${Math.round(prodPct * 100)}%)`}</title>
+                </circle>
+                {/* Circle 2: Sales (Minimal Teal) */}
                 <circle
                   cx="50"
                   cy="50"
                   r={radius}
                   fill="none"
-                  stroke="#475569"
+                  stroke="#0D9488"
                   strokeWidth="13"
                   strokeDasharray={`${circumference * salesPct} ${circumference * (1 - salesPct)}`}
                   strokeDashoffset={-circumference * prodPct}
-                />
-                {/* Circle 3: Dispatch (Light Slate) */}
+                  className="transition-all duration-300"
+                >
+                  <title>{`Sales: ${salesCount} staff (${Math.round(salesPct * 100)}%)`}</title>
+                </circle>
+                {/* Circle 3: Dispatch (Warm Amber) */}
+                <circle
+                  cx="50"
+                  cy="50"
+                  r={radius}
+                  fill="none"
+                  stroke="#F59E0B"
+                  strokeWidth="13"
+                  strokeDasharray={`${circumference * dispPct} ${circumference * (1 - dispPct)}`}
+                  strokeDashoffset={-circumference * (prodPct + salesPct)}
+                  className="transition-all duration-300"
+                >
+                  <title>{`Dispatch: ${dispCount} staff (${Math.round(dispPct * 100)}%)`}</title>
+                </circle>
+                {/* Circle 4: Others (Neutral Slate) */}
                 <circle
                   cx="50"
                   cy="50"
@@ -473,20 +490,12 @@ export const SuperAdminDashboard: React.FC = () => {
                   fill="none"
                   stroke="#94A3B8"
                   strokeWidth="13"
-                  strokeDasharray={`${circumference * dispPct} ${circumference * (1 - dispPct)}`}
-                  strokeDashoffset={-circumference * (prodPct + salesPct)}
-                />
-                {/* Circle 4: Others (Muted Gray) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={radius}
-                  fill="none"
-                  stroke="#CBD5E1"
-                  strokeWidth="13"
                   strokeDasharray={`${circumference * otherPct} ${circumference * (1 - otherPct)}`}
                   strokeDashoffset={-circumference * (prodPct + salesPct + dispPct)}
-                />
+                  className="transition-all duration-300"
+                >
+                  <title>{`Other: ${otherCount} staff (${Math.round(otherPct * 100)}%)`}</title>
+                </circle>
               </svg>
               <div className="absolute flex flex-col items-center justify-center">
                 <span className="text-2xl font-bold text-slate-900 dark:text-white leading-none tabular-nums">
@@ -501,30 +510,30 @@ export const SuperAdminDashboard: React.FC = () => {
 
           {/* Bottom 4-Column Legend matching screenshot */}
           <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-slate-100 dark:border-zinc-800 text-center">
-            <div>
-              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1E293B]" />
+            <div title={`Production: ${prodCount} staff`}>
+              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-[#3B82F6] shrink-0" />
                 <span>PROD</span>
               </div>
               <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{prodCount}</p>
             </div>
-            <div>
-              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#475569]" />
+            <div title={`Sales: ${salesCount} staff`}>
+              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-[#0D9488] shrink-0" />
                 <span>SALES</span>
               </div>
               <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{salesCount}</p>
             </div>
-            <div>
-              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#94A3B8]" />
+            <div title={`Dispatch: ${dispCount} staff`}>
+              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
                 <span>DISP</span>
               </div>
               <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{dispCount}</p>
             </div>
-            <div>
-              <div className="flex items-center justify-center gap-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]" />
+            <div title={`Other: ${otherCount} staff`}>
+              <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 dark:text-zinc-400 font-bold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-[#94A3B8] shrink-0" />
                 <span>OTHER</span>
               </div>
               <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5 tabular-nums">{otherCount}</p>

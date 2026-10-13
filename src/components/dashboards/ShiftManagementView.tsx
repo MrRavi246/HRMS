@@ -298,9 +298,6 @@ export const ShiftManagementView: React.FC = () => {
               Shift Timings & Roster Schedules
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Configure official biometric work shifts, in/out punch times, cutoff limits, and assign rosters to staff.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5">

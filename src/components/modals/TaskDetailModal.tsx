@@ -37,6 +37,7 @@ export const TaskDetailModal: React.FC = () => {
     currentUser,
     activeRole,
     updateTaskStatus,
+    updateTaskReviewStatus,
     addTaskComment,
     uploadTaskAttachment,
     deleteTask,
@@ -87,12 +88,21 @@ export const TaskDetailModal: React.FC = () => {
   // Can edit or delete?
   const canEditOrDelete = isSuperAdmin || ((isHR || isDeptManager) && isCreator);
 
+  // Review workflow: the reviewer (defaults to the task creator) or a Super Admin
+  // signs off a task that is under review.
+  const reviewStatus = task.reviewStatus || 'none';
+  const isReviewer = isSuperAdmin || Boolean(isCreator);
+  const canReview = isReviewer && currentStatus === 'under_review';
+
   // Calculate available status targets for this user
   const availableStatuses = STATUS_FLOW.filter((st) => {
     if (st === currentStatus) return false;
     const targetIndex = STATUS_FLOW.indexOf(st);
     if (isSuperAdmin || isHR || isDeptManager) return true;
     if (isEmployee) {
+      // Employees advance forward only up to "under_review"; completion/closure
+      // is a reviewer decision.
+      if (st === 'completed' || st === 'closed') return false;
       return targetIndex > currentIndex;
     }
     return false;
@@ -120,6 +130,14 @@ export const TaskDetailModal: React.FC = () => {
       await updateTaskStatus(task.id, newStatus);
     } catch (err: any) {
       showToast(err.message || 'Failed to update status');
+    }
+  };
+
+  const handleReview = async (decision: 'approved' | 'changes_requested') => {
+    try {
+      await updateTaskReviewStatus(task.id, decision);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to submit review decision');
     }
   };
 
@@ -220,6 +238,21 @@ export const TaskDetailModal: React.FC = () => {
             <span className="px-2.5 py-1 rounded-[6px] bg-white dark:bg-[#121316] border border-[#E5E3DC] dark:border-[#282A33] font-semibold text-[#18191E] dark:text-white uppercase text-[10px] tracking-wide">
               {STATUS_LABELS[currentStatus] || currentStatus}
             </span>
+            {reviewStatus === 'pending_review' && (
+              <span className="px-2.5 py-1 rounded-[6px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-900/60 font-semibold uppercase text-[10px] tracking-wide">
+                Pending Review
+              </span>
+            )}
+            {reviewStatus === 'approved' && (
+              <span className="px-2.5 py-1 rounded-[6px] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/60 font-semibold uppercase text-[10px] tracking-wide">
+                Approved
+              </span>
+            )}
+            {reviewStatus === 'changes_requested' && (
+              <span className="px-2.5 py-1 rounded-[6px] bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/60 font-semibold uppercase text-[10px] tracking-wide">
+                Changes Requested
+              </span>
+            )}
             <span
               className={cn(
                 'px-2.5 py-1 rounded-[6px] font-semibold uppercase text-[10px] tracking-wide border',
@@ -286,6 +319,44 @@ export const TaskDetailModal: React.FC = () => {
                   </button>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Reviewer sign-off panel */}
+          {canReview && (
+            <div className="mt-3 p-3 rounded-[10px] bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold">
+                  <AlertCircle className="w-4 h-4" />
+                  <span>This task is awaiting your review sign-off.</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleReview('changes_requested')}
+                    className="h-8 px-3 rounded-[8px] text-xs font-semibold bg-white dark:bg-[#1A1C22] hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>Request Changes</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleReview('approved')}
+                    className="h-8 px-3 rounded-[8px] text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-700 transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Approve &amp; Complete</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Assignee waiting-on-review hint */}
+          {!canReview && currentStatus === 'under_review' && isEmployee && isAssignee && (
+            <div className="mt-3 p-2.5 rounded-[8px] bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33] text-[#6E7079] dark:text-[#9DA0AB] flex items-center gap-2">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Submitted for review. Awaiting reviewer sign-off before completion.</span>
             </div>
           )}
         </div>
@@ -391,6 +462,45 @@ export const TaskDetailModal: React.FC = () => {
                 <span>{task.department || 'Operations'}</span>
               </div>
             </div>
+
+            {task.projectName && (
+              <div>
+                <span className="text-[10px] uppercase font-bold text-[#8A8C94] block mb-0.5">Project</span>
+                <div className="flex items-center gap-2 font-medium text-[#4F525B] dark:text-zinc-300">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: task.projectColor || '#6366f1' }}
+                  />
+                  <span className="truncate">{task.projectName}</span>
+                </div>
+              </div>
+            )}
+
+            {task.assignees && task.assignees.length > 0 && (
+              <div>
+                <span className="text-[10px] uppercase font-bold text-[#8A8C94] block mb-1">
+                  Team ({task.assignees.length})
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {task.assignees.map((a) => (
+                    <span
+                      key={a.employeeId}
+                      className={cn(
+                        'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border',
+                        a.role === 'lead'
+                          ? 'bg-brand-500/10 text-brand-700 dark:text-brand-300 border-brand-500/30'
+                          : 'bg-white dark:bg-[#16171B] text-[#4F525B] dark:text-zinc-300 border-[#E5E3DC] dark:border-[#282A33]'
+                      )}
+                      title={a.role === 'lead' ? 'Lead — drives status' : 'Member — collaborator'}
+                    >
+                      {a.role === 'lead' && <User className="w-3 h-3" />}
+                      {a.name}
+                      {a.role === 'lead' && <span className="opacity-70">(lead)</span>}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {task.createdAt && (
               <div>

@@ -1209,13 +1209,6 @@ export const HierarchyView: React.FC = () => {
               ? `${managerData?.departmentName || 'Department'} Reporting Hierarchy`
               : `${employeeData?.departmentName || 'My Team'} Hierarchy & Reporting Chain`}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 max-w-2xl">
-            {activeRole === 'super_admin' || activeRole === 'hr_manager'
-              ? 'Complete top-to-bottom enterprise hierarchy: Top Level Leaders (Ghanshyam, Rahul, Chetan) → All 11 Department Heads → All 107 personnel across CMK.'
-              : activeRole === 'department_manager'
-              ? 'Vertical reporting chain: Executive Leadership (Ghanshyam, Rahul, Chetan) → You (Department Manager) → Under-working team personnel. Other departments strictly hidden.'
-              : 'Direct reporting chain: Executive Leadership (Ghanshyam, Rahul, Chetan) → Department Manager at squad apex, yourself highlighted, and all peer colleagues.'}
-          </p>
         </div>
 
         {/* Quick KPI Stat Chips */}

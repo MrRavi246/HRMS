@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -37,3 +38,44 @@
     <div id="root"></div>
   </body>
 </html>
+=======
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/cmk-logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CMK Electro Power — Enterprise HRMS Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      (function() {
+        try {
+          var mode = localStorage.getItem('hrms_theme_mode') || 'light';
+          var accent = localStorage.getItem('hrms_accent_color') || '#004882';
+          // Auto-migrate legacy default lime to CMK Corporate Blue
+          if (accent.toUpperCase() === '#A3E635' || accent.toUpperCase() === '#84CC16') {
+            accent = '#004882';
+            localStorage.setItem('hrms_accent_color', '#004882');
+          }
+          var isDark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          document.documentElement.style.setProperty('--accent', accent);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-DG82jpDn.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-CbH28ffW.js">
+    <link rel="modulepreload" crossorigin href="/assets/icons-c65pEadr.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-yl41weiq.css">
+  </head>
+  <body class="bg-background text-primaryText antialiased min-h-screen">
+    <div id="root"></div>
+  </body>
+</html>
+>>>>>>> Stashed changes

@@ -73,13 +73,20 @@ export const isStatusTransitionAllowed = (userRoleNorm, isAssignee, currentStatu
     if (userRoleNorm === 'department_manager') {
         return { allowed: true };
     }
-    // Employee can only update status on assigned tasks, and only forward
+    // Employee can only update status on assigned tasks, and only forward up to
+    // "under_review". Completion/closure requires a reviewer sign-off.
     if (userRoleNorm === 'employee') {
         if (!isAssignee) {
             return { allowed: false, reason: 'Employees can only update status on tasks assigned to them.' };
         }
         if (nextIndex <= currentIndex) {
             return { allowed: false, reason: 'Employees can only advance task status forward.' };
+        }
+        if (newStatus === 'completed' || newStatus === 'closed') {
+            return {
+                allowed: false,
+                reason: 'Submit the task for review — only a reviewer can mark it completed.',
+            };
         }
         return { allowed: true };
     }

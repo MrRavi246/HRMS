@@ -7,27 +7,46 @@ import {
   AlertCircle,
   Users,
   Send,
-  Calendar,
-  Filter,
   Search,
   Plus,
   Trash2,
   Eye,
   Check,
-  Building2,
-  Download,
   Bell,
-  ArrowRight,
   ShieldCheck,
-  ChevronRight,
   Timer,
   AlertTriangle,
+  XCircle,
+  RotateCcw,
+  Save,
+  ThumbsUp,
+  ThumbsDown,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { DailyActivityReport, DARTaskItem } from '../../types/hrms';
+
+const STATUS_CONFIG: Record<string, { label: string; variant: string; icon?: any }> = {
+  draft: { label: 'Draft', variant: 'neutral' },
+  submitted: { label: 'Submitted', variant: 'success' },
+  late: { label: 'Late', variant: 'rose' },
+  reviewed: { label: 'Reviewed', variant: 'brand' },
+  approved: { label: 'Approved', variant: 'brand' },
+  rejected: { label: 'Rejected', variant: 'rose' },
+  pending: { label: 'Pending', variant: 'warning' },
+};
+
+function getStatusBadge(status: string, extra?: string) {
+  const config = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
+  return (
+    <Badge variant={config.variant as any} dot>
+      {config.label}
+      {extra ? ` • ${extra}` : ''}
+    </Badge>
+  );
+}
 
 export const DARView: React.FC = () => {
   const {
@@ -37,6 +56,7 @@ export const DARView: React.FC = () => {
     dailyActivityReports,
     submitDAR,
     reviewDAR,
+    rejectDAR,
     remindPendingDAR,
     showToast,
   } = useHRMS();
@@ -50,10 +70,13 @@ export const DARView: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedBranch, setSelectedBranch] = useState('all');
+  const [selectedStatus, setSelectedStatus] = useState('all');
 
   // Inspection Modal State
   const [inspectingDAR, setInspectingDAR] = useState<DailyActivityReport | null>(null);
   const [reviewRemarks, setReviewRemarks] = useState('');
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [reviewAction, setReviewAction] = useState<'review' | 'approve' | 'reject'>('review');
 
   // Employee Submission Form State (for today or selected date)
   const [isSubmitFormOpen, setIsSubmitFormOpen] = useState(false);
@@ -116,6 +139,17 @@ export const DARView: React.FC = () => {
     );
   }, [dailyActivityReports, currentEmpId, currentUser, formDate]);
 
+  // Find rejected DARs for the current employee
+  const myRejectedDARs = useMemo(() => {
+    return dailyActivityReports.filter(
+      (r) =>
+        r.status === 'rejected' &&
+        (r.employeeId === currentEmpId ||
+          r.employeeCode === currentUser.employeeCode ||
+          r.employeeName === currentUser.name)
+    );
+  }, [dailyActivityReports, currentEmpId, currentUser]);
+
   // Populate form if existing DAR is found
   useEffect(() => {
     if (existingTodayDAR) {
@@ -157,19 +191,35 @@ export const DARView: React.FC = () => {
     });
   };
 
-  // Submit Handler
-  const handleSubmitDARForm = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formSummary.trim()) {
-      showToast('Please provide an overall summary of the work done today.');
-      return;
+  // Open form for revising a rejected DAR
+  const openRevisionForm = (dar: DailyActivityReport) => {
+    setFormDate(dar.date);
+    setFormTotalHours(dar.totalHoursWorked || 8.5);
+    setFormSummary(dar.summary || '');
+    setFormChallenges(dar.challenges || '');
+    setFormNextDayPlan(dar.nextDayPlan || '');
+    if (dar.tasksCompleted && dar.tasksCompleted.length > 0) {
+      setFormTasks(dar.tasksCompleted);
     }
-    const validTasks = formTasks.filter((t) => t.title.trim().length > 0);
-    if (validTasks.length === 0) {
-      showToast('Please specify at least one activity/task completed.');
-      return;
+    setIsSubmitFormOpen(true);
+  };
+
+  // Submit Handler
+  const handleSubmitDARForm = async (e: React.FormEvent, isDraft = false) => {
+    e.preventDefault();
+    if (!isDraft) {
+      if (!formSummary.trim()) {
+        showToast('Please provide an overall summary of the work done today.');
+        return;
+      }
+      const validTasks = formTasks.filter((t) => t.title.trim().length > 0);
+      if (validTasks.length === 0) {
+        showToast('Please specify at least one activity/task completed.');
+        return;
+      }
     }
 
+    const validTasks = formTasks.filter((t) => t.title.trim().length > 0);
     const calculatedHours = validTasks.reduce((sum, t) => sum + (Number(t.hours) || 0), 0);
 
     await submitDAR({
@@ -185,6 +235,7 @@ export const DARView: React.FC = () => {
       challenges: formChallenges,
       nextDayPlan: formNextDayPlan,
       tasksCompleted: validTasks,
+      isDraft,
     });
 
     setIsSubmitFormOpen(false);
@@ -194,23 +245,25 @@ export const DARView: React.FC = () => {
   const submittedDARsForDate = useMemo(() => {
     return dailyActivityReports.filter((r) => {
       const matchDate = r.date === selectedDate;
+      if (r.status === 'draft') return false;
       const matchDept = selectedDept === 'all' || r.department?.toLowerCase() === selectedDept.toLowerCase();
       const matchBranch = selectedBranch === 'all' || r.branch?.toLowerCase() === selectedBranch.toLowerCase();
+      const matchStatus = selectedStatus === 'all' || r.status === selectedStatus;
       const matchQuery =
         !searchQuery.trim() ||
         r.employeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         r.employeeCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
         r.summary.toLowerCase().includes(searchQuery.toLowerCase());
 
-      return matchDate && matchDept && matchBranch && matchQuery;
+      return matchDate && matchDept && matchBranch && matchStatus && matchQuery;
     });
-  }, [dailyActivityReports, selectedDate, selectedDept, selectedBranch, searchQuery]);
+  }, [dailyActivityReports, selectedDate, selectedDept, selectedBranch, selectedStatus, searchQuery]);
 
   // Set of employee codes/IDs who submitted for selectedDate
   const submittedEmpIdentifiers = useMemo(() => {
     const set = new Set<string>();
     dailyActivityReports
-      .filter((r) => r.date === selectedDate)
+      .filter((r) => r.date === selectedDate && r.status !== 'draft')
       .forEach((r) => {
         if (r.employeeCode) set.add(r.employeeCode.toLowerCase());
         if (r.employeeId) set.add(r.employeeId.toLowerCase());
@@ -247,12 +300,14 @@ export const DARView: React.FC = () => {
 
   // Summary KPI Metrics for selectedDate
   const totalActiveHeadcount = employees?.length || 48;
+  const nonDraftDARs = useMemo(() => dailyActivityReports.filter((r) => r.date === selectedDate && r.status !== 'draft'), [dailyActivityReports, selectedDate]);
   const submittedCount = submittedDARsForDate.length;
-  const pendingCount = Math.max(0, totalActiveHeadcount - submittedCount);
-  const complianceRate = Math.round((submittedCount / totalActiveHeadcount) * 100);
+  const pendingCount = Math.max(0, totalActiveHeadcount - nonDraftDARs.length);
+  const complianceRate = Math.round((nonDraftDARs.length / totalActiveHeadcount) * 100);
   const totalHoursWorked = submittedDARsForDate.reduce((sum, r) => sum + (r.totalHoursWorked || 0), 0);
   const avgHours = submittedCount > 0 ? (totalHoursWorked / submittedCount).toFixed(1) : '0.0';
-  const reviewedCount = submittedDARsForDate.filter((r) => r.status === 'reviewed').length;
+  const reviewedCount = nonDraftDARs.filter((r) => r.status === 'reviewed' || r.status === 'approved').length;
+  const rejectedCount = nonDraftDARs.filter((r) => r.status === 'rejected').length;
 
   // Departments List
   const departments = useMemo(() => {
@@ -273,6 +328,14 @@ export const DARView: React.FC = () => {
     );
   }, [dailyActivityReports, currentEmpId, currentUser]);
 
+  // Helper for the employee's today DAR button text
+  const getTodayDARButtonText = () => {
+    if (!existingTodayDAR) return "Submit Today's DAR";
+    if (existingTodayDAR.status === 'draft') return "Continue Draft DAR";
+    if (existingTodayDAR.status === 'rejected') return "Revise & Re-submit DAR";
+    return "Edit Today's DAR";
+  };
+
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-12">
       {/* 1. Header with Title and Live Cutoff Window Alert */}
@@ -286,9 +349,6 @@ export const DARView: React.FC = () => {
               <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white tracking-tight">
                 Daily Activity Reports (DAR)
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                24-Hour Daily Work Submission Tracker • Window closes at 11:59:59 PM daily
-              </p>
             </div>
           </div>
         </div>
@@ -329,14 +389,14 @@ export const DARView: React.FC = () => {
             icon={<Plus className="w-3.5 h-3.5" />}
             className="text-xs font-medium shadow-2xs rounded-xl"
           >
-            {existingTodayDAR ? "Edit Today's DAR" : "Submit Today's DAR"}
+            {getTodayDARButtonText()}
           </Button>
         </div>
       </div>
 
       {/* 2. Top Metric Cards (Leadership / HR View) */}
       {isHRorAdmin && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
           <MetricCard
             title="Total Active Workforce"
             value={totalActiveHeadcount}
@@ -346,7 +406,7 @@ export const DARView: React.FC = () => {
           />
           <MetricCard
             title="DARs Submitted"
-            value={`${submittedCount} / ${totalActiveHeadcount}`}
+            value={`${nonDraftDARs.length} / ${totalActiveHeadcount}`}
             subtitle={`${complianceRate}% on-time submission rate`}
             icon={CheckCircle2}
             accentColor="brand"
@@ -366,11 +426,18 @@ export const DARView: React.FC = () => {
             accentColor="blue"
           />
           <MetricCard
-            title="HR Reviewed & Verified"
-            value={`${reviewedCount} / ${submittedCount}`}
+            title="Reviewed & Approved"
+            value={`${reviewedCount} / ${nonDraftDARs.length}`}
             subtitle="Supervisor sign-offs"
             icon={ShieldCheck}
             accentColor="purple"
+          />
+          <MetricCard
+            title="Rejected (Needs Revision)"
+            value={rejectedCount}
+            subtitle={rejectedCount > 0 ? "Sent back to employees" : "No rejections"}
+            icon={XCircle}
+            accentColor={rejectedCount > 0 ? "rose" : "brand"}
           />
         </div>
       )}
@@ -378,6 +445,47 @@ export const DARView: React.FC = () => {
       {/* 3. Employee Self-Service Workspace Card (for standard employee view) */}
       {!isHRorAdmin && (
         <div className="space-y-4">
+          {/* Rejected DAR Alert Banner */}
+          {myRejectedDARs.length > 0 && (
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
+              <div className="flex items-center gap-2 mb-2">
+                <XCircle className="w-4 h-4 text-rose-600" />
+                <span className="text-xs font-bold text-rose-800 dark:text-rose-200">
+                  {myRejectedDARs.length} DAR{myRejectedDARs.length > 1 ? 's' : ''} Rejected — Revision Required
+                </span>
+              </div>
+              <div className="space-y-2">
+                {myRejectedDARs.map((dar) => (
+                  <div
+                    key={dar.id}
+                    className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-200/60 dark:border-rose-800/40 flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <span className="font-semibold text-primaryText">{dar.date}</span>
+                      <span className="text-secondaryText mx-2">•</span>
+                      <span className="text-rose-700 dark:text-rose-300">
+                        Reason: {dar.rejectionReason || 'No reason provided'}
+                      </span>
+                      {dar.reviewedByName && (
+                        <span className="text-secondaryText ml-2">— by {dar.reviewedByName}</span>
+                      )}
+                    </div>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => openRevisionForm(dar)}
+                      icon={<RotateCcw className="w-3.5 h-3.5" />}
+                      className="text-[11px] py-1 px-2.5"
+                    >
+                      Revise &amp; Re-submit
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <Card>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
               <div>
@@ -391,21 +499,57 @@ export const DARView: React.FC = () => {
 
               {existingTodayDAR ? (
                 <div className="flex items-center gap-2">
-                  <Badge variant="success" dot>
-                    Submitted • {new Date(existingTodayDAR.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </Badge>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setFormDate(todayStr);
-                      setIsSubmitFormOpen(true);
-                    }}
-                    icon={<FileText className="w-3.5 h-3.5" />}
-                  >
-                    Update Activity
-                  </Button>
+                  {existingTodayDAR.status === 'rejected' ? (
+                    <>
+                      <Badge variant="rose" dot>Rejected — Needs Revision</Badge>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => openRevisionForm(existingTodayDAR)}
+                        icon={<RotateCcw className="w-3.5 h-3.5" />}
+                      >
+                        Revise &amp; Re-submit
+                      </Button>
+                    </>
+                  ) : existingTodayDAR.status === 'draft' ? (
+                    <>
+                      <Badge variant="neutral" dot>Draft Saved</Badge>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          setFormDate(todayStr);
+                          setIsSubmitFormOpen(true);
+                        }}
+                        icon={<FileText className="w-3.5 h-3.5" />}
+                      >
+                        Continue &amp; Submit
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      {getStatusBadge(
+                        existingTodayDAR.status,
+                        existingTodayDAR.status === 'submitted' || existingTodayDAR.status === 'late'
+                          ? new Date(existingTodayDAR.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                          : undefined
+                      )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setFormDate(todayStr);
+                          setIsSubmitFormOpen(true);
+                        }}
+                        icon={<FileText className="w-3.5 h-3.5" />}
+                      >
+                        Update Activity
+                      </Button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
@@ -428,8 +572,31 @@ export const DARView: React.FC = () => {
               )}
             </div>
 
-            {existingTodayDAR ? (
+            {existingTodayDAR && existingTodayDAR.status !== 'draft' ? (
               <div className="pt-4 space-y-4">
+                {/* Rejection reason banner */}
+                {existingTodayDAR.status === 'rejected' && existingTodayDAR.rejectionReason && (
+                  <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800">
+                    <div className="flex items-center gap-2 mb-1">
+                      <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                      <span className="text-xs font-bold text-rose-800 dark:text-rose-200">
+                        Rejected by {existingTodayDAR.reviewedByName || 'Manager'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-rose-700 dark:text-rose-300 ml-5.5">
+                      {existingTodayDAR.rejectionReason}
+                    </p>
+                  </div>
+                )}
+
+                {/* Revision count indicator */}
+                {(existingTodayDAR.revisionCount || 0) > 0 && (
+                  <div className="flex items-center gap-2 text-xs text-secondaryText">
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Revision #{existingTodayDAR.revisionCount}</span>
+                  </div>
+                )}
+
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -472,6 +639,43 @@ export const DARView: React.FC = () => {
                     </div>
                   </div>
                 )}
+
+                {/* Review feedback display for employee */}
+                {(existingTodayDAR.status === 'reviewed' || existingTodayDAR.status === 'approved') && existingTodayDAR.reviewRemarks && (
+                  <div className="p-3.5 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40">
+                    <div className="flex items-center gap-2 mb-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="text-xs font-bold text-emerald-800 dark:text-emerald-200">
+                        {existingTodayDAR.status === 'approved' ? 'Approved' : 'Reviewed'} by {existingTodayDAR.reviewedByName || 'Supervisor'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-300 ml-5.5">
+                      {existingTodayDAR.reviewRemarks}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : existingTodayDAR?.status === 'draft' ? (
+              <div className="pt-6 pb-4 text-center">
+                <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center mx-auto mb-3">
+                  <Save className="w-6 h-6" />
+                </div>
+                <h4 className="text-sm font-bold text-primaryText">Draft saved — not yet submitted</h4>
+                <p className="text-xs text-secondaryText max-w-md mx-auto mt-1 mb-4">
+                  Your DAR for today is saved as a draft. Complete and submit it before 11:59 PM.
+                </p>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setFormDate(todayStr);
+                    setIsSubmitFormOpen(true);
+                  }}
+                  icon={<Send className="w-4 h-4" />}
+                >
+                  Continue &amp; Submit DAR
+                </Button>
               </div>
             ) : (
               <div className="pt-6 pb-4 text-center">
@@ -520,31 +724,40 @@ export const DARView: React.FC = () => {
                         {report.date}
                       </td>
                       <td className="py-3 px-3 max-w-[320px] truncate text-slate-700 dark:text-slate-300">
-                        {report.summary}
+                        {report.summary || (report.status === 'draft' ? '(Draft — not submitted)' : '')}
                       </td>
                       <td className="py-3 px-3 font-mono font-bold text-slate-800 dark:text-slate-200">
                         {report.totalHoursWorked}h
                       </td>
                       <td className="py-3 px-3">
-                        <Badge
-                          variant={report.status === 'reviewed' ? 'brand' : report.status === 'submitted' ? 'success' : 'warning'}
-                          dot
-                        >
-                          {report.status === 'reviewed' ? 'Reviewed' : report.status === 'submitted' ? 'Submitted' : 'Pending'}
-                        </Badge>
+                        {getStatusBadge(report.status)}
                       </td>
                       <td className="py-3 px-3 text-[11px] text-secondaryText max-w-[200px] truncate">
-                        {report.reviewRemarks || 'Awaiting supervisor sign-off'}
+                        {report.status === 'rejected'
+                          ? <span className="text-rose-600 dark:text-rose-400">{report.rejectionReason || 'Rejected'}</span>
+                          : report.reviewRemarks || 'Awaiting supervisor sign-off'}
                       </td>
                       <td className="py-3 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setInspectingDAR(report)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-primaryText hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center justify-end gap-1">
+                          {report.status === 'rejected' && (
+                            <button
+                              type="button"
+                              onClick={() => openRevisionForm(report)}
+                              className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                              title="Revise & Re-submit"
+                            >
+                              <RotateCcw className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setInspectingDAR(report)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-primaryText hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            title="View Details"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -576,7 +789,7 @@ export const DARView: React.FC = () => {
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Submitted DARs</span>
                   <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200/80 dark:bg-[var(--surface-3)] font-mono">
-                    {submittedCount}
+                    {nonDraftDARs.length}
                   </span>
                 </button>
 
@@ -645,6 +858,21 @@ export const DARView: React.FC = () => {
                 ))}
               </select>
 
+              {activeTab === 'submitted' && (
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-white"
+                >
+                  <option value="all">All Status</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="late">Late</option>
+                  <option value="reviewed">Reviewed</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              )}
+
               {activeTab === 'pending' && pendingCount > 0 && (
                 <Button
                   type="button"
@@ -681,7 +909,7 @@ export const DARView: React.FC = () => {
                         <th className="py-3 px-3">Hours Logged</th>
                         <th className="py-3 px-3">Tasks Accomplished</th>
                         <th className="py-3 px-3">Submitted At</th>
-                        <th className="py-3 px-3">HR Review</th>
+                        <th className="py-3 px-3">Status</th>
                         <th className="py-3 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
@@ -727,6 +955,9 @@ export const DARView: React.FC = () => {
                             <p className="truncate font-medium text-primaryText">{dar.summary}</p>
                             <span className="text-[10.5px] text-secondaryText">
                               {dar.tasksCompleted?.length || 0} itemized activities
+                              {(dar.revisionCount || 0) > 0 && (
+                                <span className="ml-1 text-amber-600">• Rev. #{dar.revisionCount}</span>
+                              )}
                             </span>
                           </td>
 
@@ -742,15 +973,7 @@ export const DARView: React.FC = () => {
                           </td>
 
                           <td className="py-3.5 px-3">
-                            {dar.status === 'reviewed' ? (
-                              <Badge variant="brand" dot>
-                                Verified by {dar.reviewedByName || 'HR'}
-                              </Badge>
-                            ) : (
-                              <Badge variant="warning" dot>
-                                Awaiting Review
-                              </Badge>
-                            )}
+                            {getStatusBadge(dar.status, dar.status === 'reviewed' || dar.status === 'approved' ? dar.reviewedByName || 'HR' : undefined)}
                           </td>
 
                           <td className="py-3.5 px-3 text-right">
@@ -761,11 +984,13 @@ export const DARView: React.FC = () => {
                               onClick={() => {
                                 setInspectingDAR(dar);
                                 setReviewRemarks(dar.reviewRemarks || '');
+                                setRejectionReason('');
+                                setReviewAction('review');
                               }}
                               icon={<Eye className="w-3.5 h-3.5" />}
                               className="text-[11px] py-1 px-2.5"
                             >
-                              Inspect &amp; Review
+                              Inspect
                             </Button>
                           </td>
                         </tr>
@@ -888,7 +1113,7 @@ export const DARView: React.FC = () => {
         </Card>
       )}
 
-      {/* 5. Inspection & Review Modal */}
+      {/* 5. Inspection & Review Modal — now with Approve / Reject actions */}
       {inspectingDAR && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-2xl bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200 dark:border-[var(--color-border)] shadow-xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
@@ -899,6 +1124,9 @@ export const DARView: React.FC = () => {
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Submitted for {inspectingDAR.date} by {inspectingDAR.employeeName} ({inspectingDAR.employeeCode})
+                  {(inspectingDAR.revisionCount || 0) > 0 && (
+                    <span className="ml-1 text-amber-600 font-medium">• Revision #{inspectingDAR.revisionCount}</span>
+                  )}
                 </p>
               </div>
               <button
@@ -908,6 +1136,16 @@ export const DARView: React.FC = () => {
               >
                 ✕
               </button>
+            </div>
+
+            {/* Current Status Badge */}
+            <div className="flex items-center gap-2">
+              {getStatusBadge(inspectingDAR.status)}
+              {inspectingDAR.status === 'rejected' && inspectingDAR.rejectionReason && (
+                <span className="text-xs text-rose-600 dark:text-rose-400">
+                  — {inspectingDAR.rejectionReason}
+                </span>
+              )}
             </div>
 
             {/* Employee Banner */}
@@ -985,19 +1223,90 @@ export const DARView: React.FC = () => {
               </div>
             )}
 
-            {/* Supervisor Review Action Box */}
-            {isHRorAdmin && (
+            {/* Previous review/rejection info if already acted on */}
+            {inspectingDAR.reviewedByName && (inspectingDAR.status === 'reviewed' || inspectingDAR.status === 'approved') && (
+              <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
+                <span className="font-bold text-emerald-800 dark:text-emerald-300 block mb-1">
+                  {inspectingDAR.status === 'approved' ? 'Approved' : 'Reviewed'} by {inspectingDAR.reviewedByName}
+                </span>
+                {inspectingDAR.reviewRemarks && (
+                  <p className="text-secondaryText">{inspectingDAR.reviewRemarks}</p>
+                )}
+              </div>
+            )}
+
+            {/* Supervisor Review Action Box — Approve / Reject / Review */}
+            {isHRorAdmin && inspectingDAR.status !== 'approved' && (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                <label className="text-xs font-bold text-primaryText block">
-                  Supervisor &amp; HR Verification Remarks
-                </label>
-                <textarea
-                  rows={2}
-                  value={reviewRemarks}
-                  onChange={(e) => setReviewRemarks(e.target.value)}
-                  placeholder="Enter evaluation remarks or acknowledgements..."
-                  className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-primaryText focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
+                {/* Action selector tabs */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setReviewAction('review')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
+                      reviewAction === 'review'
+                        ? 'bg-brand-50 border-brand-200 text-brand-700 dark:bg-brand-950/40 dark:border-brand-800 dark:text-brand-300 font-semibold'
+                        : 'border-slate-200 dark:border-slate-700 text-secondaryText hover:text-primaryText'
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    Acknowledge
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewAction('approve')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
+                      reviewAction === 'approve'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300 font-semibold'
+                        : 'border-slate-200 dark:border-slate-700 text-secondaryText hover:text-primaryText'
+                    }`}
+                  >
+                    <ThumbsUp className="w-3.5 h-3.5" />
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReviewAction('reject')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer border ${
+                      reviewAction === 'reject'
+                        ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300 font-semibold'
+                        : 'border-slate-200 dark:border-slate-700 text-secondaryText hover:text-primaryText'
+                    }`}
+                  >
+                    <ThumbsDown className="w-3.5 h-3.5" />
+                    Reject &amp; Request Revision
+                  </button>
+                </div>
+
+                {/* Remarks or rejection reason input */}
+                {reviewAction !== 'reject' ? (
+                  <>
+                    <label className="text-xs font-bold text-primaryText block">
+                      Supervisor Remarks {reviewAction === 'approve' ? '(Optional)' : ''}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={reviewRemarks}
+                      onChange={(e) => setReviewRemarks(e.target.value)}
+                      placeholder="Enter evaluation remarks or acknowledgements..."
+                      className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-primaryText focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <label className="text-xs font-bold text-rose-700 dark:text-rose-300 block">
+                      Rejection Reason (Required) *
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={rejectionReason}
+                      onChange={(e) => setRejectionReason(e.target.value)}
+                      placeholder="Explain what needs to be corrected or added before re-submission..."
+                      className="w-full p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800 text-xs text-primaryText focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    />
+                  </>
+                )}
+
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <Button
                     type="button"
@@ -1007,33 +1316,89 @@ export const DARView: React.FC = () => {
                   >
                     Close
                   </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={async () => {
-                      await reviewDAR(inspectingDAR.id, 'reviewed', reviewRemarks);
-                      setInspectingDAR(null);
-                    }}
-                    icon={<Check className="w-3.5 h-3.5" />}
-                  >
-                    Acknowledge &amp; Mark Reviewed
-                  </Button>
+
+                  {reviewAction === 'reject' ? (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      className="bg-rose-600 hover:bg-rose-700 border-rose-600"
+                      onClick={async () => {
+                        if (!rejectionReason.trim()) {
+                          showToast('Please provide a rejection reason.');
+                          return;
+                        }
+                        await rejectDAR(inspectingDAR.id, rejectionReason);
+                        setInspectingDAR(null);
+                      }}
+                      icon={<XCircle className="w-3.5 h-3.5" />}
+                    >
+                      Reject &amp; Send Back
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={async () => {
+                        const status = reviewAction === 'approve' ? 'approved' : 'reviewed';
+                        await reviewDAR(inspectingDAR.id, status, reviewRemarks);
+                        setInspectingDAR(null);
+                      }}
+                      icon={reviewAction === 'approve' ? <ThumbsUp className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" />}
+                    >
+                      {reviewAction === 'approve' ? 'Approve DAR' : 'Acknowledge & Mark Reviewed'}
+                    </Button>
+                  )}
                 </div>
+              </div>
+            )}
+
+            {/* If already approved, show read-only */}
+            {isHRorAdmin && inspectingDAR.status === 'approved' && (
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setInspectingDAR(null)}
+                >
+                  Close
+                </Button>
+              </div>
+            )}
+
+            {/* Non-HR employee viewing their own DAR detail — just a close button */}
+            {!isHRorAdmin && (
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setInspectingDAR(null)}
+                >
+                  Close
+                </Button>
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* 6. Employee Submission / Edit Modal */}
+      {/* 6. Employee Submission / Edit / Revision Modal */}
       {isSubmitFormOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="relative w-full max-w-2xl bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200 dark:border-[var(--color-border)] shadow-xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-[var(--color-border)] mb-4">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  {existingTodayDAR ? "Update Daily Activity Report (DAR)" : "File Daily Activity Report (DAR)"}
+                  {existingTodayDAR?.status === 'rejected'
+                    ? "Revise & Re-submit Daily Activity Report (DAR)"
+                    : existingTodayDAR?.status === 'draft'
+                    ? "Complete & Submit Draft DAR"
+                    : existingTodayDAR
+                    ? "Update Daily Activity Report (DAR)"
+                    : "File Daily Activity Report (DAR)"}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Report your completed deliverables for {formDate}. Submission allowed until 11:59 PM.
@@ -1048,7 +1413,20 @@ export const DARView: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmitDARForm} className="space-y-4 text-xs">
+            {/* Rejection reason alert in revision mode */}
+            {existingTodayDAR?.status === 'rejected' && existingTodayDAR.rejectionReason && (
+              <div className="p-3 mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs">
+                <div className="flex items-center gap-2 mb-1">
+                  <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                  <span className="font-bold text-rose-800 dark:text-rose-200">
+                    Rejection Reason from {existingTodayDAR.reviewedByName || 'Supervisor'}:
+                  </span>
+                </div>
+                <p className="text-rose-700 dark:text-rose-300 ml-5.5">{existingTodayDAR.rejectionReason}</p>
+              </div>
+            )}
+
+            <form onSubmit={(e) => handleSubmitDARForm(e)} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
@@ -1196,6 +1574,15 @@ export const DARView: React.FC = () => {
                     type="button"
                     variant="outline"
                     size="sm"
+                    onClick={(e: React.MouseEvent) => handleSubmitDARForm(e as any, true)}
+                    icon={<Save className="w-3.5 h-3.5" />}
+                  >
+                    Save Draft
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => setIsSubmitFormOpen(false)}
                   >
                     Cancel
@@ -1206,7 +1593,11 @@ export const DARView: React.FC = () => {
                     size="sm"
                     icon={<Send className="w-3.5 h-3.5" />}
                   >
-                    {existingTodayDAR ? "Update & Save DAR" : "Submit Daily Activity Report"}
+                    {existingTodayDAR?.status === 'rejected'
+                      ? "Re-submit Revised DAR"
+                      : existingTodayDAR && existingTodayDAR.status !== 'draft'
+                      ? "Update & Save DAR"
+                      : "Submit Daily Activity Report"}
                   </Button>
                 </div>
               </div>

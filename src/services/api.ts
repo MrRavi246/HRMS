@@ -766,6 +766,8 @@ export const taskService = {
     attachments?: string[];
     taskType?: string;
     subtasks?: string[];
+    projectId?: string | null;
+    memberIds?: string[];
   }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/tasks', payload);
     return response.data;
@@ -844,6 +846,75 @@ export const taskService = {
         throw err;
       }
     }
+  },
+};
+
+export const notificationService = {
+  async list(params?: { unread?: boolean; limit?: number }): Promise<ApiResponse<{ notifications: any[]; unreadCount: number }>> {
+    const response = await api.get<ApiResponse<{ notifications: any[]; unreadCount: number }>>('/notifications', { params });
+    return response.data;
+  },
+
+  async unreadCount(): Promise<ApiResponse<{ count: number }>> {
+    const response = await api.get<ApiResponse<{ count: number }>>('/notifications/unread-count');
+    return response.data;
+  },
+
+  async markRead(id: string): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/notifications/${id}/read`);
+    return response.data;
+  },
+
+  async markAllRead(): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>('/notifications/read-all');
+    return response.data;
+  },
+};
+
+export const projectService = {
+  async getProjects(params?: { status?: string; search?: string; department?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/projects', { params });
+    return response.data;
+  },
+
+  async getProject(id: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/projects/${id}`);
+    return response.data;
+  },
+
+  async create(payload: {
+    name: string;
+    description?: string;
+    status?: string;
+    color?: string;
+    department?: string;
+    ownerId?: string;
+    deadline?: string;
+    startDate?: string;
+    memberIds?: string[];
+  }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/projects', payload);
+    return response.data;
+  },
+
+  async update(id: string, payload: Record<string, any>): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/projects/${id}`, payload);
+    return response.data;
+  },
+
+  async delete(id: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/projects/${id}`);
+    return response.data;
+  },
+
+  async addMembers(id: string, memberIds: string[]): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/projects/${id}/members`, { memberIds });
+    return response.data;
+  },
+
+  async removeMember(id: string, employeeId: string): Promise<ApiResponse<any>> {
+    const response = await api.delete<ApiResponse<any>>(`/projects/${id}/members/${employeeId}`);
+    return response.data;
   },
 };
 
@@ -1159,6 +1230,16 @@ export const darApi = {
 
   async reviewDAR(id: string, payload: { status?: string; remarks?: string }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>(`/dar/${id}/review`, payload);
+    return response.data;
+  },
+
+  async rejectDAR(id: string, payload: { rejectionReason: string }): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/dar/${id}/reject`, payload);
+    return response.data;
+  },
+
+  async getDARTrends(params?: { startDate?: string; endDate?: string; groupBy?: 'day' | 'department' }): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/dar/trends', { params });
     return response.data;
   },
 

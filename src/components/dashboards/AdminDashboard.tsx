@@ -319,7 +319,6 @@ export const AdminDashboard: React.FC = () => {
               {headerMeta.badge}
             </span>
           </div>
-          <p className="text-xs text-secondaryText mt-0.5">{headerMeta.subtitle}</p>
         </div>
 
         {/* View Switcher Tabs / Scope Switcher */}

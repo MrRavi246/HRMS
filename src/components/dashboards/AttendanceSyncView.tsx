@@ -258,9 +258,6 @@ export const AttendanceSyncView: React.FC = () => {
                 Biometric Attendance SQL Sync
                 <Badge variant="brand">SQL Server Express</Badge>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-[#A1A1A6]">
-                Secure outbound HTTPS synchronization agent connecting on-premise biometric database with HRMS
-              </p>
             </div>
           </div>
         </div>

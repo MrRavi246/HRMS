@@ -427,9 +427,6 @@ export const LeaveView: React.FC = () => {
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
           Leave and holidays
         </h1>
-        <p className="text-xs sm:text-[13px] text-slate-500 dark:text-zinc-400 mt-1">
-          Approve time off, track balances and see the year's company holidays.
-        </p>
       </div>
 
       {/* 4 TOP SUMMARY CARDS */}

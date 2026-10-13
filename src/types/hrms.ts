@@ -329,8 +329,69 @@ export interface TaskItem {
   reviewer?: string;
   reviewStatus?: 'none' | 'pending_review' | 'approved' | 'changes_requested';
   subtasks: { id: string; title: string; done: boolean }[];
+  projectId?: string | null;
+  projectName?: string | null;
+  projectColor?: string | null;
+  assignees?: TaskAssigneeItem[];
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface TaskAssigneeItem {
+  employeeId: string;
+  role: 'lead' | 'member';
+  name: string;
+  department?: string | null;
+}
+
+export type ProjectStatus = 'active' | 'on_hold' | 'completed' | 'archived';
+
+export interface ProjectMemberItem {
+  id?: string;
+  employeeId: string;
+  role: 'owner' | 'lead' | 'member';
+  name: string;
+  department?: string | null;
+}
+
+export interface ProjectItem {
+  id: string;
+  name: string;
+  description?: string;
+  status: ProjectStatus;
+  color?: string | null;
+  department?: string | null;
+  ownerId?: string | null;
+  ownerName?: string | null;
+  startDate?: string | null;
+  deadline?: string | null;
+  members: ProjectMemberItem[];
+  memberCount: number;
+  taskCount: number;
+  completedTaskCount: number;
+  progress: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type NotificationType =
+  | 'task_assigned'
+  | 'task_review_requested'
+  | 'task_approved'
+  | 'task_changes_requested'
+  | 'task_due_soon'
+  | 'mention';
+
+export interface NotificationItem {
+  id: string;
+  type: NotificationType | string;
+  title: string;
+  body?: string | null;
+  entityType?: string | null;
+  entityId?: string | null;
+  actorName?: string | null;
+  isRead: boolean;
+  createdAt: string;
 }
 
 export type PersonalTodoCategory = 'work' | 'hr' | 'personal' | 'urgent' | 'meeting' | 'review' | 'follow_up';
@@ -628,12 +689,14 @@ export interface DailyActivityReport {
   challenges?: string;
   nextDayPlan?: string;
   attachments?: string[];
-  status: 'submitted' | 'pending' | 'reviewed' | 'late' | 'approved';
+  status: 'draft' | 'submitted' | 'pending' | 'reviewed' | 'late' | 'approved' | 'rejected';
   submittedAt: string; // ISO string
   reviewedById?: string;
   reviewedByName?: string;
   reviewedAt?: string;
   reviewRemarks?: string;
+  rejectionReason?: string;
+  revisionCount?: number;
 }
 
 export interface PendingDARRecord {
@@ -657,14 +720,32 @@ export interface PendingDARRecord {
 export interface DARSummaryMetrics {
   date: string;
   totalExpected: number;
+  totalWorkforce?: number;
   submittedCount: number;
   pendingCount: number;
   reviewedCount: number;
+  approvedCount?: number;
+  rejectedCount?: number;
+  onLeaveCount?: number;
   complianceRate: number;
   averageHours: number;
   isWindowOpen: boolean;
   isToday: boolean;
   cutoffTime: string;
+  isHoliday?: boolean;
+  holidayName?: string;
+}
+
+export interface DARTrendDataPoint {
+  date?: string;
+  department?: string;
+  submitted: number;
+  reviewed: number;
+  approved: number;
+  rejected: number;
+  late?: number;
+  complianceRate?: number;
+  avgHours: number;
 }
 
 export type EventCategory =

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { MasterModal } from '../common/MasterModal';
 import { EmployeeMasterModal } from './EmployeeMasterModal';
+import { AvatarCropModal } from './AvatarCropModal';
 import { cn } from '@/lib/utils';
 
 const AVATAR_PRESETS = [
@@ -54,19 +55,6 @@ export const UserProfileModal: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [showMasterModal, setShowMasterModal] = useState(false);
-
-  // Password Change State
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  });
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [passwordSuccess, setPasswordSuccess] = useState(false);
 
   useEffect(() => {
     if (currentUser) {
@@ -104,33 +92,25 @@ export const UserProfileModal: React.FC = () => {
 
     const reader = new FileReader();
     reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const size = Math.min(img.width, img.height);
-        const startX = (img.width - size) / 2;
-        const startY = (img.height - size) / 2;
-
-        const TARGET_SIZE = 400;
-        const canvas = document.createElement('canvas');
-        canvas.width = TARGET_SIZE;
-        canvas.height = TARGET_SIZE;
-        const ctx = canvas.getContext('2d');
-
-        if (ctx) {
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, startX, startY, size, size, 0, 0, TARGET_SIZE, TARGET_SIZE);
-          const square1to1Url = canvas.toDataURL('image/jpeg', 0.92);
-          setFormData((prev) => ({ ...prev, avatar: square1to1Url }));
-          setUploadSuccess(true);
-          setShowAvatarPicker(false);
-          setTimeout(() => setUploadSuccess(false), 3000);
-        }
-      };
-      img.src = reader.result as string;
+      const dataUrl = reader.result as string;
+      setCropImageSrc(dataUrl);
+      setShowCropModal(true);
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleOpenCropperForCurrentAvatar = () => {
+    const currentSrc = formData.avatar || currentUser.avatar || AVATAR_PRESETS[0];
+    setCropImageSrc(currentSrc);
+    setShowCropModal(true);
+  };
+
+  const handleCroppedAvatarApply = (croppedDataUrl: string) => {
+    setFormData((prev) => ({ ...prev, avatar: croppedDataUrl }));
+    setUploadSuccess(true);
+    setShowAvatarPicker(false);
+    setTimeout(() => setUploadSuccess(false), 3500);
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -317,23 +297,43 @@ export const UserProfileModal: React.FC = () => {
       >
         <div className="space-y-4 text-xs">
           {/* Avatar & Hero Identity */}
-          <div className="p-4 rounded-[10px] bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33] flex flex-col sm:flex-row items-center sm:items-start gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33] flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 shadow-2xs">
+            {/* Avatar with Camera Overlay & Direct Click to Arrange */}
             <div className="relative group shrink-0">
-              <div className="w-16 h-16 rounded-[10px] overflow-hidden border border-[#E5E3DC] bg-white aspect-square">
+              <div
+                onClick={handleOpenCropperForCurrentAvatar}
+                className="w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden border-2 border-white dark:border-zinc-700 shadow-md ring-2 ring-slate-200 dark:ring-zinc-800 bg-white dark:bg-zinc-800 aspect-square cursor-pointer relative"
+                title="Click to reposition & arrange your photo"
+              >
                 <img
                   src={formData.avatar || currentUser.avatar}
                   alt={currentUser.name}
-                  className="w-full h-full object-cover aspect-square"
+                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = 'none';
+                    const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
+                    if (fallback) fallback.style.display = 'flex';
+                  }}
                 />
+                <div className="hidden w-full h-full bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-bold text-lg items-center justify-center select-none uppercase">
+                  {currentUser.name ? currentUser.name.split(' ').map((n) => n[0]).slice(0, 2).join('') : 'U'}
+                </div>
+
+                {/* Hover overlay hint */}
+                <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-0.5 pointer-events-none">
+                  <Crop className="w-4 h-4" />
+                  <span className="text-[10px] font-bold tracking-tight">Arrange</span>
+                </div>
               </div>
 
+              {/* Camera upload badge */}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute -bottom-1 -right-1 p-1 rounded-[6px] bg-[#18191E] text-white hover:bg-[#2A2B33] transition-colors cursor-pointer"
-                title="Upload 1:1 photo"
+                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#0A4D80] hover:bg-[#083D66] text-white border-2 border-white dark:border-[#1A1C22] shadow-sm flex items-center justify-center transition-transform hover:scale-110 cursor-pointer"
+                title="Upload new image from device"
               >
-                <Camera className="w-3 h-3" />
+                <Camera className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -365,28 +365,39 @@ export const UserProfileModal: React.FC = () => {
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2.5">
+              {/* Action Buttons for Avatar */}
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="h-7 px-2.5 bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] text-[#18191E] dark:text-zinc-200 border border-[#E5E3DC] dark:border-[#282A33] rounded-[6px] text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                  className="h-8 px-3 bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] text-[#18191E] dark:text-zinc-200 border border-[#E5E3DC] dark:border-[#282A33] rounded-[8px] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                 >
-                  <Upload className="w-3 h-3" />
+                  <Upload className="w-3.5 h-3.5 text-[#0A4D80]" />
                   <span>Upload Picture</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setShowAvatarPicker(!showAvatarPicker)}
-                  className="h-7 px-2.5 text-[#6E7079] hover:text-[#18191E] text-xs font-semibold rounded-[6px] hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+                  onClick={handleOpenCropperForCurrentAvatar}
+                  className="h-8 px-3 bg-white dark:bg-[#16171B] hover:bg-[#FAF9F5] text-[#0A4D80] dark:text-sky-400 border border-[#0A4D80]/30 dark:border-sky-500/30 rounded-[8px] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                 >
+                  <Crop className="w-3.5 h-3.5" />
+                  <span>Arrange / Crop</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAvatarPicker(!showAvatarPicker)}
+                  className="h-8 px-2.5 text-[#6E7079] hover:text-[#18191E] text-xs font-semibold rounded-[8px] hover:bg-[#ECEAE2] transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <Sparkles className="w-3 h-3 text-amber-500" />
                   <span>Choose Preset</span>
                 </button>
 
                 {uploadSuccess && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-[4px]">
-                    <Crop className="w-3 h-3" />
-                    Cropped & Ready
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-[6px] animate-in fade-in">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Cropped & Arranged
                   </span>
                 )}
               </div>
@@ -786,6 +797,17 @@ export const UserProfileModal: React.FC = () => {
           onSaved={() => {
             setShowMasterModal(false);
           }}
+        />
+      )}
+
+      {/* Interactive Avatar Crop & Arrange Modal */}
+      {showCropModal && (
+        <AvatarCropModal
+          isOpen={showCropModal}
+          imageSrc={cropImageSrc}
+          userName={currentUser.name}
+          onClose={() => setShowCropModal(false)}
+          onApply={handleCroppedAvatarApply}
         />
       )}
     </>

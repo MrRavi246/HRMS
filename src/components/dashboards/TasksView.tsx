@@ -63,6 +63,7 @@ export const TasksView: React.FC = () => {
     showToast,
     personalTodos,
     employees,
+    projects,
   } = useHRMS();
 
   const [taskMode, setTaskMode] = useState<'sprint_board' | 'personal_todos'>('sprint_board');
@@ -71,6 +72,7 @@ export const TasksView: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [deptFilter, setDeptFilter] = useState<string>('all');
+  const [projectFilter, setProjectFilter] = useState<string>('all');
   const [assignedToMeOnly, setAssignedToMeOnly] = useState(false);
 
   const isEmployee = activeRole === 'employee';
@@ -117,13 +119,37 @@ export const TasksView: React.FC = () => {
   const isTaskAssignedToMe = (t: TaskItem): boolean => {
     const assigned = (t.assignedTo || '').toLowerCase().trim();
     const assignedId = (t.assignedToId || '').toLowerCase().trim();
-    return (
+    const leadMatch =
       assigned === uName ||
       (uName && (assigned.includes(uName) || uName.includes(assigned))) ||
       (uCode && (assigned.includes(uCode) || assignedId === uCode || assignedId.includes(uCode))) ||
       t.assignedTo === 'Me' ||
-      t.assignedToId === currentUser.id
-    );
+      t.assignedToId === currentUser.id;
+    // Also count group membership (multi-assignee tasks)
+    const memberMatch = (t.assignees || []).some((a) => {
+      const an = (a.name || '').toLowerCase().trim();
+      return (
+        a.employeeId === currentUser.id ||
+        (uName && an === uName) ||
+        (uCode && an.includes(uCode))
+      );
+    });
+    return Boolean(leadMatch || memberMatch);
+  };
+
+  // Role-based visibility (mirrors the backend rules, and covers the client-side
+  // role switcher where the API token does not change):
+  // - employee: only tasks they're on (lead or member)
+  // - department_manager: their department's tasks (plus their own)
+  // - hr_manager / super_admin: all tasks
+  const isTaskVisibleToUser = (t: TaskItem): boolean => {
+    if (isSuperAdmin || isHR) return true;
+    if (isDeptManager) {
+      const myDept = (currentUser.department || '').toLowerCase().trim();
+      const taskDept = (t.department || '').toLowerCase().trim();
+      return (!!myDept && taskDept === myDept) || isTaskAssignedToMe(t);
+    }
+    return isTaskAssignedToMe(t);
   };
 
   const canEditOrDeleteTask = (t: TaskItem): boolean => {
@@ -137,9 +163,15 @@ export const TasksView: React.FC = () => {
     return Boolean(isCreator);
   };
 
+  // Role-scoped set: what this user is allowed to see at all
+  const visibleTasks = useMemo(
+    () => tasks.filter(isTaskVisibleToUser),
+    [tasks, activeRole, uName, uCode, currentUser.department, currentUser.id]
+  );
+
   // Filter tasks
   const filteredTasks = useMemo(() => {
-    return tasks.filter((t) => {
+    return visibleTasks.filter((t) => {
       // 1. Search by title
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -166,14 +198,23 @@ export const TasksView: React.FC = () => {
         if (dept.toLowerCase() !== deptFilter.toLowerCase()) return false;
       }
 
-      // 5. Assigned to me filter
+      // 5. Project filter
+      if (projectFilter !== 'all') {
+        if (projectFilter === 'none') {
+          if (t.projectId) return false;
+        } else if (t.projectId !== projectFilter) {
+          return false;
+        }
+      }
+
+      // 6. Assigned to me filter
       if (assignedToMeOnly && !isTaskAssignedToMe(t)) {
         return false;
       }
 
       return true;
     });
-  }, [tasks, searchQuery, statusFilter, priorityFilter, deptFilter, assignedToMeOnly, uName, uCode]);
+  }, [visibleTasks, searchQuery, statusFilter, priorityFilter, deptFilter, projectFilter, assignedToMeOnly, uName, uCode]);
 
   const [isClearing, setIsClearing] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -207,11 +248,11 @@ export const TasksView: React.FC = () => {
     setModalState((prev) => ({ ...prev, editTask: task }));
   };
 
-  // Metric counts
-  const pendingCount = tasks.filter((t) => (t.status || 'todo') !== 'completed' && (t.status || 'todo') !== 'closed').length;
-  const inReviewCount = tasks.filter((t) => t.status === 'under_review' || t.reviewStatus === 'pending_review').length;
-  const completedCount = tasks.filter((t) => t.status === 'completed' || t.status === 'closed' || t.completed).length;
-  const myTasksCount = tasks.filter(isTaskAssignedToMe).length;
+  // Metric counts (over the role-scoped set)
+  const pendingCount = visibleTasks.filter((t) => (t.status || 'todo') !== 'completed' && (t.status || 'todo') !== 'closed').length;
+  const inReviewCount = visibleTasks.filter((t) => t.status === 'under_review' || t.reviewStatus === 'pending_review').length;
+  const completedCount = visibleTasks.filter((t) => t.status === 'completed' || t.status === 'closed' || t.completed).length;
+  const myTasksCount = visibleTasks.filter(isTaskAssignedToMe).length;
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
@@ -230,7 +271,7 @@ export const TasksView: React.FC = () => {
             <CheckSquare className="w-3.5 h-3.5" />
             <span>Task Management & Deliverables</span>
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
-              {tasks.length}
+              {visibleTasks.length}
             </span>
           </button>
 
@@ -366,7 +407,7 @@ export const TasksView: React.FC = () => {
               </div>
 
               {/* Filters & Search Input Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
                 {/* Search */}
                 <div className="lg:col-span-2 relative">
                   <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -424,6 +465,23 @@ export const TasksView: React.FC = () => {
                     ))}
                   </select>
                 </div>
+
+                {/* Project Filter */}
+                <div>
+                  <select
+                    value={projectFilter}
+                    onChange={(e) => setProjectFilter(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+                  >
+                    <option value="all">All Projects</option>
+                    <option value="none">No Project</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {/* Quick Filter Pill: Assigned to Me */}
@@ -441,7 +499,7 @@ export const TasksView: React.FC = () => {
                   <span>Assigned to Me ({myTasksCount})</span>
                 </button>
 
-                {(searchQuery || statusFilter !== 'all' || priorityFilter !== 'all' || deptFilter !== 'all' || assignedToMeOnly) && (
+                {(searchQuery || statusFilter !== 'all' || priorityFilter !== 'all' || deptFilter !== 'all' || projectFilter !== 'all' || assignedToMeOnly) && (
                   <button
                     type="button"
                     onClick={() => {
@@ -449,6 +507,7 @@ export const TasksView: React.FC = () => {
                       setStatusFilter('all');
                       setPriorityFilter('all');
                       setDeptFilter('all');
+                      setProjectFilter('all');
                       setAssignedToMeOnly(false);
                     }}
                     className="text-[11px] text-brand-600 dark:text-brand-400 hover:underline font-semibold"
@@ -506,6 +565,23 @@ export const TasksView: React.FC = () => {
                               <span className="truncate">{t.title}</span>
                               <div className="flex items-center gap-2 text-[10px] text-slate-400">
                                 <span>{t.department || 'General'}</span>
+                                {t.projectName && (
+                                  <span
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/10"
+                                  >
+                                    <span
+                                      className="w-1.5 h-1.5 rounded-full"
+                                      style={{ backgroundColor: t.projectColor || '#6366f1' }}
+                                    />
+                                    {t.projectName}
+                                  </span>
+                                )}
+                                {t.assignees && t.assignees.length > 1 && (
+                                  <span className="inline-flex items-center gap-0.5">
+                                    <User className="w-3 h-3" />
+                                    {t.assignees.length}
+                                  </span>
+                                )}
                                 {t.comments && t.comments.length > 0 && (
                                   <span className="flex items-center gap-0.5">
                                     <MessageSquare className="w-3 h-3" />
@@ -588,25 +664,25 @@ export const TasksView: React.FC = () => {
                               </button>
 
                               {canManage && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleOpenEdit(t)}
-                                    className="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors"
-                                    title="Edit Task"
-                                  >
-                                    <Edit2 className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRemoveTask(t.id)}
-                                    disabled={deletingId === t.id}
-                                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                                    title="Delete Task"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                                  </button>
-                                </>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEdit(t)}
+                                  className="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition-colors"
+                                  title="Edit Task"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                              {canManage && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveTask(t.id)}
+                                  disabled={deletingId === t.id}
+                                  className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                  title="Delete Task"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                                </button>
                               )}
                             </div>
                           </td>
@@ -658,25 +734,25 @@ export const TasksView: React.FC = () => {
                             onClick={(e) => e.stopPropagation()}
                           >
                             {canManage && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenEdit(t)}
-                                  className="p-1 rounded-lg text-slate-400 hover:text-brand-600 transition-colors"
-                                  title="Edit"
-                                >
-                                  <Edit2 className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemoveTask(t.id)}
-                                  disabled={deletingId === t.id}
-                                  className="p-1 rounded-lg text-slate-400 hover:text-rose-600 transition-colors"
-                                  title="Delete"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                                </button>
-                              </>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEdit(t)}
+                                className="p-1 rounded-lg text-slate-400 hover:text-brand-600 transition-colors"
+                                title="Edit"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {canManage && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveTask(t.id)}
+                                disabled={deletingId === t.id}
+                                className="p-1 rounded-lg text-slate-400 hover:text-rose-600 transition-colors"
+                                title="Delete"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                              </button>
                             )}
                           </div>
                         </div>
@@ -703,6 +779,17 @@ export const TasksView: React.FC = () => {
                           <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[120px]">
                             {t.assignedTo}
                           </span>
+                          {t.assignees && t.assignees.length > 1 && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] text-slate-400">
+                              <User className="w-3 h-3" />+{t.assignees.length - 1}
+                            </span>
+                          )}
+                          {t.projectName && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/10">
+                              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: t.projectColor || '#6366f1' }} />
+                              {t.projectName}
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-3">

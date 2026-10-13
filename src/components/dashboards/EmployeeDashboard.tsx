@@ -473,13 +473,6 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-100 text-balance">
             {greeting}, {firstName}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 font-medium flex flex-wrap items-center gap-1.5 text-pretty">
-            <span>{todayFormatted}</span>
-            <span>·</span>
-            <span>{(currentUser.shift || attMetrics.shift || 'General Shift 09:30–18:30').replace('-', '–')}</span>
-            <span>·</span>
-            <span>{currentUser.branch || 'Head Office'}</span>
-          </p>
         </div>
 
         {/* Working session widget */}

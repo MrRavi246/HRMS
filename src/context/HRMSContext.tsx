@@ -14,6 +14,7 @@ import {
   ExpenseClaim,
   CompanyAsset,
   TaskItem,
+  ProjectItem,
   AIInsight,
   WorkingSite,
   ShiftItem,
@@ -35,6 +36,7 @@ import {
   leaveService,
   expenseService,
   taskService,
+  projectService,
   payrollService,
   assetService,
   employeeService,
@@ -83,8 +85,9 @@ interface HRMSContextType {
   tasks: TaskItem[];
   aiInsights: AIInsight[];
   dailyActivityReports: DailyActivityReport[];
-  submitDAR: (dar: Partial<DailyActivityReport>) => Promise<void>;
+  submitDAR: (dar: Partial<DailyActivityReport> & { isDraft?: boolean }) => Promise<void>;
   reviewDAR: (id: string, status?: 'reviewed' | 'approved', remarks?: string) => Promise<void>;
+  rejectDAR: (id: string, rejectionReason: string) => Promise<void>;
   remindPendingDAR: (employeeId: string, employeeName: string) => Promise<void>;
   companyEvents: CompanyEvent[];
   employeeAchievements: EmployeeAchievement[];
@@ -110,8 +113,18 @@ interface HRMSContextType {
   addJobOpening: (job: Omit<JobOpening, 'id' | 'applicantsCount' | 'status'>) => void;
   toggleTaskCompletion: (taskId: string) => void;
   toggleSubtask: (taskId: string, subtaskId: string) => void;
-  addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => void;
-  updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => void;
+  addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'> & { memberIds?: string[] }) => void;
+  projects: ProjectItem[];
+  createProject: (payload: {
+    name: string;
+    description?: string;
+    department?: string;
+    deadline?: string;
+    memberIds?: string[];
+    color?: string;
+  }) => Promise<ProjectItem | null>;
+  refreshProjects: () => Promise<void>;
+  updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => Promise<void>;
   updateTaskStatus: (taskId: string, status: TaskStatus) => Promise<void>;
   addTaskComment: (taskId: string, message: string) => Promise<void>;
   uploadTaskAttachment: (taskId: string, file: File) => Promise<void>;
@@ -878,7 +891,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       lastSyncTime = now;
 
       taskService.getTasks().then((res) => {
-        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+        // Always honor a successful server response, including an empty list, so
+        // role-scoped visibility holds (e.g. an employee with no assigned tasks
+        // sees none rather than stale/demo data).
+        if (res?.data && Array.isArray(res.data)) {
           const deletedIds = getDeletedTaskIds();
           const activeTasks = res.data
             .filter((t: any) => !deletedIds.has(t.id))
@@ -947,6 +963,40 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isAuthenticated]);
 
 
+  // ==================== PROJECTS ====================
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+
+  const refreshProjects = async () => {
+    try {
+      const res = await projectService.getProjects();
+      if (res?.data && Array.isArray(res.data)) {
+        setProjects(res.data as ProjectItem[]);
+      }
+    } catch (err) {
+      // Non-fatal: projects are optional for task creation
+    }
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    refreshProjects();
+  }, [isAuthenticated]);
+
+  const createProject: HRMSContextType['createProject'] = async (payload) => {
+    try {
+      const res = await projectService.create(payload);
+      if (res?.data) {
+        const created = res.data as ProjectItem;
+        setProjects((prev) => [created, ...prev]);
+        showToast(`Project "${created.name}" created.`);
+        return created;
+      }
+    } catch (err: any) {
+      showToast(err?.response?.data?.message || err?.message || 'Failed to create project.');
+    }
+    return null;
+  };
+
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
   const [dailyActivityReports, setDailyActivityReports] = useState<DailyActivityReport[]>(() => {
     try {
@@ -966,18 +1016,33 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [dailyActivityReports]);
 
-  const submitDAR = async (input: Partial<DailyActivityReport>) => {
+  const submitDAR = async (input: Partial<DailyActivityReport> & { isDraft?: boolean }) => {
     const targetDate = input.date || new Date().toISOString().split('T')[0];
     const now = new Date();
     const [y, m, d] = targetDate.split('-').map(Number);
     const cutoff = new Date(y, m - 1, d, 23, 59, 59, 999);
     const isOnTime = now.getTime() <= cutoff.getTime();
-    const status = isOnTime ? 'submitted' : 'late';
+
+    let status: DailyActivityReport['status'];
+    if (input.isDraft) {
+      status = 'draft';
+    } else {
+      status = isOnTime ? 'submitted' : 'late';
+    }
 
     const empId = input.employeeId || currentUser.id || 'emp-1045';
     const existingIndex = dailyActivityReports.findIndex(
       (r) => r.date === targetDate && (r.employeeId === empId || r.employeeCode === (input.employeeCode || currentUser.employeeCode))
     );
+
+    const existingDAR = existingIndex >= 0 ? dailyActivityReports[existingIndex] : null;
+    const isRevision = existingDAR?.status === 'rejected' && !input.isDraft;
+    const newRevisionCount = isRevision ? (existingDAR?.revisionCount || 0) + 1 : (existingDAR?.revisionCount || 0);
+
+    // Don't overwrite reviewed/approved status on update
+    if (existingDAR && (existingDAR.status === 'reviewed' || existingDAR.status === 'approved')) {
+      status = existingDAR.status;
+    }
 
     const reportData: DailyActivityReport = {
       id: existingIndex >= 0 ? dailyActivityReports[existingIndex].id : `dar-${targetDate}-${empId}`,
@@ -996,7 +1061,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       nextDayPlan: input.nextDayPlan || '',
       attachments: input.attachments || [],
       status,
-      submittedAt: new Date().toISOString(),
+      submittedAt: input.isDraft ? (existingDAR?.submittedAt || new Date().toISOString()) : new Date().toISOString(),
+      revisionCount: newRevisionCount,
+      rejectionReason: isRevision ? undefined : existingDAR?.rejectionReason,
     };
 
     let updatedList: DailyActivityReport[];
@@ -1011,10 +1078,17 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     setDailyActivityReports(updatedList);
-    showToast(existingIndex >= 0 ? "Daily Activity Report updated successfully!" : "Daily Activity Report submitted successfully (Counted on time)!");
+
+    if (input.isDraft) {
+      showToast("DAR saved as draft.");
+    } else if (isRevision) {
+      showToast("Revised DAR re-submitted successfully!");
+    } else {
+      showToast(existingIndex >= 0 ? "Daily Activity Report updated successfully!" : "Daily Activity Report submitted successfully (Counted on time)!");
+    }
 
     try {
-      await darApi.submitDAR(reportData);
+      await darApi.submitDAR({ ...reportData, isDraft: input.isDraft });
     } catch (err) {
       // Offline fallback
     }
@@ -1039,6 +1113,30 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       await darApi.reviewDAR(id, { status, remarks });
+    } catch (err) {
+      // Offline fallback
+    }
+  };
+
+  const rejectDAR = async (id: string, rejectionReason: string) => {
+    const updated = dailyActivityReports.map((r) => {
+      if (r.id === id) {
+        return {
+          ...r,
+          status: 'rejected' as const,
+          reviewedById: currentUser.id,
+          reviewedByName: currentUser.name,
+          reviewedAt: new Date().toISOString(),
+          rejectionReason,
+        };
+      }
+      return r;
+    });
+    setDailyActivityReports(updated);
+    showToast("DAR rejected and sent back to employee for revision.");
+
+    try {
+      await darApi.rejectDAR(id, { rejectionReason });
     } catch (err) {
       // Offline fallback
     }
@@ -2223,10 +2321,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     taskService.toggleSubtask(subtaskId).catch(() => {});
   };
 
-  const addTask = (task: Omit<TaskItem, 'id' | 'completed' | 'progress'>) => {
-    const isReview = task.taskType === 'review_request' || task.taskType === 'approval_request';
+  const addTask = (task: Omit<TaskItem, 'id' | 'completed' | 'progress'> & { memberIds?: string[] }) => {
+    const { memberIds, ...taskData } = task;
+    const isReview = taskData.taskType === 'review_request' || taskData.taskType === 'approval_request';
     const newTask: TaskItem = {
-      ...task,
+      ...taskData,
       id: `tsk-${Date.now()}`,
       status: task.status || 'todo',
       priority: task.priority || 'medium',
@@ -2272,6 +2371,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       attachments: task.attachments,
       taskType: task.taskType,
       subtasks: task.subtasks?.map((s) => s.title),
+      projectId: task.projectId || null,
+      memberIds: memberIds && memberIds.length > 0 ? memberIds : undefined,
     }).then(() => {
       taskService.getTasks().then((res) => {
         if (res?.data && Array.isArray(res.data)) {
@@ -2287,25 +2388,45 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  const updateTaskReviewStatus = (taskId: string, status: 'approved' | 'changes_requested') => {
+  const updateTaskReviewStatus = async (taskId: string, status: 'approved' | 'changes_requested') => {
     const isApproved = status === 'approved';
+    const previousTasks = tasks;
+    const applyDecision = (t: TaskItem): TaskItem => ({
+      ...t,
+      reviewStatus: status,
+      status: isApproved ? 'completed' : 'in_progress',
+      completed: isApproved ? true : t.completed,
+      progress: isApproved ? 100 : t.progress,
+      subtasks: isApproved && t.subtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : t.subtasks,
+    });
+
     setTasks((prev) =>
       prev.map((t) => {
         if (t.id === taskId) {
-          return {
-            ...t,
-            reviewStatus: status,
-            status: isApproved ? 'completed' : 'in_progress',
-            completed: isApproved ? true : t.completed,
-            progress: isApproved ? 100 : t.progress,
-            subtasks: isApproved && t.subtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : t.subtasks,
-          };
+          const updated = applyDecision(t);
+          if (modalState.taskDetail?.id === taskId) {
+            setModalState((ms) => ({ ...ms, taskDetail: updated }));
+          }
+          return updated;
         }
         return t;
       })
     );
-    showToast(status === 'approved' ? 'Deliverable approved & signed off by leadership.' : 'Changes requested on deliverable.');
-    taskService.updateReview(taskId, status).catch(() => {});
+    showToast(status === 'approved' ? 'Deliverable approved & signed off.' : 'Changes requested on deliverable.');
+
+    try {
+      await taskService.updateReview(taskId, status);
+    } catch (err: any) {
+      // Revert optimistic change if the server rejects (e.g. not the reviewer)
+      setTasks(previousTasks);
+      const reverted = previousTasks.find((t) => t.id === taskId);
+      if (reverted && modalState.taskDetail?.id === taskId) {
+        setModalState((ms) => ({ ...ms, taskDetail: reverted }));
+      }
+      const message = err?.response?.data?.message || err?.message || 'Failed to submit review decision.';
+      showToast(message);
+      throw new Error(message);
+    }
   };
 
   const updateTaskStatus = async (taskId: string, newStatus: TaskStatus) => {
@@ -2792,6 +2913,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       localStorage.removeItem('hrms_auth_token');
       localStorage.removeItem('hrms_user_data');
+      // Clear per-user cached data so the next account on this browser never
+      // inherits the previous user's tasks/projects.
+      localStorage.removeItem('cmk_hrms_tasks');
+      setTasks([]);
+      setProjects([]);
       setIsAuthenticated(false);
       showToast('Logged out of CMK HRMS securely.');
     }
@@ -2875,6 +3001,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         toggleTaskCompletion,
         toggleSubtask,
         addTask,
+        projects,
+        createProject,
+        refreshProjects,
         updateTaskReviewStatus,
         updateTaskStatus,
         addTaskComment,
@@ -2903,6 +3032,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         dailyActivityReports,
         submitDAR,
         reviewDAR,
+        rejectDAR,
         remindPendingDAR,
         companyEvents,
         employeeAchievements,

@@ -199,9 +199,6 @@ export const FynixDashboard: React.FC = () => {
                 {activeRole === 'employee' ? 'INR' : 'Active'}
               </span>
             </h2>
-            <p className="text-[11px] font-bold text-[#111318]/80 mt-1">
-              92.1% On-Duty Today • 3 Branches Synced
-            </p>
           </div>
 
           {/* Action Pills inside Hero */}

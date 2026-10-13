@@ -452,11 +452,6 @@ export const AttendanceView: React.FC = () => {
                     Month Audit
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5">
-                  {isHRorAdmin
-                    ? 'Complete monthly muster roll, day-by-day punch logs, and leave days history across all departments'
-                    : 'View your monthly punch logs, approved leaves, working hours, and regularization requests'}
-                </p>
               </div>
             </div>
           </div>

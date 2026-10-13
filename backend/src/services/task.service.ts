@@ -1,4 +1,5 @@
 import { SocketService } from './socket.service.js';
+import { NotificationService } from './notification.service.js';
 import { prisma } from '../config/prisma.js';
 import { AuthenticatedUser } from '../middleware/auth.middleware.js';
 import {
@@ -18,6 +19,7 @@ export interface TaskFilterOptions {
   priority?: string;
   search?: string;
   assignedToMe?: boolean;
+  projectId?: string;
 }
 
 export class TaskService {
@@ -49,6 +51,19 @@ export class TaskService {
       completed: isCompleted,
       isDeleted: !!t.isDeleted,
       taskType: t.taskType || 'task',
+      reviewStatus: t.reviewStatus || 'none',
+      reviewerId: t.reviewerId || null,
+      projectId: t.projectId || null,
+      projectName: t.project?.name || null,
+      projectColor: t.project?.color || null,
+      assignees: Array.isArray(t.assignees)
+        ? t.assignees.map((a: any) => ({
+            employeeId: a.employeeId,
+            role: a.role || 'member',
+            name: a.employee?.user?.name || a.employee?.department || a.employeeId,
+            department: a.employee?.department || null,
+          }))
+        : [],
       subtasks: Array.isArray(t.subtasks)
         ? t.subtasks.map((s: any) => ({
             id: s.id,
@@ -62,6 +77,22 @@ export class TaskService {
   }
 
   /**
+   * Whether the user is part of a task's working group — the lead (primary
+   * assignee) or any group member. Used to gate collaboration (comments/attachments).
+   */
+  private static isTaskParticipant(task: any, user: AuthenticatedUser): boolean {
+    const empId = user.employee?.id;
+    const leadMatch =
+      (empId && task.assignedToId === empId) ||
+      task.assignedToId === user.id ||
+      task.assignedTo?.userId === user.id;
+    const memberMatch =
+      Array.isArray(task.assignees) &&
+      task.assignees.some((a: any) => empId && a.employeeId === empId);
+    return Boolean(leadMatch || memberMatch);
+  }
+
+  /**
    * List tasks with filters and role visibility
    */
   static async getTasks(
@@ -70,55 +101,85 @@ export class TaskService {
     filters: TaskFilterOptions = {}
   ) {
     const userRoleNorm = normalizeRole(currentUser.role);
+    const conditions: any[] = [];
+
+    // Role-based visibility (security): enforced regardless of client filters.
+    // - super_admin / hr_manager: every task in the company
+    // - department_manager: only their department's tasks
+    // - employee: only tasks assigned to them (as lead or group member)
+    const empId = currentUser.employee?.id;
+    if (userRoleNorm === 'employee') {
+      if (empId) {
+        conditions.push({
+          OR: [
+            { assignedToId: empId },
+            { assignees: { some: { employeeId: empId } } },
+          ],
+        });
+      } else {
+        conditions.push({
+          OR: [{ assignedToId: currentUser.id }, { createdById: currentUser.id }],
+        });
+      }
+    } else if (userRoleNorm === 'department_manager') {
+      const dept = currentUser.employee?.department;
+      // Tasks in their department, plus any task assigned to them directly
+      conditions.push({
+        OR: [
+          ...(dept ? [{ department: dept }] : []),
+          ...(empId ? [{ assignedToId: empId }, { assignees: { some: { employeeId: empId } } }] : []),
+        ],
+      });
+    }
+    // super_admin / hr_manager: no visibility restriction
+
+    // Explicit "assigned to me" filter (applies on top of visibility)
+    if (filters.assignedToMe) {
+      if (empId) {
+        conditions.push({
+          OR: [
+            { assignedToId: empId },
+            { assignees: { some: { employeeId: empId } } },
+          ],
+        });
+      } else {
+        conditions.push({
+          OR: [{ assignedToId: currentUser.id }, { createdById: currentUser.id }],
+        });
+      }
+    } else if (filters.employeeId) {
+      conditions.push({ assignedToId: filters.employeeId });
+    }
+
+    if (filters.projectId && filters.projectId !== 'all') {
+      conditions.push({ projectId: filters.projectId });
+    }
+    if (filters.department && filters.department !== 'all') {
+      conditions.push({ department: filters.department });
+    }
+    if (filters.status && filters.status !== 'all') {
+      conditions.push({ status: filters.status });
+    }
+    if (filters.priority && filters.priority !== 'all') {
+      conditions.push({ priority: filters.priority });
+    }
+    if (filters.search && filters.search.trim()) {
+      conditions.push({ title: { contains: filters.search.trim() } });
+    }
+
     const where: any = {
       companyId,
       isDeleted: false,
+      ...(conditions.length > 0 ? { AND: conditions } : {}),
     };
-
-    // Filter by assigned to me
-    if (filters.assignedToMe) {
-      const empId = currentUser.employee?.id;
-      if (empId) {
-        where.assignedToId = empId;
-      } else {
-        where.OR = [
-          { assignedToId: currentUser.id },
-          { createdById: currentUser.id },
-        ];
-      }
-    } else if (filters.employeeId) {
-      where.assignedToId = filters.employeeId;
-    }
-
-    // Filter by department
-    if (filters.department && filters.department !== 'all') {
-      where.department = filters.department;
-    }
-
-    // Filter by status
-    if (filters.status && filters.status !== 'all') {
-      where.status = filters.status;
-    }
-
-    // Filter by priority
-    if (filters.priority && filters.priority !== 'all') {
-      where.priority = filters.priority;
-    }
-
-    // Search by title
-    if (filters.search && filters.search.trim()) {
-      where.title = {
-        contains: filters.search.trim(),
-      };
-    }
 
     const tasks = await prisma.task.findMany({
       where,
       include: {
         subtasks: true,
-        assignedTo: {
-          include: { user: true },
-        },
+        assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -127,9 +188,10 @@ export class TaskService {
   }
 
   /**
-   * Get single task by ID
+   * Get single task by ID. When currentUser is provided, the same role-based
+   * visibility as the list is enforced (an employee cannot read another's task).
    */
-  static async getTaskById(companyId: string, taskId: string) {
+  static async getTaskById(companyId: string, taskId: string, currentUser?: AuthenticatedUser) {
     const task = await prisma.task.findFirst({
       where: {
         id: taskId,
@@ -138,14 +200,40 @@ export class TaskService {
       },
       include: {
         subtasks: true,
-        assignedTo: {
-          include: { user: true },
-        },
+        assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 
     if (!task) return null;
+
+    if (currentUser && !this.canViewTask(task, currentUser)) {
+      return null;
+    }
+
     return this.formatTask(task);
+  }
+
+  /**
+   * Whether a user may view a task under the role-based visibility rules.
+   */
+  private static canViewTask(task: any, user: AuthenticatedUser): boolean {
+    const roleNorm = normalizeRole(user.role);
+    if (roleNorm === 'super_admin' || roleNorm === 'hr_manager') return true;
+
+    const empId = user.employee?.id;
+    const isParticipant = this.isTaskParticipant(task, user);
+
+    if (roleNorm === 'department_manager') {
+      const sameDept =
+        !!user.employee?.department &&
+        (task.department || '').trim().toLowerCase() === user.employee.department.trim().toLowerCase();
+      return sameDept || isParticipant;
+    }
+
+    // employee
+    return isParticipant || (!empId && task.createdById === user.id);
   }
 
   /**
@@ -160,9 +248,11 @@ export class TaskService {
       priority?: string;
       deadline?: string;
       dueDate?: string;
-      assignedTo: string; // Employee or User ID
+      assignedTo: string; // Employee or User ID — becomes the LEAD assignee
       attachments?: string[];
       subtasks?: string[];
+      projectId?: string;
+      memberIds?: string[]; // additional group members (collaborators)
     }
   ) {
     const creatorRoleNorm = normalizeRole(creatorUser.role);
@@ -217,6 +307,66 @@ export class TaskService {
       throw new Error(validation.reason || 'Assignment forbidden by role hierarchy.');
     }
 
+    // Validate the project (if the task is being grouped under one)
+    let projectId: string | null = null;
+    if (payload.projectId) {
+      const project = await prisma.project.findFirst({
+        where: { id: payload.projectId, companyId, isDeleted: false },
+        select: { id: true },
+      });
+      if (!project) throw new Error('Selected project not found.');
+      projectId = project.id;
+    }
+
+    // Resolve and validate additional group members (collaborators). The lead is
+    // the primary assignee above; each member goes through the same assignment rules.
+    const memberIdentifiers = (payload.memberIds || []).filter(
+      (id) => id && id !== targetEmployee!.id
+    );
+    const memberEmployees =
+      memberIdentifiers.length > 0
+        ? await prisma.employee.findMany({
+            where: {
+              companyId,
+              OR: [
+                { id: { in: memberIdentifiers } },
+                { userId: { in: memberIdentifiers } },
+                { employeeCode: { in: memberIdentifiers } },
+              ],
+            },
+            include: { user: { include: { role: true } } },
+          })
+        : [];
+
+    for (const member of memberEmployees) {
+      const memberRoleNorm = normalizeRole(
+        member.user?.role?.name || (member.user as any)?.role
+      );
+      const memberValidation = isAssignmentAllowed(
+        creatorRoleNorm,
+        creatorDept,
+        memberRoleNorm,
+        member.department
+      );
+      if (!memberValidation.allowed) {
+        throw new Error(
+          `${member.user?.name || 'A selected member'}: ${memberValidation.reason || 'assignment forbidden.'}`
+        );
+      }
+    }
+
+    // Assignee rows: the lead (primary) plus unique members
+    const assigneeRows: { employeeId: string; role: string }[] = [
+      { employeeId: targetEmployee.id, role: 'lead' },
+    ];
+    const seenAssignees = new Set<string>([targetEmployee.id]);
+    for (const member of memberEmployees) {
+      if (!seenAssignees.has(member.id)) {
+        assigneeRows.push({ employeeId: member.id, role: 'member' });
+        seenAssignees.add(member.id);
+      }
+    }
+
     const deadlineDate = payload.deadline ? new Date(payload.deadline) : payload.dueDate ? new Date(payload.dueDate) : null;
 
     const task = await prisma.task.create({
@@ -231,6 +381,8 @@ export class TaskService {
         assignedToId: targetEmployee.id,
         assignedById: creatorUser.id,
         createdById: creatorUser.id,
+        reviewerId: creatorUser.id,
+        projectId,
         department: targetDept || 'General',
         attachments: payload.attachments || [],
         comments: [],
@@ -241,18 +393,35 @@ export class TaskService {
             done: false,
           })),
         },
+        assignees: {
+          create: assigneeRows,
+        },
       },
       include: {
         subtasks: true,
-        assignedTo: {
-          include: { user: true },
-        },
+        assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 
     // Notify assigned user (in app, socket, and console)
     console.log(`[TaskNotification] Task "${task.title}" assigned to ${targetEmployee.user?.name || targetEmployee.id} by ${creatorUser.name}`);
     SocketService.emitTaskCreated(companyId, task);
+
+    // Persistent notifications for the lead + members (not the creator)
+    const assigneeUserIds = [
+      targetEmployee.user?.id,
+      ...memberEmployees.map((m) => m.user?.id),
+    ].filter((id) => id && id !== creatorUser.id);
+    NotificationService.createForUsers(companyId, assigneeUserIds, {
+      type: 'task_assigned',
+      title: 'New task assigned',
+      body: `${creatorUser.name} assigned you "${task.title}".`,
+      entityType: 'task',
+      entityId: task.id,
+      actorName: creatorUser.name,
+    }).catch(() => {});
 
     return this.formatTask(task);
   }
@@ -338,6 +507,8 @@ export class TaskService {
       include: {
         subtasks: true,
         assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 
@@ -417,20 +588,51 @@ export class TaskService {
     const isDone = newStatus === 'completed' || newStatus === 'closed';
     const progress = isDone ? 100 : newStatus === 'under_review' ? 75 : newStatus === 'in_progress' ? 50 : 0;
 
+    // Keep the review flag in sync with the lifecycle: entering review flags it
+    // pending; a direct completion by a reviewer counts as approved; moving back
+    // to an active state clears any prior decision.
+    const reviewStatus =
+      newStatus === 'under_review'
+        ? 'pending_review'
+        : isDone
+        ? 'approved'
+        : newStatus === 'todo' || newStatus === 'in_progress'
+        ? 'none'
+        : existing.reviewStatus || 'none';
+
     const updated = await prisma.task.update({
       where: { id: taskId },
       data: {
         status: newStatus,
         completed: isDone,
         progress,
+        reviewStatus,
       },
       include: {
         subtasks: true,
         assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 
     SocketService.emitTaskStatusChanged(companyId, updated);
+
+    // Notify the reviewer when a task is submitted for review
+    if (newStatus === 'under_review') {
+      const reviewerUserId = existing.reviewerId || existing.createdById || existing.assignedById;
+      if (reviewerUserId && reviewerUserId !== user.id) {
+        NotificationService.createForUsers(companyId, [reviewerUserId], {
+          type: 'task_review_requested',
+          title: 'Task submitted for review',
+          body: `"${updated.title}" is awaiting your review sign-off.`,
+          entityType: 'task',
+          entityId: updated.id,
+          actorName: user.name,
+        }).catch(() => {});
+      }
+    }
+
     return this.formatTask(updated);
   }
 
@@ -449,18 +651,15 @@ export class TaskService {
 
     const existing = await prisma.task.findFirst({
       where: { id: taskId, companyId, isDeleted: false },
-      include: { assignedTo: true },
+      include: { assignedTo: true, assignees: true },
     });
 
     if (!existing) throw new Error('TASK_NOT_FOUND');
 
     const userRoleNorm = normalizeRole(user.role);
-    const isAssignee =
-      existing.assignedToId === user.employee?.id ||
-      existing.assignedToId === user.id ||
-      existing.assignedTo?.userId === user.id;
+    const isParticipant = this.isTaskParticipant(existing, user);
 
-    if (userRoleNorm === 'employee' && !isAssignee) {
+    if (userRoleNorm === 'employee' && !isParticipant) {
       throw new Error('Employees can only add comments on tasks assigned to them.');
     }
 
@@ -482,6 +681,8 @@ export class TaskService {
       include: {
         subtasks: true,
         assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 
@@ -507,18 +708,15 @@ export class TaskService {
 
     const existing = await prisma.task.findFirst({
       where: { id: taskId, companyId, isDeleted: false },
-      include: { assignedTo: true },
+      include: { assignedTo: true, assignees: true },
     });
 
     if (!existing) throw new Error('TASK_NOT_FOUND');
 
     const userRoleNorm = normalizeRole(user.role);
-    const isAssignee =
-      existing.assignedToId === user.employee?.id ||
-      existing.assignedToId === user.id ||
-      existing.assignedTo?.userId === user.id;
+    const isParticipant = this.isTaskParticipant(existing, user);
 
-    if (userRoleNorm === 'employee' && !isAssignee) {
+    if (userRoleNorm === 'employee' && !isParticipant) {
       throw new Error('Employees can only attach files on tasks assigned to them.');
     }
 
@@ -531,6 +729,8 @@ export class TaskService {
       include: {
         subtasks: true,
         assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 
@@ -562,6 +762,8 @@ export class TaskService {
       include: {
         subtasks: true,
         assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 
@@ -570,7 +772,77 @@ export class TaskService {
   }
 
   /**
-   * Backward compatibility for review status
+   * Reviewer decision on a task under review.
+   * Only the task's reviewer (defaults to its creator) or a Super Admin may decide.
+   * - approved          -> completed (100%)
+   * - changes_requested -> back to in_progress (75%) for rework
+   */
+  static async reviewTask(
+    companyId: string,
+    taskId: string,
+    user: AuthenticatedUser,
+    status: 'approved' | 'changes_requested'
+  ) {
+    if (status !== 'approved' && status !== 'changes_requested') {
+      throw new Error("Review decision must be 'approved' or 'changes_requested'.");
+    }
+
+    const existing = await prisma.task.findFirst({
+      where: { id: taskId, companyId, isDeleted: false },
+      include: { subtasks: true },
+    });
+    if (!existing) throw new Error('TASK_NOT_FOUND');
+
+    const userRoleNorm = normalizeRole(user.role);
+    const isReviewer =
+      existing.reviewerId === user.id ||
+      existing.createdById === user.id ||
+      existing.assignedById === user.id;
+
+    if (userRoleNorm !== 'super_admin' && !isReviewer) {
+      throw new Error('Only the task reviewer or a Super Admin can approve or request changes.');
+    }
+
+    const isApproved = status === 'approved';
+    const updated = await prisma.task.update({
+      where: { id: taskId },
+      data: {
+        reviewStatus: status,
+        status: isApproved ? 'completed' : 'in_progress',
+        completed: isApproved,
+        progress: isApproved ? 100 : 75,
+      },
+      include: {
+        subtasks: true,
+        assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
+      },
+    });
+
+    SocketService.emitTaskReviewDecided(companyId, updated);
+
+    // Notify the working group (lead + members) of the review decision
+    const decisionRecipients = [
+      (updated as any).assignedTo?.userId,
+      ...((updated as any).assignees || []).map((a: any) => a.employee?.userId),
+    ].filter((id: string) => id && id !== user.id);
+    NotificationService.createForUsers(companyId, decisionRecipients, {
+      type: isApproved ? 'task_approved' : 'task_changes_requested',
+      title: isApproved ? 'Task approved' : 'Changes requested',
+      body: isApproved
+        ? `"${updated.title}" was approved and marked complete.`
+        : `Changes were requested on "${updated.title}".`,
+      entityType: 'task',
+      entityId: updated.id,
+      actorName: user.name,
+    }).catch(() => {});
+
+    return this.formatTask(updated);
+  }
+
+  /**
+   * Backward compatibility wrapper (ungated) — prefer reviewTask.
    */
   static async updateReviewStatus(companyId: string, taskId: string, status: 'approved' | 'changes_requested') {
     const isApproved = status === 'approved';
@@ -585,6 +857,8 @@ export class TaskService {
       include: {
         subtasks: true,
         assignedTo: { include: { user: true } },
+        project: { select: { id: true, name: true, color: true } },
+        assignees: { include: { employee: { include: { user: true } } } },
       },
     });
 

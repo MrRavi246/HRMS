@@ -169,6 +169,10 @@ export class EmployeeService {
                     faceEnrollment: {
                         select: {
                             id: true,
+<<<<<<< Updated upstream
+=======
+                            facePhotoUrl: true,
+>>>>>>> Stashed changes
                             enrolledAt: true,
                             totalPunches: true,
                             lastPunchAt: true,

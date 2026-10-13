@@ -145,9 +145,6 @@ export const HRDashboard: React.FC = () => {
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 mt-1">
             People Management & Operations
           </h1>
-          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-            Monitor daily workforce attendance, process HR approvals, and track DAR compliance.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

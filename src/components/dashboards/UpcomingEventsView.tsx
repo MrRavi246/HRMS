@@ -8,28 +8,19 @@ import {
 } from '../../hooks/useHRMSQueries';
 import {
   Calendar,
-  Clock,
-  MapPin,
-  Users,
   Gift,
   Award,
   Trophy,
-  Sparkles,
   Plus,
   Search,
-  Check,
   RotateCw,
   Heart,
-  ChevronRight,
-  PartyPopper,
-  Flame,
-  CheckCircle2,
   Trash2,
   Edit3,
   Download,
   X,
 } from 'lucide-react';
-import { CompanyEvent, EmployeeAchievement, EventCategory, CelebrationItem } from '../../types/hrms';
+import { CompanyEvent, EventCategory } from '../../types/hrms';
 import { generateUpcomingCelebrations } from '../../data/initialEvents';
 import { cn } from '@/lib/utils';
 
@@ -49,11 +40,10 @@ export const UpcomingEventsView: React.FC = () => {
     setModalState,
   } = useHRMS();
 
-  const { accentColor, isDark } = useTheme();
+  useTheme();
 
   const isHrOrAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager';
 
-  // Dynamic backend queries with automatic caching and refetching
   const {
     data: backendSummary,
     refetch: refetchSummary,
@@ -83,7 +73,6 @@ export const UpcomingEventsView: React.FC = () => {
     }
   };
 
-  // Unified dynamic events (prioritize fresh backend query, fallback to context state)
   const allEvents = useMemo(() => {
     if (backendEvents && Array.isArray(backendEvents) && backendEvents.length > 0) {
       return backendEvents;
@@ -94,7 +83,6 @@ export const UpcomingEventsView: React.FC = () => {
     return companyEvents;
   }, [backendEvents, backendSummary, companyEvents]);
 
-  // Unified dynamic achievements
   const allAchievements = useMemo(() => {
     if (backendAchievements && Array.isArray(backendAchievements) && backendAchievements.length > 0) {
       return backendAchievements;
@@ -105,7 +93,6 @@ export const UpcomingEventsView: React.FC = () => {
     return employeeAchievements;
   }, [backendAchievements, backendSummary, employeeAchievements]);
 
-  // Unified dynamic celebrations (live backend summary or calculated from current active workforce)
   const celebrations = useMemo(() => {
     const fallback = generateUpcomingCelebrations(employees);
     return {
@@ -124,16 +111,13 @@ export const UpcomingEventsView: React.FC = () => {
     };
   }, [backendSummary, employees]);
 
-  // Filter tabs: 'everything', 'events', 'birthdays', 'work_anniv', 'marriage_anniv'
   const [activeTab, setActiveTab] = useState<'everything' | 'events' | 'birthdays' | 'work_anniv' | 'marriage_anniv'>('everything');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Modals state
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   const [isAchievementModalOpen, setIsAchievementModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CompanyEvent | null>(null);
 
-  // Wished items tracking (localStorage)
   const [wishedItems, setWishedItems] = useState<Record<string, boolean>>(() => {
     try {
       const saved = localStorage.getItem('cmk_celebration_wished_items');
@@ -152,7 +136,6 @@ export const UpcomingEventsView: React.FC = () => {
     sendCelebrationWish(id, name, typeLabel);
   };
 
-  // Applaud tracking for Wall of Recognition
   const [applauds, setApplauds] = useState<Record<string, number>>(() => ({
     'ach-1': 24,
     'ach-2': 18,
@@ -165,22 +148,12 @@ export const UpcomingEventsView: React.FC = () => {
       ...prev,
       [achId]: (prev[achId] || 0) + 1,
     }));
-    showToast('👏 You applauded this outstanding achievement!');
+    showToast('You applauded this outstanding achievement!');
   };
 
-  // Sample employee attendee avatars for interactive stacked avatar preview
-  const sampleAvatars = useMemo(() => {
-    const list = employees.filter((e) => e.avatar).map((e) => e.avatar);
-    return list.length > 0
-      ? list.slice(0, 4)
-      : [
-          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
-          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
-        ];
-  }, [employees]);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const GROUP_LIMIT = 5;
 
-  // Featured marquee event for top countdown hero
   const featuredEvent = useMemo(() => {
     const todayStr = new Date().toISOString().split('T')[0];
     const upcoming = [...allEvents]
@@ -189,12 +162,10 @@ export const UpcomingEventsView: React.FC = () => {
     return upcoming[0] || allEvents[0];
   }, [allEvents]);
 
-  // Countdown timer for next marquee event
   const [countdown, setCountdown] = useState({ days: 4, hours: 18, minutes: 58, seconds: 20 });
 
   useEffect(() => {
     if (!featuredEvent) return;
-
     const target = new Date(`${featuredEvent.eventDate}T09:00:00`);
     const updateCountdown = () => {
       const now = new Date();
@@ -214,7 +185,6 @@ export const UpcomingEventsView: React.FC = () => {
     return () => clearInterval(interval);
   }, [featuredEvent]);
 
-  // Form State for Event Modal
   const [eventForm, setEventForm] = useState({
     title: '',
     description: '',
@@ -230,7 +200,6 @@ export const UpcomingEventsView: React.FC = () => {
     organizer: 'HR & Employee Engagement Committee',
   });
 
-  // Form State for Achievement Modal
   const [achForm, setAchForm] = useState({
     employeeId: '',
     employeeName: '',
@@ -243,7 +212,6 @@ export const UpcomingEventsView: React.FC = () => {
     badgeIcon: 'trophy' as any,
   });
 
-  // Open Event Modal for Create or Edit
   const openEventModal = (eventToEdit?: CompanyEvent) => {
     if (eventToEdit) {
       setEditingEvent(eventToEdit);
@@ -287,7 +255,6 @@ export const UpcomingEventsView: React.FC = () => {
       showToast('Please enter an event title');
       return;
     }
-
     if (editingEvent) {
       await updateCompanyEvent(editingEvent.id, eventForm);
     } else {
@@ -304,7 +271,6 @@ export const UpcomingEventsView: React.FC = () => {
       showToast('Please fill all mandatory achievement fields');
       return;
     }
-
     await createEmployeeAchievement(achForm);
     setIsAchievementModalOpen(false);
     refetchAchievements();
@@ -345,7 +311,7 @@ export const UpcomingEventsView: React.FC = () => {
     showToast(`Calendar invitation downloaded for "${event.title}"`);
   };
 
-  // Filtered Company Events
+  // Filtered data
   const filteredEvents = useMemo(() => {
     let list = allEvents;
     if (searchQuery.trim()) {
@@ -360,7 +326,6 @@ export const UpcomingEventsView: React.FC = () => {
     return list;
   }, [allEvents, searchQuery]);
 
-  // Filtered Birthdays
   const filteredBirthdays = useMemo(() => {
     let list = celebrations.birthdays;
     if (searchQuery.trim()) {
@@ -375,21 +340,6 @@ export const UpcomingEventsView: React.FC = () => {
     return list;
   }, [celebrations.birthdays, searchQuery]);
 
-  // Group Birthdays by Month
-  const birthdaysByMonth = useMemo(() => {
-    const map: Record<string, typeof celebrations.birthdays> = {};
-    filteredBirthdays.forEach((b) => {
-      const d = new Date(b.eventDate);
-      const monthYear = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }).toUpperCase();
-      if (!map[monthYear]) {
-        map[monthYear] = [];
-      }
-      map[monthYear].push(b);
-    });
-    return Object.entries(map);
-  }, [filteredBirthdays]);
-
-  // Filtered Work Anniversaries
   const filteredWorkAnniv = useMemo(() => {
     let list = celebrations.workAnniversaries;
     if (searchQuery.trim()) {
@@ -404,7 +354,6 @@ export const UpcomingEventsView: React.FC = () => {
     return list;
   }, [celebrations.workAnniversaries, searchQuery]);
 
-  // Filtered Marriage Anniversaries
   const filteredMarriageAnniv = useMemo(() => {
     let list = celebrations.marriageAnniversaries;
     if (searchQuery.trim()) {
@@ -419,960 +368,612 @@ export const UpcomingEventsView: React.FC = () => {
     return list;
   }, [celebrations.marriageAnniversaries, searchQuery]);
 
-  // "This week" Timeline Calculator
-  const thisWeekTimeline = useMemo(() => {
-    const dayBuckets: Record<
-      string,
-      {
-        dayLabel: string;
-        dateNum: number;
-        items: Array<{ type: 'event' | 'birthday' | 'work_anniv'; text: string }>;
-      }
-    > = {};
-
-    // Collect next 7-14 days items
-    allEvents.forEach((ev) => {
-      const d = new Date(ev.eventDate);
-      const dayKey = ev.eventDate;
-      const dayLabel = d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
-      const dateNum = d.getDate();
-      if (!dayBuckets[dayKey]) {
-        dayBuckets[dayKey] = { dayLabel, dateNum, items: [] };
-      }
-      dayBuckets[dayKey].items.push({
-        type: 'event',
-        text: `${ev.title} · ${ev.startTime || '10:00 AM'}`,
-      });
-    });
-
-    celebrations.birthdays.forEach((b) => {
-      if (b.daysLeft <= 14) {
-        const d = new Date(b.eventDate);
-        const dayKey = b.eventDate;
-        const dayLabel = d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
-        const dateNum = d.getDate();
-        if (!dayBuckets[dayKey]) {
-          dayBuckets[dayKey] = { dayLabel, dateNum, items: [] };
-        }
-        dayBuckets[dayKey].items.push({
-          type: 'birthday',
-          text: `${b.name} turns ${b.ageTurned || 30}`,
-        });
-      }
-    });
-
-    celebrations.workAnniversaries.forEach((w) => {
-      if (w.daysLeft <= 14) {
-        const d = new Date(w.eventDate);
-        const dayKey = w.eventDate;
-        const dayLabel = d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
-        const dateNum = d.getDate();
-        if (!dayBuckets[dayKey]) {
-          dayBuckets[dayKey] = { dayLabel, dateNum, items: [] };
-        }
-        dayBuckets[dayKey].items.push({
-          type: 'work_anniv',
-          text: `${w.name} · ${w.yearsCompleted || 1} year${(w.yearsCompleted || 1) > 1 ? 's' : ''} at CMK`,
-        });
-      }
-    });
-
-    const sorted = Object.entries(dayBuckets)
-      .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
-      .slice(0, 4)
-      .map(([_, val]) => val);
-
-    // Fallback if data is sparse
-    if (sorted.length === 0) {
-      return [
-        {
-          dayLabel: 'MON',
-          dateNum: 12,
-          items: [{ type: 'work_anniv' as const, text: 'Ghanshyambhai · 2 years at CMK' }],
-        },
-        {
-          dayLabel: 'THU',
-          dateNum: 15,
-          items: [
-            { type: 'event' as const, text: 'Annual Townhall · 10:30 AM' },
-            { type: 'birthday' as const, text: 'Mahesh Joshi turns 30' },
-          ],
-        },
-        {
-          dayLabel: 'FRI',
-          dateNum: 16,
-          items: [
-            { type: 'birthday' as const, text: 'Kashmira B turns 26' },
-            { type: 'birthday' as const, text: 'Chaudhary Amit turns 25' },
-          ],
-        },
-      ];
-    }
-
-    return sorted;
-  }, [allEvents, celebrations]);
-
-  // Total counts for filter pills
   const totalCount =
     allEvents.length +
     celebrations.birthdays.length +
     celebrations.workAnniversaries.length +
     celebrations.marriageAnniversaries.length;
 
-  // Avatar pastel background generator for birthdays
-  const getAvatarBg = (name: string) => {
-    const palette = [
-      'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300',
-      'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
-      'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
-      'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
-      'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
-      'bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300',
-      'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+  // Avatar colour for timeline initials
+  const getAvatarColor = (name: string) => {
+    const colors = [
+      'bg-red-500', 'bg-blue-600', 'bg-emerald-600', 'bg-amber-600',
+      'bg-purple-600', 'bg-pink-500', 'bg-teal-600', 'bg-orange-500',
+      'bg-indigo-600', 'bg-rose-600', 'bg-cyan-600', 'bg-violet-600',
     ];
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
-    return palette[Math.abs(hash) % palette.length];
+    return colors[Math.abs(hash) % colors.length];
   };
 
-  // Helper date parsing for featured card
+  // Featured event helpers
   const featDate = featuredEvent ? new Date(featuredEvent.eventDate) : new Date();
-  const featWeekday = featDate.toLocaleDateString('en-GB', { weekday: 'long' }).toUpperCase();
+  const featWeekday = featDate.toLocaleDateString('en-GB', { weekday: 'short' });
   const featDayNum = featDate.getDate();
-  const featMonthYear = featDate.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+  const featMonth = featDate.toLocaleDateString('en-GB', { month: 'short' });
+
+  // Unified timeline items
+  const timelineItems = useMemo(() => {
+    const items: Array<{
+      type: 'birthday' | 'event' | 'work_anniv' | 'marriage_anniv';
+      id: string;
+      name: string;
+      date: Date;
+      eventDate: string;
+      daysLeft: number;
+      detail: string;
+      avatar?: string;
+      initials: string;
+      raw: any;
+    }> = [];
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (activeTab === 'everything' || activeTab === 'birthdays') {
+      filteredBirthdays.forEach((b) => {
+        items.push({
+          type: 'birthday',
+          id: b.id,
+          name: b.name,
+          date: new Date(b.eventDate),
+          eventDate: b.eventDate,
+          daysLeft: b.daysLeft,
+          detail: `${b.designation || 'Staff'}, ${b.department}`,
+          avatar: b.avatar,
+          initials: b.name.split(' ').map((n: string) => n[0]).slice(0, 2).join(''),
+          raw: b,
+        });
+      });
+    }
+
+    if (activeTab === 'everything' || activeTab === 'events') {
+      filteredEvents.forEach((evt) => {
+        const evtDate = new Date(evt.eventDate);
+        const diff = Math.max(0, Math.round((evtDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
+        items.push({
+          type: 'event',
+          id: evt.id,
+          name: evt.title,
+          date: evtDate,
+          eventDate: evt.eventDate,
+          daysLeft: diff,
+          detail: `${evt.startTime || '10:00 AM'} to ${evt.endTime || '5:00 PM'}, ${evt.venue || 'CMK HQ'}, ${evt.rsvpCount || 48} going`,
+          avatar: undefined,
+          initials: '',
+          raw: evt,
+        });
+      });
+    }
+
+    if (activeTab === 'everything' || activeTab === 'work_anniv') {
+      filteredWorkAnniv.forEach((w) => {
+        items.push({
+          type: 'work_anniv',
+          id: w.id,
+          name: w.name,
+          date: new Date(w.eventDate),
+          eventDate: w.eventDate,
+          daysLeft: w.daysLeft,
+          detail: `${w.designation || 'Staff'}, ${w.department}`,
+          avatar: w.avatar,
+          initials: w.name.split(' ').map((n: string) => n[0]).slice(0, 2).join(''),
+          raw: w,
+        });
+      });
+    }
+
+    if (activeTab === 'marriage_anniv') {
+      filteredMarriageAnniv.forEach((m) => {
+        items.push({
+          type: 'marriage_anniv',
+          id: m.id,
+          name: m.name,
+          date: new Date(m.eventDate),
+          eventDate: m.eventDate,
+          daysLeft: m.daysLeft,
+          detail: `${m.designation || 'Staff'}, ${m.department}`,
+          avatar: m.avatar,
+          initials: m.name.split(' ').map((n: string) => n[0]).slice(0, 2).join(''),
+          raw: m,
+        });
+      });
+    }
+
+    items.sort((a, b) => a.date.getTime() - b.date.getTime());
+    return items;
+  }, [activeTab, filteredBirthdays, filteredEvents, filteredWorkAnniv, filteredMarriageAnniv]);
+
+  // Group timeline items by time period
+  const timelineGroups = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const dayOfWeek = today.getDay();
+    const daysUntilSunday = dayOfWeek === 0 ? 7 : 7 - dayOfWeek;
+    const endOfWeek = new Date(today);
+    endOfWeek.setDate(today.getDate() + daysUntilSunday);
+
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+
+    const groupOrder: string[] = [];
+    const groupMap: Record<string, { label: string; items: typeof timelineItems }> = {};
+
+    timelineItems.forEach((item) => {
+      const d = new Date(item.eventDate);
+      d.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+      let key: string;
+      let label: string;
+
+      if (diffDays <= 0) {
+        key = '0-today';
+        label = 'Today';
+      } else if (d < endOfWeek) {
+        key = '1-this-week';
+        label = 'This week';
+      } else if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+        key = '2-later-month';
+        const monthName = d.toLocaleDateString('en-GB', { month: 'long' });
+        label = `Later in ${monthName}`;
+      } else {
+        const monthName = d.toLocaleDateString('en-GB', { month: 'long' });
+        const year = d.getFullYear();
+        const monthNum = String(d.getMonth()).padStart(2, '0');
+        key = `${year}-${monthNum}`;
+        label = year !== currentYear ? `${monthName} ${year}` : monthName;
+      }
+
+      if (!groupMap[key]) {
+        groupMap[key] = { label, items: [] };
+        groupOrder.push(key);
+      }
+      groupMap[key].items.push(item);
+    });
+
+    return groupOrder.map((key) => ({
+      key,
+      label: groupMap[key].label,
+      items: groupMap[key].items,
+    }));
+  }, [timelineItems]);
+
+  // Past events held this year
+  const heldEvents = useMemo(() => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const yearStart = `${new Date().getFullYear()}-01-01`;
+    return allEvents
+      .filter((e) => e.eventDate < todayStr && e.eventDate >= yearStart && e.status !== 'cancelled')
+      .sort((a, b) => b.eventDate.localeCompare(a.eventDate))
+      .slice(0, 5);
+  }, [allEvents]);
+
+  // Dec 31 placeholder birthday warning
+  const dec31BirthdayCount = useMemo(() => {
+    return celebrations.birthdays.filter((b) => {
+      const d = new Date(b.eventDate);
+      return d.getMonth() === 11 && d.getDate() === 31;
+    }).length;
+  }, [celebrations.birthdays]);
+
+  // Tab config
+  const filterTabs = [
+    { key: 'everything' as const, label: 'Everything', count: totalCount },
+    { key: 'events' as const, label: 'Events', count: allEvents.length },
+    { key: 'birthdays' as const, label: 'Birthdays', count: celebrations.birthdays.length },
+    { key: 'work_anniv' as const, label: 'Work anniversaries', count: celebrations.workAnniversaries.length },
+  ];
 
   return (
-    <div className="space-y-6 max-w-[1480px] mx-auto pb-16 font-sans">
-      {/* 1. TOP HEADER STRIP */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+    <div className="max-w-[1480px] mx-auto pb-16 font-sans">
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pt-1 pb-5">
         <div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium tracking-tight">
-            Saturday, 10 October 2026
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#18191E] dark:text-white mt-0.5">
+          <h1 className="text-2xl font-bold text-[#18191E] dark:text-white tracking-tight">
             Celebrations
           </h1>
         </div>
-
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search..."
+              className="w-36 h-8 pl-8 pr-2 rounded-lg border border-[#E5E3DC] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs text-[#18191E] dark:text-zinc-100 placeholder:text-zinc-400 outline-none focus:border-[var(--accent)] dark:focus:border-[var(--accent)] transition-colors"
+            />
+          </div>
           <button
             onClick={handleRefresh}
             title="Sync live data"
-            className="p-2 rounded-[8px] border border-[#E5E3DC] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#F3F2EB] dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer shadow-2xs"
+            className="p-2 rounded-lg border border-[#E5E3DC] dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#F3F2EB] dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer"
           >
             <RotateCw
               className={cn('w-3.5 h-3.5', isRefreshing && 'animate-spin')}
               style={isRefreshing ? { color: 'var(--accent)' } : undefined}
             />
           </button>
-
           {isHrOrAdmin && (
             <>
               <button
-                onClick={() => openEventModal()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-xs font-semibold bg-[#18191E] hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 shadow-2xs transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Schedule event</span>
-              </button>
-              <button
                 onClick={() => setIsAchievementModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-xs font-semibold shadow-2xs transition-all hover:brightness-105 active:scale-95 cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--accent, #004882)',
-                  color: 'var(--accent-fg, #FFFFFF)',
-                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-[#E5E3DC] dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[#18191E] dark:text-zinc-200 hover:bg-[#F3F2EB] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 <Trophy className="w-3.5 h-3.5" />
-                <span>Recognize staff</span>
+                <span>Recognise someone</span>
+              </button>
+              <button
+                onClick={() => openEventModal()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#18191E] hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 shadow-2xs transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Schedule an event</span>
               </button>
             </>
           )}
         </div>
       </div>
 
-      {/* 2. TOP HERO ROW (MARQUEE EVENT HERO + THIS WEEK WIDGET) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* LEFT: MARQUEE FEATURED EVENT CARD (SPLIT DYNAMIC THEME ACCENT / DARK) */}
-        {featuredEvent && (
-          <div className="lg:col-span-8 rounded-2xl overflow-hidden border border-[#E5E3DC] dark:border-zinc-800 shadow-sm flex flex-col sm:flex-row bg-[#18191E]">
-            {/* LEFT ACCENT BANNER (DYNAMIC ACCENT GRADIENT / COLOR) */}
-            <div
-              className="sm:w-44 p-5 flex flex-col justify-between shrink-0 select-none transition-all duration-300"
-              style={{
-                background: 'var(--accent-gradient, var(--accent, #004882))',
-                color: 'var(--accent-fg, #FFFFFF)',
+      {/* NEXT EVENT BAR */}
+      {featuredEvent && (
+        <div className="flex items-center gap-4 px-4 py-3.5 rounded-xl bg-[#FAF9F5] dark:bg-zinc-900/80 border border-[#E5E3DC] dark:border-zinc-800">
+          <div
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex flex-col items-center justify-center shrink-0 select-none"
+            style={{ background: 'var(--accent-gradient, var(--accent, #004882))', color: 'var(--accent-fg, #fff)' }}
+          >
+            <span className="text-[9px] font-bold uppercase leading-tight">{featWeekday}</span>
+            <span className="text-xl font-black leading-none">{featDayNum}</span>
+            <span className="text-[9px] font-bold leading-tight">{featMonth}</span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-semibold" style={{ color: 'var(--accent, #004882)' }}>
+              Next event, in {countdown.days} {countdown.days === 1 ? 'day' : 'days'}
+            </p>
+            <h3 className="text-sm font-bold text-[#18191E] dark:text-white mt-0.5 truncate">
+              {featuredEvent.title}
+            </h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+              {featuredEvent.startTime || '10:30 AM'} to {featuredEvent.endTime || '1:30 PM'},{' '}
+              {featuredEvent.venue || 'Main Auditorium and virtual live stream'}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="text-xs text-zinc-500 font-medium hidden sm:inline">
+              {featuredEvent.rsvpCount || 104} going
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                rsvpCompanyEvent(featuredEvent.id);
+                showToast(featuredEvent.isRsvpd ? 'RSVP removed' : 'RSVP confirmed! See you there.');
               }}
+              className={cn(
+                'px-4 py-2 rounded-lg text-xs font-bold transition-all shadow-2xs cursor-pointer',
+                featuredEvent.isRsvpd
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'hover:brightness-110 active:scale-95'
+              )}
+              style={
+                !featuredEvent.isRsvpd
+                  ? { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #fff)' }
+                  : undefined
+              }
             >
-              <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest opacity-80 block">
-                  {featWeekday}
-                </span>
-                <span className="text-5xl sm:text-6xl font-black tracking-tight block mt-1 leading-none">
-                  {featDayNum}
-                </span>
-                <span className="text-xs font-bold block mt-1 opacity-90">
-                  {featMonthYear}
-                </span>
-              </div>
-              <div className="text-[11px] font-bold opacity-85 mt-4 sm:mt-0">
-                {featuredEvent.startTime || '10:30 AM'}
-              </div>
-            </div>
-
-            {/* RIGHT DETAILS PANEL (DARK CHARCOAL) */}
-            <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between text-white">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: 'var(--accent, #004882)' }}
-                  />
-                  <span
-                    className="text-[10px] font-extrabold uppercase tracking-widest"
-                    style={{ color: 'var(--accent-light-grad, var(--accent, #004882))' }}
-                  >
-                    NEXT UP · {featuredEvent.eventType.toUpperCase()}
-                  </span>
-                </div>
-
-                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
-                  {featuredEvent.title}
-                </h2>
-
-                <p className="text-xs text-zinc-300 dark:text-zinc-400 font-normal line-clamp-2">
-                  {featuredEvent.venue || 'Main Auditorium, also streamed live'}
-                </p>
-              </div>
-
-              {/* BOTTOM STRIP: COUNTDOWN + ATTENDEES + RSVP */}
-              <div className="pt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 mt-5">
-                {/* Countdown */}
-                <div className="flex items-baseline gap-2 font-mono">
-                  <div className="flex items-baseline gap-0.5">
-                    <span className="text-xl sm:text-2xl font-black text-white">
-                      {String(countdown.days).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] font-sans text-zinc-400 font-bold">d</span>
-                  </div>
-                  <div className="flex items-baseline gap-0.5">
-                    <span className="text-xl sm:text-2xl font-black text-white">
-                      {String(countdown.hours).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] font-sans text-zinc-400 font-bold">h</span>
-                  </div>
-                  <div className="flex items-baseline gap-0.5">
-                    <span className="text-xl sm:text-2xl font-black text-white">
-                      {String(countdown.minutes).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] font-sans text-zinc-400 font-bold">m</span>
-                  </div>
-                </div>
-
-                {/* Stacked Attendee Avatars */}
-                <div className="flex items-center gap-2.5">
-                  <div className="flex -space-x-2 overflow-hidden">
-                    {sampleAvatars.map((url, i) => (
-                      <img
-                        key={i}
-                        src={url}
-                        alt="Attendee"
-                        className="inline-block h-6 w-6 rounded-full ring-2 ring-[#18191E] object-cover"
-                      />
-                    ))}
-                  </div>
-                  <span className="text-xs text-zinc-300 font-medium">
-                    {featuredEvent.rsvpCount || 154} going
-                  </span>
-                </div>
-
-                {/* RSVP Action */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    rsvpCompanyEvent(featuredEvent.id);
-                    showToast(featuredEvent.isRsvpd ? 'RSVP removed' : 'RSVP confirmed! See you there.');
-                  }}
-                  className={cn(
-                    'px-4 py-2 rounded-[8px] text-xs font-bold transition-all shadow-2xs cursor-pointer',
-                    featuredEvent.isRsvpd
-                      ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                      : 'hover:brightness-110 active:scale-95'
-                  )}
-                  style={
-                    !featuredEvent.isRsvpd
-                      ? {
-                          backgroundColor: 'var(--accent, #004882)',
-                          color: 'var(--accent-fg, #FFFFFF)',
-                        }
-                      : undefined
-                  }
-                >
-                  {featuredEvent.isRsvpd ? 'Going ✓' : 'RSVP'}
-                </button>
-              </div>
-            </div>
+              {featuredEvent.isRsvpd ? '✓ Going' : 'RSVP'}
+            </button>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* RIGHT: "THIS WEEK" SUMMARY CARD */}
-        <div className="lg:col-span-4 bg-white dark:bg-zinc-900 rounded-2xl border border-[#E5E3DC] dark:border-zinc-800 p-5 flex flex-col justify-between shadow-2xs">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-              <h3 className="text-sm font-bold text-[#18191E] dark:text-white">This week</h3>
-              <span className="text-xs font-medium text-zinc-400">10 – 16 Oct</span>
-            </div>
-
-            {/* List of days and bullet items */}
-            <div className="space-y-3.5 pt-3.5">
-              {thisWeekTimeline.map((day, idx) => (
-                <div key={idx} className="flex items-start gap-3 text-xs">
-                  <div className="w-11 shrink-0 font-bold text-zinc-500 dark:text-zinc-400 pt-0.5">
-                    <span className="text-[11px] uppercase">{day.dayLabel}</span>{' '}
-                    <span className="text-xs text-[#18191E] dark:text-zinc-200">{day.dateNum}</span>
-                  </div>
-
-                  <div className="space-y-1.5 flex-1 min-w-0">
-                    {day.items.map((it, itemIdx) => (
-                      <div key={itemIdx} className="flex items-center gap-2 truncate">
-                        <span
-                          className={cn(
-                            'w-1.5 h-1.5 rounded-full shrink-0',
-                            it.type === 'event' && 'bg-[var(--accent, #004882)]',
-                            it.type === 'birthday' && 'bg-amber-500',
-                            it.type === 'work_anniv' && 'bg-emerald-500'
-                          )}
-                          style={it.type === 'event' ? { backgroundColor: 'var(--accent)' } : undefined}
-                        />
-                        <span className="truncate text-zinc-700 dark:text-zinc-300 font-medium">
-                          {it.text}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom Legend */}
-          <div className="pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-3 text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
-            <span className="flex items-center gap-1">
-              <span
-                className="w-1.5 h-1.5 rounded-full"
-                style={{ backgroundColor: 'var(--accent, #004882)' }}
-              />{' '}
-              Event
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Birthday
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Work anniversary
-            </span>
-          </div>
+      {/* COMING UP + FILTER TABS */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-6 pb-4">
+        <h2 className="text-base font-bold text-[#18191E] dark:text-white">Coming up</h2>
+        <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+          {filterTabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                'px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap',
+                activeTab === tab.key
+                  ? 'bg-[#18191E] text-white dark:bg-white dark:text-zinc-900 shadow-sm'
+                  : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              )}
+            >
+              {tab.label}{' '}
+              <span className={cn('ml-0.5', activeTab === tab.key ? 'opacity-70' : 'text-zinc-400')}>
+                {tab.count}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* 3. FILTER PILLS & SEARCH BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-        {/* Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setActiveTab('everything')}
-            className={cn(
-              'px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-              activeTab === 'everything'
-                ? 'shadow-2xs'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-[#E5E3DC] dark:border-zinc-800 hover:bg-[#F3F2EB]'
-            )}
-            style={
-              activeTab === 'everything'
-                ? {
-                    backgroundColor: 'var(--accent, #004882)',
-                    color: 'var(--accent-fg, #FFFFFF)',
-                  }
-                : undefined
-            }
-          >
-            Everything <span className="ml-1 opacity-70 text-[11px]">{totalCount}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('events')}
-            className={cn(
-              'px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-              activeTab === 'events'
-                ? 'shadow-2xs'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-[#E5E3DC] dark:border-zinc-800 hover:bg-[#F3F2EB]'
-            )}
-            style={
-              activeTab === 'events'
-                ? {
-                    backgroundColor: 'var(--accent, #004882)',
-                    color: 'var(--accent-fg, #FFFFFF)',
-                  }
-                : undefined
-            }
-          >
-            Events <span className="ml-1 opacity-70 text-[11px]">{allEvents.length}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('birthdays')}
-            className={cn(
-              'px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-              activeTab === 'birthdays'
-                ? 'shadow-2xs'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-[#E5E3DC] dark:border-zinc-800 hover:bg-[#F3F2EB]'
-            )}
-            style={
-              activeTab === 'birthdays'
-                ? {
-                    backgroundColor: 'var(--accent, #004882)',
-                    color: 'var(--accent-fg, #FFFFFF)',
-                  }
-                : undefined
-            }
-          >
-            Birthdays <span className="ml-1 opacity-70 text-[11px]">{celebrations.birthdays.length}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('work_anniv')}
-            className={cn(
-              'px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-              activeTab === 'work_anniv'
-                ? 'shadow-2xs'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-[#E5E3DC] dark:border-zinc-800 hover:bg-[#F3F2EB]'
-            )}
-            style={
-              activeTab === 'work_anniv'
-                ? {
-                    backgroundColor: 'var(--accent, #004882)',
-                    color: 'var(--accent-fg, #FFFFFF)',
-                  }
-                : undefined
-            }
-          >
-            Work anniversaries{' '}
-            <span className="ml-1 opacity-70 text-[11px]">{celebrations.workAnniversaries.length}</span>
-          </button>
-        </div>
-
-        {/* Search input */}
-        <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search people or departments..."
-            className="w-full h-9 pl-9 pr-3 rounded-full border border-[#E5E3DC] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs text-[#18191E] dark:text-zinc-100 placeholder:text-zinc-400 outline-none focus:border-[var(--accent)] dark:focus:border-[var(--accent)] transition-colors"
-          />
-        </div>
-      </div>
-
-      {/* 4. MAIN 2-COLUMN LAYOUT: MAIN CONTENT + RIGHT SIDEBAR */}
+      {/* MAIN 2-COLUMN LAYOUT */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: COMPANY EVENTS + BIRTHDAYS + WORK ANNIVERSARIES */}
-        <div className="lg:col-span-8 space-y-9">
-          {/* 4A. COMPANY EVENTS SECTION */}
-          {(activeTab === 'everything' || activeTab === 'events') && (
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-[#18191E] dark:text-white">
-                  Company events
-                </h3>
-                <span className="text-xs text-zinc-400 font-medium">
-                  {filteredEvents.length} upcoming · 1 held
-                </span>
-              </div>
+        {/* LEFT: UNIFIED TIMELINE */}
+        <div className="lg:col-span-8 space-y-1">
+          {timelineGroups.length === 0 && (
+            <div className="text-center py-12 text-sm text-zinc-400">
+              No upcoming celebrations found.
+            </div>
+          )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredEvents.map((evt) => {
-                  const d = new Date(evt.eventDate);
-                  const monthBadge = d.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase();
-                  const dayBadge = d.getDate();
-                  const weekdayBadge = d.toLocaleDateString('en-GB', { weekday: 'short' });
+          {timelineGroups.map((group) => {
+            const isExpanded = expandedGroups[group.key];
+            const visibleItems = isExpanded ? group.items : group.items.slice(0, GROUP_LIMIT);
+            const remaining = group.items.length - GROUP_LIMIT;
 
-                  // Tag colors by category
-                  const isSports = evt.eventType === 'sports';
-                  const isFestival = evt.eventType === 'festival';
-                  const isSafety = evt.eventType === 'celebration' || evt.title.toLowerCase().includes('safety');
+            const isDecGroup = group.key.endsWith('-11');
+            const showDec31Warning = isDecGroup && dec31BirthdayCount >= 5;
 
-                  return (
-                    <div
-                      key={evt.id}
-                      className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-2xl p-4 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between group"
-                    >
-                      <div>
-                        {/* Top row: Date Box + Time & Category tag */}
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="w-12 rounded-[8px] border border-zinc-200 dark:border-zinc-700 bg-[#FAF9F5] dark:bg-zinc-800 flex flex-col items-center justify-center py-1 shrink-0">
-                            <span
-                              className={cn(
-                                'text-[10px] font-extrabold uppercase leading-tight',
-                                isSports && 'text-teal-600',
-                                isFestival && 'text-amber-600',
-                                isSafety && 'text-rose-600',
-                                !isSports && !isFestival && !isSafety && 'text-[var(--accent)]'
-                              )}
-                              style={
-                                !isSports && !isFestival && !isSafety
-                                  ? { color: 'var(--accent)' }
-                                  : undefined
-                              }
-                            >
-                              {monthBadge}
-                            </span>
-                            <span className="text-lg font-bold text-[#18191E] dark:text-white leading-none mt-0.5">
-                              {dayBadge}
-                            </span>
-                          </div>
+            return (
+              <div key={group.key} className="mb-4">
+                {/* Group header */}
+                <div className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800 mb-0.5">
+                  <h3 className="text-sm font-bold text-[#18191E] dark:text-white">{group.label}</h3>
+                  <span className="text-xs text-zinc-400 font-medium">
+                    {group.items.length} {group.items.length === 1 ? 'item' : 'items'}
+                  </span>
+                </div>
 
-                          <div className="text-right">
-                            <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 block">
-                              {weekdayBadge} {evt.startTime || '10:00 AM'} - {evt.endTime || '05:00 PM'}
-                            </span>
-                            <span
-                              className={cn(
-                                'inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded mt-1 border',
-                                isSports && 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300',
-                                isFestival && 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300',
-                                isSafety && 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300',
-                                !isSports && !isFestival && !isSafety && 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300'
-                              )}
-                            >
-                              {evt.eventType.toUpperCase()}
-                            </span>
-                          </div>
+                {/* Dec 31 placeholder warning */}
+                {showDec31Warning && (
+                  <div className="mt-2 mb-1 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-800 dark:text-amber-300">
+                    {dec31BirthdayCount} people have a birthday on 31 December. These look like placeholder dates, so check their profiles.
+                  </div>
+                )}
+
+                {/* Timeline rows */}
+                <div className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                  {visibleItems.map((item) => {
+                    const dayNum = item.date.getDate();
+                    const dayAbbrev = item.date.toLocaleDateString('en-GB', { weekday: 'short' });
+                    const isItemWished = wishedItems[item.id] || item.raw.wished;
+
+                    return (
+                      <div
+                        key={`${item.type}-${item.id}`}
+                        className="flex items-center gap-3 py-3 group/row"
+                      >
+                        {/* Date */}
+                        <div className="w-9 text-center shrink-0">
+                          <span className="text-base font-bold text-[#18191E] dark:text-white block leading-none">
+                            {dayNum}
+                          </span>
+                          <span className="text-[10px] text-zinc-400 font-medium">{dayAbbrev}</span>
                         </div>
 
-                        {/* Title & Description */}
-                        <h4 className="text-sm font-bold text-[#18191E] dark:text-white mt-3 line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
-                          {evt.title}
-                        </h4>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
-                          {evt.description || 'Join the CMK workforce for this engaging celebration.'}
-                        </p>
-
-                        {/* Venue & Target */}
-                        <div className="space-y-1 mt-3 text-[11px] text-zinc-500 dark:text-zinc-400">
-                          <div className="flex items-center gap-1.5 truncate">
-                            <MapPin className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
-                            <span className="truncate">{evt.venue || 'Corporate Campus, Bengaluru HQ'}</span>
+                        {/* Avatar */}
+                        {item.type === 'event' ? (
+                          <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                            <Calendar className="w-3.5 h-3.5" />
                           </div>
-                          <div className="flex items-center gap-1.5 truncate">
-                            <Users className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
-                            <span className="truncate">
-                              {evt.targetAudience === 'all'
-                                ? 'Open to all staff & departments'
-                                : `Target: ${evt.targetAudience}`}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Footer: Going count + RSVP Button */}
-                      <div className="pt-3 mt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                          {evt.rsvpCount || 48} going
-                        </span>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleExportICS(evt)}
-                            title="Export Calendar Invite"
-                            className="p-1.5 rounded-[6px] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                        ) : item.avatar ? (
+                          <img
+                            src={item.avatar}
+                            alt={item.name}
+                            className="w-8 h-8 rounded-full object-cover shrink-0"
+                          />
+                        ) : (
+                          <div
+                            className={cn(
+                              'w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0',
+                              getAvatarColor(item.name)
+                            )}
                           >
-                            <Download className="w-3.5 h-3.5" />
-                          </button>
+                            {item.initials}
+                          </div>
+                        )}
 
-                          {isHrOrAdmin && (
+                        {/* Info */}
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-semibold text-[#18191E] dark:text-white truncate">
+                            {item.name}
+                          </h4>
+                          <div className="flex items-center gap-1.5 mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            {item.type === 'birthday' && (
+                              <>
+                                <Gift className="w-3 h-3 text-rose-500 shrink-0" />
+                                <span className="text-rose-600 dark:text-rose-400 font-medium shrink-0">Birthday</span>
+                              </>
+                            )}
+                            {item.type === 'event' && (
+                              <>
+                                <Calendar className="w-3 h-3 shrink-0" style={{ color: 'var(--accent)' }} />
+                                <span className="font-medium shrink-0" style={{ color: 'var(--accent)' }}>Event</span>
+                              </>
+                            )}
+                            {item.type === 'work_anniv' && (
+                              <>
+                                <Award className="w-3 h-3 text-amber-600 shrink-0" />
+                                <span className="text-amber-600 dark:text-amber-400 font-medium shrink-0">
+                                  {item.raw.yearsCompleted || 1} year{(item.raw.yearsCompleted || 1) > 1 ? 's' : ''} at CMK
+                                </span>
+                              </>
+                            )}
+                            {item.type === 'marriage_anniv' && (
+                              <>
+                                <Heart className="w-3 h-3 text-rose-500 fill-rose-500 shrink-0" />
+                                <span className="text-rose-600 dark:text-rose-400 font-medium shrink-0">Anniversary</span>
+                              </>
+                            )}
+                            <span className="truncate">{item.detail}</span>
+                          </div>
+                        </div>
+
+                        {/* Days + Action */}
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <span className="text-xs text-zinc-400 font-medium hidden sm:inline min-w-[56px] text-right">
+                            {item.daysLeft === 0 ? 'Today' : `In ${item.daysLeft} days`}
+                          </span>
+
+                          {item.type === 'birthday' && (
+                            <button
+                              type="button"
+                              onClick={() => handleSendWish(item.id, item.name, 'birthday')}
+                              disabled={isItemWished}
+                              className={cn(
+                                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                                isItemWished
+                                  ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-600 border border-rose-200 dark:border-rose-800 cursor-default'
+                                  : 'border border-zinc-200 dark:border-zinc-700 text-[#18191E] dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                              )}
+                            >
+                              {isItemWished ? 'Wished ✓' : 'Send wishes'}
+                            </button>
+                          )}
+
+                          {item.type === 'work_anniv' && (
+                            <button
+                              type="button"
+                              onClick={() => handleSendWish(item.id, item.name, 'work_anniversary')}
+                              disabled={isItemWished}
+                              className={cn(
+                                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                                isItemWished
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 border border-emerald-200 dark:border-emerald-800 cursor-default'
+                                  : 'border border-zinc-200 dark:border-zinc-700 text-[#18191E] dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                              )}
+                            >
+                              {isItemWished ? 'Cheered ✓' : 'Congratulate'}
+                            </button>
+                          )}
+
+                          {item.type === 'marriage_anniv' && (
+                            <button
+                              type="button"
+                              onClick={() => handleSendWish(item.id, item.name, 'marriage_anniversary')}
+                              disabled={isItemWished}
+                              className={cn(
+                                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+                                isItemWished
+                                  ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-600 border border-rose-200 dark:border-rose-800 cursor-default'
+                                  : 'border border-zinc-200 dark:border-zinc-700 text-[#18191E] dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800'
+                              )}
+                            >
+                              {isItemWished ? 'Wished ✓' : 'Send wishes'}
+                            </button>
+                          )}
+
+                          {item.type === 'event' && (
                             <>
                               <button
                                 type="button"
-                                onClick={() => openEventModal(evt)}
-                                title="Edit Event"
-                                className="p-1.5 rounded-[6px] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                                onClick={() => {
+                                  rsvpCompanyEvent(item.raw.id);
+                                  showToast(item.raw.isRsvpd ? 'RSVP removed' : 'RSVP confirmed!');
+                                }}
+                                className={cn(
+                                  'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+                                  item.raw.isRsvpd
+                                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                    : 'hover:brightness-105'
+                                )}
+                                style={
+                                  !item.raw.isRsvpd
+                                    ? { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #fff)' }
+                                    : undefined
+                                }
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
+                                {item.raw.isRsvpd ? '✓ Going' : 'RSVP'}
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteEvent(evt.id)}
-                                title="Delete Event"
-                                className="p-1.5 rounded-[6px] text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+
+                              {/* Admin event actions */}
+                              {isHrOrAdmin && (
+                                <div className="hidden group-hover/row:flex items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleExportICS(item.raw)}
+                                    title="Export calendar invite"
+                                    className="p-1 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
+                                  >
+                                    <Download className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEventModal(item.raw)}
+                                    title="Edit event"
+                                    className="p-1 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteEvent(item.raw.id)}
+                                    title="Delete event"
+                                    className="p-1 rounded text-zinc-400 hover:text-rose-500 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              )}
                             </>
                           )}
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              rsvpCompanyEvent(evt.id);
-                              showToast(evt.isRsvpd ? 'RSVP removed' : 'RSVP confirmed!');
-                            }}
-                            className={cn(
-                              'px-3.5 py-1.5 rounded-[8px] text-xs font-bold transition-all shadow-2xs cursor-pointer',
-                              evt.isRsvpd
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
-                                : 'hover:brightness-105 active:scale-95'
-                            )}
-                            style={
-                              !evt.isRsvpd
-                                ? {
-                                    backgroundColor: 'var(--accent, #004882)',
-                                    color: 'var(--accent-fg, #FFFFFF)',
-                                  }
-                                : undefined
-                            }
-                          >
-                            {evt.isRsvpd ? 'Going ✓' : 'RSVP'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* 4B. BIRTHDAYS SECTION */}
-          {(activeTab === 'everything' || activeTab === 'birthdays') && (
-            <section className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-[#18191E] dark:text-white">
-                    Birthdays
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    {filteredBirthdays.length} in the next 90 days · 3 mutual in your team
-                  </p>
-                </div>
-              </div>
-
-              {/* Grouped by Month */}
-              <div className="space-y-6">
-                {birthdaysByMonth.map(([monthTitle, bList]) => (
-                  <div key={monthTitle} className="space-y-3">
-                    <h5 className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                      {monthTitle} · {bList.length} {bList.length === 1 ? 'person' : 'people'}
-                    </h5>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {bList.map((b) => {
-                        const d = new Date(b.eventDate);
-                        const dayStr = `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;
-                        const isWished = wishedItems[b.id] || b.wished;
-                        const isThisWeek = b.daysLeft <= 7;
-
-                        return (
-                          <div
-                            key={b.id}
-                            className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-3 shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all"
-                          >
-                            {/* Left: Avatar + Identity */}
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div
-                                className={cn(
-                                  'w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0 select-none',
-                                  getAvatarBg(b.name)
-                                )}
-                              >
-                                {b.avatar ? (
-                                  <img
-                                    src={b.avatar}
-                                    alt={b.name}
-                                    className="w-full h-full rounded-full object-cover"
-                                  />
-                                ) : (
-                                  b.name
-                                    .split(' ')
-                                    .map((n) => n[0])
-                                    .slice(0, 2)
-                                    .join('')
-                                )}
-                              </div>
-
-                              <div className="min-w-0">
-                                <h6 className="text-xs font-bold text-[#18191E] dark:text-white truncate">
-                                  {b.name}
-                                </h6>
-                                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                                  {b.designation || 'Staff'} · {b.department}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Middle/Right: Date & Action */}
-                            <div className="text-right shrink-0 space-y-1">
-                              <span className="text-xs font-bold text-[#18191E] dark:text-zinc-200 block">
-                                {dayStr}
-                              </span>
-
-                              {isThisWeek ? (
-                                <span
-                                  className="inline-block text-[10px] font-medium px-1.5 py-0.2 rounded border"
-                                  style={{
-                                    backgroundColor: 'var(--accent-light)',
-                                    color: 'var(--accent)',
-                                    borderColor: 'var(--accent-muted, var(--accent))',
-                                  }}
-                                >
-                                  Turns {b.ageTurned || 30} · in {b.daysLeft === 0 ? 'today' : `${b.daysLeft} days`}
-                                </span>
-                              ) : (
-                                <span className="text-[10px] text-zinc-400 block">
-                                  Turns {b.ageTurned || 30} · in {b.daysLeft} days
-                                </span>
-                              )}
-
-                              <div className="pt-0.5">
-                                <button
-                                  type="button"
-                                  onClick={() => handleSendWish(b.id, b.name, 'birthday')}
-                                  disabled={isWished}
-                                  className={cn(
-                                    'px-3 py-1 rounded-[6px] text-xs font-semibold transition-all shadow-2xs cursor-pointer',
-                                    isWished ? 'cursor-default opacity-85 border' : 'hover:brightness-105 active:scale-95'
-                                  )}
-                                  style={
-                                    isWished
-                                      ? {
-                                          backgroundColor: 'var(--accent-light)',
-                                          color: 'var(--accent)',
-                                          borderColor: 'var(--accent-muted, var(--accent))',
-                                        }
-                                      : {
-                                          backgroundColor: 'var(--accent, #004882)',
-                                          color: 'var(--accent-fg, #FFFFFF)',
-                                        }
-                                  }
-                                >
-                                  {isWished ? 'Wished ✓' : 'Wish'}
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* 4C. WORK ANNIVERSARIES SECTION */}
-          {(activeTab === 'everything' || activeTab === 'work_anniv') && (
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-[#18191E] dark:text-white">
-                    Work anniversaries
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    {filteredWorkAnniv.length} milestones at CMK Electro Power
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {filteredWorkAnniv.map((w) => {
-                  const d = new Date(w.eventDate);
-                  const dayStr = `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;
-                  const isCheered = wishedItems[w.id] || w.wished;
-
-                  return (
-                    <div
-                      key={w.id}
-                      className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-3 shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all"
-                    >
-                      {/* Left: Milestone Badge + Employee Info */}
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-[8px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300 flex flex-col items-center justify-center shrink-0">
-                          <span className="text-sm font-black leading-none">{w.yearsCompleted || 1}</span>
-                          <span className="text-[7.5px] font-bold uppercase tracking-tight leading-none mt-0.5">
-                            YEAR{(w.yearsCompleted || 1) > 1 ? 'S' : ''}
-                          </span>
-                        </div>
-
-                        <div className="min-w-0">
-                          <h6 className="text-xs font-bold text-[#18191E] dark:text-white truncate">
-                            {w.name}
-                          </h6>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                            {w.designation || 'Helper'} · {w.department}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Right: Date & Cheer Action */}
-                      <div className="text-right shrink-0 space-y-1">
-                        <span className="text-xs font-bold text-[#18191E] dark:text-zinc-200 block">
-                          {dayStr}
-                        </span>
-                        <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold block">
-                          in {w.daysLeft === 0 ? 'today' : `${w.daysLeft} days`}
-                        </span>
-
-                        <div className="pt-0.5">
-                          <button
-                            type="button"
-                            onClick={() => handleSendWish(w.id, w.name, 'work_anniversary')}
-                            disabled={isCheered}
-                            className={cn(
-                              'px-3 py-1 rounded-[6px] text-xs font-semibold transition-all shadow-2xs cursor-pointer',
-                              isCheered
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default opacity-85'
-                                : 'hover:brightness-105 active:scale-95'
-                            )}
-                            style={
-                              !isCheered
-                                ? {
-                                    backgroundColor: 'var(--accent, #004882)',
-                                    color: 'var(--accent-fg, #FFFFFF)',
-                                  }
-                                : undefined
-                            }
-                          >
-                            {isCheered ? 'Cheered ✓' : 'Cheer'}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* 4D. MARRIAGE ANNIVERSARIES (IF TAB SELECTED DIRECTLY) */}
-          {activeTab === 'marriage_anniv' && (
-            <section className="space-y-4">
-              <h3 className="text-base font-bold text-[#18191E] dark:text-white">
-                Marriage anniversaries
-              </h3>
-              {filteredMarriageAnniv.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {filteredMarriageAnniv.map((m) => {
-                    const d = new Date(m.eventDate);
-                    const dayStr = `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;
-                    const isWished = wishedItems[m.id];
-                    return (
-                      <div
-                        key={m.id}
-                        className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-3 shadow-2xs"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center">
-                            <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
-                          </div>
-                          <div>
-                            <h6 className="text-xs font-bold text-[#18191E] dark:text-white">{m.name}</h6>
-                            <p className="text-[11px] text-zinc-500">{m.department}</p>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-xs font-bold">{dayStr}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleSendWish(m.id, m.name, 'marriage_anniversary')}
-                            className="mt-1 block px-2.5 py-0.5 rounded text-xs font-semibold shadow-2xs"
-                            style={{
-                              backgroundColor: 'var(--accent, #004882)',
-                              color: 'var(--accent-fg, #FFFFFF)',
-                            }}
-                          >
-                            {isWished ? 'Wished ✓' : 'Wish'}
-                          </button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-              ) : (
-                <div className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-2xl p-6 text-center text-xs text-zinc-500">
-                  None coming up in the next 90 days.
-                </div>
-              )}
-            </section>
-          )}
+
+                {/* Show more */}
+                {!isExpanded && remaining > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandedGroups((prev) => ({ ...prev, [group.key]: true }))}
+                    className="mt-2 text-xs font-semibold cursor-pointer hover:underline"
+                    style={{ color: 'var(--accent, #004882)' }}
+                  >
+                    Show {remaining} more
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
 
-        {/* RIGHT SIDEBAR: WALL OF RECOGNITION + MARRIAGE ANNIVERSARIES */}
-        <div className="lg:col-span-4 space-y-5">
-          {/* WALL OF RECOGNITION CARD */}
-          <div className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-2xl p-5 shadow-2xs">
-            <div className="flex items-center gap-2 pb-3.5 border-b border-zinc-100 dark:border-zinc-800">
-              <div
-                className="w-7 h-7 rounded-[6px] flex items-center justify-center"
-                style={{
-                  backgroundColor: 'var(--accent-light)',
-                  color: 'var(--accent)',
-                }}
-              >
-                <Trophy className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-[#18191E] dark:text-white leading-tight">
-                  Wall of recognition
-                </h4>
-                <p className="text-[11px] text-zinc-400">Honoring Q3 September</p>
-              </div>
+        {/* RIGHT SIDEBAR */}
+        <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-4 lg:self-start">
+          {/* RECOGNITION */}
+          <div className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-xl p-4">
+            <div className="pb-3 border-b border-zinc-100 dark:border-zinc-800">
+              <h4 className="text-sm font-bold text-[#18191E] dark:text-white">Recognition</h4>
+              <p className="text-[11px] text-zinc-400 mt-0.5">Awards from September</p>
             </div>
 
-            {/* List of achievements */}
             <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {allAchievements.slice(0, 4).map((ach, i) => {
-                const categoryBadge =
+                const categoryStyle =
                   ach.category === 'star_performer'
-                    ? { label: 'STAR PERFORMER', bg: 'bg-amber-50 text-amber-800 border-amber-200' }
+                    ? { label: 'Star performer', color: 'text-amber-700 dark:text-amber-400' }
                     : ach.category === 'innovation'
-                    ? { label: 'INNOVATION', bg: 'bg-blue-50 text-blue-800 border-blue-200' }
+                    ? { label: 'Innovation', color: 'text-blue-700 dark:text-blue-400' }
                     : ach.category === 'zero_defect'
-                    ? { label: 'ZERO DEFECT', bg: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
-                    : { label: 'LEADERSHIP', bg: 'bg-purple-50 text-purple-800 border-purple-200' };
+                    ? { label: 'Zero defect', color: 'text-emerald-700 dark:text-emerald-400' }
+                    : { label: 'Leadership', color: 'text-rose-700 dark:text-rose-400' };
 
                 const d = new Date(ach.awardDate);
                 const dateStr = `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;
                 const count = applauds[ach.id] || 20;
 
                 return (
-                  <div key={ach.id || i} className="py-4 space-y-2 first:pt-3">
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={cn(
-                          'text-[9px] font-extrabold uppercase px-2 py-0.5 rounded border',
-                          categoryBadge.bg
-                        )}
-                      >
-                        {categoryBadge.label}
+                  <div key={ach.id || i} className="py-3 first:pt-3">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className={cn('text-[11px] font-bold', categoryStyle.color)}>
+                        {categoryStyle.label}
                       </span>
                       <span className="text-[11px] text-zinc-400">{dateStr}</span>
                     </div>
 
-                    <h5 className="text-xs font-bold text-[#18191E] dark:text-white leading-snug">
+                    <h5 className="text-xs font-bold text-[#18191E] dark:text-white leading-snug mb-2">
                       {ach.title}
                     </h5>
 
-                    {ach.description && (
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed line-clamp-2">
-                        {ach.description}
-                      </p>
-                    )}
-
-                    <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[#18191E] dark:text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                           {ach.employeeName
@@ -1381,27 +982,17 @@ export const UpcomingEventsView: React.FC = () => {
                             .slice(0, 2)
                             .join('')}
                         </div>
-                        <div className="truncate">
-                          <p className="text-xs font-bold text-[#18191E] dark:text-white truncate">
-                            {ach.employeeName}
-                          </p>
-                          <p className="text-[10px] text-zinc-400 truncate">
-                            {ach.awardedBy ? `Awarded by: ${ach.awardedBy.split('(')[0]}` : ach.department}
-                          </p>
-                        </div>
+                        <span className="text-xs text-zinc-600 dark:text-zinc-300 truncate font-medium">
+                          {ach.employeeName.split(' ').slice(0, 2).join(' ')}
+                        </span>
                       </div>
-
                       <button
                         type="button"
                         onClick={() => handleApplaud(ach.id)}
-                        className="text-xs font-semibold px-2 py-1 rounded border transition-colors cursor-pointer shrink-0 hover:opacity-85"
-                        style={{
-                          color: 'var(--accent)',
-                          borderColor: 'var(--accent-muted, var(--accent))',
-                          backgroundColor: 'var(--accent-light)',
-                        }}
+                        className="text-[11px] font-semibold px-2 py-0.5 rounded cursor-pointer hover:opacity-80 flex items-center gap-1 shrink-0"
+                        style={{ color: 'var(--accent)' }}
                       >
-                        Applaud ({count})
+                        <span>Applaud {count}</span>
                       </button>
                     </div>
                   </div>
@@ -1410,8 +1001,29 @@ export const UpcomingEventsView: React.FC = () => {
             </div>
           </div>
 
-          {/* MARRIAGE ANNIVERSARIES CARD */}
-          <div className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-2xl p-5 shadow-2xs">
+          {/* HELD THIS YEAR */}
+          {heldEvents.length > 0 && (
+            <div className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-xl p-4">
+              <h4 className="text-sm font-bold text-[#18191E] dark:text-white pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                Held this year
+              </h4>
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                {heldEvents.map((evt) => {
+                  const d = new Date(evt.eventDate);
+                  const dateStr = `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;
+                  return (
+                    <div key={evt.id} className="flex items-center justify-between py-2.5">
+                      <span className="text-xs text-zinc-700 dark:text-zinc-300 truncate pr-2">{evt.title}</span>
+                      <span className="text-xs text-zinc-400 shrink-0">{dateStr}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* MARRIAGE ANNIVERSARIES */}
+          <div className="bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 rounded-xl p-4">
             <div className="flex items-center gap-2 pb-2">
               <div className="w-6 h-6 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center">
                 <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
@@ -1421,23 +1033,59 @@ export const UpcomingEventsView: React.FC = () => {
               </h4>
             </div>
 
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-1">
-              None coming up in the next 90 days. Add your anniversary date so the team can celebrate with you.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true }))}
-              className="mt-3 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer hover:underline"
-              style={{ color: 'var(--accent, #004882)' }}
-            >
-              Add it in My profile →
-            </button>
+            {celebrations.marriageAnniversaries.length > 0 ? (
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800 mt-1">
+                {celebrations.marriageAnniversaries.slice(0, 5).map((m) => {
+                  const d = new Date(m.eventDate);
+                  const dateStr = `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;
+                  const isWished = wishedItems[m.id];
+                  return (
+                    <div key={m.id} className="flex items-center justify-between py-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-6 h-6 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center text-[10px] font-bold shrink-0">
+                          {m.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-xs font-medium text-[#18191E] dark:text-white truncate block">{m.name}</span>
+                          <span className="text-[10px] text-zinc-400 truncate block">{m.department}</span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 ml-2">
+                        <span className="text-xs text-zinc-500 block">{dateStr}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleSendWish(m.id, m.name, 'marriage_anniversary')}
+                          disabled={isWished}
+                          className="mt-0.5 text-[10px] font-semibold cursor-pointer hover:underline"
+                          style={{ color: isWished ? 'var(--accent-muted, #999)' : 'var(--accent, #004882)' }}
+                        >
+                          {isWished ? 'Wished ✓' : 'Wish'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-1">
+                  None coming up in the next 90 days. Add your anniversary date so the team can celebrate with you.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true }))}
+                  className="mt-2 text-xs font-semibold cursor-pointer hover:underline"
+                  style={{ color: 'var(--accent, #004882)' }}
+                >
+                  Add it in My profile
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
 
-      {/* 5. CREATE / EDIT EVENT MODAL */}
+      {/* CREATE / EDIT EVENT MODAL */}
       {isEventModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-5 animate-in fade-in zoom-in-95 duration-150">
@@ -1610,7 +1258,7 @@ export const UpcomingEventsView: React.FC = () => {
         </div>
       )}
 
-      {/* 6. RECOGNIZE ACHIEVEMENT MODAL */}
+      {/* RECOGNIZE ACHIEVEMENT MODAL */}
       {isAchievementModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-zinc-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-zinc-800 space-y-5 animate-in fade-in zoom-in-95 duration-150">
