@@ -342,7 +342,7 @@ export const AttendanceView: React.FC = () => {
       );
     }
 
-    const { status, punchIn, punchOut, leaveType, leaveReason, day, source } = cell;
+    const { status, punchIn, punchOut, leaveType, leaveReason, day, source, location: cellLocation, regularizationReason } = cell;
 
     if (status === 'upcoming') {
       return (
@@ -355,9 +355,9 @@ export const AttendanceView: React.FC = () => {
       );
     } else if (status === 'present') {
       const isOutdoorDuty = Boolean(
-        (location || '').toLowerCase().includes('outdoor') ||
-        (leaveType || '').toLowerCase().includes('outdoor') ||
-        (regularizationReason || '').toLowerCase().includes('outdoor duty')
+        String(cellLocation || '').toLowerCase().includes('outdoor') ||
+        String(leaveType || '').toLowerCase().includes('outdoor') ||
+        String(regularizationReason || '').toLowerCase().includes('outdoor duty')
       );
 
       if (isOutdoorDuty) {

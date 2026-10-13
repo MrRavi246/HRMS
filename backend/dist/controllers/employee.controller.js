@@ -157,6 +157,9 @@ export class EmployeeController {
     }
     static async getPhoto(req, res) {
         try {
+            res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Cross-Origin-Embedder-Policy', 'unsafe-none');
             const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
             const photo = await EmployeeService.getEmployeePhoto(id);
             if (!photo) {
@@ -169,8 +172,6 @@ export class EmployeeController {
             res.setHeader('Content-Type', photo.contentType);
             res.setHeader('Content-Length', photo.buffer.length);
             res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
-            res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-            res.setHeader('Access-Control-Allow-Origin', '*');
             res.setHeader('ETag', etag);
             if (req.headers['if-none-match'] === etag) {
                 return res.status(304).end();
@@ -178,6 +179,8 @@ export class EmployeeController {
             return res.end(photo.buffer);
         }
         catch {
+            res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+            res.setHeader('Access-Control-Allow-Origin', '*');
             return res.redirect(302, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80');
         }
     }

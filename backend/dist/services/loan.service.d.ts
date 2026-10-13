@@ -30,7 +30,7 @@ export declare class LoanService {
         balanceAmount: number;
         status: string;
         disbursedDate: string | null;
-        reason: string | null;
+        reason: string;
         createdAt: string;
         repaymentsCount: number;
         recentRepayments: {

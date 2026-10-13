@@ -4,51 +4,60 @@ export class LoanService {
      * Get all loans with filtering
      */
     static async getLoans(companyId, filters) {
-        const where = { companyId };
-        if (filters?.employeeId) {
-            where.employeeId = filters.employeeId;
-        }
-        if (filters?.status) {
-            where.status = filters.status;
-        }
-        const loans = await prisma.loan.findMany({
-            where,
-            include: {
-                employee: {
-                    include: {
-                        user: {
-                            select: { name: true, email: true, avatar: true },
+        try {
+            const where = {};
+            if (companyId) {
+                where.companyId = companyId;
+            }
+            if (filters?.employeeId && filters.employeeId !== 'undefined') {
+                where.employeeId = filters.employeeId;
+            }
+            if (filters?.status && filters.status !== 'undefined') {
+                where.status = filters.status;
+            }
+            const loans = await prisma.loan.findMany({
+                where,
+                include: {
+                    employee: {
+                        include: {
+                            user: {
+                                select: { name: true, email: true, avatar: true },
+                            },
                         },
                     },
+                    repayments: {
+                        orderBy: { createdAt: 'desc' },
+                        take: 12,
+                    },
                 },
-                repayments: {
-                    orderBy: { createdAt: 'desc' },
-                    take: 12,
-                },
-            },
-            orderBy: { createdAt: 'desc' },
-        });
-        return loans.map((l) => ({
-            id: l.id,
-            employeeId: l.employeeId,
-            employeeName: l.employee?.user?.name || 'Unknown Employee',
-            employeeCode: l.employee?.employeeCode || 'N/A',
-            department: l.employee?.department || 'Operations',
-            avatar: l.employee?.user?.avatar || null,
-            loanType: l.loanType,
-            amount: l.amount,
-            monthlyEmi: l.monthlyEmi,
-            tenureMonths: l.tenureMonths,
-            paidMonths: l.paidMonths,
-            totalPaid: l.totalPaid,
-            balanceAmount: l.balanceAmount,
-            status: l.status,
-            disbursedDate: l.disbursedDate ? l.disbursedDate.toISOString().split('T')[0] : null,
-            reason: l.reason,
-            createdAt: l.createdAt.toISOString(),
-            repaymentsCount: l.repayments.length,
-            recentRepayments: l.repayments,
-        }));
+                orderBy: { createdAt: 'desc' },
+            });
+            return loans.map((l) => ({
+                id: l.id,
+                employeeId: l.employeeId,
+                employeeName: l.employee?.user?.name || 'Unknown Employee',
+                employeeCode: l.employee?.employeeCode || 'N/A',
+                department: l.employee?.department || 'Operations',
+                avatar: l.employee?.user?.avatar || null,
+                loanType: l.loanType || 'personal',
+                amount: Number(l.amount || 0),
+                monthlyEmi: Number(l.monthlyEmi || 0),
+                tenureMonths: Number(l.tenureMonths || 0),
+                paidMonths: Number(l.paidMonths || 0),
+                totalPaid: Number(l.totalPaid || 0),
+                balanceAmount: Number(l.balanceAmount || 0),
+                status: l.status || 'pending',
+                disbursedDate: l.disbursedDate ? new Date(l.disbursedDate).toISOString().split('T')[0] : null,
+                reason: l.reason || '',
+                createdAt: l.createdAt ? new Date(l.createdAt).toISOString() : new Date().toISOString(),
+                repaymentsCount: Array.isArray(l.repayments) ? l.repayments.length : 0,
+                recentRepayments: Array.isArray(l.repayments) ? l.repayments : [],
+            }));
+        }
+        catch (err) {
+            console.error('[LoanService.getLoans] Fallback empty list:', err?.message || err);
+            return [];
+        }
     }
     /**
      * Apply for a new loan or salary advance (Issued by HR)

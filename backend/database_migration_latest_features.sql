@@ -206,7 +206,49 @@ CREATE TABLE IF NOT EXISTS `notifications` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 9. Helper Stored Procedure to Safely Add Foreign Keys Only If Missing
+-- 9. Table: loans (Company employee loan and salary advances)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `loans` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `loanType` VARCHAR(50) NOT NULL DEFAULT 'personal',
+    `amount` DOUBLE NOT NULL,
+    `monthlyEmi` DOUBLE NOT NULL,
+    `tenureMonths` INT NOT NULL,
+    `paidMonths` INT NOT NULL DEFAULT 0,
+    `totalPaid` DOUBLE NOT NULL DEFAULT 0,
+    `balanceAmount` DOUBLE NOT NULL,
+    `status` VARCHAR(50) NOT NULL DEFAULT 'pending',
+    `disbursedDate` DATE NULL,
+    `reason` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `loans_companyId_idx`(`companyId`),
+    INDEX `loans_employeeId_idx`(`employeeId`),
+    INDEX `loans_status_idx`(`status`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 10. Table: loan_repayments (Monthly EMI deduction tracking)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `loan_repayments` (
+    `id` VARCHAR(191) NOT NULL,
+    `loanId` VARCHAR(191) NOT NULL,
+    `payslipId` VARCHAR(191) NULL,
+    `amount` DOUBLE NOT NULL,
+    `deductedMonth` VARCHAR(30) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `loan_repayments_loanId_idx`(`loanId`),
+    INDEX `loan_repayments_payslipId_idx`(`payslipId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 11. Helper Stored Procedure to Safely Add Foreign Keys Only If Missing
 -- ------------------------------------------------------------------------------
 DROP PROCEDURE IF EXISTS cmk_add_fk_safe;
 DELIMITER $$
@@ -249,6 +291,12 @@ CALL cmk_add_fk_safe('project_members', 'project_members_employeeId_fkey', 'FORE
 
 CALL cmk_add_fk_safe('task_assignees', 'task_assignees_taskId_fkey', 'FOREIGN KEY (`taskId`) REFERENCES `tasks`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
 CALL cmk_add_fk_safe('task_assignees', 'task_assignees_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('loans', 'loans_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('loans', 'loans_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('loan_repayments', 'loan_repayments_loanId_fkey', 'FOREIGN KEY (`loanId`) REFERENCES `loans`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('loan_repayments', 'loan_repayments_payslipId_fkey', 'FOREIGN KEY (`payslipId`) REFERENCES `payslips`(`id`) ON DELETE SET NULL ON UPDATE CASCADE');
 
 DROP PROCEDURE IF EXISTS cmk_add_fk_safe;
 

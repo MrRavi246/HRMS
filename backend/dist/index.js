@@ -25,6 +25,7 @@ app.set('trust proxy', 1);
 // Security Headers via Helmet
 app.use(helmet({
     contentSecurityPolicy: false, // Allow client development & cross-origin embeddings
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 // Dynamic CORS Configuration (supports comma-separated origins e.g. "https://cmkhr.com,https://www.cmkhr.com")
 const envOrigins = (env.CORS_ORIGIN || '')
