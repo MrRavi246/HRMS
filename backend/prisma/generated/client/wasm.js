@@ -503,8 +503,43 @@ exports.Prisma.TaskScalarFieldEnum = {
   taskType: 'taskType',
   reviewerId: 'reviewerId',
   reviewStatus: 'reviewStatus',
+  projectId: 'projectId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProjectScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  name: 'name',
+  description: 'description',
+  status: 'status',
+  color: 'color',
+  department: 'department',
+  ownerId: 'ownerId',
+  ownerName: 'ownerName',
+  startDate: 'startDate',
+  deadline: 'deadline',
+  isDeleted: 'isDeleted',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProjectMemberScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  employeeId: 'employeeId',
+  role: 'role',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.TaskAssigneeScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  employeeId: 'employeeId',
+  role: 'role',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SubtaskScalarFieldEnum = {
@@ -524,6 +559,20 @@ exports.Prisma.AuditLogScalarFieldEnum = {
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
   payload: 'payload',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.NotificationScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  actorName: 'actorName',
+  isRead: 'isRead',
   createdAt: 'createdAt'
 };
 
@@ -762,6 +811,8 @@ exports.Prisma.DailyActivityReportScalarFieldEnum = {
   reviewedByName: 'reviewedByName',
   reviewedAt: 'reviewedAt',
   reviewRemarks: 'reviewRemarks',
+  rejectionReason: 'rejectionReason',
+  revisionCount: 'revisionCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -968,8 +1019,12 @@ exports.Prisma.ModelName = {
   ExpenseClaim: 'ExpenseClaim',
   Asset: 'Asset',
   Task: 'Task',
+  Project: 'Project',
+  ProjectMember: 'ProjectMember',
+  TaskAssignee: 'TaskAssignee',
   Subtask: 'Subtask',
   AuditLog: 'AuditLog',
+  Notification: 'Notification',
   Branch: 'Branch',
   WorkingSite: 'WorkingSite',
   Designation: 'Designation',

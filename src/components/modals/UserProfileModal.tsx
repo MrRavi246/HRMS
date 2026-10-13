@@ -56,6 +56,23 @@ export const UserProfileModal: React.FC = () => {
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [showMasterModal, setShowMasterModal] = useState(false);
 
+  // Password Change State
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
+
+  // Profile Picture Cropper / Arranger States
+  const [showCropModal, setShowCropModal] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState<string>('');
+
   useEffect(() => {
     if (currentUser) {
       setFormData({

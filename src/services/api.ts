@@ -117,6 +117,7 @@ export interface BackendEmployee {
   kycVerifiedAt?: string;
   kycVerifiedBy?: string;
   documents?: any[];
+  facePhotoUrl?: string | null;
 }
 
 export const authService = {
