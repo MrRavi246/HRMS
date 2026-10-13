@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   ArrowLeft,
@@ -51,6 +51,7 @@ import {
   Smartphone,
   UserMinus,
   Key,
+  Camera,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -65,6 +66,8 @@ import { ShiftItem, KycDocumentItem } from '../../types/hrms';
 import { MasterModal } from '../common/MasterModal';
 import { Input } from '../ui/input';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
+import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
+import { AvatarCropModal } from '../modals/AvatarCropModal';
 
 const SUB_CATEGORY_LABELS: Record<string, string> = {
   pan_proof: 'Income Tax PAN Card',
@@ -144,6 +147,95 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   // Reset Password Modal State
   const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
+
+  // Master Dossier Modal State (Admin / HR full 8-section editor)
+  const [isMasterModalOpen, setIsMasterModalOpen] = useState(false);
+
+  // Profile Photo Upload & Cropper State
+  const [isAvatarCropOpen, setIsAvatarCropOpen] = useState(false);
+  const [cropAvatarSrc, setCropAvatarSrc] = useState<string>('');
+  const [isSavingAvatar, setIsSavingAvatar] = useState(false);
+  const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Photo file selection handler
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Please select a valid image file (PNG, JPG, WEBP).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropAvatarSrc(reader.result as string);
+      setIsAvatarCropOpen(true);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  // Save cropped avatar to backend and update local & context states
+  const handleApplyCroppedAvatar = async (croppedDataUrl: string) => {
+    if (!employee?.id) return;
+    setIsSavingAvatar(true);
+    try {
+      const targetId = employee.id || employee.employee_code;
+      await employeeService.updateEmployee(targetId, {
+        avatar: croppedDataUrl,
+      });
+
+      const updated = {
+        ...employee,
+        avatar: croppedDataUrl,
+        user: {
+          ...((employee as any).user || {}),
+          avatar: croppedDataUrl,
+        },
+      };
+
+      setEmployee(updated);
+      setSelectedEmployee(updated);
+      setAvatarError(false);
+      try {
+        sessionStorage.setItem('selected_employee_data', JSON.stringify(updated));
+        sessionStorage.setItem('selected_employee_code', String(updated.employee_code));
+      } catch {}
+      if (refreshEmployees) refreshEmployees();
+      showToast(`Profile photo updated successfully for ${employee.name}`);
+      setIsAvatarCropOpen(false);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update profile photo.');
+    } finally {
+      setIsSavingAvatar(false);
+    }
+  };
+
+  // Handle saving master dossier updates (8 sections)
+  const handleMasterSaved = (updatedMaster: any) => {
+    const updated = {
+      ...employee,
+      name: updatedMaster.fullName || employee.name,
+      phone: updatedMaster.personalMobile || employee.phone,
+      email: updatedMaster.officialEmail || employee.email,
+      department: updatedMaster.department || employee.department,
+      designation: updatedMaster.designation || employee.designation,
+      branch: updatedMaster.location || updatedMaster.branch || employee.branch,
+      shift: updatedMaster.shift || employee.shift,
+      panNumber: updatedMaster.panNumber || (employee as any).panNumber,
+      aadharNumber: updatedMaster.aadhaarNumber || (employee as any).aadharNumber,
+      avatar: updatedMaster.avatar || employee.avatar,
+      master: { ...((employee as any).master || {}), ...updatedMaster },
+    };
+    setEmployee(updated);
+    setSelectedEmployee(updated);
+    try {
+      sessionStorage.setItem('selected_employee_data', JSON.stringify(updated));
+      sessionStorage.setItem('selected_employee_code', String(updated.employee_code));
+    } catch {}
+    if (refreshEmployees) refreshEmployees();
+    showToast(`Master Dossier updated successfully for ${updated.name}`);
+    setIsMasterModalOpen(false);
+  };
 
   const handleOpenManagerModal = () => {
     const curMgrName = (employee.reporting_manager || '').trim().toLowerCase();
@@ -701,6 +793,18 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             </div>
           )}
 
+          {canManage && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsMasterModalOpen(true)}
+              className="rounded-2xl font-bold bg-[#18181b] hover:bg-neutral-800 text-white dark:bg-white dark:text-neutral-900 shrink-0 shadow-xs cursor-pointer"
+              icon={<Sliders className="w-3.5 h-3.5" />}
+            >
+              Edit Master Dossier
+            </Button>
+          )}
+
           <Button
             variant="outline"
             size="sm"
@@ -713,30 +817,65 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
         </div>
       </div>
 
+      {/* Hidden file input for employee avatar update */}
+      <input
+        ref={avatarFileInputRef}
+        type="file"
+        accept="image/png, image/jpeg, image/webp"
+        className="hidden"
+        onChange={handlePhotoFileChange}
+      />
+
       {/* 2. MINIMAL CLEAN EMPLOYEE PROFILE HEADER CARD */}
       <div className="rounded-2xl bg-white dark:bg-[#18191c] p-6 sm:p-7 border border-neutral-200/90 dark:border-neutral-800 shadow-xs">
         {/* Top Header: Avatar + Identity and Mobile Punch Widget */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            {/* Minimal Squircle Avatar */}
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#eae7df] dark:bg-neutral-800 text-[#3a3832] dark:text-neutral-200 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 select-none overflow-hidden shadow-2xs">
+            {/* Minimal Squircle Avatar with Admin/HR Change Photo Capability */}
+            <div
+              onClick={canManage ? () => avatarFileInputRef.current?.click() : undefined}
+              className={`relative group/avatar w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#eae7df] dark:bg-neutral-800 text-[#3a3832] dark:text-neutral-200 font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 select-none overflow-hidden shadow-2xs ${
+                canManage ? 'cursor-pointer' : ''
+              }`}
+              title={canManage ? 'Click to change profile photo' : undefined}
+            >
               {hasProfilePhoto ? (
                 <img
                   src={profilePhoto}
                   alt={details.name}
-                  className="w-full h-full object-cover rounded-xl sm:rounded-2xl"
+                  className="w-full h-full object-cover rounded-xl sm:rounded-2xl transition-transform duration-300 group-hover/avatar:scale-105"
                   onError={() => setAvatarError(true)}
                 />
               ) : (
                 <span>{employeeInitials}</span>
               )}
+              {canManage && (
+                <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px] opacity-0 group-hover/avatar:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-bold gap-0.5">
+                  <Camera className="w-4 h-4" />
+                  <span>Change</span>
+                </div>
+              )}
             </div>
 
             {/* Employee Name & Title */}
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
-                {details.name}
-              </h1>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
+                  {details.name}
+                </h1>
+                {canManage && (
+                  <button
+                    type="button"
+                    onClick={() => avatarFileInputRef.current?.click()}
+                    disabled={isSavingAvatar}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-lg transition-colors cursor-pointer"
+                    title="Upload or change employee profile photo"
+                  >
+                    <Camera className="w-3 h-3 text-neutral-500 dark:text-neutral-400" />
+                    <span>{isSavingAvatar ? 'Saving...' : 'Change Photo'}</span>
+                  </button>
+                )}
+              </div>
               <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 font-normal mt-0.5">
                 {details.designation} · {details.branch || 'Head Office'}
               </p>
@@ -875,6 +1014,17 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
         {/* Bottom Actions Row */}
         <div className="flex flex-wrap items-center gap-2.5 pt-6 mt-2 border-t border-neutral-100 dark:border-neutral-800/80">
+          {canManage && (
+            <button
+              onClick={() => setIsMasterModalOpen(true)}
+              className="px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+              title="Open full 8-section Master Dossier to edit all employee details"
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>Edit Master Dossier</span>
+            </button>
+          )}
+
           <button
             onClick={() => {
               setModalState((prev) => ({
@@ -1384,9 +1534,21 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       {activeTab === 'personal' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card>
-            <div className="flex items-center gap-2 mb-4">
-              <User className="w-4 h-4 text-brand-600" />
-              <h3 className="text-base font-black text-primaryText">Identity & Demographic Profile</h3>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <User className="w-4 h-4 text-brand-600" />
+                <h3 className="text-base font-black text-primaryText">Identity & Demographic Profile</h3>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => setIsMasterModalOpen(true)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  <span>Edit in Master Dossier</span>
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-xs">
@@ -1495,15 +1657,26 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                     {details.kycStatus === 'verified' ? 'KYC Verified' : details.kycStatus === 'rejected' ? 'KYC Rejected' : 'KYC Pending'}
                   </Badge>
                   {canManage && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleOpenEditKycModal}
-                      className="border-brand-200 text-xs py-1 h-auto text-brand-700 bg-brand-50/50 hover:bg-brand-100 cursor-pointer shadow-2xs font-semibold"
-                    >
-                      <Edit2 className="w-3.5 h-3.5 mr-1" />
-                      Edit IDs
-                    </Button>
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleOpenEditKycModal}
+                        className="border-brand-200 text-xs py-1 h-auto text-brand-700 bg-brand-50/50 hover:bg-brand-100 cursor-pointer shadow-2xs font-semibold"
+                      >
+                        <Edit2 className="w-3.5 h-3.5 mr-1" />
+                        Edit IDs
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsMasterModalOpen(true)}
+                        className="border-slate-200 text-xs py-1 h-auto text-slate-800 dark:text-slate-200 bg-white dark:bg-neutral-800 hover:bg-slate-50 cursor-pointer shadow-2xs font-semibold"
+                      >
+                        <Sliders className="w-3.5 h-3.5 mr-1" />
+                        Master Dossier Compliance
+                      </Button>
+                    </>
                   )}
                 </div>
               </div>
@@ -2041,7 +2214,19 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
               <h3 className="text-base font-black text-primaryText">Employment, Hierarchy & Shift Rostering</h3>
               <p className="text-xs text-secondaryText">Organizational placement within CMK corporate hierarchy</p>
             </div>
-            <Badge variant="brand">{details.grade} GRADE</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="brand">{details.grade} GRADE</Badge>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => setIsMasterModalOpen(true)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  <span>Edit in Master Dossier</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
@@ -3099,6 +3284,29 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
         onClose={() => setIsResetPasswordModalOpen(false)}
         employee={employee}
       />
+
+      {/* Comprehensive 8-Section Master Dossier Modal */}
+      {isMasterModalOpen && (
+        <EmployeeMasterModal
+          isOpen={isMasterModalOpen}
+          onClose={() => setIsMasterModalOpen(false)}
+          employeeIdOrCode={employee.employee_code || employee.id}
+          initialEmployee={employee}
+          isHrView={canManage}
+          onSaved={handleMasterSaved}
+        />
+      )}
+
+      {/* Interactive Avatar Crop & Arrange Modal */}
+      {isAvatarCropOpen && (
+        <AvatarCropModal
+          isOpen={isAvatarCropOpen}
+          imageSrc={cropAvatarSrc}
+          userName={employee.name}
+          onClose={() => setIsAvatarCropOpen(false)}
+          onApply={handleApplyCroppedAvatar}
+        />
+      )}
     </div>
   );
 };

@@ -503,6 +503,7 @@ export interface EmployeeMasterData {
   employeeId?: string;
 
   // 1. Employee Identity & Basic Information
+  avatar?: string;
   firstName?: string;
   middleName?: string;
   lastName?: string;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   User,
@@ -27,6 +27,7 @@ import {
   ArrowRight,
   ExternalLink,
   Info,
+  Camera,
 } from 'lucide-react';
 import {
   EmployeeMasterData,
@@ -34,8 +35,9 @@ import {
   MasterCertificationItem,
   MasterPreviousJobItem,
 } from '../../types/hrms';
-import { employeeMasterService, BackendEmployee } from '../../services/api';
+import { employeeMasterService, BackendEmployee, employeeService } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
+import { AvatarCropModal } from './AvatarCropModal';
 
 interface EmployeeMasterModalProps {
   isOpen: boolean;
@@ -87,7 +89,12 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [employeeHeader, setEmployeeHeader] = useState<any>(initialEmployee || null);
+  const [showCropModal, setShowCropModal] = useState<boolean>(false);
+  const [cropImageSrc, setCropImageSrc] = useState<string>('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [formData, setFormData] = useState<EmployeeMasterData>({
+    avatar: initialEmployee?.avatar || (initialEmployee as any)?.user?.avatar || '',
     firstName: '',
     middleName: '',
     lastName: '',
@@ -199,6 +206,16 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
 
   const targetIdentifier = employeeIdOrCode || initialEmployee?.id || initialEmployee?.employee_code || 'me';
 
+  // Sync initialEmployee changes
+  useEffect(() => {
+    if (initialEmployee) {
+      setEmployeeHeader(initialEmployee);
+      if (initialEmployee.avatar) {
+        setFormData((prev) => ({ ...prev, avatar: prev.avatar || initialEmployee.avatar }));
+      }
+    }
+  }, [initialEmployee]);
+
   // Load master details from API
   useEffect(() => {
     if (!isOpen) return;
@@ -210,11 +227,18 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
       .getMaster(targetIdentifier)
       .then((res) => {
         if (res.success && res.data) {
-          if (res.data.employee) setEmployeeHeader(res.data.employee);
+          if (res.data.employee) {
+            setEmployeeHeader(res.data.employee);
+            if (res.data.employee.avatar) {
+              setFormData((prev) => ({ ...prev, avatar: prev.avatar || res.data.employee.avatar }));
+            }
+          }
           if (res.data.master) {
             const m = res.data.master;
-            setFormData({
+            setFormData((prev) => ({
+              ...prev,
               ...m,
+              avatar: m.avatar || res.data.employee?.avatar || prev.avatar || '',
               dateOfBirth: m.dateOfBirth ? m.dateOfBirth.split('T')[0] : '',
               passportExpiryDate: m.passportExpiryDate ? m.passportExpiryDate.split('T')[0] : '',
               probationEndDate: m.probationEndDate ? m.probationEndDate.split('T')[0] : '',
@@ -227,7 +251,7 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
               certificationsList: Array.isArray(m.certificationsList) ? m.certificationsList : [],
               previousEmployments: Array.isArray(m.previousEmployments) ? m.previousEmployments : [],
               joiningDocuments: m.joiningDocuments || {},
-            });
+            }));
           }
         }
       })
@@ -236,6 +260,33 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
       })
       .finally(() => setIsLoading(false));
   }, [isOpen, targetIdentifier]);
+
+  const handleImageFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Please choose a valid image file (PNG, JPG, WEBP).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropImageSrc(reader.result as string);
+      setShowCropModal(true);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleApplyCroppedAvatar = (croppedDataUrl: string) => {
+    setFormData((prev) => ({ ...prev, avatar: croppedDataUrl }));
+    setEmployeeHeader((prev: any) => ({ ...prev, avatar: croppedDataUrl }));
+    setShowCropModal(false);
+  };
+
+  const handleRemovePhoto = () => {
+    setFormData((prev) => ({ ...prev, avatar: '' }));
+    setEmployeeHeader((prev: any) => ({ ...prev, avatar: '' }));
+  };
 
   if (!isOpen) return null;
 
@@ -404,15 +455,23 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
     try {
       const res = await employeeMasterService.updateMaster(targetIdentifier, formData);
       if (res.success && res.data) {
+        if (formData.avatar) {
+          try {
+            await employeeService.updateEmployee(targetIdentifier, { avatar: formData.avatar });
+          } catch (e) {
+            console.warn('Could not sync avatar via updateEmployee:', e);
+          }
+        }
         setFormData((prev) => ({
           ...prev,
           ...res.data,
+          avatar: formData.avatar || res.data.avatar,
           completionPercentage: res.data.completionPercentage,
           pendingItems: res.data.pendingItems,
           verificationStatus: res.data.verificationStatus,
         }));
         setSaveSuccess(true);
-        if (onSaved) onSaved(res.data);
+        if (onSaved) onSaved({ ...res.data, avatar: formData.avatar });
 
         if (advanceSection) {
           const currentIndex = SECTIONS.findIndex((s) => s.id === activeSection);
@@ -463,14 +522,15 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
   const employeeDepartment = employeeHeader?.department || 'Operations';
 
   return (
-    <MasterModal
+    <>
+      <MasterModal
       isOpen={isOpen}
       onClose={onClose}
       width="xl"
       leadIcon={
         <div className="w-10 h-10 rounded-full bg-[#F0F0EC] dark:bg-zinc-800 border border-[#E3E3DF] dark:border-zinc-700 flex items-center justify-center font-semibold text-xs text-[#12141A] dark:text-white shrink-0 overflow-hidden">
-          {employeeHeader?.avatar ? (
-            <img src={employeeHeader.avatar} alt="Avatar" className="w-full h-full object-cover" />
+          {formData.avatar || employeeHeader?.avatar ? (
+            <img src={formData.avatar || employeeHeader.avatar} alt="Avatar" className="w-full h-full object-cover" />
           ) : (
             <span>{getInitials(formData.fullName || employeeHeader?.name || 'DS')}</span>
           )}
@@ -659,6 +719,57 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
                     <p className="text-xs text-[#71717A] dark:text-zinc-400 mt-0.5">
                       Government KYC, identification and demographic details.
                     </p>
+                  </div>
+
+                  {/* Profile Photo Upload / Edit Card */}
+                  <div className="p-4 rounded-[12px] bg-[#F7F7F5] dark:bg-zinc-800/60 border border-[#E3E3DF] dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                      <div className="relative group/avatar w-14 h-14 rounded-2xl bg-[#E3E3DF] dark:bg-zinc-700 flex items-center justify-center font-bold text-base text-[#12141A] dark:text-white shrink-0 overflow-hidden shadow-xs ring-2 ring-white dark:ring-zinc-800">
+                        {formData.avatar || employeeHeader?.avatar ? (
+                          <img
+                            src={formData.avatar || employeeHeader?.avatar}
+                            alt="Profile"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span>{getInitials(formData.fullName || employeeHeader?.name || 'DS')}</span>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-semibold text-[#12141A] dark:text-white">Profile Photo</h4>
+                        <p className="text-[11px] text-[#71717A] dark:text-zinc-400 mt-0.5">
+                          High-resolution identity portrait for ID card, face attendance, and HR dossier.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png, image/jpeg, image/webp"
+                        className="hidden"
+                        onChange={handleImageFileSelect}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="px-3 py-1.5 rounded-[8px] bg-[#12141A] dark:bg-white text-white dark:text-[#12141A] text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>{formData.avatar || employeeHeader?.avatar ? 'Change Photo' : 'Upload Photo'}</span>
+                      </button>
+                      {(formData.avatar || employeeHeader?.avatar) && (
+                        <button
+                          type="button"
+                          onClick={handleRemovePhoto}
+                          className="px-2.5 py-1.5 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-700 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                          title="Remove custom profile photo"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* 1. Legal Name Group */}
@@ -1985,6 +2096,18 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
             </>
           )}
         </div>
-    </MasterModal>
+      </MasterModal>
+
+      {/* Interactive Avatar Crop & Arrange Modal */}
+      {showCropModal && (
+        <AvatarCropModal
+          isOpen={showCropModal}
+          imageSrc={cropImageSrc}
+          userName={formData.fullName || employeeHeader?.name || 'Employee'}
+          onClose={() => setShowCropModal(false)}
+          onApply={handleApplyCroppedAvatar}
+        />
+      )}
+    </>
   );
 };

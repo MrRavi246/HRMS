@@ -297,31 +297,44 @@ export function getExtendedEmployeeDetails(emp: BackendEmployee | null | undefin
   const totalDeductions = pfDeduction + employerPfContribution + esicDeduction + ptDeduction + diwaliBonusSavings;
   const netSalary = Math.max(0, grossSalary - totalDeductions);
 
-  // Personal Info
-  const birthDate = raw.birthDate || '2001-04-15';
-  const age = calculateAge(birthDate);
-  const gender = raw.gender || (seed % 3 === 0 ? 'Female' : 'Male');
-  const maritalStatus = raw.maritalStatus || (age > 28 ? 'Married' : 'Unmarried');
-  const bloodGroup = BLOOD_GROUPS[seed % BLOOD_GROUPS.length];
-  const city = CITIES[seed % CITIES.length];
-  const permanentAddress = `Plot No. ${10 + (seed * 3)}, Patel Nagar, Near Station Road, ${city}`;
-  const currentAddress = `Flat ${101 + seed}, CMK Staff Enclave, Ring Road Campus, ${city}`;
+  // Master record fallback / override
+  const master = (emp as any)?.master;
 
-  const emergencyContact = {
-    name: gender === 'Male' ? `Rajeshbhai ${name.split(' ')[2] || name.split(' ')[1] || 'Patel'}` : `Kishorbhai ${name.split(' ')[2] || 'Sharma'}`,
-    relation: age > 29 ? 'Spouse' : 'Father',
-    phone: `+91 9${(seed * 11111111).toString().slice(0, 9)}`,
-  };
+  // Personal Info
+  const birthDate = master?.dateOfBirth ? String(master.dateOfBirth).split('T')[0] : (emp as any)?.birthDate || raw.birthDate || '2001-04-15';
+  const age = master?.age || calculateAge(birthDate);
+  const gender = master?.gender || (emp as any)?.gender || raw.gender || (seed % 3 === 0 ? 'Female' : 'Male');
+  const maritalStatus = master?.maritalStatus || (emp as any)?.maritalStatus || raw.maritalStatus || (age > 28 ? 'Married' : 'Unmarried');
+  const bloodGroup = master?.bloodGroup || (emp as any)?.bloodGroup || BLOOD_GROUPS[seed % BLOOD_GROUPS.length];
+  const city = master?.currentCity || CITIES[seed % CITIES.length];
+  const currentAddress = master?.currentAddressLine1
+    ? [master.currentAddressLine1, master.currentAddressLine2, master.currentCity, master.currentState, master.currentPincode].filter(Boolean).join(', ')
+    : ((emp as any)?.currentAddress || `Flat ${101 + seed}, CMK Staff Enclave, Ring Road Campus, ${city}`);
+  const permanentAddress = master?.permanentAddressLine1
+    ? [master.permanentAddressLine1, master.permanentAddressLine2, master.permanentCity, master.permanentState, master.permanentPincode].filter(Boolean).join(', ')
+    : ((emp as any)?.permanentAddress || `Plot No. ${10 + (seed * 3)}, Patel Nagar, Near Station Road, ${city}`);
+
+  const emergencyContact = master?.emergencyContact1Name
+    ? {
+        name: master.emergencyContact1Name,
+        relation: master.emergencyContact1Relation || 'Family',
+        phone: master.emergencyContact1Mobile || '+91 98765 43210',
+      }
+    : {
+        name: gender === 'Male' ? `Rajeshbhai ${name.split(' ')[2] || name.split(' ')[1] || 'Patel'}` : `Kishorbhai ${name.split(' ')[2] || 'Sharma'}`,
+        relation: age > 29 ? 'Spouse' : 'Father',
+        phone: `+91 9${(seed * 11111111).toString().slice(0, 9)}`,
+      };
 
   // Statutory IDs
-  const panNumber = (emp as any)?.panNumber || raw.pan || `ABCPS${1200 + seed}K`;
-  const aadharNumber = (emp as any)?.aadharNumber || raw.aadhar || `4135 6749 ${String(1000 + seed * 12).padStart(4, '0')}`;
-  const uanNumber = (emp as any)?.uanNumber || `10129${String(482910 + seed * 33).padStart(7, '0')}`;
-  const esicNumber = (emp as any)?.esicNumber || `31298${String(492019 + seed * 21).padStart(7, '0')}`;
-  const drivingLicense = (emp as any)?.drivingLicense || '';
-  const passportNumber = (emp as any)?.passportNumber || '';
+  const panNumber = (emp as any)?.panNumber || master?.panNumber || raw.pan || `ABCPS${1200 + seed}K`;
+  const aadharNumber = (emp as any)?.aadharNumber || master?.aadhaarNumber || raw.aadhar || `4135 6749 ${String(1000 + seed * 12).padStart(4, '0')}`;
+  const uanNumber = (emp as any)?.uanNumber || raw.uan || `10129${String(482910 + seed * 33).padStart(7, '0')}`;
+  const esicNumber = (emp as any)?.esicNumber || raw.esic || `31298${String(492019 + seed * 21).padStart(7, '0')}`;
+  const drivingLicense = (emp as any)?.drivingLicense || master?.drivingLicenseNumber || '';
+  const passportNumber = (emp as any)?.passportNumber || master?.passportNumber || '';
   const voterId = (emp as any)?.voterId || '';
-  const kycStatus = (emp as any)?.kycStatus || 'pending';
+  const kycStatus = (emp as any)?.kycStatus || master?.verificationStatus || 'pending';
 
   // Banking
   const bankName = raw.bankName || 'HDFC Bank Ltd';

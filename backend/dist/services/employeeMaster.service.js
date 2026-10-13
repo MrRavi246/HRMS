@@ -276,13 +276,14 @@ export class EmployeeMasterService {
                 data: empSyncData
             });
         }
-        // Sync User name / phone if updated
-        if (updateData.fullName || updateData.personalMobile) {
+        // Sync User name / phone / avatar if updated
+        if (updateData.fullName || updateData.personalMobile || payload.avatar) {
             await prisma.user.update({
                 where: { id: emp.userId },
                 data: {
                     name: updateData.fullName || undefined,
-                    phone: updateData.personalMobile || undefined
+                    phone: updateData.personalMobile || undefined,
+                    avatar: payload.avatar || undefined,
                 }
             });
         }
