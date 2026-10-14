@@ -56,6 +56,7 @@ export class LeaveService {
             startDate: r.startDate.toISOString().split('T')[0],
             endDate: r.endDate.toISOString().split('T')[0],
             days: r.days,
+            session: r.session || 'full',
             reason: r.reason,
             status: r.status,
             managerApprovalStatus: r.managerApprovalStatus || (r.status === 'approved' ? 'approved' : 'pending'),
@@ -72,11 +73,24 @@ export class LeaveService {
     static async applyLeave(companyId, employeeId, payload) {
         const isOutdoorDuty = (payload.type || '').toLowerCase().includes('outdoor') ||
             (payload.type || '').trim().toUpperCase() === 'OD';
-        // Standard leaves have a 3-day max application limit; Outdoor Duty is official work and can span the assignment period
         if (!isOutdoorDuty && payload.days > 3) {
             throw new Error('MAX_LEAVE_LIMIT_EXCEEDED: Employees can take a maximum of 3 leaves per application, even if total quota is higher.');
         }
-        // Initial status is pending_manager (requires Department Manager approval first, then HR)
+        // Overlap detection: check for existing pending/approved leaves that overlap the requested dates
+        const overlapping = await prisma.leaveRequest.findFirst({
+            where: {
+                companyId,
+                employeeId,
+                status: { in: ['pending_manager', 'pending_hr', 'approved'] },
+                startDate: { lte: new Date(payload.endDate) },
+                endDate: { gte: new Date(payload.startDate) },
+            },
+        });
+        if (overlapping) {
+            const overlapStart = overlapping.startDate.toISOString().split('T')[0];
+            const overlapEnd = overlapping.endDate.toISOString().split('T')[0];
+            throw new Error(`OVERLAPPING_LEAVE: You already have a ${overlapping.status.replace('_', ' ')} leave request from ${overlapStart} to ${overlapEnd}. Cancel or wait for it to be resolved before applying again for overlapping dates.`);
+        }
         const newLeave = await prisma.leaveRequest.create({
             data: {
                 companyId,
@@ -85,6 +99,7 @@ export class LeaveService {
                 startDate: new Date(payload.startDate),
                 endDate: new Date(payload.endDate),
                 days: payload.days,
+                session: payload.session || 'full',
                 reason: payload.reason,
                 status: 'pending_manager',
                 managerApprovalStatus: 'pending',

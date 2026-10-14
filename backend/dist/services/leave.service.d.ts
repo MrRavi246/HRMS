@@ -29,6 +29,7 @@ export declare class LeaveService {
         startDate: string;
         endDate: string;
         days: number;
+        session: string;
         reason: string;
         status: string;
         managerApprovalStatus: string;
@@ -46,6 +47,7 @@ export declare class LeaveService {
         startDate: string;
         endDate: string;
         days: number;
+        session?: string;
         reason: string;
     }): Promise<{
         type: string;
@@ -61,6 +63,7 @@ export declare class LeaveService {
         rejectionReason: string | null;
         startDate: Date;
         endDate: Date;
+        session: string | null;
         appliedOn: Date;
         managerApprovalStatus: string | null;
         managerApprovedAt: Date | null;
@@ -89,6 +92,7 @@ export declare class LeaveService {
         rejectionReason: string | null;
         startDate: Date;
         endDate: Date;
+        session: string | null;
         appliedOn: Date;
         managerApprovalStatus: string | null;
         managerApprovedAt: Date | null;

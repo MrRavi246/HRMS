@@ -37,7 +37,7 @@ export declare class RecruitmentService {
         experience: string;
         source: string;
         matchScore: number;
-        skills: string | number | true | import("../../prisma/generated/client/runtime/library.js").JsonObject | import("../../prisma/generated/client/runtime/library.js").JsonArray;
+        skills: any[];
         status: string;
         aiRecommendation: string | null;
         avatar: string;
