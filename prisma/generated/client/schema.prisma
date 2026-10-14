@@ -48,6 +48,7 @@ model Company {
   syncLogs             AttendanceSyncLog[]
   syncErrors           AttendanceSyncError[]
   punchLogs            AttendancePunchLog[]
+  faceEnrollments      FaceEnrollment[]
 
   @@map("companies")
 }
@@ -171,6 +172,7 @@ model Employee {
   dailyActivityReports DailyActivityReport[]
   achievements         EmployeeAchievement[]
   punchLogs            AttendancePunchLog[]
+  faceEnrollment       FaceEnrollment?
 
   @@index([companyId])
   @@index([department])
@@ -185,6 +187,9 @@ model Attendance {
   employeeId           String
   date                 DateTime @db.Date
   punchIn              String?  @db.VarChar(30)
+  lunchOut             String?  @db.VarChar(30)
+  lunchIn              String?  @db.VarChar(30)
+  lunchMinutes         Int?
   punchOut             String?  @db.VarChar(30)
   workingHours         String?  @default("0 hrs") @db.VarChar(30)
   status               String   @default("present") @db.VarChar(50) // present, absent, late, half_day, on_leave, holiday, weekly_off
@@ -237,8 +242,9 @@ model LeaveRequest {
   startDate             DateTime  @db.Date
   endDate               DateTime  @db.Date
   days                  Float     @default(1.0)
+  session               String?   @db.VarChar(20) // full, first_half, second_half
   reason                String    @db.Text
-  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected
+  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected, cancelled
   appliedOn             DateTime  @default(now())
   managerApprovalStatus String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
   managerApprovedAt     DateTime?
@@ -481,12 +487,19 @@ model Task {
   companyId    String
   title        String    @db.VarChar(200)
   description  String?   @db.Text
-  priority     String    @default("medium") @db.VarChar(30) // urgent, high, medium, low
+  status       String    @default("todo") @db.VarChar(30) // todo, in_progress, under_review, completed, closed
+  priority     String    @default("medium") @db.VarChar(30) // high, medium, low
   dueDate      DateTime? @db.Date
+  deadline     DateTime?
   progress     Int       @default(0)
   completed    Boolean   @default(false)
   assignedToId String
+  assignedById String?
   createdById  String?
+  department   String?   @db.VarChar(100)
+  attachments  Json? // Array of file URLs
+  comments     Json? // Array of { userId, userName, message, createdAt }
+  isDeleted    Boolean   @default(false)
   taskType     String    @default("task") @db.VarChar(50) // task, review_request, approval_request, delegation
   reviewerId   String?
   reviewStatus String    @default("none") @db.VarChar(50) // none, pending_review, approved, changes_requested
@@ -499,6 +512,8 @@ model Task {
 
   @@index([companyId])
   @@index([assignedToId])
+  @@index([status])
+  @@index([isDeleted])
   @@map("tasks")
 }
 
@@ -1055,6 +1070,9 @@ model AttendancePunchLog {
   sourceRecordId      String   @db.VarChar(191)
   punchDateTime       DateTime
   direction           String   @default("In") @db.VarChar(30) // In, Out, Unknown
+  punchType           String?  @db.VarChar(20) // CHECK_IN, LUNCH_OUT, LUNCH_IN, CHECK_OUT
+  punchNumber         Int?
+  source              String?  @db.VarChar(30) // face_kiosk, biometric, mobile, web
   deviceSerialNumber  String?  @db.VarChar(100)
   deviceIpAddress     String?  @db.VarChar(64)
   rawPayload          String?  @db.Text
@@ -1069,4 +1087,25 @@ model AttendancePunchLog {
   @@index([companyId, employeeCode])
   @@index([punchDateTime])
   @@map("attendance_punch_logs")
+}
+
+model FaceEnrollment {
+  id                  String    @id @default(uuid())
+  companyId           String
+  employeeId          String    @unique
+  faceDescriptor      String    @db.LongText // JSON array of float features / embedding vector
+  facePhotoUrl        String?   @db.LongText // Base64 data URI or image URL
+  confidenceThreshold Float     @default(0.70)
+  totalPunches        Int       @default(0)
+  lastPunchAt         DateTime?
+  lastMatchedAt       DateTime?
+  enrolledAt          DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  enrolledBy          String?   @db.VarChar(100)
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("face_enrollments")
 }

@@ -213,6 +213,9 @@ exports.Prisma.AttendanceScalarFieldEnum = {
   employeeId: 'employeeId',
   date: 'date',
   punchIn: 'punchIn',
+  lunchOut: 'lunchOut',
+  lunchIn: 'lunchIn',
+  lunchMinutes: 'lunchMinutes',
   punchOut: 'punchOut',
   workingHours: 'workingHours',
   status: 'status',
@@ -248,6 +251,7 @@ exports.Prisma.LeaveRequestScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   days: 'days',
+  session: 'session',
   reason: 'reason',
   status: 'status',
   appliedOn: 'appliedOn',
@@ -427,12 +431,19 @@ exports.Prisma.TaskScalarFieldEnum = {
   companyId: 'companyId',
   title: 'title',
   description: 'description',
+  status: 'status',
   priority: 'priority',
   dueDate: 'dueDate',
+  deadline: 'deadline',
   progress: 'progress',
   completed: 'completed',
   assignedToId: 'assignedToId',
+  assignedById: 'assignedById',
   createdById: 'createdById',
+  department: 'department',
+  attachments: 'attachments',
+  comments: 'comments',
+  isDeleted: 'isDeleted',
   taskType: 'taskType',
   reviewerId: 'reviewerId',
   reviewStatus: 'reviewStatus',
@@ -829,11 +840,29 @@ exports.Prisma.AttendancePunchLogScalarFieldEnum = {
   sourceRecordId: 'sourceRecordId',
   punchDateTime: 'punchDateTime',
   direction: 'direction',
+  punchType: 'punchType',
+  punchNumber: 'punchNumber',
+  source: 'source',
   deviceSerialNumber: 'deviceSerialNumber',
   deviceIpAddress: 'deviceIpAddress',
   rawPayload: 'rawPayload',
   attendanceId: 'attendanceId',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.FaceEnrollmentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  faceDescriptor: 'faceDescriptor',
+  facePhotoUrl: 'facePhotoUrl',
+  confidenceThreshold: 'confidenceThreshold',
+  totalPunches: 'totalPunches',
+  lastPunchAt: 'lastPunchAt',
+  lastMatchedAt: 'lastMatchedAt',
+  enrolledAt: 'enrolledAt',
+  updatedAt: 'updatedAt',
+  enrolledBy: 'enrolledBy'
 };
 
 exports.Prisma.SortOrder = {
@@ -898,7 +927,8 @@ exports.Prisma.ModelName = {
   AttendanceIntegrationDevice: 'AttendanceIntegrationDevice',
   AttendanceSyncLog: 'AttendanceSyncLog',
   AttendanceSyncError: 'AttendanceSyncError',
-  AttendancePunchLog: 'AttendancePunchLog'
+  AttendancePunchLog: 'AttendancePunchLog',
+  FaceEnrollment: 'FaceEnrollment'
 };
 
 /**

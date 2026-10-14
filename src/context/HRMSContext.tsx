@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { TAB_ROUTES, PATH_TO_TAB } from '../routes/AppRouter';
-import { socketManager } from '../services/socket';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { TAB_ROUTES, PATH_TO_TAB } from "../routes/AppRouter";
+import { socketManager } from "../services/socket";
 import {
   User,
   Role,
@@ -28,7 +28,7 @@ import {
   PersonalTodoPriority,
   TaskStatus,
   TaskComment,
-} from '../types/hrms';
+} from "../types/hrms";
 
 import {
   authService,
@@ -37,8 +37,6 @@ import {
   expenseService,
   taskService,
   projectService,
-  payrollService,
-  assetService,
   employeeService,
   workingSiteService,
   shiftService,
@@ -48,13 +46,17 @@ import {
   personalTodoService,
   BackendEmployee,
   ApiResponse,
-} from '../services/api';
-import { initialDARs } from '../data/initialDARs';
-import { INITIAL_COMPANY_EVENTS, INITIAL_ACHIEVEMENTS, generateUpcomingCelebrations } from '../data/initialEvents';
-import { getInitialPersonalTodos } from '../data/initialPersonalTodos';
-import { MASTER_EMPLOYEES } from '../data/masterEmployees';
-import { canViewEmployeeProfile } from '../utils/employeeScoping';
-import { useAuthStore } from '../store/useAuthStore';
+} from "../services/api";
+import { initialDARs } from "../data/initialDARs";
+import {
+  INITIAL_COMPANY_EVENTS,
+  INITIAL_ACHIEVEMENTS,
+  generateUpcomingCelebrations,
+} from "../data/initialEvents";
+import { getInitialPersonalTodos } from "../data/initialPersonalTodos";
+import { MASTER_EMPLOYEES } from "../data/masterEmployees";
+import { canViewEmployeeProfile } from "../utils/employeeScoping";
+import { useAuthStore } from "../store/useAuthStore";
 
 interface HRMSContextType {
   currentUser: User;
@@ -65,7 +67,7 @@ interface HRMSContextType {
   selectedEmployee: BackendEmployee | null;
   setSelectedEmployee: (emp: BackendEmployee | null) => void;
   viewEmployeeDetail: (emp: BackendEmployee) => void;
-  
+
   // Attendance Clock-in State
   isCheckedIn: boolean;
   checkInTime: string | null;
@@ -85,35 +87,75 @@ interface HRMSContextType {
   tasks: TaskItem[];
   aiInsights: AIInsight[];
   dailyActivityReports: DailyActivityReport[];
-  submitDAR: (dar: Partial<DailyActivityReport> & { isDraft?: boolean }) => Promise<void>;
-  reviewDAR: (id: string, status?: 'reviewed' | 'approved', remarks?: string) => Promise<void>;
+  submitDAR: (
+    dar: Partial<DailyActivityReport> & { isDraft?: boolean },
+  ) => Promise<void>;
+  reviewDAR: (
+    id: string,
+    status?: "reviewed" | "approved",
+    remarks?: string,
+  ) => Promise<void>;
   rejectDAR: (id: string, rejectionReason: string) => Promise<void>;
   remindPendingDAR: (employeeId: string, employeeName: string) => Promise<void>;
   companyEvents: CompanyEvent[];
   employeeAchievements: EmployeeAchievement[];
   createCompanyEvent: (event: Partial<CompanyEvent>) => Promise<CompanyEvent>;
-  updateCompanyEvent: (id: string, updates: Partial<CompanyEvent>) => Promise<CompanyEvent>;
+  updateCompanyEvent: (
+    id: string,
+    updates: Partial<CompanyEvent>,
+  ) => Promise<CompanyEvent>;
   deleteCompanyEvent: (id: string) => Promise<void>;
   rsvpCompanyEvent: (id: string) => Promise<void>;
-  createEmployeeAchievement: (achievement: Partial<EmployeeAchievement>) => Promise<EmployeeAchievement>;
-  sendCelebrationWish: (id: string, employeeName: string, eventType: string) => void;
+  createEmployeeAchievement: (
+    achievement: Partial<EmployeeAchievement>,
+  ) => Promise<EmployeeAchievement>;
+  sendCelebrationWish: (
+    id: string,
+    employeeName: string,
+    eventType: string,
+  ) => void;
 
   // Actions
-  addLeaveRequest: (req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>) => void;
+  addLeaveRequest: (
+    req: Omit<
+      LeaveRequest,
+      | "id"
+      | "appliedOn"
+      | "status"
+      | "avatar"
+      | "employeeName"
+      | "employeeId"
+      | "department"
+    >,
+  ) => void;
   approveLeaveRequest: (id: string) => void;
   managerApproveLeave: (id: string, notes?: string) => void;
   hrApproveLeave: (id: string, notes?: string) => void;
   rejectLeaveRequest: (id: string, reason?: string) => void;
+  cancelLeaveRequest: (id: string) => void;
   regularizeAttendance: (recordId: string, reason: string) => void;
   approveRegularization: (recordId: string) => void;
   rejectRegularization: (recordId: string, reason?: string) => void;
-  addExpenseClaim: (claim: Omit<ExpenseClaim, 'id' | 'status' | 'submittedBy' | 'avatar'>) => void;
+  addExpenseClaim: (
+    claim: Omit<ExpenseClaim, "id" | "status" | "submittedBy" | "avatar">,
+  ) => void;
   approveExpenseClaim: (id: string) => void;
   rejectExpenseClaim: (id: string, reason?: string) => void;
-  addJobOpening: (job: Omit<JobOpening, 'id' | 'applicantsCount' | 'status'>) => void;
+  addJobOpening: (
+    job: Omit<JobOpening, "id" | "applicantsCount" | "status">,
+  ) => void;
+  updateCandidateStatus: (
+    candidateId: string,
+    status: Candidate["status"],
+  ) => Promise<void>;
+  refreshRecruitment: () => Promise<void>;
   toggleTaskCompletion: (taskId: string) => void;
   toggleSubtask: (taskId: string, subtaskId: string) => void;
-  addTask: (task: Omit<TaskItem, 'id' | 'completed' | 'progress'> & { memberIds?: string[] }) => void;
+  addTask: (
+    task: Omit<TaskItem, "id" | "completed" | "progress"> & {
+      memberIds?: string[];
+    },
+  ) => void;
   projects: ProjectItem[];
   createProject: (payload: {
     name: string;
@@ -124,7 +166,10 @@ interface HRMSContextType {
     color?: string;
   }) => Promise<ProjectItem | null>;
   refreshProjects: () => Promise<void>;
-  updateTaskReviewStatus: (taskId: string, status: 'approved' | 'changes_requested') => Promise<void>;
+  updateTaskReviewStatus: (
+    taskId: string,
+    status: "approved" | "changes_requested",
+  ) => Promise<void>;
   updateTaskStatus: (taskId: string, status: TaskStatus) => Promise<void>;
   addTaskComment: (taskId: string, message: string) => Promise<void>;
   uploadTaskAttachment: (taskId: string, file: File) => Promise<void>;
@@ -143,22 +188,44 @@ interface HRMSContextType {
     dueTime?: string;
   }) => Promise<PersonalTodoItem>;
   togglePersonalTodo: (id: string) => Promise<void>;
-  updatePersonalTodo: (id: string, updates: Partial<PersonalTodoItem>) => Promise<void>;
+  updatePersonalTodo: (
+    id: string,
+    updates: Partial<PersonalTodoItem>,
+  ) => Promise<void>;
   deletePersonalTodo: (id: string) => Promise<void>;
   clearCompletedPersonalTodos: () => Promise<void>;
   refreshPersonalTodos: () => Promise<void>;
 
   workingSites: WorkingSite[];
-  addWorkingSite: (site: { name: string; code?: string; type?: string; address?: string }) => Promise<any>;
+  addWorkingSite: (site: {
+    name: string;
+    code?: string;
+    type?: string;
+    address?: string;
+  }) => Promise<any>;
   updateEmployeeCompensation: (employeeId: string, data: any) => Promise<any>;
-  updateEmployeeWorkingSite: (employeeId: string, siteName: string, siteId?: string) => Promise<any>;
+  updateEmployeeWorkingSite: (
+    employeeId: string,
+    siteName: string,
+    siteId?: string,
+  ) => Promise<any>;
 
   shifts: ShiftItem[];
-  addShift: (shift: Omit<ShiftItem, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>) => Promise<any>;
+  addShift: (
+    shift: Omit<ShiftItem, "id" | "companyId" | "createdAt" | "updatedAt">,
+  ) => Promise<any>;
   updateShift: (id: string, shift: Partial<ShiftItem>) => Promise<any>;
   deleteShift: (id: string) => Promise<any>;
-  updateEmployeeShift: (employeeId: string, shift: string, shiftId?: string) => Promise<any>;
-  updateEmployeeManager: (employeeId: string, managerName: string, managerId?: string) => Promise<any>;
+  updateEmployeeShift: (
+    employeeId: string,
+    shift: string,
+    shiftId?: string,
+  ) => Promise<any>;
+  updateEmployeeManager: (
+    employeeId: string,
+    managerName: string,
+    managerId?: string,
+  ) => Promise<any>;
 
   // Modals
   modalState: {
@@ -176,31 +243,33 @@ interface HRMSContextType {
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
-    profileTab?: 'basic' | 'official' | 'security';
+    profileTab?: "basic" | "official" | "security";
     resetPasswordEmployee?: BackendEmployee | null;
     rejectLeave: LeaveRequest | null;
     exitEmployee: BackendEmployee | null;
   };
-  setModalState: React.Dispatch<React.SetStateAction<{
-    applyLeave: boolean;
-    applyPermission: boolean;
-    regularize: AttendanceRecord | null;
-    claimExpense: boolean;
-    createTask: boolean;
-    taskDetail: TaskItem | null;
-    editTask: TaskItem | null;
-    viewPayslip: PayslipItem | null;
-    candidateProfile: Candidate | null;
-    addEmployee: boolean;
-    createDepartment: boolean;
-    editCompensation: any | null;
-    viewIdCard: any | null;
-    viewProfile: boolean;
-    profileTab?: 'basic' | 'official' | 'security';
-    resetPasswordEmployee?: BackendEmployee | null;
-    rejectLeave: LeaveRequest | null;
-    exitEmployee: BackendEmployee | null;
-  }>>;
+  setModalState: React.Dispatch<
+    React.SetStateAction<{
+      applyLeave: boolean;
+      applyPermission: boolean;
+      regularize: AttendanceRecord | null;
+      claimExpense: boolean;
+      createTask: boolean;
+      taskDetail: TaskItem | null;
+      editTask: TaskItem | null;
+      viewPayslip: PayslipItem | null;
+      candidateProfile: Candidate | null;
+      addEmployee: boolean;
+      createDepartment: boolean;
+      editCompensation: any | null;
+      viewIdCard: any | null;
+      viewProfile: boolean;
+      profileTab?: "basic" | "official" | "security";
+      resetPasswordEmployee?: BackendEmployee | null;
+      rejectLeave: LeaveRequest | null;
+      exitEmployee: BackendEmployee | null;
+    }>
+  >;
   openRejectLeaveModal: (leave: LeaveRequest) => void;
   closeRejectLeaveModal: () => void;
   openExitEmployeeModal: (emp: BackendEmployee) => void;
@@ -208,21 +277,35 @@ interface HRMSContextType {
   processEmployeeExit: (
     empId: string,
     exitData: {
-      exitType: 'resignation' | 'termination';
+      exitType: "resignation" | "termination";
       remarks: string;
       noticePeriod?: string;
       lastWorkingDate?: string;
-    }
+    },
   ) => Promise<void>;
 
   // User Profile & Password
   updateCurrentUserData: (updated: Partial<User>) => Promise<void>;
-  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message?: string }>;
-  resetEmployeePassword: (employeeId: string, newPassword?: string) => Promise<{ success: boolean; message?: string; temporaryPassword?: string }>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<{ success: boolean; message?: string }>;
+  resetEmployeePassword: (
+    employeeId: string,
+    newPassword?: string,
+  ) => Promise<{
+    success: boolean;
+    message?: string;
+    temporaryPassword?: string;
+  }>;
 
   // Auth
   isAuthenticated: boolean;
-  login: (email: string, password?: string, rememberMe?: boolean) => Promise<ApiResponse<any>>;
+  login: (
+    email: string,
+    password?: string,
+    rememberMe?: boolean,
+  ) => Promise<ApiResponse<any>>;
   logout: () => Promise<void>;
 
   refreshEmployees: () => Promise<void>;
@@ -238,7 +321,7 @@ const defaultUser: User = {
   name: masterAdminEmployee.name,
   email: masterAdminEmployee.email,
   avatar: masterAdminEmployee.avatar,
-  role: (masterAdminEmployee.role as Role) || 'super_admin',
+  role: (masterAdminEmployee.role as Role) || "super_admin",
   employeeCode: masterAdminEmployee.employee_code,
   department: masterAdminEmployee.department,
   designation: masterAdminEmployee.designation,
@@ -253,92 +336,96 @@ const initialAttendance: AttendanceRecord[] = [];
 
 const initialLeaveBalances: LeaveBalance[] = [
   {
-    type: 'LEAVE',
-    name: 'Monthly Leave (1.5 Days/Mo)',
+    type: "LEAVE",
+    name: "Monthly Leave (1.5 Days/Mo)",
     allocated: 18,
     monthlyAccrual: 1.5,
     accruedYTD: 13.5, // 9 months * 1.5 days = 13.5 days in September 2026
     used: 3,
     pending: 0,
     remaining: 10.5, // 13.5 - 3 = 10.5 days available (accumulated rollover)
-    rolloverNotice: '1.5 days/month accrued. Unused days roll over and accumulate each month.',
+    rolloverNotice:
+      "1.5 days/month accrued. Unused days roll over and accumulate each month.",
   },
 ];
 
 const initialLeaveRequests: LeaveRequest[] = [
   {
-    id: 'lvr-1',
-    employeeId: '12',
-    employeeName: 'Ronak Rajeshbhai Chavda',
-    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80',
-    department: 'ACCOUNT',
-    type: 'Monthly Leave (1.5 Days/Mo)',
-    startDate: '16 Sep 2026',
-    endDate: '17 Sep 2026',
+    id: "lvr-1",
+    employeeId: "12",
+    employeeName: "Ronak Rajeshbhai Chavda",
+    avatar:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
+    department: "ACCOUNT",
+    type: "Monthly Leave (1.5 Days/Mo)",
+    startDate: "16 Sep 2026",
+    endDate: "17 Sep 2026",
     days: 2,
-    reason: 'Family wedding event in native town',
-    status: 'pending_manager',
-    stage: 'manager',
-    managerApprovalStatus: 'pending',
-    hrApprovalStatus: 'pending',
-    appliedOn: '14 Sep 2026',
+    reason: "Family wedding event in native town",
+    status: "pending_manager",
+    stage: "manager",
+    managerApprovalStatus: "pending",
+    hrApprovalStatus: "pending",
+    appliedOn: "14 Sep 2026",
   },
   {
-    id: 'lvr-2',
-    employeeId: '2002',
-    employeeName: 'Niraj Yadav',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-    department: 'DISPATCH',
-    type: 'Monthly Leave (1.5 Days/Mo)',
-    startDate: '20 Sep 2026',
-    endDate: '24 Sep 2026',
+    id: "lvr-2",
+    employeeId: "2002",
+    employeeName: "Niraj Yadav",
+    avatar:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+    department: "DISPATCH",
+    type: "Monthly Leave (1.5 Days/Mo)",
+    startDate: "20 Sep 2026",
+    endDate: "24 Sep 2026",
     days: 5,
-    reason: 'Annual family festival visit',
-    status: 'pending_hr',
-    stage: 'hr',
-    managerApprovalStatus: 'approved',
-    managerApprovedBy: 'Nitin Malaviya (Dept Manager)',
-    managerApprovedAt: '14 Sep 2026',
-    hrApprovalStatus: 'pending',
-    appliedOn: '10 Sep 2026',
+    reason: "Annual family festival visit",
+    status: "pending_hr",
+    stage: "hr",
+    managerApprovalStatus: "approved",
+    managerApprovedBy: "Nitin Malaviya (Dept Manager)",
+    managerApprovedAt: "14 Sep 2026",
+    hrApprovalStatus: "pending",
+    appliedOn: "10 Sep 2026",
   },
   {
-    id: 'lvr-3',
-    employeeId: '16',
-    employeeName: 'Jayeshkumar Premajibhai Chaudhari',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    department: 'QC_QA',
-    type: 'Monthly Leave (1.5 Days/Mo)',
-    startDate: '08 Sep 2026',
-    endDate: '09 Sep 2026',
+    id: "lvr-3",
+    employeeId: "16",
+    employeeName: "Jayeshkumar Premajibhai Chaudhari",
+    avatar:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+    department: "QC_QA",
+    type: "Monthly Leave (1.5 Days/Mo)",
+    startDate: "08 Sep 2026",
+    endDate: "09 Sep 2026",
     days: 2,
-    reason: 'Medical rest advised by physician',
-    status: 'approved',
-    stage: 'completed',
-    managerApprovalStatus: 'approved',
-    managerApprovedBy: 'Avesh Rathod (Dept Manager)',
-    managerApprovedAt: '08 Sep 2026',
-    hrApprovalStatus: 'approved',
-    hrApprovedBy: 'Career HR Team',
-    hrApprovedAt: '08 Sep 2026',
-    appliedOn: '08 Sep 2026',
+    reason: "Medical rest advised by physician",
+    status: "approved",
+    stage: "completed",
+    managerApprovalStatus: "approved",
+    managerApprovedBy: "Avesh Rathod (Dept Manager)",
+    managerApprovedAt: "08 Sep 2026",
+    hrApprovalStatus: "approved",
+    hrApprovedBy: "Career HR Team",
+    hrApprovedAt: "08 Sep 2026",
+    appliedOn: "08 Sep 2026",
   },
 ];
 
 const initialPayslips: PayslipItem[] = [
   {
-    id: 'pay-2026-08-1045',
-    employeeId: 'emp-1045',
-    employeeName: 'Riddhi Yogesh Puranik',
-    employeeCode: '1045',
-    department: 'HR _ADMIN',
-    designation: 'EXECUTIVE',
-    grade: 'STAFF',
-    branch: 'Head Office',
-    division: 'Staff Bank Salary',
-    uanNumber: '102089703960',
-    pfNumber: '',
-    panNumber: 'XXXXXX070G',
+    id: "pay-2026-08-1045",
+    employeeId: "emp-1045",
+    employeeName: "Riddhi Yogesh Puranik",
+    employeeCode: "1045",
+    department: "HR _ADMIN",
+    designation: "EXECUTIVE",
+    grade: "STAFF",
+    branch: "Head Office",
+    division: "Staff Bank Salary",
+    uanNumber: "102089703960",
+    pfNumber: "",
+    panNumber: "XXXXXX070G",
     paidDays: 31,
     presentDays: 25,
     weeklyOffDays: 5,
@@ -346,7 +433,7 @@ const initialPayslips: PayslipItem[] = [
     lwpDays: 0,
     plDays: 0,
     balPlDays: 5,
-    month: 'Aug',
+    month: "Aug",
     year: 2026,
     grossSalary: 26050,
     basicSalary: 17000,
@@ -363,13 +450,13 @@ const initialPayslips: PayslipItem[] = [
     workingDays: 31,
     unpaidDays: 0,
     payableDays: 31,
-    status: 'paid',
-    paidOn: '31 Aug 2026',
-    bankAccount: 'STATE BANK OF INDIA •••• 1337',
+    status: "paid",
+    paidOn: "31 Aug 2026",
+    bankAccount: "STATE BANK OF INDIA •••• 1337",
   },
   {
-    id: 'pay-2026-07',
-    month: 'July',
+    id: "pay-2026-07",
+    month: "July",
     year: 2026,
     grossSalary: 145000,
     basicSalary: 72500,
@@ -381,12 +468,12 @@ const initialPayslips: PayslipItem[] = [
     tds: 12500,
     loanEmi: 0,
     netSalary: 123600,
-    status: 'paid',
-    paidOn: '31 Jul 2026',
+    status: "paid",
+    paidOn: "31 Jul 2026",
   },
   {
-    id: 'pay-2026-06',
-    month: 'June',
+    id: "pay-2026-06",
+    month: "June",
     year: 2026,
     grossSalary: 145000,
     basicSalary: 72500,
@@ -398,12 +485,12 @@ const initialPayslips: PayslipItem[] = [
     tds: 12500,
     loanEmi: 0,
     netSalary: 123600,
-    status: 'paid',
-    paidOn: '30 Jun 2026',
+    status: "paid",
+    paidOn: "30 Jun 2026",
   },
   {
-    id: 'pay-2026-05',
-    month: 'May',
+    id: "pay-2026-05",
+    month: "May",
     year: 2026,
     grossSalary: 145000,
     basicSalary: 72500,
@@ -415,263 +502,315 @@ const initialPayslips: PayslipItem[] = [
     tds: 12500,
     loanEmi: 0,
     netSalary: 123600,
-    status: 'paid',
-    paidOn: '31 May 2026',
+    status: "paid",
+    paidOn: "31 May 2026",
   },
 ];
 
 const initialJobOpenings: JobOpening[] = [
   {
-    id: 'job-1',
-    title: 'Senior Full Stack Engineer (React/Laravel)',
-    department: 'Engineering',
-    location: 'Bangalore (Hybrid)',
-    experience: '4 - 7 Years',
+    id: "job-1",
+    title: "Senior Full Stack Engineer (React/Laravel)",
+    department: "Engineering",
+    location: "Bangalore (Hybrid)",
+    experience: "4 - 7 Years",
     vacancies: 3,
     applicantsCount: 48,
-    status: 'active',
-    salaryRange: '₹18 - ₹26 LPA',
+    status: "active",
+    salaryRange: "₹18 - ₹26 LPA",
   },
   {
-    id: 'job-2',
-    title: 'Product Design Lead (UI/UX)',
-    department: 'Design & UX',
-    location: 'Bangalore (On-site)',
-    experience: '5 - 8 Years',
+    id: "job-2",
+    title: "Product Design Lead (UI/UX)",
+    department: "Design & UX",
+    location: "Bangalore (On-site)",
+    experience: "5 - 8 Years",
     vacancies: 1,
     applicantsCount: 32,
-    status: 'active',
-    salaryRange: '₹22 - ₹30 LPA',
+    status: "active",
+    salaryRange: "₹22 - ₹30 LPA",
   },
   {
-    id: 'job-3',
-    title: 'HR Operations Executive',
-    department: 'People & Culture',
-    location: 'Mumbai (On-site)',
-    experience: '2 - 4 Years',
+    id: "job-3",
+    title: "HR Operations Executive",
+    department: "People & Culture",
+    location: "Mumbai (On-site)",
+    experience: "2 - 4 Years",
     vacancies: 2,
     applicantsCount: 65,
-    status: 'active',
-    salaryRange: '₹6 - ₹9 LPA',
+    status: "active",
+    salaryRange: "₹6 - ₹9 LPA",
   },
 ];
 
 const initialCandidates: Candidate[] = [
   {
-    id: 'cand-1',
-    name: 'Vikram Sengupta',
-    role: 'Senior Full Stack Engineer',
-    email: 'vikram.sen@outlook.com',
-    phone: '+91 99887 76655',
-    experience: '5.5 Years',
-    source: 'LinkedIn',
+    id: "cand-1",
+    name: "Vikram Sengupta",
+    role: "Senior Full Stack Engineer",
+    email: "vikram.sen@outlook.com",
+    phone: "+91 99887 76655",
+    experience: "5.5 Years",
+    source: "LinkedIn",
     matchScore: 96,
-    skills: ['React', 'TypeScript', 'Laravel', 'PostgreSQL', 'TailwindCSS', 'Redis'],
-    status: 'recommended',
-    aiRecommendation: '96% Strong Match. Exceptional expertise in React architecture, Laravel Eloquent and Redis caching. Recommended for immediate technical round.',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    skills: [
+      "React",
+      "TypeScript",
+      "Laravel",
+      "PostgreSQL",
+      "TailwindCSS",
+      "Redis",
+    ],
+    status: "recommended",
+    aiRecommendation:
+      "96% Strong Match. Exceptional expertise in React architecture, Laravel Eloquent and Redis caching. Recommended for immediate technical round.",
+    avatar:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
   },
   {
-    id: 'cand-2',
-    name: 'Ananya Deshmukh',
-    role: 'Product Design Lead',
-    email: 'ananya.deshmukh@designhub.in',
-    phone: '+91 98221 34567',
-    experience: '6 Years',
-    source: 'Naukri',
+    id: "cand-2",
+    name: "Ananya Deshmukh",
+    role: "Product Design Lead",
+    email: "ananya.deshmukh@designhub.in",
+    phone: "+91 98221 34567",
+    experience: "6 Years",
+    source: "Naukri",
     matchScore: 92,
-    skills: ['Figma', 'Design Systems', 'Fintech UI', 'User Research', 'Prototyping'],
-    status: 'shortlisted',
-    aiRecommendation: '92% Strong Fit. Proven track record in B2B SaaS and Design Systems at Scale.',
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+    skills: [
+      "Figma",
+      "Design Systems",
+      "Fintech UI",
+      "User Research",
+      "Prototyping",
+    ],
+    status: "shortlisted",
+    aiRecommendation:
+      "92% Strong Fit. Proven track record in B2B SaaS and Design Systems at Scale.",
+    avatar:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
   },
   {
-    id: 'cand-3',
-    name: 'Karthik Raja',
-    role: 'Senior Full Stack Engineer',
-    email: 'karthik.raja@devmail.com',
-    phone: '+91 97110 88223',
-    experience: '4 Years',
-    source: 'Career Portal',
+    id: "cand-3",
+    name: "Karthik Raja",
+    role: "Senior Full Stack Engineer",
+    email: "karthik.raja@devmail.com",
+    phone: "+91 97110 88223",
+    experience: "4 Years",
+    source: "Career Portal",
     matchScore: 84,
-    skills: ['React', 'Node.js', 'MySQL', 'Docker'],
-    status: 'in_interview',
-    aiRecommendation: '84% Good Match. Solid backend background, minor gap in advanced state management.',
-    avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80',
+    skills: ["React", "Node.js", "MySQL", "Docker"],
+    status: "in_interview",
+    aiRecommendation:
+      "84% Good Match. Solid backend background, minor gap in advanced state management.",
+    avatar:
+      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80",
   },
 ];
 
 const initialExpenses: ExpenseClaim[] = [
   {
-    id: 'exp-1',
-    title: 'Client Meeting Dinner & Factory Visit Supplies',
-    category: 'Food',
+    id: "exp-1",
+    title: "Client Meeting Dinner & Factory Visit Supplies",
+    category: "Food",
     amount: 4250,
-    date: '28 Aug 2026',
-    status: 'pending',
-    receiptUrl: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1000&auto=format&fit=crop&q=80',
-    submittedBy: 'Ronak Rajeshbhai Chavda',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    date: "28 Aug 2026",
+    status: "pending",
+    receiptUrl:
+      "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1000&auto=format&fit=crop&q=80",
+    submittedBy: "Ronak Rajeshbhai Chavda",
+    avatar:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
   },
   {
-    id: 'exp-2',
-    title: 'Travel conveyance for Vendor Procurement Meeting',
-    category: 'Travel',
+    id: "exp-2",
+    title: "Travel conveyance for Vendor Procurement Meeting",
+    category: "Travel",
     amount: 1840,
-    date: '25 Aug 2026',
-    status: 'approved',
-    receiptUrl: 'https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=1000&auto=format&fit=crop&q=80',
-    submittedBy: 'Ronak Rajeshbhai Chavda',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    date: "25 Aug 2026",
+    status: "approved",
+    receiptUrl:
+      "https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=1000&auto=format&fit=crop&q=80",
+    submittedBy: "Ronak Rajeshbhai Chavda",
+    avatar:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
   },
   {
-    id: 'exp-3',
-    title: 'Office IT & Telecom Broadband Utility',
-    category: 'Internet',
+    id: "exp-3",
+    title: "Office IT & Telecom Broadband Utility",
+    category: "Internet",
     amount: 1499,
-    date: '20 Aug 2026',
-    status: 'paid',
-    receiptUrl: 'https://images.unsplash.com/photo-1450133064473-71024230f91b?w=1000&auto=format&fit=crop&q=80',
-    submittedBy: 'Ronak Rajeshbhai Chavda',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+    date: "20 Aug 2026",
+    status: "paid",
+    receiptUrl:
+      "https://images.unsplash.com/photo-1450133064473-71024230f91b?w=1000&auto=format&fit=crop&q=80",
+    submittedBy: "Ronak Rajeshbhai Chavda",
+    avatar:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
   },
 ];
 
 const initialAssets: CompanyAsset[] = [
   {
-    id: 'ast-1',
-    assetCode: 'AST-LPT-0428',
-    name: 'Dell Latitude Enterprise Workstation (Intel i7, 32GB RAM, 1TB SSD)',
-    category: 'Laptop',
-    serialNumber: 'C02G901XMD6R',
-    assignedTo: 'Ronak Rajeshbhai Chavda',
-    assignedDate: '12 Jan 2024',
-    warrantyExpiry: '11 Jan 2027',
-    status: 'in_use',
+    id: "ast-1",
+    assetCode: "AST-LPT-0428",
+    name: "Dell Latitude Enterprise Workstation (Intel i7, 32GB RAM, 1TB SSD)",
+    category: "Laptop",
+    serialNumber: "C02G901XMD6R",
+    assignedTo: "Ronak Rajeshbhai Chavda",
+    assignedDate: "12 Jan 2024",
+    warrantyExpiry: "11 Jan 2027",
+    status: "in_use",
   },
   {
-    id: 'ast-2',
-    assetCode: 'AST-MON-0812',
+    id: "ast-2",
+    assetCode: "AST-MON-0812",
     name: 'Dell UltraSharp 27" 4K USB-C Hub Monitor',
-    category: 'Desktop',
-    serialNumber: 'CN-0K793H-74261',
-    assignedTo: 'Ronak Rajeshbhai Chavda',
-    assignedDate: '15 Feb 2024',
-    warrantyExpiry: '14 Feb 2027',
-    status: 'in_use',
+    category: "Desktop",
+    serialNumber: "CN-0K793H-74261",
+    assignedTo: "Ronak Rajeshbhai Chavda",
+    assignedDate: "15 Feb 2024",
+    warrantyExpiry: "14 Feb 2027",
+    status: "in_use",
   },
   {
-    id: 'ast-3',
-    assetCode: 'AST-SIM-0199',
-    name: 'Airtel Corporate Postpaid SIM (Unlimited 5G Data)',
-    category: 'SIM',
-    serialNumber: '899187239100234',
-    assignedTo: 'Ronak Rajeshbhai Chavda',
-    assignedDate: '12 Jan 2024',
-    warrantyExpiry: 'Lifetime Corporate',
-    status: 'in_use',
+    id: "ast-3",
+    assetCode: "AST-SIM-0199",
+    name: "Airtel Corporate Postpaid SIM (Unlimited 5G Data)",
+    category: "SIM",
+    serialNumber: "899187239100234",
+    assignedTo: "Ronak Rajeshbhai Chavda",
+    assignedDate: "12 Jan 2024",
+    warrantyExpiry: "Lifetime Corporate",
+    status: "in_use",
   },
 ];
 
 const initialTasks: TaskItem[] = [
   {
-    id: 'tsk-1',
-    title: 'Q3 Plant Raw Material Audit & Supplier Sign-off',
-    description: 'Review updated Purchase requisitions and delivery schedules before production kickoff.',
-    priority: 'urgent',
-    dueDate: '02 Sep 2026',
+    id: "tsk-1",
+    title: "Q3 Plant Raw Material Audit & Supplier Sign-off",
+    description:
+      "Review updated Purchase requisitions and delivery schedules before production kickoff.",
+    priority: "urgent",
+    dueDate: "02 Sep 2026",
     progress: 75,
     completed: false,
-    assignedTo: 'Deshani Nikunj Ashokbhai',
-    createdBy: 'Ronak Rajeshbhai Chavda',
-    taskType: 'review_request',
-    reviewer: 'Deshani Nikunj Ashokbhai (Accounts Manager)',
-    reviewStatus: 'pending_review',
+    assignedTo: "Deshani Nikunj Ashokbhai",
+    createdBy: "Ronak Rajeshbhai Chavda",
+    taskType: "review_request",
+    reviewer: "Deshani Nikunj Ashokbhai (Accounts Manager)",
+    reviewStatus: "pending_review",
     subtasks: [
-      { id: 'st-1', title: 'Review Material requisition slips from Store', done: true },
-      { id: 'st-2', title: 'Verify GST invoice matching in Tally / ERP', done: true },
-      { id: 'st-3', title: 'Sign off payment release vouchers', done: false },
+      {
+        id: "st-1",
+        title: "Review Material requisition slips from Store",
+        done: true,
+      },
+      {
+        id: "st-2",
+        title: "Verify GST invoice matching in Tally / ERP",
+        done: true,
+      },
+      { id: "st-3", title: "Sign off payment release vouchers", done: false },
     ],
   },
   {
-    id: 'tsk-2',
-    title: 'Finalize Shift Attendance Geofencing & Biometric Sync',
-    description: 'Ensure plant workers and office staff biometric punches reflect accurately in attendance reports.',
-    priority: 'high',
-    dueDate: '04 Sep 2026',
+    id: "tsk-2",
+    title: "Finalize Shift Attendance Geofencing & Biometric Sync",
+    description:
+      "Ensure plant workers and office staff biometric punches reflect accurately in attendance reports.",
+    priority: "high",
+    dueDate: "04 Sep 2026",
     progress: 50,
     completed: false,
-    assignedTo: 'Ronak Rajeshbhai Chavda',
-    createdBy: 'Riddhi Yogesh Puranik',
-    taskType: 'review_request',
-    reviewer: 'Ghanshyambhai Chovatiya (Director)',
-    reviewStatus: 'pending_review',
+    assignedTo: "Ronak Rajeshbhai Chavda",
+    createdBy: "Riddhi Yogesh Puranik",
+    taskType: "review_request",
+    reviewer: "Ghanshyambhai Chovatiya (Director)",
+    reviewStatus: "pending_review",
     subtasks: [
-      { id: 'st-4', title: 'Run database attendance sync checks', done: true },
-      { id: 'st-5', title: 'Review shift timings for Production lines', done: false },
+      { id: "st-4", title: "Run database attendance sync checks", done: true },
+      {
+        id: "st-5",
+        title: "Review shift timings for Production lines",
+        done: false,
+      },
     ],
   },
   {
-    id: 'tsk-3',
-    title: 'Prepare Statutory PF & ESIC Monthly Compliance Filing',
-    description: 'Verify employee EPF UAN numbers and generate Form 5 / 10 monthly summaries for all 106 staff.',
-    priority: 'medium',
-    dueDate: '10 Sep 2026',
+    id: "tsk-3",
+    title: "Prepare Statutory PF & ESIC Monthly Compliance Filing",
+    description:
+      "Verify employee EPF UAN numbers and generate Form 5 / 10 monthly summaries for all 106 staff.",
+    priority: "medium",
+    dueDate: "10 Sep 2026",
     progress: 100,
     completed: true,
-    assignedTo: 'Riddhi Yogesh Puranik',
-    createdBy: 'Ghanshyambhai Chovatiya',
-    taskType: 'approval_request',
-    reviewer: 'Ghanshyambhai Chovatiya (Director)',
-    reviewStatus: 'approved',
+    assignedTo: "Riddhi Yogesh Puranik",
+    createdBy: "Ghanshyambhai Chovatiya",
+    taskType: "approval_request",
+    reviewer: "Ghanshyambhai Chovatiya (Director)",
+    reviewStatus: "approved",
     subtasks: [
-      { id: 'st-7', title: 'Verify August payroll deductions against bank receipts', done: true },
-      { id: 'st-8', title: 'Obtain digital signature token', done: true },
+      {
+        id: "st-7",
+        title: "Verify August payroll deductions against bank receipts",
+        done: true,
+      },
+      { id: "st-8", title: "Obtain digital signature token", done: true },
     ],
   },
   {
-    id: 'tsk-4',
-    title: 'Dispatch Logistics & Consignment Verification',
-    description: 'Verify dispatch challans, e-way bills and outward vehicle inspection logs for current batch.',
-    priority: 'high',
-    dueDate: '08 Sep 2026',
+    id: "tsk-4",
+    title: "Dispatch Logistics & Consignment Verification",
+    description:
+      "Verify dispatch challans, e-way bills and outward vehicle inspection logs for current batch.",
+    priority: "high",
+    dueDate: "08 Sep 2026",
     progress: 40,
     completed: false,
-    assignedTo: 'Rathod Aavesh Sazidbhai',
-    createdBy: 'Malaviya Nitinkumar Vishnubhai',
-    taskType: 'task',
+    assignedTo: "Rathod Aavesh Sazidbhai",
+    createdBy: "Malaviya Nitinkumar Vishnubhai",
+    taskType: "task",
     subtasks: [
-      { id: 'st-9', title: 'Audit outward shipment gate passes', done: true },
-      { id: 'st-10', title: 'Verify vehicle GPS tracking status', done: false },
-      { id: 'st-11', title: 'Request management sign-off upon dispatch', done: false },
+      { id: "st-9", title: "Audit outward shipment gate passes", done: true },
+      { id: "st-10", title: "Verify vehicle GPS tracking status", done: false },
+      {
+        id: "st-11",
+        title: "Request management sign-off upon dispatch",
+        done: false,
+      },
     ],
   },
 ];
 
 const initialAIInsights: AIInsight[] = [
   {
-    id: 'ai-1',
-    title: 'Recruitment Fast-Track Recommendation',
-    description: 'Candidate Vikram Sengupta matches 96% of Senior Full Stack criteria. 2 other companies are interviewing him — recommend issuing fast-track offer.',
-    type: 'recommendation',
+    id: "ai-1",
+    title: "Recruitment Fast-Track Recommendation",
+    description:
+      "Candidate Vikram Sengupta matches 96% of Senior Full Stack criteria. 2 other companies are interviewing him — recommend issuing fast-track offer.",
+    type: "recommendation",
     score: 96,
-    actionLabel: 'View Candidate Profile',
+    actionLabel: "View Candidate Profile",
   },
   {
-    id: 'ai-2',
-    title: 'Workforce Overtime Spike Alert',
-    description: 'Engineering team logged 42% higher overtime hours this sprint. Potential burnout risk identified in Backend Squad.',
-    type: 'alert',
+    id: "ai-2",
+    title: "Workforce Overtime Spike Alert",
+    description:
+      "Engineering team logged 42% higher overtime hours this sprint. Potential burnout risk identified in Backend Squad.",
+    type: "alert",
     score: 88,
-    actionLabel: 'Inspect Attendance Logs',
+    actionLabel: "Inspect Attendance Logs",
   },
   {
-    id: 'ai-3',
-    title: 'Leave Planning Optimization',
-    description: 'Upcoming festival season (10–18 Sep) has 7 overlapping leave requests in Product team. Recommend shift balancing.',
-    type: 'prediction',
+    id: "ai-3",
+    title: "Leave Planning Optimization",
+    description:
+      "Upcoming festival season (10–18 Sep) has 7 overlapping leave requests in Product team. Recommend shift balancing.",
+    type: "prediction",
     score: 91,
-    actionLabel: 'Open Leave Calendar',
+    actionLabel: "Open Leave Calendar",
   },
 ];
 
@@ -700,19 +839,22 @@ export const useLiveWorkingSeconds = (isCheckedIn: boolean = true) => {
   return seconds;
 };
 
-export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [currentUser, setCurrentUser] = useState<User>(() => {
     try {
-      const cached = localStorage.getItem('hrms_user_data');
+      const cached = localStorage.getItem("hrms_user_data");
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed) {
           const mappedRole: Role =
-            (typeof parsed.role === 'string' ? parsed.role : parsed.role?.name) as Role ||
-            'super_admin';
+            ((typeof parsed.role === "string"
+              ? parsed.role
+              : parsed.role?.name) as Role) || "super_admin";
           return { ...defaultUser, ...parsed, role: mappedRole };
         }
       }
@@ -721,19 +863,22 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [activeRole, setActiveRoleState] = useState<Role>(() => {
     try {
-      const cached = localStorage.getItem('hrms_user_data');
+      const cached = localStorage.getItem("hrms_user_data");
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed) {
-          return (typeof parsed.role === 'string' ? parsed.role : parsed.role?.name) as Role ||
-            'super_admin';
+          return (
+            ((typeof parsed.role === "string"
+              ? parsed.role
+              : parsed.role?.name) as Role) || "super_admin"
+          );
         }
       }
     } catch (e) {}
-    return 'super_admin';
+    return "super_admin";
   });
   const [activeTab, setActiveTabState] = useState<string>(() => {
-    return PATH_TO_TAB[window.location.pathname] || 'overview';
+    return PATH_TO_TAB[window.location.pathname] || "overview";
   });
 
   // Synchronize activeTab when browser URL changes (e.g. Back/Forward button)
@@ -747,7 +892,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Navigate cleanly when tab is clicked
   const setActiveTab = (tab: string) => {
     setActiveTabState(tab);
-    const targetPath = TAB_ROUTES[tab] || (tab === 'overview' ? '/' : `/${tab}`);
+    const targetPath =
+      TAB_ROUTES[tab] || (tab === "overview" ? "/" : `/${tab}`);
     if (location.pathname !== targetPath) {
       navigate(targetPath);
     }
@@ -755,7 +901,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Auth State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem('hrms_auth_token'));
+    return Boolean(localStorage.getItem("hrms_auth_token"));
   });
 
   // Clock-in State
@@ -764,17 +910,23 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [workingSeconds, setWorkingSeconds] = useState<number>(0);
 
   // Data Stores
-  const [employees, setEmployees] = useState<BackendEmployee[]>(MASTER_EMPLOYEES);
-  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(initialAttendance);
-  const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>(initialLeaveBalances);
-  const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
+  const [employees, setEmployees] =
+    useState<BackendEmployee[]>(MASTER_EMPLOYEES);
+  const [attendanceRecords, setAttendanceRecords] =
+    useState<AttendanceRecord[]>(initialAttendance);
+  const [leaveBalances, setLeaveBalances] =
+    useState<LeaveBalance[]>(initialLeaveBalances);
+  const [leaveRequests, setLeaveRequests] =
+    useState<LeaveRequest[]>(initialLeaveRequests);
   const [payslips, setPayslips] = useState<PayslipItem[]>(initialPayslips);
-  const [jobOpenings, setJobOpenings] = useState<JobOpening[]>(initialJobOpenings);
+  const [jobOpenings, setJobOpenings] =
+    useState<JobOpening[]>(initialJobOpenings);
   const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
-  const [expenseClaims, setExpenseClaims] = useState<ExpenseClaim[]>(initialExpenses);
+  const [expenseClaims, setExpenseClaims] =
+    useState<ExpenseClaim[]>(initialExpenses);
   const [assets, setAssets] = useState<CompanyAsset[]>(initialAssets);
   // Persistent tombstone tracking for permanently deleted deliverables
-  const DELETED_TASKS_KEY = 'cmk_hrms_deleted_task_ids';
+  const DELETED_TASKS_KEY = "cmk_hrms_deleted_task_ids";
 
   const getDeletedTaskIds = (): Set<string> => {
     try {
@@ -799,28 +951,36 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!t) return false;
     if (t.completed) return true;
     if (t.progress === 100) return true;
-    if (t.reviewStatus === 'approved') return true;
-    if (Array.isArray(t.subtasks) && t.subtasks.length > 0 && t.subtasks.every((s) => s.done)) return true;
+    if (t.reviewStatus === "approved") return true;
+    if (
+      Array.isArray(t.subtasks) &&
+      t.subtasks.length > 0 &&
+      t.subtasks.every((s) => s.done)
+    )
+      return true;
     return false;
   };
 
   const normalizeTask = (t: TaskItem): TaskItem => {
     const completed = isTaskCompleted(t);
     const hasSubtasks = Array.isArray(t.subtasks) && t.subtasks.length > 0;
-    const status: TaskStatus = t.status || (completed ? 'completed' : 'todo');
+    const status: TaskStatus = t.status || (completed ? "completed" : "todo");
 
     if (completed) {
       return {
         ...t,
-        status: status === 'todo' || status === 'in_progress' ? 'completed' : status,
+        status:
+          status === "todo" || status === "in_progress" ? "completed" : status,
         completed: true,
         progress: 100,
-        priority: t.priority || 'medium',
+        priority: t.priority || "medium",
         deadline: t.deadline || t.dueDate || null,
-        department: t.department || 'Operations',
+        department: t.department || "Operations",
         comments: Array.isArray(t.comments) ? t.comments : [],
         attachments: Array.isArray(t.attachments) ? t.attachments : [],
-        subtasks: hasSubtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : (t.subtasks || []),
+        subtasks: hasSubtasks
+          ? t.subtasks.map((s) => ({ ...s, done: true }))
+          : t.subtasks || [],
       };
     }
 
@@ -829,12 +989,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const progress = Math.round((doneCount / t.subtasks.length) * 100);
       return {
         ...t,
-        status: progress === 100 ? 'completed' : status,
+        status: progress === 100 ? "completed" : status,
         progress,
         completed: progress === 100,
-        priority: t.priority || 'medium',
+        priority: t.priority || "medium",
         deadline: t.deadline || t.dueDate || null,
-        department: t.department || 'Operations',
+        department: t.department || "Operations",
         comments: Array.isArray(t.comments) ? t.comments : [],
         attachments: Array.isArray(t.attachments) ? t.attachments : [],
       };
@@ -845,9 +1005,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       status,
       progress: t.progress ?? 0,
       completed: Boolean(t.completed),
-      priority: t.priority || 'medium',
+      priority: t.priority || "medium",
       deadline: t.deadline || t.dueDate || null,
-      department: t.department || 'Operations',
+      department: t.department || "Operations",
       comments: Array.isArray(t.comments) ? t.comments : [],
       attachments: Array.isArray(t.attachments) ? t.attachments : [],
       subtasks: t.subtasks || [],
@@ -857,16 +1017,20 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tasks, setTasks] = useState<TaskItem[]>(() => {
     try {
       const deletedIds = getDeletedTaskIds();
-      const saved = localStorage.getItem('cmk_hrms_tasks');
+      const saved = localStorage.getItem("cmk_hrms_tasks");
       if (saved !== null) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.filter((t: any) => !deletedIds.has(t.id)).map(normalizeTask);
+          return parsed
+            .filter((t: any) => !deletedIds.has(t.id))
+            .map(normalizeTask);
         }
       }
-      return initialTasks.filter((t) => !deletedIds.has(t.id)).map(normalizeTask);
+      return initialTasks
+        .filter((t) => !deletedIds.has(t.id))
+        .map(normalizeTask);
     } catch (e) {
-      console.error('Error loading saved tasks:', e);
+      console.error("Error loading saved tasks:", e);
     }
     return initialTasks.map(normalizeTask);
   });
@@ -874,9 +1038,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Persist sprint tasks to localStorage whenever they change
   useEffect(() => {
     try {
-      localStorage.setItem('cmk_hrms_tasks', JSON.stringify(tasks));
+      localStorage.setItem("cmk_hrms_tasks", JSON.stringify(tasks));
     } catch (e) {
-      console.error('Error saving tasks to localStorage:', e);
+      console.error("Error saving tasks to localStorage:", e);
     }
   }, [tasks]);
 
@@ -892,36 +1056,42 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isSyncing = true;
       lastSyncTime = now;
 
-      taskService.getTasks().then((res) => {
-        // Always honor a successful server response, including an empty list, so
-        // role-scoped visibility holds (e.g. an employee with no assigned tasks
-        // sees none rather than stale/demo data).
-        if (res?.data && Array.isArray(res.data)) {
-          const deletedIds = getDeletedTaskIds();
-          const activeTasks = res.data
-            .filter((t: any) => !deletedIds.has(t.id))
-            .map(normalizeTask);
-          setTasks(activeTasks);
-          try {
-            localStorage.setItem('cmk_hrms_tasks', JSON.stringify(activeTasks));
-          } catch (e) {}
-        }
-      }).catch(() => {}).finally(() => {
-        isSyncing = false;
-      });
+      taskService
+        .getTasks()
+        .then((res) => {
+          // Always honor a successful server response, including an empty list, so
+          // role-scoped visibility holds (e.g. an employee with no assigned tasks
+          // sees none rather than stale/demo data).
+          if (res?.data && Array.isArray(res.data)) {
+            const deletedIds = getDeletedTaskIds();
+            const activeTasks = res.data
+              .filter((t: any) => !deletedIds.has(t.id))
+              .map(normalizeTask);
+            setTasks(activeTasks);
+            try {
+              localStorage.setItem(
+                "cmk_hrms_tasks",
+                JSON.stringify(activeTasks),
+              );
+            } catch (e) {}
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          isSyncing = false;
+        });
     };
 
     // Initial fetch on mount
-    handleTaskSync();
-
     // Socket.io real-time listeners
-    socket.on('task:created', handleTaskSync);
-    socket.on('task:status_changed', handleTaskSync);
-    socket.on('task:review_decided', handleTaskSync);
-    socket.on('task:subtask_toggled', handleTaskSync);
+    socket.on("task:created", handleTaskSync);
+    socket.on("task:status_changed", handleTaskSync);
+    socket.on("task:review_decided", handleTaskSync);
+    socket.on("task:subtask_toggled", handleTaskSync);
 
     const handleTaskDeleted = (data: any) => {
-      const deletedId = typeof data === 'string' ? data : data?.id || data?.taskId;
+      const deletedId =
+        typeof data === "string" ? data : data?.id || data?.taskId;
       if (deletedId) {
         const deletedIds = getDeletedTaskIds();
         deletedIds.add(deletedId);
@@ -930,7 +1100,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setTasks((prev) => {
           const next = prev.filter((t) => t.id !== deletedId);
           try {
-            localStorage.setItem('cmk_hrms_tasks', JSON.stringify(next));
+            localStorage.setItem("cmk_hrms_tasks", JSON.stringify(next));
           } catch (e) {}
           return next;
         });
@@ -938,32 +1108,27 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         handleTaskSync();
       }
     };
-    socket.on('task:deleted', handleTaskDeleted);
+    socket.on("task:deleted", handleTaskDeleted);
 
-    // 12s automatic polling heartbeat to sync with mobile creations
-    const syncInterval = setInterval(handleTaskSync, 12000);
-
-    // Sync on window focus and visibility change
+    // Sync on window focus and visibility change (sockets handle real-time updates)
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === "visible") {
         handleTaskSync();
       }
     };
-    window.addEventListener('focus', handleTaskSync);
-    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener("focus", handleTaskSync);
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
-      clearInterval(syncInterval);
-      window.removeEventListener('focus', handleTaskSync);
-      document.removeEventListener('visibilitychange', handleVisibility);
-      socket.off('task:created', handleTaskSync);
-      socket.off('task:status_changed', handleTaskSync);
-      socket.off('task:review_decided', handleTaskSync);
-      socket.off('task:subtask_toggled', handleTaskSync);
-      socket.off('task:deleted', handleTaskDeleted);
+      window.removeEventListener("focus", handleTaskSync);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      socket.off("task:created", handleTaskSync);
+      socket.off("task:status_changed", handleTaskSync);
+      socket.off("task:review_decided", handleTaskSync);
+      socket.off("task:subtask_toggled", handleTaskSync);
+      socket.off("task:deleted", handleTaskDeleted);
     };
   }, [isAuthenticated]);
-
 
   // ==================== PROJECTS ====================
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -984,7 +1149,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshProjects();
   }, [isAuthenticated]);
 
-  const createProject: HRMSContextType['createProject'] = async (payload) => {
+  const createProject: HRMSContextType["createProject"] = async (payload) => {
     try {
       const res = await projectService.create(payload);
       if (res?.data) {
@@ -994,76 +1159,102 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return created;
       }
     } catch (err: any) {
-      showToast(err?.response?.data?.message || err?.message || 'Failed to create project.');
+      showToast(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Failed to create project.",
+      );
     }
     return null;
   };
 
   const [aiInsights] = useState<AIInsight[]>(initialAIInsights);
-  const [dailyActivityReports, setDailyActivityReports] = useState<DailyActivityReport[]>(() => {
+  const [dailyActivityReports, setDailyActivityReports] = useState<
+    DailyActivityReport[]
+  >(() => {
     try {
-      const saved = localStorage.getItem('cmk_hrms_dar_records');
+      const saved = localStorage.getItem("cmk_hrms_dar_records");
       if (saved) return JSON.parse(saved);
     } catch (e) {
-      console.error('Error loading saved DARs:', e);
+      console.error("Error loading saved DARs:", e);
     }
     return initialDARs;
   });
 
   useEffect(() => {
     try {
-      localStorage.setItem('cmk_hrms_dar_records', JSON.stringify(dailyActivityReports));
+      localStorage.setItem(
+        "cmk_hrms_dar_records",
+        JSON.stringify(dailyActivityReports),
+      );
     } catch (e) {
-      console.error('Error storing DARs:', e);
+      console.error("Error storing DARs:", e);
     }
   }, [dailyActivityReports]);
 
-  const submitDAR = async (input: Partial<DailyActivityReport> & { isDraft?: boolean }) => {
-    const targetDate = input.date || new Date().toISOString().split('T')[0];
+  const submitDAR = async (
+    input: Partial<DailyActivityReport> & { isDraft?: boolean },
+  ) => {
+    const targetDate = input.date || new Date().toISOString().split("T")[0];
     const now = new Date();
-    const [y, m, d] = targetDate.split('-').map(Number);
+    const [y, m, d] = targetDate.split("-").map(Number);
     const cutoff = new Date(y, m - 1, d, 23, 59, 59, 999);
     const isOnTime = now.getTime() <= cutoff.getTime();
 
-    let status: DailyActivityReport['status'];
+    let status: DailyActivityReport["status"];
     if (input.isDraft) {
-      status = 'draft';
+      status = "draft";
     } else {
-      status = isOnTime ? 'submitted' : 'late';
+      status = isOnTime ? "submitted" : "late";
     }
 
-    const empId = input.employeeId || currentUser.id || 'emp-1045';
+    const empId = input.employeeId || currentUser.id || "emp-1045";
     const existingIndex = dailyActivityReports.findIndex(
-      (r) => r.date === targetDate && (r.employeeId === empId || r.employeeCode === (input.employeeCode || currentUser.employeeCode))
+      (r) =>
+        r.date === targetDate &&
+        (r.employeeId === empId ||
+          r.employeeCode === (input.employeeCode || currentUser.employeeCode)),
     );
 
-    const existingDAR = existingIndex >= 0 ? dailyActivityReports[existingIndex] : null;
-    const isRevision = existingDAR?.status === 'rejected' && !input.isDraft;
-    const newRevisionCount = isRevision ? (existingDAR?.revisionCount || 0) + 1 : (existingDAR?.revisionCount || 0);
+    const existingDAR =
+      existingIndex >= 0 ? dailyActivityReports[existingIndex] : null;
+    const isRevision = existingDAR?.status === "rejected" && !input.isDraft;
+    const newRevisionCount = isRevision
+      ? (existingDAR?.revisionCount || 0) + 1
+      : existingDAR?.revisionCount || 0;
 
     // Don't overwrite reviewed/approved status on update
-    if (existingDAR && (existingDAR.status === 'reviewed' || existingDAR.status === 'approved')) {
+    if (
+      existingDAR &&
+      (existingDAR.status === "reviewed" || existingDAR.status === "approved")
+    ) {
       status = existingDAR.status;
     }
 
     const reportData: DailyActivityReport = {
-      id: existingIndex >= 0 ? dailyActivityReports[existingIndex].id : `dar-${targetDate}-${empId}`,
+      id:
+        existingIndex >= 0
+          ? dailyActivityReports[existingIndex].id
+          : `dar-${targetDate}-${empId}`,
       employeeId: empId,
-      employeeCode: input.employeeCode || currentUser.employeeCode || '1045',
-      employeeName: input.employeeName || currentUser.name || 'Riddhi Yogesh Puranik',
-      department: input.department || currentUser.department || 'HR _ADMIN',
-      designation: input.designation || currentUser.designation || 'EXECUTIVE',
-      branch: input.branch || currentUser.branch || 'Head Office',
+      employeeCode: input.employeeCode || currentUser.employeeCode || "1045",
+      employeeName:
+        input.employeeName || currentUser.name || "Riddhi Yogesh Puranik",
+      department: input.department || currentUser.department || "HR _ADMIN",
+      designation: input.designation || currentUser.designation || "EXECUTIVE",
+      branch: input.branch || currentUser.branch || "Head Office",
       avatar: currentUser.avatar,
       date: targetDate,
       tasksCompleted: input.tasksCompleted || [],
       totalHoursWorked: input.totalHoursWorked || 8.5,
-      summary: input.summary || '',
-      challenges: input.challenges || '',
-      nextDayPlan: input.nextDayPlan || '',
+      summary: input.summary || "",
+      challenges: input.challenges || "",
+      nextDayPlan: input.nextDayPlan || "",
       attachments: input.attachments || [],
       status,
-      submittedAt: input.isDraft ? (existingDAR?.submittedAt || new Date().toISOString()) : new Date().toISOString(),
+      submittedAt: input.isDraft
+        ? existingDAR?.submittedAt || new Date().toISOString()
+        : new Date().toISOString(),
       revisionCount: newRevisionCount,
       rejectionReason: isRevision ? undefined : existingDAR?.rejectionReason,
     };
@@ -1086,7 +1277,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else if (isRevision) {
       showToast("Revised DAR re-submitted successfully!");
     } else {
-      showToast(existingIndex >= 0 ? "Daily Activity Report updated successfully!" : "Daily Activity Report submitted successfully (Counted on time)!");
+      showToast(
+        existingIndex >= 0
+          ? "Daily Activity Report updated successfully!"
+          : "Daily Activity Report submitted successfully (Counted on time)!",
+      );
     }
 
     try {
@@ -1096,7 +1291,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const reviewDAR = async (id: string, status: 'reviewed' | 'approved' = 'reviewed', remarks?: string) => {
+  const reviewDAR = async (
+    id: string,
+    status: "reviewed" | "approved" = "reviewed",
+    remarks?: string,
+  ) => {
     const updated = dailyActivityReports.map((r) => {
       if (r.id === id) {
         return {
@@ -1105,7 +1304,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           reviewedById: currentUser.id,
           reviewedByName: currentUser.name,
           reviewedAt: new Date().toISOString(),
-          reviewRemarks: remarks || 'Reviewed and verified by HR management.',
+          reviewRemarks: remarks || "Reviewed and verified by HR management.",
         };
       }
       return r;
@@ -1125,7 +1324,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (r.id === id) {
         return {
           ...r,
-          status: 'rejected' as const,
+          status: "rejected" as const,
           reviewedById: currentUser.id,
           reviewedByName: currentUser.name,
           reviewedAt: new Date().toISOString(),
@@ -1145,7 +1344,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const remindPendingDAR = async (employeeId: string, employeeName: string) => {
-    showToast(`Broadcast reminder dispatched to ${employeeName} for today's DAR (Cutoff: 11:59 PM).`);
+    showToast(
+      `Broadcast reminder dispatched to ${employeeName} for today's DAR (Cutoff: 11:59 PM).`,
+    );
     try {
       await darApi.sendReminder(employeeId);
     } catch (err) {
@@ -1156,15 +1357,17 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Company Events & Celebrations State
   const [companyEvents, setCompanyEvents] = useState<CompanyEvent[]>(() => {
     try {
-      const saved = localStorage.getItem('cmk_hrms_events');
+      const saved = localStorage.getItem("cmk_hrms_events");
       if (saved) return JSON.parse(saved);
     } catch (e) {}
     return INITIAL_COMPANY_EVENTS;
   });
 
-  const [employeeAchievements, setEmployeeAchievements] = useState<EmployeeAchievement[]>(() => {
+  const [employeeAchievements, setEmployeeAchievements] = useState<
+    EmployeeAchievement[]
+  >(() => {
     try {
-      const saved = localStorage.getItem('cmk_hrms_achievements');
+      const saved = localStorage.getItem("cmk_hrms_achievements");
       if (saved) return JSON.parse(saved);
     } catch (e) {}
     return INITIAL_ACHIEVEMENTS;
@@ -1172,13 +1375,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     try {
-      localStorage.setItem('cmk_hrms_events', JSON.stringify(companyEvents));
+      localStorage.setItem("cmk_hrms_events", JSON.stringify(companyEvents));
     } catch (e) {}
   }, [companyEvents]);
 
   useEffect(() => {
     try {
-      localStorage.setItem('cmk_hrms_achievements', JSON.stringify(employeeAchievements));
+      localStorage.setItem(
+        "cmk_hrms_achievements",
+        JSON.stringify(employeeAchievements),
+      );
     } catch (e) {}
   }, [employeeAchievements]);
 
@@ -1198,22 +1404,24 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fetchBackendEvents();
   }, [isAuthenticated]);
 
-  const createCompanyEvent = async (eventData: Partial<CompanyEvent>): Promise<CompanyEvent> => {
+  const createCompanyEvent = async (
+    eventData: Partial<CompanyEvent>,
+  ): Promise<CompanyEvent> => {
     const newEvent: CompanyEvent = {
       id: `evt-${Date.now()}`,
-      title: eventData.title || 'Upcoming Event',
-      description: eventData.description || '',
-      eventType: eventData.eventType || 'celebration',
-      eventDate: eventData.eventDate || new Date().toISOString().split('T')[0],
-      startTime: eventData.startTime || '10:00 AM',
-      endTime: eventData.endTime || '05:00 PM',
+      title: eventData.title || "Upcoming Event",
+      description: eventData.description || "",
+      eventType: eventData.eventType || "celebration",
+      eventDate: eventData.eventDate || new Date().toISOString().split("T")[0],
+      startTime: eventData.startTime || "10:00 AM",
+      endTime: eventData.endTime || "05:00 PM",
       isAllDay: eventData.isAllDay || false,
-      venue: eventData.venue || 'Corporate Campus & Lawns',
-      targetAudience: eventData.targetAudience || 'all',
-      themeColor: eventData.themeColor || '#EC4899',
-      organizer: eventData.organizer || 'HR Team',
-      dressCode: eventData.dressCode || '',
-      status: 'upcoming',
+      venue: eventData.venue || "Corporate Campus & Lawns",
+      targetAudience: eventData.targetAudience || "all",
+      themeColor: eventData.themeColor || "#EC4899",
+      organizer: eventData.organizer || "HR Team",
+      dressCode: eventData.dressCode || "",
+      status: "upcoming",
       rsvpCount: 0,
       isRsvpd: false,
       createdByName: currentUser.name,
@@ -1221,7 +1429,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     setCompanyEvents((prev) => [newEvent, ...prev]);
-    showToast(`🎉 "${newEvent.title}" event scheduled & published to all employees!`);
+    showToast(
+      `🎉 "${newEvent.title}" event scheduled & published to all employees!`,
+    );
 
     try {
       await eventService.createEvent(newEvent);
@@ -1230,18 +1440,25 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return newEvent;
   };
 
-  const updateCompanyEvent = async (id: string, updates: Partial<CompanyEvent>): Promise<CompanyEvent> => {
+  const updateCompanyEvent = async (
+    id: string,
+    updates: Partial<CompanyEvent>,
+  ): Promise<CompanyEvent> => {
     let updatedEvent: any = null;
     setCompanyEvents((prev) =>
       prev.map((evt) => {
         if (evt.id === id) {
-          updatedEvent = { ...evt, ...updates, updatedAt: new Date().toISOString() };
+          updatedEvent = {
+            ...evt,
+            ...updates,
+            updatedAt: new Date().toISOString(),
+          };
           return updatedEvent;
         }
         return evt;
-      })
+      }),
     );
-    showToast('Upcoming event details updated successfully.');
+    showToast("Upcoming event details updated successfully.");
     try {
       await eventService.updateEvent(id, updates);
     } catch (e) {}
@@ -1250,7 +1467,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const deleteCompanyEvent = async (id: string): Promise<void> => {
     setCompanyEvents((prev) => prev.filter((e) => e.id !== id));
-    showToast('Event removed from schedule.');
+    showToast("Event removed from schedule.");
     try {
       await eventService.deleteEvent(id);
     } catch (e) {}
@@ -1268,27 +1485,31 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         }
         return e;
-      })
+      }),
     );
-    showToast('RSVP confirmed! See you at the celebration 🎉');
+    showToast("RSVP confirmed! See you at the celebration 🎉");
     try {
       await eventService.rsvpEvent(id);
     } catch (e) {}
   };
 
-  const createEmployeeAchievement = async (data: Partial<EmployeeAchievement>): Promise<EmployeeAchievement> => {
+  const createEmployeeAchievement = async (
+    data: Partial<EmployeeAchievement>,
+  ): Promise<EmployeeAchievement> => {
     const newAch: EmployeeAchievement = {
       id: `ach-${Date.now()}`,
-      employeeId: data.employeeId || 'emp-unknown',
+      employeeId: data.employeeId || "emp-unknown",
       employeeCode: data.employeeCode,
-      employeeName: data.employeeName || 'Staff Member',
-      department: data.department || 'GENERAL',
-      avatar: data.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-      title: data.title || 'Star Performer',
-      category: data.category || 'excellence',
-      description: data.description || '',
-      awardDate: data.awardDate || new Date().toISOString().split('T')[0],
-      badgeIcon: data.badgeIcon || 'trophy',
+      employeeName: data.employeeName || "Staff Member",
+      department: data.department || "GENERAL",
+      avatar:
+        data.avatar ||
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
+      title: data.title || "Star Performer",
+      category: data.category || "excellence",
+      description: data.description || "",
+      awardDate: data.awardDate || new Date().toISOString().split("T")[0],
+      badgeIcon: data.badgeIcon || "trophy",
       awardedBy: data.awardedBy || currentUser.name,
       createdAt: new Date().toISOString(),
     };
@@ -1303,7 +1524,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return newAch;
   };
 
-  const sendCelebrationWish = (id: string, employeeName: string, eventType: string) => {
+  const sendCelebrationWish = (
+    id: string,
+    employeeName: string,
+    eventType: string,
+  ) => {
     showToast(`💖 Warm ${eventType} wishes sent to ${employeeName}!`);
   };
 
@@ -1361,8 +1586,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       userId: currentUser.id,
       title: input.title,
       description: input.description,
-      category: input.category || (activeRole === 'employee' ? 'work' : 'hr'),
-      priority: input.priority || 'medium',
+      category: input.category || (activeRole === "employee" ? "work" : "hr"),
+      priority: input.priority || "medium",
       dueDate: input.dueDate || null,
       dueTime: input.dueTime || null,
       completed: false,
@@ -1385,7 +1610,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (res?.data?.id) {
         setPersonalTodos((prev) =>
-          prev.map((t) => (t.id === tempId ? { ...t, id: res.data.id } : t))
+          prev.map((t) => (t.id === tempId ? { ...t, id: res.data.id } : t)),
         );
         return res.data;
       }
@@ -1408,7 +1633,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         }
         return t;
-      })
+      }),
     );
 
     try {
@@ -1418,11 +1643,18 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const updatePersonalTodo = async (id: string, updates: Partial<PersonalTodoItem>) => {
+  const updatePersonalTodo = async (
+    id: string,
+    updates: Partial<PersonalTodoItem>,
+  ) => {
     setPersonalTodos((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, ...updates, updatedAt: new Date().toISOString() } : t))
+      prev.map((t) =>
+        t.id === id
+          ? { ...t, ...updates, updatedAt: new Date().toISOString() }
+          : t,
+      ),
     );
-    showToast('Personal to-do updated.');
+    showToast("Personal to-do updated.");
 
     try {
       await personalTodoService.updateTodo(id, updates);
@@ -1433,7 +1665,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const deletePersonalTodo = async (id: string) => {
     setPersonalTodos((prev) => prev.filter((t) => t.id !== id));
-    showToast('To-do item removed.');
+    showToast("To-do item removed.");
 
     try {
       await personalTodoService.deleteTodo(id);
@@ -1444,7 +1676,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCompletedPersonalTodos = async () => {
     setPersonalTodos((prev) => prev.filter((t) => !t.completed));
-    showToast('Cleared completed personal to-dos.');
+    showToast("Cleared completed personal to-dos.");
 
     try {
       await personalTodoService.clearCompleted();
@@ -1453,37 +1685,44 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-
   // Selected Employee for Detailed Dossier View
-  const [selectedEmployee, setSelectedEmployee] = useState<BackendEmployee | null>(() => {
-    try {
-      const savedData = sessionStorage.getItem('selected_employee_data');
-      if (savedData) {
-        const parsed = JSON.parse(savedData);
-        if (parsed && (parsed.id || parsed.employee_code)) return parsed;
-      }
-      const savedCode = sessionStorage.getItem('selected_employee_code');
-      if (savedCode) {
-        const found = MASTER_EMPLOYEES.find((e) => String(e.employee_code) === String(savedCode));
-        if (found) return found;
-      }
-    } catch {}
-    return MASTER_EMPLOYEES[1] || MASTER_EMPLOYEES[0];
-  });
+  const [selectedEmployee, setSelectedEmployee] =
+    useState<BackendEmployee | null>(() => {
+      try {
+        const savedData = sessionStorage.getItem("selected_employee_data");
+        if (savedData) {
+          const parsed = JSON.parse(savedData);
+          if (parsed && (parsed.id || parsed.employee_code)) return parsed;
+        }
+        const savedCode = sessionStorage.getItem("selected_employee_code");
+        if (savedCode) {
+          const found = MASTER_EMPLOYEES.find(
+            (e) => String(e.employee_code) === String(savedCode),
+          );
+          if (found) return found;
+        }
+      } catch {}
+      return MASTER_EMPLOYEES[1] || MASTER_EMPLOYEES[0];
+    });
 
   const viewEmployeeDetail = (emp: BackendEmployee) => {
     if (!canViewEmployeeProfile(currentUser, emp)) {
-      setToastMessage(`Access Restricted: You are not authorized to view ${emp.name}'s personnel dossier.`);
+      setToastMessage(
+        `Access Restricted: You are not authorized to view ${emp.name}'s personnel dossier.`,
+      );
       setTimeout(() => setToastMessage(null), 4000);
       return;
     }
     try {
-      sessionStorage.setItem('selected_employee_code', String(emp.employee_code));
-      sessionStorage.setItem('selected_employee_id', String(emp.id));
-      sessionStorage.setItem('selected_employee_data', JSON.stringify(emp));
+      sessionStorage.setItem(
+        "selected_employee_code",
+        String(emp.employee_code),
+      );
+      sessionStorage.setItem("selected_employee_id", String(emp.id));
+      sessionStorage.setItem("selected_employee_data", JSON.stringify(emp));
     } catch {}
     setSelectedEmployee(emp);
-    setActiveTab('employee_detail');
+    setActiveTab("employee_detail");
   };
 
   // Toast
@@ -1505,7 +1744,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     editCompensation: any | null;
     viewIdCard: any | null;
     viewProfile: boolean;
-    profileTab?: 'basic' | 'official' | 'security';
+    profileTab?: "basic" | "official" | "security";
     resetPasswordEmployee?: BackendEmployee | null;
     rejectLeave: LeaveRequest | null;
     exitEmployee: BackendEmployee | null;
@@ -1524,21 +1763,34 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     editCompensation: null,
     viewIdCard: null,
     viewProfile: false,
-    profileTab: 'basic',
+    profileTab: "basic",
     resetPasswordEmployee: null,
     rejectLeave: null,
     exitEmployee: null,
   });
 
   const [workingSites, setWorkingSites] = useState<WorkingSite[]>([
-    { id: 'ws-plant', name: 'Plant', code: 'PLANT-MAIN', type: 'plant', status: 'active' },
-    { id: 'ws-office', name: 'Office', code: 'OFFICE-HQ', type: 'office', status: 'active' },
+    {
+      id: "ws-plant",
+      name: "Plant",
+      code: "PLANT-MAIN",
+      type: "plant",
+      status: "active",
+    },
+    {
+      id: "ws-office",
+      name: "Office",
+      code: "OFFICE-HQ",
+      type: "office",
+      status: "active",
+    },
   ]);
 
   // Load working sites on mount
   useEffect(() => {
     if (!isAuthenticated) return;
-    workingSiteService.getWorkingSites()
+    workingSiteService
+      .getWorkingSites()
       .then((res) => {
         if (res.success && res.data && res.data.length > 0) {
           setWorkingSites(res.data);
@@ -1547,12 +1799,21 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .catch(() => {});
   }, [isAuthenticated]);
 
-  const addWorkingSite = async (siteData: { name: string; code?: string; type?: string; address?: string }) => {
+  const addWorkingSite = async (siteData: {
+    name: string;
+    code?: string;
+    type?: string;
+    address?: string;
+  }) => {
     try {
       const res = await workingSiteService.createWorkingSite(siteData);
       if (res.success && res.data) {
         setWorkingSites((prev) => {
-          const exists = prev.some((s) => s.id === res.data.id || s.name.toLowerCase() === res.data.name.toLowerCase());
+          const exists = prev.some(
+            (s) =>
+              s.id === res.data.id ||
+              s.name.toLowerCase() === res.data.name.toLowerCase(),
+          );
           return exists ? prev : [...prev, res.data];
         });
         showToast(`Working site '${res.data.name}' added successfully!`);
@@ -1563,8 +1824,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: `ws-${Date.now()}`,
         name: siteData.name,
         code: siteData.code || siteData.name.toUpperCase().slice(0, 10),
-        type: (siteData.type as any) || 'plant',
-        status: 'active',
+        type: (siteData.type as any) || "plant",
+        status: "active",
       };
       setWorkingSites((prev) => [...prev, newSite]);
       showToast(`Working site '${newSite.name}' added!`);
@@ -1575,37 +1836,48 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateEmployeeCompensation = async (employeeId: string, data: any) => {
     try {
       const res = await employeeService.updateCompensation(employeeId, data);
-      showToast('Salary & compensation structure updated successfully!');
-      
+      showToast("Salary & compensation structure updated successfully!");
+
       // Update selected employee in state
-      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
-        setSelectedEmployee((prev: any) => prev ? {
-          ...prev,
-          salaryStructure: {
-            ...(prev.salaryStructure || {}),
-            ...data,
-            ctc: data.ctc !== undefined ? data.ctc : prev.salaryStructure?.ctc,
-            basicSalary: data.basicSalary,
-            grossSalary: data.grossSalary,
-            hra: data.hra,
-            conveyance: data.conveyance,
-            specialAllowance: data.specialAllowance,
-            pfApplicable: data.pfApplicable,
-            pfType: data.pfType,
-            pfValue: data.pfValue,
-            employerPfApplicable: data.employerPfApplicable,
-            employerPfType: data.employerPfType,
-            employerPfValue: data.employerPfValue,
-            ptApplicable: data.ptApplicable,
-            ptAmount: data.ptAmount,
-            gratuityApplicable: data.gratuityApplicable,
-            gratuityType: data.gratuityType,
-            gratuityValue: data.gratuityValue,
-            diwaliBonusApplicable: data.diwaliBonusApplicable,
-            diwaliBonusType: data.diwaliBonusType,
-            diwaliBonusValue: data.diwaliBonusValue,
-          }
-        } : null);
+      if (
+        selectedEmployee &&
+        (selectedEmployee.id === employeeId ||
+          selectedEmployee.employee_code === employeeId)
+      ) {
+        setSelectedEmployee((prev: any) =>
+          prev
+            ? {
+                ...prev,
+                salaryStructure: {
+                  ...(prev.salaryStructure || {}),
+                  ...data,
+                  ctc:
+                    data.ctc !== undefined
+                      ? data.ctc
+                      : prev.salaryStructure?.ctc,
+                  basicSalary: data.basicSalary,
+                  grossSalary: data.grossSalary,
+                  hra: data.hra,
+                  conveyance: data.conveyance,
+                  specialAllowance: data.specialAllowance,
+                  pfApplicable: data.pfApplicable,
+                  pfType: data.pfType,
+                  pfValue: data.pfValue,
+                  employerPfApplicable: data.employerPfApplicable,
+                  employerPfType: data.employerPfType,
+                  employerPfValue: data.employerPfValue,
+                  ptApplicable: data.ptApplicable,
+                  ptAmount: data.ptAmount,
+                  gratuityApplicable: data.gratuityApplicable,
+                  gratuityType: data.gratuityType,
+                  gratuityValue: data.gratuityValue,
+                  diwaliBonusApplicable: data.diwaliBonusApplicable,
+                  diwaliBonusType: data.diwaliBonusType,
+                  diwaliBonusValue: data.diwaliBonusValue,
+                },
+              }
+            : null,
+        );
       }
 
       // Update employee list in state
@@ -1621,45 +1893,124 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
             };
           }
           return emp;
-        })
+        }),
       );
 
       return res.data;
     } catch (err: any) {
-      showToast(err.message || 'Failed to update compensation');
+      showToast(err.message || "Failed to update compensation");
     }
   };
 
-  const updateEmployeeWorkingSite = async (employeeId: string, siteName: string, siteId?: string) => {
+  const updateEmployeeWorkingSite = async (
+    employeeId: string,
+    siteName: string,
+    siteId?: string,
+  ) => {
     try {
-      await employeeService.updateWorkingSite(employeeId, { workingSite: siteName, workingSiteId: siteId });
+      await employeeService.updateWorkingSite(employeeId, {
+        workingSite: siteName,
+        workingSiteId: siteId,
+      });
       showToast(`Working site updated to '${siteName}'!`);
-      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
-        setSelectedEmployee((prev: any) => prev ? {
-          ...prev,
-          workingSite: siteName,
-          workingSiteId: siteId,
-        } : null);
+      if (
+        selectedEmployee &&
+        (selectedEmployee.id === employeeId ||
+          selectedEmployee.employee_code === employeeId)
+      ) {
+        setSelectedEmployee((prev: any) =>
+          prev
+            ? {
+                ...prev,
+                workingSite: siteName,
+                workingSiteId: siteId,
+              }
+            : null,
+        );
       }
     } catch (err: any) {
-      showToast(err.message || 'Failed to update working site');
+      showToast(err.message || "Failed to update working site");
     }
   };
 
   const [shifts, setShifts] = useState<ShiftItem[]>([
-    { id: 'shift-a', code: 'A', name: 'Shift A (08:30 AM - 07:00 PM)', inTime: '08:30 AM', outTime: '07:00 PM', cutoffTime: '07:30 AM', workingHours: 10.5, status: 'active' },
-    { id: 'shift-b', code: 'B', name: 'Shift B (10:00 AM - 07:30 PM)', inTime: '10:00 AM', outTime: '07:30 PM', cutoffTime: '09:00 AM', workingHours: 9.5, status: 'active' },
-    { id: 'shift-c', code: 'C', name: 'Shift C (10:00 AM - 07:00 PM)', inTime: '10:00 AM', outTime: '07:00 PM', cutoffTime: '09:00 AM', workingHours: 9.0, status: 'active' },
-    { id: 'shift-d', code: 'D', name: 'Shift D (08:30 AM - 06:00 PM)', inTime: '08:30 AM', outTime: '06:00 PM', cutoffTime: '07:30 AM', workingHours: 9.5, status: 'active' },
-    { id: 'shift-f', code: 'F', name: 'Shift F (09:00 AM - 06:00 PM)', inTime: '09:00 AM', outTime: '06:00 PM', cutoffTime: '06:00 AM', workingHours: 9.0, status: 'active' },
-    { id: 'shift-o', code: 'O', name: 'Shift O (09:00 AM - 06:30 PM)', inTime: '09:00 AM', outTime: '06:30 PM', cutoffTime: '07:00 AM', workingHours: 9.5, status: 'active' },
-    { id: 'shift-sp', code: 'SP', name: 'Shift SP (08:30 AM - 05:30 PM)', inTime: '08:30 AM', outTime: '05:30 PM', cutoffTime: '07:30 AM', workingHours: 9.0, status: 'active' },
+    {
+      id: "shift-a",
+      code: "A",
+      name: "Shift A (08:30 AM - 07:00 PM)",
+      inTime: "08:30 AM",
+      outTime: "07:00 PM",
+      cutoffTime: "07:30 AM",
+      workingHours: 10.5,
+      status: "active",
+    },
+    {
+      id: "shift-b",
+      code: "B",
+      name: "Shift B (10:00 AM - 07:30 PM)",
+      inTime: "10:00 AM",
+      outTime: "07:30 PM",
+      cutoffTime: "09:00 AM",
+      workingHours: 9.5,
+      status: "active",
+    },
+    {
+      id: "shift-c",
+      code: "C",
+      name: "Shift C (10:00 AM - 07:00 PM)",
+      inTime: "10:00 AM",
+      outTime: "07:00 PM",
+      cutoffTime: "09:00 AM",
+      workingHours: 9.0,
+      status: "active",
+    },
+    {
+      id: "shift-d",
+      code: "D",
+      name: "Shift D (08:30 AM - 06:00 PM)",
+      inTime: "08:30 AM",
+      outTime: "06:00 PM",
+      cutoffTime: "07:30 AM",
+      workingHours: 9.5,
+      status: "active",
+    },
+    {
+      id: "shift-f",
+      code: "F",
+      name: "Shift F (09:00 AM - 06:00 PM)",
+      inTime: "09:00 AM",
+      outTime: "06:00 PM",
+      cutoffTime: "06:00 AM",
+      workingHours: 9.0,
+      status: "active",
+    },
+    {
+      id: "shift-o",
+      code: "O",
+      name: "Shift O (09:00 AM - 06:30 PM)",
+      inTime: "09:00 AM",
+      outTime: "06:30 PM",
+      cutoffTime: "07:00 AM",
+      workingHours: 9.5,
+      status: "active",
+    },
+    {
+      id: "shift-sp",
+      code: "SP",
+      name: "Shift SP (08:30 AM - 05:30 PM)",
+      inTime: "08:30 AM",
+      outTime: "05:30 PM",
+      cutoffTime: "07:30 AM",
+      workingHours: 9.0,
+      status: "active",
+    },
   ]);
 
   // Load shifts from backend on mount
   useEffect(() => {
     if (!isAuthenticated) return;
-    shiftService.getShifts()
+    shiftService
+      .getShifts()
       .then((res) => {
         if (res.success && res.data && res.data.length > 0) {
           setShifts(res.data);
@@ -1668,7 +2019,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .catch(() => {});
   }, [isAuthenticated]);
 
-  const addShift = async (shiftData: Omit<ShiftItem, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>) => {
+  const addShift = async (
+    shiftData: Omit<ShiftItem, "id" | "companyId" | "createdAt" | "updatedAt">,
+  ) => {
     try {
       const res = await shiftService.createShift(shiftData);
       if (res.success && res.data) {
@@ -1696,8 +2049,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return res.data;
       }
     } catch (err: any) {
-      setShifts((prev) => prev.map((s) => (s.id === id ? { ...s, ...shiftData } : s)));
-      showToast('Shift updated!');
+      setShifts((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, ...shiftData } : s)),
+      );
+      showToast("Shift updated!");
     }
   };
 
@@ -1705,18 +2060,29 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       await shiftService.deleteShift(id);
       setShifts((prev) => prev.filter((s) => s.id !== id));
-      showToast('Shift deleted successfully!');
+      showToast("Shift deleted successfully!");
     } catch (err: any) {
-      showToast(err.message || 'Failed to delete shift');
+      showToast(err.message || "Failed to delete shift");
       throw err;
     }
   };
 
-  const updateEmployeeShift = async (employeeId: string, shift: string, shiftId?: string) => {
+  const updateEmployeeShift = async (
+    employeeId: string,
+    shift: string,
+    shiftId?: string,
+  ) => {
     try {
-      const res = await employeeService.updateEmployee(employeeId, { shift, shiftId });
+      const res = await employeeService.updateEmployee(employeeId, {
+        shift,
+        shiftId,
+      });
       showToast(`Work shift updated to '${shift}'!`);
-      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
+      if (
+        selectedEmployee &&
+        (selectedEmployee.id === employeeId ||
+          selectedEmployee.employee_code === employeeId)
+      ) {
         setSelectedEmployee((prev: any) =>
           prev
             ? {
@@ -1724,10 +2090,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 shift,
                 shiftId,
               }
-            : null
+            : null,
         );
       }
-      if (currentUser && (currentUser.id === employeeId || currentUser.employeeCode === employeeId)) {
+      if (
+        currentUser &&
+        (currentUser.id === employeeId ||
+          currentUser.employeeCode === employeeId)
+      ) {
         setCurrentUser((prev) => ({
           ...prev,
           shift,
@@ -1736,12 +2106,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return res.data;
     } catch (err: any) {
-      showToast(err.message || 'Failed to update employee shift');
+      showToast(err.message || "Failed to update employee shift");
       throw err;
     }
   };
 
-  const updateEmployeeManager = async (employeeId: string, managerName: string, managerId?: string) => {
+  const updateEmployeeManager = async (
+    employeeId: string,
+    managerName: string,
+    managerId?: string,
+  ) => {
     try {
       const res = await employeeService.updateEmployee(employeeId, {
         reportingManager: managerName,
@@ -1764,12 +2138,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 reporting_manager_id: managerId,
                 reportingManagerId: managerId,
               }
-            : emp
-        )
+            : emp,
+        ),
       );
 
       // 2. Update selectedEmployee if open and persist
-      if (selectedEmployee && (selectedEmployee.id === employeeId || selectedEmployee.employee_code === employeeId)) {
+      if (
+        selectedEmployee &&
+        (selectedEmployee.id === employeeId ||
+          selectedEmployee.employee_code === employeeId)
+      ) {
         const updatedSelected = {
           ...selectedEmployee,
           reporting_manager: managerName,
@@ -1780,8 +2158,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
         setSelectedEmployee(updatedSelected);
         try {
-          sessionStorage.setItem('selected_employee_data', JSON.stringify(updatedSelected));
-          sessionStorage.setItem('selected_employee_code', String(updatedSelected.employee_code));
+          sessionStorage.setItem(
+            "selected_employee_data",
+            JSON.stringify(updatedSelected),
+          );
+          sessionStorage.setItem(
+            "selected_employee_code",
+            String(updatedSelected.employee_code),
+          );
         } catch {}
       }
 
@@ -1801,15 +2185,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           reporting_manager_id: managerId,
         };
         setCurrentUser(nextUser);
-        localStorage.setItem('hrms_user_data', JSON.stringify(nextUser));
+        localStorage.setItem("hrms_user_data", JSON.stringify(nextUser));
       }
       return res.data;
     } catch (err: any) {
-      showToast(err.message || 'Failed to update reporting manager');
+      showToast(err.message || "Failed to update reporting manager");
       throw err;
     }
   };
-
 
   // Working timer effect — isolated from Provider state to avoid tree re-rendering every second
   useEffect(() => {
@@ -1852,14 +2235,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         shift: matchedEmployee.shift,
       };
       setCurrentUser(updatedUser);
-      localStorage.setItem('hrms_user_data', JSON.stringify(updatedUser));
+      localStorage.setItem("hrms_user_data", JSON.stringify(updatedUser));
     } else {
       setCurrentUser((prev) => ({
         ...prev,
         role,
       }));
     }
-    showToast(`Switched view to: ${role.replace('_', ' ').toUpperCase()}`);
+    showToast(`Switched view to: ${role.replace("_", " ").toUpperCase()}`);
   };
 
   const updateCurrentUserData = async (updated: Partial<User>) => {
@@ -1876,10 +2259,10 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // 3. Persist across ALL local storage keys used across the app
     try {
-      localStorage.setItem('hrms_user_data', JSON.stringify(nextUser));
-      localStorage.setItem('hrms_user', JSON.stringify(nextUser));
+      localStorage.setItem("hrms_user_data", JSON.stringify(nextUser));
+      localStorage.setItem("hrms_user", JSON.stringify(nextUser));
     } catch (err) {
-      console.warn('Failed to write to localStorage', err);
+      console.warn("Failed to write to localStorage", err);
     }
 
     // 4. Synchronize Zustand auth store
@@ -1894,9 +2277,15 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setEmployees((prev) =>
       prev.map((emp) => {
         const isTarget =
-          (currentUser.employeeCode && (emp.employee_code === currentUser.employeeCode || (emp as any).employeeCode === currentUser.employeeCode)) ||
-          (currentUser.id && (emp.id === currentUser.id || emp.id === currentUser.id.replace('usr-', ''))) ||
-          (currentUser.email && emp.email && emp.email.toLowerCase() === currentUser.email.toLowerCase()) ||
+          (currentUser.employeeCode &&
+            (emp.employee_code === currentUser.employeeCode ||
+              (emp as any).employeeCode === currentUser.employeeCode)) ||
+          (currentUser.id &&
+            (emp.id === currentUser.id ||
+              emp.id === currentUser.id.replace("usr-", ""))) ||
+          (currentUser.email &&
+            emp.email &&
+            emp.email.toLowerCase() === currentUser.email.toLowerCase()) ||
           emp.name.toLowerCase() === currentUser.name.toLowerCase();
         if (isTarget) {
           return {
@@ -1907,12 +2296,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         }
         return emp;
-      })
+      }),
     );
 
     // 6. Persist to Backend API if user is logged in
     try {
-      const token = localStorage.getItem('hrms_auth_token');
+      const token = localStorage.getItem("hrms_auth_token");
       if (token) {
         await authService.updateProfile({
           name: allowedUpdates.name,
@@ -1921,32 +2310,39 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
     } catch (err) {
-      console.warn('Backend profile update notice:', err);
+      console.warn("Backend profile update notice:", err);
     }
 
-    showToast('Profile updated! Basic information saved successfully.');
+    showToast("Profile updated! Basic information saved successfully.");
   };
 
   const handleToggleCheckIn = () => {
     const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const timeStr = now.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const empTarget = currentUser.employeeCode || currentUser.id;
 
     if (isCheckedIn) {
       setIsCheckedIn(false);
-      showToast(`Clocked Out successfully at ${timeStr}. Total working hours recorded.`);
+      showToast(
+        `Clocked Out successfully at ${timeStr}. Total working hours recorded.`,
+      );
 
       const currentSecs = liveWorkingSecondsHolder;
       const hours = Math.floor(currentSecs / 3600);
       const mins = Math.floor((currentSecs % 3600) / 60);
-      const dur = `${hours.toString().padStart(2, '0')}h ${mins.toString().padStart(2, '0')}m`;
+      const dur = `${hours.toString().padStart(2, "0")}h ${mins.toString().padStart(2, "0")}m`;
 
       setAttendanceRecords((prev) => {
         const idx = prev.findIndex(
           (r) =>
-            (r.date.startsWith(todayStr) || r.date.includes('Today')) &&
-            (!r.employeeCode || r.employeeCode === currentUser.employeeCode || (r as any).employeeId === empTarget)
+            (r.date.startsWith(todayStr) || r.date.includes("Today")) &&
+            (!r.employeeCode ||
+              r.employeeCode === currentUser.employeeCode ||
+              (r as any).employeeId === empTarget),
         );
         if (idx >= 0) {
           const updated = [...prev];
@@ -1960,23 +2356,32 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return prev;
       });
 
-      attendanceService.punch('out', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget).catch(() => {});
+      attendanceService
+        .punch(
+          "out",
+          `${currentUser.branch || "Head Office"} (Geofence Verified)`,
+          empTarget,
+        )
+        .catch(() => {});
     } else {
       setIsCheckedIn(true);
       setCheckInTime(timeStr);
-      showToast(`Clocked In successfully at ${timeStr} (Geofence verified: ${currentUser.branch || 'Head Office'})`);
+      showToast(
+        `Clocked In successfully at ${timeStr} (Geofence verified: ${currentUser.branch || "Head Office"})`,
+      );
 
-      const isLate = now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
+      const isLate =
+        now.getHours() > 9 || (now.getHours() === 9 && now.getMinutes() > 30);
       const newRec: AttendanceRecord = {
         id: `att-live-${Date.now()}`,
         date: `${todayStr} (Today)`,
         punchIn: timeStr,
-        punchOut: '--:--',
-        workingHours: 'Active',
-        status: isLate ? 'late' : 'present',
-        location: `${currentUser.branch || 'Head Office'} (Geofence Verified)`,
+        punchOut: "--:--",
+        workingHours: "Active",
+        status: isLate ? "late" : "present",
+        location: `${currentUser.branch || "Head Office"} (Geofence Verified)`,
         geofenceValid: true,
-        regularizationStatus: 'none',
+        regularizationStatus: "none",
         employeeCode: currentUser.employeeCode,
         employeeName: currentUser.name,
         department: currentUser.department,
@@ -1986,29 +2391,48 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const filtered = prev.filter(
           (r) =>
             !(
-              (r.date.startsWith(todayStr) || r.date.includes('Today')) &&
-              (r.employeeCode === currentUser.employeeCode || (r as any).employeeId === empTarget)
-            )
+              (r.date.startsWith(todayStr) || r.date.includes("Today")) &&
+              (r.employeeCode === currentUser.employeeCode ||
+                (r as any).employeeId === empTarget)
+            ),
         );
         return [newRec, ...filtered];
       });
 
-      attendanceService.punch('in', `${currentUser.branch || 'Head Office'} (Geofence Verified)`, empTarget).catch(() => {});
+      attendanceService
+        .punch(
+          "in",
+          `${currentUser.branch || "Head Office"} (Geofence Verified)`,
+          empTarget,
+        )
+        .catch(() => {});
     }
   };
 
   const addLeaveRequest = (
-    req: Omit<LeaveRequest, 'id' | 'appliedOn' | 'status' | 'avatar' | 'employeeName' | 'employeeId' | 'department'>
+    req: Omit<
+      LeaveRequest,
+      | "id"
+      | "appliedOn"
+      | "status"
+      | "avatar"
+      | "employeeName"
+      | "employeeId"
+      | "department"
+    >,
   ) => {
     const isOD =
-      req.type.toLowerCase().includes('outdoor') || req.type.trim().toUpperCase() === 'OD';
+      req.type.toLowerCase().includes("outdoor") ||
+      req.type.trim().toUpperCase() === "OD";
 
     if (!isOD && req.days > 3) {
-      showToast('Error: Maximum 3 leaves can be taken per application, even with a larger quota.');
+      showToast(
+        "Error: Maximum 3 leaves can be taken per application, even with a larger quota.",
+      );
       return;
     }
 
-    const assignedMgr = currentUser.reportingManager || 'Executive Management';
+    const assignedMgr = currentUser.reportingManager || "Executive Management";
     const assignedMgrId = currentUser.reportingManagerId;
 
     const newReq: LeaveRequest = {
@@ -2021,11 +2445,11 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       reportingManager: assignedMgr,
       reporting_manager: assignedMgr,
       reportingManagerId: assignedMgrId,
-      appliedOn: 'Today',
-      status: 'pending_manager',
-      stage: 'manager',
-      managerApprovalStatus: 'pending',
-      hrApprovalStatus: 'pending',
+      appliedOn: "Today",
+      status: "pending_manager",
+      stage: "manager",
+      managerApprovalStatus: "pending",
+      hrApprovalStatus: "pending",
     };
     setLeaveRequests([newReq, ...leaveRequests]);
 
@@ -2036,20 +2460,27 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ...bal,
           pending: bal.pending + req.days,
           remaining: Math.max(0, bal.remaining - req.days),
-        }))
+        })),
       );
-      showToast(`Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`);
+      showToast(
+        `Leave application for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial approval.`,
+      );
     } else {
-      showToast(`Outdoor Duty request for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial review.`);
+      showToast(
+        `Outdoor Duty request for ${req.days} day(s) submitted! Forwarded to Reporting Manager (${assignedMgr}) for initial review.`,
+      );
     }
 
-    leaveService.apply({
-      type: req.type,
-      startDate: req.startDate,
-      endDate: req.endDate,
-      days: req.days,
-      reason: req.reason,
-    }).catch(() => {});
+    leaveService
+      .apply({
+        type: req.type,
+        startDate: req.startDate,
+        endDate: req.endDate,
+        days: req.days,
+        session: req.session || "full",
+        reason: req.reason,
+      })
+      .catch(() => {});
   };
 
   const managerApproveLeave = (id: string, notes?: string) => {
@@ -2058,20 +2489,28 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (r.id === id) {
           return {
             ...r,
-            status: 'pending_hr',
-            stage: 'hr',
-            managerApprovalStatus: 'approved',
+            status: "pending_hr",
+            stage: "hr",
+            managerApprovalStatus: "approved",
             managerApprovedBy: currentUser.name,
-            managerApprovedAt: 'Today',
+            managerApprovedAt: "Today",
           };
         }
         return r;
-      })
+      }),
     );
-    showToast('Reporting Manager approved! Forwarded to HR for final sign-off.');
-    leaveService.updateStatus(id, 'pending_hr', undefined, 'manager_approve').catch((err) => {
-      showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
-    });
+    showToast(
+      "Reporting Manager approved! Forwarded to HR for final sign-off.",
+    );
+    leaveService
+      .updateStatus(id, "pending_hr", undefined, "manager_approve")
+      .catch((err) => {
+        showToast(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to update leave status",
+        );
+      });
   };
 
   const hrApproveLeave = (id: string, notes?: string) => {
@@ -2081,18 +2520,20 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((r) => {
         if (r.id === id) {
           targetDays = r.days;
-          isOD = r.type.toLowerCase().includes('outdoor') || r.type.trim().toUpperCase() === 'OD';
+          isOD =
+            r.type.toLowerCase().includes("outdoor") ||
+            r.type.trim().toUpperCase() === "OD";
           return {
             ...r,
-            status: 'approved',
-            stage: 'completed',
-            hrApprovalStatus: 'approved',
+            status: "approved",
+            stage: "completed",
+            hrApprovalStatus: "approved",
             hrApprovedBy: currentUser.name,
-            hrApprovedAt: 'Today',
+            hrApprovedAt: "Today",
           };
         }
         return r;
-      })
+      }),
     );
 
     // Finalize balance deduction ONLY for standard leaves. Outdoor Duty does not reduce leave balance.
@@ -2103,26 +2544,34 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           used: bal.used + targetDays,
           pending: Math.max(0, bal.pending - targetDays),
           remaining: Math.max(0, bal.remaining - targetDays),
-        }))
+        })),
       );
-      showToast('Leave request authorized and finalized by HR!');
+      showToast("Leave request authorized and finalized by HR!");
     } else {
-      showToast('Outdoor Duty authorized and approved by HR! Marked as Present (Gone for Outdoor Duty).');
+      showToast(
+        "Outdoor Duty authorized and approved by HR! Marked as Present (Gone for Outdoor Duty).",
+      );
     }
 
-    leaveService.updateStatus(id, 'approved', undefined, 'hr_approve').catch((err) => {
-      showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
-    });
+    leaveService
+      .updateStatus(id, "approved", undefined, "hr_approve")
+      .catch((err) => {
+        showToast(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to update leave status",
+        );
+      });
   };
 
   const approveLeaveRequest = (id: string) => {
     const target = leaveRequests.find((r) => r.id === id);
     if (!target) return;
 
-    if (target.status === 'pending_manager' || target.status === 'pending') {
+    if (target.status === "pending_manager" || target.status === "pending") {
       // Stage 1: Reporting Manager forwards to HR
       managerApproveLeave(id);
-    } else if (target.status === 'pending_hr') {
+    } else if (target.status === "pending_hr") {
       // Stage 2: HR final authorization
       hrApproveLeave(id);
     } else {
@@ -2137,19 +2586,28 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((r) => {
         if (r.id === id) {
           targetDays = r.days;
-          isOD = r.type.toLowerCase().includes('outdoor') || r.type.trim().toUpperCase() === 'OD';
-          const isManagerStage = r.status === 'pending_manager' || r.status === 'pending';
+          isOD =
+            r.type.toLowerCase().includes("outdoor") ||
+            r.type.trim().toUpperCase() === "OD";
+          const isManagerStage =
+            r.status === "pending_manager" || r.status === "pending";
           return {
             ...r,
-            status: 'rejected',
-            stage: 'completed',
-            rejectionReason: reason || (isManagerStage ? 'Rejected by Reporting Manager' : 'Rejected by HR'),
-            managerApprovalStatus: isManagerStage ? 'rejected' : r.managerApprovalStatus,
-            hrApprovalStatus: !isManagerStage ? 'rejected' : r.hrApprovalStatus,
+            status: "rejected",
+            stage: "completed",
+            rejectionReason:
+              reason ||
+              (isManagerStage
+                ? "Rejected by Reporting Manager"
+                : "Rejected by HR"),
+            managerApprovalStatus: isManagerStage
+              ? "rejected"
+              : r.managerApprovalStatus,
+            hrApprovalStatus: !isManagerStage ? "rejected" : r.hrApprovalStatus,
           };
         }
         return r;
-      })
+      }),
     );
 
     // Refund pending balance back to available ONLY for regular leaves
@@ -2159,13 +2617,59 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ...bal,
           pending: Math.max(0, bal.pending - targetDays),
           remaining: bal.remaining + targetDays,
-        }))
+        })),
       );
     }
-    showToast(reason ? `Request declined: "${reason}"` : 'Request declined.');
-    leaveService.updateStatus(id, 'rejected', reason, 'reject').catch((err) => {
-      showToast(err.response?.data?.message || err.message || 'Failed to update leave status');
+    showToast(reason ? `Request declined: "${reason}"` : "Request declined.");
+    leaveService.updateStatus(id, "rejected", reason, "reject").catch((err) => {
+      showToast(
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to update leave status",
+      );
     });
+  };
+
+  const cancelLeaveRequest = (id: string) => {
+    let targetDays = 0;
+    let isOD = false;
+    setLeaveRequests((prev) =>
+      prev.map((r) => {
+        if (r.id === id) {
+          targetDays = r.days;
+          isOD =
+            r.type.toLowerCase().includes("outdoor") ||
+            r.type.trim().toUpperCase() === "OD";
+          return {
+            ...r,
+            status: "cancelled" as const,
+            stage: "completed" as const,
+            rejectionReason: "Withdrawn by employee",
+          };
+        }
+        return r;
+      }),
+    );
+
+    if (!isOD) {
+      setLeaveBalances((prev) =>
+        prev.map((bal) => ({
+          ...bal,
+          pending: Math.max(0, bal.pending - targetDays),
+          remaining: bal.remaining + targetDays,
+        })),
+      );
+    }
+    showToast("Leave request withdrawn successfully.");
+    leaveService
+      .updateStatus(id, "cancelled", undefined, "cancel")
+      .catch((err) => {
+        showToast(
+          err.response?.data?.message ||
+            err.message ||
+            "Failed to cancel leave request",
+        );
+      });
   };
 
   const openRejectLeaveModal = (leave: LeaveRequest) => {
@@ -2187,31 +2691,34 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const processEmployeeExit = async (
     empId: string,
     exitData: {
-      exitType: 'resignation' | 'termination';
+      exitType: "resignation" | "termination";
       remarks: string;
       noticePeriod?: string;
       lastWorkingDate?: string;
-    }
+    },
   ) => {
     try {
       const res = await employeeService.exitEmployee(empId, exitData);
-      const targetStatus = exitData.exitType === 'termination' ? 'terminated' : 'resigned';
+      const targetStatus =
+        exitData.exitType === "termination" ? "terminated" : "resigned";
 
       setEmployees((prev) =>
-        prev.map((e) => (e.id === empId ? { ...e, status: targetStatus } : e))
+        prev.map((e) => (e.id === empId ? { ...e, status: targetStatus } : e)),
       );
       if (selectedEmployee && selectedEmployee.id === empId) {
-        setSelectedEmployee((prev) => (prev ? { ...prev, status: targetStatus } : null));
+        setSelectedEmployee((prev) =>
+          prev ? { ...prev, status: targetStatus } : null,
+        );
       }
 
       showToast(
         res?.message ||
-          `Employee marked as ${exitData.exitType}. Enterprise access revoked.`
+          `Employee marked as ${exitData.exitType}. Enterprise access revoked.`,
       );
       closeExitEmployeeModal();
       refreshEmployees();
     } catch (err: any) {
-      showToast(`Exit processing failed: ${err?.message || 'Server error'}`);
+      showToast(`Exit processing failed: ${err?.message || "Server error"}`);
       throw err;
     }
   };
@@ -2220,88 +2727,143 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAttendanceRecords((prev) =>
       prev.map((rec) =>
         rec.id === recordId
-          ? { ...rec, regularizationStatus: 'pending', regularizationReason: reason }
-          : rec
-      )
+          ? {
+              ...rec,
+              regularizationStatus: "pending",
+              regularizationReason: reason,
+            }
+          : rec,
+      ),
     );
-    showToast('Attendance regularization request submitted to Reporting Manager.');
+    showToast(
+      "Attendance regularization request submitted to Reporting Manager.",
+    );
 
-    attendanceService.regularize({
-      date: new Date().toISOString().split('T')[0],
-      punchIn: '09:30 AM',
-      punchOut: '06:30 PM',
-      reason,
-    }).catch(() => {});
+    attendanceService
+      .regularize({
+        date: new Date().toISOString().split("T")[0],
+        punchIn: "09:30 AM",
+        punchOut: "06:30 PM",
+        reason,
+      })
+      .catch(() => {});
   };
 
-  const addExpenseClaim = (claim: Omit<ExpenseClaim, 'id' | 'status' | 'submittedBy' | 'avatar'>) => {
+  const addExpenseClaim = (
+    claim: Omit<ExpenseClaim, "id" | "status" | "submittedBy" | "avatar">,
+  ) => {
     const newClaim: ExpenseClaim = {
       ...claim,
       id: `exp-${Date.now()}`,
-      status: 'pending',
+      status: "pending",
       submittedBy: currentUser.name,
       avatar: currentUser.avatar,
     };
     setExpenseClaims([newClaim, ...expenseClaims]);
-    showToast(`Expense voucher of ₹${claim.amount.toLocaleString()} submitted.`);
+    showToast(
+      `Expense voucher of ₹${claim.amount.toLocaleString()} submitted.`,
+    );
 
-    expenseService.submit({
-      title: claim.title,
-      category: claim.category,
-      amount: claim.amount,
-      date: claim.date,
-      receiptUrl: claim.receiptUrl,
-    }).catch(() => {});
+    expenseService
+      .submit({
+        title: claim.title,
+        category: claim.category,
+        amount: claim.amount,
+        date: claim.date,
+        receiptUrl: claim.receiptUrl,
+      })
+      .catch(() => {});
   };
 
   const approveExpenseClaim = (id: string) => {
     setExpenseClaims((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, status: 'approved' } : c))
+      prev.map((c) => (c.id === id ? { ...c, status: "approved" } : c)),
     );
-    showToast('Expense voucher approved for reimbursement.');
-    expenseService.updateStatus(id, 'approved').catch(() => {});
+    showToast("Expense voucher approved for reimbursement.");
+    expenseService.updateStatus(id, "approved").catch(() => {});
   };
 
   const rejectExpenseClaim = (id: string, reason?: string) => {
     setExpenseClaims((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, status: 'rejected' } : c))
+      prev.map((c) => (c.id === id ? { ...c, status: "rejected" } : c)),
     );
-    showToast('Expense voucher declined.');
-    expenseService.updateStatus(id, 'rejected').catch(() => {});
+    showToast("Expense voucher declined.");
+    expenseService.updateStatus(id, "rejected").catch(() => {});
   };
 
   const approveRegularization = (recordId: string) => {
     setAttendanceRecords((prev) =>
       prev.map((rec) =>
         rec.id === recordId
-          ? { ...rec, regularizationStatus: 'approved', status: 'present' }
-          : rec
-      )
+          ? { ...rec, regularizationStatus: "approved", status: "present" }
+          : rec,
+      ),
     );
-    showToast('Attendance punch regularization approved.');
+    showToast("Attendance punch regularization approved.");
   };
 
   const rejectRegularization = (recordId: string, reason?: string) => {
     setAttendanceRecords((prev) =>
       prev.map((rec) =>
         rec.id === recordId
-          ? { ...rec, regularizationStatus: 'rejected' }
-          : rec
-      )
+          ? { ...rec, regularizationStatus: "rejected" }
+          : rec,
+      ),
     );
-    showToast('Attendance regularization declined.');
+    showToast("Attendance regularization declined.");
   };
 
-  const addJobOpening = (job: Omit<JobOpening, 'id' | 'applicantsCount' | 'status'>) => {
+  const addJobOpening = (
+    job: Omit<JobOpening, "id" | "applicantsCount" | "status">,
+  ) => {
     const newJob: JobOpening = {
       ...job,
       id: `job-${Date.now()}`,
       applicantsCount: 0,
-      status: 'active',
+      status: "active",
     };
     setJobOpenings((prev) => [newJob, ...prev]);
     showToast(`Job opening "${job.title}" created successfully.`);
     recruitmentService.createJob(job).catch(() => {});
+  };
+
+  const updateCandidateStatus = async (
+    candidateId: string,
+    status: Candidate["status"],
+  ) => {
+    setCandidates((prev) =>
+      prev.map((c) => (c.id === candidateId ? { ...c, status } : c)),
+    );
+    try {
+      await recruitmentService.updateCandidateStatus(candidateId, status);
+    } catch (err) {
+      console.warn("Failed to update candidate status on backend:", err);
+    }
+  };
+
+  const refreshRecruitment = async () => {
+    try {
+      const [jobsRes, candRes] = await Promise.all([
+        recruitmentService.getJobs(),
+        recruitmentService.getCandidates(),
+      ]);
+      if (
+        jobsRes?.data &&
+        Array.isArray(jobsRes.data) &&
+        jobsRes.data.length > 0
+      ) {
+        setJobOpenings(jobsRes.data);
+      }
+      if (
+        candRes?.data &&
+        Array.isArray(candRes.data) &&
+        candRes.data.length > 0
+      ) {
+        setCandidates(candRes.data);
+      }
+    } catch (err) {
+      console.warn("Failed to refresh recruitment data:", err);
+    }
   };
 
   const toggleTaskCompletion = (taskId: string) => {
@@ -2313,11 +2875,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...t,
             completed: nextCompleted,
             progress: nextCompleted ? 100 : 0,
-            subtasks: t.subtasks ? t.subtasks.map((st) => ({ ...st, done: nextCompleted })) : [],
+            subtasks: t.subtasks
+              ? t.subtasks.map((st) => ({ ...st, done: nextCompleted }))
+              : [],
           };
         }
         return t;
-      })
+      }),
     );
     taskService.toggle(taskId).catch(() => {});
   };
@@ -2327,10 +2891,12 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prev.map((t) => {
         if (t.id === taskId) {
           const updatedSubtasks = t.subtasks.map((st) =>
-            st.id === subtaskId ? { ...st, done: !st.done } : st
+            st.id === subtaskId ? { ...st, done: !st.done } : st,
           );
           const doneCount = updatedSubtasks.filter((st) => st.done).length;
-          const progress = Math.round((doneCount / updatedSubtasks.length) * 100);
+          const progress = Math.round(
+            (doneCount / updatedSubtasks.length) * 100,
+          );
           return {
             ...t,
             subtasks: updatedSubtasks,
@@ -2339,88 +2905,114 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           };
         }
         return t;
-      })
+      }),
     );
     taskService.toggleSubtask(subtaskId).catch(() => {});
   };
 
-  const addTask = (task: Omit<TaskItem, 'id' | 'completed' | 'progress'> & { memberIds?: string[] }) => {
+  const addTask = (
+    task: Omit<TaskItem, "id" | "completed" | "progress"> & {
+      memberIds?: string[];
+    },
+  ) => {
     const { memberIds, ...taskData } = task;
-    const isReview = taskData.taskType === 'review_request' || taskData.taskType === 'approval_request';
+    const isReview =
+      taskData.taskType === "review_request" ||
+      taskData.taskType === "approval_request";
     const newTask: TaskItem = {
       ...taskData,
       id: `tsk-${Date.now()}`,
-      status: task.status || 'todo',
-      priority: task.priority || 'medium',
+      status: task.status || "todo",
+      priority: task.priority || "medium",
       completed: false,
       progress: 0,
       assignedBy: currentUser.name,
       assignedById: currentUser.id,
       createdBy: currentUser.name,
       createdById: currentUser.id,
-      department: task.department || 'Operations',
+      department: task.department || "Operations",
       attachments: task.attachments || [],
       comments: [],
       isDeleted: false,
-      taskType: task.taskType || 'task',
+      taskType: task.taskType || "task",
       reviewer: task.reviewer || (isReview ? task.assignedTo : undefined),
-      reviewStatus: isReview ? 'pending_review' : 'none',
+      reviewStatus: isReview ? "pending_review" : "none",
       subtasks: task.subtasks || [],
     };
     setTasks([newTask, ...tasks]);
     if (isReview) {
-      showToast(`Review & sign-off request dispatched to ${task.reviewer || task.assignedTo}.`);
+      showToast(
+        `Review & sign-off request dispatched to ${task.reviewer || task.assignedTo}.`,
+      );
     } else {
       showToast(`Task assigned to ${task.assignedTo} successfully.`);
     }
 
     const matchedEmployee = employees.find(
       (e) =>
-        e.name.toLowerCase() === (task.assignedTo || '').toLowerCase() ||
-        String(e.employee_code).toLowerCase() === (task.assignedTo || '').toLowerCase() ||
+        e.name.toLowerCase() === (task.assignedTo || "").toLowerCase() ||
+        String(e.employee_code).toLowerCase() ===
+          (task.assignedTo || "").toLowerCase() ||
         e.id === task.assignedTo ||
-        e.id === task.assignedToId
+        e.id === task.assignedToId,
     );
-    const assignedId = task.assignedToId || matchedEmployee?.id || (employees.length > 0 ? employees[0].id : currentUser.id.replace('usr-', ''));
+    const assignedId =
+      task.assignedToId ||
+      matchedEmployee?.id ||
+      (employees.length > 0
+        ? employees[0].id
+        : currentUser.id.replace("usr-", ""));
 
-    taskService.create({
-      title: task.title,
-      description: task.description,
-      priority: task.priority,
-      deadline: task.deadline || task.dueDate,
-      dueDate: task.dueDate || task.deadline || undefined,
-      assignedTo: assignedId,
-      assignedToId: assignedId,
-      attachments: task.attachments,
-      taskType: task.taskType,
-      subtasks: task.subtasks?.map((s) => s.title),
-      projectId: task.projectId || null,
-      memberIds: memberIds && memberIds.length > 0 ? memberIds : undefined,
-    }).then(() => {
-      taskService.getTasks().then((res) => {
-        if (res?.data && Array.isArray(res.data)) {
-          const deletedIds = getDeletedTaskIds();
-          const activeTasks = res.data
-            .filter((t: any) => !deletedIds.has(t.id))
-            .map(normalizeTask);
-          setTasks(activeTasks);
-        }
-      }).catch(() => {});
-    }).catch((err) => {
-      console.warn('Backend task create warning:', err);
-    });
+    taskService
+      .create({
+        title: task.title,
+        description: task.description,
+        priority: task.priority,
+        deadline: task.deadline || task.dueDate,
+        dueDate: task.dueDate || task.deadline || undefined,
+        assignedTo: assignedId,
+        assignedToId: assignedId,
+        attachments: task.attachments,
+        taskType: task.taskType,
+        subtasks: task.subtasks?.map((s) => s.title),
+        projectId: task.projectId || null,
+        memberIds: memberIds && memberIds.length > 0 ? memberIds : undefined,
+      })
+      .then(() => {
+        taskService
+          .getTasks()
+          .then((res) => {
+            if (res?.data && Array.isArray(res.data)) {
+              const deletedIds = getDeletedTaskIds();
+              const activeTasks = res.data
+                .filter((t: any) => !deletedIds.has(t.id))
+                .map(normalizeTask);
+              setTasks(activeTasks);
+            }
+          })
+          .catch(() => {});
+      })
+      .catch((err) => {
+        console.warn("Backend task create warning:", err);
+      });
   };
 
-  const updateTaskReviewStatus = async (taskId: string, status: 'approved' | 'changes_requested') => {
-    const isApproved = status === 'approved';
+  const updateTaskReviewStatus = async (
+    taskId: string,
+    status: "approved" | "changes_requested",
+  ) => {
+    const isApproved = status === "approved";
     const previousTasks = tasks;
     const applyDecision = (t: TaskItem): TaskItem => ({
       ...t,
       reviewStatus: status,
-      status: isApproved ? 'completed' : 'in_progress',
+      status: isApproved ? "completed" : "in_progress",
       completed: isApproved ? true : t.completed,
       progress: isApproved ? 100 : t.progress,
-      subtasks: isApproved && t.subtasks ? t.subtasks.map((s) => ({ ...s, done: true })) : t.subtasks,
+      subtasks:
+        isApproved && t.subtasks
+          ? t.subtasks.map((s) => ({ ...s, done: true }))
+          : t.subtasks,
     });
 
     setTasks((prev) =>
@@ -2433,9 +3025,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return updated;
         }
         return t;
-      })
+      }),
     );
-    showToast(status === 'approved' ? 'Deliverable approved & signed off.' : 'Changes requested on deliverable.');
+    showToast(
+      status === "approved"
+        ? "Deliverable approved & signed off."
+        : "Changes requested on deliverable.",
+    );
 
     try {
       await taskService.updateReview(taskId, status);
@@ -2446,14 +3042,17 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (reverted && modalState.taskDetail?.id === taskId) {
         setModalState((ms) => ({ ...ms, taskDetail: reverted }));
       }
-      const message = err?.response?.data?.message || err?.message || 'Failed to submit review decision.';
+      const message =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to submit review decision.";
       showToast(message);
       throw new Error(message);
     }
   };
 
   const updateTaskStatus = async (taskId: string, newStatus: TaskStatus) => {
-    const isDone = newStatus === 'completed' || newStatus === 'closed';
+    const isDone = newStatus === "completed" || newStatus === "closed";
     setTasks((prev) =>
       prev.map((t) => {
         if (t.id === taskId) {
@@ -2461,7 +3060,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ...t,
             status: newStatus,
             completed: isDone,
-            progress: isDone ? 100 : newStatus === 'under_review' ? 75 : newStatus === 'in_progress' ? 50 : 0,
+            progress: isDone
+              ? 100
+              : newStatus === "under_review"
+                ? 75
+                : newStatus === "in_progress"
+                  ? 50
+                  : 0,
           };
           if (modalState.taskDetail?.id === taskId) {
             setModalState((ms) => ({ ...ms, taskDetail: updated }));
@@ -2469,14 +3074,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return updated;
         }
         return t;
-      })
+      }),
     );
-    showToast(`Status updated to ${newStatus.replace('_', ' ')}.`);
+    showToast(`Status updated to ${newStatus.replace("_", " ")}.`);
 
     try {
       await taskService.updateStatus(taskId, newStatus);
     } catch (err: any) {
-      console.warn('Backend updateStatus error:', err?.message || err);
+      console.warn("Backend updateStatus error:", err?.message || err);
     }
   };
 
@@ -2502,20 +3107,20 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return updated;
         }
         return t;
-      })
+      }),
     );
-    showToast('Comment added.');
+    showToast("Comment added.");
 
     try {
       await taskService.addComment(taskId, message);
     } catch (err: any) {
-      console.warn('Backend addComment error:', err?.message || err);
+      console.warn("Backend addComment error:", err?.message || err);
     }
   };
 
   const uploadTaskAttachment = async (taskId: string, file: File) => {
     const formData = new FormData();
-    formData.append('files', file);
+    formData.append("files", file);
 
     try {
       const res = await taskService.uploadAttachments(taskId, formData);
@@ -2531,13 +3136,13 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
               return updated;
             }
             return t;
-          })
+          }),
         );
-        showToast('Attachment uploaded.');
+        showToast("Attachment uploaded.");
       }
     } catch (err: any) {
-      console.warn('Upload attachment error:', err);
-      showToast('Failed to upload attachment.');
+      console.warn("Upload attachment error:", err);
+      showToast("Failed to upload attachment.");
     }
   };
 
@@ -2552,14 +3157,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return updated;
         }
         return t;
-      })
+      }),
     );
-    showToast('Task updated successfully.');
+    showToast("Task updated successfully.");
 
     try {
       await taskService.update(taskId, updates);
     } catch (err: any) {
-      console.warn('Backend edit task error:', err?.message || err);
+      console.warn("Backend edit task error:", err?.message || err);
     }
   };
 
@@ -2574,25 +3179,27 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updated = previousTasks.filter((t) => t.id !== taskId);
     setTasks(updated);
     try {
-      localStorage.setItem('cmk_hrms_tasks', JSON.stringify(updated));
+      localStorage.setItem("cmk_hrms_tasks", JSON.stringify(updated));
     } catch (e) {}
 
     // 3. Await server deletion
     try {
       await taskService.delete(taskId);
-      showToast('Deliverable removed permanently.');
+      showToast("Deliverable removed permanently.");
     } catch (err: any) {
-      console.error('Task delete error:', err);
+      console.error("Task delete error:", err);
       if (err.response && err.response.status !== 404) {
         deletedIds.delete(taskId);
         saveDeletedTaskIds(deletedIds);
         setTasks(previousTasks);
         try {
-          localStorage.setItem('cmk_hrms_tasks', JSON.stringify(previousTasks));
+          localStorage.setItem("cmk_hrms_tasks", JSON.stringify(previousTasks));
         } catch (e) {}
-        showToast('Failed to delete deliverable from server. Please try again.');
+        showToast(
+          "Failed to delete deliverable from server. Please try again.",
+        );
       } else {
-        showToast('Deliverable removed successfully.');
+        showToast("Deliverable removed successfully.");
       }
     }
   };
@@ -2610,26 +3217,30 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     saveDeletedTaskIds(deletedIds);
 
     // 2. Optimistically update local state & localStorage
-    const remainingTasks = previousTasks.filter((t) => !completedIds.includes(t.id));
+    const remainingTasks = previousTasks.filter(
+      (t) => !completedIds.includes(t.id),
+    );
     setTasks(remainingTasks);
     try {
-      localStorage.setItem('cmk_hrms_tasks', JSON.stringify(remainingTasks));
+      localStorage.setItem("cmk_hrms_tasks", JSON.stringify(remainingTasks));
     } catch (e) {}
 
     // 3. Await server bulk delete
     try {
       await taskService.bulkDelete(completedIds);
-      showToast(`${completedTasks.length} completed deliverable(s) removed permanently.`);
+      showToast(
+        `${completedTasks.length} completed deliverable(s) removed permanently.`,
+      );
     } catch (err: any) {
-      console.error('Bulk delete tasks error:', err);
+      console.error("Bulk delete tasks error:", err);
       if (err.response && err.response.status !== 404) {
         completedIds.forEach((id) => deletedIds.delete(id));
         saveDeletedTaskIds(deletedIds);
         setTasks(previousTasks);
         try {
-          localStorage.setItem('cmk_hrms_tasks', JSON.stringify(previousTasks));
+          localStorage.setItem("cmk_hrms_tasks", JSON.stringify(previousTasks));
         } catch (e) {}
-        showToast('Failed to clear completed deliverables. Please try again.');
+        showToast("Failed to clear completed deliverables. Please try again.");
       } else {
         showToast(`${completedTasks.length} completed deliverable(s) removed.`);
       }
@@ -2638,15 +3249,18 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Restore authenticated user session on mount
   useEffect(() => {
-    const token = localStorage.getItem('hrms_auth_token');
-    const cachedUser = localStorage.getItem('hrms_user_data');
+    const token = localStorage.getItem("hrms_auth_token");
+    const cachedUser = localStorage.getItem("hrms_user_data");
 
     if (token) {
       if (cachedUser) {
         try {
           const parsed = JSON.parse(cachedUser);
           if (parsed && (parsed.role || parsed.role?.name)) {
-            const mappedRole: Role = (typeof parsed.role === 'string' ? parsed.role : parsed.role?.name) as Role || 'super_admin';
+            const mappedRole: Role =
+              ((typeof parsed.role === "string"
+                ? parsed.role
+                : parsed.role?.name) as Role) || "super_admin";
             setCurrentUser({
               ...defaultUser,
               ...parsed,
@@ -2661,38 +3275,60 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // Sync with backend API profile if available
-      authService.getProfile()
+      authService
+        .getProfile()
         .then((res) => {
           if (res.success && res.data) {
             const u = res.data;
-            const rawRole = typeof u.role === 'string' ? u.role : u.role?.name;
-            const mappedRole: Role = (rawRole as Role) || 'employee';
+            const rawRole = typeof u.role === "string" ? u.role : u.role?.name;
+            const mappedRole: Role = (rawRole as Role) || "employee";
             const freshUser: User = {
               id: `usr-${u.id}`,
               name: u.name,
               email: u.email,
               avatar: u.avatar || defaultUser.avatar,
               role: mappedRole,
-              employeeCode: u.employeeCode || u.employee?.employeeCode || u.employee?.employee_code || 'EMP-2048',
-              department: u.department || u.employee?.department || 'Operations',
-              designation: u.designation || u.employee?.designation || u.role?.displayName || u.role?.display_name || 'Staff',
-              branch: u.branch || u.employee?.branch || 'Head Office',
-              reportingManager: u.reportingManager || u.employee?.reportingManager || u.employee?.reporting_manager || 'Executive Team',
-              joiningDate: u.joiningDate || u.employee?.joiningDate || u.employee?.joining_date || '2024-01-01',
-              phone: u.phone || '+91 98765 43210',
-              shift: u.shift || u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+              employeeCode:
+                u.employeeCode ||
+                u.employee?.employeeCode ||
+                u.employee?.employee_code ||
+                "EMP-2048",
+              department:
+                u.department || u.employee?.department || "Operations",
+              designation:
+                u.designation ||
+                u.employee?.designation ||
+                u.role?.displayName ||
+                u.role?.display_name ||
+                "Staff",
+              branch: u.branch || u.employee?.branch || "Head Office",
+              reportingManager:
+                u.reportingManager ||
+                u.employee?.reportingManager ||
+                u.employee?.reporting_manager ||
+                "Executive Team",
+              joiningDate:
+                u.joiningDate ||
+                u.employee?.joiningDate ||
+                u.employee?.joining_date ||
+                "2024-01-01",
+              phone: u.phone || "+91 98765 43210",
+              shift:
+                u.shift ||
+                u.employee?.shift ||
+                "General Shift (09:30 AM - 06:30 PM)",
             };
             setCurrentUser(freshUser);
             setActiveRoleState(mappedRole);
             setIsAuthenticated(true);
-            localStorage.setItem('hrms_user_data', JSON.stringify(freshUser));
+            localStorage.setItem("hrms_user_data", JSON.stringify(freshUser));
           }
         })
         .catch((err) => {
           // If 401 Unauthorized, clear invalid session and prompt login
           if (err?.response?.status === 401) {
-            localStorage.removeItem('hrms_auth_token');
-            localStorage.removeItem('hrms_user_data');
+            localStorage.removeItem("hrms_auth_token");
+            localStorage.removeItem("hrms_user_data");
             setIsAuthenticated(false);
           }
         });
@@ -2703,9 +3339,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const handleSessionExpired = () => {
       setIsAuthenticated(false);
     };
-    window.addEventListener('hrms:session-expired', handleSessionExpired);
+    window.addEventListener("hrms:session-expired", handleSessionExpired);
     return () => {
-      window.removeEventListener('hrms:session-expired', handleSessionExpired);
+      window.removeEventListener("hrms:session-expired", handleSessionExpired);
     };
   }, []);
 
@@ -2713,112 +3349,129 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (!isAuthenticated) return;
 
-    employeeService.getEmployees().then((res) => {
-      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-        const cachedRaw = localStorage.getItem('hrms_user_data');
-        let activeUser: any = null;
-        try {
-          if (cachedRaw) activeUser = JSON.parse(cachedRaw);
-        } catch {}
+    employeeService
+      .getEmployees()
+      .then((res) => {
+        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+          const cachedRaw = localStorage.getItem("hrms_user_data");
+          let activeUser: any = null;
+          try {
+            if (cachedRaw) activeUser = JSON.parse(cachedRaw);
+          } catch {}
 
-        let employeeList = res.data;
-        if (activeUser) {
-          const merged = res.data.map((emp) => {
-            const isSelf =
-              (activeUser.employeeCode && (emp.employee_code === activeUser.employeeCode || (emp as any).employeeCode === activeUser.employeeCode)) ||
-              (activeUser.id && (emp.id === activeUser.id || emp.id === activeUser.id.replace('usr-', ''))) ||
-              (activeUser.email && emp.email && emp.email.toLowerCase() === activeUser.email.toLowerCase());
-            if (isSelf) {
-              return {
-                ...emp,
-                name: activeUser.name || emp.name,
-                phone: activeUser.phone || emp.phone,
-                avatar: activeUser.avatar || emp.avatar,
-              };
-            }
-            return emp;
-          });
-          employeeList = merged;
-          setEmployees(merged);
-        } else {
-          setEmployees(res.data);
-        }
-
-        // Synchronize selectedEmployee from live backend data on hard refresh
-        const savedCode = sessionStorage.getItem('selected_employee_code');
-        const savedId = sessionStorage.getItem('selected_employee_id');
-        setSelectedEmployee((prev) => {
-          const targetCode = savedCode || prev?.employee_code;
-          const targetId = savedId || prev?.id;
-          const fresh = employeeList.find(
-            (e) =>
-              (targetCode && String(e.employee_code).toLowerCase() === String(targetCode).toLowerCase()) ||
-              (targetId && (e.id === targetId || e.id === `emp-cmk-${targetCode}` || e.id === `emp-${targetCode}`))
-          );
-          if (fresh) {
-            try {
-              sessionStorage.setItem('selected_employee_data', JSON.stringify(fresh));
-            } catch {}
-            return fresh;
+          let employeeList = res.data;
+          if (activeUser) {
+            const merged = res.data.map((emp) => {
+              const isSelf =
+                (activeUser.employeeCode &&
+                  (emp.employee_code === activeUser.employeeCode ||
+                    (emp as any).employeeCode === activeUser.employeeCode)) ||
+                (activeUser.id &&
+                  (emp.id === activeUser.id ||
+                    emp.id === activeUser.id.replace("usr-", ""))) ||
+                (activeUser.email &&
+                  emp.email &&
+                  emp.email.toLowerCase() === activeUser.email.toLowerCase());
+              if (isSelf) {
+                return {
+                  ...emp,
+                  name: activeUser.name || emp.name,
+                  phone: activeUser.phone || emp.phone,
+                  avatar: activeUser.avatar || emp.avatar,
+                };
+              }
+              return emp;
+            });
+            employeeList = merged;
+            setEmployees(merged);
+          } else {
+            setEmployees(res.data);
           }
-          return prev;
-        });
-      }
-    }).catch(() => {});
 
-    leaveService.getRequests().then((res) => {
-      if (res?.data && res.data.length > 0) {
-        setLeaveRequests(res.data as any);
-      }
-    }).catch(() => {});
+          // Synchronize selectedEmployee from live backend data on hard refresh
+          const savedCode = sessionStorage.getItem("selected_employee_code");
+          const savedId = sessionStorage.getItem("selected_employee_id");
+          setSelectedEmployee((prev) => {
+            const targetCode = savedCode || prev?.employee_code;
+            const targetId = savedId || prev?.id;
+            const fresh = employeeList.find(
+              (e) =>
+                (targetCode &&
+                  String(e.employee_code).toLowerCase() ===
+                    String(targetCode).toLowerCase()) ||
+                (targetId &&
+                  (e.id === targetId ||
+                    e.id === `emp-cmk-${targetCode}` ||
+                    e.id === `emp-${targetCode}`)),
+            );
+            if (fresh) {
+              try {
+                sessionStorage.setItem(
+                  "selected_employee_data",
+                  JSON.stringify(fresh),
+                );
+              } catch {}
+              return fresh;
+            }
+            return prev;
+          });
+        }
+      })
+      .catch(() => {});
 
-    leaveService.getBalances().then((res) => {
-      if (res?.data && res.data.length > 0) {
-        setLeaveBalances(res.data as any);
-      }
-    }).catch(() => {});
+    leaveService
+      .getRequests()
+      .then((res) => {
+        if (res?.data && res.data.length > 0) {
+          setLeaveRequests(res.data as any);
+        }
+      })
+      .catch(() => {});
 
-    expenseService.getClaims().then((res) => {
-      if (res?.data && res.data.length > 0) {
-        setExpenseClaims(res.data as any);
-      }
-    }).catch(() => {});
+    leaveService
+      .getBalances()
+      .then((res) => {
+        if (res?.data && res.data.length > 0) {
+          setLeaveBalances(res.data as any);
+        }
+      })
+      .catch(() => {});
 
-    taskService.getTasks().then((res) => {
-      if (res?.data && res.data.length > 0) {
-        setTasks(res.data as any);
-      }
-    }).catch(() => {});
+    taskService
+      .getTasks()
+      .then((res) => {
+        if (res?.data && res.data.length > 0) {
+          setTasks(res.data as any);
+        }
+      })
+      .catch(() => {});
 
-    attendanceService.getAttendance().then((res) => {
-      if (res?.data && res.data.length > 0) {
-        setAttendanceRecords(res.data as any);
-      }
-    }).catch(() => {});
+    attendanceService
+      .getAttendance()
+      .then((res) => {
+        if (res?.data && res.data.length > 0) {
+          setAttendanceRecords(res.data as any);
+        }
+      })
+      .catch(() => {});
 
-    payrollService.getPayslips().then((res) => {
-      if (res?.data && res.data.length > 0) {
-        setPayslips(res.data as any);
-      }
-    }).catch(() => {});
+    recruitmentService
+      .getJobs()
+      .then((res) => {
+        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+          setJobOpenings(res.data as any);
+        }
+      })
+      .catch(() => {});
 
-    assetService.getAssets().then((res) => {
-      if (res?.data && res.data.length > 0) {
-        setAssets(res.data as any);
-      }
-    }).catch(() => {});
-
-    recruitmentService.getJobs().then((res) => {
-      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-        setJobOpenings(res.data as any);
-      }
-    }).catch(() => {});
-
-    recruitmentService.getCandidates().then((res) => {
-      if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
-        setCandidates(res.data as any);
-      }
-    }).catch(() => {});
+    recruitmentService
+      .getCandidates()
+      .then((res) => {
+        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+          setCandidates(res.data as any);
+        }
+      })
+      .catch(() => {});
 
     refreshPersonalTodos().catch(() => {});
   }, [isAuthenticated, activeRole, currentUser?.id]);
@@ -2830,50 +3483,77 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setEmployees(res.data);
       }
     } catch (err) {
-      console.warn('Failed to refresh employees:', err);
+      console.warn("Failed to refresh employees:", err);
     }
   };
 
-  const login = async (email: string, password: string = 'PulsePass2026!', rememberMe: boolean = true) => {
+  const login = async (
+    email: string,
+    password: string = "PulsePass2026!",
+    rememberMe: boolean = true,
+  ) => {
     const normalizedIdentifier = email.trim().toLowerCase();
     try {
       const res = await authService.login({
         email: normalizedIdentifier,
         password,
         remember_me: rememberMe,
-        device_name: 'React Web Client',
+        device_name: "React Web Client",
       });
 
       if (res.success && res.data?.user) {
         const u = res.data.user;
-        const rawRole = typeof u.role === 'string' ? u.role : u.role?.name;
-        const mappedRole: Role = (rawRole as Role) || 'employee';
+        const rawRole = typeof u.role === "string" ? u.role : u.role?.name;
+        const mappedRole: Role = (rawRole as Role) || "employee";
         const userObj: User = {
           id: `usr-${u.id}`,
           name: u.name,
           email: u.email,
           avatar: u.avatar || defaultUser.avatar,
           role: mappedRole,
-          employeeCode: u.employeeCode || u.employee?.employeeCode || u.employee?.employee_code || 'EMP-2048',
-          department: u.department || u.employee?.department || 'Operations',
-          designation: u.designation || u.employee?.designation || u.role?.displayName || u.role?.display_name || 'Staff',
-          branch: u.branch || u.employee?.branch || 'Head Office',
-          reportingManager: u.reportingManager || u.employee?.reportingManager || u.employee?.reporting_manager || 'Executive Team',
-          joiningDate: u.joiningDate || u.employee?.joiningDate || u.employee?.joining_date || '2024-01-01',
-          phone: u.phone || '+91 98765 43210',
-          shift: u.shift || u.employee?.shift || 'General Shift (09:30 AM - 06:30 PM)',
+          employeeCode:
+            u.employeeCode ||
+            u.employee?.employeeCode ||
+            u.employee?.employee_code ||
+            "EMP-2048",
+          department: u.department || u.employee?.department || "Operations",
+          designation:
+            u.designation ||
+            u.employee?.designation ||
+            u.role?.displayName ||
+            u.role?.display_name ||
+            "Staff",
+          branch: u.branch || u.employee?.branch || "Head Office",
+          reportingManager:
+            u.reportingManager ||
+            u.employee?.reportingManager ||
+            u.employee?.reporting_manager ||
+            "Executive Team",
+          joiningDate:
+            u.joiningDate ||
+            u.employee?.joiningDate ||
+            u.employee?.joining_date ||
+            "2024-01-01",
+          phone: u.phone || "+91 98765 43210",
+          shift:
+            u.shift ||
+            u.employee?.shift ||
+            "General Shift (09:30 AM - 06:30 PM)",
         };
         setCurrentUser(userObj);
         setActiveRoleState(mappedRole);
         setIsAuthenticated(true);
-        localStorage.setItem('hrms_user_data', JSON.stringify(userObj));
+        localStorage.setItem("hrms_user_data", JSON.stringify(userObj));
         showToast(`Welcome back, ${u.name}! Signed in successfully.`);
         return res;
       }
       return res;
     } catch (err: any) {
       // If backend responded with explicit 401/422 credentials/validation error, propagate it
-      if (err?.response && (err.response.status === 401 || err.response.status === 422)) {
+      if (
+        err?.response &&
+        (err.response.status === 401 || err.response.status === 422)
+      ) {
         throw err;
       }
 
@@ -2881,7 +3561,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const matchedEmp = MASTER_EMPLOYEES.find(
         (emp) =>
           emp.email.toLowerCase() === normalizedIdentifier ||
-          String(emp.employee_code).toLowerCase() === normalizedIdentifier
+          String(emp.employee_code).toLowerCase() === normalizedIdentifier,
       );
 
       if (matchedEmp) {
@@ -2890,7 +3570,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
           name: matchedEmp.name,
           email: matchedEmp.email,
           avatar: matchedEmp.avatar,
-          role: (matchedEmp.role as Role) || 'employee',
+          role: (matchedEmp.role as Role) || "employee",
           employeeCode: matchedEmp.employee_code,
           department: matchedEmp.department,
           designation: matchedEmp.designation,
@@ -2904,17 +3584,19 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCurrentUser(employeeUser);
         setActiveRoleState(employeeUser.role);
         setIsAuthenticated(true);
-        const sessionToken = 'auth_emp_' + matchedEmp.id + '_' + Date.now();
-        localStorage.setItem('hrms_auth_token', sessionToken);
-        localStorage.setItem('hrms_user_data', JSON.stringify(employeeUser));
-        showToast(`Welcome back, ${employeeUser.name}! Signed in successfully.`);
+        const sessionToken = "auth_emp_" + matchedEmp.id + "_" + Date.now();
+        localStorage.setItem("hrms_auth_token", sessionToken);
+        localStorage.setItem("hrms_user_data", JSON.stringify(employeeUser));
+        showToast(
+          `Welcome back, ${employeeUser.name}! Signed in successfully.`,
+        );
 
         return {
           success: true,
-          message: 'Signed in successfully',
+          message: "Signed in successfully",
           data: {
             token: sessionToken,
-            token_type: 'Bearer',
+            token_type: "Bearer",
             expires_at: new Date(Date.now() + 30 * 86400000).toISOString(),
             user: employeeUser,
           },
@@ -2923,7 +3605,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       throw new Error(
         err?.response?.data?.message ||
-        'Invalid credentials. No employee record matching your email or employee ID was found.'
+          "Invalid credentials. No employee record matching your email or employee ID was found.",
       );
     }
   };
@@ -2934,42 +3616,65 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // ignore
     } finally {
-      localStorage.removeItem('hrms_auth_token');
-      localStorage.removeItem('hrms_user_data');
+      localStorage.removeItem("hrms_auth_token");
+      localStorage.removeItem("hrms_user_data");
       // Clear per-user cached data so the next account on this browser never
       // inherits the previous user's tasks/projects.
-      localStorage.removeItem('cmk_hrms_tasks');
+      localStorage.removeItem("cmk_hrms_tasks");
       setTasks([]);
       setProjects([]);
       setIsAuthenticated(false);
-      showToast('Logged out of CMK HRMS securely.');
+      showToast("Logged out of CMK HRMS securely.");
     }
   };
 
-  const changePassword = async (currentPassword: string, newPassword: string) => {
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string,
+  ) => {
     try {
-      const res = await authService.changePassword({ currentPassword, newPassword });
-      showToast('Account password updated successfully!');
-      return { success: true, message: res?.message || 'Password updated successfully' };
+      const res = await authService.changePassword({
+        currentPassword,
+        newPassword,
+      });
+      showToast("Account password updated successfully!");
+      return {
+        success: true,
+        message: res?.message || "Password updated successfully",
+      };
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Failed to update account password';
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to update account password";
       showToast(msg);
       return { success: false, message: msg };
     }
   };
 
-  const resetEmployeePassword = async (employeeId: string, newPassword?: string) => {
+  const resetEmployeePassword = async (
+    employeeId: string,
+    newPassword?: string,
+  ) => {
     try {
-      const res = await employeeService.resetPassword(employeeId, { newPassword });
-      const pass = res?.data?.temporaryPassword || newPassword || 'Employee@2026';
-      showToast(`Password for ${res?.data?.employeeName || 'employee'} reset to: ${pass}`);
+      const res = await employeeService.resetPassword(employeeId, {
+        newPassword,
+      });
+      const pass =
+        res?.data?.temporaryPassword || newPassword || "Employee@2026";
+      showToast(
+        `Password for ${res?.data?.employeeName || "employee"} reset to: ${pass}`,
+      );
       return {
         success: true,
-        message: res?.message || 'Password reset successfully',
+        message: res?.message || "Password reset successfully",
         temporaryPassword: pass,
       };
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Failed to reset employee password';
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to reset employee password";
       showToast(msg);
       return { success: false, message: msg };
     }
@@ -3009,6 +3714,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         managerApproveLeave,
         hrApproveLeave,
         rejectLeaveRequest,
+        cancelLeaveRequest,
         openRejectLeaveModal,
         closeRejectLeaveModal,
         openExitEmployeeModal,
@@ -3021,6 +3727,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
         approveExpenseClaim,
         rejectExpenseClaim,
         addJobOpening,
+        updateCandidateStatus,
+        refreshRecruitment,
         toggleTaskCompletion,
         toggleSubtask,
         addTask,
@@ -3082,7 +3790,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useHRMS = () => {
   const context = useContext(HRMSContext);
   if (!context) {
-    throw new Error('useHRMS must be used within an HRMSProvider');
+    throw new Error("useHRMS must be used within an HRMSProvider");
   }
   return context;
 };

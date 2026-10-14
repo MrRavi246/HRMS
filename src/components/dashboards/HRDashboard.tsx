@@ -15,7 +15,6 @@ import {
   Building,
   CheckSquare,
   ScanFace,
-  ArrowRight,
 } from 'lucide-react';
 import {
   useEmployeesQuery,
@@ -23,7 +22,6 @@ import {
   useLeaveRequestsQuery,
   useExpenseClaimsQuery,
   useTasksQuery,
-  useFaceSummaryQuery,
   useAttendancePermissionsQuery,
   useUpdatePermissionStatusMutation,
 } from '../../hooks/useHRMSQueries';
@@ -59,7 +57,6 @@ export const HRDashboard: React.FC = () => {
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbExpenses = [] } = useExpenseClaimsQuery();
   const { data: dbTasks = [] } = useTasksQuery();
-  const { data: faceSummary } = useFaceSummaryQuery();
   const { data: dbPermissions = [] } = useAttendancePermissionsQuery();
   const updatePermissionMutation = useUpdatePermissionStatusMutation();
 
@@ -193,63 +190,6 @@ export const HRDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Face-Kiosk Biometric Status Banner */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-500/[0.08] via-white to-blue-500/[0.05] dark:from-emerald-950/30 dark:via-zinc-900 dark:to-blue-950/20 border border-emerald-500/20 dark:border-emerald-500/20 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20 shadow-xs">
-            <ScanFace className="w-6 h-6 stroke-[2.2]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-slate-900 dark:text-white text-sm">
-                Face-Kiosk Biometric Attendance
-              </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Office Kiosk Sync
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
-              <strong className="text-emerald-600 dark:text-emerald-400">{faceSummary?.enrolledCount ?? 26} Enrolled</strong> in tablet kiosk •{' '}
-              <strong className="text-amber-600 dark:text-amber-400">{faceSummary?.unenrolledCount ?? Math.max(0, totalStaffCount - 26)} Pending Enrollment</strong>
-            </p>
-          </div>
-        </div>
-
-        {/* Captured Profile Avatars Preview Strip & Action */}
-        <div className="flex items-center gap-3 self-end md:self-auto">
-          {faceSummary?.recentEnrollments && faceSummary.recentEnrollments.length > 0 && (
-            <div className="hidden lg:flex items-center -space-x-2 mr-2">
-              {faceSummary.recentEnrollments.slice(0, 4).map((rec) => (
-                <div
-                  key={rec.enrollmentId}
-                  className="w-8 h-8 rounded-full ring-2 ring-white dark:ring-zinc-900 overflow-hidden shadow-xs"
-                  title={`${rec.name} (Face Enrolled)`}
-                >
-                  {rec.avatar || rec.facePhotoUrl ? (
-                    <img src={rec.facePhotoUrl || rec.avatar || ''} alt={rec.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full bg-slate-300 flex items-center justify-center text-[10px] font-bold">
-                      {rec.name.charAt(0)}
-                    </div>
-                  )}
-                </div>
-              ))}
-              <span className="text-[11px] font-bold text-slate-400 ml-3">
-                +{Math.max(0, (faceSummary.enrolledCount || 0) - 4)} more
-              </span>
-            </div>
-          )}
-
-          <button
-            onClick={() => setActiveTab('face_auth')}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
-          >
-            <span>View Face-Kiosk Roster</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
 
       {/* 2. Top Metric Cards Row (3 Core HR KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

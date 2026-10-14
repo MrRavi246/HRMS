@@ -319,13 +319,13 @@ export const UserProfileModal: React.FC = () => {
             <div className="relative group shrink-0">
               <div
                 onClick={handleOpenCropperForCurrentAvatar}
-                className="w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden border-2 border-white dark:border-zinc-700 shadow-md ring-2 ring-slate-200 dark:ring-zinc-800 bg-white dark:bg-zinc-800 aspect-square cursor-pointer relative"
+                className="w-20 h-20 rounded-full overflow-hidden shadow-md ring-2 ring-slate-200 dark:ring-zinc-800 ring-offset-[3px] ring-offset-white dark:ring-offset-zinc-700 bg-slate-200 dark:bg-zinc-800 cursor-pointer relative"
                 title="Click to reposition & arrange your photo"
               >
                 <img
                   src={formData.avatar || currentUser.avatar}
                   alt={currentUser.name}
-                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  className="block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
                   onError={(e) => {
                     (e.currentTarget as HTMLElement).style.display = 'none';
                     const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
@@ -337,7 +337,7 @@ export const UserProfileModal: React.FC = () => {
                 </div>
 
                 {/* Hover overlay hint */}
-                <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-0.5 pointer-events-none">
+                <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-0.5 pointer-events-none rounded-full">
                   <Crop className="w-4 h-4" />
                   <span className="text-[10px] font-bold tracking-tight">Arrange</span>
                 </div>

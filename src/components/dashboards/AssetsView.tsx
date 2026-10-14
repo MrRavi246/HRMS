@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   Plus,
   Search,
-  Filter,
   Monitor,
   CheckCircle,
   Clock,
@@ -20,6 +19,10 @@ import {
   Building,
   RotateCcw,
   ArrowRight,
+  List,
+  Grid,
+  Filter,
+  Package,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -31,8 +34,11 @@ import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 export const AssetsView: React.FC = () => {
   const { assets: contextAssets, showToast, activeRole, currentUser, employees } = useHRMS();
   const isHRorAdmin = activeRole !== 'employee';
+  const [assetTab, setAssetTab] = useState<'all' | 'assigned' | 'available'>('all');
+  const [layoutMode, setLayoutMode] = useState<'table' | 'card'>('table');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [assetsList, setAssetsList] = useState<any[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newAsset, setNewAsset] = useState({
@@ -274,13 +280,27 @@ export const AssetsView: React.FC = () => {
         return false;
       }
     }
+    const q = searchTerm.toLowerCase().trim();
     const matchesSearch =
-      (ast.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (ast.assetCode || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (ast.serialNumber || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (ast.assignedTo || '').toLowerCase().includes(searchTerm.toLowerCase());
+      !q ||
+      (ast.name || '').toLowerCase().includes(q) ||
+      (ast.assetCode || '').toLowerCase().includes(q) ||
+      (ast.serialNumber || '').toLowerCase().includes(q) ||
+      (ast.assignedTo || '').toLowerCase().includes(q);
     const matchesCategory = filterCategory === 'all' || ast.category === filterCategory;
-    return matchesSearch && matchesCategory;
+    const isAvail = ast.status === 'available' || (ast.assignedTo || '').toLowerCase() === 'unassigned';
+
+    const matchesTab =
+      assetTab === 'all' ||
+      (assetTab === 'assigned' && !isAvail) ||
+      (assetTab === 'available' && isAvail);
+
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'available' && isAvail) ||
+      (statusFilter === 'in_use' && !isAvail);
+
+    return matchesSearch && matchesCategory && matchesTab && matchesStatus;
   });
 
   const handleCreateAsset = async (e: React.FormEvent) => {
@@ -303,28 +323,100 @@ export const AssetsView: React.FC = () => {
     }
   };
 
+  const assignedCount = activeAssetsData.filter((a) => a.status !== 'available' && (a.assignedTo || '').toLowerCase() !== 'unassigned').length;
+  const inStockCount = activeAssetsData.filter((a) => a.status === 'available' || (a.assignedTo || '').toLowerCase() === 'unassigned').length;
+
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
-      {/* 1. KPI Stats */}
+      {/* 1. Top Level Mode Switcher (Inspired by TasksView) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+          <button
+            type="button"
+            onClick={() => { setAssetTab('all'); setStatusFilter('all'); }}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+              assetTab === 'all'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+            }`}
+          >
+            <Package className="w-3.5 h-3.5" />
+            <span>All Hardware Inventory</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
+              {activeAssetsData.length}
+            </span>
+          </button>
+
+          {isHRorAdmin && (
+            <>
+              <button
+                type="button"
+                onClick={() => { setAssetTab('assigned'); setStatusFilter('all'); }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  assetTab === 'assigned'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <UserCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                <span>Assigned & Deployed</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono font-bold tabular-nums">
+                  {assignedCount}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setAssetTab('available'); setStatusFilter('all'); }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  assetTab === 'available'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Available in Stock</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold tabular-nums">
+                  {inStockCount}
+                </span>
+              </button>
+            </>
+          )}
+        </div>
+
+        {isHRorAdmin && (
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => setShowAddModal(true)}
+            icon={<Plus className="w-3.5 h-3.5" />}
+            className="text-xs font-semibold rounded-xl"
+          >
+            Register Asset
+          </Button>
+        )}
+      </div>
+
+      {/* 2. Executive KPI Cards */}
       {isHRorAdmin ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             title="Total Company Assets"
             value={`${activeAssetsData.length} Devices`}
-            subtitle="IT inventory registry"
+            subtitle="IT hardware inventory registry"
             icon={Laptop}
             accentColor="brand"
           />
           <MetricCard
             title="Assigned to Staff"
-            value={`${activeAssetsData.filter(a => a.status !== 'available').length} Active`}
-            subtitle="Allocation rate"
+            value={`${assignedCount} Active`}
+            subtitle="Current allocation rate"
             icon={CheckCircle}
             accentColor="purple"
           />
           <MetricCard
             title="Available in Stock"
-            value={`${activeAssetsData.filter(a => a.status === 'available').length} Ready`}
+            value={`${inStockCount} Ready`}
             subtitle="Ready for deployment"
             icon={Clock}
             accentColor="amber"
@@ -370,151 +462,320 @@ export const AssetsView: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Assets Inventory Card */}
-      <Card className="rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] shadow-2xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {isHRorAdmin ? 'Enterprise IT Asset Inventory & Hardware Management' : 'My Assigned Devices & Company Hardware'}
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {isHRorAdmin
-                ? 'Track serial numbers, hardware warranties, staff custodianship, and MDM compliance'
-                : `Hardware assigned to ${currentUser.name} (${currentUser.employeeCode})`}
-            </p>
+      {/* 3. Main Assets Inventory Card */}
+      <Card>
+        {/* Card Header & Controls */}
+        <div className="space-y-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                {isHRorAdmin ? 'IT Asset Inventory & Custody Register' : 'My Assigned Devices'}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {isHRorAdmin
+                  ? 'Track serial numbers, warranties, BitLocker status, and staff custodianship'
+                  : `Hardware assigned to ${currentUser.name} (${currentUser.employeeCode})`}
+              </p>
+            </div>
+
+            {/* Layout Mode Toggles (Table vs Card view, matching TasksView) */}
+            <div className="flex items-center gap-2">
+              <div className="flex items-center p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)]">
+                <button
+                  type="button"
+                  onClick={() => setLayoutMode('table')}
+                  title="Table View"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    layoutMode === 'table'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <List className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLayoutMode('card')}
+                  title="Card View"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    layoutMode === 'card'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Grid className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-48">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          {/* Filter Bar (Matching TasksView 4-column filter row) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
+            {/* Search */}
+            <div className="lg:col-span-3 relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search device, serial..."
+                placeholder="Search device name, asset code, serial number, or assignee..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-slate-100 pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-[var(--color-border)] focus:bg-white dark:focus:bg-[var(--surface-2)] focus:border-slate-400 outline-none placeholder:text-slate-400"
+                className="w-full pl-9 pr-7 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 text-xs transition-colors"
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                >
+                  ✕
+                </button>
+              )}
             </div>
 
-            <select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              className="bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 font-medium outline-none"
-            >
-              <option value="all">All Categories</option>
-              <option value="Laptop">Laptops</option>
-              <option value="Mobile">Mobiles</option>
-              <option value="Monitor">Monitors</option>
-              <option value="SIM">SIM Cards</option>
-            </select>
-
-            {isHRorAdmin && (
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => setShowAddModal(true)}
-                icon={<Plus className="w-3.5 h-3.5" />}
-                className="rounded-xl text-xs font-medium shadow-2xs bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+            {/* Category Filter */}
+            <div className="lg:col-span-2">
+              <select
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
               >
-                Register Asset
-              </Button>
-            )}
+                <option value="all">All Categories</option>
+                <option value="Laptop">Laptops</option>
+                <option value="Mobile">Mobiles</option>
+                <option value="Monitor">Monitors</option>
+                <option value="SIM">SIM Cards</option>
+              </select>
+            </div>
+
+            {/* Status Filter */}
+            <div>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+              >
+                <option value="all">All Statuses</option>
+                <option value="in_use">In Use / Assigned</option>
+                <option value="available">Available in Stock</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-100 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider">
-                <th className="pb-3 pl-2">Asset Name</th>
-                <th className="pb-3">Asset Code</th>
-                <th className="pb-3">Category</th>
-                <th className="pb-3">Serial Number</th>
-                {isHRorAdmin && <th className="pb-3">Assigned To</th>}
-                <th className="pb-3">Handover Date</th>
-                <th className="pb-3">Warranty Expiry</th>
-                <th className="pb-3">Status</th>
-                <th className="pb-3 text-right pr-2">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
-              {filteredAssets.map((ast) => (
-                <tr key={ast.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
-                  <td className="py-3.5 pl-2 font-medium text-slate-900 dark:text-white">{ast.name}</td>
-                  <td className="py-3.5 font-mono text-[11px] font-semibold text-slate-900 dark:text-white">{ast.assetCode}</td>
-                  <td className="py-3.5">
-                    <span className="text-[11px] font-medium bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md">
-                      {ast.category}
-                    </span>
-                  </td>
-                  <td className="py-3.5 font-mono text-slate-500 dark:text-slate-400 text-[11px]">{ast.serialNumber}</td>
-                  {isHRorAdmin && (
-                    <td className="py-3.5">
+        {/* 4. Layout Display: Table vs Card Grid */}
+        {layoutMode === 'table' ? (
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-50 dark:bg-[var(--surface-2)] border-b border-slate-200/80 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                  <th className="py-3 px-4">Asset Details</th>
+                  <th className="py-3 px-4">Asset Code</th>
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Serial Number</th>
+                  {isHRorAdmin && <th className="py-3 px-4">Current Custodian</th>}
+                  <th className="py-3 px-4">Handover Date</th>
+                  <th className="py-3 px-4">Warranty</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
+                {filteredAssets.map((ast) => {
+                  const isAssigned = ast.assignedTo && ast.assignedTo !== 'Unassigned';
+                  return (
+                    <tr key={ast.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
+                        <div className="flex items-center gap-2">
+                          {ast.category === 'Laptop' ? (
+                            <Laptop className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+                          ) : ast.category === 'Mobile' ? (
+                            <Smartphone className="w-4 h-4 text-blue-500 shrink-0" />
+                          ) : (
+                            <Monitor className="w-4 h-4 text-purple-500 shrink-0" />
+                          )}
+                          <span>{ast.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-300">{ast.assetCode}</td>
+                      <td className="py-3.5 px-4">
+                        <span className="text-[11px] font-medium bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
+                          {ast.category}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-slate-500 dark:text-slate-400 text-[11px]">{ast.serialNumber}</td>
+                      {isHRorAdmin && (
+                        <td className="py-3.5 px-4">
+                          {isAssigned ? (
+                            <div className="flex items-center gap-2">
+                              <img
+                                src={ast.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
+                                alt={ast.assignedTo}
+                                className="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
+                              />
+                              <div>
+                                <p className="font-medium text-slate-900 dark:text-white leading-tight">{ast.assignedTo}</p>
+                                <p className="text-[10px] text-slate-400 font-mono">{ast.employeeCode || ''}</p>
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-500 text-xs italic">In IT Stock</span>
+                          )}
+                        </td>
+                      )}
+                      <td className="py-3.5 px-4 font-mono text-slate-500 dark:text-slate-400">{ast.assignedDate || '—'}</td>
+                      <td className="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-medium">{ast.warrantyExpiry || 'Lifetime'}</td>
+                      <td className="py-3.5 px-4">
+                        <Badge variant={isAssigned ? 'success' : 'neutral'} dot>
+                          {isAssigned ? 'IN USE' : 'READY / STOCK'}
+                        </Badge>
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {isHRorAdmin && (
+                            <button
+                              onClick={() => handleOpenAssignModal(ast)}
+                              title={isAssigned ? 'Reassign to another employee' : 'Assign to employee'}
+                              className={`px-2.5 py-1 rounded-xl font-medium text-[11px] flex items-center gap-1 transition-colors cursor-pointer shadow-2xs ${
+                                isAssigned
+                                  ? 'bg-slate-100 hover:bg-slate-200 dark:bg-[var(--surface-2)] dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-[var(--color-border)]'
+                                  : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100'
+                              }`}
+                            >
+                              {isAssigned ? (
+                                <>
+                                  <UserCheck className="w-3 h-3 text-slate-500" />
+                                  <span>Reassign</span>
+                                </>
+                              ) : (
+                                <>
+                                  <UserPlus className="w-3 h-3 stroke-[2]" />
+                                  <span>Assign</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                          <button
+                            onClick={() => setSelectedAsset(ast)}
+                            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer px-1 py-1"
+                          >
+                            {isHRorAdmin ? 'Manage ↗' : 'Report Issue ↗'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+
+            {filteredAssets.length === 0 && (
+              <div className="py-12 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center mx-auto">
+                  <Laptop className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">No assets found matching your filter criteria.</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Card View (Inspired by TasksView Card layout) */
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredAssets.map((ast) => {
+              const isAssigned = ast.assignedTo && ast.assignedTo !== 'Unassigned';
+              return (
+                <div
+                  key={ast.id}
+                  className="bg-white dark:bg-[var(--surface-2)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 transition-all space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <img
-                          src={ast.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                          alt={ast.assignedTo}
-                          className="w-6 h-6 rounded-full object-cover"
-                        />
+                        <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-slate-300 shrink-0">
+                          {ast.category === 'Laptop' ? (
+                            <Laptop className="w-4.5 h-4.5" />
+                          ) : ast.category === 'Mobile' ? (
+                            <Smartphone className="w-4.5 h-4.5 text-blue-500" />
+                          ) : (
+                            <Monitor className="w-4.5 h-4.5 text-purple-500" />
+                          )}
+                        </div>
                         <div>
-                          <p className="font-medium text-slate-900 dark:text-white leading-tight">{ast.assignedTo}</p>
-                          <p className="text-[10px] text-slate-400 font-mono">{ast.employeeCode || ''}</p>
+                          <h4 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
+                            {ast.name}
+                          </h4>
+                          <span className="text-[10px] font-mono text-slate-400">{ast.assetCode}</span>
                         </div>
                       </div>
-                    </td>
-                  )}
-                  <td className="py-3.5 font-mono text-slate-500 dark:text-slate-400">{ast.assignedDate || 'Unassigned'}</td>
-                  <td className="py-3.5 font-mono text-emerald-600 dark:text-emerald-400 font-medium">{ast.warrantyExpiry || 'Lifetime'}</td>
-                  <td className="py-3.5">
-                    <Badge variant="success" dot>
-                      {(ast.status || 'in_use').toUpperCase()}
-                    </Badge>
-                  </td>
-                  <td className="py-3.5 text-right pr-2">
-                    <div className="flex items-center justify-end gap-1.5">
-                      {isHRorAdmin && (
-                        <button
-                          onClick={() => handleOpenAssignModal(ast)}
-                          title={ast.assignedTo && ast.assignedTo !== 'Unassigned' ? 'Reassign to another employee' : 'Assign to employee'}
-                          className={`px-2.5 py-1 rounded-xl font-medium text-[11px] flex items-center gap-1 transition-colors cursor-pointer shadow-2xs ${
-                            ast.assignedTo && ast.assignedTo !== 'Unassigned'
-                              ? 'bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-700 dark:text-slate-200'
-                              : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100'
-                          }`}
-                        >
-                          {ast.assignedTo && ast.assignedTo !== 'Unassigned' ? (
-                            <>
-                              <UserCheck className="w-3 h-3 text-slate-500" />
-                              <span>Reassign</span>
-                            </>
-                          ) : (
-                            <>
-                              <UserPlus className="w-3 h-3 stroke-[2]" />
-                              <span>Assign</span>
-                            </>
-                          )}
-                        </button>
-                      )}
-                      <button
-                        onClick={() => setSelectedAsset(ast)}
-                        className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer px-1 py-1"
-                      >
-                        {isHRorAdmin ? 'Manage ↗' : 'Report Issue ↗'}
-                      </button>
+                      <Badge variant={isAssigned ? 'success' : 'neutral'} dot>
+                        {isAssigned ? 'IN USE' : 'READY'}
+                      </Badge>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
 
-          {filteredAssets.length === 0 && (
-            <div className="text-center py-10 text-slate-400 text-xs">
-              <Laptop className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
-              No assigned assets found.
-            </div>
-          )}
-        </div>
+                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-1)] border border-slate-100 dark:border-[var(--color-border)] text-xs space-y-1.5">
+                      <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                        <span>Serial Number:</span>
+                        <span className="font-mono text-slate-700 dark:text-slate-300">{ast.serialNumber}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+                        <span>Warranty:</span>
+                        <span className="font-mono text-emerald-600 dark:text-emerald-400">{ast.warrantyExpiry || 'Lifetime'}</span>
+                      </div>
+                    </div>
+
+                    {isHRorAdmin && (
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-[11px] text-slate-400">Custodian:</span>
+                        {isAssigned ? (
+                          <div className="flex items-center gap-1.5">
+                            <img
+                              src={ast.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
+                              alt={ast.assignedTo}
+                              className="w-5 h-5 rounded-full object-cover"
+                            />
+                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[140px]">{ast.assignedTo}</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-400 italic">In IT Stock</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[var(--color-border)]">
+                    <button
+                      onClick={() => setSelectedAsset(ast)}
+                      className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    >
+                      {isHRorAdmin ? 'Manage Details ↗' : 'Report Issue ↗'}
+                    </button>
+                    {isHRorAdmin && (
+                      <button
+                        onClick={() => handleOpenAssignModal(ast)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs ${
+                          isAssigned
+                            ? 'bg-slate-100 hover:bg-slate-200 dark:bg-[var(--surface-1)] dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-[var(--color-border)]'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900'
+                        }`}
+                      >
+                        {isAssigned ? <UserCheck className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                        <span>{isAssigned ? 'Reassign' : 'Assign'}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {filteredAssets.length === 0 && (
+              <div className="col-span-full py-12 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center mx-auto">
+                  <Laptop className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">No assets found matching your filter criteria.</p>
+              </div>
+            )}
+          </div>
+        )}
       </Card>
 
       {/* Modal: Register New Asset */}

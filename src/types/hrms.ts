@@ -172,8 +172,9 @@ export interface LeaveRequest {
   startDate: string;
   endDate: string;
   days: number;
+  session?: 'full' | 'first_half' | 'second_half';
   reason: string;
-  status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending';
+  status: 'pending_manager' | 'pending_hr' | 'approved' | 'rejected' | 'pending' | 'cancelled';
   stage?: 'manager' | 'hr' | 'completed';
   managerApprovalStatus?: 'pending' | 'approved' | 'rejected';
   managerApprovedAt?: string | null;

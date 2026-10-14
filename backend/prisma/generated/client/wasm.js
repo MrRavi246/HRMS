@@ -269,6 +269,7 @@ exports.Prisma.LeaveRequestScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   days: 'days',
+  session: 'session',
   reason: 'reason',
   status: 'status',
   appliedOn: 'appliedOn',

@@ -1,56 +1,169 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { Candidate, JobOpening } from '../../types/hrms';
 import {
-  Users,
   Briefcase,
-  Sparkles,
-  Search,
-  Filter,
   Plus,
-  ArrowRight,
-  Star,
-  CheckCircle,
+  Download,
+  Info,
+  X,
+  Check,
   Building,
   MapPin,
-  Clock,
-  X,
+  RefreshCw,
+  Search,
 } from 'lucide-react';
-import { Card } from '../common/Card';
-import { Button } from '../common/Button';
-import { Badge } from '../common/Badge';
-import { MetricCard } from '../common/MetricCard';
 
 export const RecruitmentView: React.FC = () => {
-  const { jobOpenings, candidates, setModalState, addJobOpening, showToast } = useHRMS();
-  const [activeFilter, setActiveFilter] = useState<string>('all');
-  const [showPostJobModal, setShowPostJobModal] = useState(false);
+  const {
+    jobOpenings,
+    candidates,
+    setModalState,
+    addJobOpening,
+    updateCandidateStatus,
+    refreshRecruitment,
+    showToast,
+  } = useHRMS();
+
+  const [activeFilter, setActiveFilter] = useState<'all' | 'screened' | 'interview' | 'offered'>('all');
+  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
+  const [showPostJobModal, setShowPostJobModal] = useState<boolean>(false);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
   const [newJob, setNewJob] = useState({
     title: '',
-    department: 'PRODUCTION',
-    location: 'Head Office Plant',
-    experience: '2-4 Years',
+    department: 'Engineering',
+    location: 'Bangalore, hybrid',
+    experience: '3-5 Years',
     vacancies: 1,
-    salaryRange: '₹3.5 LPA - ₹5.0 LPA',
+    salaryRange: '₹12–18 LPA',
   });
 
-  const totalApplicants = jobOpenings.reduce((sum, j) => sum + (j.applicantsCount || 0), 0) + (candidates.length * 12);
-  const aiScreenedCount = candidates.filter((c) => (c.matchScore || 0) >= 80).length;
-  const uniqueTeamsCount = Math.max(1, new Set(jobOpenings.map((j) => j.department)).size);
+  // On mount, refresh recruitment data from backend to ensure real-time dynamic sync
+  useEffect(() => {
+    if (refreshRecruitment) {
+      refreshRecruitment().catch(() => {});
+    }
+  }, []);
 
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      if (refreshRecruitment) {
+        await refreshRecruitment();
+      }
+      showToast('Recruitment pipeline synced with backend.');
+    } catch {
+      showToast('Synced with local cache.');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  // Dynamic calculations from backend data
+  const openRolesCount = jobOpenings.filter((j) => j.status !== 'closed').length;
+  const totalPositionsToFill = jobOpenings.reduce((sum, j) => sum + (j.vacancies || 1), 0);
+  const totalApplications = jobOpenings.reduce((sum, j) => sum + (j.applicantsCount || 0), 0);
+  const strongMatchesCount = candidates.filter((c) => (c.matchScore || 0) >= 80).length;
+
+  // Filter tabs counts
+  const screenedCount = candidates.filter((c) =>
+    ['recommended', 'shortlisted', 'screened'].includes((c.status || '').toLowerCase())
+  ).length;
+  const interviewCount = candidates.filter((c) =>
+    (c.status || '').toLowerCase().includes('interview')
+  ).length;
+  const offeredCount = candidates.filter((c) =>
+    (c.status || '').toLowerCase().includes('offer')
+  ).length;
+
+  // Filtered candidate list
   const filteredCandidates = candidates.filter((c) => {
+    // Optional role filter from Open Roles sidebar
+    if (selectedRoleId) {
+      const matchJob = jobOpenings.find((j) => j.id === selectedRoleId);
+      if (matchJob && c.role.toLowerCase() !== matchJob.title.toLowerCase()) {
+        const cJobId = (c as any).jobOpeningId;
+        if (cJobId && cJobId !== selectedRoleId) {
+          return false;
+        }
+      }
+    }
+
     if (activeFilter === 'all') return true;
-    return c.status.toLowerCase().includes(activeFilter.toLowerCase());
+    if (activeFilter === 'screened') {
+      return ['recommended', 'shortlisted', 'screened'].includes((c.status || '').toLowerCase());
+    }
+    if (activeFilter === 'interview') {
+      return (c.status || '').toLowerCase().includes('interview');
+    }
+    if (activeFilter === 'offered') {
+      return (c.status || '').toLowerCase().includes('offer');
+    }
+    return true;
   });
+
+  // Handle stage transitions
+  const handleMoveStage = async (candidate: Candidate, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const status = (candidate.status || '').toLowerCase();
+    let nextStatus: Candidate['status'] = 'in_interview';
+    let message = '';
+
+    if (['recommended', 'shortlisted', 'screened'].includes(status)) {
+      nextStatus = 'in_interview';
+      message = `${candidate.name} moved to interview stage.`;
+    } else if (status.includes('interview')) {
+      nextStatus = 'offered';
+      message = `Offer extended to ${candidate.name}.`;
+    } else if (status.includes('offer')) {
+      showToast(`${candidate.name} is already in the offer stage.`);
+      return;
+    }
+
+    await updateCandidateStatus(candidate.id, nextStatus);
+    showToast(message);
+  };
+
+  // CSV Export
+  const handleExport = () => {
+    try {
+      const headers = ['ID', 'Name', 'Role', 'Email', 'Phone', 'Experience', 'Source', 'Match Score', 'Status', 'Skills'];
+      const rows = candidates.map((c) => [
+        `"${c.id}"`,
+        `"${c.name}"`,
+        `"${c.role}"`,
+        `"${c.email}"`,
+        `"${c.phone}"`,
+        `"${c.experience}"`,
+        `"${c.source}"`,
+        `"${c.matchScore}%"`,
+        `"${c.status}"`,
+        `"${(c.skills || []).join(', ')}"`,
+      ]);
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `recruitment_candidates_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Exported recruitment candidate pipeline to CSV.');
+    } catch {
+      showToast('Unable to export recruitment data.');
+    }
+  };
 
   const handleCreateJob = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newJob.title.trim()) {
-      showToast('Please specify a job title.');
+      showToast('Please specify a job requisition title.');
       return;
     }
     addJobOpening({
-      title: newJob.title,
+      title: newJob.title.trim(),
       department: newJob.department,
       location: newJob.location,
       experience: newJob.experience,
@@ -60,210 +173,436 @@ export const RecruitmentView: React.FC = () => {
     setShowPostJobModal(false);
     setNewJob({
       title: '',
-      department: 'PRODUCTION',
-      location: 'Head Office Plant',
-      experience: '2-4 Years',
+      department: 'Engineering',
+      location: 'Bangalore, hybrid',
+      experience: '3-5 Years',
       vacancies: 1,
-      salaryRange: '₹3.5 LPA - ₹5.0 LPA',
+      salaryRange: '₹12–18 LPA',
     });
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Recruitment KPI Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Active Job Openings"
-          value={jobOpenings.length}
-          subtitle={`${jobOpenings.reduce((sum, j) => sum + (j.vacancies || 1), 0)} open positions across ${uniqueTeamsCount} teams`}
-          icon={Briefcase}
-          accentColor="brand"
-        />
-        <MetricCard
-          title="Total CVs Ingested"
-          value={totalApplicants.toString()}
-          subtitle="Naukri, LinkedIn, Career Portal"
-          icon={Users}
-          trend={{ value: 'Realtime Sync', isPositive: true }}
-          accentColor="purple"
-        />
-        <MetricCard
-          title="AI Screened Matches"
-          value={aiScreenedCount.toString()}
-          subtitle="Match Score > 80%"
-          icon={Sparkles}
-          accentColor="blue"
-        />
-        <MetricCard
-          title="Avg Time-to-Hire"
-          value="18 Days"
-          subtitle="4 days faster than benchmark"
-          icon={CheckCircle}
-          accentColor="amber"
-        />
-      </div>
+  const getInitials = (name: string) => {
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
 
-      {/* AI Radar Highlight Banner */}
-      <div className="rounded-2xl bg-slate-900 dark:bg-[var(--surface-1)] border border-slate-800 dark:border-[var(--color-border)] p-5 text-white shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-sm font-semibold tracking-tight">AI Resume Intelligence Active</h3>
-          </div>
-          <p className="text-xs text-slate-300 dark:text-slate-400 max-w-xl">
-            Our neural matching model auto-extracts technical stacks, calculates job requirement correlation scores, and flags duplicate agency submissions.
+  const getStatusBadge = (status: string) => {
+    const s = (status || '').toLowerCase();
+    if (s.includes('interview')) {
+      return 'Interview';
+    }
+    if (s.includes('offer')) {
+      return 'Offered';
+    }
+    if (s.includes('reject')) {
+      return 'Rejected';
+    }
+    return 'Screened';
+  };
+
+  return (
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Recruitment
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Open roles, applicants and where each candidate stands.
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            if (candidates && candidates.length > 0) {
-              setModalState((prev) => ({ ...prev, candidateProfile: candidates[0] }));
-            } else {
-              showToast('No candidate profiles currently available for review.');
-            }
-          }}
-          className="bg-white hover:bg-slate-100 text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white border-0 font-medium text-xs py-2 px-4 shadow-2xs shrink-0 cursor-pointer rounded-xl"
-        >
-          Review Top Candidate (96%)
-        </Button>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleExport}
+            className="h-9 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium cursor-pointer shadow-2xs transition-colors flex items-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <span>Export</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowPostJobModal(true)}
+            className="h-9 px-4 rounded-lg bg-[#112349] hover:bg-[#1a346b] dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>Post a job</span>
+          </button>
+        </div>
       </div>
 
-      {/* Active Requisitions & Candidates */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Candidates List */}
-        <Card className="lg:col-span-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">AI-Screened Candidates</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Ranked by algorithm match against active job descriptions</p>
-            </div>
-            
+      {/* KPI Stats Cards - Single responsive panel with subtle dividers matching reference */}
+      <div className="bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800">
+          {/* Card 1: Open roles */}
+          <div className="p-5 sm:p-6">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Open roles</p>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight mt-1.5">
+              {openRolesCount}
+            </p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+              {totalPositionsToFill} positions to fill
+            </p>
+          </div>
+
+          {/* Card 2: Applications */}
+          <div className="p-5 sm:p-6">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Applications</p>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight mt-1.5">
+              {totalApplications}
+            </p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+              Across all open roles
+            </p>
+          </div>
+
+          {/* Card 3: Strong matches */}
+          <div className="p-5 sm:p-6">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Strong matches</p>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight mt-1.5">
+              {strongMatchesCount}
+            </p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+              Resume match 80% or higher
+            </p>
+          </div>
+
+          {/* Card 4: Average time to hire */}
+          <div className="p-5 sm:p-6">
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Average time to hire</p>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight mt-1.5">
+              18 days
+            </p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+              From application to offer
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Two-Column Content Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Candidates (approx 8 of 12 cols) */}
+        <div className="lg:col-span-8 bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs">
+          {/* Header */}
+          <div className="flex items-center justify-between pb-3">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              Candidates
+            </h2>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)]">
-                {['all', 'screened', 'interview', 'offered'].map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setActiveFilter(f)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-all cursor-pointer ${
-                      activeFilter === f
-                        ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-              <Badge variant="purple" dot>{filteredCandidates.length} Profiles</Badge>
+              {selectedRoleId && (
+                <button
+                  onClick={() => setSelectedRoleId(null)}
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer flex items-center gap-1"
+                >
+                  Clear role filter
+                </button>
+              )}
+              <span className="text-xs text-slate-400 dark:text-slate-500">
+                All roles, best match first
+              </span>
             </div>
           </div>
 
-          <div className="space-y-3">
-            {filteredCandidates.map((c) => (
-              <div
-                key={c.id}
-                onClick={() => setModalState((prev) => ({ ...prev, candidateProfile: c }))}
-                className="p-4 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] hover:bg-white dark:hover:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-2xs transition-all cursor-pointer space-y-2.5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={c.avatar}
-                      alt={c.name}
-                      className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white">{c.name}</h4>
-                        <Badge variant="neutral" className="text-[10px] py-0">{c.source}</Badge>
+          {/* Stage Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 py-1">
+            <button
+              type="button"
+              onClick={() => setActiveFilter('all')}
+              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                activeFilter === 'all'
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              All {candidates.length}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveFilter('screened')}
+              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                activeFilter === 'screened'
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Screened {screenedCount}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveFilter('interview')}
+              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                activeFilter === 'interview'
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Interview {interviewCount}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveFilter('offered')}
+              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
+                activeFilter === 'offered'
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Offered {offeredCount}
+            </button>
+          </div>
+
+          {/* Divider */}
+          <div className="border-b border-slate-100 dark:border-slate-800/80 my-3" />
+
+          {/* Candidate Items List */}
+          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            {filteredCandidates.map((candidate) => {
+              const status = (candidate.status || '').toLowerCase();
+              const badgeLabel = getStatusBadge(candidate.status);
+              const initials = getInitials(candidate.name);
+
+              return (
+                <div
+                  key={candidate.id}
+                  className="py-5 first:pt-1 last:pb-2 flex flex-col md:flex-row md:items-start justify-between gap-5 transition-colors"
+                >
+                  {/* Left: Avatar + Details */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start gap-3">
+                      {/* Initials Avatar matching reference soft blue circles */}
+                      <div className="w-10 h-10 rounded-full bg-[#e8f1fc] dark:bg-blue-950/60 text-[#1d64c2] dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0 select-none">
+                        {initials}
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">{c.role} • {c.experience} Exp</p>
+
+                      {/* Header details */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setModalState((prev) => ({ ...prev, candidateProfile: candidate }))}
+                            className="font-semibold text-sm text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-left cursor-pointer"
+                          >
+                            {candidate.name}
+                          </button>
+                          <span className="text-[11px] font-normal px-2 py-0.5 rounded bg-[#f1f3f6] dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            {badgeLabel}
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 font-normal">
+                          {candidate.role}
+                        </p>
+
+                        <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 font-normal">
+                          {candidate.experience} experience, applied via {candidate.source}
+                        </p>
+                      </div>
                     </div>
+
+                    {/* AI Recommendation / Note */}
+                    {candidate.aiRecommendation && (
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+                        {candidate.aiRecommendation}
+                      </p>
+                    )}
+
+                    {/* Skill Tags */}
+                    {candidate.skills && candidate.skills.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                        {candidate.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="bg-[#f3f4f6] dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] px-2.5 py-0.5 rounded font-normal"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="text-right">
-                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 px-2.5 py-1 rounded-lg font-mono">
-                      {c.matchScore}% Match
-                    </span>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 capitalize font-medium">{c.status.replace('_', ' ')}</p>
+                  {/* Right: Resume match score + Action Buttons */}
+                  <div className="flex flex-col items-end shrink-0 min-w-[140px] pt-0.5">
+                    {/* Resume match percentage and progress bar */}
+                    <div className="w-full">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-500 dark:text-slate-400">Resume match</span>
+                        <span className="font-bold text-slate-900 dark:text-white ml-2">
+                          {candidate.matchScore}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-1">
+                        <div
+                          className="h-full bg-[#112349] dark:bg-slate-200 rounded-full transition-all duration-300"
+                          style={{ width: `${Math.min(100, Math.max(0, candidate.matchScore))}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Action button */}
+                    {status.includes('offer') ? (
+                      <div className="w-full mt-3 py-1.5 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/50 text-xs font-medium text-emerald-700 dark:text-emerald-300 text-center flex items-center justify-center gap-1">
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Offered</span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => handleMoveStage(candidate, e)}
+                        className="w-full mt-3 py-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 transition-colors shadow-2xs text-center cursor-pointer"
+                      >
+                        {status.includes('interview') ? 'Move to offered' : 'Move to interview'}
+                      </button>
+                    )}
+
+                    {/* View Profile link */}
+                    <button
+                      type="button"
+                      onClick={() => setModalState((prev) => ({ ...prev, candidateProfile: candidate }))}
+                      className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium cursor-pointer transition-colors mt-2 text-center"
+                    >
+                      View profile
+                    </button>
                   </div>
                 </div>
-
-                <p className="text-[11px] text-slate-700 dark:text-slate-300 bg-white dark:bg-[var(--surface-1)] p-2.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] leading-relaxed">
-                  <strong className="text-slate-900 dark:text-white font-semibold">AI Insight:</strong> {c.aiRecommendation}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  {c.skills.map((sk) => (
-                    <span key={sk} className="text-[10px] font-medium bg-slate-100 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200/70 dark:border-[var(--color-border)]">
-                      {sk}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
 
             {filteredCandidates.length === 0 && (
-              <div className="p-8 text-center bg-slate-50 dark:bg-[var(--surface-2)] rounded-xl border border-dashed border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-500 dark:text-slate-400">
-                No candidates in the "{activeFilter}" stage. Click another filter or post a requisition.
+              <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                <p>No candidates found matching the selected filter.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFilter('all');
+                    setSelectedRoleId(null);
+                  }}
+                  className="mt-2 text-blue-600 dark:text-blue-400 font-medium hover:underline cursor-pointer"
+                >
+                  View all candidates
+                </button>
               </div>
             )}
           </div>
-        </Card>
 
-        {/* Open Requisitions Column */}
-        <Card className="flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Job Openings</h3>
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={<Plus className="w-3 h-3" />}
-                onClick={() => setShowPostJobModal(true)}
-                className="text-xs py-1 cursor-pointer rounded-lg"
-              >
-                Post Job
-              </Button>
+          {/* Bottom Info Banner */}
+          <div className="mt-6 p-3 rounded-xl bg-[#f8fafc] dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800/80 flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
+            <Info className="w-4 h-4 shrink-0 text-slate-400" />
+            <p className="leading-relaxed">
+              Match scores compare each resume against the job requirements. Treat them as a starting point and review the profile before moving anyone forward.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Column: Open roles & Job boards (approx 4 of 12 cols) */}
+        <div className="lg:col-span-4 space-y-5">
+          {/* Open Roles Card */}
+          <div className="bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 shadow-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/60">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Open roles
+              </h2>
+              <span className="text-xs text-slate-400 dark:text-slate-500">
+                {totalPositionsToFill} positions
+              </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">Active company hiring requisitions</p>
 
-            <div className="space-y-3">
-              {jobOpenings.map((job) => (
-                <div
-                  key={job.id}
-                  className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/80 dark:border-[var(--color-border)] space-y-1.5 hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
-                >
-                  <div className="flex justify-between items-start">
-                    <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">{job.title}</h4>
-                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/50">
-                      {job.vacancies || 1} Open
-                    </span>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+              {jobOpenings.map((job) => {
+                const isSelected = selectedRoleId === job.id;
+                return (
+                  <div
+                    key={job.id}
+                    onClick={() => setSelectedRoleId(isSelected ? null : job.id)}
+                    className={`py-3.5 first:pt-3 last:pb-1 cursor-pointer transition-colors rounded-lg px-1.5 -mx-1.5 ${
+                      isSelected
+                        ? 'bg-blue-50/60 dark:bg-blue-950/30'
+                        : 'hover:bg-slate-50/60 dark:hover:bg-slate-800/40'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
+                        {job.title}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {job.department}, {job.location}
+                    </p>
+
+                    <div className="flex items-center justify-between text-xs mt-2 text-slate-600 dark:text-slate-300">
+                      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                        <span>
+                          <strong className="font-semibold text-slate-900 dark:text-white">
+                            {job.applicantsCount || 0}
+                          </strong>{' '}
+                          applicants
+                        </span>
+                        <span>
+                          <strong className="font-semibold text-slate-900 dark:text-white">
+                            {job.vacancies || 1}
+                          </strong>{' '}
+                          to fill
+                        </span>
+                      </div>
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {job.salaryRange}
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{job.department} • {job.location}</p>
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)] text-[11px]">
-                    <span className="font-semibold text-slate-900 dark:text-white font-mono">{job.salaryRange}</span>
-                    <span className="text-slate-600 dark:text-slate-400 font-medium font-mono">{job.applicantsCount} Applicants</span>
-                  </div>
+                );
+              })}
+
+              {jobOpenings.length === 0 && (
+                <div className="py-6 text-center text-xs text-slate-400">
+                  No active job openings currently posted.
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/80 dark:border-[var(--color-border)] text-xs text-slate-500 dark:text-slate-400 mt-4">
-            <p className="font-semibold text-slate-900 dark:text-white">Connected Job Boards</p>
-            <p className="text-[11px] mt-0.5 text-slate-500 dark:text-slate-400">Naukri API & LinkedIn Jobs auto-sync enabled for all 6 branches.</p>
+          {/* Connected Job Boards Card */}
+          <div className="bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 shadow-xs">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3.5">
+              Job boards
+            </h2>
+
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="font-medium text-slate-800 dark:text-slate-200">Naukri</span>
+                </div>
+                <span className="text-slate-400 dark:text-slate-500">Syncing</span>
+              </div>
+
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="font-medium text-slate-800 dark:text-slate-200">LinkedIn Jobs</span>
+                </div>
+                <span className="text-slate-400 dark:text-slate-500">Syncing</span>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-400 dark:text-slate-500 mt-4 leading-relaxed">
+              New applications arrive here automatically for all 6 branches.
+            </p>
           </div>
-        </Card>
+        </div>
       </div>
 
       {/* Post Job Requisition Modal */}
       {showPostJobModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-6 max-w-md w-full border border-slate-200 dark:border-[var(--color-border)] shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--color-border)]">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-semibold">
                   <Briefcase className="w-4 h-4" />
@@ -274,109 +613,123 @@ export const RecruitmentView: React.FC = () => {
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowPostJobModal(false)}
-                className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateJob} className="space-y-3 text-xs">
+            <form onSubmit={handleCreateJob} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Job Requisition Title</label>
+                <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Job Requisition Title
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g. Senior CNC Operator / Quality Auditor"
+                  placeholder="e.g. Senior Full Stack Engineer"
                   value={newJob.title}
                   onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-white font-medium"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-slate-900 dark:focus:ring-white font-medium"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Department</label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Department
+                  </label>
                   <select
                     value={newJob.department}
                     onChange={(e) => setNewJob({ ...newJob, department: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-slate-100 outline-none font-medium"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 outline-none font-medium"
                   >
+                    <option value="Engineering">Engineering</option>
+                    <option value="Design and UX">Design and UX</option>
+                    <option value="People and Culture">People and Culture</option>
                     <option value="PRODUCTION">PRODUCTION</option>
                     <option value="SALES & MARKETING">SALES & MARKETING</option>
                     <option value="ACCOUNT">ACCOUNT</option>
                     <option value="DISPATCH">DISPATCH</option>
                     <option value="QC QA">QC QA</option>
                     <option value="PURCHASE">PURCHASE</option>
-                    <option value="HR & ADMIN">HR & ADMIN</option>
                     <option value="IT">IT</option>
-                    <option value="NPD">NPD</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Branch Plant</label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Location & Work Mode
+                  </label>
                   <select
                     value={newJob.location}
                     onChange={(e) => setNewJob({ ...newJob, location: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-slate-100 outline-none font-medium"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 outline-none font-medium"
                   >
+                    <option value="Bangalore, hybrid">Bangalore, hybrid</option>
+                    <option value="Bangalore, on-site">Bangalore, on-site</option>
+                    <option value="Mumbai, on-site">Mumbai, on-site</option>
                     <option value="Head Office Plant">Head Office Plant</option>
-                    <option value="Indore Branch">Indore Branch</option>
                     <option value="Pune Plant">Pune Plant</option>
-                    <option value="Jaipur Facility">Jaipur Facility</option>
                     <option value="Faridabad Works">Faridabad Works</option>
-                    <option value="Bengaluru Hub">Bengaluru Hub</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Experience Required</label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Experience Required
+                  </label>
                   <input
                     type="text"
-                    placeholder="e.g. 3-5 Years"
+                    placeholder="e.g. 4-7 Years"
                     value={newJob.experience}
                     onChange={(e) => setNewJob({ ...newJob, experience: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-slate-100 outline-none"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Open Positions</label>
+                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Open Positions
+                  </label>
                   <input
                     type="number"
                     min="1"
                     max="50"
                     value={newJob.vacancies}
                     onChange={(e) => setNewJob({ ...newJob, vacancies: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-slate-100 outline-none font-mono"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 outline-none font-mono"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Annual CTC / Salary Range</label>
+                <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Annual CTC / Salary Range
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g. ₹4.5 LPA - ₹6.5 LPA"
+                  placeholder="e.g. ₹18–26 LPA"
                   value={newJob.salaryRange}
                   onChange={(e) => setNewJob({ ...newJob, salaryRange: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs text-slate-900 dark:text-slate-100 outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 outline-none font-mono"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setShowPostJobModal(false)}
-                  className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 font-semibold cursor-pointer text-xs"
+                  className="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium cursor-pointer text-xs transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold cursor-pointer shadow-2xs text-xs"
+                  className="px-4 py-2 rounded-lg bg-[#112349] hover:bg-[#1a346b] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold cursor-pointer shadow-2xs text-xs transition-colors"
                 >
                   Publish Requisition
                 </button>

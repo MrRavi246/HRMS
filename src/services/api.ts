@@ -54,6 +54,32 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// In-flight GET deduplication: concurrent identical GETs share one network request
+const inflightGets = new Map<string, { promise: Promise<any>; refCount: number }>();
+
+function buildDedupeKey(config: { method?: string; url?: string; params?: any }): string | null {
+  if (config.method !== 'get') return null;
+  const p = config.params ? JSON.stringify(config.params, Object.keys(config.params).sort()) : '';
+  return `GET:${config.url}${p ? '?' + p : ''}`;
+}
+
+const originalGet = api.get.bind(api);
+api.get = function deduplicatedGet(...args: Parameters<typeof originalGet>) {
+  const [url, config] = args;
+  const key = buildDedupeKey({ method: 'get', url: url as string, params: config?.params });
+  if (!key) return originalGet(...args);
+
+  const entry = inflightGets.get(key);
+  if (entry) {
+    entry.refCount++;
+    return entry.promise;
+  }
+
+  const promise = originalGet(...args).finally(() => { inflightGets.delete(key); });
+  inflightGets.set(key, { promise, refCount: 1 });
+  return promise;
+} as typeof api.get;
+
 // Response interceptor to handle common errors and token invalidation
 api.interceptors.response.use(
   (response) => response,
@@ -554,16 +580,16 @@ export const leaveService = {
     return response.data;
   },
 
-  async apply(payload: { type: string; startDate: string; endDate: string; days: number; reason: string }): Promise<ApiResponse<any>> {
+  async apply(payload: { type: string; startDate: string; endDate: string; days: number; session?: string; reason: string }): Promise<ApiResponse<any>> {
     const response = await api.post<ApiResponse<any>>('/leaves/apply', payload);
     return response.data;
   },
 
   async updateStatus(
     id: string,
-    status: 'approved' | 'rejected' | 'pending_hr' | 'pending_manager' | 'pending',
+    status: 'approved' | 'rejected' | 'pending_hr' | 'pending_manager' | 'pending' | 'cancelled',
     rejectionReason?: string,
-    action?: 'manager_approve' | 'hr_approve' | 'reject' | 'approved'
+    action?: 'manager_approve' | 'hr_approve' | 'reject' | 'approved' | 'cancel'
   ): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>(`/leaves/requests/${id}/status`, { status, rejectionReason, action });
     return response.data;

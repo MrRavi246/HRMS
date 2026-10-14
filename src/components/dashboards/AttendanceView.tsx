@@ -68,7 +68,9 @@ export const AttendanceView: React.FC = () => {
   const [filterYear, setFilterYear] = useState<number>(new Date().getFullYear());
 
   // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records) vs 'mobile_punches' vs 'biometric_punches'
-  const [viewMode, setViewMode] = useState<'matrix' | 'logs' | 'mobile_punches' | 'biometric_punches'>('matrix');
+  const [viewMode, setViewMode] = useState<'matrix' | 'logs' | 'mobile_punches' | 'biometric_punches'>(
+    isHRorAdmin ? 'matrix' : 'logs'
+  );
 
   // Source Filter: 'all' | 'biometric' | 'mobile' | 'web'
   const [filterSource, setFilterSource] = useState<'all' | 'biometric' | 'mobile' | 'web'>('all');
@@ -493,118 +495,103 @@ export const AttendanceView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
-      {/* 1. Header Command Ribbon & Month-Year Navigator */}
-      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] shrink-0">
-                <Clock className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
-                    {isHRorAdmin ? 'Enterprise Attendance & Leave Register' : 'My Attendance & Leave History'}
-                  </h2>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
-                    Month Audit
+      {/* 1. Top Level Mode Switcher & Actions Bar (Inspired by TasksView) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+          {isHRorAdmin ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setViewMode('matrix')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  viewMode === 'matrix'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <Grid3X3 className="w-3.5 h-3.5" />
+                <span>Muster Roll Grid</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
+                  {filteredEmployeesInMatrix.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setViewMode('logs')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  viewMode === 'logs'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <ListOrdered className="w-3.5 h-3.5" />
+                <span>Detailed Records</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
+                  {filteredLogsList.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setViewMode('biometric_punches')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  viewMode === 'biometric_punches'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>Biometric Machine</span>
+                {punchSourceCounts.biometric > 0 && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold tabular-nums">
+                    {punchSourceCounts.biometric}
                   </span>
-                </div>
-              </div>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setViewMode('mobile_punches')}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                  viewMode === 'mobile_punches'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <span>Mobile GPS</span>
+                {punchSourceCounts.mobile > 0 && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono font-bold tabular-nums">
+                    {punchSourceCounts.mobile}
+                  </span>
+                )}
+              </button>
+            </>
+          ) : (
+            <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <Clock className="w-3.5 h-3.5 text-blue-600" />
+              <span>My Attendance Records ({filteredLogsList.length})</span>
             </div>
-          </div>
+          )}
+        </div>
 
-          {/* Month & Year Selectors & Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Month Dropdown */}
-            <div className="flex items-center bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] rounded-xl p-0.5 shadow-2xs">
-              <select
-                value={filterMonth}
-                onChange={(e) => setFilterMonth(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 px-2.5 py-1.5 outline-none cursor-pointer"
-              >
-                {MONTH_NAMES.map((m) => (
-                  <option key={m} value={m} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">
-                    {m}
-                  </option>
-                ))}
-              </select>
+        {/* Quick Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* 1-Hr Shift Permission Button */}
+          <Button
+            onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
+            variant="outline"
+            size="sm"
+            className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-blue-500/30 bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
+            title="Apply for up to 1 hr early going or late coming permission"
+          >
+            <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 inline-block mr-2" />
+            <span>Apply Permission (1 hr)</span>
+          </Button>
 
-              {/* Year Dropdown */}
-              <select
-                value={filterYear}
-                onChange={(e) => setFilterYear(Number(e.target.value))}
-                className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 px-2 py-1.5 border-l border-slate-200 dark:border-[var(--color-border)] outline-none cursor-pointer"
-              >
-                <option value={2025} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">2025</option>
-                <option value={2026} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">2026</option>
-                <option value={2027} className="bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-slate-100">2027</option>
-              </select>
-            </div>
-
-            {/* Quick "Current Month" Button */}
-            <button
-              onClick={() => {
-                setFilterMonth(currentRealMonth);
-                setFilterYear(2026);
-              }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                filterMonth === currentRealMonth && filterYear === 2026
-                  ? 'bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-xs'
-                  : 'bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              This Month
-            </button>
-
-            {/* Refresh Button */}
-            <button
-              onClick={fetchAttendanceData}
-              disabled={loading}
-              title="Refresh monthly data"
-              className="p-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
-            </button>
-
-            {/* 1-Hr Shift Permission Button */}
-            <Button
-              onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
-              variant="outline"
-              size="sm"
-              className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-blue-500/30 bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
-              title="Apply for up to 1 hr early going or late coming permission (2 Early Going & 3 Late Coming monthly)"
-            >
-              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Apply Permission (1 hr)</span>
-            </Button>
-
-            {/* Export CSV Button */}
-            <Button
-              onClick={handleExportCsv}
-              variant="outline"
-              size="sm"
-              className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export {filterMonth} CSV</span>
-            </Button>
-
-            {/* Face-Kiosk Biometrics Roster Quick Link */}
-            {isHRorAdmin && (
-              <Button
-                onClick={() => setActiveTab('face_auth')}
-                variant="outline"
-                size="sm"
-                className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
-              >
-                <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Face-Kiosk Biometrics</span>
-              </Button>
-            )}
-
-            {/* Direct Attendance Modification for HR & Admin */}
-            {isHRorAdmin && (
+          {isHRorAdmin && (
+            <>
               <Button
                 onClick={() => {
                   setModifyAttendanceRecord(null);
@@ -612,185 +599,168 @@ export const AttendanceView: React.FC = () => {
                 }}
                 variant="outline"
                 size="sm"
-                className="rounded-xl px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100"
+                className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100"
               >
-                <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 inline-block mr-2" />
                 <span>Modify Attendance</span>
               </Button>
-            )}
-          </div>
-        </div>
 
-        {/* Quick Month Navigator Pills */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 pt-1 border-t border-slate-100 dark:border-[var(--color-border)] text-xs scrollbar-none">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-2 shrink-0">Select Month:</span>
-          {MONTH_NAMES.map((m) => {
-            const isSelected = filterMonth === m;
-            return (
-              <button
-                key={m}
-                onClick={() => setFilterMonth(m)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-                  isSelected
-                    ? 'bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] hover:text-slate-900 dark:hover:text-white'
-                }`}
+              <Button
+                onClick={() => setActiveTab('face_auth')}
+                variant="outline"
+                size="sm"
+                className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
               >
-                {m.slice(0, 3)}
-              </button>
-            );
-          })}
+                <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 inline-block mr-2" />
+                <span>Face Kiosk</span>
+              </Button>
+            </>
+          )}
+
+          <Button
+            onClick={handleExportCsv}
+            variant="outline"
+            size="sm"
+            className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]"
+          >
+            <Download className="w-3.5 h-3.5 inline-block mr-2" />
+            <span>Export CSV</span>
+          </Button>
+
+          <button
+            onClick={fetchAttendanceData}
+            disabled={loading}
+            title="Refresh attendance records"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+          </button>
         </div>
       </div>
 
-      {/* 2. Monthly Executive Summary KPI Cards */}
-      {isHRorAdmin && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-          {/* 1. Monitored Workforce */}
-          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
-                <Users className="w-4.5 h-4.5" />
-              </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)]">
-                Workforce
+      {/* 2. Month-Year Timeline Navigator Bar */}
+      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] shrink-0">
+            <Calendar className="w-5 h-5 text-slate-700 dark:text-slate-200" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
+                {isHRorAdmin ? 'Enterprise Attendance & Leave Register' : 'My Attendance & Leave History'}
+              </h2>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
+                {filterMonth} {filterYear}
               </span>
             </div>
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-                Monitored Workforce
-              </p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
-                {monthlyData?.companyMetrics?.totalEmployees ?? employees?.length ?? 110}{' '}
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Staff</span>
-              </h3>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-              <span>{filterMonth} {filterYear}</span>
-              <span className="text-slate-700 dark:text-[var(--color-text-secondary)]">Master Roster</span>
-            </div>
+            <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal">
+              {isHRorAdmin
+                ? 'Real-time swipe synchronization, biometric hardware logs, and leave accounting'
+                : 'Your daily attendance history, swipe logs, and leave status records'}
+            </p>
+          </div>
+        </div>
+
+        {/* Month Selector Pills + Year Dropdown + Shortcut */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] overflow-x-auto max-w-full scrollbar-none">
+            {MONTH_NAMES.map((m) => {
+              const isSelected = filterMonth === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setFilterMonth(m)}
+                  className={`px-2 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {m.slice(0, 3)}
+                </button>
+              );
+            })}
           </div>
 
-          {/* 2. Monthly Attendance Rate */}
-          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
-                <CheckCircle className="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
-                Attendance
-              </span>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-                Monthly Attendance Rate
-              </p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
-                {monthlyData?.companyMetrics?.avgAttendancePercentage ?? 0}%
-              </h3>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-              <span>Duty logged</span>
-              <span className="text-slate-700 dark:text-[var(--color-text-secondary)] tabular-nums">{monthlyData?.companyMetrics?.totalPresentDays ?? 0} Days</span>
-            </div>
-          </div>
-
-          {/* 3. Approved Leave Days */}
-          <div
-            onClick={() => setFilterStatus(filterStatus === 'on_leave' ? 'all' : 'on_leave')}
-            className={`bg-white dark:bg-[var(--surface-1)] rounded-2xl border p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group cursor-pointer ${
-              filterStatus === 'on_leave'
-                ? 'border-blue-400 dark:border-blue-600 ring-2 ring-blue-500/20'
-                : 'border-slate-200/80 dark:border-[var(--color-border)]'
-            }`}
-            title="Click to toggle filter for employees on leave"
+          <select
+            value={filterYear}
+            onChange={(e) => setFilterYear(Number(e.target.value))}
+            className="h-8 px-2.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs font-semibold focus:outline-none cursor-pointer"
           >
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
-                <CalendarDays className="w-4.5 h-4.5 text-blue-600 dark:text-blue-400" />
-              </div>
-              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                filterStatus === 'on_leave'
-                  ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                  : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-[var(--color-border)]'
-              }`}>
-                {filterStatus === 'on_leave' ? 'Filtering' : 'Leaves'}
-              </span>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-                Approved Leave Days
-              </p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
-                {monthlyData?.companyMetrics?.totalLeaveDays ?? 0}{' '}
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Days</span>
-              </h3>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-              <span>{filterStatus === 'on_leave' ? 'Active filter' : 'Click to isolate'}</span>
-              <span className="text-blue-600 dark:text-blue-400 font-semibold">{filterStatus === 'on_leave' ? 'Active' : 'Filter ↗'}</span>
-            </div>
-          </div>
+            <option value={2025}>2025</option>
+            <option value={2026}>2026</option>
+            <option value={2027}>2027</option>
+          </select>
 
-          {/* 4. Late Marks & Half Days */}
-          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
-                <AlertTriangle className="w-4.5 h-4.5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40">
-                Exceptions
-              </span>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-                Late Marks & Half Days
-              </p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
-                {monthlyData?.companyMetrics?.totalLateDays ?? 0} <span className="text-xs font-semibold text-slate-400">L</span> / {monthlyData?.companyMetrics?.totalHalfDays ?? 0} <span className="text-xs font-semibold text-slate-400">HD</span>
-              </h3>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-              <span>Shift policy</span>
-              <span className="text-slate-700 dark:text-[var(--color-text-secondary)]">Exceptions</span>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setFilterMonth(currentRealMonth);
+              setFilterYear(2026);
+            }}
+            className={`h-8 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+              filterMonth === currentRealMonth && filterYear === 2026
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-xs'
+                : 'bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)]'
+            }`}
+          >
+            This Month
+          </button>
+        </div>
+      </div>
 
-          {/* 5. Total Working Hours */}
-          <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-4 shadow-xs hover:border-slate-400/80 dark:hover:border-slate-500 transition-all flex flex-col justify-between group">
-            <div className="flex items-center justify-between mb-2">
-              <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] group-hover:scale-105 transition-transform">
-                <Clock className="w-4.5 h-4.5 text-purple-600 dark:text-purple-400" />
-              </div>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/40">
-                Hours
-              </span>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-                Total Working Hours
-              </p>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight mt-0.5 tabular-nums">
-                {monthlyData?.companyMetrics?.totalWorkingHours ?? '0 hrs'}
-              </h3>
-            </div>
-            <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-[var(--color-text-muted)]">
-              <span>Verified logs</span>
-              <span className="text-slate-700 dark:text-[var(--color-text-secondary)] tabular-nums">{monthlyData?.companyMetrics?.totalBiometricPunches ?? 0} Bio • {monthlyData?.companyMetrics?.totalMobilePunches ?? 0} Mob</span>
-            </div>
-          </div>
+      {/* 3. Monthly Executive Summary KPI Cards (MetricCard components) */}
+      {isHRorAdmin && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <MetricCard
+            title="Monitored Workforce"
+            value={monthlyData?.companyMetrics?.totalEmployees ?? employees?.length ?? 110}
+            subtitle={`${filterMonth} ${filterYear} Master Roster`}
+            icon={Users}
+            accentColor="brand"
+          />
+          <MetricCard
+            title="Attendance Rate"
+            value={`${monthlyData?.companyMetrics?.avgAttendancePercentage ?? 0}%`}
+            subtitle={`${monthlyData?.companyMetrics?.totalPresentDays ?? 0} Duty Days Logged`}
+            icon={CheckCircle}
+            accentColor="emerald"
+          />
+          <MetricCard
+            title="Approved Leave Days"
+            value={monthlyData?.companyMetrics?.totalLeaveDays ?? 0}
+            subtitle={filterStatus === 'on_leave' ? 'Active Filter (Click to Reset)' : 'Click to Isolate On Leave'}
+            icon={CalendarDays}
+            accentColor="blue"
+            onClick={() => setFilterStatus(filterStatus === 'on_leave' ? 'all' : 'on_leave')}
+          />
+          <MetricCard
+            title="Shift Exceptions"
+            value={`${monthlyData?.companyMetrics?.totalLateDays ?? 0} L / ${monthlyData?.companyMetrics?.totalHalfDays ?? 0} HD`}
+            subtitle="Late Arrivals & Half Days"
+            icon={AlertTriangle}
+            accentColor="amber"
+          />
+          <MetricCard
+            title="Total Working Hours"
+            value={monthlyData?.companyMetrics?.totalWorkingHours ?? '0 hrs'}
+            subtitle={`${monthlyData?.companyMetrics?.totalBiometricPunches ?? 0} Bio • ${monthlyData?.companyMetrics?.totalMobilePunches ?? 0} Mob`}
+            icon={Clock}
+            accentColor="purple"
+          />
         </div>
       )}
 
-      {/* 3. Employee Clock In Banner (When in ESS Mode) */}
+      {/* 4. Employee Clock In Banner (When in ESS Mode) */}
       {!isHRorAdmin && (
-        <div className="p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col md:flex-row items-center justify-between gap-5">
+        <div className="p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-glass-card flex flex-col md:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-3.5">
             <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center font-semibold ${
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center font-semibold border ${
                 isCheckedIn
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40'
-                  : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 border border-slate-200/60 dark:border-[var(--color-border)]'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/40'
+                  : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 border-slate-200/60 dark:border-[var(--color-border)]'
               }`}
             >
               <Clock className="w-5 h-5 stroke-[2]" />
@@ -835,72 +805,45 @@ export const AttendanceView: React.FC = () => {
         </div>
       )}
 
-      {/* 4. Controls Ribbon (View Mode Toggle, Search, Department, Status) */}
-      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* View Mode Toggle */}
-        {isHRorAdmin && (
-          <div className="flex flex-wrap items-center bg-slate-100 dark:bg-[var(--surface-2)] p-1 rounded-xl gap-1">
-            <button
-              onClick={() => setViewMode('matrix')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'matrix'
-                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Grid3X3 className="w-3.5 h-3.5" />
-              <span>Muster Roll Grid</span>
-            </button>
-            <button
-              onClick={() => setViewMode('logs')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'logs'
-                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <ListOrdered className="w-3.5 h-3.5" />
-              <span>Detailed Records ({filteredLogsList.length})</span>
-            </button>
-            <button
-              onClick={() => setViewMode('biometric_punches')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'biometric_punches'
-                  ? 'bg-white dark:bg-[var(--surface-1)] text-emerald-700 dark:text-emerald-300 shadow-xs border border-emerald-200/60 dark:border-emerald-800/60'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300'
-              }`}
-            >
-              <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Biometric Machine ({punchSourceCounts.biometric})</span>
-            </button>
-            <button
-              onClick={() => setViewMode('mobile_punches')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'mobile_punches'
-                  ? 'bg-white dark:bg-[var(--surface-1)] text-blue-700 dark:text-blue-300 shadow-xs border border-blue-200/60 dark:border-blue-800/60'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300'
-              }`}
-            >
-              <Smartphone className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Mobile GPS ({punchSourceCounts.mobile})</span>
-            </button>
+      {/* 5. Directory Search & Filter Center */}
+      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+            <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+              Filter & Search Attendance Directory
+            </h4>
           </div>
-        )}
+          {(searchTerm || filterStatus !== 'all' || filterSource !== 'all' || (isHRorAdmin && filterDept !== 'all')) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setFilterStatus('all');
+                setFilterSource('all');
+                setFilterDept('all');
+              }}
+              className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer"
+            >
+              Reset all filters
+            </button>
+          )}
+        </div>
 
-        {/* Search & Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 text-xs">
           {/* Search Box */}
-          <div className="relative w-52">
+          <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search name, code..."
+              placeholder="Search name, employee code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-9 bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-900 dark:text-slate-100 pl-8 pr-7 rounded-xl border border-slate-200 dark:border-[var(--color-border)] focus:bg-white dark:focus:bg-[var(--surface-1)] focus:border-slate-400 outline-none font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors"
+              className="w-full pl-9 pr-7 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 text-xs transition-colors"
             />
             {searchTerm && (
               <button
+                type="button"
                 onClick={() => setSearchTerm('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
               >
@@ -909,65 +852,56 @@ export const AttendanceView: React.FC = () => {
             )}
           </div>
 
-          {/* Source Filter (Biometric vs Mobile vs Web) */}
-          <select
-            value={filterSource}
-            onChange={(e) => setFilterSource(e.target.value as any)}
-            className="h-9 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
-          >
-            <option value="all" className="bg-white dark:bg-[var(--surface-1)]">All Sources ({punchSourceCounts.all})</option>
-            <option value="biometric" className="bg-white dark:bg-[var(--surface-1)]">Biometric Machine ({punchSourceCounts.biometric})</option>
-            <option value="mobile" className="bg-white dark:bg-[var(--surface-1)]">Mobile Punch ({punchSourceCounts.mobile})</option>
-            <option value="web" className="bg-white dark:bg-[var(--surface-1)]">Web Portal ({punchSourceCounts.web})</option>
-          </select>
+          {/* Source Filter */}
+          <div>
+            <select
+              value={filterSource}
+              onChange={(e) => setFilterSource(e.target.value as any)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Sources ({punchSourceCounts.all})</option>
+              <option value="biometric">Biometric Machine ({punchSourceCounts.biometric})</option>
+              <option value="mobile">Mobile Punch ({punchSourceCounts.mobile})</option>
+              <option value="web">Web Portal ({punchSourceCounts.web})</option>
+            </select>
+          </div>
 
           {/* Department Filter */}
           {isHRorAdmin && (
-            <select
-              value={filterDept}
-              onChange={(e) => setFilterDept(e.target.value)}
-              className="h-9 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
-            >
-              <option value="all" className="bg-white dark:bg-[var(--surface-1)]">All Depts ({uniqueDepartments.length - 1})</option>
-              {uniqueDepartments
-                .filter((d) => d !== 'all')
-                .map((dept) => (
-                  <option key={dept} value={dept} className="bg-white dark:bg-[var(--surface-1)]">
-                    {dept}
-                  </option>
-                ))}
-            </select>
+            <div>
+              <select
+                value={filterDept}
+                onChange={(e) => setFilterDept(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+              >
+                <option value="all">All Departments ({uniqueDepartments.length - 1})</option>
+                {uniqueDepartments
+                  .filter((d) => d !== 'all')
+                  .map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+              </select>
+            </div>
           )}
 
           {/* Status Filter */}
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="h-9 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
-          >
-            <option value="all" className="bg-white dark:bg-[var(--surface-1)]">All Statuses</option>
-            <option value="present" className="bg-white dark:bg-[var(--surface-1)]">Present (On Time)</option>
-            <option value="late" className="bg-white dark:bg-[var(--surface-1)]">Late Arrival</option>
-            <option value="on_leave" className="bg-white dark:bg-[var(--surface-1)]">On Leave</option>
-            <option value="half_day" className="bg-white dark:bg-[var(--surface-1)]">Half Day</option>
-            <option value="absent" className="bg-white dark:bg-[var(--surface-1)]">Absent</option>
-            <option value="weekly_off" className="bg-white dark:bg-[var(--surface-1)]">Weekly Off</option>
-          </select>
-
-          {/* Reset Filters */}
-          {(searchTerm || filterStatus !== 'all' || filterSource !== 'all' || (isHRorAdmin && filterDept !== 'all')) && (
-            <button
-              onClick={() => {
-                setSearchTerm('');
-                setFilterStatus('all');
-                setFilterSource('all');
-                setFilterDept('all');
-              }}
-              className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer ml-1"
+          <div>
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
             >
-              Reset Filters
-            </button>
-          )}
+              <option value="all">All Statuses</option>
+              <option value="present">Present (On Time)</option>
+              <option value="late">Late Arrival</option>
+              <option value="on_leave">On Leave</option>
+              <option value="half_day">Half Day</option>
+              <option value="absent">Absent</option>
+              <option value="weekly_off">Weekly Off</option>
+            </select>
+          </div>
         </div>
       </div>
 

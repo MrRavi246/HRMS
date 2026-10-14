@@ -15530,6 +15530,7 @@ export namespace Prisma {
     startDate: Date | null
     endDate: Date | null
     days: number | null
+    session: string | null
     reason: string | null
     status: string | null
     appliedOn: Date | null
@@ -15553,6 +15554,7 @@ export namespace Prisma {
     startDate: Date | null
     endDate: Date | null
     days: number | null
+    session: string | null
     reason: string | null
     status: string | null
     appliedOn: Date | null
@@ -15576,6 +15578,7 @@ export namespace Prisma {
     startDate: number
     endDate: number
     days: number
+    session: number
     reason: number
     status: number
     appliedOn: number
@@ -15609,6 +15612,7 @@ export namespace Prisma {
     startDate?: true
     endDate?: true
     days?: true
+    session?: true
     reason?: true
     status?: true
     appliedOn?: true
@@ -15632,6 +15636,7 @@ export namespace Prisma {
     startDate?: true
     endDate?: true
     days?: true
+    session?: true
     reason?: true
     status?: true
     appliedOn?: true
@@ -15655,6 +15660,7 @@ export namespace Prisma {
     startDate?: true
     endDate?: true
     days?: true
+    session?: true
     reason?: true
     status?: true
     appliedOn?: true
@@ -15765,6 +15771,7 @@ export namespace Prisma {
     startDate: Date
     endDate: Date
     days: number
+    session: string | null
     reason: string
     status: string
     appliedOn: Date
@@ -15807,6 +15814,7 @@ export namespace Prisma {
     startDate?: boolean
     endDate?: boolean
     days?: boolean
+    session?: boolean
     reason?: boolean
     status?: boolean
     appliedOn?: boolean
@@ -15833,6 +15841,7 @@ export namespace Prisma {
     startDate?: boolean
     endDate?: boolean
     days?: boolean
+    session?: boolean
     reason?: boolean
     status?: boolean
     appliedOn?: boolean
@@ -15867,6 +15876,7 @@ export namespace Prisma {
       startDate: Date
       endDate: Date
       days: number
+      session: string | null
       reason: string
       status: string
       appliedOn: Date
@@ -16258,6 +16268,7 @@ export namespace Prisma {
     readonly startDate: FieldRef<"LeaveRequest", 'DateTime'>
     readonly endDate: FieldRef<"LeaveRequest", 'DateTime'>
     readonly days: FieldRef<"LeaveRequest", 'Float'>
+    readonly session: FieldRef<"LeaveRequest", 'String'>
     readonly reason: FieldRef<"LeaveRequest", 'String'>
     readonly status: FieldRef<"LeaveRequest", 'String'>
     readonly appliedOn: FieldRef<"LeaveRequest", 'DateTime'>
@@ -56670,6 +56681,7 @@ export namespace Prisma {
     startDate: 'startDate',
     endDate: 'endDate',
     days: 'days',
+    session: 'session',
     reason: 'reason',
     status: 'status',
     appliedOn: 'appliedOn',
@@ -58695,6 +58707,7 @@ export namespace Prisma {
     startDate?: DateTimeFilter<"LeaveRequest"> | Date | string
     endDate?: DateTimeFilter<"LeaveRequest"> | Date | string
     days?: FloatFilter<"LeaveRequest"> | number
+    session?: StringNullableFilter<"LeaveRequest"> | string | null
     reason?: StringFilter<"LeaveRequest"> | string
     status?: StringFilter<"LeaveRequest"> | string
     appliedOn?: DateTimeFilter<"LeaveRequest"> | Date | string
@@ -58720,6 +58733,7 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     days?: SortOrder
+    session?: SortOrderInput | SortOrder
     reason?: SortOrder
     status?: SortOrder
     appliedOn?: SortOrder
@@ -58748,6 +58762,7 @@ export namespace Prisma {
     startDate?: DateTimeFilter<"LeaveRequest"> | Date | string
     endDate?: DateTimeFilter<"LeaveRequest"> | Date | string
     days?: FloatFilter<"LeaveRequest"> | number
+    session?: StringNullableFilter<"LeaveRequest"> | string | null
     reason?: StringFilter<"LeaveRequest"> | string
     status?: StringFilter<"LeaveRequest"> | string
     appliedOn?: DateTimeFilter<"LeaveRequest"> | Date | string
@@ -58773,6 +58788,7 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     days?: SortOrder
+    session?: SortOrderInput | SortOrder
     reason?: SortOrder
     status?: SortOrder
     appliedOn?: SortOrder
@@ -58804,6 +58820,7 @@ export namespace Prisma {
     startDate?: DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
     endDate?: DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
     days?: FloatWithAggregatesFilter<"LeaveRequest"> | number
+    session?: StringNullableWithAggregatesFilter<"LeaveRequest"> | string | null
     reason?: StringWithAggregatesFilter<"LeaveRequest"> | string
     status?: StringWithAggregatesFilter<"LeaveRequest"> | string
     appliedOn?: DateTimeWithAggregatesFilter<"LeaveRequest"> | Date | string
@@ -64492,6 +64509,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -64517,6 +64535,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -64538,6 +64557,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -64563,6 +64583,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -64586,6 +64607,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -64607,6 +64629,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -64630,6 +64653,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -71009,6 +71033,7 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     days?: SortOrder
+    session?: SortOrder
     reason?: SortOrder
     status?: SortOrder
     appliedOn?: SortOrder
@@ -71036,6 +71061,7 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     days?: SortOrder
+    session?: SortOrder
     reason?: SortOrder
     status?: SortOrder
     appliedOn?: SortOrder
@@ -71059,6 +71085,7 @@ export namespace Prisma {
     startDate?: SortOrder
     endDate?: SortOrder
     days?: SortOrder
+    session?: SortOrder
     reason?: SortOrder
     status?: SortOrder
     appliedOn?: SortOrder
@@ -79121,6 +79148,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -79144,6 +79172,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -80875,6 +80904,7 @@ export namespace Prisma {
     startDate?: DateTimeFilter<"LeaveRequest"> | Date | string
     endDate?: DateTimeFilter<"LeaveRequest"> | Date | string
     days?: FloatFilter<"LeaveRequest"> | number
+    session?: StringNullableFilter<"LeaveRequest"> | string | null
     reason?: StringFilter<"LeaveRequest"> | string
     status?: StringFilter<"LeaveRequest"> | string
     appliedOn?: DateTimeFilter<"LeaveRequest"> | Date | string
@@ -83608,6 +83638,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -83631,6 +83662,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -101641,6 +101673,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -102540,6 +102573,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102563,6 +102597,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102585,6 +102620,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -104795,6 +104831,7 @@ export namespace Prisma {
     startDate: Date | string
     endDate: Date | string
     days?: number
+    session?: string | null
     reason: string
     status?: string
     appliedOn?: Date | string
@@ -105173,6 +105210,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105196,6 +105234,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105218,6 +105257,7 @@ export namespace Prisma {
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     endDate?: DateTimeFieldUpdateOperationsInput | Date | string
     days?: FloatFieldUpdateOperationsInput | number
+    session?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     appliedOn?: DateTimeFieldUpdateOperationsInput | Date | string

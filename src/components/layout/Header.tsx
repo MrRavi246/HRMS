@@ -87,10 +87,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       setUnreadCount((c) => c + 1);
     };
     socket?.on('notification:new', onNew);
-    const poll = setInterval(loadNotifications, 45000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') loadNotifications();
+    };
+    window.addEventListener('focus', loadNotifications);
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       socket?.off('notification:new', onNew);
-      clearInterval(poll);
+      window.removeEventListener('focus', loadNotifications);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [loadNotifications]);
 
@@ -623,11 +628,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               className="relative rounded-full focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer group/avatar shrink-0 tap-spring"
               title="Click profile picture to view profile & edit basic info"
             >
-              <div className="w-7 h-7 rounded-full overflow-hidden ring-2 ring-slate-200 dark:ring-[var(--surface-4)] bg-slate-100 dark:bg-zinc-800 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-full overflow-hidden ring-2 ring-slate-200 dark:ring-[var(--surface-4)] bg-slate-100 dark:bg-zinc-800 relative">
                 <img
                   src={currentUser.avatar}
                   alt={currentUser.name}
-                  className="w-full h-full object-cover group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
+                  className="block w-full h-full object-cover object-center group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
                   onError={(e) => {
                     (e.currentTarget as HTMLElement).style.display = 'none';
                     const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
@@ -681,11 +686,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors mb-3 cursor-pointer group"
                 title="Click to view & edit profile"
               >
-                <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform bg-slate-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform bg-slate-100 dark:bg-zinc-800 relative shrink-0">
                   <img
                     src={currentUser.avatar}
                     alt={currentUser.name}
-                    className="w-full h-full object-cover"
+                    className="block w-full h-full object-cover object-center"
                     onError={(e) => {
                       (e.currentTarget as HTMLElement).style.display = 'none';
                       const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;

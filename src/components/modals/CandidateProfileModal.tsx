@@ -4,7 +4,7 @@ import { MasterModal } from '../common/MasterModal';
 import { Sparkles, Phone, Mail, Check } from 'lucide-react';
 
 export const CandidateProfileModal: React.FC = () => {
-  const { modalState, setModalState, showToast } = useHRMS();
+  const { modalState, setModalState, showToast, updateCandidateStatus } = useHRMS();
   const candidate = modalState.candidateProfile;
 
   if (!candidate) return null;
@@ -55,6 +55,7 @@ export const CandidateProfileModal: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              updateCandidateStatus(candidate.id, 'in_interview');
               showToast(`Interview invite scheduled and calendar invite sent to ${candidate.email}!`);
               handleClose();
             }}
@@ -65,6 +66,7 @@ export const CandidateProfileModal: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              updateCandidateStatus(candidate.id, 'offered');
               showToast(`Candidate ${candidate.name} moved to Offer Extended stage!`);
               handleClose();
             }}

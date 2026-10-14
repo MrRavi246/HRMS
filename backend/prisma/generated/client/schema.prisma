@@ -282,8 +282,9 @@ model LeaveRequest {
   startDate             DateTime  @db.Date
   endDate               DateTime  @db.Date
   days                  Float     @default(1.0)
+  session               String?   @db.VarChar(20) // full, first_half, second_half
   reason                String    @db.Text
-  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected
+  status                String    @default("pending_manager") @db.VarChar(50) // pending_manager, pending_hr, approved, rejected, cancelled
   appliedOn             DateTime  @default(now())
   managerApprovalStatus String?   @default("pending") @db.VarChar(30) // pending, approved, rejected
   managerApprovedAt     DateTime?
