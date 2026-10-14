@@ -18,42 +18,44 @@ model Company {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users                 User[]
-  employees             Employee[]
-  departments           Department[]
-  attendances           Attendance[]
-  leaves                LeaveRequest[]
-  leaveBalances         LeaveBalance[]
-  payslips              Payslip[]
-  jobs                  JobOpening[]
-  candidates            Candidate[]
-  expenses              ExpenseClaim[]
-  assets                Asset[]
-  tasks                 Task[]
-  auditLogs             AuditLog[]
-  loans                 Loan[]
-  projects              Project[]
-  salaryStructures      SalaryStructure[]
-  salaryRevisions       SalaryRevision[]
-  bulkCtcUploads        BulkCtcUpload[]
-  ctcChangeHistory      CtcChangeHistory[]
-  branches              Branch[]
-  workingSites          WorkingSite[]
-  designations          Designation[]
-  documents             Document[]
-  lifecycleEvents       EmployeeLifecycleEvent[]
-  shifts                Shift[]
-  holidays              Holiday[]
-  dailyActivityReports  DailyActivityReport[]
-  companyEvents         CompanyEvent[]
-  employeeAchievements  EmployeeAchievement[]
-  personalTodos         PersonalTodo[]
-  integrationDevices    AttendanceIntegrationDevice[]
-  syncLogs              AttendanceSyncLog[]
-  syncErrors            AttendanceSyncError[]
-  punchLogs             AttendancePunchLog[]
-  faceEnrollments       FaceEnrollment[]
-  attendancePermissions AttendancePermission[]
+  users                  User[]
+  employees              Employee[]
+  departments            Department[]
+  attendances            Attendance[]
+  leaves                 LeaveRequest[]
+  leaveBalances          LeaveBalance[]
+  payslips               Payslip[]
+  jobs                   JobOpening[]
+  candidates             Candidate[]
+  expenses               ExpenseClaim[]
+  assets                 Asset[]
+  tasks                  Task[]
+  auditLogs              AuditLog[]
+  loans                  Loan[]
+  projects               Project[]
+  salaryStructures       SalaryStructure[]
+  salaryRevisions        SalaryRevision[]
+  bulkCtcUploads         BulkCtcUpload[]
+  ctcChangeHistory       CtcChangeHistory[]
+  branches               Branch[]
+  workingSites           WorkingSite[]
+  designations           Designation[]
+  documents              Document[]
+  lifecycleEvents        EmployeeLifecycleEvent[]
+  shifts                 Shift[]
+  holidays               Holiday[]
+  dailyActivityReports   DailyActivityReport[]
+  companyEvents          CompanyEvent[]
+  employeeAchievements   EmployeeAchievement[]
+  personalTodos          PersonalTodo[]
+  integrationDevices     AttendanceIntegrationDevice[]
+  syncLogs               AttendanceSyncLog[]
+  syncErrors             AttendanceSyncError[]
+  punchLogs              AttendancePunchLog[]
+  faceEnrollments        FaceEnrollment[]
+  fingerprintEnrollments FingerprintEnrollment[]
+  biometricAuditLogs     BiometricAuditLog[]
+  attendancePermissions  AttendancePermission[]
 
   @@map("companies")
 }
@@ -155,34 +157,36 @@ model Employee {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
-  company               Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  user                  User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  departmentRel         Department?              @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  branchRel             Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  workingSiteRel        WorkingSite?             @relation(fields: [workingSiteId], references: [id], onDelete: SetNull)
-  designationRel        Designation?             @relation(fields: [designationId], references: [id], onDelete: SetNull)
-  shiftRel              Shift?                   @relation(fields: [shiftId], references: [id], onDelete: SetNull)
-  attendances           Attendance[]
-  leaveRequests         LeaveRequest[]
-  leaveBalances         LeaveBalance[]
-  payslips              Payslip[]
-  expenses              ExpenseClaim[]
-  assets                Asset[]
-  assignedTasks         Task[]                   @relation("AssignedTasks")
-  loans                 Loan[]
-  salaryStructure       SalaryStructure?
-  salaryRevisions       SalaryRevision[]
-  ctcChangeHistory      CtcChangeHistory[]
-  documents             Document[]
-  lifecycleEvents       EmployeeLifecycleEvent[]
-  master                EmployeeMaster?
-  dailyActivityReports  DailyActivityReport[]
-  achievements          EmployeeAchievement[]
-  punchLogs             AttendancePunchLog[]
-  faceEnrollment        FaceEnrollment?
-  taskAssignments       TaskAssignee[]           @relation("TaskAssignees")
-  projectMemberships    ProjectMember[]          @relation("ProjectMemberships")
-  attendancePermissions AttendancePermission[]
+  company                Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user                   User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  departmentRel          Department?              @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  branchRel              Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  workingSiteRel         WorkingSite?             @relation(fields: [workingSiteId], references: [id], onDelete: SetNull)
+  designationRel         Designation?             @relation(fields: [designationId], references: [id], onDelete: SetNull)
+  shiftRel               Shift?                   @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  attendances            Attendance[]
+  leaveRequests          LeaveRequest[]
+  leaveBalances          LeaveBalance[]
+  payslips               Payslip[]
+  expenses               ExpenseClaim[]
+  assets                 Asset[]
+  assignedTasks          Task[]                   @relation("AssignedTasks")
+  loans                  Loan[]
+  salaryStructure        SalaryStructure?
+  salaryRevisions        SalaryRevision[]
+  ctcChangeHistory       CtcChangeHistory[]
+  documents              Document[]
+  lifecycleEvents        EmployeeLifecycleEvent[]
+  master                 EmployeeMaster?
+  dailyActivityReports   DailyActivityReport[]
+  achievements           EmployeeAchievement[]
+  punchLogs              AttendancePunchLog[]
+  faceEnrollment         FaceEnrollment?
+  fingerprintEnrollments FingerprintEnrollment[]
+  biometricAuditLogs     BiometricAuditLog[]
+  taskAssignments        TaskAssignee[]           @relation("TaskAssignees")
+  projectMemberships     ProjectMember[]          @relation("ProjectMemberships")
+  attendancePermissions  AttendancePermission[]
 
   @@index([companyId])
   @@index([department])
@@ -1310,4 +1314,47 @@ model FaceEnrollment {
 
   @@index([companyId])
   @@map("face_enrollments")
+}
+
+model FingerprintEnrollment {
+  id                String    @id @default(uuid())
+  companyId         String
+  employeeId        String
+  fingerIndex       Int // 1 = Right Thumb, 2 = Right Index, 3 = Right Middle, 4 = Right Ring, 5 = Right Little, 6 = Left Thumb, etc.
+  fingerName        String    @db.VarChar(50) // 'RIGHT_THUMB', 'RIGHT_INDEX', etc.
+  encryptedTemplate String    @db.LongText // AES-256-GCM encrypted ISO-19794-2 minutiae
+  templateFormat    String    @default("ISO_19794_2") @db.VarChar(30)
+  qualityScore      Float     @default(0.75)
+  totalPunches      Int       @default(0)
+  lastPunchAt       DateTime?
+  enrolledAt        DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  enrolledBy        String?   @db.VarChar(100)
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, fingerIndex])
+  @@index([companyId, employeeId])
+  @@map("fingerprint_enrollments")
+}
+
+model BiometricAuditLog {
+  id          String   @id @default(uuid())
+  companyId   String
+  employeeId  String?
+  action      String   @db.VarChar(50) // ENROLL, MATCH_SUCCESS, MATCH_FAIL, DELETE, CONSENT_GRANTED
+  modality    String   @db.VarChar(30) // FACE, FINGERPRINT_USB, FINGERPRINT_PHONE
+  deviceId    String?  @db.VarChar(100)
+  performedBy String?  @db.VarChar(100)
+  status      String   @db.VarChar(30) // SUCCESS, FAILED
+  details     String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, employeeId])
+  @@index([createdAt])
+  @@map("biometric_audit_logs")
 }

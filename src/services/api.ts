@@ -1562,6 +1562,50 @@ export const faceService = {
   },
 };
 
+export interface FingerprintEnrolledItem {
+  employeeId: string;
+  employeeCode: string;
+  name: string;
+  email?: string;
+  avatar?: string;
+  department?: string;
+  designation?: string;
+  totalPunches: number;
+  lastPunchAt?: string | null;
+  enrolledFingers: {
+    index: number;
+    name: string;
+    quality: number;
+    enrolledAt: string;
+  }[];
+}
+
+export const fingerprintService = {
+  async getEnrolled(): Promise<ApiResponse<FingerprintEnrolledItem[]>> {
+    const response = await api.get<ApiResponse<FingerprintEnrolledItem[]>>('/fingerprint/enrolled');
+    if (response.data?.data && Array.isArray(response.data.data)) {
+      response.data.data = response.data.data.map((emp) => ({
+        ...emp,
+        avatar: resolveAvatarUrl(emp.avatar),
+      }));
+    }
+    return response.data;
+  },
+
+  async getSummary(): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/fingerprint/summary');
+    return response.data;
+  },
+
+  async unenroll(employeeId: string, fingerIndex?: number): Promise<ApiResponse<any>> {
+    const url = fingerIndex !== undefined
+      ? `/fingerprint/enroll/${employeeId}?fingerIndex=${fingerIndex}`
+      : `/fingerprint/enroll/${employeeId}`;
+    const response = await api.delete<ApiResponse<any>>(url);
+    return response.data;
+  },
+};
+
 // ==================== DASHBOARD AGGREGATION ====================
 export interface AttendanceTrendPoint {
   date: string;

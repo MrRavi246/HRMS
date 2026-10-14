@@ -101,6 +101,7 @@ import reportsRoutes from './reports.routes.js';
 
 import attendancePermissionRoutes from './attendancePermission.routes.js';
 import auditLogRoutes from './auditLog.routes.js';
+import fingerprintRoutes from './fingerprint.routes.js';
 
 router.use('/auth', authRoutes);
 router.use('/employees', employeeRoutes);
@@ -110,6 +111,7 @@ router.use('/audit-logs', auditLogRoutes);
 router.use('/attendance', attendanceRoutes);
 router.use('/attendance-permissions', attendancePermissionRoutes);
 router.use('/face', faceRoutes);
+router.use('/fingerprint', fingerprintRoutes);
 router.use('/integrations', integrationRoutes);
 router.use('/leaves', leaveRoutes);
 router.use('/holidays', holidayRoutes);

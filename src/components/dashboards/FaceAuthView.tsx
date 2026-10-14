@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { useFaceSummaryQuery, useFaceEmployeesQuery } from '../../hooks/useHRMSQueries';
-import { faceService } from '../../services/api';
+import { faceService, fingerprintService, FingerprintEnrolledItem } from '../../services/api';
 import { FaceEmployeeItem } from '../../types/hrms';
 
 export const FaceAuthView: React.FC = () => {
@@ -39,7 +39,9 @@ export const FaceAuthView: React.FC = () => {
   const { data: employees = [], isLoading: isEmployeesLoading, refetch: refetchEmployees } = useFaceEmployeesQuery();
 
   // Filter & Search states
-  const [activeTab, setActiveTab] = useState<'all' | 'enrolled' | 'unenrolled' | 'audit' | 'review'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'enrolled' | 'unenrolled' | 'fingerprints' | 'audit' | 'review'>('all');
+  const [fingerprintList, setFingerprintList] = useState<FingerprintEnrolledItem[]>([]);
+  const [isFingerprintLoading, setIsFingerprintLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedBranch, setSelectedBranch] = useState('all');
@@ -87,11 +89,42 @@ export const FaceAuthView: React.FC = () => {
     }
   };
 
+  // Fingerprint Fetcher
+  const fetchFingerprints = async () => {
+    try {
+      setIsFingerprintLoading(true);
+      const res = await fingerprintService.getEnrolled();
+      setFingerprintList(res.data || []);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to load fingerprint records');
+    } finally {
+      setIsFingerprintLoading(false);
+    }
+  };
+
+  // Delete / Revoke Fingerprint
+  const handleDeleteFingerprint = async (emp: FingerprintEnrolledItem) => {
+    if (!window.confirm(`Revoke all enrolled fingerprints for ${emp.name} (${emp.employeeCode})? This will permanently delete encrypted biometric templates pursuant to the DPDP Act.`)) return;
+    try {
+      await fingerprintService.unenroll(emp.employeeId);
+      showToast(`Biometric fingerprint records revoked for ${emp.name}`);
+      fetchFingerprints();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to revoke fingerprint records');
+    }
+  };
+
   // Fetch when switching tabs
   React.useEffect(() => {
     if (activeTab === 'audit') fetchAudit();
     if (activeTab === 'review') fetchPunchReview();
+    if (activeTab === 'fingerprints') fetchFingerprints();
   }, [activeTab]);
+
+  // Initial load of fingerprint records count
+  React.useEffect(() => {
+    fetchFingerprints();
+  }, []);
 
   // Safe Cleanup Duplicates Action
   const handleCleanupDuplicates = async () => {
@@ -405,6 +438,23 @@ export const FaceAuthView: React.FC = () => {
                 activeTab === 'unenrolled' ? 'bg-amber-600 text-white' : 'bg-amber-500/10 text-amber-600'
               }`}>
                 {unenrolledCount}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('fingerprints')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                activeTab === 'fingerprints'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Fingerprint className="w-3.5 h-3.5" />
+              Fingerprints Enrolled
+              <span className={`px-1.5 py-0.2 rounded-md text-[10px] font-semibold ${
+                activeTab === 'fingerprints' ? 'bg-blue-700 text-white' : 'bg-blue-500/10 text-blue-600'
+              }`}>
+                {fingerprintList.length}
               </span>
             </button>
 
@@ -774,6 +824,123 @@ export const FaceAuthView: React.FC = () => {
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ==================== FINGERPRINT ROSTER PANEL ==================== */}
+      {activeTab === 'fingerprints' && (
+        <div className="p-6 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Fingerprint className="w-5 h-5 text-emerald-600" />
+                Enrolled Fingerprint Biometrics
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                ISO/IEC 19794-2 minutiae templates stored with AES-256-GCM hardware encryption under DPDP Act compliance.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                {fingerprintList.length} {fingerprintList.length === 1 ? 'Employee' : 'Employees'} Enrolled
+              </span>
+              <button
+                onClick={fetchFingerprints}
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[var(--color-border)] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center gap-2"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isFingerprintLoading ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          {isFingerprintLoading ? (
+            <div className="p-12 text-center">
+              <RefreshCw className="w-8 h-8 animate-spin text-emerald-600 mx-auto" />
+              <p className="mt-3 text-xs text-slate-500">Loading enrolled fingerprint biometrics...</p>
+            </div>
+          ) : fingerprintList.length === 0 ? (
+            <div className="p-12 text-center text-slate-400 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-dashed border-slate-200 dark:border-[var(--color-border)]">
+              <Fingerprint className="w-10 h-10 mx-auto mb-3 opacity-40 text-emerald-600" />
+              <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">No Fingerprint Biometrics Enrolled Yet</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1">
+                Employees can be enrolled using the Startek FM220U USB optical sensor on any registered Face Kiosk tablet in Admin Mode.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[var(--color-border)]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-[var(--color-border)]">
+                  <tr>
+                    <th className="py-3 px-4 font-semibold">Employee</th>
+                    <th className="py-3 px-4 font-semibold">Department</th>
+                    <th className="py-3 px-4 font-semibold">Registered Fingers</th>
+                    <th className="py-3 px-4 font-semibold">Biometric Usage</th>
+                    <th className="py-3 px-4 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
+                  {fingerprintList.map((emp) => (
+                    <tr key={emp.employeeId} className="hover:bg-slate-50/50 dark:hover:bg-[var(--surface-2)]/50 transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3">
+                          {emp.avatar ? (
+                            <img src={emp.avatar} alt={emp.name} className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700" />
+                          ) : (
+                            <div className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center text-xs">
+                              {emp.name.slice(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                          <div>
+                            <div className="font-semibold text-slate-900 dark:text-white">{emp.name}</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{emp.employeeCode}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                        <div>{emp.department || '—'}</div>
+                        <div className="text-[10px] text-slate-400">{emp.designation || ''}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          {emp.enrolledFingers.map((f) => (
+                            <span
+                              key={f.index}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40"
+                              title={`Quality: ${f.quality}% · Enrolled: ${new Date(f.enrolledAt).toLocaleDateString()}`}
+                            >
+                              <Fingerprint className="w-3 h-3 text-emerald-600" />
+                              {f.name}
+                              <span className="text-[10px] opacity-75 font-mono">{f.quality}%</span>
+                            </span>
+                          ))}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                        <div className="font-medium text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />
+                          {emp.totalPunches} punches
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {emp.lastPunchAt ? `Last: ${new Date(emp.lastPunchAt).toLocaleString()}` : 'Never used yet'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          onClick={() => handleDeleteFingerprint(emp)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors inline-flex items-center gap-1.5 border border-transparent hover:border-rose-200"
+                          title="Revoke and wipe fingerprint templates (DPDP compliance)"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Revoke
+                        </button>
                       </td>
                     </tr>
                   ))}

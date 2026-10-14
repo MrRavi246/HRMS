@@ -990,6 +990,35 @@ exports.Prisma.FaceEnrollmentScalarFieldEnum = {
   enrolledBy: 'enrolledBy'
 };
 
+exports.Prisma.FingerprintEnrollmentScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  fingerIndex: 'fingerIndex',
+  fingerName: 'fingerName',
+  encryptedTemplate: 'encryptedTemplate',
+  templateFormat: 'templateFormat',
+  qualityScore: 'qualityScore',
+  totalPunches: 'totalPunches',
+  lastPunchAt: 'lastPunchAt',
+  enrolledAt: 'enrolledAt',
+  updatedAt: 'updatedAt',
+  enrolledBy: 'enrolledBy'
+};
+
+exports.Prisma.BiometricAuditLogScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  action: 'action',
+  modality: 'modality',
+  deviceId: 'deviceId',
+  performedBy: 'performedBy',
+  status: 'status',
+  details: 'details',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1061,7 +1090,9 @@ exports.Prisma.ModelName = {
   AttendanceSyncLog: 'AttendanceSyncLog',
   AttendanceSyncError: 'AttendanceSyncError',
   AttendancePunchLog: 'AttendancePunchLog',
-  FaceEnrollment: 'FaceEnrollment'
+  FaceEnrollment: 'FaceEnrollment',
+  FingerprintEnrollment: 'FingerprintEnrollment',
+  BiometricAuditLog: 'BiometricAuditLog'
 };
 
 /**
