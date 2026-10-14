@@ -65,18 +65,50 @@ export class FingerprintRecognitionService {
    * Parse an ISO/IEC 19794-2 or ANSI-378 binary/base64 minutiae template into structured points.
    */
   public static parseTemplate(rawTemplate: string | Buffer): DecodedTemplate {
-    const buffer = Buffer.isBuffer(rawTemplate)
-      ? rawTemplate
-      : Buffer.from(rawTemplate, rawTemplate.includes('+') || rawTemplate.includes('/') ? 'base64' : 'hex');
+    // 1. Direct JSON string check if string input starts with '{'
+    if (typeof rawTemplate === 'string') {
+      const trimmed = rawTemplate.trim();
+      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed.minutiae)) {
+            return {
+              width: parsed.width || 300,
+              height: parsed.height || 400,
+              minutiae: parsed.minutiae,
+            };
+          }
+        } catch (_) {}
+      }
+    }
 
-    if (buffer.length < 24) {
-      try {
-        const text = buffer.toString('utf8');
-        if (text.startsWith('{') && text.endsWith('}')) {
-          const parsed = JSON.parse(text);
-          if (Array.isArray(parsed.minutiae)) return parsed;
+    // 2. Decode string to Buffer (prefer base64; only use hex if strictly valid hex)
+    let buffer: Buffer;
+    if (Buffer.isBuffer(rawTemplate)) {
+      buffer = rawTemplate;
+    } else {
+      const trimmed = rawTemplate.trim();
+      const isStrictHex = /^[0-9a-fA-F]+$/.test(trimmed) && trimmed.length % 2 === 0 && trimmed.length >= 48;
+      buffer = Buffer.from(trimmed, isStrictHex ? 'hex' : 'base64');
+    }
+
+    // 3. Check if decoded buffer contains UTF-8 JSON text (e.g. base64-encoded JSON)
+    try {
+      const text = buffer.toString('utf8').trim();
+      if (text.startsWith('{') && text.endsWith('}')) {
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed.minutiae)) {
+          return {
+            width: parsed.width || 300,
+            height: parsed.height || 400,
+            minutiae: parsed.minutiae,
+          };
         }
-      } catch (_) {}
+      }
+    } catch (_) {}
+
+    // 4. Binary template parsing (ISO/IEC 19794-2 or ANSI-378)
+    if (buffer.length < 24) {
       return { width: 300, height: 400, minutiae: [] };
     }
 

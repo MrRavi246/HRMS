@@ -7,7 +7,13 @@ const AUTH_TAG_LENGTH = 16;
  * Derive a consistent 256-bit key from environment secret
  */
 function getDerivedKey() {
-    const secret = process.env.BIOMETRIC_ENCRYPTION_KEY || env.JWT_SECRET || 'cmk-hrms-biometric-secure-key-2026';
+    const secret = process.env.BIOMETRIC_ENCRYPTION_KEY || env.JWT_SECRET;
+    if (!secret) {
+        if (process.env.NODE_ENV === 'production') {
+            throw new Error('[Security Error] BIOMETRIC_ENCRYPTION_KEY or JWT_SECRET must be configured in environment in production.');
+        }
+        return crypto.createHash('sha256').update('cmk-hrms-biometric-secure-key-2026').digest();
+    }
     return crypto.createHash('sha256').update(secret).digest();
 }
 /**
