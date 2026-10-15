@@ -209,9 +209,9 @@ export const ApplyLeaveModal: React.FC = () => {
               <input
                 type="date"
                 {...register('startDate')}
-                className="w-full h-10 px-3 pr-8 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors"
+                className="w-full h-10 px-3 pr-4 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors"
               />
-              <Calendar className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              
             </div>
             {errors.startDate && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.startDate.message}</p>}
           </div>
@@ -225,9 +225,9 @@ export const ApplyLeaveModal: React.FC = () => {
                 type="date"
                 {...register('endDate')}
                 disabled={durationMode !== 'full'}
-                className="w-full h-10 px-3 pr-8 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors disabled:opacity-50"
+                className="w-full h-10 px-3 pr-4 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 dark:focus:border-zinc-400 transition-colors disabled:opacity-50"
               />
-              <Calendar className="w-4 h-4 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              
             </div>
             {errors.endDate && <p className="text-[11px] text-red-600 mt-1 font-medium">{errors.endDate.message}</p>}
           </div>

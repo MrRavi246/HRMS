@@ -81,7 +81,14 @@ export class LeaveController {
             if (!employeeId) {
                 return sendError(res, 'No employee record linked to account', 400);
             }
-            const leave = await LeaveService.applyLeave(companyId, employeeId, req.body);
+            const leave = await LeaveService.applyLeave(companyId, employeeId, {
+                type: req.body.type,
+                startDate: req.body.startDate,
+                endDate: req.body.endDate,
+                days: req.body.days,
+                session: req.body.session,
+                reason: req.body.reason,
+            });
             SocketService.emitLeaveStatusChange(companyId, employeeId, leave);
             return sendSuccess(res, leave, 'Leave application submitted successfully', 201);
         }
@@ -108,6 +115,20 @@ export class LeaveController {
             });
             if (!existing) {
                 return sendError(res, 'Leave request not found', 404);
+            }
+            // Employee self-cancel: only the applicant can cancel their own pending request
+            if (action === 'cancel' || status === 'cancelled') {
+                const callerIsOwner = callerEmpId === existing.employeeId ||
+                    (callerName && existing.employee.user?.name?.toLowerCase().trim() === callerName.toLowerCase().trim());
+                if (!callerIsOwner && approverRole !== 'super_admin') {
+                    return sendForbidden(res, 'Only the applicant or a super admin can cancel a leave request.');
+                }
+                if (existing.status !== 'pending_manager' && existing.status !== 'pending_hr' && existing.status !== 'pending') {
+                    return sendError(res, `Cannot cancel a leave request that is already ${existing.status}.`, 400);
+                }
+                const updated = await LeaveService.updateStatus(companyId, id, 'cancelled', approverId, approverRole, 'Withdrawn by employee');
+                SocketService.emitLeaveStatusChange(companyId, updated.employeeId || '', updated);
+                return sendSuccess(res, updated, 'Leave request cancelled successfully');
             }
             // Check if caller is the employee's assigned reporting manager
             const isDirectReportingManager = Boolean((callerEmpId && existing.employee.reportingManagerId === callerEmpId) ||

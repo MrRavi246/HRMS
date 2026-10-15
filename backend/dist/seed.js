@@ -243,7 +243,96 @@ async function main() {
             },
         });
     }
-    // 9. Audit Log
+    // 9. Recruitment: Job Openings & Candidates (matching reference UI)
+    const job1 = await prisma.jobOpening.create({
+        data: {
+            companyId: company.id,
+            title: 'Senior Full Stack Engineer',
+            department: 'Engineering',
+            location: 'Bangalore, hybrid',
+            experience: '4-7 Years',
+            vacancies: 3,
+            applicantsCount: 48,
+            status: 'active',
+            salaryRange: '₹18–26 LPA',
+        },
+    });
+    const job2 = await prisma.jobOpening.create({
+        data: {
+            companyId: company.id,
+            title: 'Product Design Lead',
+            department: 'Design and UX',
+            location: 'Bangalore, on-site',
+            experience: '5-8 Years',
+            vacancies: 1,
+            applicantsCount: 32,
+            status: 'active',
+            salaryRange: '₹22–30 LPA',
+        },
+    });
+    const job3 = await prisma.jobOpening.create({
+        data: {
+            companyId: company.id,
+            title: 'HR Operations Executive',
+            department: 'People and Culture',
+            location: 'Mumbai, on-site',
+            experience: '2-4 Years',
+            vacancies: 2,
+            applicantsCount: 65,
+            status: 'active',
+            salaryRange: '₹6–9 LPA',
+        },
+    });
+    await prisma.candidate.createMany({
+        data: [
+            {
+                companyId: company.id,
+                jobOpeningId: job1.id,
+                name: 'Vikram Sengupta',
+                role: 'Senior Full Stack Engineer',
+                email: 'vikram.sen@outlook.com',
+                phone: '+91 99887 76655',
+                experience: '5.5 years',
+                source: 'LinkedIn',
+                matchScore: 96,
+                skills: ['React', 'TypeScript', 'Laravel', 'PostgreSQL', 'Tailwind CSS', 'Redis'],
+                status: 'recommended',
+                aiRecommendation: 'Strong in React architecture, Laravel Eloquent and Redis caching. Suggested for the technical round.',
+                avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
+            },
+            {
+                companyId: company.id,
+                jobOpeningId: job2.id,
+                name: 'Ananya Deshmukh',
+                role: 'Product Design Lead',
+                email: 'ananya.deshmukh@designhub.in',
+                phone: '+91 98221 34567',
+                experience: '6 years',
+                source: 'Naukri',
+                matchScore: 92,
+                skills: ['Figma', 'Design systems', 'Fintech UI', 'User research', 'Prototyping'],
+                status: 'shortlisted',
+                aiRecommendation: 'Track record in B2B SaaS and design systems at scale.',
+                avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+            },
+            {
+                companyId: company.id,
+                jobOpeningId: job1.id,
+                name: 'Karthik Raja',
+                role: 'Senior Full Stack Engineer',
+                email: 'karthik.raja@devmail.com',
+                phone: '+91 97110 88223',
+                experience: '4 years',
+                source: 'Career portal',
+                matchScore: 84,
+                skills: ['React', 'Node.js', 'MySQL', 'Docker'],
+                status: 'in_interview',
+                aiRecommendation: 'Solid backend background. Small gap in advanced state management.',
+                avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop&q=80',
+            },
+        ],
+    });
+    // 10. Audit Log
     await prisma.auditLog.create({
         data: {
             companyId: company.id,

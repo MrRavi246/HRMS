@@ -55,7 +55,19 @@ export class RecruitmentService {
             experience: c.experience,
             source: c.source,
             matchScore: c.matchScore,
-            skills: c.skills || ['Core Manufacturing', 'Quality Standards'],
+            skills: Array.isArray(c.skills)
+                ? c.skills
+                : typeof c.skills === 'string'
+                    ? (() => {
+                        try {
+                            const parsed = JSON.parse(c.skills);
+                            return Array.isArray(parsed) ? parsed : [c.skills];
+                        }
+                        catch {
+                            return [c.skills];
+                        }
+                    })()
+                    : ['Core Manufacturing', 'Quality Standards'],
             status: c.status,
             aiRecommendation: c.aiRecommendation,
             avatar: c.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',

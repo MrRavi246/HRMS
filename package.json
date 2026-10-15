@@ -18,7 +18,7 @@
     "db:push": "npm --prefix backend run prisma:db:push",
     "db:seed": "npm --prefix backend run prisma:seed",
     "prisma:generate": "npm --prefix backend run prisma:generate",
-    "postinstall": "npm --prefix backend install --omit=dev --no-audit || true && npx prisma generate --schema=backend/prisma/schema.prisma || prisma generate",
+    "postinstall": "npm --prefix backend install --no-audit || true && npm --prefix backend run prisma:generate",
     "package:hostinger": "node scripts/package-hostinger.js"
   },
   "dependencies": {

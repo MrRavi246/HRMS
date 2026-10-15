@@ -4,15 +4,13 @@ import { useLeaveRequestsQuery } from '../../hooks/useHRMSQueries';
 import {
   Plus,
   Search,
-  Check,
-  X,
   Clock,
-  CheckCircle2,
-  AlertTriangle,
   ChevronDown,
   Calendar,
+  Wallet,
 } from 'lucide-react';
 import { holidayService, adminService } from '../../services/api';
+import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { HolidayItem, BranchItem, LeaveRequest } from '../../types/hrms';
 
 // Curated comprehensive statutory 2026 holidays across all enterprise branches
@@ -107,6 +105,7 @@ export const LeaveView: React.FC = () => {
     managerApproveLeave,
     hrApproveLeave,
     rejectLeaveRequest,
+    cancelLeaveRequest,
     openRejectLeaveModal,
     setModalState,
     activeRole,
@@ -117,6 +116,7 @@ export const LeaveView: React.FC = () => {
 
   // Dynamic live query from backend API
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
+  const { data: dbBalances = [] } = useLeaveBalancesQuery();
   const allLeaveRequests: LeaveRequest[] = useMemo(() => {
     return dbLeaves && dbLeaves.length > 0 ? (dbLeaves as LeaveRequest[]) : contextLeaves;
   }, [dbLeaves, contextLeaves]);
@@ -240,7 +240,7 @@ export const LeaveView: React.FC = () => {
   }, [allLeaveRequests]);
 
   const declinedCount = useMemo(() => {
-    return allLeaveRequests.filter((r) => r.status === 'rejected' || (r.status as string) === 'declined').length;
+    return allLeaveRequests.filter((r) => r.status === 'rejected' || (r.status as string) === 'declined' || r.status === 'cancelled').length;
   }, [allLeaveRequests]);
 
   // Filter requests based on scope tab, search query, and status filter
@@ -258,7 +258,7 @@ export const LeaveView: React.FC = () => {
 
       // Status Filter
       if (statusFilter === 'approved' && req.status !== 'approved') return false;
-      if (statusFilter === 'declined' && req.status !== 'rejected' && (req.status as string) !== 'declined') return false;
+      if (statusFilter === 'declined' && req.status !== 'rejected' && (req.status as string) !== 'declined' && req.status !== 'cancelled') return false;
       if (
         statusFilter === 'pending' &&
         req.status !== 'pending_manager' &&
@@ -500,6 +500,45 @@ export const LeaveView: React.FC = () => {
       </div>
 
       {/* ======================================================== */}
+      {/* 1b. MY LEAVE BALANCE (Employee's own balance portfolio)  */}
+      {/* ======================================================== */}
+      {dbBalances.length > 0 && (
+        <div className="bg-white dark:bg-zinc-900/90 rounded-xl border border-slate-200/90 dark:border-zinc-800 overflow-hidden shadow-2xs">
+          <div className="px-4 py-3 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Wallet className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
+              <h3 className="text-xs font-bold text-slate-900 dark:text-zinc-100">My leave balance</h3>
+            </div>
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+              FY {new Date().getFullYear()}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-zinc-800">
+            {dbBalances.map((bal: any, idx: number) => (
+              <div key={idx} className="p-4 flex flex-col gap-1">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 truncate">
+                  {bal.name || bal.type}
+                </span>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
+                    {bal.remaining ?? bal.accruedYTD ?? 0}
+                  </span>
+                  <span className="text-[11px] text-slate-400 dark:text-zinc-500">remaining</span>
+                </div>
+                <div className="flex items-center gap-2 text-[10px] text-slate-400 dark:text-zinc-500">
+                  <span>Used {bal.used ?? 0}</span>
+                  <span className="w-0.5 h-0.5 rounded-full bg-slate-300 dark:bg-zinc-600" />
+                  <span>Pending {bal.pending ?? 0}</span>
+                  <span className="w-0.5 h-0.5 rounded-full bg-slate-300 dark:bg-zinc-600" />
+                  <span>Accrued {bal.accruedYTD ?? bal.allocated ?? 0}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
       {/* 2. LEAVE REQUESTS SECTION                               */}
       {/* ======================================================== */}
       <div className="space-y-3">
@@ -638,16 +677,27 @@ export const LeaveView: React.FC = () => {
               <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
                 {filteredRequests.map((req) => {
                   const isApproved = req.status === 'approved';
-                  const isDeclined = req.status === 'rejected' || (req.status as string) === 'declined';
+                  const isCancelled = req.status === 'cancelled';
+                  const isDeclined = req.status === 'rejected' || (req.status as string) === 'declined' || isCancelled;
                   const isPending = !isApproved && !isDeclined;
 
                   // Department conflict count
                   const deptCount = deptActiveCounts[req.department || ''] || 0;
                   const hasDeptConflict = deptCount > 1;
 
-                  // Duration text
+                  // Duration text with session info
+                  const sessionLabel = req.session === 'first_half' ? ' (AM)' : req.session === 'second_half' ? ' (PM)' : '';
                   const durationText =
-                    req.days === 0.5 ? 'Half day' : `${req.days || 1} day${req.days === 1 ? '' : 's'}`;
+                    req.days === 0.5 ? `Half day${sessionLabel}` : `${req.days || 1} day${req.days === 1 ? '' : 's'}`;
+
+                  // Aging indicator: days since applied
+                  const appliedDate = new Date(req.appliedOn);
+                  const agingDays = isPending && !isNaN(appliedDate.getTime())
+                    ? Math.floor((new Date().getTime() - appliedDate.getTime()) / (1000 * 60 * 60 * 24))
+                    : 0;
+
+                  // Check if this is the current user's own request
+                  const isSelfRequest = req.employeeId === currentUser.employeeCode || req.employeeName === currentUser.name;
 
                   return (
                     <tr
@@ -736,6 +786,18 @@ export const LeaveView: React.FC = () => {
                                 : 'Manager and HR approved'}
                             </p>
                           </div>
+                        ) : isCancelled ? (
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-zinc-500" />
+                              <span className="font-semibold text-slate-500 dark:text-zinc-400 text-xs">
+                                Withdrawn
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
+                              Cancelled by employee
+                            </p>
+                          </div>
                         ) : isDeclined ? (
                           <div>
                             <div className="flex items-center gap-1.5">
@@ -759,6 +821,16 @@ export const LeaveView: React.FC = () => {
                             <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5">
                               {req.status === 'pending_hr' ? 'Awaiting HR authorization' : 'Awaiting reporting manager'}
                             </p>
+                            {agingDays >= 2 && (
+                              <p className={`text-[10px] font-medium mt-0.5 flex items-center gap-1 ${
+                                agingDays >= 5
+                                  ? 'text-rose-600 dark:text-rose-400'
+                                  : 'text-amber-600 dark:text-amber-400'
+                              }`}>
+                                <Clock className="w-3 h-3" />
+                                <span>Pending {agingDays}d</span>
+                              </p>
+                            )}
                           </div>
                         )}
                       </td>
@@ -766,43 +838,63 @@ export const LeaveView: React.FC = () => {
                       {/* 7. Action Button */}
                       <td className="py-3.5 pr-4 pl-3 text-right whitespace-nowrap">
                         {isApproved ? (
-                          <button
-                            onClick={() => handleRevoke(req.id)}
-                            className="px-3 py-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-xs font-medium text-slate-700 dark:text-zinc-300 rounded-lg transition-colors cursor-pointer shadow-2xs"
-                          >
-                            Revoke
-                          </button>
-                        ) : isPending && canManageLeaves ? (
+                          canManageLeaves ? (
+                            <button
+                              onClick={() => handleRevoke(req.id)}
+                              className="px-3 py-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-xs font-medium text-slate-700 dark:text-zinc-300 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                            >
+                              Revoke
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-400 dark:text-zinc-500">—</span>
+                          )
+                        ) : isPending ? (
                           <div className="flex items-center justify-end gap-1.5">
-                            {isSuperAdmin ? (
+                            {canManageLeaves && (
+                              <>
+                                {isSuperAdmin ? (
+                                  <button
+                                    onClick={() => hrApproveLeave(req.id)}
+                                    className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                    title="One-Click Super Admin Direct Approve"
+                                  >
+                                    Approve
+                                  </button>
+                                ) : req.status === 'pending_manager' ? (
+                                  <button
+                                    onClick={() => managerApproveLeave(req.id)}
+                                    className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                  >
+                                    Forward to HR
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={() => hrApproveLeave(req.id)}
+                                    className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                  >
+                                    HR Approve
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => openRejectLeaveModal(req)}
+                                  className="px-2 py-1 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                                >
+                                  Decline
+                                </button>
+                              </>
+                            )}
+                            {isSelfRequest && (
                               <button
-                                onClick={() => hrApproveLeave(req.id)}
-                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                                title="One-Click Super Admin Direct Approve"
+                                onClick={() => {
+                                  if (window.confirm('Withdraw this leave request? Pending balance will be restored.')) {
+                                    cancelLeaveRequest(req.id);
+                                  }
+                                }}
+                                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-zinc-700 rounded-lg text-xs font-medium transition-colors cursor-pointer"
                               >
-                                Approve
-                              </button>
-                            ) : req.status === 'pending_manager' ? (
-                              <button
-                                onClick={() => managerApproveLeave(req.id)}
-                                className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                              >
-                                Forward to HR
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => hrApproveLeave(req.id)}
-                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                              >
-                                HR Approve
+                                Withdraw
                               </button>
                             )}
-                            <button
-                              onClick={() => openRejectLeaveModal(req)}
-                              className="px-2 py-1 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                            >
-                              Decline
-                            </button>
                           </div>
                         ) : (
                           <span className="text-xs text-slate-400 dark:text-zinc-500">—</span>

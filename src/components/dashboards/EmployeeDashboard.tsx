@@ -669,8 +669,9 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
 
         {/* Card 4: Pending on you (Solid Blue Highlighted Card) */}
         <div
-          onClick={() => setTodoTab('personal')}
+          onClick={() => setActiveTab('tasks')}
           className="bg-blue-600 dark:bg-blue-600 p-5 rounded-2xl text-white shadow-sm transition-all hover:bg-blue-700 cursor-pointer group flex flex-col justify-between"
+          title="View all tasks"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-blue-100 tracking-wider uppercase">

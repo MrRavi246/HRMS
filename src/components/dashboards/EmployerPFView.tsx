@@ -1,34 +1,33 @@
 import React, { useState, useMemo } from 'react';
 import {
-  ShieldCheck,
   Search,
   Download,
   Building,
   Sliders,
   Users,
   Coins,
-  ArrowUpRight,
   TrendingUp,
-  FileSpreadsheet,
   CheckCircle2,
-  AlertCircle,
   HelpCircle,
   Info,
   Sparkles,
-  Check,
-  DollarSign,
   Calculator,
-  Percent,
+  List,
+  Grid,
+  RotateCcw,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { Card } from '../common/Card';
+import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
+import { MetricCard } from '../common/MetricCard';
 import { Modal } from '../common/Modal';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 
 export const EmployerPFView: React.FC = () => {
   const { employees, setModalState, showToast, updateEmployeeCompensation } = useHRMS();
 
+  const [layoutMode, setLayoutMode] = useState<'table' | 'card'>('table');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState<'all' | 'covered' | 'exempt'>('all');
@@ -330,424 +329,501 @@ export const EmployerPFView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* 1. TOP HEADER & EPFO COMPLIANCE BANNER */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-              <ShieldCheck className="w-5 h-5 stroke-[2.5]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl font-black text-primaryText tracking-tight">Employer PF Register</h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                  EPFO Compliant
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
-                  Cut from Gross Salary
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                  Cycle: {selectedCycle}
-                </span>
-              </div>
-            </div>
-          </div>
+    <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
+      {/* Top Mode Switcher Pill Bar (TasksView inspired) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setSelectedStatus('all')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              selectedStatus === 'all'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
+                : 'bg-slate-100/80 text-slate-700 dark:bg-[var(--surface-2)] dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-[var(--surface-3)]'
+            }`}
+          >
+            All Enrolled Staff ({pfRecords.length})
+          </button>
+          <button
+            onClick={() => setSelectedStatus('covered')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+              selectedStatus === 'covered'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-emerald-50/70 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>PF Covered ({coveredCount})</span>
+          </button>
+          <button
+            onClick={() => setSelectedStatus('exempt')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+              selectedStatus === 'exempt'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-amber-50/70 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60'
+            }`}
+          >
+            <Building className="w-3.5 h-3.5" />
+            <span>Exempted ({pfRecords.length - coveredCount})</span>
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => setShowGuidance(!showGuidance)}
-            className="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center gap-1.5 transition-colors border border-slate-200/60 dark:border-[var(--color-border)] cursor-pointer"
           >
-            <HelpCircle className="w-3.5 h-3.5 text-slate-500" />
-            <span>{showGuidance ? 'Hide Rule Guide' : 'EPF Rule Guide'}</span>
+            <HelpCircle className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+            <span>{showGuidance ? 'Hide Guide' : 'EPF Rule Guide'}</span>
           </button>
-
           <Button
             variant="primary"
             size="sm"
             onClick={handleExportEcr}
             icon={<Download className="w-3.5 h-3.5" />}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 px-4 shadow-xs"
+            className="text-xs font-semibold rounded-xl"
           >
-            Export EPFO ECR CSV
+            Export ECR CSV
           </Button>
         </div>
       </div>
 
-      {/* 2. STATUTORY RATE GUIDANCE CALLOUT (COLLAPSIBLE) */}
+      {/* Statutory Rate Guidance */}
       {showGuidance && (
-        <div className="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-3 animate-in fade-in duration-150">
+        <div className="p-4 rounded-2xl bg-slate-900 dark:bg-slate-950 text-white border border-slate-800 dark:border-white/10 space-y-3 animate-in fade-in duration-150">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Info className="w-4 h-4 text-[#A3E635]" />
-              <h4 className="font-extrabold text-xs text-white">Indian EPFO Statutory & CTC Deduction Rules</h4>
+              <Info className="w-4 h-4 text-emerald-400" />
+              <h4 className="font-bold text-xs text-white">EPFO Statutory & CTC Deduction Rules</h4>
             </div>
-            <span className="text-[10px] text-slate-400 font-mono">EPF Act, 1952 & Company CTC Policy</span>
+            <span className="text-[10px] text-slate-400 font-mono">EPF Act, 1952</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
             <div className="bg-white/5 p-3 rounded-xl border border-white/10">
-              <span className="text-[10px] font-bold text-[#A3E635] uppercase block">Employer PF Cut From Gross</span>
-              <p className="text-base font-black text-white mt-0.5">Gross Less ER PF</p>
-              <span className="text-[10px] text-slate-400">Employer PF is subtracted from Gross Salary to establish Net Disbursal</span>
+              <span className="text-[10px] font-bold text-emerald-400 uppercase block">ER PF Cut From Gross</span>
+              <p className="text-sm font-bold text-white mt-0.5">Gross Less ER PF</p>
+              <span className="text-[10px] text-slate-400">Subtracted from Gross to establish Net Disbursal</span>
             </div>
-
             <div className="bg-white/5 p-3 rounded-xl border border-white/10">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase block">Account 01: Employer EPF</span>
-              <p className="text-base font-black text-white mt-0.5">3.67% or Custom</p>
-              <span className="text-[10px] text-slate-400">Credited to employee PF ledger account</span>
+              <span className="text-[10px] font-bold text-blue-400 uppercase block">Account 01: EPF</span>
+              <p className="text-sm font-bold text-white mt-0.5">3.67% or Custom</p>
+              <span className="text-[10px] text-slate-400">Credited to employee PF ledger</span>
             </div>
-
             <div className="bg-white/5 p-3 rounded-xl border border-white/10">
-              <span className="text-[10px] font-bold text-sky-400 uppercase block">Account 10: Employer EPS</span>
-              <p className="text-base font-black text-white mt-0.5">8.33% or Custom</p>
-              <span className="text-[10px] text-slate-400">Pension fund (statutory cap ₹1,250 on ₹15k wage)</span>
+              <span className="text-[10px] font-bold text-purple-400 uppercase block">Account 10: EPS</span>
+              <p className="text-sm font-bold text-white mt-0.5">8.33% or Custom</p>
+              <span className="text-[10px] text-slate-400">Pension fund (cap ₹1,250 on ₹15k wage)</span>
             </div>
-
             <div className="bg-white/5 p-3 rounded-xl border border-white/10">
-              <span className="text-[10px] font-bold text-amber-400 uppercase block">Any Custom Amount</span>
-              <p className="text-base font-black text-white mt-0.5">₹ Arbitrary</p>
-              <span className="text-[10px] text-slate-400">HR can enter any custom fixed amount (e.g. ₹1,800, ₹2,500, ₹3,000)</span>
+              <span className="text-[10px] font-bold text-amber-400 uppercase block">Custom Amount</span>
+              <p className="text-sm font-bold text-white mt-0.5">₹ Arbitrary</p>
+              <span className="text-[10px] text-slate-400">Any fixed amount (₹1,800, ₹2,500, etc.)</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* 3. FOUR EXECUTIVE STAT CARDS */}
+      {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Employer PF Liability */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              Employer PF Liability
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <Building className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-black text-primaryText tracking-tight">
-              ₹{totalEmployerLiability.toLocaleString('en-IN')}
-            </div>
-            <p className="text-[10px] text-amber-700 font-semibold mt-0.5 flex items-center gap-1">
-              <span>Cut directly from employee CTC</span>
-            </p>
-          </div>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-medium text-slate-600">
-            <span>Enrolled Workforce:</span>
-            <span className="font-bold text-emerald-700">{coveredCount} of {pfRecords.length} Staff</span>
-          </div>
-        </div>
-
-        {/* Card 2: Total Workforce Monthly CTC */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-              Workforce Monthly CTC
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
-              <Coins className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-black text-primaryText tracking-tight">
-              ₹{totalWorkforceMonthlyCtc.toLocaleString('en-IN')}
-            </div>
-            <p className="text-[10px] text-secondaryText mt-0.5">
-              Gross wages: ₹{(totalWorkforceMonthlyCtc - totalEmployerLiability).toLocaleString('en-IN')} after ER PF cut
-            </p>
-          </div>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-medium text-slate-600">
-            <span>Annual CTC Run-Rate:</span>
-            <span className="font-mono font-bold text-slate-800">₹{(totalWorkforceMonthlyCtc * 12 / 10000000).toFixed(2)} Cr</span>
-          </div>
-        </div>
-
-        {/* Card 3: EPF & EPS Splits */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
-              EPF & EPS Splits
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-              <TrendingUp className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div>
-            <div className="text-sm font-black text-primaryText tracking-tight space-y-0.5">
-              <div className="flex justify-between items-center">
-                <span className="text-xs text-blue-700 font-bold">EPF (3.67%):</span>
-                <span className="font-mono">₹{totalEpfShare.toLocaleString('en-IN')}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-xs text-purple-700 font-bold">EPS (8.33%):</span>
-                <span className="font-mono">₹{totalEpsShare.toLocaleString('en-IN')}</span>
-              </div>
-            </div>
-            <p className="text-[10px] text-secondaryText mt-1">
-              Statutory pension & retirement ledger accounts
-            </p>
-          </div>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-medium text-slate-600">
-            <span>EPS Statutory Cap:</span>
-            <span className="font-mono font-bold text-purple-700">Max ₹1,250 / emp</span>
-          </div>
-        </div>
-
-        {/* Card 4: Total Combined Remittance to EPFO */}
-        <div className="p-5 rounded-3xl bg-[#111214] text-white border border-slate-800 shadow-sm space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#A3E635] bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
-              Total Remittance (24%)
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-[#A3E635] text-[#111214] flex items-center justify-center font-bold">
-              <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-black text-white tracking-tight">
-              ₹{totalCombinedRemittance.toLocaleString('en-IN')}
-            </div>
-            <p className="text-[10px] text-slate-400 mt-0.5">
-              EE (₹{totalEmployeeDeduction.toLocaleString('en-IN')}) + ER (₹{totalEmployerLiability.toLocaleString('en-IN')})
-            </p>
-          </div>
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-300">
-            <span>EPFO Challan Status:</span>
-            <span className="font-bold text-[#A3E635]">Ready for Submission</span>
-          </div>
-        </div>
+        <MetricCard
+          title="Employer PF Liability"
+          value={`₹${totalEmployerLiability.toLocaleString('en-IN')}`}
+          subtitle={`${coveredCount} of ${pfRecords.length} staff enrolled`}
+          icon={Building}
+          accentColor="brand"
+        />
+        <MetricCard
+          title="Workforce Monthly CTC"
+          value={`₹${totalWorkforceMonthlyCtc.toLocaleString('en-IN')}`}
+          subtitle={`Gross: ₹${(totalWorkforceMonthlyCtc - totalEmployerLiability).toLocaleString('en-IN')} after ER cut`}
+          icon={Coins}
+          accentColor="blue"
+        />
+        <MetricCard
+          title="EPF & EPS Splits"
+          value={`₹${totalEpfShare.toLocaleString('en-IN')} / ₹${totalEpsShare.toLocaleString('en-IN')}`}
+          subtitle="EPF (3.67%) / EPS (8.33%)"
+          icon={TrendingUp}
+          accentColor="purple"
+        />
+        <MetricCard
+          title="Total Remittance"
+          value={`₹${totalCombinedRemittance.toLocaleString('en-IN')}`}
+          subtitle={`EE ₹${totalEmployeeDeduction.toLocaleString('en-IN')} + ER ₹${totalEmployerLiability.toLocaleString('en-IN')}`}
+          icon={CheckCircle2}
+          accentColor="emerald"
+        />
       </div>
 
-      {/* 4. WORKFORCE REGISTER TABLE & CONTROLS */}
+      {/* Workforce PF Schedule */}
       <Card>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-base font-extrabold text-primaryText flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-                <span>Workforce Employer PF Schedule</span>
-              </h3>
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                {filteredRecords.length} Staff Listed
-              </span>
-            </div>
-            <p className="text-xs text-secondaryText mt-0.5">
-              Employer PF is deducted from Monthly CTC to arrive at Gross Salary. Adjust PF to any custom amount or percentage for any employee.
+            <h3 className="text-base font-semibold text-slate-900 dark:text-white">Workforce PF Schedule & Remittance</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Adjust PF to any custom amount or percentage per employee &middot; {filteredRecords.length} of {pfRecords.length} staff ({selectedCycle})
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Search */}
-            <div className="relative w-44">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search staff / code..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-slate-50 text-xs pl-8 pr-3 py-1.5 rounded-full border border-slate-200 focus:bg-white focus:border-[#111214] outline-none"
-              />
+          <div className="flex items-center gap-2">
+            {(searchTerm || selectedDept !== 'all' || selectedStatus !== 'all') && (
+              <button
+                onClick={() => {
+                  setSearchTerm('');
+                  setSelectedDept('all');
+                  setSelectedStatus('all');
+                }}
+                className="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] transition-colors flex items-center gap-1.5 cursor-pointer border border-slate-200/60 dark:border-[var(--color-border)]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
+
+            <div className="flex items-center p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)]">
+              <button
+                type="button"
+                onClick={() => setLayoutMode('table')}
+                title="Table View"
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  layoutMode === 'table'
+                    ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <List className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setLayoutMode('card')}
+                title="Card View"
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  layoutMode === 'card'
+                    ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Grid className="w-4 h-4" />
+              </button>
             </div>
-
-            {/* Department Filter */}
-            <select
-              value={selectedDept}
-              onChange={(e) => setSelectedDept(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none"
-            >
-              <option value="all">All Departments</option>
-              <option value="PRODUCTION">PRODUCTION</option>
-              <option value="SALES_MARKETING">SALES_MARKETING</option>
-              <option value="MANAGEMENT">MANAGEMENT</option>
-              <option value="ACCOUNT">ACCOUNT</option>
-              <option value="PURCHASE">PURCHASE</option>
-              <option value="HR _ADMIN">HR _ADMIN</option>
-              <option value="QC_QA">QC_QA</option>
-              <option value="DISPATCH">DISPATCH</option>
-            </select>
-
-            {/* Coverage Status Filter */}
-            <select
-              value={selectedStatus}
-              onChange={(e) => setSelectedStatus(e.target.value as any)}
-              className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText outline-none"
-            >
-              <option value="all">Coverage: All</option>
-              <option value="covered">Active PF Covered</option>
-              <option value="exempt">PF Exempted</option>
-            </select>
-
-            {/* Cycle Selector */}
-            <select
-              value={selectedCycle}
-              onChange={(e) => setSelectedCycle(e.target.value)}
-              className="bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-full text-primaryText font-medium outline-none"
-            >
-              <option value="September 2026">Cycle: September 2026</option>
-              <option value="August 2026">Cycle: August 2026</option>
-              <option value="July 2026">Cycle: July 2026</option>
-            </select>
           </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-100 text-secondaryText uppercase text-[10px] font-extrabold tracking-wider">
-                <th className="pb-3 pl-2">Employee</th>
-                <th className="pb-3">Department</th>
-                <th className="pb-3">Monthly CTC</th>
-                <th className="pb-3">Gross Wage</th>
-                <th className="pb-3">PF Wage Base</th>
-                <th className="pb-3">Employee PF (EE)</th>
-                <th className="pb-3">Employer EPF (3.67%)</th>
-                <th className="pb-3">Employer EPS (8.33%)</th>
-                <th className="pb-3">Total Employer PF</th>
-                <th className="pb-3">Total Remittance</th>
-                <th className="pb-3 text-right pr-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+        {/* Filter Bar */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 pb-4 border-t border-slate-100 dark:border-[var(--color-border)] text-xs mb-4">
+          <div className="lg:col-span-2 relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search staff, code, designation..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 text-xs transition-colors"
+            />
+          </div>
+          <select
+            value={selectedDept}
+            onChange={(e) => setSelectedDept(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+          >
+            <option value="all">All Departments</option>
+            <option value="PRODUCTION">PRODUCTION</option>
+            <option value="SALES_MARKETING">SALES_MARKETING</option>
+            <option value="MANAGEMENT">MANAGEMENT</option>
+            <option value="ACCOUNT">ACCOUNT</option>
+            <option value="PURCHASE">PURCHASE</option>
+            <option value="HR _ADMIN">HR _ADMIN</option>
+            <option value="QC_QA">QC_QA</option>
+            <option value="DISPATCH">DISPATCH</option>
+          </select>
+          <select
+            value={selectedStatus}
+            onChange={(e) => setSelectedStatus(e.target.value as any)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+          >
+            <option value="all">All Coverage</option>
+            <option value="covered">PF Covered</option>
+            <option value="exempt">PF Exempted</option>
+          </select>
+          <select
+            value={selectedCycle}
+            onChange={(e) => setSelectedCycle(e.target.value)}
+            className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+          >
+            <option value="September 2026">Sep 2026</option>
+            <option value="August 2026">Aug 2026</option>
+            <option value="July 2026">Jul 2026</option>
+          </select>
+          <div className="flex items-center">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[var(--surface-2)] px-3 py-2 rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] w-full text-center">
+              Active: <span className="font-bold text-slate-800 dark:text-white">{filteredRecords.length} staff</span>
+            </span>
+          </div>
+        </div>
+
+        {layoutMode === 'card' ? (
+          /* Card View */
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredRecords.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-3.5 pl-2">
-                    <div className="flex items-center gap-2.5">
+                <div
+                  key={r.id}
+                  className="p-4 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs hover:shadow-xs transition-all space-y-3.5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
                       <img
                         src={r.avatar}
                         alt={r.name}
-                        className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200"
+                        className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200/80 dark:ring-white/10"
                       />
                       <div>
-                        <p className="font-bold text-primaryText leading-tight">{r.name}</p>
+                        <h4 className="font-semibold text-slate-900 dark:text-white text-sm leading-tight">{r.name}</h4>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[10px] text-slate-500 font-mono font-medium">Code: {r.employeeCode}</span>
-                          <span className="text-[9px] text-slate-400">• {r.designation}</span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{r.employeeCode}</span>
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500">• {r.designation}</span>
                         </div>
                       </div>
                     </div>
-                  </td>
-
-                  <td className="py-3.5 font-medium text-slate-600">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-700 font-semibold">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 font-medium border border-slate-200/60 dark:border-[var(--color-border)]">
                       {r.department}
                     </span>
-                  </td>
+                  </div>
 
-                  {/* Monthly CTC with cut indicator */}
-                  <td className="py-3.5 font-mono">
-                    <div className="flex flex-col">
-                      <span className="font-bold text-slate-800 text-xs">
+                  <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-center text-xs">
+                    <div>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">Monthly CTC</span>
+                      <span className="font-mono font-bold text-slate-900 dark:text-white mt-0.5 block">
                         ₹{r.monthlyCtc.toLocaleString('en-IN')}
                       </span>
-                      {r.isEmployerPfApplicable && r.totalEmployerPf > 0 ? (
-                        <span className="text-[9px] font-bold text-amber-700">
-                          -₹{r.totalEmployerPf.toLocaleString('en-IN')} ER cut
-                        </span>
-                      ) : (
-                        <span className="text-[9px] text-slate-400">No ER cut</span>
-                      )}
                     </div>
-                  </td>
-
-                  {/* Gross Salary = CTC - Employer PF */}
-                  <td className="py-3.5 font-mono text-primaryText font-semibold">
-                    ₹{r.grossSalary.toLocaleString('en-IN')}
-                  </td>
-
-                  <td className="py-3.5 font-mono text-slate-700 font-medium">
-                    <span title="Capped at ₹15,000 EPFO statutory limit">
-                      ₹{r.pfWageBase.toLocaleString('en-IN')}
-                    </span>
-                  </td>
-
-                  <td className="py-3.5 font-mono">
-                    {r.isEmployeePfApplicable ? (
-                      <div className="flex flex-col">
-                        <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 inline-block w-fit">
-                          ₹{r.employeePf.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-[9px] text-slate-400 mt-0.5">
-                          {r.employeePfType === 'amount' ? 'Custom ₹' : `${r.employeePfVal}%`}
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="text-[10px] text-slate-400">Exempt</span>
-                    )}
-                  </td>
-
-                  <td className="py-3.5 font-mono text-blue-700">
-                    {r.isEmployerPfApplicable ? `₹${r.epfShare.toLocaleString('en-IN')}` : '₹0'}
-                  </td>
-
-                  <td className="py-3.5 font-mono text-purple-700">
-                    {r.isEmployerPfApplicable ? `₹${r.epsShare.toLocaleString('en-IN')}` : '₹0'}
-                  </td>
-
-                  <td className="py-3.5">
-                    {r.isEmployerPfApplicable ? (
-                      <div className="flex flex-col">
-                        <span className="font-mono font-black text-emerald-700 text-xs">
-                          ₹{r.totalEmployerPf.toLocaleString('en-IN')}
-                        </span>
-                        <span className="text-[9px] text-emerald-800 font-semibold">
-                          {r.employerPfType === 'amount' ? 'Custom ₹' : `${r.employerPfVal}%`} • Cut from Gross
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-500 font-medium">
-                        Exempted
+                    <div>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">Gross Wage</span>
+                      <span className="font-mono font-bold text-slate-900 dark:text-white mt-0.5 block">
+                        ₹{r.grossSalary.toLocaleString('en-IN')}
                       </span>
-                    )}
-                  </td>
-
-                  <td className="py-3.5 font-mono font-black text-primaryText">
-                    ₹{r.combinedRemittance.toLocaleString('en-IN')}
-                  </td>
-
-                  <td className="py-3.5 text-right pr-2">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => handleOpenQuickPf(r)}
-                        icon={<Calculator className="w-3 h-3" />}
-                        className="text-[10px] py-1 px-2.5 font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
-                      >
-                        Quick PF
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          setModalState((prev) => ({
-                            ...prev,
-                            editCompensation: r.rawEmployee,
-                          }))
-                        }
-                        icon={<Sliders className="w-3 h-3 text-slate-600" />}
-                        className="text-[10px] py-1 px-2 font-medium hover:bg-slate-100 text-slate-700"
-                        title="Open full wage structure configuration"
-                      >
-                        CTC
-                      </Button>
                     </div>
-                  </td>
-                </tr>
+                    <div>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">PF Wage Base</span>
+                      <span className="font-mono font-semibold text-slate-600 dark:text-slate-300 mt-0.5 block">
+                        ₹{r.pfWageBase.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                      <span>Employee Share (EE):</span>
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        {r.isEmployeePfApplicable ? `₹${r.employeePf.toLocaleString('en-IN')}` : 'Exempted'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                      <span>Employer EPF (3.67%):</span>
+                      <span className="font-mono text-blue-600 dark:text-blue-400 font-medium">
+                        {r.isEmployerPfApplicable ? `₹${r.epfShare.toLocaleString('en-IN')}` : '₹0'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                      <span>Employer EPS (8.33%):</span>
+                      <span className="font-mono text-purple-600 dark:text-purple-400 font-medium">
+                        {r.isEmployerPfApplicable ? `₹${r.epsShare.toLocaleString('en-IN')}` : '₹0'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-[var(--color-border)] font-semibold text-slate-900 dark:text-white">
+                      <span>Total ER PF Cut:</span>
+                      <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                        {r.isEmployerPfApplicable ? `₹${r.totalEmployerPf.toLocaleString('en-IN')}` : 'Exempted'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center justify-between text-xs font-semibold">
+                    <span className="text-[11px] opacity-80">Combined EPFO Remittance:</span>
+                    <span className="font-mono font-bold">₹{r.combinedRemittance.toLocaleString('en-IN')}</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      onClick={() => handleOpenQuickPf(r)}
+                      className="flex-1 py-1.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200/60 dark:border-[var(--color-border)]"
+                    >
+                      <Calculator className="w-3.5 h-3.5" />
+                      Quick PF
+                    </button>
+                    <button
+                      onClick={() =>
+                        setModalState((prev) => ({
+                          ...prev,
+                          editCompensation: r.rawEmployee,
+                        }))
+                      }
+                      className="flex-1 py-1.5 px-3 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200/60 dark:border-[var(--color-border)]"
+                    >
+                      <Sliders className="w-3.5 h-3.5" />
+                      CTC Setup
+                    </button>
+                  </div>
+                </div>
               ))}
-              {filteredRecords.length === 0 && (
-                <tr>
-                  <td colSpan={11} className="py-8 text-center text-slate-400 text-xs">
-                    No workforce records found matching the active filter criteria.
-                  </td>
+            </div>
+
+            {filteredRecords.length === 0 && (
+              <div className="py-12 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center mx-auto">
+                  <Users className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">No records match the active filters.</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Table View */
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-slate-50 dark:bg-[var(--surface-2)] border-b border-slate-200 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                  <th className="py-3 px-4">Employee</th>
+                  <th className="py-3 px-4">Department</th>
+                  <th className="py-3 px-4">Monthly CTC</th>
+                  <th className="py-3 px-4">Gross Wage</th>
+                  <th className="py-3 px-4">PF Wage Base</th>
+                  <th className="py-3 px-4">Employee PF</th>
+                  <th className="py-3 px-4">ER EPF (3.67%)</th>
+                  <th className="py-3 px-4">ER EPS (8.33%)</th>
+                  <th className="py-3 px-4">Total ER PF</th>
+                  <th className="py-3 px-4">Remittance</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
+                {filteredRecords.map((r) => (
+                  <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <img
+                          src={r.avatar}
+                          alt={r.name}
+                          className="w-7 h-7 rounded-full object-cover"
+                        />
+                        <div>
+                          <p className="font-medium text-slate-900 dark:text-white leading-tight">{r.name}</p>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{r.employeeCode}</span>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500">• {r.designation}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 font-medium">
+                        {r.department}
+                      </span>
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono text-slate-900 dark:text-white">
+                      <div className="flex flex-col">
+                        <span className="font-semibold">₹{r.monthlyCtc.toLocaleString('en-IN')}</span>
+                        {r.isEmployerPfApplicable && r.totalEmployerPf > 0 ? (
+                          <span className="text-[9px] font-medium text-amber-600 dark:text-amber-400">
+                            -₹{r.totalEmployerPf.toLocaleString('en-IN')} ER cut
+                          </span>
+                        ) : (
+                          <span className="text-[9px] text-slate-400">No ER cut</span>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-white">
+                      ₹{r.grossSalary.toLocaleString('en-IN')}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">
+                      ₹{r.pfWageBase.toLocaleString('en-IN')}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono">
+                      {r.isEmployeePfApplicable ? (
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                            ₹{r.employeePf.toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
+                            {r.employeePfType === 'amount' ? 'Fixed ₹' : `${r.employeePfVal}%`}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-slate-400">Exempt</span>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono text-blue-700 dark:text-blue-400">
+                      {r.isEmployerPfApplicable ? `₹${r.epfShare.toLocaleString('en-IN')}` : '₹0'}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-400">
+                      {r.isEmployerPfApplicable ? `₹${r.epsShare.toLocaleString('en-IN')}` : '₹0'}
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      {r.isEmployerPfApplicable ? (
+                        <div className="flex flex-col">
+                          <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                            ₹{r.totalEmployerPf.toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-[9px] text-slate-500 dark:text-slate-400">
+                            {r.employerPfType === 'amount' ? 'Fixed ₹' : `${r.employerPfVal}%`}
+                          </span>
+                        </div>
+                      ) : (
+                        <Badge variant="neutral">Exempted</Badge>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
+                      ₹{r.combinedRemittance.toLocaleString('en-IN')}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => handleOpenQuickPf(r)}
+                          className="px-2.5 py-1 rounded-xl text-[10px] font-medium bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 flex items-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <Calculator className="w-3 h-3" />
+                          Quick PF
+                        </button>
+                        <button
+                          onClick={() =>
+                            setModalState((prev) => ({
+                              ...prev,
+                              editCompensation: r.rawEmployee,
+                            }))
+                          }
+                          className="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center gap-1 transition-colors cursor-pointer border border-slate-200/80 dark:border-white/10"
+                          title="Open full wage structure configuration"
+                        >
+                          <Sliders className="w-3 h-3" />
+                          CTC
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {filteredRecords.length === 0 && (
+              <div className="py-12 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center mx-auto">
+                  <Users className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">No records match the active filters.</p>
+              </div>
+            )}
+          </div>
+        )}
       </Card>
 
       {/* QUICK PF ADJUST MODAL */}
