@@ -187,7 +187,8 @@ async function runAllTests() {
   // TEST 9: Real Sample File Compatibility (`Employee CTC (2).xlsx`)
   await test('9. Real sample file: Successfully parses and scans "Employee CTC (2).xlsx"', async () => {
     const fs = await import('fs');
-    const sampleBuffer = fs.readFileSync('./Employee CTC (2).xlsx');
+    const samplePath = fs.existsSync('./Employee CTC (2).xlsx') ? './Employee CTC (2).xlsx' : '../Employee CTC (2).xlsx';
+    const sampleBuffer = fs.readFileSync(samplePath);
 
     const result = await BulkCtcUploadService.scanFile('comp-cmk-01', sampleBuffer, 'Employee CTC (2).xlsx', 'next_month');
     assert.ok(result.summary.rowsInFile > 100, `Should parse over 100 rows, found: ${result.summary.rowsInFile}`);
@@ -235,6 +236,25 @@ async function runAllTests() {
 
     assert.strictEqual(applyResult.appliedCount, 1, 'Should apply 1 record');
     assert.strictEqual(applyResult.mode, 'next_month');
+  });
+
+  // TEST 12: Mode current_month applies revisions successfully without being blocked
+  await test('12. Apply mode "current_month": Successfully applies revision for 1st of current month without lock failure', async () => {
+    const wb = xlsx.utils.book_new();
+    const sheetData = [
+      ['Code', 'Employee Name', 'CTC', 'Basic', 'HRA', 'Other Allowance'],
+      ['12', 'Ronak Rajeshbhai Chavda', 38000, 22800, 9500, 5700],
+    ];
+    const ws = xlsx.utils.aoa_to_sheet(sheetData);
+    xlsx.utils.book_append_sheet(wb, ws, 'Staff');
+    const buffer = xlsx.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+
+    const scanResult = await BulkCtcUploadService.scanFile('comp-cmk-01', buffer, 'apply_current_test.xlsx', 'current_month');
+    const applyResult = await BulkCtcUploadService.applyBulkUpload('comp-cmk-01', scanResult.token, 'current_month');
+
+    assert.strictEqual(applyResult.appliedCount, 1, 'Should apply 1 record');
+    assert.strictEqual(applyResult.mode, 'current_month');
+    assert.ok(applyResult.message.includes('Successfully applied CTC structure revisions'));
   });
 
   console.log(`\n========================================`);

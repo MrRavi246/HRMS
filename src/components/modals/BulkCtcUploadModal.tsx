@@ -328,7 +328,7 @@ export const BulkCtcUploadModal: React.FC<BulkCtcUploadModalProps> = ({
                       />
                     </div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                      Effective date = 1st of current month. Blocked if current month payroll is already processed/locked.
+                      Effective date = 1st of current month. Updates active salary structures and refreshes open payroll records.
                     </span>
                   </label>
 

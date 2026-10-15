@@ -296,13 +296,29 @@ export class EmployeeService {
     }
     if (!emp) throw new Error('EMPLOYEE_NOT_FOUND');
 
-    if (data.name || data.phone || data.avatar) {
+    let roleIdToUpdate: number | undefined = undefined;
+    if (data.role) {
+      const foundRole = await prisma.role.findFirst({
+        where: {
+          OR: [
+            { name: data.role },
+            { displayName: data.role },
+          ],
+        },
+      });
+      if (foundRole) {
+        roleIdToUpdate = foundRole.id;
+      }
+    }
+
+    if (data.name || data.phone || data.avatar || roleIdToUpdate) {
       await prisma.user.update({
         where: { id: emp.userId },
         data: {
           name: data.name || undefined,
           phone: data.phone || undefined,
           avatar: data.avatar || undefined,
+          roleId: roleIdToUpdate || undefined,
         },
       });
     }
@@ -350,6 +366,15 @@ export class EmployeeService {
       }
     }
 
+    // Parse joining date safely
+    let parsedJoiningDate: Date | undefined = undefined;
+    if (data.joiningDate) {
+      const dt = new Date(data.joiningDate);
+      if (!isNaN(dt.getTime())) {
+        parsedJoiningDate = dt;
+      }
+    }
+
     const updated = await prisma.employee.update({
       where: { id: emp.id },
       data: {
@@ -364,6 +389,7 @@ export class EmployeeService {
         reportingManagerId: newManagerId !== undefined ? newManagerId : undefined,
         workingSite: data.workingSite || undefined,
         workingSiteId: data.workingSiteId || undefined,
+        joiningDate: parsedJoiningDate || undefined,
         panNumber: data.panNumber !== undefined ? data.panNumber : undefined,
         aadharNumber: data.aadharNumber !== undefined ? data.aadharNumber : undefined,
         uanNumber: data.uanNumber !== undefined ? data.uanNumber : undefined,
@@ -381,8 +407,29 @@ export class EmployeeService {
             role: true,
           },
         },
+        master: true,
       },
     });
+
+    if (data.employmentCategory || data.employmentType || data.grade || data.workMode || data.workingSite) {
+      await prisma.employeeMaster.upsert({
+        where: { employeeId: emp.id },
+        create: {
+          companyId,
+          employeeId: emp.id,
+          employmentCategory: data.employmentCategory || data.employmentType || 'Full-Time Permanent',
+          employmentType: data.employmentType || data.employmentCategory || 'Permanent',
+          grade: data.grade || undefined,
+          workMode: data.workMode || data.workingSite || undefined,
+        },
+        update: {
+          employmentCategory: data.employmentCategory || data.employmentType || undefined,
+          employmentType: data.employmentType || data.employmentCategory || undefined,
+          grade: data.grade || undefined,
+          workMode: data.workMode || data.workingSite || undefined,
+        },
+      });
+    }
 
     // Detect structural changes and log an immutable lifecycle event
     const changes: Record<string, { from: any; to: any }> = {};

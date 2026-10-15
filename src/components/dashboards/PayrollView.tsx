@@ -134,7 +134,7 @@ export const PayrollView: React.FC = () => {
         month: cycleMonth,
         year: cycleYear,
         diwaliBonusPercent: 8.33,
-        disburseNow: true,
+        disburseNow: false,
       });
 
       if (res.success) {

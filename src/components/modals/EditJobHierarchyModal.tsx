@@ -1,0 +1,763 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Briefcase,
+  Building2,
+  Users,
+  Clock,
+  Calendar,
+  Shield,
+  Smartphone,
+  Factory,
+  Laptop,
+  MapPin,
+  Layers,
+  ChevronDown,
+  Check,
+  AlertCircle,
+  Sparkles,
+} from 'lucide-react';
+import { MasterModal } from '../common/MasterModal';
+import { Button } from '../common/Button';
+import { BackendEmployee, employeeService, adminService } from '../../services/api';
+import { useHRMS } from '../../context/HRMSContext';
+
+export interface EditJobHierarchyModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  employee: BackendEmployee;
+  onSuccess: (updated: BackendEmployee) => void;
+  initialFocusField?:
+    | 'department'
+    | 'designation'
+    | 'manager'
+    | 'branch'
+    | 'workingSite'
+    | 'shift'
+    | 'category'
+    | 'joiningDate'
+    | 'role'
+    | 'mobilePunch';
+}
+
+const WORKING_SITES = [
+  { id: 'Office', label: 'Office', icon: Building2, desc: 'Corporate HQ & tech desks' },
+  { id: 'Plant', label: 'Plant', icon: Factory, desc: 'Shopfloor & manufacturing units' },
+  { id: 'Remote', label: 'Remote', icon: Laptop, desc: 'Work from home / telecommute' },
+  { id: 'Field', label: 'Field', icon: MapPin, desc: 'Client sites & sales roaming' },
+  { id: 'Warehouse', label: 'Warehouse', icon: Layers, desc: 'Storage, packing & logistics' },
+];
+
+const EMPLOYMENT_CATEGORIES = [
+  'Full-Time Permanent',
+  'Probationary Staff',
+  'Fixed-Term Contract',
+  'Graduate / Trainee Intern',
+  'External Consultant',
+  'Apprentice / Helper',
+  'Part-Time',
+];
+
+const SYSTEM_ROLES = [
+  { id: 'employee', label: 'Employee', desc: 'Standard staff self-service portal' },
+  { id: 'department_manager', label: 'Department Manager', desc: 'Team attendance, leaves & DAR' },
+  { id: 'hr_manager', label: 'HR Manager', desc: 'Workforce compliance, hiring & operations' },
+  { id: 'super_admin', label: 'Super Admin', desc: 'Complete enterprise administration' },
+];
+
+const FALLBACK_DEPARTMENTS = [
+  'IT',
+  'PRODUCTION',
+  'QUALITY',
+  'ACCOUNT',
+  'HR',
+  'PURCHASE',
+  'SALES',
+  'MARKETING',
+  'MAINTENANCE',
+  'DISPATCH',
+  'STORE',
+  'ADMINISTRATION',
+  'MANAGEMENT',
+];
+
+const FALLBACK_BRANCHES = [
+  'Head Office (Corporate Campus)',
+  'Head Office',
+  'Bengaluru Tech Park (HQ)',
+  'Plant 1 (Manufacturing Unit)',
+  'Plant 2 (Assembly Unit)',
+  'Ahmedabad Regional Office',
+  'Surat Branch',
+  'Mumbai Corporate Hub',
+];
+
+const DESIGNATION_SUGGESTIONS = [
+  'Developer',
+  'Software Engineer',
+  'Senior Executive',
+  'Executive',
+  'Assistant Manager',
+  'Manager',
+  'Department Head',
+  'Director',
+  'Officer',
+  'Lead Engineer',
+  'Quality Inspector',
+  'CNC Operator',
+  'Plant Supervisor',
+  'Technician',
+  'Operator',
+  'Helper',
+];
+
+export const EditJobHierarchyModal: React.FC<EditJobHierarchyModalProps> = ({
+  isOpen,
+  onClose,
+  employee,
+  onSuccess,
+  initialFocusField,
+}) => {
+  const { employees: allEmployees, shifts, showToast, refreshEmployees } = useHRMS();
+
+  // Departments & branches state
+  const [departmentsList, setDepartmentsList] = useState<string[]>(FALLBACK_DEPARTMENTS);
+  const [branchesList, setBranchesList] = useState<string[]>(FALLBACK_BRANCHES);
+
+  // Form state
+  const [department, setDepartment] = useState('');
+  const [isCustomDept, setIsCustomDept] = useState(false);
+  const [designation, setDesignation] = useState('');
+  const [branch, setBranch] = useState('');
+  const [isCustomBranch, setIsCustomBranch] = useState(false);
+  const [workingSite, setWorkingSite] = useState('Office');
+  const [reportingManagerId, setReportingManagerId] = useState('');
+  const [reportingManagerName, setReportingManagerName] = useState('');
+  const [shift, setShift] = useState('');
+  const [shiftId, setShiftId] = useState('');
+  const [employmentCategory, setEmploymentCategory] = useState('Full-Time Permanent');
+  const [joiningDate, setJoiningDate] = useState('');
+  const [role, setRole] = useState('employee');
+  const [allowMobilePunch, setAllowMobilePunch] = useState(false);
+
+  // UI state
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Load department & branch lists
+  useEffect(() => {
+    let isMounted = true;
+    async function loadMetadata() {
+      try {
+        const [deptRes, branchRes] = await Promise.allSettled([
+          adminService.getDepartments(),
+          adminService.getBranches(),
+        ]);
+
+        if (isMounted) {
+          if (deptRes.status === 'fulfilled' && deptRes.value?.success && Array.isArray(deptRes.value.data)) {
+            const fetched = deptRes.value.data.map((d: any) => d.name).filter(Boolean);
+            const combined = Array.from(new Set([...fetched, ...FALLBACK_DEPARTMENTS]));
+            setDepartmentsList(combined);
+          } else {
+            // Deduplicate from existing employees
+            const fromEmps = allEmployees.map((e) => e.department).filter(Boolean);
+            setDepartmentsList(Array.from(new Set([...fromEmps, ...FALLBACK_DEPARTMENTS])));
+          }
+
+          if (branchRes.status === 'fulfilled' && branchRes.value?.success && Array.isArray(branchRes.value.data)) {
+            const fetched = branchRes.value.data.map((b: any) => b.name).filter(Boolean);
+            const combined = Array.from(new Set([...fetched, ...FALLBACK_BRANCHES]));
+            setBranchesList(combined);
+          } else {
+            const fromEmps = allEmployees.map((e) => e.branch).filter(Boolean);
+            setBranchesList(Array.from(new Set([...fromEmps, ...FALLBACK_BRANCHES])));
+          }
+        }
+      } catch {
+        // Fallbacks already initialized
+      }
+    }
+    loadMetadata();
+    return () => {
+      isMounted = false;
+    };
+  }, [allEmployees]);
+
+  // Sync initial employee data when modal opens
+  useEffect(() => {
+    if (isOpen && employee) {
+      const curDept = employee.department || '';
+      setDepartment(curDept);
+      setIsCustomDept(Boolean(curDept && !FALLBACK_DEPARTMENTS.includes(curDept)));
+
+      setDesignation(employee.designation || '');
+
+      const curBranch = employee.branch || '';
+      setBranch(curBranch);
+      setIsCustomBranch(Boolean(curBranch && !FALLBACK_BRANCHES.includes(curBranch)));
+
+      setWorkingSite(employee.workingSite || (employee as any)?.workMode || 'Office');
+
+      const mgrId = (employee as any).reportingManagerId || (employee as any).reporting_manager_id || '';
+      const mgrName = employee.reporting_manager || (employee as any).reportingManagerName || '';
+      setReportingManagerId(mgrId);
+      setReportingManagerName(mgrName);
+
+      setShift(employee.shift || '');
+      setShiftId((employee as any).shiftId || '');
+
+      const master = (employee as any)?.master;
+      const curCat = master?.employmentCategory || master?.employmentType || (employee as any)?.employmentCategory || 'Full-Time Permanent';
+      setEmploymentCategory(curCat);
+
+      const rawJoinDate = employee.joining_date || (employee as any).joiningDate || '';
+      if (rawJoinDate) {
+        try {
+          const dtStr = String(rawJoinDate).split('T')[0];
+          setJoiningDate(dtStr);
+        } catch {
+          setJoiningDate('');
+        }
+      } else {
+        setJoiningDate('');
+      }
+
+      setRole(employee.role || 'employee');
+      setAllowMobilePunch(Boolean(employee.allowMobilePunch));
+      setErrorMessage(null);
+    }
+  }, [isOpen, employee]);
+
+  // Filter eligible managers (exclude this employee)
+  const eligibleManagers = useMemo(() => {
+    const list = allEmployees.filter(
+      (m) => m.id !== employee.id && m.employee_code !== employee.employee_code
+    );
+    // Sort with managers and admins first
+    return list.sort((a, b) => {
+      const aIsMgr = ['super_admin', 'hr_manager', 'department_manager'].includes(a.role || '');
+      const bIsMgr = ['super_admin', 'hr_manager', 'department_manager'].includes(b.role || '');
+      if (aIsMgr && !bIsMgr) return -1;
+      if (!aIsMgr && bIsMgr) return 1;
+      return a.name.localeCompare(b.name);
+    });
+  }, [allEmployees, employee]);
+
+  const handleManagerChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value;
+    if (!val) {
+      setReportingManagerId('');
+      setReportingManagerName('');
+      return;
+    }
+    const found = eligibleManagers.find((m) => m.id === val || m.employee_code === val);
+    if (found) {
+      setReportingManagerId(found.id);
+      setReportingManagerName(found.name);
+    } else {
+      setReportingManagerId(val);
+      setReportingManagerName(val);
+    }
+  };
+
+  const handleShiftChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value;
+    if (!val) {
+      setShift('');
+      setShiftId('');
+      return;
+    }
+    const found = shifts.find((s) => s.id === val || s.code === val || s.name === val);
+    if (found) {
+      setShiftId(found.id);
+      setShift(`Shift ${found.code}: ${found.name} (${found.inTime} - ${found.outTime})`);
+    } else {
+      setShiftId('');
+      setShift(val);
+    }
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!employee?.id) return;
+
+    if (!department.trim()) {
+      setErrorMessage('Official Department is required.');
+      return;
+    }
+
+    if (!designation.trim()) {
+      setErrorMessage('Corporate Designation is required.');
+      return;
+    }
+
+    setIsSaving(true);
+    setErrorMessage(null);
+
+    try {
+      const payload: any = {
+        department: department.trim(),
+        designation: designation.trim(),
+        branch: branch.trim(),
+        workingSite,
+        reportingManager: reportingManagerName || 'None',
+        reportingManagerId: reportingManagerId || null,
+        shift: shift.trim(),
+        shiftId: shiftId || undefined,
+        employmentCategory,
+        employmentType: employmentCategory,
+        joiningDate: joiningDate || undefined,
+        role,
+        allowMobilePunch,
+      };
+
+      const res = await employeeService.updateEmployee(employee.id, payload);
+
+      if (res.success && res.data) {
+        const updated: BackendEmployee = {
+          ...employee,
+          ...res.data,
+          department: payload.department,
+          designation: payload.designation,
+          branch: payload.branch,
+          workingSite: payload.workingSite,
+          reporting_manager: payload.reportingManager,
+          reportingManager: payload.reportingManager,
+          reportingManagerName: payload.reportingManager,
+          reporting_manager_id: payload.reportingManagerId,
+          reportingManagerId: payload.reportingManagerId,
+          shift: payload.shift,
+          shiftId: payload.shiftId,
+          role: payload.role,
+          allowMobilePunch: payload.allowMobilePunch,
+          joining_date: payload.joiningDate || employee.joining_date,
+          master: {
+            ...((employee as any)?.master || {}),
+            ...((res.data as any)?.master || {}),
+            employmentCategory: payload.employmentCategory,
+            employmentType: payload.employmentCategory,
+            workMode: payload.workingSite,
+          },
+        };
+
+        try {
+          sessionStorage.setItem('selected_employee_data', JSON.stringify(updated));
+        } catch {}
+
+        showToast(`✅ Job & organizational hierarchy updated for ${employee.name}`);
+        onSuccess(updated);
+        if (refreshEmployees) refreshEmployees();
+        onClose();
+      } else {
+        setErrorMessage((res as any)?.error?.message || (res as any)?.message || 'Failed to update job details');
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'An error occurred while saving job details');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <MasterModal
+      isOpen={isOpen}
+      onClose={onClose}
+      width="lg"
+      leadIcon={
+        <div className="w-10 h-10 rounded-[10px] bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 flex items-center justify-center">
+          <Briefcase className="w-5 h-5 stroke-[1.8]" />
+        </div>
+      }
+      title="Edit Job & Organizational Hierarchy"
+      description={`Manage organizational placement, shift, reporting line & permissions for ${employee.name} (${employee.employee_code})`}
+      hideFooter={true}
+    >
+      <form onSubmit={handleSave} className="flex flex-col -mx-6 sm:-mx-8 -mb-6 sm:-mb-8">
+        {errorMessage && (
+          <div className="mx-6 sm:mx-8 mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-center gap-2 text-xs text-rose-700 dark:text-rose-300">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        <div className="px-6 sm:px-8 py-2 overflow-y-auto max-h-[calc(78vh-130px)] space-y-5">
+          {/* Section 1: Department & Designation */}
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <Building2 className="w-4 h-4 text-blue-600" />
+              <span>Department & Corporate Designation</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Department */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Official Department <span className="text-rose-500">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomDept(!isCustomDept)}
+                    className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline font-bold"
+                  >
+                    {isCustomDept ? 'Choose from list' : '+ Custom department'}
+                  </button>
+                </div>
+
+                {isCustomDept ? (
+                  <input
+                    type="text"
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value.toUpperCase())}
+                    placeholder="e.g. RESEARCH & DEVELOPMENT"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden"
+                    autoFocus={initialFocusField === 'department'}
+                  />
+                ) : (
+                  <div className="relative">
+                    <select
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                      className="w-full appearance-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden cursor-pointer"
+                      autoFocus={initialFocusField === 'department'}
+                    >
+                      <option value="">Select Department</option>
+                      {departmentsList.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                  </div>
+                )}
+              </div>
+
+              {/* Designation */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Corporate Designation <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={designation}
+                  onChange={(e) => setDesignation(e.target.value)}
+                  placeholder="e.g. Senior Software Engineer"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden"
+                  autoFocus={initialFocusField === 'designation'}
+                />
+                {/* Suggestions chip row */}
+                <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                  <span className="text-[10px] text-slate-400">Suggestions:</span>
+                  {DESIGNATION_SUGGESTIONS.slice(0, 4).map((sug) => (
+                    <button
+                      key={sug}
+                      type="button"
+                      onClick={() => setDesignation(sug)}
+                      className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+                    >
+                      {sug}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Reporting Hierarchy & Campus */}
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <Users className="w-4 h-4 text-purple-600" />
+              <span>Reporting Line & Branch Campus</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Reporting Manager */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Reporting Manager
+                </label>
+                <div className="relative">
+                  <select
+                    value={reportingManagerId}
+                    onChange={handleManagerChange}
+                    className="w-full appearance-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-hidden cursor-pointer"
+                    autoFocus={initialFocusField === 'manager'}
+                  >
+                    <option value="">None / Top Level (Executive Direct)</option>
+                    {eligibleManagers.map((m) => {
+                      const roleTag =
+                        m.role === 'super_admin'
+                          ? 'Admin'
+                          : m.role === 'hr_manager'
+                          ? 'HR'
+                          : m.role === 'department_manager'
+                          ? 'Manager'
+                          : 'Staff';
+                      return (
+                        <option key={m.id} value={m.id}>
+                          {m.name} ({m.employee_code}) · {m.designation} [{roleTag}]
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                </div>
+                {reportingManagerName && (
+                  <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold mt-1 block">
+                    Current: {reportingManagerName}
+                  </span>
+                )}
+              </div>
+
+              {/* Campus / Branch */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Assigned Campus / Branch
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomBranch(!isCustomBranch)}
+                    className="text-[10px] text-blue-600 dark:text-blue-400 hover:underline font-bold"
+                  >
+                    {isCustomBranch ? 'Choose from list' : '+ Custom campus'}
+                  </button>
+                </div>
+
+                {isCustomBranch ? (
+                  <input
+                    type="text"
+                    value={branch}
+                    onChange={(e) => setBranch(e.target.value)}
+                    placeholder="e.g. Plant 3 - Export Zone"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden"
+                    autoFocus={initialFocusField === 'branch'}
+                  />
+                ) : (
+                  <div className="relative">
+                    <select
+                      value={branch}
+                      onChange={(e) => setBranch(e.target.value)}
+                      className="w-full appearance-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-hidden cursor-pointer"
+                      autoFocus={initialFocusField === 'branch'}
+                    >
+                      <option value="">Select Branch Campus</option>
+                      {branchesList.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Working Site & Shift Schedule */}
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <Clock className="w-4 h-4 text-emerald-600" />
+              <span>Working Site & Shift Schedule</span>
+            </div>
+
+            {/* Working Site Pill Selector */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                Assigned Working Site / Work Mode
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                {WORKING_SITES.map((site) => {
+                  const Icon = site.icon;
+                  const isSelected = workingSite.toLowerCase() === site.id.toLowerCase();
+                  return (
+                    <button
+                      key={site.id}
+                      type="button"
+                      onClick={() => setWorkingSite(site.id)}
+                      className={`p-2.5 rounded-xl border text-left flex flex-col justify-between transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 dark:border-blue-500 shadow-2xs ring-1 ring-blue-500/20'
+                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <Icon className={`w-4 h-4 ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400'}`} />
+                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
+                      </div>
+                      <div className="mt-2">
+                        <span className={`text-xs font-bold block ${isSelected ? 'text-blue-950 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                          {site.label}
+                        </span>
+                        <span className="text-[10px] text-slate-400 line-clamp-1">{site.desc}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Shift Schedule */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                Work Shift Schedule (Biometric Roster)
+              </label>
+              <div className="relative">
+                <select
+                  value={shiftId || shift}
+                  onChange={handleShiftChange}
+                  className="w-full appearance-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-hidden cursor-pointer"
+                  autoFocus={initialFocusField === 'shift'}
+                >
+                  <option value="">Select Official Shift Timing</option>
+                  {shifts.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      Shift {s.code}: {s.name} ({s.inTime} - {s.outTime})
+                    </option>
+                  ))}
+                  {/* Fallback to custom text if shift is not in shifts list */}
+                  {shift && !shifts.some((s) => s.id === shiftId || shift.includes(s.name)) && (
+                    <option value={shift}>{shift}</option>
+                  )}
+                </select>
+                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+              </div>
+              <span className="text-[10px] text-slate-400 mt-1 block">
+                Shift determines automatic late mark penalties and punch in/out attendance windows.
+              </span>
+            </div>
+          </div>
+
+          {/* Section 4: Employment Category & Joining Date */}
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <Calendar className="w-4 h-4 text-amber-600" />
+              <span>Employment Category & Joining Date</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Employment Category */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Employment Category
+                </label>
+                <div className="relative">
+                  <select
+                    value={employmentCategory}
+                    onChange={(e) => setEmploymentCategory(e.target.value)}
+                    className="w-full appearance-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-hidden cursor-pointer"
+                    autoFocus={initialFocusField === 'category'}
+                  >
+                    {EMPLOYMENT_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                </div>
+              </div>
+
+              {/* Joining Date */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Date of Formal Joining
+                </label>
+                <input
+                  type="date"
+                  value={joiningDate}
+                  onChange={(e) => setJoiningDate(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-hidden"
+                  autoFocus={initialFocusField === 'joiningDate'}
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">
+                  Used for employment tenure and statutory service length calculation.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 5: Security Role & Mobile Punch Permissions */}
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <Shield className="w-4 h-4 text-indigo-600" />
+              <span>Security Role & App Access Rights</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Role */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  System Security Role
+                </label>
+                <div className="relative">
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    className="w-full appearance-none px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-hidden cursor-pointer"
+                    autoFocus={initialFocusField === 'role'}
+                  >
+                    {SYSTEM_ROLES.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.label} - {r.desc}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                </div>
+              </div>
+
+              {/* Mobile Punch Toggle */}
+              <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <Smartphone className="w-4 h-4 text-lime-600 dark:text-lime-400" />
+                    <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      TopCrane Mobile Punch
+                    </span>
+                  </div>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">
+                    Allow clock-in/out from mobile app
+                  </span>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowMobilePunch}
+                    onChange={(e) => setAllowMobilePunch(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-lime-600"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 sm:px-8 py-4 border-t border-[#E5E3DC] dark:border-[#282A33] bg-white dark:bg-[#121316] flex items-center justify-between gap-3 rounded-b-[14px]">
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+            Changes sync in real-time across staff directory & rosters.
+          </span>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="md" onClick={onClose} disabled={isSaving}>
+              Cancel
+            </Button>
+            <Button
+              variant="dark"
+              size="md"
+              type="submit"
+              disabled={isSaving}
+              className="bg-blue-600 hover:bg-blue-700 text-white min-w-[120px]"
+            >
+              {isSaving ? 'Saving Changes...' : 'Save Job Details'}
+            </Button>
+          </div>
+        </div>
+      </form>
+    </MasterModal>
+  );
+};

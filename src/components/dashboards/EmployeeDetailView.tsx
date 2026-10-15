@@ -15,6 +15,7 @@ import {
   CalendarCheck,
   Award,
   ShieldCheck,
+  Shield,
   Download,
   Printer,
   Sparkles,
@@ -69,6 +70,7 @@ import { Input } from '../ui/input';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
 import { AvatarCropModal } from '../modals/AvatarCropModal';
+import { EditJobHierarchyModal } from '../modals/EditJobHierarchyModal';
 import { EmployeeAttendanceTab } from './employee-detail/EmployeeAttendanceTab';
 import { EmployeePayslipsTab } from './employee-detail/EmployeePayslipsTab';
 import { EmployeeLeavesTab } from './employee-detail/EmployeeLeavesTab';
@@ -154,6 +156,27 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   // Reset Password Modal State
   const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
+
+  // Edit Job & Hierarchy Modal State
+  const [isEditJobModalOpen, setIsEditJobModalOpen] = useState(false);
+  const [jobModalFocusField, setJobModalFocusField] = useState<
+    | 'department'
+    | 'designation'
+    | 'manager'
+    | 'branch'
+    | 'workingSite'
+    | 'shift'
+    | 'category'
+    | 'joiningDate'
+    | 'role'
+    | 'mobilePunch'
+    | undefined
+  >(undefined);
+
+  const handleOpenEditJobModal = (field?: any) => {
+    setJobModalFocusField(field);
+    setIsEditJobModalOpen(true);
+  };
 
   // Master Dossier Modal State (Admin / HR full 8-section editor)
   const [isMasterModalOpen, setIsMasterModalOpen] = useState(false);
@@ -2261,38 +2284,79 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       {/* TAB 4: JOB & HIERARCHY */}
       {activeTab === 'job' && (
         <Card>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
               <h3 className="text-base font-black text-primaryText">Employment, Hierarchy & Shift Rostering</h3>
               <p className="text-xs text-secondaryText">Organizational placement within CMK corporate hierarchy</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="brand">{details.grade} GRADE</Badge>
               {canManage && (
-                <button
-                  type="button"
-                  onClick={() => setIsMasterModalOpen(true)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>Edit in Master Dossier</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditJobModal()}
+                    className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                    <span>Edit Job Details</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsMasterModalOpen(true)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  >
+                    <Sliders className="w-3.5 h-3.5" />
+                    <span>Edit in Master Dossier</span>
+                  </button>
+                </>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">Official Department</span>
-              <strong className="text-primaryText font-bold text-sm">{details.department}</strong>
+            {/* 1. Official Department */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">Official Department</span>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>{details.department}</span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditJobModal('department')}
+                  className="mt-2 text-[10px] font-extrabold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer text-left"
+                >
+                  Change Department →
+                </button>
+              )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">Corporate Designation</span>
-              <strong className="text-primaryText font-bold text-sm">{details.designation}</strong>
+            {/* 2. Corporate Designation */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">Corporate Designation</span>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <Briefcase className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span>{details.designation}</span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditJobModal('designation')}
+                  className="mt-2 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-left"
+                >
+                  Change Designation →
+                </button>
+              )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-purple-200 shadow-2xs flex flex-col justify-between">
+            {/* 3. Reporting Manager */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-purple-200 dark:border-purple-900/60 shadow-2xs flex flex-col justify-between">
               <div>
                 <span className="text-secondaryText text-[11px] block">Reporting Manager</span>
                 <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
@@ -2304,40 +2368,65 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 <button
                   type="button"
                   onClick={handleOpenManagerModal}
-                  className="mt-2 text-[10px] font-extrabold text-purple-600 hover:underline cursor-pointer text-left"
+                  className="mt-2 text-[10px] font-extrabold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer text-left"
                 >
                   Change Reporting Manager →
                 </button>
               )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">Assigned Campus / Branch</span>
-              <strong className="text-primaryText font-bold text-sm">{details.branch}</strong>
+            {/* 4. Assigned Campus / Branch */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">Assigned Campus / Branch</span>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
+                  <span>{details.branch}</span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditJobModal('branch')}
+                  className="mt-2 text-[10px] font-extrabold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer text-left"
+                >
+                  Change Campus / Branch →
+                </button>
+              )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-blue-200 shadow-2xs flex flex-col justify-between">
+            {/* 5. Assigned Working Site */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-blue-200 dark:border-blue-900/60 shadow-2xs flex flex-col justify-between">
               <div>
                 <span className="text-secondaryText text-[11px] block">Assigned Working Site</span>
                 <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
                   {details.workingSite?.toLowerCase().includes('plant') ? (
                     <Factory className="w-4 h-4 text-amber-600" />
+                  ) : details.workingSite?.toLowerCase().includes('remote') ? (
+                    <Laptop className="w-4 h-4 text-indigo-600" />
+                  ) : details.workingSite?.toLowerCase().includes('field') ? (
+                    <MapPin className="w-4 h-4 text-emerald-600" />
+                  ) : details.workingSite?.toLowerCase().includes('warehouse') ? (
+                    <Layers className="w-4 h-4 text-purple-600" />
                   ) : (
                     <Building2 className="w-4 h-4 text-blue-600" />
                   )}
                   <span>{details.workingSite || 'Office'}</span>
                 </strong>
               </div>
-              <button
-                type="button"
-                onClick={() => setModalState((prev) => ({ ...prev, editCompensation: employee }))}
-                className="mt-2 text-[10px] font-extrabold text-[#65A30D] hover:underline cursor-pointer text-left"
-              >
-                Change Working Site →
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditJobModal('workingSite')}
+                  className="mt-2 text-[10px] font-extrabold text-[#65A30D] hover:underline cursor-pointer text-left"
+                >
+                  Change Working Site →
+                </button>
+              )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-2xs flex flex-col justify-between">
+            {/* 6. Work Shift Schedule */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-emerald-200 dark:border-emerald-900/60 shadow-2xs flex flex-col justify-between">
               <div>
                 <span className="text-secondaryText text-[11px] block">Work Shift Schedule</span>
                 <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
@@ -2349,28 +2438,80 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                 <button
                   type="button"
                   onClick={handleOpenShiftModal}
-                  className="mt-2 text-[10px] font-extrabold text-emerald-600 hover:underline cursor-pointer text-left"
+                  className="mt-2 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer text-left"
                 >
                   Assign Shift Timing →
                 </button>
               )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">Employment Category</span>
-              <strong className="text-primaryText font-bold text-sm">Full-Time Permanent</strong>
+            {/* 7. Employment Category */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-amber-200 dark:border-amber-900/60 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">Employment Category</span>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <Calendar className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>
+                    {(employee as any)?.master?.employmentCategory ||
+                      (employee as any)?.master?.employmentType ||
+                      details.employmentType ||
+                      (details as any).employmentCategory ||
+                      'Full-Time Permanent'}
+                  </span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditJobModal('category')}
+                  className="mt-2 text-[10px] font-extrabold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer text-left"
+                >
+                  Change Category →
+                </button>
+              )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">Date of Formal Joining</span>
-              <strong className="text-primaryText font-bold text-sm">{details.joiningDate}</strong>
+            {/* 8. Date of Formal Joining */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">Date of Formal Joining</span>
+                <strong className="text-primaryText font-bold text-sm flex items-center gap-1.5 mt-0.5">
+                  <CalendarCheck className="w-4 h-4 text-blue-500 shrink-0" />
+                  <span>{details.joiningDate}</span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditJobModal('joiningDate')}
+                  className="mt-2 text-[10px] font-extrabold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer text-left"
+                >
+                  Change Joining Date →
+                </button>
+              )}
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-              <span className="text-secondaryText text-[11px] block">System Security Role</span>
-              <strong className="text-primaryText font-bold text-sm capitalize">{details.role.replace('_', ' ')}</strong>
+            {/* 9. System Security Role */}
+            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/40 border border-indigo-200 dark:border-indigo-900/60 shadow-2xs flex flex-col justify-between">
+              <div>
+                <span className="text-secondaryText text-[11px] block">System Security Role</span>
+                <strong className="text-primaryText font-bold text-sm capitalize flex items-center gap-1.5 mt-0.5">
+                  <Shield className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span>{details.role.replace('_', ' ')}</span>
+                </strong>
+              </div>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditJobModal('role')}
+                  className="mt-2 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-left"
+                >
+                  Change Security Role →
+                </button>
+              )}
             </div>
 
+            {/* 10. TopCrane Mobile Punch */}
             <div className={`p-3.5 rounded-2xl border shadow-2xs flex flex-col justify-between transition-all ${
               employee.allowMobilePunch
                 ? 'bg-[#F4F9EB] dark:bg-[var(--surface-2)] border-[#D5EFA0] dark:border-[var(--color-border)]'
@@ -3357,6 +3498,20 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           userName={employee.name}
           onClose={() => setIsAvatarCropOpen(false)}
           onApply={handleApplyCroppedAvatar}
+        />
+      )}
+
+      {/* Edit Job & Organizational Hierarchy Modal */}
+      {isEditJobModalOpen && (
+        <EditJobHierarchyModal
+          isOpen={isEditJobModalOpen}
+          onClose={() => setIsEditJobModalOpen(false)}
+          employee={employee}
+          initialFocusField={jobModalFocusField}
+          onSuccess={(updated) => {
+            setEmployee(updated);
+            setSelectedEmployee(updated);
+          }}
         />
       )}
     </div>

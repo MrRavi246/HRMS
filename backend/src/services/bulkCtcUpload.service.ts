@@ -711,32 +711,33 @@ export class BulkCtcUploadService {
     ];
     const currentMonthName = monthNames[currentMonthIdx];
 
-    // Check if payroll is already processed/locked for current month
+    const matchedEmpIds = matchedRows.map((m) => m.employeeId);
+    let existingPaidPayslipCount = 0;
+    let existingProcessedPayslipCount = 0;
+
+    // Check if payroll records exist for current month
     if (mode === 'current_month') {
-      const lockedCurrentMonth = await prisma.payslip.findFirst({
+      const existingPayslips = await prisma.payslip.findMany({
         where: {
           companyId,
+          employeeId: { in: matchedEmpIds },
           year: currentYear,
           month: { contains: currentMonthName },
-          status: { in: ['paid', 'processed'] },
         },
+        select: { id: true, employeeId: true, status: true },
       });
 
-      if (lockedCurrentMonth) {
-        throw new Error(
-          `Cannot apply CTC for current month (${currentMonthName} ${currentYear}): Payroll has already been processed and locked.`
-        );
-      }
+      existingPaidPayslipCount = existingPayslips.filter((p) => p.status === 'paid').length;
+      existingProcessedPayslipCount = existingPayslips.filter((p) => p.status === 'processed').length;
     }
 
-    // Check if payroll is already processed for all time mode
+    // Check if payroll is already disbursed/locked for all time mode
     if (mode === 'all_time') {
-      const matchedEmpIds = matchedRows.map((m) => m.employeeId);
       const lockedPayslips = await prisma.payslip.findMany({
         where: {
           companyId,
           employeeId: { in: matchedEmpIds },
-          status: { in: ['paid', 'processed'] },
+          status: 'paid',
         },
         select: { month: true, year: true },
         distinct: ['month', 'year'],
@@ -745,7 +746,7 @@ export class BulkCtcUploadService {
       if (lockedPayslips.length > 0) {
         const affectedMonths = lockedPayslips.map((p) => `${p.month} ${p.year}`).slice(0, 5).join(', ');
         throw new Error(
-          `Cannot apply CTC for "All Time": Payroll records already locked for months: ${affectedMonths}. Overwriting past revisions is blocked to preserve audited history.`
+          `Cannot apply CTC for "All Time": Payroll records already disbursed/locked for months: ${affectedMonths}. Overwriting past revisions is blocked to preserve audited history.`
         );
       }
     }
@@ -885,6 +886,25 @@ export class BulkCtcUploadService {
           },
         });
 
+        // If mode is current_month, synchronize open draft ('processed') payslips for this employee
+        if (mode === 'current_month') {
+          await tx.payslip.updateMany({
+            where: {
+              companyId,
+              employeeId: row.employeeId,
+              year: currentYear,
+              month: { contains: currentMonthName },
+              status: 'processed',
+            },
+            data: {
+              basicSalary: row.newBasic,
+              hra: row.hra,
+              specialAllowance: row.otherAllowance,
+              grossSalary,
+            },
+          });
+        }
+
         // Record per-employee change audit
         await tx.ctcChangeHistory.create({
           data: {
@@ -912,9 +932,19 @@ export class BulkCtcUploadService {
       });
     });
 
+    let message = `Successfully applied CTC structure revisions to ${matchedRows.length} employees (${mode.replace('_', ' ')}).`;
+    if (mode === 'current_month') {
+      if (existingProcessedPayslipCount > 0) {
+        message += ` Synchronized ${existingProcessedPayslipCount} open draft payroll records for ${currentMonthName} ${currentYear}.`;
+      }
+      if (existingPaidPayslipCount > 0) {
+        message += ` Note: ${existingPaidPayslipCount} employee(s) had already disbursed payslips; active salary structure updated for upcoming cycles and adjustments.`;
+      }
+    }
+
     return {
       appliedCount: matchedRows.length,
-      message: `Successfully applied CTC structure revisions to ${matchedRows.length} employees (${mode.replace('_', ' ')}).`,
+      message,
       mode,
     };
   }
