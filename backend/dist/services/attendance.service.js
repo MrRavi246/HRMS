@@ -234,13 +234,19 @@ export class AttendanceService {
             }
         }
         // Map active/approved attendance permissions (Late Coming & Early Going 1hr)
-        const permissions = await prisma.attendancePermission.findMany({
-            where: {
-                companyId,
-                status: { in: ['approved', 'pending'] },
-                ...(where.date ? { date: where.date } : {}),
-            },
-        });
+        let permissions = [];
+        try {
+            permissions = await prisma.attendancePermission.findMany({
+                where: {
+                    companyId,
+                    status: { in: ['approved', 'pending'] },
+                    ...(where.date ? { date: where.date } : {}),
+                },
+            });
+        }
+        catch (permErr) {
+            console.warn('[AttendanceService] attendance_permissions table query skipped:', permErr?.message);
+        }
         const permMap = new Map();
         for (const p of permissions) {
             const dStr = p.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -410,37 +416,61 @@ export class AttendanceService {
                 { user: { name: { contains: q } } },
             ];
         }
-        const employees = await prisma.employee.findMany({
-            where: empWhere,
-            include: {
-                user: true,
-                leaveRequests: {
-                    where: {
-                        status: 'approved',
-                        OR: [
-                            { startDate: { gte: startOfMonth, lte: endOfMonth } },
-                            { endDate: { gte: startOfMonth, lte: endOfMonth } },
-                            { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] }
-                        ],
+        let employees;
+        try {
+            employees = await prisma.employee.findMany({
+                where: empWhere,
+                include: {
+                    user: true,
+                    leaveRequests: {
+                        where: {
+                            status: 'approved',
+                            OR: [
+                                { startDate: { gte: startOfMonth, lte: endOfMonth } },
+                                { endDate: { gte: startOfMonth, lte: endOfMonth } },
+                                { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] }
+                            ],
+                        },
+                        orderBy: { startDate: 'asc' },
                     },
-                    orderBy: { startDate: 'asc' },
-                },
-                attendances: {
-                    where: {
-                        date: { gte: startOfMonth, lte: endOfMonth },
+                    attendances: {
+                        where: {
+                            date: { gte: startOfMonth, lte: endOfMonth },
+                        },
+                        orderBy: { date: 'asc' },
                     },
-                    orderBy: { date: 'asc' },
-                },
-                attendancePermissions: {
-                    where: {
-                        date: { gte: startOfMonth, lte: endOfMonth },
-                        status: { in: ['approved', 'pending'] },
+                    attendancePermissions: {
+                        where: {
+                            date: { gte: startOfMonth, lte: endOfMonth },
+                            status: { in: ['approved', 'pending'] },
+                        },
+                        orderBy: { date: 'asc' },
                     },
-                    orderBy: { date: 'asc' },
                 },
-            },
-            orderBy: { employeeCode: 'asc' },
-        });
+                orderBy: { employeeCode: 'asc' },
+            });
+        }
+        catch (dbError) {
+            console.warn('[AttendanceService] Retrying monthly summary query without unmigrated relations:', dbError?.message);
+            try {
+                employees = await prisma.employee.findMany({
+                    where: empWhere,
+                    include: {
+                        user: true,
+                        attendances: {
+                            where: {
+                                date: { gte: startOfMonth, lte: endOfMonth },
+                            },
+                            orderBy: { date: 'asc' },
+                        },
+                    },
+                    orderBy: { employeeCode: 'asc' },
+                });
+            }
+            catch (fallbackError) {
+                throw dbError;
+            }
+        }
         const todayISTStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         let companyTotalPresent = 0;
         let companyTotalLate = 0;
@@ -676,7 +706,7 @@ export class AttendanceService {
                     lateComingUsed: lateComingUsedCount,
                 },
                 permissionsTaken,
-                leavesTaken: emp.leaveRequests.map((l) => ({
+                leavesTaken: (emp.leaveRequests || []).map((l) => ({
                     id: l.id,
                     type: l.type,
                     startDate: l.startDate.toISOString().split('T')[0],

@@ -155,14 +155,14 @@ export declare class AttendanceService {
             totalWorkingHours: string;
         };
         employees: {
-            id: string;
-            employeeCode: string;
-            name: string;
-            department: string;
-            designation: string;
-            branch: string;
-            shift: string;
-            avatar: string;
+            id: any;
+            employeeCode: any;
+            name: any;
+            department: any;
+            designation: any;
+            branch: any;
+            shift: any;
+            avatar: any;
             stats: {
                 present: number;
                 late: number;
@@ -180,16 +180,7 @@ export declare class AttendanceService {
                 lateComingUsed: number;
             };
             permissionsTaken: any[];
-            leavesTaken: {
-                id: string;
-                type: string;
-                startDate: string;
-                endDate: string;
-                days: number;
-                reason: string;
-                status: string;
-                appliedOn: string;
-            }[];
+            leavesTaken: any;
             dailyStatus: Record<number, any>;
         }[];
     }>;

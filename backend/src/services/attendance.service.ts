@@ -299,13 +299,18 @@ export class AttendanceService {
     }
 
     // Map active/approved attendance permissions (Late Coming & Early Going 1hr)
-    const permissions = await prisma.attendancePermission.findMany({
-      where: {
-        companyId,
-        status: { in: ['approved', 'pending'] },
-        ...(where.date ? { date: where.date } : {}),
-      },
-    });
+    let permissions: any[] = [];
+    try {
+      permissions = await prisma.attendancePermission.findMany({
+        where: {
+          companyId,
+          status: { in: ['approved', 'pending'] },
+          ...(where.date ? { date: where.date } : {}),
+        },
+      });
+    } catch (permErr: any) {
+      console.warn('[AttendanceService] attendance_permissions table query skipped:', permErr?.message);
+    }
 
     const permMap = new Map<string, any>();
     for (const p of permissions) {
@@ -500,37 +505,59 @@ export class AttendanceService {
       ];
     }
 
-    const employees = await prisma.employee.findMany({
-      where: empWhere,
-      include: {
-        user: true,
-        leaveRequests: {
-          where: {
-            status: 'approved',
-            OR: [
-              { startDate: { gte: startOfMonth, lte: endOfMonth } },
-              { endDate: { gte: startOfMonth, lte: endOfMonth } },
-              { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] }
-            ],
+    let employees: any[];
+    try {
+      employees = await prisma.employee.findMany({
+        where: empWhere,
+        include: {
+          user: true,
+          leaveRequests: {
+            where: {
+              status: 'approved',
+              OR: [
+                { startDate: { gte: startOfMonth, lte: endOfMonth } },
+                { endDate: { gte: startOfMonth, lte: endOfMonth } },
+                { AND: [{ startDate: { lte: startOfMonth } }, { endDate: { gte: endOfMonth } }] }
+              ],
+            },
+            orderBy: { startDate: 'asc' },
           },
-          orderBy: { startDate: 'asc' },
-        },
-        attendances: {
-          where: {
-            date: { gte: startOfMonth, lte: endOfMonth },
+          attendances: {
+            where: {
+              date: { gte: startOfMonth, lte: endOfMonth },
+            },
+            orderBy: { date: 'asc' },
           },
-          orderBy: { date: 'asc' },
-        },
-        attendancePermissions: {
-          where: {
-            date: { gte: startOfMonth, lte: endOfMonth },
-            status: { in: ['approved', 'pending'] },
+          attendancePermissions: {
+            where: {
+              date: { gte: startOfMonth, lte: endOfMonth },
+              status: { in: ['approved', 'pending'] },
+            },
+            orderBy: { date: 'asc' },
           },
-          orderBy: { date: 'asc' },
         },
-      },
-      orderBy: { employeeCode: 'asc' },
-    });
+        orderBy: { employeeCode: 'asc' },
+      });
+    } catch (dbError: any) {
+      console.warn('[AttendanceService] Retrying monthly summary query without unmigrated relations:', dbError?.message);
+      try {
+        employees = await prisma.employee.findMany({
+          where: empWhere,
+          include: {
+            user: true,
+            attendances: {
+              where: {
+                date: { gte: startOfMonth, lte: endOfMonth },
+              },
+              orderBy: { date: 'asc' },
+            },
+          },
+          orderBy: { employeeCode: 'asc' },
+        });
+      } catch (fallbackError: any) {
+        throw dbError;
+      }
+    }
 
     const todayISTStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
@@ -777,7 +804,7 @@ export class AttendanceService {
           lateComingUsed: lateComingUsedCount,
         },
         permissionsTaken,
-        leavesTaken: emp.leaveRequests.map((l) => ({
+        leavesTaken: (emp.leaveRequests || []).map((l: any) => ({
           id: l.id,
           type: l.type,
           startDate: l.startDate.toISOString().split('T')[0],

@@ -34,23 +34,7 @@ export declare class AttendancePermissionService {
             remaining: number;
             remainingHours: number;
         };
-        recentRequests: {
-            type: string;
-            status: string;
-            date: Date;
-            id: string;
-            companyId: string;
-            createdAt: Date;
-            updatedAt: Date;
-            employeeId: string;
-            reason: string;
-            approvedById: string | null;
-            rejectionReason: string | null;
-            durationMinutes: number;
-            expectedTime: string | null;
-            shiftTiming: string | null;
-            approvedAt: Date | null;
-        }[];
+        recentRequests: any[];
     }>;
     /**
      * Apply for Early Going or Late Coming permission

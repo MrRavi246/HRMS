@@ -22,17 +22,24 @@ export class AttendancePermissionService {
         if (!employee) {
             throw new Error('Employee record not found');
         }
-        const permissions = await prisma.attendancePermission.findMany({
-            where: {
-                companyId,
-                employeeId,
-                date: {
-                    gte: startDate,
-                    lte: endDate,
+        let permissions = [];
+        try {
+            permissions = await prisma.attendancePermission.findMany({
+                where: {
+                    companyId,
+                    employeeId,
+                    date: {
+                        gte: startDate,
+                        lte: endDate,
+                    },
                 },
-            },
-            orderBy: { date: 'desc' },
-        });
+                orderBy: { date: 'desc' },
+            });
+        }
+        catch (permErr) {
+            console.warn('[AttendancePermissionService] getMyBalance table query fallback:', permErr?.message);
+            permissions = [];
+        }
         const earlyGoingApproved = permissions.filter((p) => p.type === 'early_going' && p.status === 'approved').length;
         const earlyGoingPending = permissions.filter((p) => p.type === 'early_going' && p.status === 'pending').length;
         const earlyGoingUsed = earlyGoingApproved + earlyGoingPending;
@@ -166,23 +173,29 @@ export class AttendancePermissionService {
             const endDate = new Date(filters.year, filters.month, 0, 23, 59, 59);
             where.date = { gte: startDate, lte: endDate };
         }
-        const items = await prisma.attendancePermission.findMany({
-            where,
-            include: {
-                employee: {
-                    select: {
-                        id: true,
-                        employeeCode: true,
-                        department: true,
-                        designation: true,
-                        shift: true,
-                        user: { select: { name: true, email: true } },
+        try {
+            const items = await prisma.attendancePermission.findMany({
+                where,
+                include: {
+                    employee: {
+                        select: {
+                            id: true,
+                            employeeCode: true,
+                            department: true,
+                            designation: true,
+                            shift: true,
+                            user: { select: { name: true, email: true } },
+                        },
                     },
                 },
-            },
-            orderBy: { date: 'desc' },
-        });
-        return items;
+                orderBy: { date: 'desc' },
+            });
+            return items;
+        }
+        catch (dbErr) {
+            console.warn('[AttendancePermissionService] listPermissions table query fallback:', dbErr?.message);
+            return [];
+        }
     }
     /**
      * Approve or reject a permission request

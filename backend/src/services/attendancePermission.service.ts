@@ -36,17 +36,23 @@ export class AttendancePermissionService {
       throw new Error('Employee record not found');
     }
 
-    const permissions = await prisma.attendancePermission.findMany({
-      where: {
-        companyId,
-        employeeId,
-        date: {
-          gte: startDate,
-          lte: endDate,
+    let permissions: any[] = [];
+    try {
+      permissions = await prisma.attendancePermission.findMany({
+        where: {
+          companyId,
+          employeeId,
+          date: {
+            gte: startDate,
+            lte: endDate,
+          },
         },
-      },
-      orderBy: { date: 'desc' },
-    });
+        orderBy: { date: 'desc' },
+      });
+    } catch (permErr: any) {
+      console.warn('[AttendancePermissionService] getMyBalance table query fallback:', permErr?.message);
+      permissions = [];
+    }
 
     const earlyGoingApproved = permissions.filter((p) => p.type === 'early_going' && p.status === 'approved').length;
     const earlyGoingPending = permissions.filter((p) => p.type === 'early_going' && p.status === 'pending').length;
@@ -218,24 +224,29 @@ export class AttendancePermissionService {
       where.date = { gte: startDate, lte: endDate };
     }
 
-    const items = await prisma.attendancePermission.findMany({
-      where,
-      include: {
-        employee: {
-          select: {
-            id: true,
-            employeeCode: true,
-            department: true,
-            designation: true,
-            shift: true,
-            user: { select: { name: true, email: true } },
+    try {
+      const items = await prisma.attendancePermission.findMany({
+        where,
+        include: {
+          employee: {
+            select: {
+              id: true,
+              employeeCode: true,
+              department: true,
+              designation: true,
+              shift: true,
+              user: { select: { name: true, email: true } },
+            },
           },
         },
-      },
-      orderBy: { date: 'desc' },
-    });
+        orderBy: { date: 'desc' },
+      });
 
-    return items;
+      return items;
+    } catch (dbErr: any) {
+      console.warn('[AttendancePermissionService] listPermissions table query fallback:', dbErr?.message);
+      return [];
+    }
   }
 
   /**
