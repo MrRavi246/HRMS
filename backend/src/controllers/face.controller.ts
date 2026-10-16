@@ -173,16 +173,15 @@ export class FaceController {
 
       return sendSuccess(res, result, result.message);
     } catch (error: any) {
-      if (process.env.FACE_DEBUG === 'true') {
-        logger.error(
-          `[FACE_DEBUG] [matchAndPunch] Request failed at stage '${error.stage || 'unknown'}' after ${Date.now() - reqStartTime}ms: ${error.message}`,
-          {
-            stage: error.stage,
-            timings: error.stageTimings,
-            error: error.message,
-          }
-        );
-      }
+      logger.error(
+        `[FaceController.matchAndPunch] Request failed at stage '${error.stage || 'unknown'}' after ${Date.now() - reqStartTime}ms: ${error.message}`,
+        {
+          stage: error.stage,
+          timings: error.stageTimings,
+          error: error.message,
+          stack: error.stack,
+        }
+      );
       if (error.statusCode === 429 || error.status === 429 || error.code === 'FACE_SERVICE_BUSY') {
         return sendError(res, error.message || 'Face service busy, please retry', 429, error.code || 'FACE_SERVICE_BUSY');
       }

@@ -1398,7 +1398,32 @@ export class FaceRecognitionService {
           { stage: err.stage, timings: err.stageTimings, error: err.message }
         );
       }
-      throw err;
+      return {
+        matched: false,
+        confidence: 0,
+        rawSimilarity: 0,
+        message: 'Could not process face image. Please keep still and look directly at the camera.',
+        quality: {
+          isValid: false,
+          faceDetected: false,
+          faceCount: 0,
+          qualityScore: 0,
+          brightness: 0,
+          feedback: 'Please look directly at the camera in good lighting.',
+        },
+        diagnostics: {
+          modelVersion: 'yunet_2023mar+sface_2021dec',
+          detectionConfidence: 0,
+          faceWidth: 0,
+          faceHeight: 0,
+          brightness: 0,
+          sharpness: 0,
+          similarityScore: 0,
+          configuredThreshold: SFACE_COSINE_THRESHOLD,
+          matched: false,
+          processingTimeMs: Date.now() - startTime,
+        },
+      };
     }
 
     if (!faceRes.quality.isValid || faceRes.embedding.length !== 128) {
@@ -1895,14 +1920,26 @@ export class FaceRecognitionService {
           meta.sessions[meta.sessions.length - 1].out = nowDisplay;
         }
 
-        updatedAtt = await tx.attendance.update({
+        updatedAtt = await tx.attendance.upsert({
           where: {
             employeeId_date: {
               employeeId,
               date: normalizedDate,
             },
           },
-          data: {
+          create: {
+            companyId,
+            employeeId,
+            date: normalizedDate,
+            punchIn: currentAtt?.punchIn || nowDisplay,
+            lunchOut: nowDisplay,
+            workingHours: '0 hrs',
+            status: currentAtt?.status || 'present',
+            location: punchLocation,
+            geofenceValid: true,
+            regularizationReason: AttendanceService.serializeMetadata(meta),
+          },
+          update: {
             lunchOut: nowDisplay,
             regularizationReason: AttendanceService.serializeMetadata(meta),
           },
@@ -1929,14 +1966,27 @@ export class FaceRecognitionService {
           });
         }
 
-        updatedAtt = await tx.attendance.update({
+        updatedAtt = await tx.attendance.upsert({
           where: {
             employeeId_date: {
               employeeId,
               date: normalizedDate,
             },
           },
-          data: {
+          create: {
+            companyId,
+            employeeId,
+            date: normalizedDate,
+            punchIn: currentAtt?.punchIn || nowDisplay,
+            lunchIn: nowDisplay,
+            lunchMinutes: breakMins > 0 ? breakMins : null,
+            workingHours: '0 hrs',
+            status: currentAtt?.status || 'present',
+            location: punchLocation,
+            geofenceValid: true,
+            regularizationReason: AttendanceService.serializeMetadata(meta),
+          },
+          update: {
             lunchIn: nowDisplay,
             lunchMinutes: breakMins > 0 ? breakMins : currentAtt?.lunchMinutes,
             regularizationReason: AttendanceService.serializeMetadata(meta),
@@ -1986,14 +2036,27 @@ export class FaceRecognitionService {
           meta.sessions[meta.sessions.length - 1].out = nowDisplay;
         }
 
-        updatedAtt = await tx.attendance.update({
+        updatedAtt = await tx.attendance.upsert({
           where: {
             employeeId_date: {
               employeeId,
               date: normalizedDate,
             },
           },
-          data: {
+          create: {
+            companyId,
+            employeeId,
+            date: normalizedDate,
+            punchIn: punchInStr,
+            punchOut: nowDisplay,
+            lunchMinutes: lunchMins > 0 ? lunchMins : null,
+            workingHours: durationStr,
+            status: finalStatus,
+            location: punchLocation,
+            geofenceValid: true,
+            regularizationReason: AttendanceService.serializeMetadata(meta),
+          },
+          update: {
             punchOut: nowDisplay,
             lunchMinutes: lunchMins > 0 ? lunchMins : null,
             workingHours: durationStr,
@@ -2036,14 +2099,16 @@ export class FaceRecognitionService {
         },
       });
 
-      // Update FaceEnrollment stats
-      await tx.faceEnrollment.update({
+      // Update FaceEnrollment stats safely (updateMany prevents P2025 if missing)
+      await tx.faceEnrollment.updateMany({
         where: { employeeId },
         data: {
           totalPunches: { increment: 1 },
           lastPunchAt: now,
           lastMatchedAt: now,
         },
+      }).catch((err) => {
+        logger.warn(`[FaceRecognition] Failed to update FaceEnrollment stats for employee ${employeeId}:`, err);
       });
 
       // Append new punch to today's list
@@ -2105,11 +2170,15 @@ export class FaceRecognitionService {
 
     // Broadcast real-time Socket event to web dashboard and mobile apps
     if (txResult.attendance) {
-      SocketService.emitPunch(companyId, {
-        ...txResult.attendance,
-        punchType: txResult.decision.punchType,
-        punchNumber: txResult.decision.punchNumber,
-      });
+      try {
+        SocketService.emitPunch(companyId, {
+          ...txResult.attendance,
+          punchType: txResult.decision.punchType,
+          punchNumber: txResult.decision.punchNumber,
+        });
+      } catch (sockErr) {
+        logger.warn('[FaceRecognition] SocketService.emitPunch failed (non-fatal):', sockErr);
+      }
     }
 
     const formattedTodayPunches = txResult.todayPunches.map((p) => ({
