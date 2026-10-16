@@ -75,7 +75,8 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "concurrently": "^10.0.5"
+    "concurrently": "^10.0.5",
+    "vite-plugin-compression": "^0.5.1"
   },
   "allowScripts": {
     "@prisma/client@5.22.0": true,

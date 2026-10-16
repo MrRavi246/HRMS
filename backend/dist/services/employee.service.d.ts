@@ -361,6 +361,7 @@ export declare class EmployeeService {
         master: {
             id: string;
             companyId: string;
+            avatar: string | null;
             createdAt: Date;
             updatedAt: Date;
             panNumber: string | null;

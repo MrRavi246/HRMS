@@ -42059,6 +42059,7 @@ export namespace Prisma {
     id: string | null
     companyId: string | null
     employeeId: string | null
+    avatar: string | null
     firstName: string | null
     middleName: string | null
     lastName: string | null
@@ -42156,6 +42157,7 @@ export namespace Prisma {
     id: string | null
     companyId: string | null
     employeeId: string | null
+    avatar: string | null
     firstName: string | null
     middleName: string | null
     lastName: string | null
@@ -42253,6 +42255,7 @@ export namespace Prisma {
     id: number
     companyId: number
     employeeId: number
+    avatar: number
     firstName: number
     middleName: number
     lastName: number
@@ -42367,6 +42370,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     employeeId?: true
+    avatar?: true
     firstName?: true
     middleName?: true
     lastName?: true
@@ -42464,6 +42468,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     employeeId?: true
+    avatar?: true
     firstName?: true
     middleName?: true
     lastName?: true
@@ -42561,6 +42566,7 @@ export namespace Prisma {
     id?: true
     companyId?: true
     employeeId?: true
+    avatar?: true
     firstName?: true
     middleName?: true
     lastName?: true
@@ -42750,6 +42756,7 @@ export namespace Prisma {
     id: string
     companyId: string
     employeeId: string
+    avatar: string | null
     firstName: string | null
     middleName: string | null
     lastName: string | null
@@ -42871,6 +42878,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     employeeId?: boolean
+    avatar?: boolean
     firstName?: boolean
     middleName?: boolean
     lastName?: boolean
@@ -42975,6 +42983,7 @@ export namespace Prisma {
     id?: boolean
     companyId?: boolean
     employeeId?: boolean
+    avatar?: boolean
     firstName?: boolean
     middleName?: boolean
     lastName?: boolean
@@ -43086,6 +43095,7 @@ export namespace Prisma {
       id: string
       companyId: string
       employeeId: string
+      avatar: string | null
       firstName: string | null
       middleName: string | null
       lastName: string | null
@@ -43555,6 +43565,7 @@ export namespace Prisma {
     readonly id: FieldRef<"EmployeeMaster", 'String'>
     readonly companyId: FieldRef<"EmployeeMaster", 'String'>
     readonly employeeId: FieldRef<"EmployeeMaster", 'String'>
+    readonly avatar: FieldRef<"EmployeeMaster", 'String'>
     readonly firstName: FieldRef<"EmployeeMaster", 'String'>
     readonly middleName: FieldRef<"EmployeeMaster", 'String'>
     readonly lastName: FieldRef<"EmployeeMaster", 'String'>
@@ -57189,6 +57200,7 @@ export namespace Prisma {
     id: 'id',
     companyId: 'companyId',
     employeeId: 'employeeId',
+    avatar: 'avatar',
     firstName: 'firstName',
     middleName: 'middleName',
     lastName: 'lastName',
@@ -61392,6 +61404,7 @@ export namespace Prisma {
     id?: StringFilter<"EmployeeMaster"> | string
     companyId?: StringFilter<"EmployeeMaster"> | string
     employeeId?: StringFilter<"EmployeeMaster"> | string
+    avatar?: StringNullableFilter<"EmployeeMaster"> | string | null
     firstName?: StringNullableFilter<"EmployeeMaster"> | string | null
     middleName?: StringNullableFilter<"EmployeeMaster"> | string | null
     lastName?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -61495,6 +61508,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     employeeId?: SortOrder
+    avatar?: SortOrderInput | SortOrder
     firstName?: SortOrderInput | SortOrder
     middleName?: SortOrderInput | SortOrder
     lastName?: SortOrderInput | SortOrder
@@ -61601,6 +61615,7 @@ export namespace Prisma {
     OR?: EmployeeMasterWhereInput[]
     NOT?: EmployeeMasterWhereInput | EmployeeMasterWhereInput[]
     companyId?: StringFilter<"EmployeeMaster"> | string
+    avatar?: StringNullableFilter<"EmployeeMaster"> | string | null
     firstName?: StringNullableFilter<"EmployeeMaster"> | string | null
     middleName?: StringNullableFilter<"EmployeeMaster"> | string | null
     lastName?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -61704,6 +61719,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     employeeId?: SortOrder
+    avatar?: SortOrderInput | SortOrder
     firstName?: SortOrderInput | SortOrder
     middleName?: SortOrderInput | SortOrder
     lastName?: SortOrderInput | SortOrder
@@ -61814,6 +61830,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"EmployeeMaster"> | string
     companyId?: StringWithAggregatesFilter<"EmployeeMaster"> | string
     employeeId?: StringWithAggregatesFilter<"EmployeeMaster"> | string
+    avatar?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     firstName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     middleName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     lastName?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
@@ -67552,6 +67569,7 @@ export namespace Prisma {
   export type EmployeeMasterCreateInput = {
     id?: string
     companyId: string
+    avatar?: string | null
     firstName?: string | null
     middleName?: string | null
     lastName?: string | null
@@ -67655,6 +67673,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     employeeId: string
+    avatar?: string | null
     firstName?: string | null
     middleName?: string | null
     lastName?: string | null
@@ -67756,6 +67775,7 @@ export namespace Prisma {
   export type EmployeeMasterUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
     firstName?: NullableStringFieldUpdateOperationsInput | string | null
     middleName?: NullableStringFieldUpdateOperationsInput | string | null
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67859,6 +67879,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     employeeId?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
     firstName?: NullableStringFieldUpdateOperationsInput | string | null
     middleName?: NullableStringFieldUpdateOperationsInput | string | null
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67961,6 +67982,7 @@ export namespace Prisma {
     id?: string
     companyId: string
     employeeId: string
+    avatar?: string | null
     firstName?: string | null
     middleName?: string | null
     lastName?: string | null
@@ -68062,6 +68084,7 @@ export namespace Prisma {
   export type EmployeeMasterUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
     firstName?: NullableStringFieldUpdateOperationsInput | string | null
     middleName?: NullableStringFieldUpdateOperationsInput | string | null
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -68164,6 +68187,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
     employeeId?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
     firstName?: NullableStringFieldUpdateOperationsInput | string | null
     middleName?: NullableStringFieldUpdateOperationsInput | string | null
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -72668,6 +72692,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     employeeId?: SortOrder
+    avatar?: SortOrder
     firstName?: SortOrder
     middleName?: SortOrder
     lastName?: SortOrder
@@ -72775,6 +72800,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     employeeId?: SortOrder
+    avatar?: SortOrder
     firstName?: SortOrder
     middleName?: SortOrder
     lastName?: SortOrder
@@ -72872,6 +72898,7 @@ export namespace Prisma {
     id?: SortOrder
     companyId?: SortOrder
     employeeId?: SortOrder
+    avatar?: SortOrder
     firstName?: SortOrder
     middleName?: SortOrder
     lastName?: SortOrder
@@ -84240,6 +84267,7 @@ export namespace Prisma {
   export type EmployeeMasterCreateWithoutEmployeeInput = {
     id?: string
     companyId: string
+    avatar?: string | null
     firstName?: string | null
     middleName?: string | null
     lastName?: string | null
@@ -84341,6 +84369,7 @@ export namespace Prisma {
   export type EmployeeMasterUncheckedCreateWithoutEmployeeInput = {
     id?: string
     companyId: string
+    avatar?: string | null
     firstName?: string | null
     middleName?: string | null
     lastName?: string | null
@@ -85425,6 +85454,7 @@ export namespace Prisma {
   export type EmployeeMasterUpdateWithoutEmployeeInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
     firstName?: NullableStringFieldUpdateOperationsInput | string | null
     middleName?: NullableStringFieldUpdateOperationsInput | string | null
     lastName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85526,6 +85556,7 @@ export namespace Prisma {
   export type EmployeeMasterUncheckedUpdateWithoutEmployeeInput = {
     id?: StringFieldUpdateOperationsInput | string
     companyId?: StringFieldUpdateOperationsInput | string
+    avatar?: NullableStringFieldUpdateOperationsInput | string | null
     firstName?: NullableStringFieldUpdateOperationsInput | string | null
     middleName?: NullableStringFieldUpdateOperationsInput | string | null
     lastName?: NullableStringFieldUpdateOperationsInput | string | null

@@ -699,6 +699,7 @@ exports.Prisma.EmployeeMasterScalarFieldEnum = {
   id: 'id',
   companyId: 'companyId',
   employeeId: 'employeeId',
+  avatar: 'avatar',
   firstName: 'firstName',
   middleName: 'middleName',
   lastName: 'lastName',

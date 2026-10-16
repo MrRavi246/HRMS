@@ -36,7 +36,7 @@ const AVATAR_PRESETS = [
 ];
 
 export const UserProfileModal: React.FC = () => {
-  const { currentUser, modalState, setModalState, updateCurrentUserData, changePassword, showToast } = useHRMS();
+  const { currentUser, modalState, setModalState, updateCurrentUserData, changePassword, showToast, setActiveTab } = useHRMS();
 
   const isOpen = modalState.viewProfile;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -264,7 +264,10 @@ export const UserProfileModal: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setShowMasterModal(true)}
+              onClick={() => {
+                handleClose();
+                setActiveTab('my_master_profile');
+              }}
               className="h-8 px-3 rounded-[6px] bg-white dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33] hover:bg-[#FAF9F5] text-xs font-semibold text-[#18191E] dark:text-zinc-200 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <IdCard className="w-3.5 h-3.5 text-[#18191E] dark:text-white" />

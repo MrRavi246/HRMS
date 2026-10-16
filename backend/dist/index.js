@@ -2,6 +2,7 @@ import './bootstrap-env.js';
 import http from 'http';
 import { SocketService } from './services/socket.service.js';
 import express from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
@@ -83,6 +84,8 @@ const corsOptions = {
 app.use(cors(corsOptions));
 // Handle preflight OPTIONS requests immediately before rate limiters & auth
 app.options('*', cors(corsOptions));
+// Response Compression (gzip/deflate) — reduces API payload sizes by ~70%
+app.use(compression());
 // Request Parsing
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -117,7 +120,9 @@ const candidateStaticPaths = [
 const staticPath = candidateStaticPaths.find((p) => fs.existsSync(p) && fs.existsSync(path.join(p, 'index.html')));
 if (staticPath) {
     logger.info(`📁 Serving static frontend SPA from: ${staticPath}`);
-    app.use(express.static(staticPath, { maxAge: '1d' }));
+    // Hashed assets (JS/CSS in /assets/) get aggressive caching; index.html must not be cached
+    app.use('/assets', express.static(path.join(staticPath, 'assets'), { maxAge: '1y', immutable: true }));
+    app.use(express.static(staticPath, { maxAge: 0 }));
     // SPA Fallback: Route all non-API requests to index.html
     app.get('*', (req, res, next) => {
         if (req.path.startsWith('/api')) {

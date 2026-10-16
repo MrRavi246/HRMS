@@ -30,6 +30,7 @@ export declare class EmployeeMasterService {
         master: {
             id: string;
             companyId: string;
+            avatar: string | null;
             createdAt: Date;
             updatedAt: Date;
             panNumber: string | null;
@@ -174,7 +175,7 @@ export declare class EmployeeMasterService {
             employee_code: string;
             name: string;
             email: string;
-            avatar: string;
+            avatar: any;
             department: string;
             designation: string;
             branch: string;
@@ -184,6 +185,7 @@ export declare class EmployeeMasterService {
             role: string;
         };
         master: {
+            avatar: any;
             id: string;
             companyId: string;
             createdAt: Date;
@@ -293,6 +295,7 @@ export declare class EmployeeMasterService {
         employeeId?: string;
         userId?: string;
     }): Promise<{
+        avatar: any;
         id: string;
         companyId: string;
         createdAt: Date;
@@ -484,6 +487,7 @@ export declare class EmployeeMasterService {
     }): Promise<{
         id: string;
         companyId: string;
+        avatar: string | null;
         createdAt: Date;
         updatedAt: Date;
         panNumber: string | null;

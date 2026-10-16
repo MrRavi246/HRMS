@@ -42,7 +42,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
   const imageObjRef = useRef<HTMLImageElement | null>(null);
 
   const CROP_SIZE = 280; // interactive viewport size in px
-  const OUTPUT_SIZE = 512; // final exported image dimension in px
+  const OUTPUT_SIZE = 320; // final exported image dimension in px (crisp retina avatar, compact size)
 
   // Load image when imageSrc changes or modal opens
   useEffect(() => {
@@ -258,7 +258,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
 
     ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
-    const croppedUrl = exportCanvas.toDataURL('image/jpeg', 0.94);
+    const croppedUrl = exportCanvas.toDataURL('image/jpeg', 0.88);
     onApply(croppedUrl);
     onClose();
   };

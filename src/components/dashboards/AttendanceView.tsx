@@ -1,7 +1,7 @@
-import { useLiveSocket } from '../../services/socket';
-import React, { useState, useEffect, useMemo } from 'react';
-import { useHRMS } from '../../context/HRMSContext';
-import { attendanceService, exportService } from '../../services/api';
+import { useLiveSocket } from "../../services/socket";
+import React, { useState, useEffect, useMemo } from "react";
+import { useHRMS } from "../../context/HRMSContext";
+import { attendanceService, exportService } from "../../services/api";
 import {
   Clock,
   MapPin,
@@ -34,16 +34,29 @@ import {
   Tag,
   ShieldCheck,
   Edit3,
-} from 'lucide-react';
-import { ModifyAttendanceModal, ModifyAttendanceRecord } from '../modals/ModifyAttendanceModal';
-import { Card } from '../common/Card';
-import { Button } from '../common/Button';
-import { Badge } from '../common/Badge';
-import { MetricCard } from '../common/MetricCard';
+} from "lucide-react";
+import {
+  ModifyAttendanceModal,
+  ModifyAttendanceRecord,
+} from "../modals/ModifyAttendanceModal";
+import { Card } from "../common/Card";
+import { Button } from "../common/Button";
+import { Badge } from "../common/Badge";
+import { MetricCard } from "../common/MetricCard";
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 export const AttendanceView: React.FC = () => {
@@ -60,17 +73,24 @@ export const AttendanceView: React.FC = () => {
     setActiveTab,
   } = useHRMS();
 
-  const isHRorAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager' || activeRole === 'department_manager';
+  const isHRorAdmin =
+    activeRole === "super_admin" ||
+    activeRole === "hr_manager" ||
+    activeRole === "department_manager";
 
   // Month & Year Filter State
   const currentRealMonth = MONTH_NAMES[new Date().getMonth()];
-  const [filterMonth, setFilterMonth] = useState<string>(currentRealMonth || 'October');
-  const [filterYear, setFilterYear] = useState<number>(new Date().getFullYear());
+  const [filterMonth, setFilterMonth] = useState<string>(
+    currentRealMonth || "October",
+  );
+  const [filterYear, setFilterYear] = useState<number>(
+    new Date().getFullYear(),
+  );
 
   // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records) vs 'mobile_punches' vs 'biometric_punches'
-  const [viewMode, setViewMode] = useState<'matrix' | 'logs' | 'mobile_punches' | 'biometric_punches'>(
-    isHRorAdmin ? 'matrix' : 'logs'
-  );
+  const [viewMode, setViewMode] = useState<
+    "matrix" | "logs" | "mobile_punches" | "biometric_punches"
+  >(isHRorAdmin ? "matrix" : "logs");
 
   useEffect(() => {
     if (!isHRorAdmin && (viewMode === 'matrix' || viewMode === 'biometric_punches' || viewMode === 'mobile_punches')) {
@@ -79,32 +99,40 @@ export const AttendanceView: React.FC = () => {
   }, [isHRorAdmin, viewMode]);
 
   // Source Filter: 'all' | 'biometric' | 'mobile' | 'web'
-  const [filterSource, setFilterSource] = useState<'all' | 'biometric' | 'mobile' | 'web'>('all');
+  const [filterSource, setFilterSource] = useState<
+    "all" | "biometric" | "mobile" | "web"
+  >("all");
 
   // Mobile Punch Logs filter state (supports both full month view and single-day filter)
-  const [mobileFilterScope, setMobileFilterScope] = useState<'month' | 'date'>('month');
+  const [mobileFilterScope, setMobileFilterScope] = useState<"month" | "date">(
+    "month",
+  );
   const [mobilePunchDate, setMobilePunchDate] = useState<string>(
-    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
   );
   const [mobilePunchLogs, setMobilePunchLogs] = useState<any[]>([]);
   const [mobilePunchLoading, setMobilePunchLoading] = useState(false);
-  const [mobilePunchPhotoModal, setMobilePunchPhotoModal] = useState<any | null>(null);
+  const [mobilePunchPhotoModal, setMobilePunchPhotoModal] = useState<
+    any | null
+  >(null);
 
   // Biometric Machine Punch Logs filter state (supports both full month view and single-day filter)
-  const [biometricFilterScope, setBiometricFilterScope] = useState<'month' | 'date'>('month');
+  const [biometricFilterScope, setBiometricFilterScope] = useState<
+    "month" | "date"
+  >("month");
   const [biometricDate, setBiometricDate] = useState<string>(
-    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
   );
   const [biometricLogs, setBiometricLogs] = useState<any[]>([]);
   const [biometricLoading, setBiometricLoading] = useState(false);
 
   // Search & Filter State
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterDept, setFilterDept] = useState<string>(
-    activeRole === 'department_manager' && currentUser.department
+    activeRole === "department_manager" && currentUser.department
       ? currentUser.department
-      : 'all'
+      : "all",
   );
 
   // Data States
@@ -114,11 +142,14 @@ export const AttendanceView: React.FC = () => {
   const [stats, setStats] = useState<any>(null);
 
   // Inspection Modal States
-  const [selectedEmployeeDossier, setSelectedEmployeeDossier] = useState<any | null>(null);
+  const [selectedEmployeeDossier, setSelectedEmployeeDossier] = useState<
+    any | null
+  >(null);
   const [auditLog, setAuditLog] = useState<any | null>(null);
 
   // Administrative Attendance Modification State
-  const [modifyAttendanceRecord, setModifyAttendanceRecord] = useState<ModifyAttendanceRecord | null>(null);
+  const [modifyAttendanceRecord, setModifyAttendanceRecord] =
+    useState<ModifyAttendanceRecord | null>(null);
   const [isModifyModalOpen, setIsModifyModalOpen] = useState<boolean>(false);
 
   // Real-time socket listener
@@ -128,20 +159,28 @@ export const AttendanceView: React.FC = () => {
         const filtered = prev.filter((p) => p.id !== punchData.id);
         return [punchData, ...filtered];
       });
-      const empName = punchData.employee?.user?.name || punchData.employeeName || 'Staff Member';
-      const punchType = (punchData.type || 'in').toUpperCase();
+      const empName =
+        punchData.employee?.user?.name ||
+        punchData.employeeName ||
+        "Staff Member";
+      const punchType = (punchData.type || "in").toUpperCase();
       showToast(`⚡ Realtime: ${empName} clocked ${punchType}`);
       if (isHRorAdmin) {
-        attendanceService.getStats().then((res) => {
-          if (res.success && res.data) setStats(res.data);
-        }).catch(() => {});
+        attendanceService
+          .getStats()
+          .then((res) => {
+            if (res.success && res.data) setStats(res.data);
+          })
+          .catch(() => {});
       }
     }
   });
 
   const uniqueDepartments = useMemo(() => {
-    const depts = new Set((employees || []).map((e) => e.department).filter(Boolean));
-    return ['all', ...Array.from(depts)];
+    const depts = new Set(
+      (employees || []).map((e) => e.department).filter(Boolean),
+    );
+    return ["all", ...Array.from(depts)];
   }, [employees]);
 
   // Fetch complete monthly attendance summary & logs
@@ -152,25 +191,36 @@ export const AttendanceView: React.FC = () => {
         const summaryPromise = attendanceService.getMonthlySummary({
           month: filterMonth,
           year: filterYear,
-          department: filterDept !== 'all' ? filterDept : undefined,
+          department: filterDept !== "all" ? filterDept : undefined,
           search: searchTerm.trim() ? searchTerm : undefined,
         });
 
         const logsPromise = attendanceService.getAttendance({
           month: filterMonth,
           year: filterYear,
-          department: filterDept !== 'all' ? filterDept : undefined,
-          status: filterStatus !== 'all' ? filterStatus : undefined,
+          department: filterDept !== "all" ? filterDept : undefined,
+          status: filterStatus !== "all" ? filterStatus : undefined,
           search: searchTerm.trim() ? searchTerm : undefined,
           take: 5000,
         });
 
-        const [summaryRes, logsRes] = await Promise.allSettled([summaryPromise, logsPromise]);
+        const [summaryRes, logsRes] = await Promise.allSettled([
+          summaryPromise,
+          logsPromise,
+        ]);
 
-        if (summaryRes.status === 'fulfilled' && summaryRes.value?.success && summaryRes.value.data) {
+        if (
+          summaryRes.status === "fulfilled" &&
+          summaryRes.value?.success &&
+          summaryRes.value.data
+        ) {
           setMonthlyData(summaryRes.value.data);
         }
-        if (logsRes.status === 'fulfilled' && logsRes.value?.success && Array.isArray(logsRes.value.data)) {
+        if (
+          logsRes.status === "fulfilled" &&
+          logsRes.value?.success &&
+          Array.isArray(logsRes.value.data)
+        ) {
           setLiveLogs(logsRes.value.data);
         }
       } else {
@@ -182,17 +232,28 @@ export const AttendanceView: React.FC = () => {
         });
         const myStatsPromise = attendanceService.getMyStats();
 
-        const [empRes, statsRes] = await Promise.allSettled([empLogsPromise, myStatsPromise]);
+        const [empRes, statsRes] = await Promise.allSettled([
+          empLogsPromise,
+          myStatsPromise,
+        ]);
 
-        if (empRes.status === 'fulfilled' && empRes.value?.success && Array.isArray(empRes.value.data)) {
+        if (
+          empRes.status === "fulfilled" &&
+          empRes.value?.success &&
+          Array.isArray(empRes.value.data)
+        ) {
           setLiveLogs(empRes.value.data);
         }
-        if (statsRes.status === 'fulfilled' && statsRes.value?.success && statsRes.value.data) {
+        if (
+          statsRes.status === "fulfilled" &&
+          statsRes.value?.success &&
+          statsRes.value.data
+        ) {
           setStats(statsRes.value.data);
         }
       }
     } catch (err) {
-      console.error('Failed to load month-wise attendance data:', err);
+      console.error("Failed to load month-wise attendance data:", err);
     } finally {
       setLoading(false);
     }
@@ -204,10 +265,10 @@ export const AttendanceView: React.FC = () => {
 
   // Fetch mobile punch logs when month, date, or scope changes or tab is active (No mock fallbacks)
   useEffect(() => {
-    if (viewMode !== 'mobile_punches' || !isHRorAdmin) return;
+    if (viewMode !== "mobile_punches" || !isHRorAdmin) return;
     setMobilePunchLoading(true);
-    const queryParams: any = { source: 'mobile' };
-    if (mobileFilterScope === 'month') {
+    const queryParams: any = { source: "mobile" };
+    if (mobileFilterScope === "month") {
       queryParams.month = filterMonth;
       queryParams.year = filterYear;
       queryParams.take = 5000;
@@ -217,25 +278,40 @@ export const AttendanceView: React.FC = () => {
       queryParams.take = 500;
     }
 
-    attendanceService.getAttendance(queryParams)
+    attendanceService
+      .getAttendance(queryParams)
       .then((res: any) => {
         const raw = res?.success && Array.isArray(res.data) ? res.data : [];
         const filtered = raw.filter((r: any) => {
-          const loc = (r.location || '').toLowerCase();
-          return r.source === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || r.selfieUrl || r.punchPhotoUrl;
+          const loc = (r.location || "").toLowerCase();
+          return (
+            r.source === "mobile" ||
+            loc.includes("mobile") ||
+            loc.includes("gps") ||
+            loc.includes("selfie") ||
+            r.selfieUrl ||
+            r.punchPhotoUrl
+          );
         });
         setMobilePunchLogs(filtered);
       })
       .catch(() => setMobilePunchLogs([]))
       .finally(() => setMobilePunchLoading(false));
-  }, [viewMode, mobileFilterScope, filterMonth, filterYear, mobilePunchDate, isHRorAdmin]);
+  }, [
+    viewMode,
+    mobileFilterScope,
+    filterMonth,
+    filterYear,
+    mobilePunchDate,
+    isHRorAdmin,
+  ]);
 
   // Fetch biometric hardware punch logs when month, date, or scope changes or tab is active
   useEffect(() => {
-    if (viewMode !== 'biometric_punches' || !isHRorAdmin) return;
+    if (viewMode !== "biometric_punches" || !isHRorAdmin) return;
     setBiometricLoading(true);
-    const queryParams: any = { source: 'biometric' };
-    if (biometricFilterScope === 'month') {
+    const queryParams: any = { source: "biometric" };
+    if (biometricFilterScope === "month") {
       queryParams.month = filterMonth;
       queryParams.year = filterYear;
       queryParams.take = 5000;
@@ -245,37 +321,55 @@ export const AttendanceView: React.FC = () => {
       queryParams.take = 500;
     }
 
-    attendanceService.getAttendance(queryParams)
+    attendanceService
+      .getAttendance(queryParams)
       .then((res: any) => {
         const raw = res?.success && Array.isArray(res.data) ? res.data : [];
         const filtered = raw.filter((r: any) => {
-          const loc = (r.location || '').toLowerCase();
-          return r.source === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime');
+          const loc = (r.location || "").toLowerCase();
+          return (
+            r.source === "biometric" ||
+            loc.includes("biometric") ||
+            loc.includes("machine") ||
+            loc.includes("office-pc") ||
+            loc.includes("zkteco") ||
+            loc.includes("realtime")
+          );
         });
         setBiometricLogs(filtered);
       })
       .catch(() => setBiometricLogs([]))
       .finally(() => setBiometricLoading(false));
-  }, [viewMode, biometricFilterScope, filterMonth, filterYear, biometricDate, isHRorAdmin]);
+  }, [
+    viewMode,
+    biometricFilterScope,
+    filterMonth,
+    filterYear,
+    biometricDate,
+    isHRorAdmin,
+  ]);
 
   // Re-filter logs when status or search changes locally or in backend
   const filteredEmployeesInMatrix = useMemo(() => {
     if (!monthlyData?.employees) return [];
     return monthlyData.employees.filter((emp: any) => {
       const q = searchTerm.toLowerCase().trim();
-      const matchesSearch = !q || emp.name.toLowerCase().includes(q) || emp.employeeCode.toLowerCase().includes(q);
-      const matchesDept = filterDept === 'all' || emp.department === filterDept;
+      const matchesSearch =
+        !q ||
+        emp.name.toLowerCase().includes(q) ||
+        emp.employeeCode.toLowerCase().includes(q);
+      const matchesDept = filterDept === "all" || emp.department === filterDept;
 
       if (!matchesSearch || !matchesDept) return false;
 
       // Status filter in matrix view
-      if (filterStatus === 'on_leave') {
+      if (filterStatus === "on_leave") {
         return emp.stats.leave > 0;
-      } else if (filterStatus === 'late') {
+      } else if (filterStatus === "late") {
         return emp.stats.late > 0;
-      } else if (filterStatus === 'absent') {
+      } else if (filterStatus === "absent") {
         return emp.stats.absent > 0;
-      } else if (filterStatus === 'half_day') {
+      } else if (filterStatus === "half_day") {
         return emp.stats.halfDay > 0;
       }
       return true;
@@ -288,11 +382,24 @@ export const AttendanceView: React.FC = () => {
     let mobile = 0;
     let web = 0;
     liveLogs.forEach((log) => {
-      const loc = (log.location || '').toLowerCase();
-      const metaSrc = (log.source || '').toLowerCase();
-      if (metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime')) {
+      const loc = (log.location || "").toLowerCase();
+      const metaSrc = (log.source || "").toLowerCase();
+      if (
+        metaSrc === "biometric" ||
+        loc.includes("biometric") ||
+        loc.includes("machine") ||
+        loc.includes("office-pc") ||
+        loc.includes("zkteco") ||
+        loc.includes("realtime")
+      ) {
         biometric++;
-      } else if (metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || log.geofenceValid) {
+      } else if (
+        metaSrc === "mobile" ||
+        loc.includes("mobile") ||
+        loc.includes("gps") ||
+        loc.includes("selfie") ||
+        log.geofenceValid
+      ) {
         mobile++;
       } else {
         web++;
@@ -303,25 +410,39 @@ export const AttendanceView: React.FC = () => {
 
   const filteredLogsList = useMemo(() => {
     return liveLogs.filter((log) => {
-      const name = (log.employeeName || log.name || '').toLowerCase();
-      const code = (log.employeeCode || log.employee_code || '').toLowerCase();
-      const dept = log.department || '';
-      const status = log.status || 'present';
-      const loc = (log.location || '').toLowerCase();
-      const metaSrc = (log.source || '').toLowerCase();
+      const name = (log.employeeName || log.name || "").toLowerCase();
+      const code = (log.employeeCode || log.employee_code || "").toLowerCase();
+      const dept = log.department || "";
+      const status = log.status || "present";
+      const loc = (log.location || "").toLowerCase();
+      const metaSrc = (log.source || "").toLowerCase();
 
-      let resolvedSource: 'biometric' | 'mobile' | 'web' = 'web';
-      if (metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime')) {
-        resolvedSource = 'biometric';
-      } else if (metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || log.geofenceValid) {
-        resolvedSource = 'mobile';
+      let resolvedSource: "biometric" | "mobile" | "web" = "web";
+      if (
+        metaSrc === "biometric" ||
+        loc.includes("biometric") ||
+        loc.includes("machine") ||
+        loc.includes("office-pc") ||
+        loc.includes("zkteco") ||
+        loc.includes("realtime")
+      ) {
+        resolvedSource = "biometric";
+      } else if (
+        metaSrc === "mobile" ||
+        loc.includes("mobile") ||
+        loc.includes("gps") ||
+        loc.includes("selfie") ||
+        log.geofenceValid
+      ) {
+        resolvedSource = "mobile";
       }
 
       const q = searchTerm.toLowerCase().trim();
       const matchesSearch = !q || name.includes(q) || code.includes(q);
-      const matchesStatus = filterStatus === 'all' || status === filterStatus;
-      const matchesDept = filterDept === 'all' || dept === filterDept;
-      const matchesSource = filterSource === 'all' || resolvedSource === filterSource;
+      const matchesStatus = filterStatus === "all" || status === filterStatus;
+      const matchesDept = filterDept === "all" || dept === filterDept;
+      const matchesSource =
+        filterSource === "all" || resolvedSource === filterSource;
 
       return matchesSearch && matchesStatus && matchesDept && matchesSource;
     });
@@ -331,15 +452,17 @@ export const AttendanceView: React.FC = () => {
     const hours = Math.floor(secs / 3600);
     const minutes = Math.floor((secs % 3600) / 60);
     const seconds = secs % 60;
-    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
   const handleExportCsv = async () => {
     try {
       await exportService.downloadAttendanceCsv(filterMonth, filterYear);
-      showToast(`Muster Roll CSV for ${filterMonth} ${filterYear} downloaded successfully.`);
+      showToast(
+        `Muster Roll CSV for ${filterMonth} ${filterYear} downloaded successfully.`,
+      );
     } catch (err: any) {
-      showToast('Failed to export attendance CSV: ' + err.message);
+      showToast("Failed to export attendance CSV: " + err.message);
     }
   };
 
@@ -356,14 +479,31 @@ export const AttendanceView: React.FC = () => {
       );
     }
 
-    const { status, punchIn, punchOut, leaveType, leaveReason, day, source, location: cellLocation, regularizationReason, permission } = cell;
+    const {
+      status,
+      punchIn,
+      punchOut,
+      leaveType,
+      leaveReason,
+      day,
+      source,
+      location: cellLocation,
+      regularizationReason,
+      permission,
+    } = cell;
 
-    const isLateComing = permission?.type === 'late_coming' ||
-      String(regularizationReason || '').toLowerCase().includes('late coming');
-    const isEarlyGoing = permission?.type === 'early_going' ||
-      String(regularizationReason || '').toLowerCase().includes('early going');
+    const isLateComing =
+      permission?.type === "late_coming" ||
+      String(regularizationReason || "")
+        .toLowerCase()
+        .includes("late coming");
+    const isEarlyGoing =
+      permission?.type === "early_going" ||
+      String(regularizationReason || "")
+        .toLowerCase()
+        .includes("early going");
 
-    if (status === 'upcoming') {
+    if (status === "upcoming") {
       return (
         <span
           title={`Day ${day}: Upcoming / Scheduled Workday`}
@@ -374,55 +514,80 @@ export const AttendanceView: React.FC = () => {
       );
     } else if (isLateComing) {
       const dur = permission?.durationMinutes || 60;
-      const exp = permission?.expectedTime || '10:30 AM';
-      const rsn = permission?.reason || regularizationReason || 'Approved 1-hr Late Coming';
+      const exp = permission?.expectedTime || "10:30 AM";
+      const rsn =
+        permission?.reason ||
+        regularizationReason ||
+        "Approved 1-hr Late Coming";
       return (
         <span
-          title={`Day ${day}: 1-Hr Late Coming Permission (${dur}m) (Punch In: ${punchIn || '--:--'}, Allowed up to: ${exp}) - "${rsn}"`}
+          title={`Day ${day}: 1-Hr Late Coming Permission (${dur}m) (Punch In: ${punchIn || "--:--"}, Allowed up to: ${exp}) - "${rsn}"`}
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           LC
-          <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-cyan-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="1-Hr Late Coming Permission" />
+          <span
+            className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-cyan-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+            title="1-Hr Late Coming Permission"
+          />
         </span>
       );
     } else if (isEarlyGoing) {
       const dur = permission?.durationMinutes || 60;
-      const exp = permission?.expectedTime || '05:30 PM';
-      const rsn = permission?.reason || regularizationReason || 'Approved 1-hr Early Going';
+      const exp = permission?.expectedTime || "05:30 PM";
+      const rsn =
+        permission?.reason ||
+        regularizationReason ||
+        "Approved 1-hr Early Going";
       return (
         <span
-          title={`Day ${day}: 1-Hr Early Going Permission (${dur}m) (Punch Out: ${punchOut || '--:--'}, Departed from: ${exp}) - "${rsn}"`}
+          title={`Day ${day}: 1-Hr Early Going Permission (${dur}m) (Punch Out: ${punchOut || "--:--"}, Departed from: ${exp}) - "${rsn}"`}
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           EG
-          <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-teal-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="1-Hr Early Going Permission" />
+          <span
+            className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-teal-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+            title="1-Hr Early Going Permission"
+          />
         </span>
       );
-    } else if (status === 'present') {
+    } else if (status === "present") {
       const isOutdoorDuty = Boolean(
-        String(cellLocation || '').toLowerCase().includes('outdoor') ||
-        String(leaveType || '').toLowerCase().includes('outdoor') ||
-        String(regularizationReason || '').toLowerCase().includes('outdoor duty')
+        String(cellLocation || "")
+          .toLowerCase()
+          .includes("outdoor") ||
+        String(leaveType || "")
+          .toLowerCase()
+          .includes("outdoor") ||
+        String(regularizationReason || "")
+          .toLowerCase()
+          .includes("outdoor duty"),
       );
 
       if (isOutdoorDuty) {
         return (
           <span
-            title={`Day ${day}: Gone for Outdoor Duty (Present) (${punchIn || '09:30 AM'} - ${punchOut || '06:00 PM'})`}
+            title={`Day ${day}: Gone for Outdoor Duty (Present) (${punchIn || "09:30 AM"} - ${punchOut || "06:00 PM"})`}
             className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
             onClick={() => setSelectedEmployeeDossier(emp)}
           >
             OD
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-indigo-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Outdoor Duty" />
+            <span
+              className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-indigo-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+              title="Outdoor Duty"
+            />
           </span>
         );
       }
 
-      const isBio = source === 'biometric';
-      const isMob = source === 'mobile';
-      const sourceTag = isBio ? ' [Biometric Machine]' : isMob ? ' [Mobile GPS]' : '';
+      const isBio = source === "biometric";
+      const isMob = source === "mobile";
+      const sourceTag = isBio
+        ? " [Biometric Machine]"
+        : isMob
+          ? " [Mobile GPS]"
+          : "";
       return (
         <span
           title={`Day ${day}: Present${sourceTag} (${punchIn} - ${punchOut})`}
@@ -431,17 +596,27 @@ export const AttendanceView: React.FC = () => {
         >
           P
           {isBio && (
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Biometric Machine Verified" />
+            <span
+              className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+              title="Biometric Machine Verified"
+            />
           )}
           {isMob && (
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Mobile GPS Verified" />
+            <span
+              className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+              title="Mobile GPS Verified"
+            />
           )}
         </span>
       );
-    } else if (status === 'late') {
-      const isBio = source === 'biometric';
-      const isMob = source === 'mobile';
-      const sourceTag = isBio ? ' [Biometric Machine]' : isMob ? ' [Mobile GPS]' : '';
+    } else if (status === "late") {
+      const isBio = source === "biometric";
+      const isMob = source === "mobile";
+      const sourceTag = isBio
+        ? " [Biometric Machine]"
+        : isMob
+          ? " [Mobile GPS]"
+          : "";
       return (
         <span
           title={`Day ${day}: Late Punch In${sourceTag} (${punchIn})`}
@@ -450,24 +625,30 @@ export const AttendanceView: React.FC = () => {
         >
           L
           {isBio && (
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Biometric Machine Verified" />
+            <span
+              className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+              title="Biometric Machine Verified"
+            />
           )}
           {isMob && (
-            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white dark:ring-[#1C1C1E]" title="Mobile GPS Verified" />
+            <span
+              className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-sky-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+              title="Mobile GPS Verified"
+            />
           )}
         </span>
       );
-    } else if (status === 'on_leave') {
+    } else if (status === "on_leave") {
       return (
         <span
-          title={`Day ${day}: Approved Leave (${leaveType || 'Leave'} - ${leaveReason || 'Authorized'})`}
+          title={`Day ${day}: Approved Leave (${leaveType || "Leave"} - ${leaveReason || "Authorized"})`}
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-semibold text-[10px] bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:scale-105 transition-transform cursor-pointer shadow-2xs"
           onClick={() => setSelectedEmployeeDossier(emp)}
         >
           LV
         </span>
       );
-    } else if (status === 'half_day') {
+    } else if (status === "half_day") {
       return (
         <span
           title={`Day ${day}: Half Day (${punchIn} - ${punchOut})`}
@@ -477,7 +658,7 @@ export const AttendanceView: React.FC = () => {
           HD
         </span>
       );
-    } else if (status === 'weekly_off') {
+    } else if (status === "weekly_off") {
       return (
         <span
           title={`Day ${day}: Sunday Weekly Off`}
@@ -508,11 +689,11 @@ export const AttendanceView: React.FC = () => {
             <>
               <button
                 type="button"
-                onClick={() => setViewMode('matrix')}
+                onClick={() => setViewMode("matrix")}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === 'matrix'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                  viewMode === "matrix"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
                 <Grid3X3 className="w-3.5 h-3.5" />
@@ -524,11 +705,11 @@ export const AttendanceView: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setViewMode('logs')}
+                onClick={() => setViewMode("logs")}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === 'logs'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                  viewMode === "logs"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
                 <ListOrdered className="w-3.5 h-3.5" />
@@ -540,11 +721,11 @@ export const AttendanceView: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setViewMode('biometric_punches')}
+                onClick={() => setViewMode("biometric_punches")}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === 'biometric_punches'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                  viewMode === "biometric_punches"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
                 <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -558,11 +739,11 @@ export const AttendanceView: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setViewMode('mobile_punches')}
+                onClick={() => setViewMode("mobile_punches")}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === 'mobile_punches'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
+                  viewMode === "mobile_punches"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
@@ -586,7 +767,9 @@ export const AttendanceView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           {/* 1-Hr Shift Permission Button */}
           <Button
-            onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
+            onClick={() =>
+              setModalState((prev) => ({ ...prev, applyPermission: true }))
+            }
             variant="outline"
             size="sm"
             className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-blue-500/30 bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
@@ -612,7 +795,7 @@ export const AttendanceView: React.FC = () => {
               </Button>
 
               <Button
-                onClick={() => setActiveTab('face_auth')}
+                onClick={() => setActiveTab("face_auth")}
                 variant="outline"
                 size="sm"
                 className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
@@ -639,7 +822,9 @@ export const AttendanceView: React.FC = () => {
             title="Refresh attendance records"
             className="p-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`}
+            />
           </button>
         </div>
       </div>
@@ -653,7 +838,9 @@ export const AttendanceView: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
-                {isHRorAdmin ? 'Enterprise Attendance & Leave Register' : 'My Attendance & Leave History'}
+                {isHRorAdmin
+                  ? "Enterprise Attendance & Leave Register"
+                  : "My Attendance & Leave History"}
               </h2>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
                 {filterMonth} {filterYear}
@@ -661,8 +848,8 @@ export const AttendanceView: React.FC = () => {
             </div>
             <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal">
               {isHRorAdmin
-                ? 'Real-time swipe synchronization, biometric hardware logs, and leave accounting'
-                : 'Your daily attendance history, swipe logs, and leave status records'}
+                ? "Real-time swipe synchronization, biometric hardware logs, and leave accounting"
+                : "Your daily attendance history, swipe logs, and leave status records"}
             </p>
           </div>
         </div>
@@ -679,8 +866,8 @@ export const AttendanceView: React.FC = () => {
                   onClick={() => setFilterMonth(m)}
                   className={`px-2 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      ? "bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs"
+                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   {m.slice(0, 3)}
@@ -707,8 +894,8 @@ export const AttendanceView: React.FC = () => {
             }}
             className={`h-8 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
               filterMonth === currentRealMonth && filterYear === 2026
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-xs'
-                : 'bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)]'
+                ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-xs"
+                : "bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)]"
             }`}
           >
             This Month
@@ -721,7 +908,11 @@ export const AttendanceView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <MetricCard
             title="Monitored Workforce"
-            value={monthlyData?.companyMetrics?.totalEmployees ?? employees?.length ?? 110}
+            value={
+              monthlyData?.companyMetrics?.totalEmployees ??
+              employees?.length ??
+              110
+            }
             subtitle={`${filterMonth} ${filterYear} Master Roster`}
             icon={Users}
             accentColor="brand"
@@ -736,10 +927,16 @@ export const AttendanceView: React.FC = () => {
           <MetricCard
             title="Approved Leave Days"
             value={monthlyData?.companyMetrics?.totalLeaveDays ?? 0}
-            subtitle={filterStatus === 'on_leave' ? 'Active Filter (Click to Reset)' : 'Click to Isolate On Leave'}
+            subtitle={
+              filterStatus === "on_leave"
+                ? "Active Filter (Click to Reset)"
+                : "Click to Isolate On Leave"
+            }
             icon={CalendarDays}
             accentColor="blue"
-            onClick={() => setFilterStatus(filterStatus === 'on_leave' ? 'all' : 'on_leave')}
+            onClick={() =>
+              setFilterStatus(filterStatus === "on_leave" ? "all" : "on_leave")
+            }
           />
           <MetricCard
             title="Shift Exceptions"
@@ -750,7 +947,7 @@ export const AttendanceView: React.FC = () => {
           />
           <MetricCard
             title="Total Working Hours"
-            value={monthlyData?.companyMetrics?.totalWorkingHours ?? '0 hrs'}
+            value={monthlyData?.companyMetrics?.totalWorkingHours ?? "0 hrs"}
             subtitle={`${monthlyData?.companyMetrics?.totalBiometricPunches ?? 0} Bio • ${monthlyData?.companyMetrics?.totalMobilePunches ?? 0} Mob`}
             icon={Clock}
             accentColor="purple"
@@ -765,8 +962,8 @@ export const AttendanceView: React.FC = () => {
             <div
               className={`w-11 h-11 rounded-2xl flex items-center justify-center font-semibold border ${
                 isCheckedIn
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/40'
-                  : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 border-slate-200/60 dark:border-[var(--color-border)]'
+                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/40"
+                  : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 border-slate-200/60 dark:border-[var(--color-border)]"
               }`}
             >
               <Clock className="w-5 h-5 stroke-[2]" />
@@ -774,38 +971,55 @@ export const AttendanceView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  {isCheckedIn ? 'You are currently Clocked In' : 'You are currently Clocked Out'}
+                  {isCheckedIn
+                    ? "You are currently Clocked In"
+                    : "You are currently Clocked Out"}
                 </h3>
                 <span
                   className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                     isCheckedIn
-                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
-                      : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[var(--color-border)]'
+                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                      : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[var(--color-border)]"
                   }`}
                 >
-                  ● {isCheckedIn ? 'Live Session' : 'Off Duty'}
+                  ● {isCheckedIn ? "Live Session" : "Off Duty"}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5">
-                Staff: <strong className="text-slate-700 dark:text-slate-200 font-semibold">{currentUser.name}</strong> ({currentUser.employeeCode}) • Department: {currentUser.department}
+                Staff:{" "}
+                <strong className="text-slate-700 dark:text-slate-200 font-semibold">
+                  {currentUser.name}
+                </strong>{" "}
+                ({currentUser.employeeCode}) • Department:{" "}
+                {currentUser.department}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 w-full md:w-auto justify-end">
             <div className="text-right mr-2 hidden sm:block">
-              <span className="text-[10px] font-semibold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider block">Today's Session</span>
-              <span className="text-lg font-mono font-bold text-slate-900 dark:text-white tabular-nums">{formatTime(workingSeconds)}</span>
+              <span className="text-[10px] font-semibold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider block">
+                Today's Session
+              </span>
+              <span className="text-lg font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                {formatTime(workingSeconds)}
+              </span>
             </div>
 
             <Button
               onClick={handleToggleCheckIn}
-              variant={isCheckedIn ? 'danger' : 'primary'}
+              variant={isCheckedIn ? "danger" : "primary"}
               size="lg"
               className="rounded-xl px-5 py-2.5 text-xs font-semibold shadow-xs cursor-pointer"
-              icon={isCheckedIn ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              icon={
+                isCheckedIn ? (
+                  <Square className="w-4 h-4" />
+                ) : (
+                  <Play className="w-4 h-4" />
+                )
+              }
             >
-              {isCheckedIn ? 'Punch Out & End Shift' : 'Punch In Attendance'}
+              {isCheckedIn ? "Punch Out & End Shift" : "Punch In Attendance"}
             </Button>
           </div>
         </div>
@@ -820,14 +1034,17 @@ export const AttendanceView: React.FC = () => {
               Filter & Search Attendance Directory
             </h4>
           </div>
-          {(searchTerm || filterStatus !== 'all' || filterSource !== 'all' || (isHRorAdmin && filterDept !== 'all')) && (
+          {(searchTerm ||
+            filterStatus !== "all" ||
+            filterSource !== "all" ||
+            (isHRorAdmin && filterDept !== "all")) && (
             <button
               type="button"
               onClick={() => {
-                setSearchTerm('');
-                setFilterStatus('all');
-                setFilterSource('all');
-                setFilterDept('all');
+                setSearchTerm("");
+                setFilterStatus("all");
+                setFilterSource("all");
+                setFilterDept("all");
               }}
               className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer"
             >
@@ -850,7 +1067,7 @@ export const AttendanceView: React.FC = () => {
             {searchTerm && (
               <button
                 type="button"
-                onClick={() => setSearchTerm('')}
+                onClick={() => setSearchTerm("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
               >
                 ✕
@@ -866,8 +1083,12 @@ export const AttendanceView: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
             >
               <option value="all">All Sources ({punchSourceCounts.all})</option>
-              <option value="biometric">Biometric Machine ({punchSourceCounts.biometric})</option>
-              <option value="mobile">Mobile Punch ({punchSourceCounts.mobile})</option>
+              <option value="biometric">
+                Biometric Machine ({punchSourceCounts.biometric})
+              </option>
+              <option value="mobile">
+                Mobile Punch ({punchSourceCounts.mobile})
+              </option>
               <option value="web">Web Portal ({punchSourceCounts.web})</option>
             </select>
           </div>
@@ -880,9 +1101,11 @@ export const AttendanceView: React.FC = () => {
                 onChange={(e) => setFilterDept(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
               >
-                <option value="all">All Departments ({uniqueDepartments.length - 1})</option>
+                <option value="all">
+                  All Departments ({uniqueDepartments.length - 1})
+                </option>
                 {uniqueDepartments
-                  .filter((d) => d !== 'all')
+                  .filter((d) => d !== "all")
                   .map((dept) => (
                     <option key={dept} value={dept}>
                       {dept}
@@ -912,7 +1135,7 @@ export const AttendanceView: React.FC = () => {
       </div>
 
       {/* 5. Main Content Area */}
-      {isHRorAdmin && viewMode === 'matrix' && (
+      {isHRorAdmin && viewMode === "matrix" && (
         /* ========================================================
            VIEW MODE 1: MONTHLY MUSTER ROLL REGISTER MATRIX
            ======================================================== */
@@ -921,13 +1144,16 @@ export const AttendanceView: React.FC = () => {
           <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-[var(--color-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/50 dark:bg-[var(--surface-2)]/40">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Monthly Muster Roll — {filterMonth} {filterYear}</span>
+                <span>
+                  Monthly Muster Roll — {filterMonth} {filterYear}
+                </span>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">
                   {filteredEmployeesInMatrix.length} Employees
                 </span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
-                Day-by-day attendance codes and approved leave days. Click any row to view employee's complete monthly dossier.
+                Day-by-day attendance codes and approved leave days. Click any
+                row to view employee's complete monthly dossier.
               </p>
             </div>
 
@@ -936,10 +1162,16 @@ export const AttendanceView: React.FC = () => {
               <span className="flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/50">
                 <span className="font-semibold">P</span>: Present
               </span>
-              <span className="flex items-center gap-1 bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-800/50" title="1-Hour Late Coming Permission Used">
+              <span
+                className="flex items-center gap-1 bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-800/50"
+                title="1-Hour Late Coming Permission Used"
+              >
                 <span className="font-semibold">LC</span>: Late Coming (1h)
               </span>
-              <span className="flex items-center gap-1 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-400 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800/50" title="1-Hour Early Going Permission Used">
+              <span
+                className="flex items-center gap-1 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-400 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800/50"
+                title="1-Hour Early Going Permission Used"
+              >
                 <span className="font-semibold">EG</span>: Early Going (1h)
               </span>
               <span className="flex items-center gap-1 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/50">
@@ -968,14 +1200,54 @@ export const AttendanceView: React.FC = () => {
                   <th className="py-2.5 px-3 sticky left-0 z-30 bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 min-w-[220px] border-r border-slate-200 dark:border-[var(--color-border)] font-semibold">
                     Employee
                   </th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Present Days">P</th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Late Arrivals">L</th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Half Days">HD</th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-blue-700 dark:text-blue-400" title="Approved Leave Days">LV</th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Absent Days">A</th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400" title="Weekly Offs">WO</th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400 min-w-[65px]" title="Working Hours">Hours</th>
-                  <th className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400 min-w-[50px]" title="Attendance Rate">%</th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400"
+                    title="Present Days"
+                  >
+                    P
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400"
+                    title="Late Arrivals"
+                  >
+                    L
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400"
+                    title="Half Days"
+                  >
+                    HD
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-blue-700 dark:text-blue-400"
+                    title="Approved Leave Days"
+                  >
+                    LV
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400"
+                    title="Absent Days"
+                  >
+                    A
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400"
+                    title="Weekly Offs"
+                  >
+                    WO
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400 min-w-[65px]"
+                    title="Working Hours"
+                  >
+                    Hours
+                  </th>
+                  <th
+                    className="py-2.5 px-2 text-center font-semibold text-slate-600 dark:text-slate-400 min-w-[50px]"
+                    title="Attendance Rate"
+                  >
+                    %
+                  </th>
 
                   {/* Calendar Days Headers (1..30/31) */}
                   {monthlyData?.calendarDays?.map((cDay: any) => (
@@ -983,12 +1255,16 @@ export const AttendanceView: React.FC = () => {
                       key={cDay.day}
                       className={`py-2 px-1 text-center min-w-[34px] border-l border-slate-200/60 dark:border-[var(--color-border)] ${
                         cDay.isWeeklyOff
-                          ? 'bg-slate-100/70 dark:bg-[#1f1f22] text-slate-700 dark:text-slate-200 font-semibold'
-                          : 'bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300'
+                          ? "bg-slate-100/70 dark:bg-[#1f1f22] text-slate-700 dark:text-slate-200 font-semibold"
+                          : "bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
                       }`}
                     >
-                      <div className="text-[11px] font-semibold tabular-nums">{cDay.day}</div>
-                      <div className="text-[8px] font-medium text-slate-400 dark:text-slate-500 uppercase">{cDay.dayOfWeek}</div>
+                      <div className="text-[11px] font-semibold tabular-nums">
+                        {cDay.day}
+                      </div>
+                      <div className="text-[8px] font-medium text-slate-400 dark:text-slate-500 uppercase">
+                        {cDay.dayOfWeek}
+                      </div>
                     </th>
                   ))}
                 </tr>
@@ -997,14 +1273,20 @@ export const AttendanceView: React.FC = () => {
               <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {filteredEmployeesInMatrix.length === 0 ? (
                   <tr>
-                    <td colSpan={40} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                    <td
+                      colSpan={40}
+                      className="py-12 text-center text-slate-400 dark:text-slate-500"
+                    >
                       <CalendarDays className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p className="font-semibold text-xs">No employee attendance records match your filter criteria.</p>
+                      <p className="font-semibold text-xs">
+                        No employee attendance records match your filter
+                        criteria.
+                      </p>
                       <button
                         onClick={() => {
-                          setSearchTerm('');
-                          setFilterStatus('all');
-                          setFilterDept('all');
+                          setSearchTerm("");
+                          setFilterStatus("all");
+                          setFilterDept("all");
                         }}
                         className="mt-2 text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline cursor-pointer"
                       >
@@ -1056,7 +1338,7 @@ export const AttendanceView: React.FC = () => {
                             {emp.stats.leave}
                           </span>
                         ) : (
-                          '0'
+                          "0"
                         )}
                       </td>
                       <td className="py-2 px-2 text-center font-mono font-semibold text-rose-600 dark:text-rose-400 tabular-nums">
@@ -1079,7 +1361,9 @@ export const AttendanceView: React.FC = () => {
                           <td
                             key={cDay.day}
                             className={`py-2 px-1 text-center border-l border-slate-100 dark:border-[var(--color-border)] ${
-                              cDay.isWeeklyOff ? 'bg-slate-50/60 dark:bg-[#18181A]' : ''
+                              cDay.isWeeklyOff
+                                ? "bg-slate-50/60 dark:bg-[#18181A]"
+                                : ""
                             }`}
                           >
                             {renderMatrixBadge(cell, emp)}
@@ -1095,7 +1379,7 @@ export const AttendanceView: React.FC = () => {
         </Card>
       )}
 
-      {viewMode === 'logs' && (
+      {viewMode === "logs" && (
         <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs bg-white dark:bg-[var(--surface-1)] rounded-2xl">
           <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between bg-slate-50/50 dark:bg-[var(--surface-2)]/40">
             <div>
@@ -1105,7 +1389,8 @@ export const AttendanceView: React.FC = () => {
                   : `My Attendance Logs (${filterMonth} ${filterYear})`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
-                Detailed biometric punch timings, shift durations, overtime, and leave days
+                Detailed biometric punch timings, shift durations, overtime, and
+                leave days
               </p>
             </div>
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">
@@ -1133,21 +1418,40 @@ export const AttendanceView: React.FC = () => {
               <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {filteredLogsList.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                    <td
+                      colSpan={11}
+                      className="py-12 text-center text-slate-400 dark:text-slate-500"
+                    >
                       <Clock className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p className="font-semibold text-xs">No punch records found for this selection.</p>
+                      <p className="font-semibold text-xs">
+                        No punch records found for this selection.
+                      </p>
                     </td>
                   </tr>
                 ) : (
                   filteredLogsList.map((log) => {
-                    const isLeave = log.status === 'on_leave' || log.isLeaveDay;
-                    const loc = (log.location || '').toLowerCase();
-                    const metaSrc = (log.source || '').toLowerCase();
-                    const isBio = metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('zkteco') || loc.includes('realtime');
-                    const isMob = metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || log.geofenceValid;
+                    const isLeave = log.status === "on_leave" || log.isLeaveDay;
+                    const loc = (log.location || "").toLowerCase();
+                    const metaSrc = (log.source || "").toLowerCase();
+                    const isBio =
+                      metaSrc === "biometric" ||
+                      loc.includes("biometric") ||
+                      loc.includes("machine") ||
+                      loc.includes("office-pc") ||
+                      loc.includes("zkteco") ||
+                      loc.includes("realtime");
+                    const isMob =
+                      metaSrc === "mobile" ||
+                      loc.includes("mobile") ||
+                      loc.includes("gps") ||
+                      loc.includes("selfie") ||
+                      log.geofenceValid;
 
                     return (
-                      <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
+                      <tr
+                        key={log.id}
+                        className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors"
+                      >
                         {/* Date */}
                         <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-slate-200 whitespace-nowrap tabular-nums">
                           {log.date}
@@ -1157,19 +1461,28 @@ export const AttendanceView: React.FC = () => {
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
                             <img
-                              src={log.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
+                              src={
+                                log.avatar ||
+                                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
+                              }
                               alt={log.employeeName}
                               className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
                             />
                             <div>
-                              <p className="font-semibold text-slate-900 dark:text-white leading-tight">{log.employeeName}</p>
-                              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{log.employeeCode}</p>
+                              <p className="font-semibold text-slate-900 dark:text-white leading-tight">
+                                {log.employeeName}
+                              </p>
+                              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                                {log.employeeCode}
+                              </p>
                             </div>
                           </div>
                         </td>
 
                         {/* Department */}
-                        <td className="py-3 px-3 font-normal text-slate-600 dark:text-slate-300">{log.department}</td>
+                        <td className="py-3 px-3 font-normal text-slate-600 dark:text-slate-300">
+                          {log.department}
+                        </td>
 
                         {/* Status / Leave details */}
                         <td className="py-3 px-3">
@@ -1177,75 +1490,98 @@ export const AttendanceView: React.FC = () => {
                             <div className="space-y-0.5">
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                                 <Tag className="w-2.5 h-2.5" />
-                                {log.leaveType || 'Approved Leave'}
+                                {log.leaveType || "Approved Leave"}
                               </span>
                               {log.leaveReason && (
-                                <p className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]" title={log.leaveReason}>
+                                <p
+                                  className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]"
+                                  title={log.leaveReason}
+                                >
                                   "{log.leaveReason}"
                                 </p>
                               )}
                             </div>
-                          ) : (log.permission?.type === 'late_coming' || (log.regularizationReason || '').toLowerCase().includes('late coming')) ? (
+                          ) : log.permission?.type === "late_coming" ||
+                            (log.regularizationReason || "")
+                              .toLowerCase()
+                              .includes("late coming") ? (
                             <div className="space-y-0.5">
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
                                 <Clock className="w-2.5 h-2.5" />
                                 Late Coming (1h)
                               </span>
-                              <p className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]" title={log.permission?.reason || log.regularizationReason}>
-                                {log.permission?.reason || log.regularizationReason}
+                              <p
+                                className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]"
+                                title={
+                                  log.permission?.reason ||
+                                  log.regularizationReason
+                                }
+                              >
+                                {log.permission?.reason ||
+                                  log.regularizationReason}
                               </p>
                             </div>
-                          ) : (log.permission?.type === 'early_going' || (log.regularizationReason || '').toLowerCase().includes('early going')) ? (
+                          ) : log.permission?.type === "early_going" ||
+                            (log.regularizationReason || "")
+                              .toLowerCase()
+                              .includes("early going") ? (
                             <div className="space-y-0.5">
                               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                                 <Clock className="w-2.5 h-2.5" />
                                 Early Going (1h)
                               </span>
-                              <p className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]" title={log.permission?.reason || log.regularizationReason}>
-                                {log.permission?.reason || log.regularizationReason}
+                              <p
+                                className="text-[10px] text-slate-500 dark:text-slate-400 italic truncate max-w-[180px]"
+                                title={
+                                  log.permission?.reason ||
+                                  log.regularizationReason
+                                }
+                              >
+                                {log.permission?.reason ||
+                                  log.regularizationReason}
                               </p>
                             </div>
                           ) : (
                             <Badge
                               variant={
-                                log.status === 'present'
-                                  ? 'success'
-                                  : log.status === 'late'
-                                  ? 'warning'
-                                  : log.status === 'half_day'
-                                  ? 'brand'
-                                  : 'error'
+                                log.status === "present"
+                                  ? "success"
+                                  : log.status === "late"
+                                    ? "warning"
+                                    : log.status === "half_day"
+                                      ? "brand"
+                                      : "error"
                               }
                               dot
                             >
-                              {(log.status || 'present').toUpperCase()}
+                              {(log.status || "present").toUpperCase()}
                             </Badge>
                           )}
                         </td>
 
                         {/* Punch In */}
                         <td className="py-3 px-3 font-mono font-semibold text-slate-900 dark:text-slate-200 tabular-nums">
-                          <div>{log.punchIn || '--:--'}</div>
+                          <div>{log.punchIn || "--:--"}</div>
                           {log.lunchOut && (
                             <div className="text-[10px] font-sans font-normal text-amber-600 dark:text-amber-400">
-                              Lunch: {log.lunchOut} - {log.lunchIn || '--:--'}
+                              Lunch: {log.lunchOut} - {log.lunchIn || "--:--"}
                             </div>
                           )}
                         </td>
 
                         {/* Punch Out */}
                         <td className="py-3 px-3 font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                          {log.punchOut || '--:--'}
+                          {log.punchOut || "--:--"}
                         </td>
 
                         {/* Working Hours */}
                         <td className="py-3 px-3 font-semibold text-slate-900 dark:text-slate-200 tabular-nums">
-                          {log.workingHours || log.totalHours || '0 hrs'}
+                          {log.workingHours || log.totalHours || "0 hrs"}
                         </td>
 
                         {/* Overtime */}
                         <td className="py-3 px-3 font-mono text-slate-700 dark:text-slate-300 font-semibold tabular-nums">
-                          {log.overtime || '0h 00m'}
+                          {log.overtime || "0h 00m"}
                         </td>
 
                         {/* Punch Source (Differentiated: Biometric vs Mobile vs Web) */}
@@ -1271,7 +1607,10 @@ export const AttendanceView: React.FC = () => {
                         {/* Location / Device Station */}
                         <td className="py-3 px-3">
                           <div className="flex flex-col text-xs max-w-[190px]">
-                            <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200 truncate" title={log.location}>
+                            <div
+                              className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200 truncate"
+                              title={log.location}
+                            >
                               {isBio ? (
                                 <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                               ) : isMob ? (
@@ -1280,7 +1619,11 @@ export const AttendanceView: React.FC = () => {
                                 <Building className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
                               )}
                               <span className="truncate">
-                                {log.sourceDetails?.deviceName || log.location || (isBio ? 'Realtime Device' : 'Office Station')}
+                                {log.sourceDetails?.deviceName ||
+                                  log.location ||
+                                  (isBio
+                                    ? "Realtime Device"
+                                    : "Office Station")}
                               </span>
                             </div>
                             {isBio && log.sourceDetails?.deviceId && (
@@ -1290,7 +1633,9 @@ export const AttendanceView: React.FC = () => {
                             )}
                             {isMob && (
                               <span className="text-[10px] text-blue-700 dark:text-blue-400 font-medium flex items-center gap-0.5">
-                                {log.geofenceValid ? '✓ GPS Geofence Matched' : 'Remote / Mobile GPS'}
+                                {log.geofenceValid
+                                  ? "✓ GPS Geofence Matched"
+                                  : "Remote / Mobile GPS"}
                               </span>
                             )}
                           </div>
@@ -1305,15 +1650,20 @@ export const AttendanceView: React.FC = () => {
                                   setModifyAttendanceRecord({
                                     id: log.id,
                                     attendanceId: log.id,
-                                    employeeId: log.employeeId || log.employee?.id,
-                                    employeeName: log.employeeName || log.employee?.user?.name,
-                                    employeeCode: log.employeeCode || log.employee?.employeeCode,
+                                    employeeId:
+                                      log.employeeId || log.employee?.id,
+                                    employeeName:
+                                      log.employeeName ||
+                                      log.employee?.user?.name,
+                                    employeeCode:
+                                      log.employeeCode ||
+                                      log.employee?.employeeCode,
                                     date: log.date,
                                     status: log.status,
                                     punchIn: log.punchIn,
                                     punchOut: log.punchOut,
                                     workingHours: log.workingHours,
-                                    remarks: log.regularizationReason || '',
+                                    remarks: log.regularizationReason || "",
                                     location: log.location,
                                   });
                                   setIsModifyModalOpen(true);
@@ -1344,7 +1694,7 @@ export const AttendanceView: React.FC = () => {
       {/* ========================================================
           VIEW MODE 3: BIOMETRIC MACHINE SYNC (Hardware / Local Agent)
           ======================================================== */}
-      {viewMode === 'biometric_punches' && isHRorAdmin && (
+      {viewMode === "biometric_punches" && isHRorAdmin && (
         <div className="space-y-4">
           {/* Header + Scope Filter */}
           <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1354,14 +1704,17 @@ export const AttendanceView: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Biometric Machine Sync</h3>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    Biometric Machine Sync
+                  </h3>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Agent Live
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
-                  Direct hardware swipe events fetched from local biometric SQL database (Realtime / eSSL)
+                  Direct hardware swipe events fetched from local biometric SQL
+                  database (Realtime / eSSL)
                 </p>
               </div>
             </div>
@@ -1369,28 +1722,28 @@ export const AttendanceView: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center bg-slate-100 dark:bg-[var(--surface-2)] p-1 rounded-xl gap-1">
                 <button
-                  onClick={() => setBiometricFilterScope('month')}
+                  onClick={() => setBiometricFilterScope("month")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    biometricFilterScope === 'month'
-                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    biometricFilterScope === "month"
+                      ? "bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   All {filterMonth} {filterYear}
                 </button>
                 <button
-                  onClick={() => setBiometricFilterScope('date')}
+                  onClick={() => setBiometricFilterScope("date")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    biometricFilterScope === 'date'
-                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    biometricFilterScope === "date"
+                      ? "bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   Specific Date
                 </button>
               </div>
 
-              {biometricFilterScope === 'date' && (
+              {biometricFilterScope === "date" && (
                 <input
                   type="date"
                   value={biometricDate}
@@ -1412,9 +1765,15 @@ export const AttendanceView: React.FC = () => {
                 <ScanFace className="w-4.5 h-4.5" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Device Source</p>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">Realtime Biometric Device</p>
-                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Hardware Identity</p>
+                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                  Device Source
+                </p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  Realtime Biometric Device
+                </p>
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                  Hardware Identity
+                </p>
               </div>
             </div>
 
@@ -1423,9 +1782,15 @@ export const AttendanceView: React.FC = () => {
                 <RefreshCw className="w-4.5 h-4.5" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Sync Pipeline</p>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">CMK Local Sync Agent</p>
-                <p className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">Batch Ingestion Active</p>
+                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                  Sync Pipeline
+                </p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  CMK Local Sync Agent
+                </p>
+                <p className="text-[11px] text-blue-700 dark:text-blue-400 font-medium">
+                  Batch Ingestion Active
+                </p>
               </div>
             </div>
 
@@ -1434,9 +1799,15 @@ export const AttendanceView: React.FC = () => {
                 <ShieldCheck className="w-4.5 h-4.5" />
               </div>
               <div>
-                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Verification</p>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">Hardware Fingerprint / Face</p>
-                <p className="text-[11px] text-purple-700 dark:text-purple-400 font-medium">Device Timestamps</p>
+                <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                  Verification
+                </p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  Hardware Fingerprint / Face
+                </p>
+                <p className="text-[11px] text-purple-700 dark:text-purple-400 font-medium">
+                  Device Timestamps
+                </p>
               </div>
             </div>
           </div>
@@ -1446,17 +1817,23 @@ export const AttendanceView: React.FC = () => {
             <div className="flex items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
               <div className="flex flex-col items-center gap-3">
                 <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Querying biometric sync records…</p>
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                  Querying biometric sync records…
+                </p>
               </div>
             </div>
           ) : biometricLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] gap-2">
               <Fingerprint className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-1" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                No biometric sync punches found for {biometricFilterScope === 'month' ? `${filterMonth} ${filterYear}` : biometricDate}
+                No biometric sync punches found for{" "}
+                {biometricFilterScope === "month"
+                  ? `${filterMonth} ${filterYear}`
+                  : biometricDate}
               </p>
               <p className="text-xs text-slate-400 dark:text-slate-500 max-w-md text-center font-normal">
-                Punches logged on your office biometric machine and pushed by the CMK HRMS Local Sync Agent will appear here in real-time.
+                Punches logged on your office biometric machine and pushed by
+                the CMK HRMS Local Sync Agent will appear here in real-time.
               </p>
             </div>
           ) : (
@@ -1478,34 +1855,50 @@ export const AttendanceView: React.FC = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                     {biometricLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
+                      <tr
+                        key={log.id}
+                        className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors"
+                      >
                         <td className="py-3 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap tabular-nums">
                           {log.date}
                         </td>
                         <td className="py-3 px-3 font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                          {log.punchIn || '--:--'}
+                          {log.punchIn || "--:--"}
                         </td>
                         <td className="py-3 px-3 font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                          {log.punchOut || '--:--'}
+                          {log.punchOut || "--:--"}
                         </td>
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
                             <img
-                              src={log.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
+                              src={
+                                log.avatar ||
+                                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
+                              }
                               alt={log.employeeName}
                               className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
                             />
                             <div>
-                              <p className="font-semibold text-slate-900 dark:text-white leading-tight">{log.employeeName}</p>
-                              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{log.employeeCode}</p>
+                              <p className="font-semibold text-slate-900 dark:text-white leading-tight">
+                                {log.employeeName}
+                              </p>
+                              <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                                {log.employeeCode}
+                              </p>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-normal">{log.department}</td>
+                        <td className="py-3 px-3 text-slate-600 dark:text-slate-300 font-normal">
+                          {log.department}
+                        </td>
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-medium">
                             <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span>{log.sourceDetails?.deviceName || log.location || 'Realtime Biometric Device'}</span>
+                            <span>
+                              {log.sourceDetails?.deviceName ||
+                                log.location ||
+                                "Realtime Biometric Device"}
+                            </span>
                           </div>
                           {log.sourceDetails?.deviceId && (
                             <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
@@ -1515,12 +1908,22 @@ export const AttendanceView: React.FC = () => {
                         </td>
                         <td className="py-3 px-3">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                            <Fingerprint className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Hardware Matched
+                            <Fingerprint className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />{" "}
+                            Hardware Matched
                           </span>
                         </td>
                         <td className="py-3 px-3">
-                          <Badge variant={log.status === 'present' ? 'success' : log.status === 'late' ? 'warning' : 'brand'} dot>
-                            {(log.status || 'present').toUpperCase()}
+                          <Badge
+                            variant={
+                              log.status === "present"
+                                ? "success"
+                                : log.status === "late"
+                                  ? "warning"
+                                  : "brand"
+                            }
+                            dot
+                          >
+                            {(log.status || "present").toUpperCase()}
                           </Badge>
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -1544,7 +1947,7 @@ export const AttendanceView: React.FC = () => {
       {/* ========================================================
           VIEW MODE 4: MOBILE PUNCH LOGS (Selfie + GPS)
           ======================================================== */}
-      {viewMode === 'mobile_punches' && isHRorAdmin && (
+      {viewMode === "mobile_punches" && isHRorAdmin && (
         <div className="space-y-4">
           {/* Header + Scope Filter */}
           <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1553,9 +1956,12 @@ export const AttendanceView: React.FC = () => {
                 <Smartphone className="w-4.5 h-4.5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Mobile Punch Logs</h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Mobile Punch Logs
+                </h3>
                 <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
-                  Selfie photo proof and GPS location submitted by employees on mobile app
+                  Selfie photo proof and GPS location submitted by employees on
+                  mobile app
                 </p>
               </div>
             </div>
@@ -1563,28 +1969,28 @@ export const AttendanceView: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center bg-slate-100 dark:bg-[var(--surface-2)] p-1 rounded-xl gap-1">
                 <button
-                  onClick={() => setMobileFilterScope('month')}
+                  onClick={() => setMobileFilterScope("month")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    mobileFilterScope === 'month'
-                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    mobileFilterScope === "month"
+                      ? "bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   All {filterMonth} {filterYear}
                 </button>
                 <button
-                  onClick={() => setMobileFilterScope('date')}
+                  onClick={() => setMobileFilterScope("date")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    mobileFilterScope === 'date'
-                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    mobileFilterScope === "date"
+                      ? "bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   Specific Date
                 </button>
               </div>
 
-              {mobileFilterScope === 'date' && (
+              {mobileFilterScope === "date" && (
                 <input
                   type="date"
                   value={mobilePunchDate}
@@ -1604,16 +2010,24 @@ export const AttendanceView: React.FC = () => {
             <div className="flex items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
               <div className="flex flex-col items-center gap-3">
                 <div className="w-8 h-8 border-2 border-slate-900 dark:border-white border-t-transparent rounded-full animate-spin" />
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Loading mobile punch logs…</p>
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                  Loading mobile punch logs…
+                </p>
               </div>
             </div>
           ) : mobilePunchLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] gap-2">
               <Smartphone className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-1" />
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                No mobile punch records for {mobileFilterScope === 'month' ? `${filterMonth} ${filterYear}` : mobilePunchDate}
+                No mobile punch records for{" "}
+                {mobileFilterScope === "month"
+                  ? `${filterMonth} ${filterYear}`
+                  : mobilePunchDate}
               </p>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-normal">Mobile punches from the Topcrane app will appear here with selfie and GPS data</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-normal">
+                Mobile punches from the Topcrane app will appear here with
+                selfie and GPS data
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
@@ -1625,7 +2039,9 @@ export const AttendanceView: React.FC = () => {
                   {/* Selfie / Placeholder */}
                   <div
                     className="relative h-44 bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center cursor-pointer group"
-                    onClick={() => log.selfieUrl && setMobilePunchPhotoModal(log)}
+                    onClick={() =>
+                      log.selfieUrl && setMobilePunchPhotoModal(log)
+                    }
                   >
                     {log.selfieUrl || log.punchPhotoUrl ? (
                       <>
@@ -1648,22 +2064,24 @@ export const AttendanceView: React.FC = () => {
                           />
                         ) : (
                           <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] flex items-center justify-center text-xl font-bold text-slate-500">
-                            {(log.employeeName || '?')[0]}
+                            {(log.employeeName || "?")[0]}
                           </div>
                         )}
-                        <span className="text-[11px] font-medium">No selfie captured</span>
+                        <span className="text-[11px] font-medium">
+                          No selfie captured
+                        </span>
                       </div>
                     )}
 
                     {/* Punch Type Badge */}
                     <div
                       className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border shadow-xs ${
-                        log.punchType === 'in'
-                          ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
-                          : 'bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60'
+                        log.punchType === "in"
+                          ? "bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
+                          : "bg-rose-50 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60"
                       }`}
                     >
-                      {log.punchType === 'in' ? 'Clock In' : 'Clock Out'}
+                      {log.punchType === "in" ? "Clock In" : "Clock Out"}
                     </div>
                   </div>
 
@@ -1672,32 +2090,47 @@ export const AttendanceView: React.FC = () => {
                     {/* Employee */}
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">{log.employeeName}</p>
-                        <p className="text-[11px] text-slate-500 dark:text-[var(--color-text-muted)]">{log.employeeCode} · {log.department}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
+                          {log.employeeName}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-[var(--color-text-muted)]">
+                          {log.employeeCode} · {log.department}
+                        </p>
                       </div>
-                      <span className="text-sm font-mono font-semibold text-slate-900 dark:text-white tabular-nums">{log.punchTime}</span>
+                      <span className="text-sm font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                        {log.punchTime}
+                      </span>
                     </div>
 
                     {/* Geofence Status */}
                     <div
                       className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-medium border ${
                         log.geofenceValid
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300"
+                          : "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300"
                       }`}
                     >
-                      <ShieldCheck className={`w-3.5 h-3.5 ${log.geofenceValid ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500 dark:text-amber-400'}`} />
-                      <span>{log.geofenceValid ? 'On Premises · Geofence Verified' : 'Remote / Off Premises'}</span>
+                      <ShieldCheck
+                        className={`w-3.5 h-3.5 ${log.geofenceValid ? "text-emerald-600 dark:text-emerald-400" : "text-amber-500 dark:text-amber-400"}`}
+                      />
+                      <span>
+                        {log.geofenceValid
+                          ? "On Premises · Geofence Verified"
+                          : "Remote / Off Premises"}
+                      </span>
                     </div>
 
                     {/* Location */}
                     <div className="flex items-start gap-2">
                       <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 mt-0.5 shrink-0" />
                       <div>
-                        <p className="text-[11px] font-medium text-slate-700 dark:text-slate-300 leading-snug">{log.locationName}</p>
+                        <p className="text-[11px] font-medium text-slate-700 dark:text-slate-300 leading-snug">
+                          {log.locationName}
+                        </p>
                         {log.latitude && (
                           <p className="text-[10px] font-mono text-slate-400 dark:text-slate-500 mt-0.5 tabular-nums">
-                            {Number(log.latitude).toFixed(5)}°, {Number(log.longitude).toFixed(5)}°
+                            {Number(log.latitude).toFixed(5)}°,{" "}
+                            {Number(log.longitude).toFixed(5)}°
                           </p>
                         )}
                       </div>
@@ -1727,7 +2160,10 @@ export const AttendanceView: React.FC = () => {
               className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150"
               onClick={() => setMobilePunchPhotoModal(null)}
             >
-              <div className="relative max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="relative max-w-md w-full"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <button
                   onClick={() => setMobilePunchPhotoModal(null)}
                   className="absolute -top-10 right-0 text-white font-medium text-sm hover:text-slate-300 cursor-pointer"
@@ -1736,14 +2172,23 @@ export const AttendanceView: React.FC = () => {
                 </button>
                 <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-[var(--color-border)]">
                   <img
-                    src={mobilePunchPhotoModal.selfieUrl || mobilePunchPhotoModal.punchPhotoUrl}
+                    src={
+                      mobilePunchPhotoModal.selfieUrl ||
+                      mobilePunchPhotoModal.punchPhotoUrl
+                    }
                     alt="Punch selfie"
                     className="w-full object-cover max-h-[70vh]"
                   />
                   <div className="p-4 border-t border-slate-100 dark:border-[var(--color-border)]">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">{mobilePunchPhotoModal.employeeName}</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">
+                      {mobilePunchPhotoModal.employeeName}
+                    </p>
                     <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
-                      {mobilePunchPhotoModal.punchType === 'in' ? 'Clock In' : 'Clock Out'} · {mobilePunchPhotoModal.punchTime} · {mobilePunchPhotoModal.date}
+                      {mobilePunchPhotoModal.punchType === "in"
+                        ? "Clock In"
+                        : "Clock Out"}{" "}
+                      · {mobilePunchPhotoModal.punchTime} ·{" "}
+                      {mobilePunchPhotoModal.date}
                     </p>
                   </div>
                 </div>
@@ -1775,7 +2220,9 @@ export const AttendanceView: React.FC = () => {
                     </span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-normal">
-                    {selectedEmployeeDossier.designation} • {selectedEmployeeDossier.department} • {selectedEmployeeDossier.branch}
+                    {selectedEmployeeDossier.designation} •{" "}
+                    {selectedEmployeeDossier.department} •{" "}
+                    {selectedEmployeeDossier.branch}
                   </p>
                 </div>
               </div>
@@ -1791,36 +2238,68 @@ export const AttendanceView: React.FC = () => {
             {/* Monthly KPI Stats for This Employee */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
               <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-800/40 text-center">
-                <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 block">Present Days</span>
-                <span className="text-base font-bold font-mono text-emerald-900 dark:text-emerald-200 tabular-nums">{selectedEmployeeDossier.stats.present}</span>
+                <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 block">
+                  Present Days
+                </span>
+                <span className="text-base font-bold font-mono text-emerald-900 dark:text-emerald-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.present}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-cyan-50/50 dark:bg-cyan-950/20 border border-cyan-200/60 dark:border-cyan-800/40 text-center">
-                <span className="text-[10px] font-medium text-cyan-700 dark:text-cyan-400 block">Late Coming</span>
-                <span className="text-base font-bold font-mono text-cyan-900 dark:text-cyan-200 tabular-nums">{selectedEmployeeDossier.stats.lateComingUsed || 0} / 3</span>
+                <span className="text-[10px] font-medium text-cyan-700 dark:text-cyan-400 block">
+                  Late Coming
+                </span>
+                <span className="text-base font-bold font-mono text-cyan-900 dark:text-cyan-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.lateComingUsed || 0} / 3
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-teal-50/50 dark:bg-teal-950/20 border border-teal-200/60 dark:border-teal-800/40 text-center">
-                <span className="text-[10px] font-medium text-teal-700 dark:text-teal-400 block">Early Going</span>
-                <span className="text-base font-bold font-mono text-teal-900 dark:text-teal-200 tabular-nums">{selectedEmployeeDossier.stats.earlyGoingUsed || 0} / 2</span>
+                <span className="text-[10px] font-medium text-teal-700 dark:text-teal-400 block">
+                  Early Going
+                </span>
+                <span className="text-base font-bold font-mono text-teal-900 dark:text-teal-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.earlyGoingUsed || 0} / 2
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 text-center">
-                <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 block">Late Marks</span>
-                <span className="text-base font-bold font-mono text-amber-900 dark:text-amber-200 tabular-nums">{selectedEmployeeDossier.stats.late}</span>
+                <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 block">
+                  Late Marks
+                </span>
+                <span className="text-base font-bold font-mono text-amber-900 dark:text-amber-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.late}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-800/40 text-center">
-                <span className="text-[10px] font-medium text-purple-700 dark:text-purple-400 block">Half Days</span>
-                <span className="text-base font-bold font-mono text-purple-900 dark:text-purple-200 tabular-nums">{selectedEmployeeDossier.stats.halfDay}</span>
+                <span className="text-[10px] font-medium text-purple-700 dark:text-purple-400 block">
+                  Half Days
+                </span>
+                <span className="text-base font-bold font-mono text-purple-900 dark:text-purple-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.halfDay}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/40 text-center">
-                <span className="text-[10px] font-medium text-blue-700 dark:text-blue-400 block">Leaves Taken</span>
-                <span className="text-base font-bold font-mono text-blue-900 dark:text-blue-200 tabular-nums">{selectedEmployeeDossier.stats.leave} Days</span>
+                <span className="text-[10px] font-medium text-blue-700 dark:text-blue-400 block">
+                  Leaves Taken
+                </span>
+                <span className="text-base font-bold font-mono text-blue-900 dark:text-blue-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.leave} Days
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-800/40 text-center">
-                <span className="text-[10px] font-medium text-rose-700 dark:text-rose-400 block">Absent / LOP</span>
-                <span className="text-base font-bold font-mono text-rose-900 dark:text-rose-200 tabular-nums">{selectedEmployeeDossier.stats.absent}</span>
+                <span className="text-[10px] font-medium text-rose-700 dark:text-rose-400 block">
+                  Absent / LOP
+                </span>
+                <span className="text-base font-bold font-mono text-rose-900 dark:text-rose-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.absent}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-center">
-                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Hours Logged</span>
-                <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-200 tabular-nums">{selectedEmployeeDossier.stats.workingHours}</span>
+                <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">
+                  Hours Logged
+                </span>
+                <span className="text-sm font-bold font-mono text-slate-800 dark:text-slate-200 tabular-nums">
+                  {selectedEmployeeDossier.stats.workingHours}
+                </span>
               </div>
             </div>
 
@@ -1838,7 +2317,8 @@ export const AttendanceView: React.FC = () => {
                 </span>
               </div>
 
-              {selectedEmployeeDossier.leavesTaken && selectedEmployeeDossier.leavesTaken.length > 0 ? (
+              {selectedEmployeeDossier.leavesTaken &&
+              selectedEmployeeDossier.leavesTaken.length > 0 ? (
                 <div className="space-y-2">
                   {selectedEmployeeDossier.leavesTaken.map((leave: any) => (
                     <div
@@ -1847,25 +2327,34 @@ export const AttendanceView: React.FC = () => {
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-slate-900 dark:text-white">{leave.type}</span>
+                          <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                            {leave.type}
+                          </span>
                           <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
                             Approved by HR
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-300 font-normal">"{leave.reason}"</p>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 font-normal">
+                          "{leave.reason}"
+                        </p>
                       </div>
                       <div className="text-right shrink-0">
                         <span className="text-xs font-mono font-medium text-slate-800 dark:text-slate-200 block tabular-nums">
-                          {leave.startDate} {leave.startDate !== leave.endDate && `→ ${leave.endDate}`}
+                          {leave.startDate}{" "}
+                          {leave.startDate !== leave.endDate &&
+                            `→ ${leave.endDate}`}
                         </span>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">{leave.days} Day(s) Quota Applied</span>
+                        <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
+                          {leave.days} Day(s) Quota Applied
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
                 <p className="text-xs text-slate-500 dark:text-slate-400 italic bg-white/70 dark:bg-[var(--surface-1)] p-3 rounded-xl border border-blue-100 dark:border-blue-900/40">
-                  No approved leaves on record for {selectedEmployeeDossier.name} in {filterMonth} {filterYear}.
+                  No approved leaves on record for{" "}
+                  {selectedEmployeeDossier.name} in {filterMonth} {filterYear}.
                 </p>
               )}
             </div>
@@ -1876,85 +2365,110 @@ export const AttendanceView: React.FC = () => {
                 Day-by-day monthly schedule ({filterMonth} {filterYear})
               </h4>
               <div className="max-h-60 overflow-y-auto border border-slate-200/80 dark:border-[var(--color-border)] rounded-xl divide-y divide-slate-100 dark:divide-[var(--color-border)]">
-                {Object.values(selectedEmployeeDossier.dailyStatus || {}).map((item: any) => {
-                  const isOD =
-                    Boolean((item.location || '').toLowerCase().includes('outdoor') ||
-                    (item.leaveType || '').toLowerCase().includes('outdoor'));
-                  const isLv = item.status === 'on_leave' && !isOD;
-                  const isSun = item.isWeeklyOff;
-                  return (
-                    <div
-                      key={item.day}
-                      className={`px-4 py-2.5 flex items-center justify-between text-xs ${
-                        isOD
-                          ? 'bg-indigo-50/40 dark:bg-indigo-950/20'
-                          : isLv
-                          ? 'bg-blue-50/40 dark:bg-blue-950/20'
-                          : isSun
-                          ? 'bg-slate-50 dark:bg-[var(--surface-2)]/50'
-                          : 'hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono font-medium text-slate-500 dark:text-slate-400 w-16 tabular-nums">
-                          Day {item.day} ({item.dayOfWeek})
-                        </span>
-                        {item.permission?.type === 'late_coming' || (item.regularizationReason || '').toLowerCase().includes('late coming') ? (
-                          <span className="text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-100/70 dark:bg-cyan-950/60 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-800" title={item.permission?.reason || 'Approved Late Coming'}>
-                            Late Coming (1h Permission) · In: {item.punchIn}
+                {Object.values(selectedEmployeeDossier.dailyStatus || {}).map(
+                  (item: any) => {
+                    const isOD = Boolean(
+                      (item.location || "").toLowerCase().includes("outdoor") ||
+                      (item.leaveType || "").toLowerCase().includes("outdoor"),
+                    );
+                    const isLv = item.status === "on_leave" && !isOD;
+                    const isSun = item.isWeeklyOff;
+                    return (
+                      <div
+                        key={item.day}
+                        className={`px-4 py-2.5 flex items-center justify-between text-xs ${
+                          isOD
+                            ? "bg-indigo-50/40 dark:bg-indigo-950/20"
+                            : isLv
+                              ? "bg-blue-50/40 dark:bg-blue-950/20"
+                              : isSun
+                                ? "bg-slate-50 dark:bg-[var(--surface-2)]/50"
+                                : "hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono font-medium text-slate-500 dark:text-slate-400 w-16 tabular-nums">
+                            Day {item.day} ({item.dayOfWeek})
                           </span>
-                        ) : item.permission?.type === 'early_going' || (item.regularizationReason || '').toLowerCase().includes('early going') ? (
-                          <span className="text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-100/70 dark:bg-teal-950/60 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800" title={item.permission?.reason || 'Approved Early Going'}>
-                            Early Going (1h Permission) · Out: {item.punchOut}
-                          </span>
-                        ) : isOD ? (
-                          <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-100/70 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800">
-                            Gone for Outdoor Duty (Present)
-                          </span>
-                        ) : isLv ? (
-                          <span className="text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800">
-                            Leave: {item.leaveType || 'Approved'}
-                          </span>
-                        ) : isSun ? (
-                          <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-[var(--surface-2)] px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
-                            Sunday Off
-                          </span>
-                        ) : (
-                          <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
-                              item.status === 'present'
-                                ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60'
-                                : item.status === 'late'
-                                ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60'
-                                : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60'
-                            }`}
-                          >
-                            {item.status.toUpperCase()}
-                          </span>
-                        )}
-                        {item.leaveReason && (
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400 italic truncate max-w-[200px]">
-                            {item.leaveReason}
-                          </span>
-                        )}
-                      </div>
+                          {item.permission?.type === "late_coming" ||
+                          (item.regularizationReason || "")
+                            .toLowerCase()
+                            .includes("late coming") ? (
+                            <span
+                              className="text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-100/70 dark:bg-cyan-950/60 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-800"
+                              title={
+                                item.permission?.reason ||
+                                "Approved Late Coming"
+                              }
+                            >
+                              Late Coming (1h Permission) · In: {item.punchIn}
+                            </span>
+                          ) : item.permission?.type === "early_going" ||
+                            (item.regularizationReason || "")
+                              .toLowerCase()
+                              .includes("early going") ? (
+                            <span
+                              className="text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-100/70 dark:bg-teal-950/60 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800"
+                              title={
+                                item.permission?.reason ||
+                                "Approved Early Going"
+                              }
+                            >
+                              Early Going (1h Permission) · Out: {item.punchOut}
+                            </span>
+                          ) : isOD ? (
+                            <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-100/70 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200 dark:border-indigo-800">
+                              Gone for Outdoor Duty (Present)
+                            </span>
+                          ) : isLv ? (
+                            <span className="text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-800">
+                              Leave: {item.leaveType || "Approved"}
+                            </span>
+                          ) : isSun ? (
+                            <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-[var(--surface-2)] px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)]">
+                              Sunday Off
+                            </span>
+                          ) : (
+                            <span
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                                item.status === "present"
+                                  ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60"
+                                  : item.status === "late"
+                                    ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60"
+                                    : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60"
+                              }`}
+                            >
+                              {item.status.toUpperCase()}
+                            </span>
+                          )}
+                          {item.leaveReason && (
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 italic truncate max-w-[200px]">
+                              {item.leaveReason}
+                            </span>
+                          )}
+                        </div>
 
-                      <div className="flex items-center gap-4 font-mono text-[11px] text-slate-800 dark:text-slate-200 tabular-nums">
-                        {!isLv && !isSun && item.punchIn !== '--:--' && (
-                          <span>
-                            {item.punchIn} - {item.punchOut} ({item.workingHours})
-                            {item.lunchOut && (
-                              <span className="ml-2 text-amber-600 dark:text-amber-400 font-sans text-[10px]">
-                                • Lunch: {item.lunchOut} - {item.lunchIn || '--:--'}
-                              </span>
-                            )}
+                        <div className="flex items-center gap-4 font-mono text-[11px] text-slate-800 dark:text-slate-200 tabular-nums">
+                          {!isLv && !isSun && item.punchIn !== "--:--" && (
+                            <span>
+                              {item.punchIn} - {item.punchOut} (
+                              {item.workingHours})
+                              {item.lunchOut && (
+                                <span className="ml-2 text-amber-600 dark:text-amber-400 font-sans text-[10px]">
+                                  • Lunch: {item.lunchOut} -{" "}
+                                  {item.lunchIn || "--:--"}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                          <span className="text-slate-400 dark:text-slate-500 text-[10px] font-sans">
+                            {item.location}
                           </span>
-                        )}
-                        <span className="text-slate-400 dark:text-slate-500 text-[10px] font-sans">{item.location}</span>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  },
+                )}
               </div>
             </div>
 
@@ -1985,8 +2499,12 @@ export const AttendanceView: React.FC = () => {
                   <Fingerprint className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Biometric Punch Audit Record</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Device terminal & GPS verification inspection</p>
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    Biometric Punch Audit Record
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Device terminal & GPS verification inspection
+                  </p>
                 </div>
               </div>
               <button
@@ -2007,89 +2525,139 @@ export const AttendanceView: React.FC = () => {
                   className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
                 />
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white">{auditLog.employeeName}</h4>
+                  <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
+                    {auditLog.employeeName}
+                  </h4>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                    Code: <span className="font-mono font-medium text-slate-700 dark:text-slate-200">{auditLog.employeeCode}</span> • {auditLog.department}
+                    Code:{" "}
+                    <span className="font-mono font-medium text-slate-700 dark:text-slate-200">
+                      {auditLog.employeeCode}
+                    </span>{" "}
+                    • {auditLog.department}
                   </p>
                 </div>
               </div>
               <Badge
                 variant={
-                  auditLog.status === 'present'
-                    ? 'success'
-                    : auditLog.status === 'late'
-                    ? 'warning'
-                    : auditLog.status === 'on_leave'
-                    ? 'brand'
-                    : 'error'
+                  auditLog.status === "present"
+                    ? "success"
+                    : auditLog.status === "late"
+                      ? "warning"
+                      : auditLog.status === "on_leave"
+                        ? "brand"
+                        : "error"
                 }
                 dot
               >
-                {String(auditLog.status || 'present').toUpperCase()}
+                {String(auditLog.status || "present").toUpperCase()}
               </Badge>
             </div>
 
             {/* Terminal & Biometric Diagnostics */}
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Punch In Recorded</span>
-                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">{auditLog.punchIn}</span>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+                  Punch In Recorded
+                </span>
+                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">
+                  {auditLog.punchIn}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Punch Out Recorded</span>
-                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">{auditLog.punchOut || 'Active Shift'}</span>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+                  Punch Out Recorded
+                </span>
+                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">
+                  {auditLog.punchOut || "Active Shift"}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Effective Hours</span>
-                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">{auditLog.workingHours || auditLog.totalHours}</span>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+                  Effective Hours
+                </span>
+                <span className="text-xs font-mono font-semibold text-slate-900 dark:text-white mt-0.5 block tabular-nums">
+                  {auditLog.workingHours || auditLog.totalHours}
+                </span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">Overtime Credited</span>
-                <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 block tabular-nums">{auditLog.overtime || '0h 00m'}</span>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+                  Overtime Credited
+                </span>
+                <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 block tabular-nums">
+                  {auditLog.overtime || "0h 00m"}
+                </span>
               </div>
             </div>
 
             {/* Hardware & Terminal Trace */}
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Punch Source:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                  Punch Source:
+                </span>
                 {(() => {
-                  const loc = (auditLog.location || '').toLowerCase();
-                  const metaSrc = (auditLog.source || '').toLowerCase();
-                  const isBio = metaSrc === 'biometric' || loc.includes('biometric') || loc.includes('machine') || loc.includes('office-pc') || loc.includes('realtime') || loc.includes('zkteco');
-                  const isMob = metaSrc === 'mobile' || loc.includes('mobile') || loc.includes('gps') || loc.includes('selfie') || auditLog.geofenceValid;
+                  const loc = (auditLog.location || "").toLowerCase();
+                  const metaSrc = (auditLog.source || "").toLowerCase();
+                  const isBio =
+                    metaSrc === "biometric" ||
+                    loc.includes("biometric") ||
+                    loc.includes("machine") ||
+                    loc.includes("office-pc") ||
+                    loc.includes("realtime") ||
+                    loc.includes("zkteco");
+                  const isMob =
+                    metaSrc === "mobile" ||
+                    loc.includes("mobile") ||
+                    loc.includes("gps") ||
+                    loc.includes("selfie") ||
+                    auditLog.geofenceValid;
 
                   if (isBio) {
                     return (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-[11px]">
-                        <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Biometric Hardware Sync
+                        <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />{" "}
+                        Biometric Hardware Sync
                       </span>
                     );
                   }
                   if (isMob) {
                     return (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-[11px]">
-                        <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> Mobile GPS Punch
+                        <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />{" "}
+                        Mobile GPS Punch
                       </span>
                     );
                   }
                   return (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-[11px]">
-                      <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> Web Self-Service
+                      <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />{" "}
+                      Web Self-Service
                     </span>
                   );
                 })()}
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Terminal / Device:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                  Terminal / Device:
+                </span>
                 <span className="font-mono font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                  {auditLog.source === 'biometric' || (auditLog.location || '').toLowerCase().includes('biometric') ? (
+                  {auditLog.source === "biometric" ||
+                  (auditLog.location || "")
+                    .toLowerCase()
+                    .includes("biometric") ? (
                     <>
                       <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>{auditLog.sourceDetails?.deviceName || auditLog.terminal || 'Realtime Biometric Device #1'}</span>
+                      <span>
+                        {auditLog.sourceDetails?.deviceName ||
+                          auditLog.terminal ||
+                          "Realtime Biometric Device #1"}
+                      </span>
                     </>
-                  ) : auditLog.source === 'mobile' || (auditLog.location || '').toLowerCase().includes('mobile') ? (
+                  ) : auditLog.source === "mobile" ||
+                    (auditLog.location || "")
+                      .toLowerCase()
+                      .includes("mobile") ? (
                     <>
                       <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                       <span>Topcrane Mobile Client</span>
@@ -2104,22 +2672,33 @@ export const AttendanceView: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Location Station:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                  Location Station:
+                </span>
                 <span className="font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1 truncate max-w-[260px]">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-                  <span className="truncate">{auditLog.location || 'Head Office Plant'}</span>
+                  <span className="truncate">
+                    {auditLog.location || "Head Office Plant"}
+                  </span>
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Verification Status:</span>
-                {auditLog.source === 'biometric' || (auditLog.location || '').toLowerCase().includes('biometric') ? (
+                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                  Verification Status:
+                </span>
+                {auditLog.source === "biometric" ||
+                (auditLog.location || "")
+                  .toLowerCase()
+                  .includes("biometric") ? (
                   <span className="font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 text-[11px] flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Hardware Biometric Match (SQL Server Synced)
+                    <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />{" "}
+                    Hardware Biometric Match (SQL Server Synced)
                   </span>
                 ) : auditLog.geofenceValid ? (
                   <span className="font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60 text-[11px] flex items-center gap-1">
-                    <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> GPS Geofence Verified Within Perimeter
+                    <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />{" "}
+                    GPS Geofence Verified Within Perimeter
                   </span>
                 ) : (
                   <span className="font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800/60 text-[11px]">
@@ -2146,14 +2725,17 @@ export const AttendanceView: React.FC = () => {
                       id: auditLog.id,
                       attendanceId: auditLog.id,
                       employeeId: auditLog.employeeId || auditLog.employee?.id,
-                      employeeName: auditLog.employeeName || auditLog.employee?.user?.name,
-                      employeeCode: auditLog.employeeCode || auditLog.employee?.employeeCode,
+                      employeeName:
+                        auditLog.employeeName || auditLog.employee?.user?.name,
+                      employeeCode:
+                        auditLog.employeeCode ||
+                        auditLog.employee?.employeeCode,
                       date: auditLog.date,
                       status: auditLog.status,
                       punchIn: auditLog.punchIn,
                       punchOut: auditLog.punchOut,
                       workingHours: auditLog.workingHours,
-                      remarks: auditLog.regularizationReason || '',
+                      remarks: auditLog.regularizationReason || "",
                       location: auditLog.location,
                     });
                     setIsModifyModalOpen(true);

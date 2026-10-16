@@ -18,6 +18,11 @@ import {
   Building,
   Calculator,
   RotateCcw,
+  CheckCircle,
+  AlertCircle,
+  ArrowRight,
+  Info,
+  TrendingUp,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { loanService } from '../../services/api';
@@ -37,6 +42,9 @@ export const EditCompensationModal: React.FC = () => {
   } = useHRMS();
 
   const emp = modalState.editCompensation || selectedEmployee;
+
+  // Active Navigation Tab for clean, focused workflow
+  const [activeSection, setActiveSection] = useState<'wages' | 'deductions' | 'loans_site' | 'all'>('wages');
 
   // Calculation Basis: 'ctc' (Employer PF cut from CTC) | 'gross'
   const [calculationBasis, setCalculationBasis] = useState<'ctc' | 'gross'>('ctc');
@@ -71,7 +79,7 @@ export const EditCompensationModal: React.FC = () => {
   const [ptApplicable, setPtApplicable] = useState<boolean>(true);
   const [ptAmount, setPtAmount] = useState<number>(200);
 
-  // Gratuity ("Gechuvity") settings - Fixed or Percentage
+  // Gratuity settings - Fixed or Percentage
   const [gratuityApplicable, setGratuityApplicable] = useState<boolean>(false);
   const [gratuityType, setGratuityType] = useState<'percentage' | 'amount'>('percentage');
   const [gratuityValue, setGratuityValue] = useState<number>(4.81);
@@ -135,17 +143,6 @@ export const EditCompensationModal: React.FC = () => {
       const isErPf = struct?.employerPfApplicable ?? true;
       const erPfT = (struct?.employerPfType as any) || (basic >= 25000 ? 'amount' : 'percentage');
       const erPfV = struct?.employerPfValue ?? (basic >= 25000 ? 3250 : 13);
-
-      let erPfAmt = 0;
-      if (isErPf) {
-        if (erPfT === 'amount') {
-          erPfAmt = Math.max(0, Math.round(erPfV));
-        } else if (basic >= 25000) {
-          erPfAmt = 3250;
-        } else {
-          erPfAmt = Math.round(basic * (erPfV / 100));
-        }
-      }
 
       const aCtc = struct?.ctc && struct.ctc > 0 ? struct.ctc : gross * 12;
       const mCtc = Math.round(aCtc / 12);
@@ -293,7 +290,7 @@ export const EditCompensationModal: React.FC = () => {
     updateWageBreakdownFromGross(gross);
   };
 
-  // Manual Edit Handlers - "in manual it automatically count percentage"
+  // Manual Edit Handlers
   const handleManualBasicChange = (val: number) => {
     const b = Math.max(0, val);
     setBasicSalary(b);
@@ -315,7 +312,7 @@ export const EditCompensationModal: React.FC = () => {
     setSpecialAllowancePercent(pct);
   };
 
-  // Percentage Edit Handlers - typing percentage automatically computes amount!
+  // Percentage Edit Handlers
   const handlePercentageBasicChange = (pctVal: number) => {
     const pct = Math.max(0, pctVal);
     setBasicPercent(pct);
@@ -359,7 +356,7 @@ export const EditCompensationModal: React.FC = () => {
     setSpecialAllowancePercent(sPct);
   };
 
-  // Handle Employer PF update (allows ANY custom amount or percentage; cut from Gross Salary alongside Employee PF)
+  // Handle Employer PF update
   const handleEmployerPfChange = (
     newType: 'percentage' | 'amount',
     newVal: number,
@@ -484,27 +481,88 @@ export const EditCompensationModal: React.FC = () => {
       onClose={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
       width="xl"
       leadIcon={
-        <div className="w-10 h-10 rounded-[8px] bg-[#EDECE4] dark:bg-[#1F2128] text-[#18191E] dark:text-[#F3F3F5] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-center">
-          <DollarSign className="w-5 h-5 text-[#24262E] dark:text-[#E2E4EC]" />
+        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-center">
+          <DollarSign className="w-5 h-5 text-slate-700 dark:text-slate-200" />
         </div>
       }
       title="Configure Compensation, Statutory & Loans"
       description={`Wage structure, Professional Tax, Employer PF, Gratuity, and Loan deductions for ${emp?.name || 'Staff Member'} (${emp?.employee_code || ''})`}
+      subNavigation={
+        <div className="px-6 py-2.5 flex items-center justify-between gap-3 overflow-x-auto border-b border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50/50 dark:bg-[var(--surface-1)]">
+          <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 dark:bg-[var(--surface-2)] rounded-xl">
+            <button
+              type="button"
+              onClick={() => setActiveSection('wages')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeSection === 'wages'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              <span>Wage Structure</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSection('deductions')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeSection === 'deductions'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              <span>Deductions & Statutory</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSection('loans_site')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeSection === 'loans_site'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              <span>Loans & Workplace</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSection('all')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeSection === 'all'
+                  ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>All Sections</span>
+            </button>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs">
+            <span className="text-slate-500 dark:text-slate-400">Net Take-Home:</span>
+            <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              ₹{estimatedNetPay.toLocaleString('en-IN')}/mo
+            </span>
+          </div>
+        </div>
+      }
       footerLeft={
-        <div className="flex items-baseline gap-2">
-          <span className="text-xs text-[#6E7079] dark:text-[#9DA0AB]">Net In-Hand:</span>
-          <span className="text-base font-bold text-[#18191E] dark:text-white font-mono">
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Net In-Hand:</span>
+          <span className="text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
             ₹{estimatedNetPay.toLocaleString('en-IN')}
           </span>
-          <span className="text-[11px] text-[#8A8C94]">/ month</span>
+          <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">/ month</span>
         </div>
       }
       footerRight={
-        <>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setModalState((prev) => ({ ...prev, editCompensation: null }))}
-            className="h-10 px-4 text-xs font-semibold rounded-[8px] border border-[#E5E3DC] dark:border-[#282A33] bg-[#FAF9F5] dark:bg-[#1C1D22] text-[#18191E] dark:text-zinc-200 hover:bg-[#ECEAE2] transition-colors cursor-pointer"
+            className="h-9 px-4 text-xs font-semibold rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-3)] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -512,1481 +570,1592 @@ export const EditCompensationModal: React.FC = () => {
             type="button"
             onClick={(e) => handleSave(e as any)}
             disabled={isSaving}
-            className="h-10 px-5 rounded-[8px] bg-[#18191E] hover:bg-[#2A2B33] disabled:opacity-50 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+            className="h-9 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 disabled:opacity-50 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer flex items-center gap-1.5"
           >
-            {isSaving ? 'Saving Changes...' : 'Save Compensation & Details'}
+            {isSaving && <RotateCcw className="w-3.5 h-3.5 animate-spin" />}
+            <span>{isSaving ? 'Saving Changes...' : 'Save Compensation & Details'}</span>
           </button>
-        </>
+        </div>
       }
     >
       <form onSubmit={handleSave} className="space-y-5 text-xs">
-        {/* 1. GROSS SALARY & WAGE BREAKDOWN (EMPLOYER PF CUT FROM GROSS SALARY) */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-50 border border-slate-200/90 shadow-2xs space-y-3.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-                <DollarSign className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-extrabold text-primaryText text-xs flex items-center gap-1.5 flex-wrap">
-                  <span>Gross Salary & Wage Breakdown</span>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-300">
-                    Employer PF Cut from Gross
-                  </span>
-                </h4>
-                <p className="text-[10px] text-secondaryText">
-                  Employer-side PF and Employee PF are both cut directly from Gross Salary (e.g. ₹25,000 − PF − Employer PF − Other Deductions = Net Take-Home)
-                </p>
-              </div>
+        {/* TOP SUMMARY KPI ROW (Persistent live calculation feedback) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs">
+          <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-[var(--surface-2)]/60 border border-slate-200/60 dark:border-[var(--color-border)]">
+            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
+              <span className="text-[11px] font-medium">Monthly Gross</span>
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300">
+                Base
+              </span>
             </div>
-
-            <div className="flex items-center gap-1.5 self-start sm:self-auto">
-              <div className="flex items-center gap-0.5 bg-white p-0.5 rounded-xl border border-slate-200 shadow-2xs text-[10px]">
-                <button
-                  type="button"
-                  onClick={() => setCalculationBasis('gross')}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                    calculationBasis === 'gross'
-                      ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                      : 'text-slate-600 hover:text-black'
-                  }`}
-                  title="Gross Salary is base, both Employee & Employer PF are cut from Gross"
-                >
-                  Gross Basis
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCalculationBasis('ctc')}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                    calculationBasis === 'ctc'
-                      ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                      : 'text-slate-600 hover:text-black'
-                  }`}
-                  title="CTC Package basis"
-                >
-                  CTC Basis
-                </button>
-              </div>
+            <div className="text-lg font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+              ₹{grossSalary.toLocaleString('en-IN')}
             </div>
-          </div>
-
-          {/* DUAL INPUTS: ANNUAL CTC, MONTHLY CTC & GROSS SALARY */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {/* Monthly Gross Salary */}
-            <div className={`p-2.5 rounded-xl border transition-all ${
-              calculationBasis === 'gross' ? 'bg-white border-emerald-300 ring-1 ring-emerald-400/40 shadow-xs' : 'bg-white border-slate-200'
-            }`}>
-              <label className="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
-                <span>Monthly Gross Salary (₹) <span className="text-rose-500">*</span></span>
-                <span className="text-[9px] text-emerald-700 font-bold">Base Wage</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="500"
-                  value={grossSalary || ''}
-                  onChange={(e) => handleGrossChange(Number(e.target.value))}
-                  placeholder="e.g. 25000"
-                  className="w-full pl-6 pr-2 py-1.5 bg-transparent font-black text-sm text-primaryText outline-none"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Monthly CTC */}
-            <div className={`p-2.5 rounded-xl border transition-all ${
-              calculationBasis === 'ctc' ? 'bg-white border-blue-300 ring-1 ring-blue-400/40 shadow-xs' : 'bg-slate-100/60 border-slate-200'
-            }`}>
-              <label className="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
-                <span>Monthly CTC Package (₹)</span>
-                <span className="text-[9px] text-slate-500 font-medium">Cost to Co.</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="500"
-                  value={monthlyCtc || ''}
-                  onChange={(e) => handleMonthlyCtcChange(Number(e.target.value))}
-                  placeholder="e.g. 25000"
-                  className="w-full pl-6 pr-2 py-1.5 bg-transparent font-black text-sm text-primaryText outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Annual CTC */}
-            <div className={`p-2.5 rounded-xl border transition-all ${
-              calculationBasis === 'ctc' ? 'bg-white border-blue-300 ring-1 ring-blue-400/40 shadow-xs' : 'bg-slate-100/60 border-slate-200'
-            }`}>
-              <label className="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
-                <span>Annual CTC Package</span>
-                <span className="text-[9px] text-slate-500 font-medium">12 × PM</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="1000"
-                  value={annualCtc || ''}
-                  onChange={(e) => handleAnnualCtcChange(Number(e.target.value))}
-                  placeholder="e.g. 300000"
-                  className="w-full pl-6 pr-2 py-1.5 bg-transparent font-black text-sm text-primaryText outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* VISUAL FORMULA WATERFALL PILL */}
-          <div className="p-2.5 rounded-xl bg-white border border-emerald-200/90 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 font-bold">
-              <span className="text-slate-600 text-[11px]">Gross Salary:</span>
-              <span className="font-extrabold text-primaryText">₹{grossSalary.toLocaleString('en-IN')}</span>
-            </div>
-            <span className="text-slate-400 font-black">−</span>
-            <div className="flex items-center gap-1.5 font-bold">
-              <span className="text-rose-600 text-[11px]">Employee PF:</span>
-              <span className="font-extrabold text-rose-700">−₹{calculatedEmployeePF.toLocaleString('en-IN')}</span>
-            </div>
-            <span className="text-slate-400 font-black">−</span>
-            <div className="flex items-center gap-1.5 font-bold">
-              <span className="text-amber-600 text-[11px]">Employer PF Cut:</span>
-              <span className="font-extrabold text-amber-700">−₹{calculatedEmployerPF.toLocaleString('en-IN')}</span>
-            </div>
-            <span className="text-slate-400 font-black">−</span>
-            <div className="flex items-center gap-1.5 font-bold">
-              <span className="text-purple-600 text-[11px]">PT / Other:</span>
-              <span className="font-extrabold text-purple-700">−₹{(totalMonthlyDeductions - calculatedEmployeePF - calculatedEmployerPF).toLocaleString('en-IN')}</span>
-            </div>
-            <span className="text-slate-400 font-black">=</span>
-            <div className="flex items-center gap-1.5 font-bold">
-              <span className="text-emerald-700 text-[11px]">Net In-Hand Pay:</span>
-              <span className="font-black text-emerald-800">₹{estimatedNetPay.toLocaleString('en-IN')}</span>
-            </div>
-          </div>
-
-          {/* EARNINGS BREAKDOWN: BASIC, HRA, SPECIAL ALLOWANCE WITH MANUAL & PERCENTAGE CONTROLS */}
-          <div className="space-y-3 pt-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <Calculator className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Wage Breakdown: Basic, HRA & Special Allowance</span>
-                </span>
-                <p className="text-[10px] text-slate-500">
-                  {breakdownMode === 'manual'
-                    ? 'Manual amount edit: automatically calculates percentage (%) of monthly gross as you type.'
-                    : 'Percentage-wise allocation: automatically calculates rupee amount (₹) as you enter percentages.'}
-                </p>
-              </div>
-
-              {/* Mode Toggle: Manual Edit vs Percentage Wise */}
-              <div className="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setBreakdownMode('manual')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    breakdownMode === 'manual'
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Sliders className="w-3 h-3 text-blue-600" />
-                  <span>Manual Edit (₹)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBreakdownMode('percentage')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    breakdownMode === 'percentage'
-                      ? 'bg-white text-blue-700 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Percent className="w-3 h-3 text-emerald-600" />
-                  <span>Percentage Wise (%)</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Presets (In percentage mode) */}
-            {breakdownMode === 'percentage' && (
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-                <span className="text-slate-500 font-bold flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-500" />
-                  <span>Presets:</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => applyPreset(50, 30, 20)}
-                  className={`px-2 py-0.5 rounded-lg border font-semibold cursor-pointer transition-colors ${
-                    basicPercent === 50 && hraPercent === 30 && specialAllowancePercent === 20
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  50% / 30% / 20% (Standard)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset(60, 30, 10)}
-                  className={`px-2 py-0.5 rounded-lg border font-semibold cursor-pointer transition-colors ${
-                    basicPercent === 60 && hraPercent === 30 && specialAllowancePercent === 10
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  60% / 30% / 10% (Executive)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset(50, 25, 25)}
-                  className={`px-2 py-0.5 rounded-lg border font-semibold cursor-pointer transition-colors ${
-                    basicPercent === 50 && hraPercent === 25 && specialAllowancePercent === 25
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  50% / 25% / 25% (Balanced)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset(60, 40, 0)}
-                  className={`px-2 py-0.5 rounded-lg border font-semibold cursor-pointer transition-colors ${
-                    basicPercent === 60 && hraPercent === 40 && specialAllowancePercent === 0
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                  }`}
-                >
-                  60% / 40% / 0% (Classic)
-                </button>
-              </div>
-            )}
-
-            {/* 3-Card Responsive Grid: Basic Salary, HRA & Special Allowance */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {/* CARD 1: BASIC SALARY */}
-              <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-slate-800 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Basic Salary</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
-                    {basicPercent.toFixed(1)}%
-                  </span>
-                </div>
-
-                {breakdownMode === 'manual' ? (
-                  <div>
-                    <label className="text-[9px] font-bold text-slate-500 block mb-0.5">Amount (₹ Manual Edit)</label>
-                    <div className="relative">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="500"
-                        value={basicSalary || ''}
-                        onChange={(e) => handleManualBasicChange(Number(e.target.value))}
-                        placeholder="e.g. 25000"
-                        className="w-full pl-6 pr-2 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono"
-                      />
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[9px] text-slate-500">
-                      <span>Auto-calculated:</span>
-                      <span className="font-bold text-emerald-700 font-mono">{basicPercent.toFixed(1)}% of Gross</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <label className="text-[9px] font-bold text-slate-500 block mb-0.5">Percentage (% Edit)</label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="0.5"
-                        value={basicPercent || ''}
-                        onChange={(e) => handlePercentageBasicChange(Number(e.target.value))}
-                        placeholder="e.g. 50"
-                        className="w-full pl-2.5 pr-6 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-emerald-600 focus:bg-white transition-all font-mono"
-                      />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">%</span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[9px] text-slate-500">
-                      <span>Auto-computed:</span>
-                      <span className="font-bold text-slate-900 font-mono">₹{basicSalary.toLocaleString('en-IN')}</span>
-                    </div>
-                  </div>
-                )}
-                <p className="text-[9px] text-slate-400">Statutory PF & ESIC wage base</p>
-              </div>
-
-              {/* CARD 2: HOUSE RENT ALLOWANCE (HRA) */}
-              <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-slate-800 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                    <span>HRA (House Rent)</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-mono">
-                    {hraPercent.toFixed(1)}%
-                  </span>
-                </div>
-
-                {breakdownMode === 'manual' ? (
-                  <div>
-                    <label className="text-[9px] font-bold text-slate-500 block mb-0.5">Amount (₹ Manual Edit)</label>
-                    <div className="relative">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="500"
-                        value={hra || ''}
-                        onChange={(e) => handleManualHraChange(Number(e.target.value))}
-                        placeholder="e.g. 15000"
-                        className="w-full pl-6 pr-2 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-blue-600 focus:bg-white transition-all font-mono"
-                      />
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[9px] text-slate-500">
-                      <span>Auto-calculated:</span>
-                      <span className="font-bold text-blue-700 font-mono">{hraPercent.toFixed(1)}% of Gross</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <label className="text-[9px] font-bold text-slate-500 block mb-0.5">Percentage (% Edit)</label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="0.5"
-                        value={hraPercent || ''}
-                        onChange={(e) => handlePercentageHraChange(Number(e.target.value))}
-                        placeholder="e.g. 30"
-                        className="w-full pl-2.5 pr-6 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-blue-600 focus:bg-white transition-all font-mono"
-                      />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">%</span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[9px] text-slate-500">
-                      <span>Auto-computed:</span>
-                      <span className="font-bold text-slate-900 font-mono">₹{hra.toLocaleString('en-IN')}</span>
-                    </div>
-                  </div>
-                )}
-                <p className="text-[9px] text-slate-400">Exempt house allowance component</p>
-              </div>
-
-              {/* CARD 3: SPECIAL ALLOWANCE */}
-              <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-slate-800 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-purple-500"></span>
-                    <span>Special Allowance</span>
-                  </span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 font-mono">
-                    {specialAllowancePercent.toFixed(1)}%
-                  </span>
-                </div>
-
-                {breakdownMode === 'manual' ? (
-                  <div>
-                    <label className="text-[9px] font-bold text-slate-500 block mb-0.5">Amount (₹ Manual Edit)</label>
-                    <div className="relative">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="500"
-                        value={specialAllowance || ''}
-                        onChange={(e) => handleManualSpecialAllowanceChange(Number(e.target.value))}
-                        placeholder="e.g. 10000"
-                        className="w-full pl-6 pr-2 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-purple-600 focus:bg-white transition-all font-mono"
-                      />
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[9px] text-slate-500">
-                      <span>Auto-calculated:</span>
-                      <span className="font-bold text-purple-700 font-mono">{specialAllowancePercent.toFixed(1)}% of Gross</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <label className="text-[9px] font-bold text-slate-500 block mb-0.5">Percentage (% Edit)</label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="0.5"
-                        value={specialAllowancePercent || ''}
-                        onChange={(e) => handlePercentageSpecialAllowanceChange(Number(e.target.value))}
-                        placeholder="e.g. 20"
-                        className="w-full pl-2.5 pr-6 py-1.5 font-bold text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-purple-600 focus:bg-white transition-all font-mono"
-                      />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">%</span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[9px] text-slate-500">
-                      <span>Auto-computed:</span>
-                      <span className="font-bold text-slate-900 font-mono">₹{specialAllowance.toLocaleString('en-IN')}</span>
-                    </div>
-                  </div>
-                )}
-                <p className="text-[9px] text-slate-400">Flexible performance & residual allowance</p>
-              </div>
-            </div>
-
-            {/* LIVE RECONCILIATION & BALANCE STATUS PILL */}
-            {(() => {
-              const totalSum = basicSalary + hra + specialAllowance;
-              const diff = grossSalary - totalSum;
-              const totalPct = Number((basicPercent + hraPercent + specialAllowancePercent).toFixed(1));
-              const isBalanced = diff === 0;
-
-              return (
-                <div
-                  className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[11px] transition-all ${
-                    isBalanced
-                      ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
-                      : 'bg-amber-50/90 border-amber-300 text-amber-900'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        isBalanced ? 'bg-emerald-600' : 'bg-amber-500 animate-pulse'
-                      }`}
-                    ></span>
-                    <span className="font-bold">
-                      {isBalanced ? (
-                        <span>
-                          ✓ Balanced Allocation: 100% (Basic ₹{basicSalary.toLocaleString('en-IN')} + HRA ₹{hra.toLocaleString('en-IN')} + Spl Allowance ₹{specialAllowance.toLocaleString('en-IN')} = ₹{grossSalary.toLocaleString('en-IN')})
-                        </span>
-                      ) : (
-                        <span>
-                          Allocation: ₹{totalSum.toLocaleString('en-IN')} of ₹{grossSalary.toLocaleString('en-IN')} ({totalPct}%) • {diff > 0 ? `₹${diff.toLocaleString('en-IN')} remaining` : `Exceeds by ₹${Math.abs(diff).toLocaleString('en-IN')}`}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-
-                  {!isBalanced && (
-                    <button
-                      type="button"
-                      onClick={autoBalanceIntoSpecialAllowance}
-                      className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] transition-colors shadow-2xs flex items-center gap-1 cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Auto-Balance into Special Allowance</span>
-                    </button>
-                  )}
-                </div>
-              );
-            })()}
-          </div>
-        </div>
-
-        {/* 2. STATUTORY EMPLOYEE DEDUCTIONS (PF, PROFESSIONAL TAX & DIWALI BONUS) */}
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold">
-              <Receipt className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="font-extrabold text-primaryText text-xs">Statutory Employee Deductions</h4>
-              <p className="text-[10px] text-secondaryText">Employee-side Provident Fund, State Professional Tax, and Bonus reserve</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-            {/* EMPLOYEE PROVIDENT FUND (PF) */}
-            <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-extrabold text-primaryText text-[11px] flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Employee PF
-                  </span>
-                  <label className="flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={pfApplicable}
-                      onChange={(e) => setPfApplicable(e.target.checked)}
-                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
-                    />
-                    <span>Active</span>
-                  </label>
-                </div>
-
-                {pfApplicable && (
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPfType('amount');
-                          if (pfValue === 12) setPfValue(1800);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          pfType === 'amount'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Coins className="w-2.5 h-2.5" />
-                        <span>Any Amount (₹)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPfType('percentage');
-                          setPfValue(12);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          pfType === 'percentage'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Percent className="w-2.5 h-2.5" />
-                        <span>% Rate</span>
-                      </button>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-bold text-secondaryText mb-1">
-                        {pfType === 'amount' ? 'Custom PF Amount (₹/mo)' : 'PF Rate (% of Basic)'}
-                      </label>
-                      <div className="relative">
-                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">
-                          {pfType === 'amount' ? '₹' : '%'}
-                        </span>
-                        <input
-                          type="number"
-                          step={pfType === 'percentage' ? '0.1' : '10'}
-                          min="0"
-                          value={pfValue}
-                          onChange={(e) => setPfValue(Number(e.target.value))}
-                          placeholder={pfType === 'amount' ? 'e.g. 1800 or any amount' : '12'}
-                          className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Quick fill presets */}
-                    {pfType === 'amount' ? (
-                      <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setPfValue(3000)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            pfValue === 3000 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹3,000 (Basic ≥25k)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPfValue(1800)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            pfValue === 1800 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹1,800
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPfValue(2500)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            pfValue === 2500 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹2,500
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPfValue(0)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            pfValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹0
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-[10px] text-slate-500 pt-0.5">
-                        Rule: Basic ≥ ₹25,000: fixed ₹3,000 | Basic &lt; ₹25,000: 12% of Basic
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                <span className="text-secondaryText font-medium">Monthly PF Cut:</span>
-                <span className="font-extrabold text-primaryText">
-                  {pfApplicable ? `₹${calculatedEmployeePF.toLocaleString('en-IN')}` : '₹0'}
-                </span>
-              </div>
-            </div>
-
-            {/* PROFESSIONAL TAX (PT) - DEFAULT 200 */}
-            <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-extrabold text-primaryText text-[11px] flex items-center gap-1">
-                    <Receipt className="w-3.5 h-3.5 text-blue-600" /> Professional Tax (PT)
-                  </span>
-                  <label className="flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={ptApplicable}
-                      onChange={(e) => setPtApplicable(e.target.checked)}
-                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
-                    />
-                    <span>Active</span>
-                  </label>
-                </div>
-
-                {ptApplicable && (
-                  <div className="space-y-1.5 pt-1">
-                    <label className="block text-[10px] font-bold text-secondaryText">
-                      Monthly PT Amount (Default ₹200)
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="10"
-                        value={ptAmount}
-                        onChange={(e) => setPtAmount(Number(e.target.value))}
-                        className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
-                      />
-                    </div>
-
-                    {/* Quick Presets */}
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setPtAmount(200)}
-                        className={`flex-1 py-1 rounded text-[9px] font-bold border transition-colors ${
-                          ptAmount === 200 ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-slate-50 border-slate-200 text-slate-600'
-                        }`}
-                      >
-                        ₹200 (Std)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPtAmount(150)}
-                        className={`flex-1 py-1 rounded text-[9px] font-bold border transition-colors ${
-                          ptAmount === 150 ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-slate-50 border-slate-200 text-slate-600'
-                        }`}
-                      >
-                        ₹150
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPtAmount(0)}
-                        className={`flex-1 py-1 rounded text-[9px] font-bold border transition-colors ${
-                          ptAmount === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600'
-                        }`}
-                      >
-                        ₹0 Exempt
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                <span className="text-secondaryText font-medium">Monthly PT Cut:</span>
-                <span className="font-extrabold text-blue-700">
-                  {ptApplicable ? `₹${calculatedPT.toLocaleString('en-IN')}` : '₹0'}
-                </span>
-              </div>
-            </div>
-
-            {/* DIWALI BONUS RESERVE - USER CAN ENTER ANY AMOUNT OR PERCENTAGE */}
-            <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-extrabold text-primaryText text-[11px] flex items-center gap-1">
-                    <Gift className="w-3.5 h-3.5 text-amber-600" /> Diwali Bonus Fund
-                  </span>
-                  <label className="flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={diwaliBonusApplicable}
-                      onChange={(e) => setDiwaliBonusApplicable(e.target.checked)}
-                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
-                    />
-                    <span>Active</span>
-                  </label>
-                </div>
-
-                {diwaliBonusApplicable && (
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDiwaliBonusType('amount');
-                          if (diwaliBonusType !== 'amount') {
-                            setDiwaliBonusValue(diwaliBonusValue > 100 ? diwaliBonusValue : 2000);
-                          }
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          diwaliBonusType === 'amount'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Coins className="w-2.5 h-2.5" />
-                        <span>Any Amount (₹)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDiwaliBonusType('percentage');
-                          setDiwaliBonusValue(8.33);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          diwaliBonusType === 'percentage'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Percent className="w-2.5 h-2.5" />
-                        <span>8.33% Rate</span>
-                      </button>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-bold text-secondaryText mb-1">
-                        {diwaliBonusType === 'amount' ? 'Any Custom Bonus Amount (₹/mo)' : 'Bonus Rate (% of Basic)'}
-                      </label>
-                      <div className="relative">
-                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">
-                          {diwaliBonusType === 'amount' ? '₹' : '%'}
-                        </span>
-                        <input
-                          type="number"
-                          step={diwaliBonusType === 'percentage' ? '0.01' : '1'}
-                          min="0"
-                          value={diwaliBonusValue === 0 ? '0' : (diwaliBonusValue ?? '')}
-                          onChange={(e) => {
-                            const val = e.target.value === '' ? 0 : Number(e.target.value);
-                            setDiwaliBonusValue(isNaN(val) ? 0 : Math.max(0, val));
-                          }}
-                          placeholder={diwaliBonusType === 'amount' ? 'Enter any amount (e.g. 2000)' : '8.33'}
-                          className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Quick fill presets */}
-                    {diwaliBonusType === 'amount' ? (
-                      <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setDiwaliBonusValue(2000)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                            diwaliBonusValue === 2000 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹2,000
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDiwaliBonusValue(2500)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                            diwaliBonusValue === 2500 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹2,500
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDiwaliBonusValue(3000)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                            diwaliBonusValue === 3000 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹3,000
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDiwaliBonusValue(1500)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                            diwaliBonusValue === 1500 ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹1,500
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDiwaliBonusValue(0)}
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${
-                            diwaliBonusValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹0
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-[10px] text-slate-500 pt-0.5">
-                        Statutory 8.33% of Basic Salary (Equivalent to 1 month salary saved over 12 months)
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-                <span className="text-secondaryText font-medium">Monthly Bonus Reserve:</span>
-                <span className="font-extrabold text-amber-700">
-                  {diwaliBonusApplicable ? `₹${calculatedDiwaliBonus.toLocaleString('en-IN')}` : '₹0'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. EMPLOYER-SIDE STATUTORY CONTRIBUTIONS (EMPLOYER PF & GRATUITY / GECHUVITY) */}
-        <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-                <Building className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-extrabold text-emerald-950 text-xs">Employer Side Statutory Contributions & Benefits</h4>
-                <p className="text-[10px] text-emerald-800">Employer PF share (3.67% EPF + 8.33% EPS) and Gratuity liability</p>
-              </div>
-            </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
-              Total Company Liability: ₹{totalEmployerContribution.toLocaleString('en-IN')}/mo
+            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+              Gross monthly earnings
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-            {/* EMPLOYER PF (Option for HR & Edit option in employee edit details - CUT FROM CTC) */}
-            <div className="p-3.5 rounded-xl bg-white border border-emerald-200 space-y-2 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-extrabold text-primaryText text-xs flex items-center gap-1">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>Employer Side PF</span>
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                      Cut from Gross Salary
-                    </span>
-                  </div>
-                  <label className="flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={employerPfApplicable}
-                      onChange={(e) => handleEmployerPfChange(employerPfType, employerPfValue, e.target.checked)}
-                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
-                    />
-                    <span>Applicable</span>
-                  </label>
-                </div>
-
-                {employerPfApplicable && (
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const val = employerPfType === 'percentage' ? (basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13)) : employerPfValue;
-                          handleEmployerPfChange('amount', val, true);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          employerPfType === 'amount'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Coins className="w-3 h-3" />
-                        <span>Any Custom Amount (₹)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          handleEmployerPfChange('percentage', 13, true);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          employerPfType === 'percentage'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Percent className="w-3 h-3" />
-                        <span>Percentage (13%)</span>
-                      </button>
-                    </div>
-
-                    <div>
-                      <label className="flex items-center justify-between text-[10px] font-bold text-secondaryText mb-1">
-                        <span>
-                          {employerPfType === 'amount'
-                            ? 'Enter Any Employer PF Amount (₹)'
-                            : 'Employer PF Rate (% of Basic)'}
-                        </span>
-                        <span className="text-[9px] text-rose-600 font-semibold">
-                          Deducted from Gross Salary
-                        </span>
-                      </label>
-                      <div className="relative">
-                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">
-                          {employerPfType === 'amount' ? '₹' : '%'}
-                        </span>
-                        <input
-                          type="number"
-                          step={employerPfType === 'percentage' ? '0.1' : '10'}
-                          min="0"
-                          value={employerPfValue}
-                          onChange={(e) => handleEmployerPfChange(employerPfType, Number(e.target.value), true)}
-                          placeholder={employerPfType === 'amount' ? 'e.g. 3250 or any amount' : '13'}
-                          className="w-full bg-slate-50 pl-6 pr-3 py-1.5 rounded-xl border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Quick fill presets */}
-                    {employerPfType === 'amount' ? (
-                      <div className="flex flex-wrap items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleEmployerPfChange('amount', 3250, true)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 3250 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹3,250 (Basic ≥25k)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEmployerPfChange('amount', 3000, true)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 3000 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹3,000
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEmployerPfChange('amount', 2500, true)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 2500 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹2,500
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEmployerPfChange('amount', 1800, true)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 1800 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹1,800
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleEmployerPfChange('amount', 0, true)}
-                          className={`px-2 py-0.5 rounded text-[9px] font-bold border transition-colors ${
-                            employerPfValue === 0 ? 'bg-rose-50 border-rose-300 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                        >
-                          ₹0 Exempt
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-[10px] text-emerald-800 pt-0.5">
-                        Rule: Basic ≥ ₹25,000: fixed ₹3,250 | Basic &lt; ₹25,000: 13% of Basic
-                      </p>
-                    )}
-
-                    {/* Statutory Split Preview: EPF 3.67% + EPS 8.33% */}
-                    <div className="p-2 rounded-lg bg-emerald-50/70 border border-emerald-100 space-y-1 text-[10px]">
-                      <div className="flex justify-between text-emerald-900 font-medium">
-                        <span>• Account 01: EPF Share (3.67%):</span>
-                        <span className="font-bold">₹{Math.round(calculatedEmployerPF * (3.67 / 12)).toLocaleString('en-IN')}</span>
-                      </div>
-                      <div className="flex justify-between text-emerald-900 font-medium">
-                        <span>• Account 10: EPS Pension (8.33%):</span>
-                        <span className="font-bold">₹{(calculatedEmployerPF - Math.round(calculatedEmployerPF * (3.67 / 12))).toLocaleString('en-IN')}</span>
-                      </div>
-                      <div className="pt-1 border-t border-emerald-200/60 text-[9px] text-emerald-800">
-                        ✂️ Deducted from Gross: Gross ₹{grossSalary.toLocaleString('en-IN')} − ₹{calculatedEmployerPF.toLocaleString('en-IN')} ER PF − ₹{calculatedEmployeePF.toLocaleString('en-IN')} EE PF = Net Pay
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-secondaryText font-medium">Employer PF Cut:</span>
-                <span className="font-extrabold text-emerald-800">
-                  {employerPfApplicable ? `₹${calculatedEmployerPF.toLocaleString('en-IN')}/mo (Cut from Gross)` : '₹0 (Exempt)'}
-                </span>
-              </div>
+          <div className="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/40">
+            <div className="flex items-center justify-between text-rose-700 dark:text-rose-400 mb-1">
+              <span className="text-[11px] font-medium">Total Deductions</span>
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-300">
+                {grossSalary > 0 ? `${((totalMonthlyDeductions / grossSalary) * 100).toFixed(0)}%` : '0%'}
+              </span>
             </div>
-
-            {/* GRATUITY / GECHUVITY (Edit option for HR based on Fixed or Percentage) */}
-            <div className="p-3.5 rounded-xl bg-white border border-emerald-200 space-y-2 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-extrabold text-primaryText text-xs flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-purple-600" />
-                    <span>Gratuity (Gechuvity)</span>
-                  </span>
-                  <label className="flex items-center gap-1 cursor-pointer text-[10px] font-bold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={gratuityApplicable}
-                      onChange={(e) => setGratuityApplicable(e.target.checked)}
-                      className="w-4 h-4 accent-[#18191E] border border-slate-300 dark:border-zinc-600 rounded cursor-pointer"
-                    />
-                    <span>Applicable</span>
-                  </label>
-                </div>
-
-                {gratuityApplicable && (
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGratuityType('percentage');
-                          setGratuityValue(4.81);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          gratuityType === 'percentage'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Percent className="w-3 h-3" />
-                        <span>Percentage (4.81%)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGratuityType('amount');
-                          setGratuityValue(1500);
-                        }}
-                        className={`flex-1 py-1 rounded text-[10px] font-bold transition-all flex items-center justify-center gap-0.5 cursor-pointer ${
-                          gratuityType === 'amount'
-                            ? 'bg-[#111214] text-[#A3E635] shadow-xs'
-                            : 'text-slate-600 hover:text-black'
-                        }`}
-                      >
-                        <Coins className="w-3 h-3" />
-                        <span>Fixed Amount (₹)</span>
-                      </button>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] font-bold text-secondaryText mb-1">
-                        {gratuityType === 'percentage'
-                          ? 'Gratuity Rate (% of Basic, standard 15/26 days = 4.81%)'
-                          : 'Fixed Monthly Gratuity Accrual (₹)'}
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="number"
-                          step={gratuityType === 'percentage' ? '0.01' : '50'}
-                          min="0"
-                          value={gratuityValue}
-                          onChange={(e) => setGratuityValue(Number(e.target.value))}
-                          className="w-full bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-xs outline-none focus:border-[#111214]"
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">
-                          {gratuityType === 'percentage' ? '%' : '₹'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-2 rounded-lg bg-purple-50/70 border border-purple-100 text-[10px] text-purple-900 leading-tight">
-                      Statutory provision per Payment of Gratuity Act, 1972 (15 days wages for every completed year of continuous service).
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                <span className="text-secondaryText font-medium">Monthly Gratuity Provision:</span>
-                <span className="font-extrabold text-purple-800">
-                  {gratuityApplicable ? `₹${calculatedGratuity.toLocaleString('en-IN')}` : '₹0 (None)'}
-                </span>
-              </div>
+            <div className="text-lg font-bold font-mono text-rose-700 dark:text-rose-400 tabular-nums">
+              -₹{totalMonthlyDeductions.toLocaleString('en-IN')}
             </div>
+            <span className="text-[10px] text-rose-600/80 dark:text-rose-400/80 font-medium">
+              PF, Tax, Bonus & EMI
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/20 border border-emerald-200/60 dark:border-emerald-900/40">
+            <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 mb-1">
+              <span className="text-[11px] font-medium">Net Take-Home</span>
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300">
+                In-Hand
+              </span>
+            </div>
+            <div className="text-lg font-bold font-mono text-emerald-700 dark:text-emerald-300 tabular-nums">
+              ₹{estimatedNetPay.toLocaleString('en-IN')}
+            </div>
+            <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-medium">
+              Net payable per month
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-900/40">
+            <div className="flex items-center justify-between text-blue-700 dark:text-blue-400 mb-1">
+              <span className="text-[11px] font-medium">Annual CTC</span>
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300">
+                {(annualCtc / 100000).toFixed(2)} LPA
+              </span>
+            </div>
+            <div className="text-lg font-bold font-mono text-blue-700 dark:text-blue-300 tabular-nums">
+              ₹{annualCtc.toLocaleString('en-IN')}
+            </div>
+            <span className="text-[10px] text-blue-600/80 dark:text-blue-400/80 font-medium">
+              Company annual outlay
+            </span>
           </div>
         </div>
 
-        {/* 4. LOAN OPTION FOR EMPLOYEE (HR CAN ADD LOAN & EDIT MONTHLY DEDUCTION) */}
-        <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-200/80 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
-                <CreditCard className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-extrabold text-purple-950 text-xs">Employee Loan & Monthly Salary Deduction</h4>
-                <p className="text-[10px] text-purple-800">
-                  Staff cannot apply directly; HR manages loans and can edit monthly EMI deduction
-                </p>
-              </div>
-            </div>
-
-            {!activeLoan && !isAddingLoan && (
-              <button
-                type="button"
-                onClick={() => setIsAddingLoan(true)}
-                className="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer shadow-xs"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Loan to Employee</span>
-              </button>
-            )}
-          </div>
-
-          {/* If Employee Has Active Loan: Edit Monthly Deduction */}
-          {activeLoan ? (
-            <div className="p-3.5 rounded-xl bg-white border border-purple-200 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-800 uppercase">
-                    {activeLoan.loanType?.replace('_', ' ') || 'Personal Loan'}
-                  </span>
-                  <span className="text-slate-500 font-medium text-[11px]">
-                    Progress: {activeLoan.paidMonths || 0} of {activeLoan.tenureMonths || 12} mos
-                  </span>
+        {/* 1. WAGE STRUCTURE & CTC BREAKDOWN */}
+        {(activeSection === 'wages' || activeSection === 'all') && (
+          <div className="space-y-4">
+            {/* Package & Calculation Basis */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>Base Salary Package & CTC</span>
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                    Define monthly gross wage or annual CTC. Employer PF cut is deducted from gross alongside employee deductions.
+                  </p>
                 </div>
-                <span className="text-[11px] font-mono font-bold text-rose-600">
-                  Remaining Balance: ₹{Number(activeLoan.balanceAmount || 0).toLocaleString('en-IN')}
-                </span>
+
+                <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] shrink-0 self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setCalculationBasis('gross')}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      calculationBasis === 'gross'
+                        ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Gross Basis
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCalculationBasis('ctc')}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      calculationBasis === 'ctc'
+                        ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    CTC Basis
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-purple-50/40 p-2.5 rounded-xl border border-purple-100 text-xs">
-                <div>
-                  <span className="text-[10px] font-bold text-slate-500 block">Sanctioned Principal</span>
-                  <span className="font-black text-primaryText">₹{Number(activeLoan.amount || 0).toLocaleString('en-IN')}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-slate-500 block">Total Recovered</span>
-                  <span className="font-black text-emerald-700">₹{Number(activeLoan.totalPaid || 0).toLocaleString('en-IN')}</span>
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-purple-900 mb-0.5">
-                    Edit Monthly EMI Deduction (₹) <span className="text-rose-500">*</span>
+              {/* 3 Package Inputs */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* Monthly Gross Salary */}
+                <div
+                  className={`p-3 rounded-xl border transition-all ${
+                    calculationBasis === 'gross'
+                      ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800 ring-1 ring-emerald-400/40'
+                      : 'bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border-slate-200/80 dark:border-[var(--color-border)]'
+                  }`}
+                >
+                  <label className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                    <span>
+                      Monthly Gross Salary <span className="text-rose-500">*</span>
+                    </span>
+                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      Base Wage
+                    </span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 dark:text-slate-500 text-xs">
+                      ₹
+                    </span>
                     <input
                       type="number"
                       min="0"
-                      step="100"
-                      value={loanMonthlyEmi}
-                      onChange={(e) => setLoanMonthlyEmi(Number(e.target.value))}
-                      className="w-full bg-white pl-5 pr-2 py-1 rounded-lg border border-purple-300 font-bold text-xs text-purple-900 outline-none focus:ring-1 focus:ring-purple-500"
-                      placeholder="e.g. 3000"
+                      step="500"
+                      value={grossSalary || ''}
+                      onChange={(e) => handleGrossChange(Number(e.target.value))}
+                      placeholder="e.g. 25000"
+                      className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500/30 tabular-nums"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Monthly CTC */}
+                <div
+                  className={`p-3 rounded-xl border transition-all ${
+                    calculationBasis === 'ctc'
+                      ? 'bg-blue-50/40 dark:bg-blue-950/20 border-blue-300 dark:border-blue-800 ring-1 ring-blue-400/40'
+                      : 'bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border-slate-200/80 dark:border-[var(--color-border)]'
+                  }`}
+                >
+                  <label className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                    <span>Monthly CTC Package</span>
+                    <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-400">
+                      Cost to Co.
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 dark:text-slate-500 text-xs">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="500"
+                      value={monthlyCtc || ''}
+                      onChange={(e) => handleMonthlyCtcChange(Number(e.target.value))}
+                      placeholder="e.g. 25000"
+                      className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/30 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                {/* Annual CTC */}
+                <div
+                  className={`p-3 rounded-xl border transition-all ${
+                    calculationBasis === 'ctc'
+                      ? 'bg-blue-50/40 dark:bg-blue-950/20 border-blue-300 dark:border-blue-800 ring-1 ring-blue-400/40'
+                      : 'bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border-slate-200/80 dark:border-[var(--color-border)]'
+                  }`}
+                >
+                  <label className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                    <span>Annual CTC Package</span>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      12 × Monthly
+                    </span>
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 dark:text-slate-500 text-xs">
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1000"
+                      value={annualCtc || ''}
+                      onChange={(e) => handleAnnualCtcChange(Number(e.target.value))}
+                      placeholder="e.g. 300000"
+                      className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/30 tabular-nums"
                     />
                   </div>
                 </div>
               </div>
-            </div>
-          ) : isAddingLoan ? (
-            /* Inline Form to Add / Issue Loan to Employee */
-            <div className="p-3.5 rounded-xl bg-white border border-purple-300 shadow-xs space-y-3 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-purple-950 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                  <span>Issue New Company Loan to {emp?.name || 'Staff Member'}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsAddingLoan(false)}
-                  className="text-slate-400 hover:text-black font-bold text-xs"
-                >
-                  ✕
-                </button>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                <div>
-                  <label className="block text-[10px] font-bold text-secondaryText mb-1">Loan Category</label>
-                  <select
-                    value={newLoanType}
-                    onChange={(e) => setNewLoanType(e.target.value)}
-                    className="w-full bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold outline-none"
-                  >
-                    <option value="personal">Personal Loan</option>
-                    <option value="festival_advance">Festival Advance</option>
-                    <option value="emergency">Emergency Assistance</option>
-                    <option value="medical">Medical Relief</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-secondaryText mb-1">Principal Amount (₹)</label>
-                  <input
-                    type="number"
-                    min="1000"
-                    step="1000"
-                    value={newLoanAmount}
-                    onChange={(e) => {
-                      const amt = Number(e.target.value);
-                      setNewLoanAmount(amt);
-                      setNewLoanMonthlyEmi(Math.round(amt / (newLoanTenure || 10)));
-                    }}
-                    className="w-full bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-secondaryText mb-1">Tenure (Months)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="60"
-                    value={newLoanTenure}
-                    onChange={(e) => {
-                      const ten = Number(e.target.value);
-                      setNewLoanTenure(ten);
-                      if (ten > 0) setNewLoanMonthlyEmi(Math.round(newLoanAmount / ten));
-                    }}
-                    className="w-full bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold text-purple-900 mb-1">Monthly Deduction (₹)</label>
-                  <input
-                    type="number"
-                    min="100"
-                    step="50"
-                    value={newLoanMonthlyEmi}
-                    onChange={(e) => setNewLoanMonthlyEmi(Number(e.target.value))}
-                    className="w-full bg-purple-50 px-2 py-1.5 rounded-lg border border-purple-300 text-xs font-bold text-purple-900 outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold text-secondaryText mb-1">Reason / HR Notes</label>
-                <input
-                  type="text"
-                  value={newLoanReason}
-                  onChange={(e) => setNewLoanReason(e.target.value)}
-                  placeholder="e.g. Approved medical advance / festive staff loan"
-                  className="w-full bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-1">
-                <Button type="button" variant="outline" size="sm" onClick={() => setIsAddingLoan(false)}>
-                  Cancel
-                </Button>
-                <span className="text-[10px] text-slate-500 self-center">
-                  Will be activated upon saving compensation
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="p-3 rounded-xl bg-white border border-purple-100 text-center text-slate-500 text-xs">
-              No active loan running for this employee. Click <strong className="text-purple-700">"Add Loan to Employee"</strong> above if HR wants to assign an advance.
-            </div>
-          )}
-        </div>
-
-        {/* 5. WORKING SITE: PLANT / OFFICE / ADD NEW SITE */}
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
-                <Factory className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="font-extrabold text-primaryText text-xs">Employee Working Site</h4>
-                <p className="text-[10px] text-secondaryText">Assign staff member to Plant, Office, or facility location</p>
-              </div>
-            </div>
-
-            {!isAddingSite && (
-              <button
-                type="button"
-                onClick={() => setIsAddingSite(true)}
-                className="text-[11px] font-bold text-[#111214] hover:text-[#65A30D] flex items-center gap-1 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Working Site</span>
-              </button>
-            )}
-          </div>
-
-          {/* Active Site Selection Buttons */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {workingSites.map((site) => {
-              const isSelected = selectedSite.toLowerCase() === site.name.toLowerCase();
-              return (
-                <button
-                  key={site.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedSite(site.name);
-                    setSelectedSiteId(site.id);
-                  }}
-                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                      ? 'bg-[#111214] text-white border-[#111214] shadow-md ring-2 ring-[#A3E635]/40'
-                      : 'bg-white text-primaryText border-slate-200/80 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    {site.name.toLowerCase().includes('plant') || site.name.toLowerCase().includes('factory') ? (
-                      <Factory className={`w-4 h-4 ${isSelected ? 'text-[#A3E635]' : 'text-amber-600'}`} />
-                    ) : site.name.toLowerCase().includes('warehouse') ? (
-                      <Warehouse className={`w-4 h-4 ${isSelected ? 'text-[#A3E635]' : 'text-sky-600'}`} />
-                    ) : (
-                      <Building2 className={`w-4 h-4 ${isSelected ? 'text-[#A3E635]' : 'text-blue-600'}`} />
-                    )}
-                    {isSelected && <Check className="w-3.5 h-3.5 text-[#A3E635] stroke-[3]" />}
-                  </div>
+              {/* Wage Breakdown: Basic, HRA & Special Allowance */}
+              <div className="pt-2 border-t border-slate-200/70 dark:border-[var(--color-border)] space-y-3.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className={`font-black text-xs ${isSelected ? 'text-white' : 'text-primaryText'}`}>
-                      {site.name}
+                    <h5 className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Calculator className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                      <span>Component Allocation: Basic, HRA & Special Allowance</span>
+                    </h5>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+                      {breakdownMode === 'manual'
+                        ? 'Manual mode: enter exact rupee amounts, percentages are auto-calculated against monthly gross.'
+                        : 'Percentage mode: assign percentages, exact rupee values are auto-computed in real-time.'}
                     </p>
-                    <span className={`text-[9px] font-semibold uppercase ${isSelected ? 'text-slate-400' : 'text-slate-500'}`}>
-                      {site.type || 'site'}
+                  </div>
+
+                  {/* Mode Switcher */}
+                  <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] shrink-0 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={() => setBreakdownMode('manual')}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        breakdownMode === 'manual'
+                          ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <Sliders className="w-3 h-3 text-blue-600" />
+                      <span>Manual Edit (₹)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBreakdownMode('percentage')}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        breakdownMode === 'percentage'
+                          ? 'bg-white dark:bg-[var(--surface-1)] text-emerald-700 dark:text-emerald-400 shadow-2xs'
+                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <Percent className="w-3 h-3 text-emerald-600" />
+                      <span>Percentage Wise (%)</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Quick Presets (when in percentage mode) */}
+                {breakdownMode === 'percentage' && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold flex items-center gap-1 mr-1">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Presets:</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset(50, 30, 20)}
+                      className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer transition-colors border ${
+                        basicPercent === 50 && hraPercent === 30 && specialAllowancePercent === 20
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-xs'
+                          : 'bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)]'
+                      }`}
+                    >
+                      50% / 30% / 20% (Standard)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset(60, 30, 10)}
+                      className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer transition-colors border ${
+                        basicPercent === 60 && hraPercent === 30 && specialAllowancePercent === 10
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-xs'
+                          : 'bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)]'
+                      }`}
+                    >
+                      60% / 30% / 10% (Executive)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset(50, 25, 25)}
+                      className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer transition-colors border ${
+                        basicPercent === 50 && hraPercent === 25 && specialAllowancePercent === 25
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-xs'
+                          : 'bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)]'
+                      }`}
+                    >
+                      50% / 25% / 25% (Balanced)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyPreset(60, 40, 0)}
+                      className={`px-2.5 py-1 rounded-lg font-medium cursor-pointer transition-colors border ${
+                        basicPercent === 60 && hraPercent === 40 && specialAllowancePercent === 0
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-xs'
+                          : 'bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)]'
+                      }`}
+                    >
+                      60% / 40% / 0% (Classic)
+                    </button>
+                  </div>
+                )}
+
+                {/* 3 Component Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {/* Basic Salary */}
+                  <div className="bg-slate-50/70 dark:bg-[var(--surface-2)]/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span>Basic Salary</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono tabular-nums">
+                        {basicPercent.toFixed(1)}%
+                      </span>
+                    </div>
+
+                    {breakdownMode === 'manual' ? (
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block mb-1">
+                          Amount (₹ Manual Edit)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="500"
+                            value={basicSalary || ''}
+                            onChange={(e) => handleManualBasicChange(Number(e.target.value))}
+                            placeholder="e.g. 25000"
+                            className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                          />
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                          <span>Auto-calculated:</span>
+                          <span className="font-bold text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
+                            {basicPercent.toFixed(1)}% of Gross
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block mb-1">
+                          Percentage (% Edit)
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.5"
+                            value={basicPercent || ''}
+                            onChange={(e) => handlePercentageBasicChange(Number(e.target.value))}
+                            placeholder="e.g. 50"
+                            className="w-full pl-2.5 pr-6 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-emerald-500 tabular-nums"
+                          />
+                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                            %
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                          <span>Auto-computed:</span>
+                          <span className="font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+                            ₹{basicSalary.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
+                      Statutory PF & ESIC wage base
+                    </p>
+                  </div>
+
+                  {/* HRA (House Rent) */}
+                  <div className="bg-slate-50/70 dark:bg-[var(--surface-2)]/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-blue-500" />
+                        <span>HRA (House Rent)</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-mono tabular-nums">
+                        {hraPercent.toFixed(1)}%
+                      </span>
+                    </div>
+
+                    {breakdownMode === 'manual' ? (
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block mb-1">
+                          Amount (₹ Manual Edit)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="500"
+                            value={hra || ''}
+                            onChange={(e) => handleManualHraChange(Number(e.target.value))}
+                            placeholder="e.g. 15000"
+                            className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500 tabular-nums"
+                          />
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                          <span>Auto-calculated:</span>
+                          <span className="font-bold text-blue-700 dark:text-blue-400 font-mono tabular-nums">
+                            {hraPercent.toFixed(1)}% of Gross
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block mb-1">
+                          Percentage (% Edit)
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.5"
+                            value={hraPercent || ''}
+                            onChange={(e) => handlePercentageHraChange(Number(e.target.value))}
+                            placeholder="e.g. 30"
+                            className="w-full pl-2.5 pr-6 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500 tabular-nums"
+                          />
+                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                            %
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                          <span>Auto-computed:</span>
+                          <span className="font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+                            ₹{hra.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
+                      Exempt house allowance component
+                    </p>
+                  </div>
+
+                  {/* Special Allowance */}
+                  <div className="bg-slate-50/70 dark:bg-[var(--surface-2)]/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-purple-500" />
+                        <span>Special Allowance</span>
+                      </span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 font-mono tabular-nums">
+                        {specialAllowancePercent.toFixed(1)}%
+                      </span>
+                    </div>
+
+                    {breakdownMode === 'manual' ? (
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block mb-1">
+                          Amount (₹ Manual Edit)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                            ₹
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="500"
+                            value={specialAllowance || ''}
+                            onChange={(e) => handleManualSpecialAllowanceChange(Number(e.target.value))}
+                            placeholder="e.g. 10000"
+                            className="w-full pl-6 pr-2 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-purple-500 tabular-nums"
+                          />
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                          <span>Auto-calculated:</span>
+                          <span className="font-bold text-purple-700 dark:text-purple-400 font-mono tabular-nums">
+                            {specialAllowancePercent.toFixed(1)}% of Gross
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block mb-1">
+                          Percentage (% Edit)
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.5"
+                            value={specialAllowancePercent || ''}
+                            onChange={(e) => handlePercentageSpecialAllowanceChange(Number(e.target.value))}
+                            placeholder="e.g. 20"
+                            className="w-full pl-2.5 pr-6 py-1.5 bg-white dark:bg-[var(--surface-1)] border border-slate-200 dark:border-[var(--color-border)] rounded-lg font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-purple-500 tabular-nums"
+                          />
+                          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                            %
+                          </span>
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                          <span>Auto-computed:</span>
+                          <span className="font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+                            ₹{specialAllowance.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">
+                      Flexible performance & residual allowance
+                    </p>
+                  </div>
+                </div>
+
+                {/* Allocation Balance Banner */}
+                {(() => {
+                  const totalSum = basicSalary + hra + specialAllowance;
+                  const diff = grossSalary - totalSum;
+                  const totalPct = Number((basicPercent + hraPercent + specialAllowancePercent).toFixed(1));
+                  const isBalanced = diff === 0;
+
+                  return (
+                    <div
+                      className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-3 text-xs transition-all ${
+                        isBalanced
+                          ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200'
+                          : 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {isBalanced ? (
+                          <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        ) : (
+                          <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 animate-pulse" />
+                        )}
+                        <span className="font-medium">
+                          {isBalanced ? (
+                            <span>
+                              Balanced Allocation: 100% of Gross (Basic ₹{basicSalary.toLocaleString('en-IN')} + HRA ₹{hra.toLocaleString('en-IN')} + Spl ₹{specialAllowance.toLocaleString('en-IN')} = ₹{grossSalary.toLocaleString('en-IN')})
+                            </span>
+                          ) : (
+                            <span>
+                              Allocation: ₹{totalSum.toLocaleString('en-IN')} of ₹{grossSalary.toLocaleString('en-IN')} ({totalPct}%) • {diff > 0 ? `₹${diff.toLocaleString('en-IN')} unallocated` : `Exceeds by ₹${Math.abs(diff).toLocaleString('en-IN')}`}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+
+                      {!isBalanced && (
+                        <button
+                          type="button"
+                          onClick={autoBalanceIntoSpecialAllowance}
+                          className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer ml-auto"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>Auto-Balance into Special Allowance</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 2. STATUTORY DEDUCTIONS & EMPLOYER BENEFITS */}
+        {(activeSection === 'deductions' || activeSection === 'all') && (
+          <div className="space-y-4">
+            {/* Employee Deductions Group */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+              <div>
+                <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                  <span>Statutory Employee Deductions</span>
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                  Employee-side Provident Fund, State Professional Tax, and Diwali bonus reserve cut from gross salary.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {/* Employee PF */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        <span>Employee PF</span>
+                      </span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={pfApplicable}
+                          onChange={(e) => setPfApplicable(e.target.checked)}
+                          className="w-4 h-4 rounded accent-slate-900 dark:accent-white cursor-pointer"
+                        />
+                        <span>Active</span>
+                      </label>
+                    </div>
+
+                    {pfApplicable && (
+                      <div className="space-y-2.5 pt-1">
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/60 dark:bg-[var(--surface-3)]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPfType('amount');
+                              if (pfValue === 12) setPfValue(1800);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              pfType === 'amount'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Coins className="w-3 h-3" />
+                            <span>Any Amount (₹)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPfType('percentage');
+                              setPfValue(12);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              pfType === 'percentage'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Percent className="w-3 h-3" />
+                            <span>% Rate</span>
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                            {pfType === 'amount' ? 'Custom PF Amount (₹/mo)' : 'PF Rate (% of Basic)'}
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                              {pfType === 'amount' ? '₹' : '%'}
+                            </span>
+                            <input
+                              type="number"
+                              step={pfType === 'percentage' ? '0.1' : '10'}
+                              min="0"
+                              value={pfValue}
+                              onChange={(e) => setPfValue(Number(e.target.value))}
+                              placeholder={pfType === 'amount' ? 'e.g. 1800' : '12'}
+                              className="w-full bg-white dark:bg-[var(--surface-1)] pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-slate-400 tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Presets */}
+                        {pfType === 'amount' ? (
+                          <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setPfValue(3000)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                pfValue === 3000
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹3,000 (Basic ≥25k)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPfValue(1800)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                pfValue === 1800
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹1,800
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPfValue(2500)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                pfValue === 2500
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹2,500
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPfValue(0)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                pfValue === 0
+                                  ? 'bg-rose-600 text-white border-transparent'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹0
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            Rule: Basic ≥ ₹25,000: fixed ₹3,000 | Basic &lt; ₹25,000: 12% of Basic
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">Monthly PF Cut:</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                      {pfApplicable ? `₹${calculatedEmployeePF.toLocaleString('en-IN')}` : '₹0'}
                     </span>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Inline Site Creator */}
-          {isAddingSite && (
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2.5 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-primaryText flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-[#65A30D]" />
-                  <span>Create New Working Site</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsAddingSite(false)}
-                  className="text-slate-400 hover:text-black font-bold text-xs"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div className="sm:col-span-2">
-                  <input
-                    type="text"
-                    value={newSiteName}
-                    onChange={(e) => setNewSiteName(e.target.value)}
-                    placeholder="e.g. Sanand Plant Unit 2, Warehouse, Surat Hub"
-                    className="w-full bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-[#111214]"
-                  />
                 </div>
+
+                {/* Professional Tax (PT) */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
+                        <Receipt className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                        <span>Professional Tax (PT)</span>
+                      </span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={ptApplicable}
+                          onChange={(e) => setPtApplicable(e.target.checked)}
+                          className="w-4 h-4 rounded accent-slate-900 dark:accent-white cursor-pointer"
+                        />
+                        <span>Active</span>
+                      </label>
+                    </div>
+
+                    {ptApplicable && (
+                      <div className="space-y-2.5 pt-1">
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                            Monthly PT Amount (Default ₹200)
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                              ₹
+                            </span>
+                            <input
+                              type="number"
+                              min="0"
+                              step="10"
+                              value={ptAmount}
+                              onChange={(e) => setPtAmount(Number(e.target.value))}
+                              className="w-full bg-white dark:bg-[var(--surface-1)] pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-slate-400 tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Presets */}
+                        <div className="flex items-center gap-1.5 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => setPtAmount(200)}
+                            className={`flex-1 py-1 rounded text-[10px] font-medium border transition-colors cursor-pointer ${
+                              ptAmount === 200
+                                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                            }`}
+                          >
+                            ₹200 (Std)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPtAmount(150)}
+                            className={`flex-1 py-1 rounded text-[10px] font-medium border transition-colors cursor-pointer ${
+                              ptAmount === 150
+                                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                            }`}
+                          >
+                            ₹150
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPtAmount(0)}
+                            className={`flex-1 py-1 rounded text-[10px] font-medium border transition-colors cursor-pointer ${
+                              ptAmount === 0
+                                ? 'bg-rose-600 text-white border-transparent shadow-2xs'
+                                : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                            }`}
+                          >
+                            ₹0 Exempt
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">Monthly PT Cut:</span>
+                    <span className="font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums">
+                      {ptApplicable ? `₹${calculatedPT.toLocaleString('en-IN')}` : '₹0'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Diwali Bonus Fund */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
+                        <Gift className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                        <span>Diwali Bonus Fund</span>
+                      </span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={diwaliBonusApplicable}
+                          onChange={(e) => setDiwaliBonusApplicable(e.target.checked)}
+                          className="w-4 h-4 rounded accent-slate-900 dark:accent-white cursor-pointer"
+                        />
+                        <span>Active</span>
+                      </label>
+                    </div>
+
+                    {diwaliBonusApplicable && (
+                      <div className="space-y-2.5 pt-1">
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/60 dark:bg-[var(--surface-3)]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDiwaliBonusType('amount');
+                              if (diwaliBonusType !== 'amount') {
+                                setDiwaliBonusValue(diwaliBonusValue > 100 ? diwaliBonusValue : 2000);
+                              }
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              diwaliBonusType === 'amount'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Coins className="w-3 h-3" />
+                            <span>Any Amount (₹)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDiwaliBonusType('percentage');
+                              setDiwaliBonusValue(8.33);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              diwaliBonusType === 'percentage'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Percent className="w-3 h-3" />
+                            <span>8.33% Rate</span>
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                            {diwaliBonusType === 'amount' ? 'Custom Bonus Amount (₹/mo)' : 'Bonus Rate (% of Basic)'}
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                              {diwaliBonusType === 'amount' ? '₹' : '%'}
+                            </span>
+                            <input
+                              type="number"
+                              step={diwaliBonusType === 'percentage' ? '0.01' : '1'}
+                              min="0"
+                              value={diwaliBonusValue === 0 ? '0' : (diwaliBonusValue ?? '')}
+                              onChange={(e) => {
+                                const val = e.target.value === '' ? 0 : Number(e.target.value);
+                                setDiwaliBonusValue(isNaN(val) ? 0 : Math.max(0, val));
+                              }}
+                              placeholder={diwaliBonusType === 'amount' ? 'e.g. 2000' : '8.33'}
+                              className="w-full bg-white dark:bg-[var(--surface-1)] pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-slate-400 tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Presets */}
+                        {diwaliBonusType === 'amount' ? (
+                          <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => setDiwaliBonusValue(2000)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                diwaliBonusValue === 2000
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹2,000
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDiwaliBonusValue(2500)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                diwaliBonusValue === 2500
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹2,500
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDiwaliBonusValue(3000)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                diwaliBonusValue === 3000
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹3,000
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDiwaliBonusValue(0)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                diwaliBonusValue === 0
+                                  ? 'bg-rose-600 text-white border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹0
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            Statutory 8.33% of Basic (Equivalent to 1 month salary saved over 12 months)
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">Monthly Bonus Reserve:</span>
+                    <span className="font-mono font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                      {diwaliBonusApplicable ? `₹${calculatedDiwaliBonus.toLocaleString('en-IN')}` : '₹0'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Employer Contributions Group */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <select
-                    value={newSiteType}
-                    onChange={(e) => setNewSiteType(e.target.value as any)}
-                    className="w-full bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:bg-white focus:border-[#111214]"
-                  >
-                    <option value="plant">Plant / Factory</option>
-                    <option value="office">Corporate Office</option>
-                    <option value="warehouse">Warehouse</option>
-                    <option value="other">Other Facility</option>
-                  </select>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Building className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>Employer Side Statutory Contributions</span>
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                    Employer PF share (EPF 3.67% + EPS 8.33%) deducted alongside employee deductions, plus Gratuity liability.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shrink-0 self-start sm:self-auto font-mono tabular-nums">
+                  Company Outlay: ₹{totalEmployerContribution.toLocaleString('en-IN')}/mo
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {/* Employer Side PF */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-semibold text-slate-900 dark:text-white text-xs flex items-center gap-1">
+                          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          <span>Employer PF Contribution</span>
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                          Cut from Gross
+                        </span>
+                      </div>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={employerPfApplicable}
+                          onChange={(e) => handleEmployerPfChange(employerPfType, employerPfValue, e.target.checked)}
+                          className="w-4 h-4 rounded accent-slate-900 dark:accent-white cursor-pointer"
+                        />
+                        <span>Applicable</span>
+                      </label>
+                    </div>
+
+                    {employerPfApplicable && (
+                      <div className="space-y-2.5 pt-1">
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/60 dark:bg-[var(--surface-3)]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const val = employerPfType === 'percentage' ? (basicSalary >= 25000 ? 3250 : Math.round(basicSalary * 0.13)) : employerPfValue;
+                              handleEmployerPfChange('amount', val, true);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              employerPfType === 'amount'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Coins className="w-3 h-3" />
+                            <span>Any Custom Amount (₹)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleEmployerPfChange('percentage', 13, true);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              employerPfType === 'percentage'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Percent className="w-3 h-3" />
+                            <span>Percentage (13%)</span>
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                            {employerPfType === 'amount' ? 'Employer PF Amount (₹/mo)' : 'Employer PF Rate (% of Basic)'}
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                              {employerPfType === 'amount' ? '₹' : '%'}
+                            </span>
+                            <input
+                              type="number"
+                              step={employerPfType === 'percentage' ? '0.1' : '10'}
+                              min="0"
+                              value={employerPfValue}
+                              onChange={(e) => handleEmployerPfChange(employerPfType, Number(e.target.value), true)}
+                              placeholder={employerPfType === 'amount' ? 'e.g. 3250' : '13'}
+                              className="w-full bg-white dark:bg-[var(--surface-1)] pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-slate-400 tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Presets */}
+                        {employerPfType === 'amount' ? (
+                          <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => handleEmployerPfChange('amount', 3250, true)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                employerPfValue === 3250
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹3,250 (Basic ≥25k)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEmployerPfChange('amount', 3000, true)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                employerPfValue === 3000
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹3,000
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEmployerPfChange('amount', 2500, true)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                employerPfValue === 2500
+                                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹2,500
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleEmployerPfChange('amount', 0, true)}
+                              className={`px-2 py-0.5 rounded text-[9px] font-medium border transition-colors cursor-pointer ${
+                                employerPfValue === 0
+                                  ? 'bg-rose-600 text-white border-transparent shadow-2xs'
+                                  : 'bg-white dark:bg-[var(--surface-1)] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-[var(--color-border)] hover:bg-slate-100'
+                              }`}
+                            >
+                              ₹0 Exempt
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            Rule: Basic ≥ ₹25,000: fixed ₹3,250 | Basic &lt; ₹25,000: 13% of Basic
+                          </p>
+                        )}
+
+                        {/* Statutory Split Card */}
+                        <div className="p-2.5 rounded-lg bg-slate-100/70 dark:bg-[var(--surface-3)]/60 border border-slate-200/60 dark:border-[var(--color-border)] space-y-1 text-[11px]">
+                          <div className="flex justify-between text-slate-700 dark:text-slate-300 font-medium">
+                            <span>Account 01 (EPF 3.67%):</span>
+                            <span className="font-mono font-bold tabular-nums">₹{calculatedEmployerEpf.toLocaleString('en-IN')}</span>
+                          </div>
+                          <div className="flex justify-between text-slate-700 dark:text-slate-300 font-medium">
+                            <span>Account 10 (EPS Pension 8.33%):</span>
+                            <span className="font-mono font-bold tabular-nums">₹{calculatedEps.toLocaleString('en-IN')}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">Monthly Employer PF:</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                      {employerPfApplicable ? `₹${calculatedEmployerPF.toLocaleString('en-IN')}` : '₹0'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Gratuity */}
+                <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-semibold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
+                        <Award className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                        <span>Gratuity (Gechuvity)</span>
+                      </span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={gratuityApplicable}
+                          onChange={(e) => setGratuityApplicable(e.target.checked)}
+                          className="w-4 h-4 rounded accent-slate-900 dark:accent-white cursor-pointer"
+                        />
+                        <span>Applicable</span>
+                      </label>
+                    </div>
+
+                    {gratuityApplicable && (
+                      <div className="space-y-2.5 pt-1">
+                        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/60 dark:bg-[var(--surface-3)]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setGratuityType('percentage');
+                              setGratuityValue(4.81);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              gratuityType === 'percentage'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Percent className="w-3 h-3" />
+                            <span>Percentage (4.81%)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setGratuityType('amount');
+                              setGratuityValue(1500);
+                            }}
+                            className={`flex-1 py-1 rounded text-[10px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                              gratuityType === 'amount'
+                                ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                            }`}
+                          >
+                            <Coins className="w-3 h-3" />
+                            <span>Fixed Amount (₹)</span>
+                          </button>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+                            {gratuityType === 'percentage'
+                              ? 'Gratuity Rate (% of Basic, 15/26 days = 4.81%)'
+                              : 'Fixed Monthly Gratuity Accrual (₹)'}
+                          </label>
+                          <div className="relative">
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                              {gratuityType === 'percentage' ? '%' : '₹'}
+                            </span>
+                            <input
+                              type="number"
+                              step={gratuityType === 'percentage' ? '0.01' : '50'}
+                              min="0"
+                              value={gratuityValue}
+                              onChange={(e) => setGratuityValue(Number(e.target.value))}
+                              className="w-full bg-white dark:bg-[var(--surface-1)] pl-6 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-slate-400 tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-normal p-2 rounded-lg bg-slate-100/60 dark:bg-[var(--surface-3)]/50 border border-slate-200/50 dark:border-[var(--color-border)]">
+                          Payment of Gratuity Act, 1972 statutory liability provision (15 days wages per completed service year).
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between text-xs">
+                    <span className="text-slate-500 dark:text-slate-400 font-medium">Monthly Gratuity:</span>
+                    <span className="font-mono font-bold text-purple-700 dark:text-purple-400 tabular-nums">
+                      {gratuityApplicable ? `₹${calculatedGratuity.toLocaleString('en-IN')}` : '₹0'}
+                    </span>
+                  </div>
                 </div>
               </div>
-
-              <div className="flex justify-end gap-2 pt-1">
-                <Button type="button" variant="outline" size="sm" onClick={() => setIsAddingSite(false)}>
-                  Cancel
-                </Button>
-                <Button type="button" variant="primary" size="sm" onClick={handleCreateSite}>
-                  Save & Select Site
-                </Button>
-              </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        {/* 6. LIVE SUMMARY BANNER: CTC, EMPLOYER PF CUT, GROSS & TAKE-HOME PAY */}
-        <div className="p-4 rounded-2xl bg-[#111214] text-white border border-slate-800 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-[#A3E635] flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-[#A3E635]" />
-                Projected Monthly Net In-Hand Pay
+        {/* 3. LOANS & WORKPLACE SETTINGS */}
+        {(activeSection === 'loans_site' || activeSection === 'all') && (
+          <div className="space-y-4">
+            {/* Employee Loan Section */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <CreditCard className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <span>Company Loan & Monthly Deduction</span>
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                    Assigned company advances and active EMI recovery deducted from monthly payroll.
+                  </p>
+                </div>
+
+                {!activeLoan && !isAddingLoan && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsAddingLoan(true)}
+                    icon={<Plus className="w-3.5 h-3.5" />}
+                    className="rounded-xl"
+                  >
+                    Add Loan to Employee
+                  </Button>
+                )}
+              </div>
+
+              {activeLoan ? (
+                <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 uppercase">
+                        {activeLoan.loanType?.replace('_', ' ') || 'Personal Loan'}
+                      </span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        Progress: {activeLoan.paidMonths || 0} of {activeLoan.tenureMonths || 12} months
+                      </span>
+                    </div>
+                    <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                      Balance: ₹{Number(activeLoan.balanceAmount || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Sanctioned Principal</span>
+                      <span className="text-sm font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+                        ₹{Number(activeLoan.amount || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 block">Total Recovered</span>
+                      <span className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        ₹{Number(activeLoan.totalPaid || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+                      <label className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                        Edit Monthly EMI (₹) *
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-400 text-xs">
+                          ₹
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="100"
+                          value={loanMonthlyEmi}
+                          onChange={(e) => setLoanMonthlyEmi(Number(e.target.value))}
+                          className="w-full bg-slate-50 dark:bg-[var(--surface-2)] pl-6 pr-2 py-1 rounded-lg border border-slate-200 dark:border-[var(--color-border)] font-mono font-bold text-xs text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-slate-400 tabular-nums"
+                          placeholder="e.g. 3000"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : isAddingLoan ? (
+                <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 animate-in fade-in duration-150">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Plus className="w-4 h-4 text-purple-600" />
+                      <span>Issue New Loan Advance</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingLoan(false)}
+                      className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      ✕ Cancel
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">Loan Category</label>
+                      <select
+                        value={newLoanType}
+                        onChange={(e) => setNewLoanType(e.target.value)}
+                        className="w-full bg-white dark:bg-[var(--surface-1)] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] text-xs font-medium outline-none"
+                      >
+                        <option value="personal">Personal Loan</option>
+                        <option value="festival_advance">Festival Advance</option>
+                        <option value="emergency">Emergency Assistance</option>
+                        <option value="medical">Medical Relief</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">Principal Amount (₹)</label>
+                      <input
+                        type="number"
+                        min="1000"
+                        step="1000"
+                        value={newLoanAmount}
+                        onChange={(e) => {
+                          const amt = Number(e.target.value);
+                          setNewLoanAmount(amt);
+                          setNewLoanMonthlyEmi(Math.round(amt / (newLoanTenure || 10)));
+                        }}
+                        className="w-full bg-white dark:bg-[var(--surface-1)] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] text-xs font-mono font-bold outline-none tabular-nums"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tenure (Months)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="60"
+                        value={newLoanTenure}
+                        onChange={(e) => {
+                          const ten = Number(e.target.value);
+                          setNewLoanTenure(ten);
+                          if (ten > 0) setNewLoanMonthlyEmi(Math.round(newLoanAmount / ten));
+                        }}
+                        className="w-full bg-white dark:bg-[var(--surface-1)] px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] text-xs font-mono font-bold outline-none tabular-nums"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">Monthly Deduction (₹)</label>
+                      <input
+                        type="number"
+                        min="100"
+                        step="50"
+                        value={newLoanMonthlyEmi}
+                        onChange={(e) => setNewLoanMonthlyEmi(Number(e.target.value))}
+                        className="w-full bg-white dark:bg-[var(--surface-1)] px-2.5 py-1.5 rounded-lg border border-purple-300 dark:border-purple-800 text-xs font-mono font-bold text-purple-700 dark:text-purple-300 outline-none tabular-nums"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-medium text-slate-500 dark:text-slate-400 mb-1">Reason / Notes</label>
+                    <input
+                      type="text"
+                      value={newLoanReason}
+                      onChange={(e) => setNewLoanReason(e.target.value)}
+                      placeholder="e.g. Approved festive staff advance"
+                      className="w-full bg-white dark:bg-[var(--surface-1)] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] text-xs outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Loan will be activated immediately upon saving compensation.
+                    </span>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setIsAddingLoan(false)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)]/40 border border-slate-200/60 dark:border-[var(--color-border)] text-center text-xs text-slate-500 dark:text-slate-400">
+                  No active loan running for this employee. Click <strong className="text-slate-700 dark:text-slate-300 font-semibold">"Add Loan to Employee"</strong> above to assign an advance.
+                </div>
+              )}
+            </div>
+
+            {/* Working Site Assignment */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Factory className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <span>Employee Working Site Assignment</span>
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                    Assign staff member to a manufacturing plant, corporate office, or regional warehouse facility.
+                  </p>
+                </div>
+
+                {!isAddingSite && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsAddingSite(true)}
+                    icon={<Plus className="w-3.5 h-3.5" />}
+                    className="rounded-xl"
+                  >
+                    Add Working Site
+                  </Button>
+                )}
+              </div>
+
+              {/* Working Sites Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {workingSites.map((site) => {
+                  const isSelected = selectedSite.toLowerCase() === site.name.toLowerCase();
+                  return (
+                    <button
+                      key={site.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSite(site.name);
+                        setSelectedSiteId(site.id);
+                      }}
+                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        isSelected
+                          ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-xs ring-2 ring-slate-900/10 dark:ring-white/20'
+                          : 'bg-slate-50/70 dark:bg-[var(--surface-2)]/60 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        {site.name.toLowerCase().includes('plant') || site.name.toLowerCase().includes('factory') ? (
+                          <Factory className={`w-4 h-4 ${isSelected ? 'text-amber-400 dark:text-amber-600' : 'text-amber-600 dark:text-amber-400'}`} />
+                        ) : site.name.toLowerCase().includes('warehouse') ? (
+                          <Warehouse className={`w-4 h-4 ${isSelected ? 'text-sky-400 dark:text-sky-600' : 'text-sky-600 dark:text-sky-400'}`} />
+                        ) : (
+                          <Building2 className={`w-4 h-4 ${isSelected ? 'text-blue-400 dark:text-blue-600' : 'text-blue-600 dark:text-blue-400'}`} />
+                        )}
+                        {isSelected && <Check className="w-4 h-4 stroke-[2.5]" />}
+                      </div>
+                      <div>
+                        <p className={`font-semibold text-xs leading-tight ${isSelected ? 'text-white dark:text-slate-900' : 'text-slate-900 dark:text-white'}`}>
+                          {site.name}
+                        </p>
+                        <span className={`text-[10px] uppercase font-medium mt-0.5 block ${isSelected ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}`}>
+                          {site.type || 'Facility'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Inline Site Creator */}
+              {isAddingSite && (
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)]/60 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3 animate-in fade-in duration-150">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                      <span>Create New Facility Site</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingSite(false)}
+                      className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      ✕ Cancel
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div className="sm:col-span-2">
+                      <input
+                        type="text"
+                        value={newSiteName}
+                        onChange={(e) => setNewSiteName(e.target.value)}
+                        placeholder="e.g. Sanand Plant Unit 2, Surat Hub"
+                        className="w-full bg-white dark:bg-[var(--surface-1)] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] text-xs outline-none"
+                      />
+                    </div>
+                    <div>
+                      <select
+                        value={newSiteType}
+                        onChange={(e) => setNewSiteType(e.target.value as any)}
+                        className="w-full bg-white dark:bg-[var(--surface-1)] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[var(--color-border)] text-xs outline-none font-medium"
+                      >
+                        <option value="plant">Plant / Factory</option>
+                        <option value="office">Corporate Office</option>
+                        <option value="warehouse">Warehouse</option>
+                        <option value="other">Other Facility</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-1">
+                    <Button type="button" variant="outline" size="sm" onClick={() => setIsAddingSite(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="button" variant="primary" size="sm" onClick={handleCreateSite}>
+                      Save & Select Site
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* 4. WATERFALL COMPENSATION SUMMARY CARD (Always accessible audit breakdown) */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)]/40 border border-slate-200/80 dark:border-[var(--color-border)] space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>Compensation Waterfall Audit</span>
+            </span>
+            <span className="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
+              Gross: ₹{grossSalary.toLocaleString('en-IN')}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="p-2.5 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium block">1. Monthly Gross</span>
+              <span className="text-xs font-bold font-mono text-slate-900 dark:text-white tabular-nums">
+                ₹{grossSalary.toLocaleString('en-IN')}
               </span>
-              <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="text-2xl sm:text-3xl font-black text-white">
-                  ₹{estimatedNetPay.toLocaleString('en-IN')}
-                </span>
-                <span className="text-xs text-slate-400 font-medium">/ month</span>
-              </div>
             </div>
-
-            <div className="flex items-center gap-4 text-xs">
-              <div className="text-right">
-                <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">Annual CTC</span>
-                <span className="text-sm font-black text-emerald-400">₹{annualCtc.toLocaleString('en-IN')}</span>
-              </div>
-              <div className="h-7 w-px bg-white/15" />
-              <div className="text-right">
-                <span className="text-[10px] font-semibold text-slate-400 block uppercase tracking-wider">Monthly CTC</span>
-                <span className="text-sm font-black text-white">₹{monthlyCtc.toLocaleString('en-IN')}</span>
-              </div>
+            <div className="p-2.5 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+              <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium block">2. Employee PF</span>
+              <span className="text-xs font-bold font-mono text-rose-600 dark:text-rose-400 tabular-nums">
+                -₹{calculatedEmployeePF.toLocaleString('en-IN')}
+              </span>
             </div>
-          </div>
-
-          {/* Waterfall Steps */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1">
-            <div className="bg-emerald-500/10 rounded-xl p-2 border border-emerald-500/20">
-              <span className="text-[9px] text-emerald-300 font-bold block uppercase">1. Gross Salary</span>
-              <span className="font-extrabold text-emerald-300">₹{grossSalary.toLocaleString('en-IN')}</span>
+            <div className="p-2.5 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium block">3. Employer PF Cut</span>
+              <span className="text-xs font-bold font-mono text-amber-600 dark:text-amber-400 tabular-nums">
+                -₹{calculatedEmployerPF.toLocaleString('en-IN')}
+              </span>
             </div>
-            <div className="bg-rose-500/10 rounded-xl p-2 border border-rose-500/20">
-              <span className="text-[9px] text-rose-300 font-bold block uppercase">2. Less Employee PF</span>
-              <span className="font-extrabold text-rose-400">-₹{calculatedEmployeePF.toLocaleString('en-IN')}</span>
-            </div>
-            <div className="bg-amber-500/10 rounded-xl p-2 border border-amber-500/20">
-              <span className="text-[9px] text-amber-300 font-bold block uppercase">3. Less Employer PF Cut</span>
-              <span className="font-extrabold text-amber-400">-₹{calculatedEmployerPF.toLocaleString('en-IN')}</span>
-            </div>
-            <div className="bg-purple-500/10 rounded-xl p-2 border border-purple-500/20">
-              <span className="text-[9px] text-purple-300 font-bold block uppercase">4. Other (PT/Diwali/Loans)</span>
-              <span className="font-extrabold text-purple-400">-₹{(totalMonthlyDeductions - calculatedEmployeePF - calculatedEmployerPF).toLocaleString('en-IN')}</span>
+            <div className="p-2.5 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/60 dark:border-[var(--color-border)]">
+              <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium block">4. Other Deductions</span>
+              <span className="text-xs font-bold font-mono text-purple-600 dark:text-purple-400 tabular-nums">
+                -₹{(totalMonthlyDeductions - calculatedEmployeePF - calculatedEmployerPF).toLocaleString('en-IN')}
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between text-[10px] text-slate-400 pt-1 gap-2 border-t border-white/5">
+          <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200/60 dark:border-[var(--color-border)] gap-2">
             <span>
-              All Deductions: Employee PF ₹{calculatedEmployeePF.toLocaleString('en-IN')} • Employer PF ₹{calculatedEmployerPF.toLocaleString('en-IN')} • PT ₹{calculatedPT} • Diwali ₹{calculatedDiwaliBonus} {activeLoan ? `• Loan EMI ₹${loanMonthlyEmi}` : ''} = Total Deductions: ₹{totalMonthlyDeductions.toLocaleString('en-IN')}
+              Net In-Hand = Gross (₹{grossSalary.toLocaleString('en-IN')}) − Total Deductions (₹{totalMonthlyDeductions.toLocaleString('en-IN')}) = <strong className="text-emerald-700 dark:text-emerald-400 font-mono font-bold tabular-nums">₹{estimatedNetPay.toLocaleString('en-IN')}</strong>
             </span>
-            <span className="flex items-center gap-1.5 text-slate-300">
-              <ShieldCheck className="w-3 h-3 text-[#A3E635]" />
-              Employer PF Split: EPS ₹{calculatedEps} + EPF ₹{calculatedEmployerEpf} (Cut from Gross)
+            <span className="font-mono text-[10px]">
+              Annual Package: ₹{annualCtc.toLocaleString('en-IN')}
             </span>
           </div>
         </div>
-
       </form>
     </MasterModal>
   );

@@ -82,7 +82,7 @@ model User {
   email       String    @unique @db.VarChar(150)
   password    String    @db.VarChar(255)
   phone       String?   @db.VarChar(30)
-  avatar      String?   @db.Text
+  avatar      String?   @db.MediumText
   status      String    @default("active") @db.VarChar(50) // active, suspended, pending
   customPermissions Json? // Granular permissions override
   lastLoginAt DateTime?
@@ -915,6 +915,7 @@ model EmployeeMaster {
   employeeId                  String    @unique
   
   // 1. Employee Identity & Basic Information
+  avatar                      String?   @db.MediumText
   firstName                   String?   @db.VarChar(100)
   middleName                  String?   @db.VarChar(100)
   lastName                    String?   @db.VarChar(100)

@@ -130,7 +130,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   const [customPayslips, setCustomPayslips] = useState<any[] | null>(null);
   const [myLoans, setMyLoans] = useState<any[]>([]);
   const [masterData, setMasterData] = useState<EmployeeMasterData | null>(null);
-  const [isMasterModalOpen, setIsMasterModalOpen] = useState<boolean>(initialTab === 'master');
+  const [isMasterModalOpen, setIsMasterModalOpen] = useState<boolean>(false);
   const [selectedExpenseProof, setSelectedExpenseProof] = useState<ExpenseClaim | null>(null);
 
   // DAR 24-hour countdown timer logic till 11:59:59 PM
@@ -639,7 +639,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             </button>
           )}
           <button
-            onClick={() => setIsMasterModalOpen(true)}
+            onClick={() => setActiveTab('my_master_profile')}
             className="px-3 py-1.5 rounded-xl font-semibold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 transition-colors cursor-pointer text-xs"
           >
             View profile →

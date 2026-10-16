@@ -120,6 +120,7 @@ export interface BackendEmployee {
   branch: string;
   reporting_manager: string;
   reportingManager?: string;
+  reportingManagerName?: string;
   reporting_manager_id?: string;
   reportingManagerId?: string;
   joining_date: string;
@@ -144,6 +145,7 @@ export interface BackendEmployee {
   kycVerifiedBy?: string;
   documents?: any[];
   facePhotoUrl?: string | null;
+  master?: any;
 }
 
 export const authService = {

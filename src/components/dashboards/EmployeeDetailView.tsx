@@ -54,6 +54,7 @@ import {
   Key,
   Camera,
   Wallet,
+  Layers,
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
@@ -2454,7 +2455,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                   <span>
                     {(employee as any)?.master?.employmentCategory ||
                       (employee as any)?.master?.employmentType ||
-                      details.employmentType ||
+                      (details as any).employmentType ||
                       (details as any).employmentCategory ||
                       'Full-Time Permanent'}
                   </span>

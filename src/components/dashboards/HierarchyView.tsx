@@ -32,12 +32,17 @@ import {
   Filter,
   Layers,
   Sparkles,
-  ArrowDown,
   CheckCircle2,
   Briefcase,
-  SlidersHorizontal,
   Lock,
+  Grid,
+  List,
+  AlertCircle,
 } from 'lucide-react';
+import { Card } from '../common/Card';
+import { Button } from '../common/Button';
+import { Badge } from '../common/Badge';
+import { MetricCard } from '../common/MetricCard';
 
 export const HierarchyView: React.FC = () => {
   const { employees, currentUser, activeRole, viewEmployeeDetail, showToast } = useHRMS();
@@ -45,6 +50,7 @@ export const HierarchyView: React.FC = () => {
   // Search & Filter States
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDeptFilter, setSelectedDeptFilter] = useState<string>('all');
+  const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'tree' | 'cards'>('tree');
   const [collapsedDepts, setCollapsedDepts] = useState<Record<string, boolean>>({});
 
@@ -56,15 +62,22 @@ export const HierarchyView: React.FC = () => {
   // 2. Full Enterprise Hierarchy (for HR & Super Admin)
   const fullDepartmentGroups = useMemo(() => buildEnterpriseHierarchy(employees), [employees]);
 
+  // Available Branches List
+  const availableBranches = useMemo(() => {
+    const branches = new Set<string>();
+    employees.forEach((e) => {
+      if (e.branch) branches.add(e.branch.trim());
+    });
+    return Array.from(branches).filter(Boolean);
+  }, [employees]);
+
   // 3. Department Manager Hierarchy Calculation
   const managerData = useMemo(() => {
     if (activeRole !== 'department_manager') return null;
 
-    // Resolve manager's department
     const mgrDept = currentUser.department || '';
     const normMgrDept = normalizeDeptName(mgrDept);
 
-    // Find the logged-in manager's full profile
     const matchedMgr =
       employees.find(
         (e) =>
@@ -83,14 +96,12 @@ export const HierarchyView: React.FC = () => {
         reporting_manager: 'Ghanshyambhai Chovatiya',
       };
 
-    // STRICT SCOPING: Only employees in THIS manager's department, strictly no other department
     const squadAll = getEmployeesUnderManager(employees, {
       name: matchedMgr.name,
       department: mgrDept,
       employeeCode: matchedMgr.employee_code,
     });
 
-    // Exclude director / ceo / chetan and exclude the manager themselves from under-working reports
     const directReports = squadAll.filter(
       (e) =>
         e.employee_code !== apexDirector.employee_code &&
@@ -105,7 +116,7 @@ export const HierarchyView: React.FC = () => {
       departmentName: DEPARTMENT_DISPLAY_NAMES[normMgrDept] || mgrDept || 'Department',
       rawDepartment: mgrDept,
       directReports,
-      totalSquadCount: directReports.length + 1, // Manager + reports
+      totalSquadCount: directReports.length + 1,
     };
   }, [activeRole, currentUser, employees, apexDirector, apexCeo, apexChetan]);
 
@@ -116,7 +127,6 @@ export const HierarchyView: React.FC = () => {
     const empDept = currentUser.department || '';
     const normEmpDept = normalizeDeptName(empDept);
 
-    // Find logged in employee's profile
     const matchedEmployee =
       employees.find(
         (e) =>
@@ -134,7 +144,6 @@ export const HierarchyView: React.FC = () => {
         reporting_manager: 'Department Manager',
       };
 
-    // Find Department Manager(s) for this employee's department
     const deptHeads = getDepartmentHeads(employees, empDept);
     const primaryHead = deptHeads[0] || {
       id: 'mgr-head',
@@ -153,13 +162,16 @@ export const HierarchyView: React.FC = () => {
       reporting_manager: 'Ghanshyambhai Chovatiya',
     };
 
-    // STRICT SCOPING: All colleagues in this department (excluding department head and self)
-    const allDeptMembers = getColleaguesForEmployee(employees, {
-      id: matchedEmployee.id,
-      name: matchedEmployee.name,
-      department: empDept,
-      employeeCode: matchedEmployee.employee_code,
-    }, true);
+    const allDeptMembers = getColleaguesForEmployee(
+      employees,
+      {
+        id: matchedEmployee.id,
+        name: matchedEmployee.name,
+        department: empDept,
+        employeeCode: matchedEmployee.employee_code,
+      },
+      true
+    );
 
     const headCodes = new Set(deptHeads.map((h) => h.employee_code));
     const peerColleagues = allDeptMembers.filter(
@@ -182,7 +194,7 @@ export const HierarchyView: React.FC = () => {
     };
   }, [activeRole, currentUser, employees, apexDirector, apexCeo, apexChetan]);
 
-  // Toggle department collapse state
+  // Collapse/Expand state management
   const toggleDept = (deptKey: string) => {
     setCollapsedDepts((prev) => ({
       ...prev,
@@ -207,118 +219,131 @@ export const HierarchyView: React.FC = () => {
     switch (normalizedDept) {
       case 'production':
         return {
-          bgBadge: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60',
-          accent: 'border-blue-500',
+          bgBadge: 'brand',
           dot: 'bg-blue-500',
-          line: 'border-blue-300 dark:border-blue-700',
+          accentBorder: 'border-blue-500/30 dark:border-blue-500/40',
+          headerBg: 'bg-blue-50/50 dark:bg-blue-950/20',
         };
       case 'salesmarketing':
         return {
-          bgBadge: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60',
-          accent: 'border-emerald-500',
+          bgBadge: 'success',
           dot: 'bg-emerald-500',
-          line: 'border-emerald-300 dark:border-emerald-700',
+          accentBorder: 'border-emerald-500/30 dark:border-emerald-500/40',
+          headerBg: 'bg-emerald-50/50 dark:bg-emerald-950/20',
         };
       case 'dispatch':
         return {
-          bgBadge: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60',
-          accent: 'border-amber-500',
+          bgBadge: 'warning',
           dot: 'bg-amber-500',
-          line: 'border-amber-300 dark:border-amber-700',
+          accentBorder: 'border-amber-500/30 dark:border-amber-500/40',
+          headerBg: 'bg-amber-50/50 dark:bg-amber-950/20',
         };
       case 'account':
         return {
-          bgBadge: 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/60',
-          accent: 'border-purple-500',
+          bgBadge: 'purple',
           dot: 'bg-purple-500',
-          line: 'border-purple-300 dark:border-purple-700',
+          accentBorder: 'border-purple-500/30 dark:border-purple-500/40',
+          headerBg: 'bg-purple-50/50 dark:bg-purple-950/20',
         };
       case 'management':
         return {
-          bgBadge: 'bg-slate-900 dark:bg-lime-950/40 text-lime-400 dark:text-lime-300 border-slate-700 dark:border-lime-800/60',
-          accent: 'border-lime-400',
-          dot: 'bg-lime-400',
-          line: 'border-slate-300 dark:border-slate-700',
+          bgBadge: 'neutral',
+          dot: 'bg-lime-500',
+          accentBorder: 'border-lime-500/30 dark:border-lime-500/40',
+          headerBg: 'bg-lime-50/40 dark:bg-lime-950/20',
         };
       case 'purchase':
         return {
-          bgBadge: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60',
-          accent: 'border-rose-500',
+          bgBadge: 'rose',
           dot: 'bg-rose-500',
-          line: 'border-rose-300 dark:border-rose-700',
+          accentBorder: 'border-rose-500/30 dark:border-rose-500/40',
+          headerBg: 'bg-rose-50/50 dark:bg-rose-950/20',
         };
       case 'qcqa':
         return {
-          bgBadge: 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/60',
-          accent: 'border-cyan-500',
+          bgBadge: 'info',
           dot: 'bg-cyan-500',
-          line: 'border-cyan-300 dark:border-cyan-700',
+          accentBorder: 'border-cyan-500/30 dark:border-cyan-500/40',
+          headerBg: 'bg-cyan-50/50 dark:bg-cyan-950/20',
         };
       case 'store':
         return {
-          bgBadge: 'bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800/60',
-          accent: 'border-orange-500',
+          bgBadge: 'pending',
           dot: 'bg-orange-500',
-          line: 'border-orange-300 dark:border-orange-700',
+          accentBorder: 'border-orange-500/30 dark:border-orange-500/40',
+          headerBg: 'bg-orange-50/50 dark:bg-orange-950/20',
         };
       case 'hradmin':
         return {
-          bgBadge: 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60',
-          accent: 'border-teal-500',
+          bgBadge: 'brand',
           dot: 'bg-teal-500',
-          line: 'border-teal-300 dark:border-teal-700',
+          accentBorder: 'border-teal-500/30 dark:border-teal-500/40',
+          headerBg: 'bg-teal-50/50 dark:bg-teal-950/20',
         };
       default:
         return {
-          bgBadge: 'bg-slate-100 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/60',
-          accent: 'border-slate-400',
+          bgBadge: 'neutral',
           dot: 'bg-slate-500',
-          line: 'border-slate-300 dark:border-slate-700',
+          accentBorder: 'border-slate-200 dark:border-[var(--color-border)]',
+          headerBg: 'bg-slate-50/50 dark:bg-[var(--surface-2)]/30',
         };
     }
   };
 
-  // Filtered department groups for HR / Super Admin based on search and tab filter
+  // Filter helper for an individual employee
+  const matchesEmployeeFilters = (emp: BackendEmployee) => {
+    if (selectedBranchFilter !== 'all') {
+      if ((emp.branch || '').toLowerCase() !== selectedBranchFilter.toLowerCase()) {
+        return false;
+      }
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      const matchName = emp.name.toLowerCase().includes(q);
+      const matchCode = (emp.employee_code || '').toLowerCase().includes(q);
+      const matchDesig = (emp.designation || '').toLowerCase().includes(q);
+      const matchBranch = (emp.branch || '').toLowerCase().includes(q);
+      const matchDept = (emp.department || '').toLowerCase().includes(q);
+      return matchName || matchCode || matchDesig || matchBranch || matchDept;
+    }
+    return true;
+  };
+
+  // Filtered department groups for HR / Super Admin
   const filteredEnterpriseDepartments = useMemo(() => {
     if (activeRole !== 'super_admin' && activeRole !== 'hr_manager') return [];
 
     let filtered = fullDepartmentGroups;
 
-    // Filter by department pill
+    // Filter by department pill / dropdown
     if (selectedDeptFilter !== 'all') {
       filtered = filtered.filter((d) => d.normalizedDept === selectedDeptFilter);
     }
 
-    // Filter by search query
-    if (searchQuery.trim()) {
+    // Filter by search query or branch
+    if (searchQuery.trim() || selectedBranchFilter !== 'all') {
       const q = searchQuery.toLowerCase().trim();
       filtered = filtered
         .map((dept) => {
-          const matchingHeads = dept.heads.filter(
-            (e) =>
-              e.name.toLowerCase().includes(q) ||
-              (e.employee_code && e.employee_code.toLowerCase().includes(q)) ||
-              (e.designation && e.designation.toLowerCase().includes(q)) ||
-              (e.branch && e.branch.toLowerCase().includes(q))
-          );
-          const matchingMembers = dept.members.filter(
-            (e) =>
-              e.name.toLowerCase().includes(q) ||
-              (e.employee_code && e.employee_code.toLowerCase().includes(q)) ||
-              (e.designation && e.designation.toLowerCase().includes(q)) ||
-              (e.branch && e.branch.toLowerCase().includes(q))
-          );
+          const matchingHeads = dept.heads.filter(matchesEmployeeFilters);
+          const matchingMembers = dept.members.filter(matchesEmployeeFilters);
           const deptNameMatches =
-            dept.department.toLowerCase().includes(q) || dept.displayName.toLowerCase().includes(q);
+            q.length > 0 &&
+            (dept.department.toLowerCase().includes(q) || dept.displayName.toLowerCase().includes(q));
 
-          if (deptNameMatches || matchingHeads.length > 0 || matchingMembers.length > 0) {
+          if (
+            (deptNameMatches && selectedBranchFilter === 'all') ||
+            matchingHeads.length > 0 ||
+            matchingMembers.length > 0
+          ) {
             return {
               ...dept,
-              heads: deptNameMatches ? dept.heads : matchingHeads,
-              members: deptNameMatches ? dept.members : matchingMembers,
-              totalCount: deptNameMatches
-                ? dept.totalCount
-                : matchingHeads.length + matchingMembers.length,
+              heads: deptNameMatches && selectedBranchFilter === 'all' ? dept.heads : matchingHeads,
+              members: deptNameMatches && selectedBranchFilter === 'all' ? dept.members : matchingMembers,
+              totalCount:
+                deptNameMatches && selectedBranchFilter === 'all'
+                  ? dept.totalCount
+                  : matchingHeads.length + matchingMembers.length,
             };
           }
           return null;
@@ -327,44 +352,103 @@ export const HierarchyView: React.FC = () => {
     }
 
     return filtered;
-  }, [fullDepartmentGroups, selectedDeptFilter, searchQuery, activeRole]);
+  }, [fullDepartmentGroups, selectedDeptFilter, selectedBranchFilter, searchQuery, activeRole]);
 
   // Filtered direct reports for Department Manager
   const filteredManagerReports = useMemo(() => {
     if (!managerData) return [];
-    if (!searchQuery.trim()) return managerData.directReports;
-    const q = searchQuery.toLowerCase().trim();
-    return managerData.directReports.filter(
-      (e) =>
-        e.name.toLowerCase().includes(q) ||
-        (e.employee_code && e.employee_code.toLowerCase().includes(q)) ||
-        (e.designation && e.designation.toLowerCase().includes(q)) ||
-        (e.branch && e.branch.toLowerCase().includes(q))
-    );
-  }, [managerData, searchQuery]);
+    return managerData.directReports.filter(matchesEmployeeFilters);
+  }, [managerData, searchQuery, selectedBranchFilter]);
 
   // Filtered peer colleagues for Employee
   const filteredEmployeeColleagues = useMemo(() => {
     if (!employeeData) return [];
-    if (!searchQuery.trim()) return employeeData.peerColleagues;
-    const q = searchQuery.toLowerCase().trim();
-    return employeeData.peerColleagues.filter(
-      (e) =>
-        e.name.toLowerCase().includes(q) ||
-        (e.employee_code && e.employee_code.toLowerCase().includes(q)) ||
-        (e.designation && e.designation.toLowerCase().includes(q)) ||
-        (e.branch && e.branch.toLowerCase().includes(q))
-    );
-  }, [employeeData, searchQuery]);
+    return employeeData.peerColleagues.filter(matchesEmployeeFilters);
+  }, [employeeData, searchQuery, selectedBranchFilter]);
+
+  // Flat list of all visible filtered personnel for Card Directory View
+  const allFilteredDirectoryEmployees = useMemo(() => {
+    const list: Array<{ employee: BackendEmployee; roleCategory: string; groupTitle: string }> = [];
+
+    if (activeRole === 'super_admin' || activeRole === 'hr_manager') {
+      // Apex Board
+      if (matchesEmployeeFilters(apexDirector)) {
+        list.push({ employee: apexDirector, roleCategory: 'Executive Apex', groupTitle: 'Board of Directors' });
+      }
+      if (matchesEmployeeFilters(apexCeo)) {
+        list.push({ employee: apexCeo, roleCategory: 'Executive Apex', groupTitle: 'Executive Office' });
+      }
+      if (matchesEmployeeFilters(apexChetan)) {
+        list.push({ employee: apexChetan, roleCategory: 'Executive Apex', groupTitle: 'Board of Directors' });
+      }
+
+      // Department Heads & Members
+      filteredEnterpriseDepartments.forEach((group) => {
+        group.heads.forEach((h) => {
+          list.push({ employee: h, roleCategory: 'Department Head', groupTitle: group.displayName });
+        });
+        group.members.forEach((m) => {
+          list.push({ employee: m, roleCategory: 'Staff Member', groupTitle: group.displayName });
+        });
+      });
+    } else if (activeRole === 'department_manager' && managerData) {
+      if (matchesEmployeeFilters(apexDirector)) {
+        list.push({ employee: apexDirector, roleCategory: 'Executive Apex', groupTitle: 'Top Authority' });
+      }
+      if (matchesEmployeeFilters(managerData.manager)) {
+        list.push({ employee: managerData.manager, roleCategory: 'Department Head (You)', groupTitle: managerData.departmentName });
+      }
+      filteredManagerReports.forEach((rep) => {
+        list.push({ employee: rep, roleCategory: 'Direct Report', groupTitle: managerData.departmentName });
+      });
+    } else if (activeRole === 'employee' && employeeData) {
+      if (matchesEmployeeFilters(employeeData.primaryHead)) {
+        list.push({ employee: employeeData.primaryHead, roleCategory: 'Reporting Manager', groupTitle: employeeData.departmentName });
+      }
+      if (matchesEmployeeFilters(employeeData.employee)) {
+        list.push({ employee: employeeData.employee, roleCategory: 'You', groupTitle: employeeData.departmentName });
+      }
+      filteredEmployeeColleagues.forEach((colleague) => {
+        list.push({ employee: colleague, roleCategory: 'Peer Colleague', groupTitle: employeeData.departmentName });
+      });
+    }
+
+    return list;
+  }, [
+    activeRole,
+    apexDirector,
+    apexCeo,
+    apexChetan,
+    filteredEnterpriseDepartments,
+    managerData,
+    filteredManagerReports,
+    employeeData,
+    filteredEmployeeColleagues,
+    searchQuery,
+    selectedBranchFilter,
+  ]);
 
   // Handle chart export
   const handleExportChart = () => {
-    showToast('Exporting organizational hierarchy chart to high-resolution format...');
+    showToast('Exporting organizational hierarchy chart...');
     window.print();
   };
 
+  const isFullEnterprise = activeRole === 'super_admin' || activeRole === 'hr_manager';
+
+  // Counts for KPI Metric Cards
+  const totalVisibleCount = isFullEnterprise
+    ? employees.length
+    : activeRole === 'department_manager'
+    ? managerData?.totalSquadCount || 0
+    : employeeData?.totalTeamCount || 0;
+
+  const departmentCount = isFullEnterprise
+    ? fullDepartmentGroups.length
+    : 1;
+
   // ============================================================================
-  // RENDER: EXECUTIVE APEX CARD (Level 1 Peer Tier)
+  // RENDER: EXECUTIVE APEX CARD (Level 1 Peer Tier: Ghanshyam, Rahul, Chetan)
   // ============================================================================
   const renderExecutiveCard = (
     emp: BackendEmployee,
@@ -372,9 +456,8 @@ export const HierarchyView: React.FC = () => {
       tierTitle: string;
       roleSubtitle: string;
       isSelf?: boolean;
-      crownColor: string;
-      badgeBg: string;
-      borderColor: string;
+      badgeVariant: 'brand' | 'purple' | 'success' | 'neutral';
+      accentBorder: string;
       glowShadow: string;
       scopeDescription: string;
     }
@@ -388,34 +471,38 @@ export const HierarchyView: React.FC = () => {
     return (
       <div
         key={emp.id || emp.employee_code}
-        className={`relative w-full rounded-3xl bg-gradient-to-br from-[#111214] via-[#1a1c22] to-[#111214] text-white p-5 sm:p-6 shadow-2xl border-2 ${
-          isMatchesSearch ? 'border-amber-400 ring-4 ring-amber-400/30' : config.borderColor
-        } group transition-all ${config.glowShadow}`}
+        className={`relative w-full rounded-2xl bg-white dark:bg-[var(--surface-1)] p-5 sm:p-6 border transition-all duration-200 shadow-glass-card ${
+          isMatchesSearch
+            ? 'ring-2 ring-amber-400 border-amber-400'
+            : config.accentBorder
+        } ${config.glowShadow}`}
       >
-        {/* Top Floating Tier Badge */}
-        <div
-          className={`absolute -top-3 left-6 flex items-center gap-1.5 px-3 py-1 rounded-full ${config.badgeBg} font-black text-[10px] tracking-wider uppercase shadow-md`}
-        >
-          <Crown className={`w-3.5 h-3.5 ${config.crownColor}`} />
-          <span>{config.tierTitle}</span>
+        {/* Tier Header Tag */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <Badge variant={config.badgeVariant} className="text-[10px] font-bold">
+            <Crown className="w-3 h-3 mr-1" />
+            {config.tierTitle}
+          </Badge>
+
+          {config.isSelf && (
+            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+              YOU (LOGGED IN)
+            </span>
+          )}
         </div>
 
-        {config.isSelf && (
-          <div className="absolute -top-3 right-6 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#A3E635] text-[#111214] font-black text-[9px] uppercase shadow-md">
-            <span>YOU (LOGGED IN)</span>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mt-2">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
           <div className="relative shrink-0">
             <img
               src={emp.avatar}
               alt={emp.name}
-              className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-white/10 shadow-md"
+              className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-[var(--surface-3)] shadow-xs"
             />
             <span
-              className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shadow ${
-                emp.status === 'active' ? 'bg-[#A3E635] text-[#111214]' : 'bg-amber-500 text-white'
+              className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black ring-2 ring-white dark:ring-[var(--surface-1)] ${
+                emp.status === 'active'
+                  ? 'bg-emerald-500 text-white'
+                  : 'bg-amber-500 text-white'
               }`}
             >
               ✓
@@ -424,36 +511,44 @@ export const HierarchyView: React.FC = () => {
 
           <div className="flex-1 text-center sm:text-left min-w-0">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-white">{emp.name}</h3>
-              <span className="text-[10px] font-mono font-black bg-white/10 px-2 py-0.5 rounded text-[#A3E635]">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
+                {emp.name}
+              </h3>
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)]">
                 #{emp.employee_code}
               </span>
             </div>
 
-            <p className="text-xs font-bold text-[#A3E635] mt-0.5">{emp.designation}</p>
-            <p className="text-[11px] text-slate-300 font-medium mt-0.5">{config.roleSubtitle}</p>
+            <p className="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-0.5">
+              {emp.designation}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+              {config.roleSubtitle}
+            </p>
 
-            <div className="mt-2.5 text-[10px] text-slate-300 bg-white/5 rounded-xl px-2.5 py-1.5 border border-white/5 text-left">
-              <span className="font-bold text-white uppercase text-[9px] tracking-wider">Mandate:</span>{' '}
+            <div className="mt-2 text-[10px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-[var(--surface-2)] rounded-xl px-2.5 py-1.5 border border-slate-200/60 dark:border-[var(--color-border)] text-left leading-relaxed">
+              <span className="font-bold text-slate-800 dark:text-white uppercase text-[9px] tracking-wider">
+                Mandate:
+              </span>{' '}
               {config.scopeDescription}
             </div>
 
             {/* Micro Details Row */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3 pt-3 border-t border-white/10 text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3 pt-3 border-t border-slate-100 dark:border-[var(--color-border)] text-[11px] text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-[#A3E635]" />
+                <MapPin className="w-3 h-3 text-slate-400" />
                 {emp.branch || 'Head Office'}
               </span>
               <span className="flex items-center gap-1">
-                <Building2 className="w-3 h-3 text-[#A3E635]" />
-                {emp.department || 'MANAGEMENT'}
+                <Building2 className="w-3 h-3 text-slate-400" />
+                {emp.department || 'Management'}
               </span>
               {emp.email && (
                 <a
                   href={`mailto:${emp.email}`}
-                  className="flex items-center gap-1 hover:text-white transition-colors"
+                  className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
                 >
-                  <Mail className="w-3 h-3 text-[#A3E635]" />
+                  <Mail className="w-3 h-3 text-slate-400" />
                   <span className="truncate max-w-[130px]">{emp.email}</span>
                 </a>
               )}
@@ -463,15 +558,15 @@ export const HierarchyView: React.FC = () => {
           {canViewEmployeeProfile(currentUser, emp) ? (
             <button
               onClick={() => viewEmployeeDetail(emp)}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#A3E635] hover:text-[#111214] text-white text-xs font-bold transition-all flex items-center gap-1.5 self-center sm:self-start shrink-0 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all flex items-center gap-1.5 self-center sm:self-start shrink-0 cursor-pointer shadow-2xs"
             >
               <span>Profile</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-3 h-3 text-slate-400" />
             </button>
           ) : (
-            <div className="px-3 py-1.5 rounded-xl bg-white/10 text-slate-300 text-[10px] font-bold flex items-center gap-1.5 self-center sm:self-start shrink-0 border border-white/10">
-              <Lock className="w-3 h-3 text-[#A3E635]" />
-              <span>Executive Dossier</span>
+            <div className="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 text-[10px] font-semibold flex items-center gap-1 self-center sm:self-start shrink-0">
+              <Lock className="w-3 h-3 text-slate-400" />
+              <span>Dossier</span>
             </div>
           )}
         </div>
@@ -484,46 +579,53 @@ export const HierarchyView: React.FC = () => {
   // ============================================================================
   const renderApexLevel = (titleTag = 'EXECUTIVE CO-GOVERNANCE • LEVEL 1 APEX') => {
     const isDirectorSelf = Boolean(
-      (currentUser.employeeCode && (currentUser.employeeCode === apexDirector.employee_code || currentUser.employeeCode === 'DIR-111' || currentUser.employeeCode === '111')) ||
-      (currentUser.name && currentUser.name.toLowerCase().includes('ghanshyam'))
+      (currentUser.employeeCode &&
+        (currentUser.employeeCode === apexDirector.employee_code ||
+          currentUser.employeeCode === 'DIR-111' ||
+          currentUser.employeeCode === '111')) ||
+        (currentUser.name && currentUser.name.toLowerCase().includes('ghanshyam'))
     );
 
     const isCeoSelf = Boolean(
       (currentUser.employeeCode && currentUser.employeeCode === apexCeo.employee_code) ||
-      (currentUser.name && (currentUser.name.toLowerCase().includes('rahul maru') || currentUser.name.toLowerCase().includes('maru rahul')))
+        (currentUser.name &&
+          (currentUser.name.toLowerCase().includes('rahul maru') ||
+            currentUser.name.toLowerCase().includes('maru rahul')))
     );
 
     const isChetanSelf = Boolean(
-      (currentUser.employeeCode && (currentUser.employeeCode === apexChetan.employee_code || currentUser.employeeCode === '112' || currentUser.employeeCode === 'DIR-112')) ||
-      (currentUser.name && currentUser.name.toLowerCase().includes('chetan'))
+      (currentUser.employeeCode &&
+        (currentUser.employeeCode === apexChetan.employee_code ||
+          currentUser.employeeCode === '112' ||
+          currentUser.employeeCode === 'DIR-112')) ||
+        (currentUser.name && currentUser.name.toLowerCase().includes('chetan'))
     );
 
     return (
       <div className="flex flex-col items-center w-full">
         {/* Tier Header Tag */}
         <div className="mb-4 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#111214] border border-[#A3E635]/40 text-[#A3E635] shadow-lg">
-            <Crown className="w-3.5 h-3.5 text-[#A3E635]" />
-            <span className="text-[10px] font-black uppercase tracking-widest">{titleTag}</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#A3E635] animate-pulse" />
-            <span className="text-[9px] font-bold text-white/80 uppercase">Top Level Hierarchy (3 Leaders)</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900 text-white dark:bg-[var(--surface-2)] dark:text-slate-200 border border-slate-700/60 dark:border-[var(--color-border)] shadow-xs">
+            <Crown className="w-3.5 h-3.5 text-amber-400" />
+            <span className="text-[10px] font-bold uppercase tracking-widest">{titleTag}</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[10px] font-medium text-slate-300">3 Co-Executive Leaders</span>
           </div>
           <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">
             Equal Apex Tier • Strategic Governance & Executive Management (Ghanshyam • Rahul • Chetan)
           </p>
         </div>
 
-        {/* All 3 Cards on the EXACT SAME LEVEL in 3-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 w-full max-w-7xl">
+        {/* 3 Executive Cards on the SAME LEVEL in a 3-Column Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full max-w-7xl">
           {/* Card 1: Director Ghanshyambhai Chovatiya */}
           {renderExecutiveCard(apexDirector, {
             tierTitle: 'DIRECTOR • LEVEL 1 APEX',
             roleSubtitle: 'CMK Corporate Executive • Board & Super Administrator',
             isSelf: isDirectorSelf,
-            crownColor: 'text-[#111214]',
-            badgeBg: 'bg-[#A3E635] text-[#111214]',
-            borderColor: 'border-[#A3E635]',
-            glowShadow: 'hover:shadow-[0_10px_35px_rgba(163,230,53,0.25)]',
+            badgeVariant: 'brand',
+            accentBorder: 'border-indigo-200/80 dark:border-indigo-800/60',
+            glowShadow: 'hover:shadow-md',
             scopeDescription: 'Enterprise Board Governance, Corporate Strategy & Capital Oversight',
           })}
 
@@ -532,10 +634,9 @@ export const HierarchyView: React.FC = () => {
             tierTitle: 'CEO • LEVEL 1 APEX',
             roleSubtitle: 'Chief Executive Officer • Executive Operations & Strategy',
             isSelf: isCeoSelf,
-            crownColor: 'text-white',
-            badgeBg: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white',
-            borderColor: 'border-blue-400',
-            glowShadow: 'hover:shadow-[0_10px_35px_rgba(59,130,246,0.25)]',
+            badgeVariant: 'success',
+            accentBorder: 'border-emerald-200/80 dark:border-emerald-800/60',
+            glowShadow: 'hover:shadow-md',
             scopeDescription: 'Operational Execution, Multi-Division Direction & Squad Performance',
           })}
 
@@ -544,51 +645,41 @@ export const HierarchyView: React.FC = () => {
             tierTitle: 'DIRECTOR • LEVEL 1 APEX',
             roleSubtitle: 'CMK Corporate Executive • Director & Board Member',
             isSelf: isChetanSelf,
-            crownColor: 'text-white',
-            badgeBg: 'bg-gradient-to-r from-purple-600 to-violet-600 text-white',
-            borderColor: 'border-purple-400',
-            glowShadow: 'hover:shadow-[0_10px_35px_rgba(168,85,247,0.25)]',
+            badgeVariant: 'purple',
+            accentBorder: 'border-purple-200/80 dark:border-purple-800/60',
+            glowShadow: 'hover:shadow-md',
             scopeDescription: 'Corporate Direction, Enterprise Growth, Strategic Alliances & Governance',
           })}
         </div>
 
         {/* Tree Line Connector: Horizontal Link between the 3 Leaders, then vertical drop down */}
         <div className="relative w-full max-w-5xl mt-4 flex flex-col items-center">
-          {/* Horizontal crossbar connecting Ghanshyam, Rahul, and Chetan as equal peers */}
           <div className="hidden xl:flex items-center justify-between w-full relative h-6">
-            {/* Left drop stem from Director Ghanshyam (center of column 1: 16.66%) */}
-            <div className="w-0.5 h-6 bg-[#A3E635] absolute left-[16.66%] -translate-x-1/2 top-0" />
-
-            {/* Center drop stem from CEO Rahul (center of column 2: 50%) */}
-            <div className="w-0.5 h-6 bg-blue-400 absolute left-1/2 -translate-x-1/2 top-0" />
-
-            {/* Right drop stem from Director Chetan (center of column 3: 83.33%) */}
+            <div className="w-0.5 h-6 bg-indigo-400 absolute left-[16.66%] -translate-x-1/2 top-0" />
+            <div className="w-0.5 h-6 bg-emerald-400 absolute left-1/2 -translate-x-1/2 top-0" />
             <div className="w-0.5 h-6 bg-purple-400 absolute left-[83.33%] -translate-x-1/2 top-0" />
-            
-            {/* Horizontal Bar linking all 3 stems */}
-            <div className="w-[66.66%] mx-auto h-0.5 bg-gradient-to-r from-[#A3E635] via-blue-400 to-purple-400 relative top-6">
-              {/* Center Co-Leadership Equal Level Badge */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-[#1C1C1E] px-3 py-0.5 rounded-full border border-slate-300 dark:border-[#3A3A3C] shadow-xs flex items-center gap-1.5 whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#A3E635]" />
-                <span className="text-[9px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Top Executive Board (Ghanshyam • Rahul • Chetan)
+
+            <div className="w-[66.66%] mx-auto h-0.5 bg-gradient-to-r from-indigo-400 via-emerald-400 to-purple-400 relative top-6">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-[var(--surface-1)] px-3 py-0.5 rounded-full border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="text-[9px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                  Executive Board Connection
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
               </div>
             </div>
           </div>
 
-          {/* Center Vertical Drop into Level 2 */}
-          <div className="w-0.5 h-8 bg-slate-300 dark:bg-slate-600 mt-6 xl:mt-6" />
-          <div className="w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-slate-500 ring-4 ring-white dark:ring-[#111214] shadow-xs" />
-          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
+          <div className="w-0.5 h-8 bg-slate-300 dark:bg-[var(--surface-3)] mt-6 xl:mt-6" />
+          <div className="w-3.5 h-3.5 rounded-full bg-slate-600 dark:bg-slate-400 ring-4 ring-white dark:ring-[var(--surface-1)] shadow-2xs" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-[var(--surface-3)]" />
         </div>
       </div>
     );
   };
 
   // ============================================================================
-  // RENDER: INDIVIDUAL EMPLOYEE CARD
+  // RENDER: INDIVIDUAL EMPLOYEE CARD (Standardized with Tasks View Design)
   // ============================================================================
   const renderEmployeeCard = (
     emp: BackendEmployee,
@@ -596,7 +687,6 @@ export const HierarchyView: React.FC = () => {
       isCurrentUser?: boolean;
       isManager?: boolean;
       customBadge?: string;
-      accentBorder?: string;
     }
   ) => {
     const isSelf = options?.isCurrentUser;
@@ -605,80 +695,89 @@ export const HierarchyView: React.FC = () => {
     return (
       <div
         key={emp.id || emp.employee_code}
-        className={`group relative p-4 rounded-2xl transition-all duration-200 bg-white dark:bg-[#1C1C1E] border ${
+        className={`group relative p-4 rounded-xl transition-all duration-200 bg-white dark:bg-[var(--surface-1)] border flex flex-col justify-between space-y-3 cursor-pointer ${
           isSelf
-            ? 'border-[#A3E635] ring-2 ring-[#A3E635]/30 shadow-md bg-lime-50/20 dark:bg-lime-950/20'
+            ? 'border-brand-500/80 ring-2 ring-brand-500/20 shadow-xs bg-brand-50/10 dark:bg-brand-950/20'
             : isMgr
-            ? 'border-slate-300 dark:border-[#3A3A3C] shadow-sm hover:shadow-md hover:border-slate-400 dark:hover:border-[#48484A]'
-            : 'border-slate-200/80 dark:border-[#2C2C2E] shadow-xs hover:shadow-md hover:border-slate-300 dark:hover:border-[#3A3A3C]'
+            ? 'border-slate-300 dark:border-[var(--color-border)] shadow-2xs hover:shadow-sm hover:border-slate-400 dark:hover:border-slate-600'
+            : 'border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs hover:shadow-sm hover:border-slate-300 dark:hover:border-slate-600'
         }`}
+        onClick={() => {
+          if (canViewEmployeeProfile(currentUser, emp)) {
+            viewEmployeeDetail(emp);
+          }
+        }}
       >
-        {/* Floating Role Tag */}
-        {(options?.customBadge || isSelf || isMgr) && (
-          <div className="absolute -top-2.5 right-3 flex items-center gap-1">
-            <span
-              className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full shadow-xs ${
-                isSelf
-                  ? 'bg-[#111214] text-[#A3E635]'
-                  : isMgr
-                  ? 'bg-blue-900 text-white'
-                  : 'bg-slate-800 text-white'
-              }`}
-            >
-              {options?.customBadge || (isSelf ? 'YOU (LOGGED IN)' : 'LEAD')}
-            </span>
-          </div>
-        )}
+        <div className="space-y-3">
+          {/* Card Top: Badges and Role */}
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge
+                variant={isSelf ? 'brand' : isMgr ? 'purple' : 'neutral'}
+                className="text-[10px]"
+              >
+                {options?.customBadge || (isSelf ? 'YOU' : isMgr ? 'LEAD' : 'STAFF')}
+              </Badge>
 
-        <div className="flex items-start gap-3">
-          <div className="relative shrink-0">
-            <img
-              src={emp.avatar}
-              alt={emp.name}
-              className={`w-11 h-11 rounded-xl object-cover ring-2 ${
-                isSelf ? 'ring-[#A3E635]' : 'ring-slate-100 dark:ring-[#3A3A3C]'
-              }`}
-            />
-            <span
-              className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ring-2 ring-white dark:ring-[#1C1C1E] ${
-                emp.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'
-              }`}
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h4 className="text-xs font-black text-[#111318] dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                {emp.name}
-              </h4>
-              <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500">
-                #{emp.employee_code}
-              </span>
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  emp.status === 'active' ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+                title={emp.status === 'active' ? 'Active' : 'On Leave / Inactive'}
+              />
             </div>
 
-            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 truncate mt-0.5">
-              {emp.designation || 'Staff Member'}
-            </p>
+            <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500">
+              #{emp.employee_code}
+            </span>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] text-slate-500 dark:text-slate-400">
-              <span className="flex items-center gap-1 bg-slate-50 dark:bg-[#2C2C2E] px-2 py-0.5 rounded border border-slate-100 dark:border-[#3A3A3C] font-medium">
-                <MapPin className="w-2.5 h-2.5 text-slate-400 dark:text-slate-500" />
-                {emp.branch || 'Indore / Works'}
-              </span>
-              <span className="bg-slate-50 dark:bg-[#2C2C2E] px-2 py-0.5 rounded border border-slate-100 dark:border-[#3A3A3C] font-mono text-[9px] text-slate-500 dark:text-slate-400">
-                {emp.shift ? emp.shift.split('(')[0].trim() : 'General'}
-              </span>
+          {/* Avatar and Info */}
+          <div className="flex items-start gap-3">
+            <div className="relative shrink-0">
+              <img
+                src={emp.avatar}
+                alt={emp.name}
+                className={`w-11 h-11 rounded-xl object-cover ring-2 ${
+                  isSelf
+                    ? 'ring-brand-500/60'
+                    : 'ring-slate-100 dark:ring-[var(--surface-3)]'
+                }`}
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                {emp.name}
+              </h4>
+
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                {emp.designation || 'Staff Member'}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[10px] text-slate-500 dark:text-slate-400">
+                <span className="flex items-center gap-1 bg-slate-50 dark:bg-[var(--surface-2)] px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)] font-medium">
+                  <MapPin className="w-2.5 h-2.5 text-slate-400" />
+                  {emp.branch || 'Indore'}
+                </span>
+                <span className="bg-slate-50 dark:bg-[var(--surface-2)] px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[var(--color-border)] font-mono text-[9px]">
+                  {emp.shift ? emp.shift.split('(')[0].trim() : 'General'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between text-[11px]">
-          <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500">
+        {/* Card Footer */}
+        <div
+          className="pt-2.5 border-t border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between text-xs"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
             {emp.phone && (
               <a
                 href={`tel:${emp.phone}`}
-                className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-1 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] rounded"
+                className="p-1 rounded-lg hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] transition-colors"
                 title={`Call ${emp.phone}`}
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -687,7 +786,7 @@ export const HierarchyView: React.FC = () => {
             {emp.email && (
               <a
                 href={`mailto:${emp.email}`}
-                className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-1 hover:bg-slate-100 dark:hover:bg-[#2C2C2E] rounded"
+                className="p-1 rounded-lg hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] transition-colors"
                 title={`Email ${emp.email}`}
               >
                 <Mail className="w-3.5 h-3.5" />
@@ -698,15 +797,15 @@ export const HierarchyView: React.FC = () => {
           {canViewEmployeeProfile(currentUser, emp) ? (
             <button
               onClick={() => viewEmployeeDetail(emp)}
-              className="text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:text-[#111214] dark:hover:text-white flex items-center gap-1 hover:underline cursor-pointer bg-slate-50 dark:bg-[#2C2C2E] hover:bg-slate-100 dark:hover:bg-[#3A3A3C] px-2.5 py-1 rounded-lg transition-colors"
+              className="text-[10px] font-semibold text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 flex items-center gap-1 cursor-pointer bg-slate-50 dark:bg-[var(--surface-2)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] px-2.5 py-1 rounded-lg transition-colors border border-slate-200/60 dark:border-[var(--color-border)]"
             >
-              <span>{isSelf ? 'My Dossier' : 'Details'}</span>
-              <ChevronDown className="w-3 h-3 -rotate-90 text-slate-500 dark:text-slate-400" />
+              <span>{isSelf ? 'My Dossier' : 'Dossier'}</span>
+              <ExternalLink className="w-2.5 h-2.5 text-slate-400" />
             </button>
           ) : (
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 flex items-center gap-1 bg-slate-50 dark:bg-[#2C2C2E] px-2.5 py-1 rounded-lg border border-slate-100 dark:border-[#3A3A3C]">
-              <Lock className="w-2.5 h-2.5 text-slate-400 dark:text-slate-500" />
-              <span>Confidential</span>
+            <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 flex items-center gap-1 bg-slate-50 dark:bg-[var(--surface-2)] px-2 py-0.5 rounded-lg border border-slate-200/60 dark:border-[var(--color-border)]">
+              <Lock className="w-2.5 h-2.5 text-slate-400" />
+              <span>Restricted</span>
             </span>
           )}
         </div>
@@ -715,126 +814,101 @@ export const HierarchyView: React.FC = () => {
   };
 
   // ============================================================================
-  // VIEW 1: SUPER ADMIN & HR FULL ENTERPRISE HIERARCHY
+  // RENDER: DIRECTORY CARD GRID VIEW (Alternative to Tree View)
   // ============================================================================
-  const renderHRFullHierarchy = () => (
-    <div className="space-y-8">
-      {/* Search & Department Filter Tabs Bar */}
-      <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/80 dark:border-[#2C2C2E] p-4 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          {/* Search Input */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by employee name, code (#12), designation, branch..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 text-xs font-bold"
-              >
-                ✕
-              </button>
-            )}
+  const renderDirectoryCardsView = () => {
+    if (allFilteredDirectoryEmployees.length === 0) {
+      return (
+        <div className="py-12 text-center space-y-3">
+          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] mx-auto flex items-center justify-center text-slate-400">
+            <Users className="w-6 h-6" />
           </div>
+          <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">
+            No personnel found matching your criteria
+          </h4>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            Try adjusting your search query, branch filter, or department selection.
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setSearchQuery('');
+              setSelectedDeptFilter('all');
+              setSelectedBranchFilter('all');
+            }}
+            className="text-xs rounded-xl"
+          >
+            Reset Filters
+          </Button>
+        </div>
+      );
+    }
 
-          {/* Controls: Expand/Collapse & Export */}
-          <div className="flex items-center gap-2 self-end md:self-auto">
-            <button
-              onClick={expandAll}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#3A3A3C] hover:bg-slate-50 dark:hover:bg-[#2C2C2E] text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors"
-            >
-              Expand All
-            </button>
-            <button
-              onClick={collapseAll}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#3A3A3C] hover:bg-slate-50 dark:hover:bg-[#2C2C2E] text-xs font-bold text-slate-700 dark:text-slate-300 transition-colors"
-            >
-              Collapse All
-            </button>
-            <button
-              onClick={handleExportChart}
-              className="px-3 py-1.5 rounded-xl bg-[#111214] dark:bg-white/10 hover:bg-slate-800 dark:hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export</span>
-            </button>
-          </div>
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            Showing <span className="font-bold text-slate-900 dark:text-white">{allFilteredDirectoryEmployees.length}</span> personnel across selected scope
+          </p>
         </div>
 
-        {/* Department Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-          <button
-            onClick={() => setSelectedDeptFilter('all')}
-            className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition-all ${
-              selectedDeptFilter === 'all'
-                ? 'bg-[#111214] dark:bg-white/15 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#3A3A3C]'
-            }`}
-          >
-            All Departments ({employees.length})
-          </button>
-          {fullDepartmentGroups.map((d) => {
-            const isSelected = selectedDeptFilter === d.normalizedDept;
-            return (
-              <button
-                key={d.normalizedDept}
-                onClick={() => setSelectedDeptFilter(d.normalizedDept)}
-                className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-[#111214] dark:bg-white/15 text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#3A3A3C]'
-                }`}
-              >
-                <span>{d.displayName.split('&')[0].trim()}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-[#3A3A3C] text-slate-700 dark:text-slate-400'
-                  }`}
-                >
-                  {d.totalCount}
-                </span>
-              </button>
-            );
-          })}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {allFilteredDirectoryEmployees.map(({ employee, roleCategory }) =>
+            renderEmployeeCard(employee, {
+              isCurrentUser: Boolean(
+                (currentUser.employeeCode && employee.employee_code === currentUser.employeeCode) ||
+                (currentUser.id && employee.id === currentUser.id)
+              ),
+              isManager: roleCategory.includes('Head') || roleCategory.includes('Apex'),
+              customBadge: roleCategory,
+            })
+          )}
         </div>
       </div>
+    );
+  };
 
-      {/* LEVEL 1: APEX EXECUTIVE NODES (DIRECTOR & CEO - SAME LEVEL) */}
+  // ============================================================================
+  // VIEW 1: SUPER ADMIN & HR FULL ENTERPRISE TREE
+  // ============================================================================
+  const renderHRFullTree = () => (
+    <div className="space-y-8">
+      {/* LEVEL 1: APEX EXECUTIVE NODES (DIRECTOR, CEO, CHETAN - SAME LEVEL) */}
       {renderApexLevel('EXECUTIVE CO-GOVERNANCE • LEVEL 1 APEX')}
 
       {/* LEVEL 2: DEPARTMENT BRANCHES */}
       <div className="space-y-6">
         <div className="text-center">
-          <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#3A3A3C]">
-            LEVEL 2: DEPARTMENTAL DIVISIONS & SQUAD HIERARCHIES ({filteredEnterpriseDepartments.length}{' '}
-            DIVISIONS)
+          <span className="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-[var(--color-border)]">
+            LEVEL 2: DEPARTMENTAL DIVISIONS & SQUADS ({filteredEnterpriseDepartments.length} DIVISIONS)
           </span>
         </div>
 
         {filteredEnterpriseDepartments.length === 0 ? (
-          <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl p-12 text-center border border-slate-200 dark:border-[#2C2C2E]">
-            <Users className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-800 dark:text-white">No personnel match your filter</h3>
-            <p className="text-xs text-slate-500 mt-1">
+          <div className="py-12 text-center space-y-3 bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
+            <Users className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto" />
+            <h3 className="text-sm font-bold text-slate-800 dark:text-white">
+              No personnel match your current filters
+            </h3>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Try resetting your search query or choosing "All Departments".
             </p>
-            <button
+            <Button
+              size="sm"
+              variant="outline"
               onClick={() => {
                 setSearchQuery('');
                 setSelectedDeptFilter('all');
+                setSelectedBranchFilter('all');
               }}
-              className="mt-4 px-4 py-2 rounded-xl bg-[#111214] dark:bg-white/10 hover:bg-slate-800 dark:hover:bg-white/20 text-white text-xs font-bold transition-all"
+              className="text-xs rounded-xl"
             >
               Reset Filters
-            </button>
+            </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6">
+          <div className="grid grid-cols-1 gap-5">
             {filteredEnterpriseDepartments.map((group) => {
               const isCollapsed = !!collapsedDepts[group.normalizedDept];
               const theme = getDeptColorTheme(group.normalizedDept);
@@ -842,42 +916,39 @@ export const HierarchyView: React.FC = () => {
               return (
                 <div
                   key={group.normalizedDept}
-                  className="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200/90 dark:border-[#2C2C2E] shadow-sm overflow-hidden transition-all"
+                  className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs overflow-hidden transition-all"
                 >
-                  {/* Department Group Header Card */}
+                  {/* Department Group Header */}
                   <div
                     onClick={() => toggleDept(group.normalizedDept)}
-                    className="p-5 bg-gradient-to-r from-slate-50 via-white to-slate-50 dark:from-[#1C1C1E] dark:via-[#222224] dark:to-[#1C1C1E] border-b border-slate-100 dark:border-[#2C2C2E] flex items-center justify-between cursor-pointer hover:bg-slate-100/60 dark:hover:bg-[#2C2C2E]/60 transition-colors select-none"
+                    className={`p-4 sm:p-5 ${theme.headerBg} border-b border-slate-100 dark:border-[var(--color-border)] flex items-center justify-between cursor-pointer hover:opacity-95 transition-all select-none`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-3 h-8 rounded-full ${theme.dot} shrink-0`}
-                      />
+                      <div className={`w-2.5 h-7 rounded-full ${theme.dot} shrink-0`} />
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-base font-black text-[#111318] dark:text-white">
+                          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                             {group.displayName}
                           </h3>
-                          <span
-                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${theme.bgBadge}`}
-                          >
+                          <Badge variant={theme.bgBadge as any} className="text-[10px]">
                             {group.department}
-                          </span>
+                          </Badge>
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                          {group.heads.length} Department Head{group.heads.length === 1 ? '' : 's'} •{' '}
-                          {group.members.length} Direct Report
-                          {group.members.length === 1 ? '' : 's'} • {group.totalCount} Total Workforce
+                          {group.heads.length} Head{group.heads.length === 1 ? '' : 's'} •{' '}
+                          {group.members.length} Squad Member{group.members.length === 1 ? '' : 's'} •{' '}
+                          {group.totalCount} Total Workforce
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300">
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)]">
                         {group.totalCount} Members
                       </span>
                       <button
-                        className="p-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-slate-600 dark:text-slate-400 transition-colors"
+                        type="button"
+                        className="p-1.5 rounded-lg bg-white/80 dark:bg-[var(--surface-2)] hover:bg-white dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-400 transition-colors"
                         aria-label="Toggle section"
                       >
                         {isCollapsed ? (
@@ -891,13 +962,13 @@ export const HierarchyView: React.FC = () => {
 
                   {/* Body Content */}
                   {!isCollapsed && (
-                    <div className="p-6 space-y-6">
-                      {/* Sub-level 1: Department Head(s) */}
+                    <div className="p-5 sm:p-6 space-y-6">
+                      {/* Department Heads */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
                           <Crown className="w-3.5 h-3.5 text-amber-500" />
-                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            Department Head / Leadership
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Department Leadership / Head ({group.heads.length})
                           </span>
                         </div>
 
@@ -911,15 +982,14 @@ export const HierarchyView: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Connector to Members */}
+                      {/* Under-Working Members */}
                       {group.members.length > 0 && (
                         <div className="pt-2">
                           <div className="flex items-center gap-3 mb-4">
-                            <div className="w-4 h-0.5 bg-slate-300 dark:bg-slate-600" />
-                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                              Under-Working Staff & Operatives ({group.members.length})
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                              Squad Members & Operatives ({group.members.length})
                             </span>
-                            <div className="flex-1 h-px bg-slate-200 dark:bg-[#2C2C2E]" />
+                            <div className="flex-1 h-px bg-slate-100 dark:bg-[var(--color-border)]" />
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
@@ -939,68 +1009,45 @@ export const HierarchyView: React.FC = () => {
   );
 
   // ============================================================================
-  // VIEW 2: DEPARTMENT MANAGER SCOPED HIERARCHY
-  // (Shows Apex Authority -> This Manager -> Under-working employees. NO OTHER DEPARTMENTS!)
+  // VIEW 2: DEPARTMENT MANAGER SCOPED TREE
   // ============================================================================
-  const renderDeptManagerHierarchy = () => {
+  const renderDeptManagerTree = () => {
     if (!managerData) return null;
 
     return (
       <div className="space-y-8">
-        {/* Scoping Warning/Notice Pill */}
-        <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        {/* Scoping Notice */}
+        <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
             <div>
-              <p className="font-extrabold text-blue-950 dark:text-blue-200">
+              <p className="font-bold text-blue-950 dark:text-blue-200">
                 Department Manager Scoped Hierarchy: {managerData.departmentName}
               </p>
               <p className="text-blue-700 dark:text-blue-400 text-[11px] mt-0.5">
-                Displaying your vertical reporting chain: Top Authority (Director) → You (Department
-                Head) → Under-working team members. Other departments are strictly excluded.
+                Displaying vertical reporting chain: Top Authority → You (Department Head) → Under-working team members. Other departments strictly excluded.
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-blue-900 text-white self-start sm:self-auto shrink-0">
+          <Badge variant="brand" className="text-[10px]">
             {managerData.directReports.length} Direct Reports
-          </span>
+          </Badge>
         </div>
 
-        {/* Search within Squad */}
-        <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/80 dark:border-[#2C2C2E] p-4 shadow-xs flex items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search within your squad members..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-          </div>
-          <button
-            onClick={handleExportChart}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-xs font-bold text-slate-800 dark:text-slate-300 flex items-center gap-1.5 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export View</span>
-          </button>
-        </div>
-
-        {/* LEVEL 1: TOP EXECUTIVE AUTHORITIES (Ghanshyam, Rahul & Chetan - Top Level) */}
+        {/* STEP 1: TOP EXECUTIVE AUTHORITIES */}
         <div>
           <div className="text-center mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 text-[#A3E635]">
-              STEP 1: YOUR TOP EXECUTIVE AUTHORITIES (GHANSHYAM • RAHUL • CHETAN • TOP LEVEL)
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 text-white dark:bg-[var(--surface-2)]">
+              STEP 1: TOP EXECUTIVE AUTHORITIES (CO-GOVERNANCE APEX)
             </span>
           </div>
           {renderApexLevel('TOP EXECUTIVE CO-AUTHORITY')}
         </div>
 
-        {/* LEVEL 2: THE MANAGER THEMSELVES */}
+        {/* STEP 2: THE MANAGER THEMSELVES */}
         <div className="flex flex-col items-center">
           <div className="text-center mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-blue-600 text-white shadow-xs">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-600 text-white shadow-2xs">
               STEP 2: YOU (DEPARTMENT MANAGER / HOD)
             </span>
           </div>
@@ -1014,29 +1061,29 @@ export const HierarchyView: React.FC = () => {
           </div>
 
           {/* Connector down to under-working staff */}
-          <div className="w-0.5 h-10 bg-slate-300 dark:bg-slate-600 mt-2" />
-          <div className="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-white dark:ring-[#111214]" />
-          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
+          <div className="w-0.5 h-8 bg-slate-300 dark:bg-[var(--surface-3)] mt-2" />
+          <div className="w-3 h-3 rounded-full bg-blue-500 ring-4 ring-white dark:ring-[var(--surface-1)]" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-[var(--surface-3)]" />
         </div>
 
-        {/* LEVEL 3: UNDER-WORKING EMPLOYEES IN THIS DEPARTMENT */}
-        <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200 dark:border-[#2C2C2E] p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2C2C2E]">
+        {/* STEP 3: UNDER-WORKING EMPLOYEES */}
+        <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-5 sm:p-6 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--color-border)]">
             <div>
-              <h3 className="text-base font-black text-[#111318] dark:text-white">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 Under-Working Squad Personnel
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Operatives and team members reporting directly under your departmental command
               </p>
             </div>
-            <span className="text-xs font-black px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50">
+            <Badge variant="brand" className="text-[10px]">
               {filteredManagerReports.length} Active Personnel
-            </span>
+            </Badge>
           </div>
 
           {filteredManagerReports.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 dark:text-slate-500 text-xs font-medium">
+            <div className="py-8 text-center text-slate-400 text-xs font-medium">
               No squad personnel match your search term.
             </div>
           ) : (
@@ -1054,20 +1101,19 @@ export const HierarchyView: React.FC = () => {
   };
 
   // ============================================================================
-  // VIEW 3: EMPLOYEE SCOPED HIERARCHY
-  // (Shows Their Department Manager -> Themselves -> Department Colleagues. NO OTHER DEPARTMENTS!)
+  // VIEW 3: EMPLOYEE SCOPED TREE
   // ============================================================================
-  const renderEmployeeHierarchy = () => {
+  const renderEmployeeTree = () => {
     if (!employeeData) return null;
 
     return (
       <div className="space-y-8">
         {/* Scoping Notice */}
-        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-emerald-600 shrink-0" />
             <div>
-              <p className="font-extrabold text-emerald-950 dark:text-emerald-200">
+              <p className="font-bold text-emerald-950 dark:text-emerald-200">
                 Team Hierarchy & Reporting Chain: {employeeData.departmentName}
               </p>
               <p className="text-emerald-700 dark:text-emerald-400 text-[11px] mt-0.5">
@@ -1075,36 +1121,15 @@ export const HierarchyView: React.FC = () => {
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-900 text-white self-start sm:self-auto shrink-0">
+          <Badge variant="success" className="text-[10px]">
             {employeeData.peerColleagues.length} Teammates
-          </span>
+          </Badge>
         </div>
 
-        {/* Search Peer Colleagues */}
-        <div className="bg-white dark:bg-[#1C1C1E] rounded-2xl border border-slate-200/80 dark:border-[#2C2C2E] p-4 shadow-xs flex items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search your teammates by name or designation..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200 dark:border-[#3A3A3C] text-xs font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-          </div>
-          <button
-            onClick={handleExportChart}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#2C2C2E] hover:bg-slate-200 dark:hover:bg-[#3A3A3C] text-xs font-bold text-slate-800 dark:text-slate-300 flex items-center gap-1.5 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export</span>
-          </button>
-        </div>
-
-        {/* LEVEL 1: DEPARTMENT MANAGER */}
+        {/* STEP 1: REPORTING MANAGER */}
         <div className="flex flex-col items-center">
           <div className="text-center mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-blue-900 text-white shadow-xs">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 text-white dark:bg-[var(--surface-2)] shadow-2xs">
               STEP 1: YOUR REPORTING MANAGER / DEPARTMENT HEAD
             </span>
           </div>
@@ -1117,16 +1142,16 @@ export const HierarchyView: React.FC = () => {
           </div>
 
           {/* Connector down to You */}
-          <div className="w-0.5 h-10 bg-slate-300 dark:bg-slate-600 mt-2" />
-          <div className="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-[#111214]" />
-          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
+          <div className="w-0.5 h-8 bg-slate-300 dark:bg-[var(--surface-3)] mt-2" />
+          <div className="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-[var(--surface-1)]" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-[var(--surface-3)]" />
         </div>
 
-        {/* LEVEL 2: THE EMPLOYEE (YOU) */}
+        {/* STEP 2: THE EMPLOYEE (YOU) */}
         <div className="flex flex-col items-center">
           <div className="text-center mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#111214] text-[#A3E635] shadow-xs">
-              STEP 2: YOU (CURRENT EMPLOYEE)
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-brand-600 text-white shadow-2xs">
+              STEP 2: YOU (LOGGED IN EMPLOYEE)
             </span>
           </div>
 
@@ -1138,29 +1163,29 @@ export const HierarchyView: React.FC = () => {
           </div>
 
           {/* Connector down to Peer Colleagues */}
-          <div className="w-0.5 h-10 bg-slate-300 dark:bg-slate-600 mt-2" />
-          <div className="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-white dark:ring-[#111214]" />
-          <div className="w-0.5 h-6 bg-slate-300 dark:bg-slate-600" />
+          <div className="w-0.5 h-8 bg-slate-300 dark:bg-[var(--surface-3)] mt-2" />
+          <div className="w-3 h-3 rounded-full bg-slate-400 ring-4 ring-white dark:ring-[var(--surface-1)]" />
+          <div className="w-0.5 h-6 bg-slate-300 dark:bg-[var(--surface-3)]" />
         </div>
 
-        {/* LEVEL 3: ALL DEPARTMENT COLLEAGUES */}
-        <div className="bg-white dark:bg-[#1C1C1E] rounded-3xl border border-slate-200 dark:border-[#2C2C2E] p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#2C2C2E]">
+        {/* STEP 3: PEER COLLEAGUES */}
+        <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] p-5 sm:p-6 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[var(--color-border)]">
             <div>
-              <h3 className="text-base font-black text-[#111318] dark:text-white">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                 Your Department Colleagues & Peers
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                 Teammates working alongside you in {employeeData.departmentName}
               </p>
             </div>
-            <span className="text-xs font-black px-3 py-1 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300">
+            <Badge variant="neutral" className="text-[10px]">
               {filteredEmployeeColleagues.length} Teammates
-            </span>
+            </Badge>
           </div>
 
           {filteredEmployeeColleagues.length === 0 ? (
-            <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs font-medium">
+            <div className="py-8 text-center text-slate-400 text-xs font-medium">
               {searchQuery
                 ? 'No colleagues match your search query.'
                 : 'You are the sole team member under this reporting manager.'}
@@ -1180,68 +1205,294 @@ export const HierarchyView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-[1500px] mx-auto pb-12 select-none">
-      {/* 1. TOP HERO HEADER */}
-      <div className="bg-white dark:bg-[#1C1C1E] rounded-[32px] border border-slate-200/80 dark:border-[#2C2C2E] p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span
-              className="w-8 h-8 rounded-xl flex items-center justify-center font-black shadow-xs"
-              style={{ backgroundColor: '#A3E635', color: '#111214' }}
-            >
-              <GitFork className="w-4 h-4 stroke-[2.5]" />
-            </span>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#2C2C2E] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#3A3A3C]">
-              {activeRole === 'super_admin'
-                ? 'ROOT GOVERNANCE ARCHITECTURE'
-                : activeRole === 'hr_manager'
-                ? 'HR ENTERPRISE HIERARCHY'
-                : activeRole === 'department_manager'
-                ? 'DEPARTMENT SQUAD CHAIN'
-                : 'EMPLOYEE ESS REPORTING'}
+    <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
+      {/* 1. TOP HEADER & MODE CONTROLS (Inspired by Task Page Top Switcher) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs flex items-center gap-2">
+            <GitFork className="w-3.5 h-3.5" />
+            <span>Organizational Architecture</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-700 dark:bg-slate-200 font-mono font-bold tabular-nums">
+              {totalVisibleCount}
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-[#111318] dark:text-white tracking-tight">
-            {activeRole === 'super_admin' || activeRole === 'hr_manager'
-              ? 'Executive Organization Hierarchy Tree'
+          <Badge variant="brand" className="text-[10px] hidden md:inline-flex">
+            {activeRole === 'super_admin'
+              ? 'ROOT GOVERNANCE'
+              : activeRole === 'hr_manager'
+              ? 'ENTERPRISE SCOPE'
               : activeRole === 'department_manager'
-              ? `${managerData?.departmentName || 'Department'} Reporting Hierarchy`
-              : `${employeeData?.departmentName || 'My Team'} Hierarchy & Reporting Chain`}
-          </h1>
+              ? 'DEPARTMENT SQUAD'
+              : 'EMPLOYEE ESS'}
+          </Badge>
         </div>
 
-        {/* Quick KPI Stat Chips */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-[#3A3A3C]">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Visible Workforce</p>
-            <p className="text-lg font-black text-[#111318] dark:text-white">
-              {activeRole === 'super_admin' || activeRole === 'hr_manager'
-                ? `${employees.length} Personnel`
-                : activeRole === 'department_manager'
-                ? `${managerData?.totalSquadCount || 0} Members`
-                : `${employeeData?.totalTeamCount || 0} Members`}
-            </p>
-          </div>
-          <div className="px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#2C2C2E] border border-slate-200/80 dark:border-[#3A3A3C]">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Reporting Structure</p>
-            <p className="text-lg font-black text-[#111318] dark:text-white">
-              {activeRole === 'super_admin' || activeRole === 'hr_manager'
-                ? '11 Divisions'
-                : activeRole === 'department_manager'
-                ? 'Direct Squad'
-                : 'Peer Team'}
-            </p>
-          </div>
+        <div className="flex items-center gap-2 self-end sm:self-auto">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleExportChart}
+            icon={<Download className="w-3.5 h-3.5" />}
+            className="text-xs rounded-xl"
+          >
+            Export Chart
+          </Button>
         </div>
       </div>
 
-      {/* 2. ROLE-BASED DYNAMIC HIERARCHY RENDERING */}
-      {activeRole === 'super_admin' || activeRole === 'hr_manager'
-        ? renderHRFullHierarchy()
-        : activeRole === 'department_manager'
-        ? renderDeptManagerHierarchy()
-        : renderEmployeeHierarchy()}
+      {/* 2. METRIC CARDS GRID (Inspired by Task Page Metric Cards) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <MetricCard
+          title="Visible Workforce"
+          value={totalVisibleCount}
+          subtitle={
+            isFullEnterprise
+              ? 'Active enterprise personnel'
+              : activeRole === 'department_manager'
+              ? 'Direct squad members'
+              : 'Department team members'
+          }
+          icon={Users}
+          accentColor="brand"
+        />
+        <MetricCard
+          title="Executive Apex Board"
+          value="3"
+          subtitle="Ghanshyam • Rahul • Chetan"
+          icon={Crown}
+          accentColor="purple"
+        />
+        <MetricCard
+          title="Divisions & Squads"
+          value={departmentCount}
+          subtitle={
+            isFullEnterprise
+              ? 'Operational divisions'
+              : managerData?.departmentName || employeeData?.departmentName || 'Team'
+          }
+          icon={Building2}
+          accentColor="blue"
+        />
+        <MetricCard
+          title="Governance Architecture"
+          value={isFullEnterprise ? '3-Tier' : '2-Tier'}
+          subtitle={
+            isFullEnterprise
+              ? 'Apex → Heads → Squad members'
+              : 'Vertical reporting chain'
+          }
+          icon={ShieldCheck}
+          accentColor="emerald"
+        />
+      </div>
+
+      {/* 3. MAIN CARD CONTAINER WITH FILTER & LAYOUT SWITCHER (Inspired by Task Page Main Card) */}
+      <Card>
+        {/* Title, Subtitle, and View Toggles */}
+        <div className="space-y-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                {isFullEnterprise
+                  ? 'Enterprise Organizational Hierarchy'
+                  : activeRole === 'department_manager'
+                  ? `${managerData?.departmentName || 'Department'} Reporting Hierarchy`
+                  : `${employeeData?.departmentName || 'Team'} Hierarchy & Reporting Chain`}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Explore reporting relationships, leadership tiers, squad members, and contact dossiers
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Tree View Expand/Collapse Actions */}
+              {isFullEnterprise && viewMode === 'tree' && (
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={expandAll}
+                    className="text-xs rounded-xl"
+                  >
+                    Expand All
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={collapseAll}
+                    className="text-xs rounded-xl"
+                  >
+                    Collapse All
+                  </Button>
+                </div>
+              )}
+
+              {/* View Mode Toggle: Interactive Tree View vs Directory Card Grid View */}
+              <div className="flex items-center p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)]">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('tree')}
+                  title="Interactive Tree View"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
+                    viewMode === 'tree'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <GitFork className="w-4 h-4" />
+                  <span className="hidden sm:inline">Tree View</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  title="Directory Card View"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold ${
+                    viewMode === 'cards'
+                      ? 'bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Grid className="w-4 h-4" />
+                  <span className="hidden sm:inline">Card Grid</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Filter and Search Input Row (Matching Task Page Grid Filter Format) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
+            {/* Search Input */}
+            <div className="lg:col-span-2 relative">
+              <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name, code (#12), designation, branch..."
+                className="w-full pl-9 pr-7 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 text-xs transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            {/* Department Filter (for HR & Super Admin) */}
+            {isFullEnterprise && (
+              <div className="lg:col-span-2">
+                <select
+                  value={selectedDeptFilter}
+                  onChange={(e) => setSelectedDeptFilter(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+                >
+                  <option value="all">All Departments ({employees.length})</option>
+                  {fullDepartmentGroups.map((d) => (
+                    <option key={d.normalizedDept} value={d.normalizedDept}>
+                      {d.displayName} ({d.totalCount})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Branch Filter */}
+            <div className={isFullEnterprise ? 'lg:col-span-1' : 'lg:col-span-2'}>
+              <select
+                value={selectedBranchFilter}
+                onChange={(e) => setSelectedBranchFilter(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+              >
+                <option value="all">All Branches</option>
+                {availableBranches.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Reset Action */}
+            <div className="flex items-center gap-2">
+              {searchQuery || selectedDeptFilter !== 'all' || selectedBranchFilter !== 'all' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedDeptFilter('all');
+                    setSelectedBranchFilter('all');
+                  }}
+                  className="text-xs text-brand-600 dark:text-brand-400 hover:underline font-semibold"
+                >
+                  Reset Filters
+                </button>
+              ) : (
+                <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                  Filters ready
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Department Quick Filter Pills (for HR & Super Admin) */}
+          {isFullEnterprise && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs pt-1">
+              <button
+                type="button"
+                onClick={() => setSelectedDeptFilter('all')}
+                className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  selectedDeptFilter === 'all'
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
+                    : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[var(--surface-3)]'
+                }`}
+              >
+                All ({employees.length})
+              </button>
+              {fullDepartmentGroups.map((d) => {
+                const isSelected = selectedDeptFilter === d.normalizedDept;
+                return (
+                  <button
+                    key={d.normalizedDept}
+                    type="button"
+                    onClick={() => setSelectedDeptFilter(d.normalizedDept)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
+                      isSelected
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
+                        : 'bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[var(--surface-3)]'
+                    }`}
+                  >
+                    <span>{d.displayName.split('&')[0].trim()}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                        isSelected
+                          ? 'bg-white/20 text-white dark:bg-black/20 dark:text-black'
+                          : 'bg-slate-200 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {d.totalCount}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* 4. CONTENT RENDER: DIRECTORY CARD GRID OR CONNECTED TREE */}
+        {viewMode === 'cards' ? (
+          renderDirectoryCardsView()
+        ) : isFullEnterprise ? (
+          renderHRFullTree()
+        ) : activeRole === 'department_manager' ? (
+          renderDeptManagerTree()
+        ) : (
+          renderEmployeeTree()
+        )}
+      </Card>
     </div>
   );
 };

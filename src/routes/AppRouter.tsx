@@ -43,6 +43,11 @@ const PayrollView = lazy(() =>
     default: m.PayrollView,
   })),
 );
+const MyMasterProfileView = lazy(() =>
+  import("../components/dashboards/MyMasterProfileView").then((m) => ({
+    default: m.MyMasterProfileView,
+  })),
+);
 const RecruitmentView = lazy(() =>
   import("../components/dashboards/RecruitmentView").then((m) => ({
     default: m.RecruitmentView,
@@ -253,7 +258,7 @@ export const AppRouter: React.FC = () => {
         />
         <Route
           path="/my-master-profile"
-          element={<EmployeeDashboard initialTab="master" />}
+          element={<MyMasterProfileView />}
         />
         <Route path="/attendance" element={<AttendanceView />} />
         <Route path="/leaves" element={<LeaveView />} />

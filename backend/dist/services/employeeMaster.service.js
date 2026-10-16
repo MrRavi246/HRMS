@@ -122,13 +122,14 @@ export class EmployeeMasterService {
                 data: initialData
             });
         }
+        const resolvedAvatar = master?.avatar || emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
         return {
             employee: {
                 id: emp.id,
                 employee_code: emp.employeeCode,
                 name: emp.user.name,
                 email: emp.user.email,
-                avatar: emp.user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+                avatar: resolvedAvatar,
                 department: emp.department,
                 designation: emp.designation,
                 branch: emp.branch,
@@ -137,7 +138,10 @@ export class EmployeeMasterService {
                 status: emp.status,
                 role: emp.user.role.name
             },
-            master
+            master: {
+                ...master,
+                avatar: resolvedAvatar
+            }
         };
     }
     /**
@@ -169,6 +173,7 @@ export class EmployeeMasterService {
         const updateData = {};
         // Fields anyone (self or elevated) can edit
         const editableFields = [
+            'avatar',
             'firstName', 'middleName', 'lastName', 'fullName', 'gender', 'dateOfBirth', 'age',
             'bloodGroup', 'maritalStatus', 'nationality', 'personalMobile', 'personalEmail',
             'aadhaarNumber', 'panNumber', 'drivingLicenseNumber', 'passportNumber', 'passportExpiryDate',
@@ -277,17 +282,21 @@ export class EmployeeMasterService {
             });
         }
         // Sync User name / phone / avatar if updated
-        if (updateData.fullName || updateData.personalMobile || payload.avatar) {
+        const finalAvatar = payload.avatar || updateData.avatar || undefined;
+        if (updateData.fullName || updateData.personalMobile || finalAvatar) {
             await prisma.user.update({
                 where: { id: emp.userId },
                 data: {
                     name: updateData.fullName || undefined,
                     phone: updateData.personalMobile || undefined,
-                    avatar: payload.avatar || undefined,
+                    avatar: finalAvatar,
                 }
             });
         }
-        return updatedMaster;
+        return {
+            ...updatedMaster,
+            avatar: finalAvatar || updatedMaster.avatar || emp.user.avatar || null
+        };
     }
     /**
      * Pending Tracker for HR & Super Admin: List all employees with comprehensive master completion audit
