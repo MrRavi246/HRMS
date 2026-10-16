@@ -538,7 +538,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         </div>
 
         {/* Working session widget */}
-        <div className="flex items-center gap-3 self-start md:self-auto shrink-0 bg-white dark:bg-zinc-900 p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs">
+        <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto md:self-auto shrink-0 bg-white dark:bg-zinc-900 p-2 sm:p-2.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs">
           <div className="px-2">
             <span className="block text-[10px] font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase">
               Working Session
@@ -564,14 +564,14 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               onClick={() => fetchDashboardData()}
               disabled={statsLoading}
               title="Sync metrics with backend"
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer tap-spring"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${statsLoading ? 'animate-spin' : ''}`} />
             </button>
 
             <button
               onClick={handleToggleCheckIn}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-98 ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer tap-spring ${
                 isCheckedIn
                   ? 'bg-rose-600 hover:bg-rose-700 text-white'
                   : 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-600 dark:hover:bg-blue-500'
@@ -951,10 +951,10 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               </div>
 
               {/* Tab Switcher */}
-              <div className="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl shrink-0">
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl shrink-0 w-full sm:w-auto justify-between sm:justify-start">
                 <button
                   onClick={() => setTodoTab('personal')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap tap-spring ${
                     todoTab === 'personal'
                       ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
                       : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900'
@@ -964,7 +964,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 </button>
                 <button
                   onClick={() => setTodoTab('sprint')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap tap-spring ${
                     todoTab === 'sprint'
                       ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
                       : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900'

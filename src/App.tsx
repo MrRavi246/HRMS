@@ -138,7 +138,7 @@ const MainContent: React.FC = () => {
     !!modalState.exitEmployee;
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-canvas text-primaryText font-sans">
+    <div className="flex h-dvh w-full overflow-hidden bg-canvas text-primaryText font-sans">
       {/* Left Navigation Sidebar (Desktop + Responsive Mobile Drawer) - PINNED */}
       <Sidebar
         isOpenMobile={isMobileMenuOpen}
@@ -154,7 +154,7 @@ const MainContent: React.FC = () => {
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         />
         {/* Main Content - Independent Scrollable Area */}
-        <main ref={mainRef} className="p-4 sm:p-6 lg:p-8 flex-1 w-full mx-auto overflow-y-auto animate-in fade-in duration-200">
+        <main ref={mainRef} className="p-3.5 sm:p-6 lg:p-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex-1 w-full mx-auto overflow-y-auto animate-in fade-in duration-200">
           <AppRouter />
         </main>
       </div>
@@ -172,11 +172,11 @@ const MainContent: React.FC = () => {
 
       {/* Global Toast Notification - Liquid Glass Capsule */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-full shadow-glass flex items-center gap-3 border border-white/20 glass-dark animate-in slide-in-from-bottom-5 duration-200 text-xs font-bold specular-top">
+        <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 px-5 py-3 rounded-full shadow-glass flex items-center justify-center sm:justify-start gap-3 border border-white/20 glass-dark animate-in slide-in-from-bottom-5 duration-200 text-xs font-bold specular-top max-w-md sm:max-w-sm mx-auto">
           <div className="w-5 h-5 rounded-full bg-[#A3E635] text-[#111214] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />
           </div>
-          <p className="text-white font-semibold tracking-tight">{toastMessage}</p>
+          <p className="text-white font-semibold tracking-tight truncate">{toastMessage}</p>
         </div>
       )}
 
