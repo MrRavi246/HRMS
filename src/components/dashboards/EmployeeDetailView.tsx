@@ -1288,7 +1288,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
       )}
 
       {/* 4. DETAIL NAVIGATION TABS */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-[var(--color-border)] pb-1 overflow-x-auto">
+      <div className="flex items-center gap-1.5 border-b border-slate-200 dark:border-[var(--color-border)] pb-1 overflow-x-auto no-scrollbar touch-pan-x scroll-smooth">
         {[
           { id: 'attendance', label: 'Attendance History', icon: <Clock className="w-3.5 h-3.5" /> },
           { id: 'payslips', label: 'Monthly Payslips', icon: <FileText className="w-3.5 h-3.5" /> },
@@ -1305,7 +1305,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
           <button
             key={tab.id}
             onClick={() => setActiveDetailTab(tab.id as any)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-colors shrink-0 flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-colors shrink-0 whitespace-nowrap flex items-center gap-2 cursor-pointer tap-spring ${
               activeTab === tab.id
                 ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-2xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]'
