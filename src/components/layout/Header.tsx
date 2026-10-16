@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
 import { useTheme } from '../../context/ThemeContext';
 import { notificationService } from '../../services/api';
@@ -23,6 +23,9 @@ import {
   Sun,
   Moon,
   Key,
+  ShieldCheck,
+  LayoutDashboard,
+  Users,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -48,6 +51,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     activeTab,
     setActiveTab,
     activeRole,
+    adminRole,
+    canSwitchDashboard,
     isCheckedIn,
     handleToggleCheckIn,
     logout,
@@ -55,6 +60,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     personalTodos,
     togglePersonalTodo,
     addPersonalTodo,
+    dashboardViewMode,
+    switchDashboardView,
+    showToast,
   } = useHRMS();
 
   const [showRoleMenu, setShowRoleMenu] = useState(false);
@@ -179,20 +187,74 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       .padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const adminDashboardMeta = useMemo(() => {
+    const roleForMeta = adminRole || currentUser?.role || 'super_admin';
+    switch (roleForMeta) {
+      case 'super_admin':
+        return {
+          shortLabel: 'Admin',
+          fullLabel: 'Admin Dashboard',
+          subtext: 'Executive Command',
+          icon: ShieldCheck,
+        };
+      case 'hr_manager':
+        return {
+          shortLabel: 'HR Admin',
+          fullLabel: 'HR Dashboard',
+          subtext: 'People & Operations',
+          icon: Users,
+        };
+      case 'department_manager':
+        return {
+          shortLabel: 'Manager',
+          fullLabel: 'Squad Dashboard',
+          subtext: 'Team Command',
+          icon: LayoutDashboard,
+        };
+      default:
+        return {
+          shortLabel: 'Admin',
+          fullLabel: 'Admin Dashboard',
+          subtext: 'Operations',
+          icon: ShieldCheck,
+        };
+    }
+  }, [adminRole, currentUser?.role]);
+
+  const handleSwitchDashboard = (mode: 'admin' | 'ess') => {
+    if (dashboardViewMode === mode && activeTab === 'overview') {
+      return;
+    }
+    switchDashboardView(mode);
+    if (showToast) {
+      showToast(
+        mode === 'ess'
+          ? 'Switched to Employee Self-Service (ESS) Mode'
+          : `Switched to ${adminDashboardMeta.fullLabel}`
+      );
+    }
+  };
+
   const getPageTitle = () => {
     switch (activeTab) {
       case 'overview':
-        if (activeRole === 'super_admin') {
+        if (dashboardViewMode === 'ess' || activeRole === 'employee') {
+          return {
+            title: 'Employee Self-Service (ESS)',
+            subtitle: 'Personal shift timer, leave balances, payslips, task board & expense claims.',
+          };
+        }
+        if (adminRole === 'super_admin') {
           return {
             title: 'Enterprise Executive Command',
             subtitle: 'Global workforce health, payroll run status, security audits & infrastructure telemetry.',
           };
-        } else if (activeRole === 'hr_manager') {
+        } else if (adminRole === 'hr_manager') {
           return {
             title: 'HR Operations & People Hub',
             subtitle: 'Live biometric workforce attendance, leave queues, ATS hiring pipeline & birthdays.',
           };
-        } else if (activeRole === 'department_manager') {
+        } else if (adminRole === 'department_manager') {
           return {
             title: 'Engineering Squad Command',
             subtitle: '18-member squad attendance roster, sprint deliverables, task sign-offs & team operations.',
@@ -614,6 +676,63 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
           )}
         </div>
 
+        {/* Top-Right Corner Dashboard View Mode Switcher: Admin / ESS for Elevated Roles */}
+        {canSwitchDashboard && (
+          <div
+            className="inline-flex items-center p-1 bg-slate-100/90 dark:bg-[var(--surface-1)] border border-slate-200/90 dark:border-[var(--color-border)] rounded-full shadow-2xs gap-1"
+            role="tablist"
+            aria-label="Dashboard View Switcher"
+          >
+            {/* Admin Dashboard Option */}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dashboardViewMode === 'admin'}
+              onClick={() => handleSwitchDashboard('admin')}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black transition-all cursor-pointer tap-spring select-none ${
+                dashboardViewMode === 'admin'
+                  ? 'bg-white dark:bg-[var(--surface-3)] text-blue-700 dark:text-blue-300 shadow-xs border border-slate-200/70 dark:border-white/10 ring-1 ring-blue-500/20'
+                  : 'text-slate-600 dark:text-[var(--color-text-secondary)] hover:text-slate-900 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
+              }`}
+              title={`Switch to ${adminDashboardMeta.fullLabel} (${adminDashboardMeta.subtext})`}
+            >
+              <adminDashboardMeta.icon
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  dashboardViewMode === 'admin'
+                    ? 'text-blue-600 dark:text-blue-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <span className="hidden md:inline">{adminDashboardMeta.fullLabel}</span>
+              <span className="md:hidden">{adminDashboardMeta.shortLabel}</span>
+            </button>
+
+            {/* ESS / Employee Dashboard Option */}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dashboardViewMode === 'ess'}
+              onClick={() => handleSwitchDashboard('ess')}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black transition-all cursor-pointer tap-spring select-none ${
+                dashboardViewMode === 'ess'
+                  ? 'bg-white dark:bg-[var(--surface-3)] text-emerald-700 dark:text-emerald-300 shadow-xs border border-slate-200/70 dark:border-white/10 ring-1 ring-emerald-500/20'
+                  : 'text-slate-600 dark:text-[var(--color-text-secondary)] hover:text-slate-900 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5'
+              }`}
+              title="Switch to Employee Self-Service (ESS) Dashboard"
+            >
+              <User
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  dashboardViewMode === 'ess'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+              />
+              <span className="hidden md:inline">ESS Dashboard</span>
+              <span className="md:hidden">ESS</span>
+            </button>
+          </div>
+        )}
+
         {/* Current User Profile Pill (Avatar + Name + Chevron in one pill) */}
         <div ref={roleMenuRef} className="relative">
           <div className="flex items-center bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-[background-color,border-color] duration-140 shadow-2xs pl-1 pr-2.5 py-1 gap-2">
@@ -763,6 +882,58 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                   </div>
                 </button>
               </div>
+
+              {/* Dashboard Switcher for Elevated Roles in Profile Menu */}
+              {canSwitchDashboard && (
+                <div className="pt-2 border-t border-slate-100 dark:border-[var(--color-border)] mb-2">
+                  <div className="px-3 py-1 text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
+                    Switch Dashboard
+                  </div>
+                  <div className="space-y-1 mt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowRoleMenu(false);
+                        handleSwitchDashboard('admin');
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer tap-spring ${
+                        dashboardViewMode === 'admin'
+                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/50'
+                          : 'text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <adminDashboardMeta.icon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                        <span>{adminDashboardMeta.fullLabel}</span>
+                      </div>
+                      {dashboardViewMode === 'admin' && (
+                        <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 stroke-[3]" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowRoleMenu(false);
+                        handleSwitchDashboard('ess');
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer tap-spring ${
+                        dashboardViewMode === 'ess'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50'
+                          : 'text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <User className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>Employee Dashboard (ESS)</span>
+                      </div>
+                      {dashboardViewMode === 'ess' && (
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 stroke-[3]" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* Sign Out Button */}
               <div className="pt-2 border-t border-slate-100 dark:border-[var(--color-border)]">

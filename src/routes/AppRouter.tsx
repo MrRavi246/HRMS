@@ -219,9 +219,14 @@ export const PATH_TO_TAB: Record<string, string> = {
 };
 
 export const AppRouter: React.FC = () => {
-  const { activeRole } = useHRMS();
+  const { activeRole, dashboardViewMode } = useHRMS();
 
   const renderDashboard = () => {
+    // If user is an elevated role (super_admin, hr_manager, department_manager) viewing ESS mode, render EmployeeDashboard
+    if (dashboardViewMode === 'ess') {
+      return <EmployeeDashboard />;
+    }
+
     switch (activeRole) {
       case "super_admin":
         return <SuperAdminDashboard />;

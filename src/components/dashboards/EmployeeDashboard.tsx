@@ -80,6 +80,11 @@ interface EmployeeDashboardProps {
 export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab }) => {
   const {
     currentUser,
+    activeRole,
+    adminRole,
+    canSwitchDashboard,
+    dashboardViewMode,
+    switchDashboardView,
     isCheckedIn,
     workingSeconds,
     handleToggleCheckIn,
@@ -469,6 +474,59 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
 
   return (
     <div className="space-y-6 max-w-[1520px] mx-auto pb-16 px-3 sm:px-6 antialiased font-sans text-slate-900 dark:text-zinc-100">
+      {/* Elevated Admin / HR / Manager ESS Mode Indicator Banner */}
+      {dashboardViewMode === 'ess' && canSwitchDashboard && (
+        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/25 dark:border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+              <User className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-black text-slate-900 dark:text-white">
+                  Employee Self-Service (ESS) View Active
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
+                  {(adminRole || activeRole).replace('_', ' ')}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                Viewing your personal shift timer, leaves, attendance punches, and salary slips as a normal employee.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              switchDashboardView('admin');
+              if (showToast) {
+                showToast(
+                  `Switched to ${
+                    adminRole === 'super_admin'
+                      ? 'Admin'
+                      : adminRole === 'hr_manager'
+                      ? 'HR Admin'
+                      : 'Manager'
+                  } Dashboard`
+                );
+              }
+            }}
+            className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-zinc-800 text-blue-700 dark:text-blue-300 hover:bg-slate-50 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-zinc-700 text-xs font-black transition-colors shadow-2xs flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer tap-spring"
+          >
+            <span>
+              Return to{' '}
+              {adminRole === 'super_admin'
+                ? 'Admin'
+                : adminRole === 'hr_manager'
+                ? 'HR Admin'
+                : 'Manager'}{' '}
+              Dashboard
+            </span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* ======================================================== */}
       {/* 0. HEADER: GREETING & WORKING SESSION CLOCK-IN WIDGET    */}
       {/* ======================================================== */}

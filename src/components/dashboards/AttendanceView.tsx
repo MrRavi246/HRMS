@@ -72,6 +72,12 @@ export const AttendanceView: React.FC = () => {
     isHRorAdmin ? 'matrix' : 'logs'
   );
 
+  useEffect(() => {
+    if (!isHRorAdmin && (viewMode === 'matrix' || viewMode === 'biometric_punches' || viewMode === 'mobile_punches')) {
+      setViewMode('logs');
+    }
+  }, [isHRorAdmin, viewMode]);
+
   // Source Filter: 'all' | 'biometric' | 'mobile' | 'web'
   const [filterSource, setFilterSource] = useState<'all' | 'biometric' | 'mobile' | 'web'>('all');
 

@@ -201,7 +201,18 @@ export const LeaveView: React.FC = () => {
   };
 
   // State controls for tab filters and search
-  const [scopeTab, setScopeTab] = useState<'everyone' | 'team' | 'my'>('everyone');
+  const [scopeTab, setScopeTab] = useState<'everyone' | 'team' | 'my'>(() =>
+    activeRole === 'employee' ? 'my' : 'everyone'
+  );
+
+  useEffect(() => {
+    if (activeRole === 'employee') {
+      setScopeTab('my');
+    } else {
+      setScopeTab('everyone');
+    }
+  }, [activeRole]);
+
   const [statusFilter, setStatusFilter] = useState<'all' | 'approved' | 'declined' | 'pending'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -566,26 +577,30 @@ export const LeaveView: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
           {/* Left: Scope Tabs (Everyone | My team | My requests) */}
           <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-lg text-xs font-medium border border-slate-200/60 dark:border-zinc-700/60 w-fit">
-            <button
-              onClick={() => setScopeTab('everyone')}
-              className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
-                scopeTab === 'everyone'
-                  ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Everyone
-            </button>
-            <button
-              onClick={() => setScopeTab('team')}
-              className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
-                scopeTab === 'team'
-                  ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              My team
-            </button>
+            {activeRole !== 'employee' && (
+              <button
+                onClick={() => setScopeTab('everyone')}
+                className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
+                  scopeTab === 'everyone'
+                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                Everyone
+              </button>
+            )}
+            {(activeRole !== 'employee' || isReportingManager) && (
+              <button
+                onClick={() => setScopeTab('team')}
+                className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
+                  scopeTab === 'team'
+                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs font-semibold'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                My team
+              </button>
+            )}
             <button
               onClick={() => setScopeTab('my')}
               className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${

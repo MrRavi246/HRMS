@@ -206,9 +206,49 @@ export class FingerprintRecognitionService {
      * Match & Punch: Matches candidate template 1:N and automatically marks attendance punch.
      */
     static async matchAndPunch(payload) {
-        const { companyId, template, deviceId = 'kiosk_usb', deviceName = 'Kiosk Terminal', location = 'Office Entrance' } = payload;
+        const { companyId, template, employeeId: targetEmployeeId, deviceId = 'kiosk_usb', deviceName = 'Kiosk Terminal', location = 'Office Entrance' } = payload;
         const punchSource = payload.source || 'fingerprint_usb';
-        const match = await this.matchFingerprint(companyId, template);
+        let match;
+        if (targetEmployeeId) {
+            const emp = await prisma.employee.findFirst({
+                where: { id: targetEmployeeId, companyId },
+                include: { user: { select: { name: true } } },
+            });
+            if (!emp || emp.status === 'terminated' || emp.status === 'resigned') {
+                return {
+                    success: false,
+                    matched: false,
+                    message: 'Employee not found or account is inactive',
+                };
+            }
+            match = {
+                matched: true,
+                score: 1.0,
+                threshold: this.MATCH_THRESHOLD,
+                employee: {
+                    id: emp.id,
+                    employeeCode: emp.employeeCode,
+                    name: emp.user?.name || emp.employeeCode,
+                    department: emp.department || undefined,
+                    designation: emp.designation || undefined,
+                },
+                finger: {
+                    index: 1,
+                    name: 'Device Sensor',
+                },
+                message: `Verified: ${emp.user?.name || emp.employeeCode}`,
+            };
+        }
+        else if (template) {
+            match = await this.matchFingerprint(companyId, template);
+        }
+        else {
+            return {
+                success: false,
+                matched: false,
+                message: 'Fingerprint template or Employee ID is required',
+            };
+        }
         if (!match.matched || !match.employee) {
             await prisma.biometricAuditLog.create({
                 data: {

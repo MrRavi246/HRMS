@@ -16,8 +16,9 @@ export class FingerprintController {
                 return sendUnauthorized(res, 'Organization company authentication required');
             }
             const template = req.body.template || req.body.fingerprintTemplate || req.body.isoTemplate;
-            if (!template) {
-                return sendValidation(res, 'Fingerprint template data is required');
+            const employeeId = req.body.employeeId;
+            if (!template && !employeeId) {
+                return sendValidation(res, 'Fingerprint template or employee ID is required');
             }
             const deviceId = req.kiosk?.deviceId || req.body.deviceId || req.headers['x-kiosk-device-id'];
             const deviceName = req.kiosk?.deviceName || req.body.deviceName || 'Office Kiosk';
@@ -26,6 +27,7 @@ export class FingerprintController {
             const result = await FingerprintRecognitionService.matchAndPunch({
                 companyId,
                 template,
+                employeeId,
                 deviceId,
                 deviceName,
                 location,

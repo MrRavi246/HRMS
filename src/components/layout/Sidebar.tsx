@@ -40,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setActiveTab,
     currentUser,
     activeRole,
+    dashboardViewMode,
     logout,
     employees,
     leaveRequests,
@@ -271,7 +272,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const isActive = activeTab === item.id;
     const isPinned = pinnedItemIds.includes(item.id);
     const badge = getItemBadge(item);
-    const displayLabel = item.shortLabel || item.label;
+    let displayLabel = item.shortLabel || item.label;
+    if (item.id === 'overview') {
+      if (dashboardViewMode === 'ess') {
+        displayLabel = 'ESS Dashboard';
+      } else if (activeRole === 'super_admin') {
+        displayLabel = 'Admin Command';
+      } else if (activeRole === 'hr_manager') {
+        displayLabel = 'HR Operations';
+      } else if (activeRole === 'department_manager') {
+        displayLabel = 'Squad Command';
+      } else {
+        displayLabel = 'ESS Dashboard';
+      }
+    }
 
     return (
       <div

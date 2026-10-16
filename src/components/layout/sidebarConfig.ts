@@ -103,7 +103,7 @@ export const SIDEBAR_GROUPS: MenuGroupConfig[] = [
         label: 'My Master Profile',
         shortLabel: 'My Profile',
         icon: IdCard,
-        roles: ['employee'],
+        roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
       },
     ],
   },

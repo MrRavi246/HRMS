@@ -289,16 +289,55 @@ export class FingerprintRecognitionService {
    */
   public static async matchAndPunch(payload: {
     companyId: string;
-    template: string | Buffer;
+    template?: string | Buffer;
+    employeeId?: string;
     deviceId?: string;
     deviceName?: string;
     location?: string;
     source?: 'fingerprint_usb' | 'fingerprint_phone';
   }) {
-    const { companyId, template, deviceId = 'kiosk_usb', deviceName = 'Kiosk Terminal', location = 'Office Entrance' } = payload;
+    const { companyId, template, employeeId: targetEmployeeId, deviceId = 'kiosk_usb', deviceName = 'Kiosk Terminal', location = 'Office Entrance' } = payload;
     const punchSource = payload.source || 'fingerprint_usb';
 
-    const match = await this.matchFingerprint(companyId, template);
+    let match: FingerMatchResult;
+    if (targetEmployeeId) {
+      const emp = await prisma.employee.findFirst({
+        where: { id: targetEmployeeId, companyId },
+        include: { user: { select: { name: true } } },
+      });
+      if (!emp || emp.status === 'terminated' || emp.status === 'resigned') {
+        return {
+          success: false,
+          matched: false,
+          message: 'Employee not found or account is inactive',
+        };
+      }
+      match = {
+        matched: true,
+        score: 1.0,
+        threshold: this.MATCH_THRESHOLD,
+        employee: {
+          id: emp.id,
+          employeeCode: emp.employeeCode,
+          name: emp.user?.name || emp.employeeCode,
+          department: emp.department || undefined,
+          designation: emp.designation || undefined,
+        },
+        finger: {
+          index: 1,
+          name: 'Device Sensor',
+        },
+        message: `Verified: ${emp.user?.name || emp.employeeCode}`,
+      };
+    } else if (template) {
+      match = await this.matchFingerprint(companyId, template);
+    } else {
+      return {
+        success: false,
+        matched: false,
+        message: 'Fingerprint template or Employee ID is required',
+      };
+    }
 
     if (!match.matched || !match.employee) {
       await prisma.biometricAuditLog.create({
@@ -320,7 +359,7 @@ export class FingerprintRecognitionService {
       };
     }
 
-    const employeeId = match.employee.id;
+    const employeeId: string = match.employee.id;
     const now = new Date();
     const nowDisplay = getISTTimeString(now);
 

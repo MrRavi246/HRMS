@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { TAB_ROUTES, PATH_TO_TAB } from "../routes/AppRouter";
 import { socketManager } from "../services/socket";
@@ -61,9 +61,14 @@ import { useAuthStore } from "../store/useAuthStore";
 interface HRMSContextType {
   currentUser: User;
   activeRole: Role;
+  adminRole: Role;
+  canSwitchDashboard: boolean;
   setActiveRole: (role: Role) => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  dashboardViewMode: 'admin' | 'ess';
+  setDashboardViewMode: (mode: 'admin' | 'ess') => void;
+  switchDashboardView: (mode: 'admin' | 'ess') => void;
   selectedEmployee: BackendEmployee | null;
   setSelectedEmployee: (emp: BackendEmployee | null) => void;
   viewEmployeeDetail: (emp: BackendEmployee) => void;
@@ -861,22 +866,68 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch (e) {}
     return defaultUser;
   });
-  const [activeRole, setActiveRoleState] = useState<Role>(() => {
+  // User's base administrative role (super_admin | hr_manager | department_manager | employee)
+  const [adminRole, setAdminRoleState] = useState<Role>(() => {
     try {
+      const savedAdmin = localStorage.getItem("hrms_admin_role");
+      if (
+        savedAdmin &&
+        ["super_admin", "hr_manager", "department_manager", "employee"].includes(savedAdmin)
+      ) {
+        return savedAdmin as Role;
+      }
       const cached = localStorage.getItem("hrms_user_data");
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed) {
-          return (
+          const r =
             ((typeof parsed.role === "string"
               ? parsed.role
-              : parsed.role?.name) as Role) || "super_admin"
-          );
+              : parsed.role?.name) as Role) || "super_admin";
+          return r;
         }
       }
     } catch (e) {}
     return "super_admin";
   });
+
+  const updateAdminRole = (role: Role) => {
+    setAdminRoleState(role);
+    try {
+      localStorage.setItem("hrms_admin_role", role);
+    } catch (e) {}
+  };
+
+  // Dashboard View Mode: 'admin' (elevated overview) vs 'ess' (personal Employee Self-Service)
+  const [dashboardViewMode, setDashboardViewModeState] = useState<'admin' | 'ess'>(() => {
+    try {
+      const cached = localStorage.getItem("hrms_dashboard_view_mode");
+      if (cached === "admin" || cached === "ess") {
+        return cached;
+      }
+    } catch (e) {}
+    return "admin";
+  });
+
+  const canSwitchDashboard =
+    adminRole === "super_admin" ||
+    adminRole === "hr_manager" ||
+    adminRole === "department_manager" ||
+    currentUser.role === "super_admin" ||
+    currentUser.role === "hr_manager" ||
+    currentUser.role === "department_manager";
+
+  // Effective activeRole across the app:
+  // When in 'ess' mode, activeRole is 'employee' so that all pages (Sidebar, LeaveView, AttendanceView, DARView, etc.)
+  // and permissions show the exact personal views that a normal employee sees.
+  // When in 'admin' mode, activeRole is the user's elevated administrative role (super_admin, hr_manager, or department_manager).
+  const activeRole: Role = useMemo(() => {
+    if (dashboardViewMode === "ess" && canSwitchDashboard) {
+      return "employee";
+    }
+    return adminRole;
+  }, [dashboardViewMode, canSwitchDashboard, adminRole]);
+
   const [activeTab, setActiveTabState] = useState<string>(() => {
     return PATH_TO_TAB[window.location.pathname] || "overview";
   });
@@ -896,6 +947,21 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       TAB_ROUTES[tab] || (tab === "overview" ? "/" : `/${tab}`);
     if (location.pathname !== targetPath) {
       navigate(targetPath);
+    }
+  };
+
+  const setDashboardViewMode = (mode: 'admin' | 'ess') => {
+    setDashboardViewModeState(mode);
+    try {
+      localStorage.setItem("hrms_dashboard_view_mode", mode);
+    } catch (e) {}
+  };
+
+  const switchDashboardView = (mode: 'admin' | 'ess') => {
+    setDashboardViewMode(mode);
+    setActiveTabState('overview');
+    if (location.pathname !== '/' && location.pathname !== '/overview') {
+      navigate('/overview');
     }
   };
 
@@ -2216,7 +2282,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const setActiveRole = (role: Role) => {
-    setActiveRoleState(role);
+    if (role === 'employee') {
+      setDashboardViewModeState('ess');
+      try { localStorage.setItem('hrms_dashboard_view_mode', 'ess'); } catch (e) {}
+    } else {
+      updateAdminRole(role);
+      setDashboardViewModeState('admin');
+      try { localStorage.setItem('hrms_dashboard_view_mode', 'admin'); } catch (e) {}
+    }
     const matchedEmployee = MASTER_EMPLOYEES.find((emp) => emp.role === role);
     if (matchedEmployee) {
       const updatedUser: User = {
@@ -3266,7 +3339,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
               ...parsed,
               role: mappedRole,
             });
-            setActiveRoleState(mappedRole);
+            updateAdminRole(mappedRole);
             setIsAuthenticated(true);
           }
         } catch {
@@ -3319,7 +3392,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
                 "General Shift (09:30 AM - 06:30 PM)",
             };
             setCurrentUser(freshUser);
-            setActiveRoleState(mappedRole);
+            updateAdminRole(mappedRole);
             setIsAuthenticated(true);
             localStorage.setItem("hrms_user_data", JSON.stringify(freshUser));
           }
@@ -3541,7 +3614,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
             "General Shift (09:30 AM - 06:30 PM)",
         };
         setCurrentUser(userObj);
-        setActiveRoleState(mappedRole);
+        updateAdminRole(mappedRole);
         setIsAuthenticated(true);
         localStorage.setItem("hrms_user_data", JSON.stringify(userObj));
         showToast(`Welcome back, ${u.name}! Signed in successfully.`);
@@ -3582,7 +3655,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         };
 
         setCurrentUser(employeeUser);
-        setActiveRoleState(employeeUser.role);
+        updateAdminRole(employeeUser.role);
         setIsAuthenticated(true);
         const sessionToken = "auth_emp_" + matchedEmp.id + "_" + Date.now();
         localStorage.setItem("hrms_auth_token", sessionToken);
@@ -3688,9 +3761,14 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
         logout,
         currentUser,
         activeRole,
+        adminRole,
+        canSwitchDashboard,
         setActiveRole,
         activeTab,
         setActiveTab,
+        dashboardViewMode,
+        setDashboardViewMode,
+        switchDashboardView,
         selectedEmployee,
         setSelectedEmployee,
         viewEmployeeDetail,

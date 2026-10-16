@@ -56,12 +56,26 @@ export declare class FingerprintRecognitionService {
      */
     static matchAndPunch(payload: {
         companyId: string;
-        template: string | Buffer;
+        template?: string | Buffer;
+        employeeId?: string;
         deviceId?: string;
         deviceName?: string;
         location?: string;
         source?: 'fingerprint_usb' | 'fingerprint_phone';
     }): Promise<{
+        success: boolean;
+        matched: boolean;
+        message: string;
+        score?: undefined;
+        type?: undefined;
+        punchType?: undefined;
+        punchNumber?: undefined;
+        punchTime?: undefined;
+        punchTimeDisplay?: undefined;
+        employee?: undefined;
+        todayPunches?: undefined;
+        confidence?: undefined;
+    } | {
         success: boolean;
         matched: boolean;
         message: string;
