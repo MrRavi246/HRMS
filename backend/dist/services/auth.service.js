@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { signToken } from '../utils/jwt.js';
+import { isManualPhoto } from './employee.service.js';
 export class AuthService {
     static async login(credentials, meta) {
         const loginIdentifier = credentials.email.toLowerCase().trim();
@@ -15,7 +16,13 @@ export class AuthService {
             include: {
                 role: true,
                 company: true,
-                employee: true,
+                employee: {
+                    include: {
+                        faceEnrollment: {
+                            select: { id: true, facePhotoUrl: true },
+                        },
+                    },
+                },
             },
         });
         if (!user) {
@@ -68,12 +75,18 @@ export class AuthService {
             role: user.role.name,
             companyId: user.companyId,
         });
+        const hasManual = isManualPhoto(user.avatar);
+        const resolvedAvatar = hasManual
+            ? user.avatar
+            : (user.employee?.faceEnrollment?.facePhotoUrl
+                ? `/api/v1/employees/${user.employee.id}/photo?source=face`
+                : user.avatar);
         const sanitizedUser = {
             id: user.id,
             name: user.name,
             email: user.email,
             role: user.role.name,
-            avatar: user.avatar,
+            avatar: resolvedAvatar,
             phone: user.phone || user.employee?.phone || null,
             employeeCode: user.employee?.employeeCode || 'EMP-000',
             department: user.employee?.department || 'Executive Leadership',
@@ -105,18 +118,30 @@ export class AuthService {
             include: {
                 role: true,
                 company: true,
-                employee: true,
+                employee: {
+                    include: {
+                        faceEnrollment: {
+                            select: { id: true, facePhotoUrl: true },
+                        },
+                    },
+                },
             },
         });
         if (!user) {
             throw new Error('USER_NOT_FOUND');
         }
+        const hasManual = isManualPhoto(user.avatar);
+        const resolvedAvatar = hasManual
+            ? user.avatar
+            : (user.employee?.faceEnrollment?.facePhotoUrl
+                ? `/api/v1/employees/${user.employee.id}/photo?source=face`
+                : user.avatar);
         return {
             id: user.id,
             name: user.name,
             email: user.email,
             role: user.role.name,
-            avatar: user.avatar,
+            avatar: resolvedAvatar,
             phone: user.phone || user.employee?.phone || null,
             employeeCode: user.employee?.employeeCode || 'EMP-000',
             department: user.employee?.department || 'Executive Leadership',

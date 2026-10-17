@@ -10,9 +10,9 @@ export declare class WorkingSiteService {
         id: string;
         companyId: string;
         name: string;
+        address: string | null;
         createdAt: Date;
         updatedAt: Date;
-        address: string | null;
     }[]>;
     /**
      * Add / create a new working site
@@ -29,8 +29,8 @@ export declare class WorkingSiteService {
         id: string;
         companyId: string;
         name: string;
+        address: string | null;
         createdAt: Date;
         updatedAt: Date;
-        address: string | null;
     }>;
 }

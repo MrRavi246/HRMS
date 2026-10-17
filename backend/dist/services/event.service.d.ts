@@ -196,8 +196,8 @@ export declare class EventService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
-        employeeCode: string | null;
         department: string | null;
+        employeeCode: string | null;
         employeeId: string;
         category: string;
         title: string;
@@ -215,8 +215,8 @@ export declare class EventService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
-        employeeCode: string | null;
         department: string | null;
+        employeeCode: string | null;
         employeeId: string;
         category: string;
         title: string;
@@ -268,8 +268,8 @@ export declare class EventService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
-            employeeCode: string | null;
             department: string | null;
+            employeeCode: string | null;
             employeeId: string;
             category: string;
             title: string;

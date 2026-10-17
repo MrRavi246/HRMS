@@ -161,7 +161,8 @@ export class EmployeeController {
             res.setHeader('Access-Control-Allow-Origin', '*');
             res.setHeader('Cross-Origin-Embedder-Policy', 'unsafe-none');
             const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-            const photo = await EmployeeService.getEmployeePhoto(id);
+            const requestedSource = typeof req.query.source === 'string' ? req.query.source : undefined;
+            const photo = await EmployeeService.getEmployeePhoto(id, requestedSource);
             if (!photo) {
                 return res.redirect(302, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80');
             }

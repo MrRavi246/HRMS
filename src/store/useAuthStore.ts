@@ -39,7 +39,7 @@ const defaultPersonas: Record<Role, User> = {
     name: 'Riddhi Yogesh Puranik',
     email: 'career@cmkindia.com',
     role: 'hr_manager',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
+    avatar: '/avatars/riddhi.jpg',
     employeeCode: '1045',
     department: 'HR _ADMIN',
     designation: 'HR Executive',

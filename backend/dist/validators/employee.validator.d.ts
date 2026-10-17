@@ -26,24 +26,24 @@ export declare const createEmployeeSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     name: string;
     email: string;
-    password: string;
-    department: string;
     designation: string;
+    department: string;
+    password: string;
     roleName: "employee" | "super_admin" | "hr_manager" | "department_manager";
     shift?: string | undefined;
-    phone?: string | undefined;
     branch?: string | undefined;
+    phone?: string | undefined;
     reportingManager?: string | undefined;
 }, {
     name: string;
     email: string;
-    password: string;
-    department: string;
     designation: string;
+    department: string;
+    password: string;
     roleName: "employee" | "super_admin" | "hr_manager" | "department_manager";
     shift?: string | undefined;
-    phone?: string | undefined;
     branch?: string | undefined;
+    phone?: string | undefined;
     reportingManager?: string | undefined;
 }>;
 export declare const resetPasswordSchema: z.ZodObject<{

@@ -9,6 +9,7 @@ import { prisma } from '../../config/prisma.js';
 import { AttendanceService } from '../attendance.service.js';
 import { SocketService } from '../socket.service.js';
 import { logger } from '../../utils/logger.js';
+import { isManualPhoto } from '../employee.service.js';
 import { resolveEmployeeShift, resolveAttendanceDate, evaluateKioskToggleDecision, getPunchRulesConfig, getISTTimeString, formatWorkingDuration, parseTimeToMinutesTolerant, getISTMinutesFromMidnight, } from '../../utils/facePunchRules.js';
 export const SFACE_COSINE_THRESHOLD = parseFloat(process.env.FACE_COSINE_THRESHOLD || '0.65'); // Calibrated threshold (0.65) for 1:N open kiosk biometrics (strangers <= 0.1766, genuine 0.65-0.95)
 export const SFACE_MATCH_MARGIN = parseFloat(process.env.FACE_MATCH_MARGIN || '0.08'); // Strict margin gap required between best and second-best candidate
@@ -1045,13 +1046,19 @@ export class FaceRecognitionService {
                 updatedAt: new Date(),
             },
         });
-        // Also sync the captured photo endpoint to the employee user avatar so it reflects across the HRMS without bloating the DB
+        // Only sync captured face photo endpoint to employee avatar if the user DOES NOT have a manual uploaded photo
         if (photoUrl) {
             try {
-                await prisma.user.updateMany({
+                const targetUser = await prisma.user.findFirst({
                     where: { employee: { id: employeeId } },
-                    data: { avatar: `/api/v1/employees/${employeeId}/photo` },
+                    select: { id: true, avatar: true },
                 });
+                if (targetUser && !isManualPhoto(targetUser.avatar)) {
+                    await prisma.user.update({
+                        where: { id: targetUser.id },
+                        data: { avatar: `/api/v1/employees/${employeeId}/photo?source=face` },
+                    });
+                }
             }
             catch (err) {
                 console.warn(`[FaceRecognitionService] Notice: could not sync user avatar: ${err.message}`);

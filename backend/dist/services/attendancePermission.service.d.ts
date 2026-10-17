@@ -68,14 +68,14 @@ export declare class AttendancePermissionService {
     }): Promise<({
         employee: {
             shift: string;
+            id: string;
             user: {
                 name: string;
                 email: string;
             };
-            id: string;
-            employeeCode: string;
-            department: string;
             designation: string;
+            department: string;
+            employeeCode: string;
         };
     } & {
         type: string;

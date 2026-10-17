@@ -1654,7 +1654,7 @@ export const MASTER_EMPLOYEES: BackendEmployee[] = [
     "employee_code": "1045",
     "name": "Riddhi Yogesh Puranik",
     "email": "career@cmkindia.com",
-    "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80",
+    "avatar": "/avatars/riddhi.jpg",
     "department": "HR _ADMIN",
     "designation": "EXECUTIVE",
     "branch": "Head Office",

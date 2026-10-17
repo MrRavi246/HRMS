@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useHRMS, useLiveWorkingSeconds } from '../../context/HRMSContext';
 import { useTheme } from '../../context/ThemeContext';
-import { notificationService } from '../../services/api';
+import { notificationService, resolveAvatarUrl } from '../../services/api';
 import { socketManager } from '../../services/socket';
 import { NotificationItem } from '../../types/hrms';
 import {
@@ -44,6 +44,65 @@ const LiveClockText: React.FC<{ isCheckedIn: boolean; formatTimer: (s: number) =
   }
 );
 LiveClockText.displayName = 'LiveClockText';
+
+const FastAvatar: React.FC<{
+  src?: string | null;
+  name: string;
+  sizeClasses: string;
+  textSizeClasses?: string;
+  className?: string;
+}> = React.memo(({ src, name, sizeClasses, textSizeClasses = 'text-xs', className = '' }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
+
+  const resolvedUrl = useMemo(() => {
+    if (!src) return '';
+    return resolveAvatarUrl(src);
+  }, [src]);
+
+  useEffect(() => {
+    setImageLoaded(false);
+    setImageError(false);
+  }, [resolvedUrl]);
+
+  const initials = useMemo(() => {
+    const parts = (name || 'User').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'U';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }, [name]);
+
+  const showImg = Boolean(resolvedUrl && !imageError);
+
+  return (
+    <div
+      className={`relative rounded-full overflow-hidden shrink-0 select-none flex items-center justify-center bg-gradient-to-br from-indigo-500 via-sky-600 to-blue-600 text-white font-bold ${sizeClasses} ${className}`}
+    >
+      {/* Background Initials: instantly rendered, completely eliminates blank white or half-loaded appearance */}
+      <span className={`w-full h-full flex items-center justify-center uppercase tracking-tight select-none pointer-events-none font-bold ${textSizeClasses}`}>
+        {initials}
+      </span>
+
+      {/* Foreground Image: smoothly fades in only when 100% loaded and decoded */}
+      {showImg && (
+        <img
+          src={resolvedUrl}
+          alt={name}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          crossOrigin="anonymous"
+          onLoad={() => setImageLoaded(true)}
+          onError={() => setImageError(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-200 ${
+            imageLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+    </div>
+  );
+});
+FastAvatar.displayName = 'FastAvatar';
 
 export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandPalette }) => {
   const {
@@ -765,21 +824,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               className="relative rounded-full focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer group/avatar shrink-0 tap-spring"
               title="Click profile picture to view profile & edit basic info"
             >
-              <div className="w-7 h-7 rounded-full overflow-hidden ring-2 ring-slate-200 dark:ring-[var(--surface-4)] bg-slate-100 dark:bg-zinc-800 relative">
-                <img
-                  src={currentUser.avatar}
-                  alt={currentUser.name}
-                  className="block w-full h-full object-cover object-center group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLElement).style.display = 'none';
-                    const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
-                    if (fallback) fallback.style.display = 'flex';
-                  }}
-                />
-                <span className="hidden w-full h-full text-[10px] font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
-                  {(currentUser.name || 'U').charAt(0)}
-                </span>
-              </div>
+              <FastAvatar
+                src={currentUser.avatar}
+                name={currentUser.name}
+                sizeClasses="w-7 h-7 ring-2 ring-slate-200 dark:ring-[var(--surface-4)]"
+                textSizeClasses="text-[10px]"
+                className="group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
+              />
             </button>
 
             {/* User First Name (Clicking also opens Profile modal) */}
@@ -819,22 +870,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               e.stopPropagation();
               setShowRoleMenu(!showRoleMenu);
             }}
-            className="sm:hidden w-8 h-8 rounded-full overflow-hidden ring-2 ring-slate-200 dark:ring-[var(--surface-4)] bg-slate-100 dark:bg-zinc-800 relative cursor-pointer tap-spring shrink-0 shadow-2xs"
+            className="sm:hidden rounded-full cursor-pointer tap-spring shrink-0"
             title="Account Menu"
           >
-            <img
+            <FastAvatar
               src={currentUser.avatar}
-              alt={currentUser.name}
-              className="block w-full h-full object-cover object-center"
-              onError={(e) => {
-                (e.currentTarget as HTMLElement).style.display = 'none';
-                const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
-                if (fallback) fallback.style.display = 'flex';
-              }}
+              name={currentUser.name}
+              sizeClasses="w-8 h-8 ring-2 ring-slate-200 dark:ring-[var(--surface-4)] shadow-2xs"
+              textSizeClasses="text-[10px]"
             />
-            <span className="hidden w-full h-full text-[10px] font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
-              {(currentUser.name || 'U').charAt(0)}
-            </span>
           </button>
 
           {showRoleMenu && (
@@ -848,21 +892,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors mb-3 cursor-pointer group"
                 title="Click to view & edit profile"
               >
-                <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform bg-slate-100 dark:bg-zinc-800 relative shrink-0">
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    className="block w-full h-full object-cover object-center"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-                      const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
-                      if (fallback) fallback.style.display = 'flex';
-                    }}
-                  />
-                  <span className="hidden w-full h-full text-xs font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
-                    {(currentUser.name || 'U').slice(0, 2)}
-                  </span>
-                </div>
+                <FastAvatar
+                  src={currentUser.avatar}
+                  name={currentUser.name}
+                  sizeClasses="w-10 h-10 ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform"
+                  textSizeClasses="text-xs"
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-black text-[#111318] dark:text-[var(--color-text-primary)] truncate">{currentUser.name}</p>

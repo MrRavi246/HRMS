@@ -1,6 +1,22 @@
+import fs from 'fs';
+import path from 'path';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { WorkingSiteService } from './workingSite.service.js';
+export function isManualPhoto(avatar) {
+    if (!avatar)
+        return false;
+    const trimmed = avatar.trim();
+    if (!trimmed)
+        return false;
+    if (trimmed.includes('api.dicebear.com'))
+        return false;
+    if (/\/employees\/[^/]+\/photo/i.test(trimmed))
+        return false;
+    if (trimmed.includes('photo-1534528741775-53994a69daeb'))
+        return false;
+    return true;
+}
 export class EmployeeService {
     static async getEmployees(companyId, filters, apiBase) {
         const where = { companyId };
@@ -49,18 +65,22 @@ export class EmployeeService {
             const hasFace = Boolean(emp.faceEnrollment);
             const photoEndpoint = `${base}/employees/${emp.id}/photo`;
             let profilePhoto = defaultAvatar;
-            let facePhotoUrl = null;
-            if (hasFace) {
-                profilePhoto = photoEndpoint;
-                facePhotoUrl = photoEndpoint;
-            }
-            else if (emp.user.avatar) {
-                if (emp.user.avatar.startsWith('data:') || (!emp.user.avatar.startsWith('http://') && !emp.user.avatar.startsWith('https://') && emp.user.avatar.length > 200)) {
-                    profilePhoto = photoEndpoint;
+            const facePhotoUrl = hasFace ? `${photoEndpoint}?source=face` : null;
+            // RULE 1: Give priority to manual uploaded photo; if no manual uploaded photo, show face biometric photo
+            if (emp.user.avatar && isManualPhoto(emp.user.avatar)) {
+                const av = emp.user.avatar;
+                if (av.startsWith('data:') || (!av.startsWith('http://') && !av.startsWith('https://') && av.length > 200)) {
+                    profilePhoto = `${photoEndpoint}?source=manual`;
                 }
                 else {
-                    profilePhoto = emp.user.avatar;
+                    profilePhoto = av;
                 }
+            }
+            else if (hasFace) {
+                profilePhoto = `${photoEndpoint}?source=face`;
+            }
+            else if (emp.user.avatar) {
+                profilePhoto = emp.user.avatar;
             }
             return {
                 id: emp.id,
@@ -191,18 +211,22 @@ export class EmployeeService {
         const hasFace = Boolean(emp.faceEnrollment);
         const photoEndpoint = `${base}/employees/${emp.id}/photo`;
         let profilePhoto = defaultAvatar;
-        let facePhotoUrl = null;
-        if (hasFace) {
-            profilePhoto = photoEndpoint;
-            facePhotoUrl = photoEndpoint;
-        }
-        else if (emp.user.avatar) {
-            if (emp.user.avatar.startsWith('data:') || (!emp.user.avatar.startsWith('http://') && !emp.user.avatar.startsWith('https://') && emp.user.avatar.length > 200)) {
-                profilePhoto = photoEndpoint;
+        const facePhotoUrl = hasFace ? `${photoEndpoint}?source=face` : null;
+        // RULE 1: Give priority to manual uploaded photo; if no manual uploaded photo, show face biometric photo
+        if (emp.user.avatar && isManualPhoto(emp.user.avatar)) {
+            const av = emp.user.avatar;
+            if (av.startsWith('data:') || (!av.startsWith('http://') && !av.startsWith('https://') && av.length > 200)) {
+                profilePhoto = `${photoEndpoint}?source=manual`;
             }
             else {
-                profilePhoto = emp.user.avatar;
+                profilePhoto = av;
             }
+        }
+        else if (hasFace) {
+            profilePhoto = `${photoEndpoint}?source=face`;
+        }
+        else if (emp.user.avatar) {
+            profilePhoto = emp.user.avatar;
         }
         return {
             id: emp.id,
@@ -768,7 +792,7 @@ export class EmployeeService {
             temporaryPassword: newPassword,
         };
     }
-    static async getEmployeePhoto(idOrCode) {
+    static async getEmployeePhoto(idOrCode, requestedSource) {
         const raw = String(idOrCode || '').trim();
         if (!raw)
             return null;
@@ -799,7 +823,28 @@ export class EmployeeService {
                 },
             },
         });
-        let rawPhoto = emp?.faceEnrollment?.facePhotoUrl || emp?.user?.avatar || null;
+        const userAvatar = emp?.user?.avatar || null;
+        const facePhoto = emp?.faceEnrollment?.facePhotoUrl || null;
+        const hasManual = isManualPhoto(userAvatar);
+        let rawPhoto = null;
+        if (requestedSource === 'face') {
+            rawPhoto = facePhoto || (hasManual ? userAvatar : null);
+        }
+        else if (requestedSource === 'manual') {
+            rawPhoto = (hasManual ? userAvatar : null) || facePhoto;
+        }
+        else {
+            // RULE 1: Give priority to manual uploaded photo; if there is no uploaded photo, show face biometric photo
+            if (hasManual && userAvatar) {
+                rawPhoto = userAvatar;
+            }
+            else if (facePhoto) {
+                rawPhoto = facePhoto;
+            }
+            else {
+                rawPhoto = userAvatar || null;
+            }
+        }
         if (!rawPhoto) {
             // Fallback check on user directly (e.g. if queried by userId)
             const user = await prisma.user.findFirst({
@@ -814,19 +859,45 @@ export class EmployeeService {
         if (rawPhoto.startsWith('http://') || rawPhoto.startsWith('https://')) {
             return { type: 'redirect', url: rawPhoto };
         }
+        // Check if it's a local relative file path
+        if (rawPhoto.startsWith('/avatars/') || rawPhoto.startsWith('/uploads/') || rawPhoto.startsWith('avatars/') || rawPhoto.startsWith('uploads/')) {
+            const cleanRel = rawPhoto.replace(/^\/+/, '');
+            const candidates = [
+                path.resolve(process.cwd(), 'public', cleanRel),
+                path.resolve(process.cwd(), '../public', cleanRel),
+                path.resolve(process.cwd(), cleanRel),
+                path.resolve(process.cwd(), '..', cleanRel),
+            ];
+            for (const candidate of candidates) {
+                if (fs.existsSync(candidate)) {
+                    const buffer = fs.readFileSync(candidate);
+                    const ext = path.extname(candidate).toLowerCase();
+                    const contentType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+                    return { type: 'buffer', buffer, contentType };
+                }
+            }
+        }
         // Check if it's a data URI
         if (rawPhoto.startsWith('data:')) {
             const match = rawPhoto.match(/^data:([^;]+);base64,(.+)$/s);
             if (match) {
                 const contentType = match[1] || 'image/jpeg';
-                const buffer = Buffer.from(match[2], 'base64');
+                let buffer = Buffer.from(match[2], 'base64');
+                if (contentType.includes('jpeg') || contentType.includes('jpg')) {
+                    if (buffer.length >= 2 && !buffer.subarray(-2).equals(Buffer.from([0xff, 0xd9]))) {
+                        buffer = Buffer.concat([buffer, Buffer.from([0xff, 0xd9])]);
+                    }
+                }
                 return { type: 'buffer', buffer, contentType };
             }
         }
         // Check if it's a raw base64 string
         if (rawPhoto.length > 100) {
             try {
-                const buffer = Buffer.from(rawPhoto, 'base64');
+                let buffer = Buffer.from(rawPhoto, 'base64');
+                if (buffer.length >= 2 && !buffer.subarray(-2).equals(Buffer.from([0xff, 0xd9]))) {
+                    buffer = Buffer.concat([buffer, Buffer.from([0xff, 0xd9])]);
+                }
                 return { type: 'buffer', buffer, contentType: 'image/jpeg' };
             }
             catch { }

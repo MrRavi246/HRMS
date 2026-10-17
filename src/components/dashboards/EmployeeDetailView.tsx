@@ -642,21 +642,32 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
 
   // Resolved profile photo: check employee.avatar, user.avatar, face photo, or details.avatar
   const profilePhoto = useMemo(() => {
-    const directPhoto =
-      employee?.avatar?.trim() ||
-      (employee as any)?.user?.avatar?.trim() ||
-      (employee as any)?.faceEnrollment?.facePhotoUrl?.trim() ||
-      (employee as any)?.photoUrl?.trim() ||
-      (employee as any)?.profilePhoto?.trim();
+    const isManual = (src?: string | null) => {
+      if (!src) return false;
+      const s = src.trim();
+      return Boolean(s && !s.includes('api.dicebear.com') && !s.includes('photo-1500000000000') && !s.includes('photo-1534528741775-53994a69daeb'));
+    };
 
-    if (directPhoto) return directPhoto;
+    // 1. Priority to manual uploaded photo
+    const manualPhoto = [
+      (employee as any)?.user?.avatar,
+      details?.avatar,
+      employee?.avatar,
+    ].find((s) => isManual(s))?.trim();
 
-    // Use details.avatar if valid and not a dummy placeholder
-    if (details?.avatar && !details.avatar.includes('photo-1500000000000')) {
-      return details.avatar.trim();
-    }
+    if (manualPhoto) return manualPhoto;
 
-    return '';
+    // 2. If no manual photo, fall back to face biometric photo
+    const biometricPhoto = [
+      (employee as any)?.faceEnrollment?.facePhotoUrl,
+      employee?.facePhotoUrl,
+      (employee as any)?.profilePhoto,
+    ].find((s) => Boolean(s && s.trim()))?.trim();
+
+    if (biometricPhoto) return biometricPhoto;
+
+    const fallbackPhoto = employee?.avatar?.trim() || details?.avatar?.trim() || '';
+    return fallbackPhoto;
   }, [employee, details?.avatar]);
 
   const hasProfilePhoto = Boolean(profilePhoto && !avatarError);

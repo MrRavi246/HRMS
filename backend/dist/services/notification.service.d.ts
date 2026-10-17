@@ -49,8 +49,8 @@ export declare class NotificationService {
         companyId: string;
         createdAt: Date;
         userId: string;
-        body: string | null;
         title: string;
+        body: string | null;
         entityType: string | null;
         entityId: string | null;
         actorName: string | null;

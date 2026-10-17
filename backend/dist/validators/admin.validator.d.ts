@@ -15,10 +15,10 @@ export declare const createUserSchema: z.ZodObject<{
     email: string;
     password: string;
     role_name: string;
-    phone?: string | undefined;
-    department?: string | undefined;
     designation?: string | undefined;
+    department?: string | undefined;
     branch?: string | undefined;
+    phone?: string | undefined;
     allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;
 }, {
@@ -26,10 +26,10 @@ export declare const createUserSchema: z.ZodObject<{
     email: string;
     password: string;
     role_name: string;
-    phone?: string | undefined;
-    department?: string | undefined;
     designation?: string | undefined;
+    department?: string | undefined;
     branch?: string | undefined;
+    phone?: string | undefined;
     allowMobilePunch?: boolean | undefined;
     reporting_manager?: string | undefined;
 }>;

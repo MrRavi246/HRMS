@@ -240,6 +240,10 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
+    // Fill white background so JPEG export has no transparent/black artifact scanlines
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+
     // Scale ratio between interactive canvas and export output
     const scaleFactor = OUTPUT_SIZE / CROP_SIZE;
 
@@ -258,7 +262,7 @@ export const AvatarCropModal: React.FC<AvatarCropModalProps> = ({
 
     ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
-    const croppedUrl = exportCanvas.toDataURL('image/jpeg', 0.88);
+    const croppedUrl = exportCanvas.toDataURL('image/jpeg', 0.85);
     onApply(croppedUrl);
     onClose();
   };

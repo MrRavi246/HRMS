@@ -16,7 +16,6 @@ export declare class EmployeeMasterService {
             name: string;
             email: string;
             phone: string | null;
-            avatar: string | null;
             role: {
                 description: string | null;
                 id: number;
@@ -26,16 +25,17 @@ export declare class EmployeeMasterService {
                 displayName: string;
                 permissions: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             };
+            avatar: string | null;
         };
         master: {
             id: string;
             companyId: string;
-            avatar: string | null;
             createdAt: Date;
             updatedAt: Date;
             panNumber: string | null;
             passportNumber: string | null;
             employeeId: string;
+            avatar: string | null;
             location: string | null;
             verificationStatus: string;
             verifiedAt: Date | null;
@@ -132,24 +132,24 @@ export declare class EmployeeMasterService {
     } & {
         shift: string;
         status: string;
+        workingSite: string;
         id: string;
         companyId: string;
-        phone: string | null;
         createdAt: Date;
         updatedAt: Date;
-        userId: string;
-        employeeCode: string;
-        departmentId: string | null;
-        department: string;
-        designationId: string | null;
         designation: string;
+        department: string;
+        employeeCode: string;
+        userId: string;
+        departmentId: string | null;
+        designationId: string | null;
         branchId: string | null;
         branch: string;
-        workingSite: string;
         workingSiteId: string | null;
         reportingManagerId: string | null;
         reportingManagerName: string | null;
         joiningDate: Date;
+        phone: string | null;
         shiftId: string | null;
         allowMobilePunch: boolean;
         panNumber: string | null;
@@ -487,12 +487,12 @@ export declare class EmployeeMasterService {
     }): Promise<{
         id: string;
         companyId: string;
-        avatar: string | null;
         createdAt: Date;
         updatedAt: Date;
         panNumber: string | null;
         passportNumber: string | null;
         employeeId: string;
+        avatar: string | null;
         location: string | null;
         verificationStatus: string;
         verifiedAt: Date | null;
