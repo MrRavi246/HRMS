@@ -364,3 +364,157 @@ export function determinePunchType(todayPunches, now, shift, config = getPunchRu
         message: 'Attendance already completed for today',
     };
 }
+/**
+ * Helper to safely extract sessions and breaks from attendance regularizationReason metadata.
+ */
+export function parseAttendanceMetadata(rawReason) {
+    if (!rawReason)
+        return { sessions: [], breaks: [] };
+    const trimmed = rawReason.trim();
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try {
+            const parsed = JSON.parse(trimmed);
+            return {
+                sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+                breaks: Array.isArray(parsed.breaks) ? parsed.breaks : [],
+            };
+        }
+        catch {
+            return { sessions: [], breaks: [] };
+        }
+    }
+    return { sessions: [], breaks: [] };
+}
+/**
+ * Universal Attendance Toggle Detector for Kiosks (Face Kiosk, PIN fallback, Biometrics).
+ *
+ * Rules:
+ * 1. Cooldown Anti-Bounce: If the employee punched within cooldown seconds (15-20s),
+ *    reject duplicate scan to avoid rapid toggle-flipping while standing in front of kiosk.
+ * 2. Cross-System State Detection:
+ *    - Employee is ALREADY PUNCHED IN if:
+ *      * currentAtt has punchIn AND (punchOut is null / empty / '--:--' OR an active session in meta.sessions has in without out)
+ *      * OR the latest punch log today was within 10 min and was direction 'In' / 'CHECK_IN'.
+ * 3. Toggle Action:
+ *    - If already punched in -> PUNCH OUT (CHECK_OUT, direction 'Out')
+ *    - If NOT punched in -> PUNCH IN (CHECK_IN, direction 'In')
+ *      (If first punch today: evaluates late grace; if resuming after earlier checkout: marks break & resumes).
+ */
+export function evaluateKioskToggleDecision(context) {
+    const { currentAtt, existingLogs, now, shift } = context;
+    const config = context.config || getPunchRulesConfig();
+    // Sort logs by time ascending
+    const sortedLogs = [...existingLogs].sort((a, b) => a.punchDateTime.getTime() - b.punchDateTime.getTime());
+    const lastLog = sortedLogs.length > 0 ? sortedLogs[sortedLogs.length - 1] : null;
+    // 1. Anti-bounce cooldown check
+    // Cooldown applies to recent scans within FACE_PUNCH_COOLDOWN_SECONDS (capped at 20s for snappy responsiveness)
+    const cooldownSecLimit = Math.max(10, Math.min(config.FACE_PUNCH_COOLDOWN_SECONDS || 30, 20));
+    let lastPunchTime = lastLog ? lastLog.punchDateTime : null;
+    if (currentAtt?.updatedAt && (!lastPunchTime || currentAtt.updatedAt > lastPunchTime)) {
+        // If attendance record was updated within the last few seconds (e.g. from mobile/web)
+        lastPunchTime = currentAtt.updatedAt;
+    }
+    if (lastPunchTime) {
+        const elapsedSec = (now.getTime() - lastPunchTime.getTime()) / 1000;
+        if (elapsedSec >= 0 && elapsedSec < cooldownSecLimit) {
+            const lastDir = lastLog?.direction || (currentAtt?.punchOut ? 'Out' : 'In');
+            const lastTimeStr = lastLog
+                ? getISTTimeString(lastLog.punchDateTime)
+                : (currentAtt?.punchOut || currentAtt?.punchIn || getISTTimeString(now));
+            return {
+                shouldRecord: false,
+                matched: true,
+                success: true,
+                alreadyCompleted: false,
+                isCooldown: true,
+                action: lastDir === 'In' ? 'PUNCH_IN' : 'PUNCH_OUT',
+                punchType: lastDir === 'In' ? 'CHECK_IN' : 'CHECK_OUT',
+                type: lastDir === 'In' ? 'in' : 'out',
+                punchNumber: sortedLogs.length || 1,
+                message: `Already punched ${lastDir} at ${lastTimeStr}`,
+            };
+        }
+    }
+    // 2. State Detection: Is the employee already punched in?
+    const meta = parseAttendanceMetadata(currentAtt?.regularizationReason);
+    const sessions = meta.sessions || [];
+    const lastSession = sessions.length > 0 ? sessions[sessions.length - 1] : null;
+    const hasOpenSession = Boolean(lastSession && lastSession.in && !lastSession.out);
+    const hasPunchIn = Boolean(currentAtt && currentAtt.punchIn && currentAtt.punchIn.trim() !== '');
+    const hasPunchOut = Boolean(currentAtt &&
+        currentAtt.punchOut &&
+        currentAtt.punchOut.trim() !== '' &&
+        currentAtt.punchOut !== '--:--');
+    let isAlreadyPunchedIn = Boolean(hasPunchIn && (!hasPunchOut || hasOpenSession));
+    // Reconcile with latest audit log if recent (< 10 minutes)
+    if (lastLog) {
+        const logElapsedSec = (now.getTime() - lastLog.punchDateTime.getTime()) / 1000;
+        if (logElapsedSec < 600) {
+            if (lastLog.direction === 'In' || ['CHECK_IN', 'LUNCH_IN'].includes(lastLog.punchType || '')) {
+                isAlreadyPunchedIn = true;
+            }
+            else if (lastLog.direction === 'Out' || ['CHECK_OUT', 'LUNCH_OUT'].includes(lastLog.punchType || '')) {
+                isAlreadyPunchedIn = false;
+            }
+        }
+    }
+    const nextPunchNumber = sortedLogs.length + 1;
+    const nowMinutes = getISTMinutesFromMidnight(now);
+    // 3. Execution Action
+    if (isAlreadyPunchedIn) {
+        // Employee is currently punched in -> PUNCH THEM OUT
+        const isEarlyLeave = shift.isNightShift
+            ? nowMinutes < shift.outMinutes && nowMinutes > (shift.outMinutes - 360)
+            : nowMinutes < shift.outMinutes;
+        return {
+            shouldRecord: true,
+            matched: true,
+            success: true,
+            alreadyCompleted: false,
+            isCooldown: false,
+            action: 'PUNCH_OUT',
+            punchType: 'CHECK_OUT',
+            type: 'out',
+            punchNumber: nextPunchNumber,
+            late: false,
+            earlyLeave: isEarlyLeave,
+            message: 'Punched Out successfully',
+        };
+    }
+    else {
+        // Employee is NOT punched in -> PUNCH THEM IN
+        const isResumingShift = Boolean(hasPunchIn && hasPunchOut);
+        let isLate = false;
+        if (!isResumingShift) {
+            // First punch of the day: evaluate late grace
+            if (shift.isNightShift) {
+                const lateCutoff = (shift.inMinutes + (config.LATE_GRACE_MINUTES || 10)) % 1440;
+                if (nowMinutes > lateCutoff && (nowMinutes < shift.outMinutes || nowMinutes > shift.inMinutes)) {
+                    isLate = true;
+                }
+            }
+            else {
+                const lateCutoff = shift.inMinutes + (config.LATE_GRACE_MINUTES || 10);
+                if (nowMinutes > lateCutoff) {
+                    isLate = true;
+                }
+            }
+        }
+        return {
+            shouldRecord: true,
+            matched: true,
+            success: true,
+            alreadyCompleted: false,
+            isCooldown: false,
+            action: 'PUNCH_IN',
+            punchType: 'CHECK_IN',
+            type: 'in',
+            punchNumber: nextPunchNumber,
+            late: isLate,
+            earlyLeave: false,
+            status: isLate ? 'late' : 'present',
+            isResumingShift,
+            message: isResumingShift ? 'Welcome back, punched in' : 'Punched In successfully',
+        };
+    }
+}

@@ -1,7 +1,8 @@
 import { prisma } from '../../config/prisma.js';
 import { encryptBiometricTemplate, decryptBiometricTemplate } from '../../utils/crypto.js';
 import { AttendanceService } from '../attendance.service.js';
-import { determinePunchType, getISTTimeString, resolveAttendanceDate, resolveEmployeeShift, getPunchRulesConfig, parseTimeToMinutesTolerant, getISTMinutesFromMidnight, formatWorkingDuration, } from '../../utils/facePunchRules.js';
+import { SocketService } from '../socket.service.js';
+import { evaluateKioskToggleDecision, getISTTimeString, resolveAttendanceDate, resolveEmployeeShift, getPunchRulesConfig, parseTimeToMinutesTolerant, getISTMinutesFromMidnight, formatWorkingDuration, } from '../../utils/facePunchRules.js';
 import { logger } from '../../utils/logger.js';
 export class FingerprintRecognitionService {
     static MATCH_THRESHOLD = 0.65; // 65% minutiae match threshold for ISO 19794-2
@@ -303,7 +304,13 @@ export class FingerprintRecognitionService {
                 },
             });
             const rulesConfig = getPunchRulesConfig();
-            const decision = determinePunchType(todayPunches, now, resolvedShift, rulesConfig);
+            const decision = evaluateKioskToggleDecision({
+                currentAtt,
+                existingLogs,
+                now,
+                shift: resolvedShift,
+                config: rulesConfig,
+            });
             if (!decision.shouldRecord) {
                 return {
                     recorded: false,
@@ -316,14 +323,51 @@ export class FingerprintRecognitionService {
             const punchType = decision.punchType;
             const punchNumber = decision.punchNumber;
             let updatedAtt;
-            if (punchType === 'CHECK_IN') {
-                const meta = {
-                    source: punchSource,
-                    deviceId,
-                    deviceName,
-                    sessions: [{ in: nowDisplay }],
-                    breaks: [],
-                };
+            if (decision.action === 'PUNCH_OUT') {
+                const meta = AttendanceService.parseMetadata(currentAtt?.regularizationReason);
+                meta.sessions = meta.sessions || [];
+                const activeSession = meta.sessions.length > 0 ? meta.sessions[meta.sessions.length - 1] : null;
+                if (activeSession && !activeSession.out) {
+                    activeSession.out = nowDisplay;
+                }
+                else {
+                    meta.sessions.push({ in: currentAtt?.punchIn || nowDisplay, out: nowDisplay });
+                }
+                let totalProductiveMinutes = 0;
+                for (const s of meta.sessions) {
+                    if (s.in && s.out) {
+                        const sIn = parseTimeToMinutesTolerant(s.in);
+                        let sOut = parseTimeToMinutesTolerant(s.out);
+                        if (sIn !== null && sOut !== null) {
+                            if (sOut < sIn)
+                                sOut += 1440;
+                            totalProductiveMinutes += Math.max(0, sOut - sIn);
+                        }
+                    }
+                }
+                if (totalProductiveMinutes === 0 && currentAtt?.punchIn) {
+                    const inM = parseTimeToMinutesTolerant(currentAtt.punchIn) ?? getISTMinutesFromMidnight(now);
+                    const outM = parseTimeToMinutesTolerant(nowDisplay) ?? getISTMinutesFromMidnight(now);
+                    let elapsedMins = outM - inM;
+                    if (elapsedMins < 0)
+                        elapsedMins += 1440;
+                    totalProductiveMinutes = Math.max(0, elapsedMins - (currentAtt?.lunchMinutes || 0));
+                }
+                const durationStr = formatWorkingDuration(totalProductiveMinutes);
+                const halfShiftMinutes = Math.floor(resolvedShift.workingMinutes / 2) || 270;
+                let finalStatus = currentAtt?.status || 'present';
+                if (finalStatus !== 'on_leave' && finalStatus !== 'weekly_off') {
+                    if (totalProductiveMinutes < 120) {
+                        finalStatus = 'absent';
+                    }
+                    else if (totalProductiveMinutes < halfShiftMinutes) {
+                        finalStatus = 'half_day';
+                    }
+                    else {
+                        finalStatus = currentAtt?.status === 'late' ? 'late' : 'present';
+                    }
+                }
+                meta.totalProductiveMinutes = totalProductiveMinutes;
                 updatedAtt = await tx.attendance.upsert({
                     where: {
                         employeeId_date: {
@@ -335,110 +379,97 @@ export class FingerprintRecognitionService {
                         companyId,
                         employeeId,
                         date: normalizedDate,
-                        punchIn: nowDisplay,
-                        punchOut: null,
-                        workingHours: '0 hrs',
-                        status: decision.status || 'present',
+                        punchIn: currentAtt?.punchIn || nowDisplay,
+                        punchOut: nowDisplay,
+                        workingHours: durationStr,
+                        status: finalStatus,
                         location,
                         geofenceValid: true,
                         regularizationReason: AttendanceService.serializeMetadata(meta),
                     },
                     update: {
-                        punchIn: nowDisplay,
-                        status: decision.status || 'present',
+                        punchOut: nowDisplay,
+                        workingHours: durationStr,
+                        status: finalStatus,
                         location,
                         regularizationReason: AttendanceService.serializeMetadata(meta),
                     },
                 });
             }
-            else if (punchType === 'LUNCH_OUT') {
-                const meta = AttendanceService.parseMetadata(currentAtt?.regularizationReason);
-                meta.breaks = meta.breaks || [];
-                if (meta.sessions && meta.sessions.length > 0 && !meta.sessions[meta.sessions.length - 1].out) {
-                    meta.sessions[meta.sessions.length - 1].out = nowDisplay;
-                }
-                updatedAtt = await tx.attendance.update({
-                    where: { employeeId_date: { employeeId, date: normalizedDate } },
-                    data: {
-                        lunchOut: nowDisplay,
-                        regularizationReason: AttendanceService.serializeMetadata(meta),
-                    },
-                });
-            }
-            else if (punchType === 'LUNCH_IN') {
-                const meta = AttendanceService.parseMetadata(currentAtt?.regularizationReason);
-                meta.sessions = meta.sessions || [];
-                meta.sessions.push({ in: nowDisplay });
-                let lunchMins = 0;
-                if (currentAtt?.lunchOut) {
-                    const lOutM = parseTimeToMinutesTolerant(currentAtt.lunchOut);
-                    const lInM = parseTimeToMinutesTolerant(nowDisplay);
-                    if (lOutM !== null && lInM !== null) {
-                        lunchMins = lInM - lOutM;
-                        if (lunchMins < 0)
-                            lunchMins += 1440;
-                    }
-                }
-                updatedAtt = await tx.attendance.update({
-                    where: { employeeId_date: { employeeId, date: normalizedDate } },
-                    data: {
-                        lunchIn: nowDisplay,
-                        lunchMinutes: lunchMins > 0 ? lunchMins : null,
-                        regularizationReason: AttendanceService.serializeMetadata(meta),
-                    },
-                });
-            }
             else {
-                // CHECK_OUT
-                let lunchMins = currentAtt?.lunchMinutes || 0;
-                if (!lunchMins && currentAtt?.lunchOut && currentAtt?.lunchIn) {
-                    const lOutM = parseTimeToMinutesTolerant(currentAtt.lunchOut);
-                    const lInM = parseTimeToMinutesTolerant(currentAtt.lunchIn);
-                    if (lOutM !== null && lInM !== null) {
-                        lunchMins = lInM - lOutM;
-                        if (lunchMins < 0)
-                            lunchMins += 1440;
+                // action === 'PUNCH_IN'
+                if (decision.isResumingShift && currentAtt) {
+                    const meta = AttendanceService.parseMetadata(currentAtt.regularizationReason);
+                    const prevOut = currentAtt.punchOut;
+                    let breakMins = 0;
+                    if (prevOut) {
+                        const prevOutM = parseTimeToMinutesTolerant(prevOut);
+                        const nowM = parseTimeToMinutesTolerant(nowDisplay);
+                        if (prevOutM !== null && nowM !== null) {
+                            breakMins = nowM - prevOutM;
+                            if (breakMins < 0)
+                                breakMins += 1440;
+                        }
+                        if (!meta.breaks)
+                            meta.breaks = [];
+                        meta.breaks.push({
+                            out: prevOut,
+                            in: nowDisplay,
+                            durationMinutes: breakMins,
+                            type: breakMins >= 35 ? 'lunch' : 'tea',
+                        });
                     }
+                    if (!meta.sessions)
+                        meta.sessions = [];
+                    meta.sessions.push({ in: nowDisplay });
+                    updatedAtt = await tx.attendance.update({
+                        where: { id: currentAtt.id },
+                        data: {
+                            punchOut: null,
+                            location,
+                            regularizationReason: AttendanceService.serializeMetadata(meta),
+                        },
+                    });
                 }
-                const punchInStr = currentAtt?.punchIn || nowDisplay;
-                const inM = parseTimeToMinutesTolerant(punchInStr) ?? getISTMinutesFromMidnight(now);
-                const outM = parseTimeToMinutesTolerant(nowDisplay) ?? getISTMinutesFromMidnight(now);
-                let elapsedMins = outM - inM;
-                if (elapsedMins < 0)
-                    elapsedMins += 1440;
-                const netProductiveMinutes = Math.max(0, elapsedMins - (lunchMins || 0));
-                const durationStr = formatWorkingDuration(netProductiveMinutes);
-                const halfShiftMinutes = Math.floor(resolvedShift.workingMinutes / 2) || 270;
-                let finalStatus = currentAtt?.status || 'present';
-                if (finalStatus !== 'on_leave' && finalStatus !== 'weekly_off') {
-                    if (netProductiveMinutes < 120) {
-                        finalStatus = 'absent';
-                    }
-                    else if (netProductiveMinutes < halfShiftMinutes) {
-                        finalStatus = 'half_day';
-                    }
-                    else {
-                        finalStatus = currentAtt?.status === 'late' ? 'late' : 'present';
-                    }
+                else {
+                    const initialStatus = decision.status || 'present';
+                    const meta = {
+                        source: punchSource,
+                        deviceId,
+                        deviceName,
+                        sessions: [{ in: nowDisplay }],
+                        breaks: [],
+                    };
+                    updatedAtt = await tx.attendance.upsert({
+                        where: {
+                            employeeId_date: {
+                                employeeId,
+                                date: normalizedDate,
+                            },
+                        },
+                        create: {
+                            companyId,
+                            employeeId,
+                            date: normalizedDate,
+                            punchIn: nowDisplay,
+                            punchOut: null,
+                            workingHours: '0 hrs',
+                            status: initialStatus,
+                            location,
+                            geofenceValid: true,
+                            regularizationReason: AttendanceService.serializeMetadata(meta),
+                        },
+                        update: {
+                            punchIn: nowDisplay,
+                            punchOut: null,
+                            status: initialStatus,
+                            location,
+                            regularizationReason: AttendanceService.serializeMetadata(meta),
+                        },
+                    });
                 }
-                const meta = AttendanceService.parseMetadata(currentAtt?.regularizationReason);
-                meta.totalProductiveMinutes = netProductiveMinutes;
-                meta.totalBreakMinutes = lunchMins;
-                if (meta.sessions && meta.sessions.length > 0 && !meta.sessions[meta.sessions.length - 1].out) {
-                    meta.sessions[meta.sessions.length - 1].out = nowDisplay;
-                }
-                updatedAtt = await tx.attendance.update({
-                    where: { employeeId_date: { employeeId, date: normalizedDate } },
-                    data: {
-                        punchOut: nowDisplay,
-                        lunchMinutes: lunchMins > 0 ? lunchMins : null,
-                        workingHours: durationStr,
-                        status: finalStatus,
-                        regularizationReason: AttendanceService.serializeMetadata(meta),
-                    },
-                });
             }
-            const direction = punchType === 'CHECK_IN' || punchType === 'LUNCH_IN' ? 'In' : 'Out';
+            const direction = decision.type === 'in' ? 'In' : 'Out';
             const sourceRecordId = `fp-${deviceId}-${employeeId}-${now.getTime()}`;
             await tx.attendancePunchLog.create({
                 data: {
@@ -497,10 +528,43 @@ export class FingerprintRecognitionService {
                 employee: emp,
             };
         });
+        if (!punchRecord.recorded) {
+            return {
+                success: true,
+                matched: true,
+                isCooldown: punchRecord.decision.isCooldown ?? false,
+                type: punchRecord.decision.punchType === 'CHECK_IN' ? 'in' : 'out',
+                punchType: punchRecord.decision.punchType,
+                punchNumber: punchRecord.decision.punchNumber,
+                punchTime: nowDisplay,
+                punchTimeDisplay: nowDisplay,
+                employee: {
+                    id: punchRecord.employee.id,
+                    employeeCode: punchRecord.employee.employeeCode,
+                    name: punchRecord.employee.user?.name || punchRecord.employee.employeeCode,
+                    department: punchRecord.employee.department,
+                    designation: punchRecord.employee.designation,
+                },
+                todayPunches: (punchRecord.todayPunches || []).map((p) => ({ type: p.type, time: p.time })),
+                confidence: match.score,
+                message: punchRecord.decision.message || `Already punched recently`,
+            };
+        }
+        if (punchRecord.attendance) {
+            SocketService.emitPunch(companyId, {
+                ...punchRecord.attendance,
+                employeeId: punchRecord.employee.id,
+                employeeName: punchRecord.employee.user?.name,
+                punchType: punchRecord.decision.punchType,
+                punchNumber: punchRecord.decision.punchNumber,
+                punchTime: nowDisplay,
+                source: punchSource,
+            });
+        }
         return {
             success: true,
             matched: true,
-            type: punchRecord.decision.punchType === 'CHECK_IN' || punchRecord.decision.punchType === 'LUNCH_IN' ? 'in' : 'out',
+            type: punchRecord.decision.punchType === 'CHECK_IN' ? 'in' : 'out',
             punchType: punchRecord.decision.punchType,
             punchNumber: punchRecord.decision.punchNumber,
             punchTime: nowDisplay,

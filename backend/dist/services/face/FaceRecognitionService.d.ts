@@ -95,6 +95,7 @@ export interface KioskPunchOutput {
         avatar?: string | null;
     };
     punchType?: string;
+    type?: 'in' | 'out' | string;
     punchNumber?: number;
     punchTime?: string;
     punchTimeDisplay?: string;
@@ -107,6 +108,7 @@ export interface KioskPunchOutput {
     late?: boolean;
     earlyLeave?: boolean;
     alreadyCompleted?: boolean;
+    isCooldown?: boolean;
     attendanceId?: string;
     punchLogId?: string;
     confidence?: number;

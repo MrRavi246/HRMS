@@ -67,6 +67,7 @@ export declare class FingerprintRecognitionService {
         matched: boolean;
         message: string;
         score?: undefined;
+        isCooldown?: undefined;
         type?: undefined;
         punchType?: undefined;
         punchNumber?: undefined;
@@ -80,6 +81,7 @@ export declare class FingerprintRecognitionService {
         matched: boolean;
         message: string;
         score: number;
+        isCooldown?: undefined;
         type?: undefined;
         punchType?: undefined;
         punchNumber?: undefined;
@@ -91,9 +93,10 @@ export declare class FingerprintRecognitionService {
     } | {
         success: boolean;
         matched: boolean;
+        isCooldown: boolean;
         type: string;
-        punchType: FacePunchType | undefined;
-        punchNumber: number | undefined;
+        punchType: "CHECK_IN" | "CHECK_OUT";
+        punchNumber: number;
         punchTime: string;
         punchTimeDisplay: string;
         employee: {
@@ -110,6 +113,29 @@ export declare class FingerprintRecognitionService {
         confidence: number;
         message: string;
         score?: undefined;
+    } | {
+        success: boolean;
+        matched: boolean;
+        type: string;
+        punchType: "CHECK_IN" | "CHECK_OUT";
+        punchNumber: number;
+        punchTime: string;
+        punchTimeDisplay: string;
+        employee: {
+            id: string;
+            employeeCode: string;
+            name: string;
+            department: string;
+            designation: string;
+        };
+        todayPunches: {
+            type: FacePunchType;
+            time: string;
+        }[];
+        confidence: number;
+        message: string;
+        score?: undefined;
+        isCooldown?: undefined;
     }>;
     /**
      * Enroll Fingerprint: Encrypts and stores finger template with duplicate check.

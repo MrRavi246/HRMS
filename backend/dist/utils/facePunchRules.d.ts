@@ -102,3 +102,75 @@ export declare function resolveAttendanceDate(now: Date | undefined, shift: Shif
  * 7. Early check-out: still record it, set earlyLeave = true.
  */
 export declare function determinePunchType(todayPunches: RecordedPunch[], now: Date, shift: ShiftInfo, config?: PunchRulesConfig): DeterminePunchDecision;
+export interface KioskAttendanceContext {
+    currentAtt?: {
+        id?: string;
+        punchIn?: string | null;
+        punchOut?: string | null;
+        lunchOut?: string | null;
+        lunchIn?: string | null;
+        lunchMinutes?: number | null;
+        workingHours?: string | null;
+        status?: string | null;
+        regularizationReason?: string | null;
+        updatedAt?: Date;
+        createdAt?: Date;
+    } | null;
+    existingLogs: Array<{
+        id?: string;
+        direction?: string | null;
+        punchType?: string | null;
+        punchNumber?: number | null;
+        punchDateTime: Date;
+    }>;
+    now: Date;
+    shift: ShiftInfo;
+    config?: PunchRulesConfig;
+}
+export interface KioskToggleDecision {
+    shouldRecord: boolean;
+    matched: boolean;
+    success: boolean;
+    alreadyCompleted: boolean;
+    isCooldown?: boolean;
+    action: 'PUNCH_IN' | 'PUNCH_OUT';
+    punchType: 'CHECK_IN' | 'CHECK_OUT';
+    type: 'in' | 'out';
+    punchNumber: number;
+    late?: boolean;
+    earlyLeave?: boolean;
+    status?: string;
+    message: string;
+    isResumingShift?: boolean;
+}
+/**
+ * Helper to safely extract sessions and breaks from attendance regularizationReason metadata.
+ */
+export declare function parseAttendanceMetadata(rawReason?: string | null): {
+    sessions: Array<{
+        in?: string;
+        out?: string;
+    }>;
+    breaks: Array<{
+        in?: string;
+        out?: string;
+        durationMinutes?: number;
+        type?: string;
+    }>;
+};
+/**
+ * Universal Attendance Toggle Detector for Kiosks (Face Kiosk, PIN fallback, Biometrics).
+ *
+ * Rules:
+ * 1. Cooldown Anti-Bounce: If the employee punched within cooldown seconds (15-20s),
+ *    reject duplicate scan to avoid rapid toggle-flipping while standing in front of kiosk.
+ * 2. Cross-System State Detection:
+ *    - Employee is ALREADY PUNCHED IN if:
+ *      * currentAtt has punchIn AND (punchOut is null / empty / '--:--' OR an active session in meta.sessions has in without out)
+ *      * OR the latest punch log today was within 10 min and was direction 'In' / 'CHECK_IN'.
+ * 3. Toggle Action:
+ *    - If already punched in -> PUNCH OUT (CHECK_OUT, direction 'Out')
+ *    - If NOT punched in -> PUNCH IN (CHECK_IN, direction 'In')
+ *      (If first punch today: evaluates late grace; if resuming after earlier checkout: marks break & resumes).
+ */
+export declare function evaluateKioskToggleDecision(context: KioskAttendanceContext): KioskToggleDecision;
