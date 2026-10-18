@@ -16,6 +16,7 @@ export class EmployeeController {
         catch (error) {
             return sendError(res, 'Failed to fetch employees', 500, error.message);
         }
+        
     }
     static async show(req, res) {
         try {
