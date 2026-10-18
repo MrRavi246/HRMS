@@ -2387,6 +2387,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           avatar: allowedUpdates.avatar || undefined,
           fullName: allowedUpdates.name || undefined,
           personalMobile: allowedUpdates.phone || undefined,
+          currentAddressLine1: allowedUpdates.address || undefined,
+          emergencyContact1Name: allowedUpdates.emergencyContactName || undefined,
+          emergencyContact1Mobile: allowedUpdates.emergencyContactPhone || undefined,
         });
       }
     } catch (err) {

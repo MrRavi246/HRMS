@@ -36,7 +36,7 @@ import {
   useTasksQuery,
   useExpenseClaimsQuery,
 } from '../../hooks/useHRMSQueries';
-import { getEmployeesUnderManager } from '../../utils/employeeScoping';
+import { getEmployeesUnderManager, normalizeDeptName } from '../../utils/employeeScoping';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 
@@ -217,32 +217,51 @@ export const DeptManagerDashboard: React.FC = () => {
     return true;
   });
 
-  // Dynamic Pending Squad Leaves from Backend Query
+  // Dynamic Pending Squad Leaves from Backend Query (Strictly Department Scoped)
   const pendingSquadLeaves = leavesList.filter((l: any) => {
     const isPending = l.status === 'pending_manager' || l.status === 'pending';
     if (!isPending) return false;
-    return (
-      squadEmployees.some((e) => e.employee_code === l.employeeId || e.name === l.employeeName) ||
-      (currentUser.department && l.department?.toLowerCase() === currentUser.department.toLowerCase())
+    const matchesEmp = squadEmployees.some(
+      (e) => e.employee_code === l.employeeId || e.id === l.employeeId || e.name === l.employeeName
     );
+    const matchesDept = Boolean(
+      currentUser.department &&
+      l.department &&
+      normalizeDeptName(l.department) === normalizeDeptName(currentUser.department)
+    );
+    return matchesEmp || matchesDept;
   });
 
-  // Dynamic Sprint Tasks for Squad
-  const squadTasks = tasksList.filter(
-    (t: any) => squadEmployees.some((e) => e.name === t.assignedTo) || t.createdBy === currentUser.name
-  );
-  const displayTasks = squadTasks.length > 0 ? squadTasks : tasksList;
+  // Dynamic Sprint Tasks for Squad (Strictly Department Scoped)
+  const squadTasks = tasksList.filter((t: any) => {
+    const matchesAssignee = squadEmployees.some(
+      (e) => e.name === t.assignedTo || e.employee_code === t.assignedTo
+    );
+    const matchesCreator = t.createdBy === currentUser.name || t.assignedTo === currentUser.name;
+    const matchesDept = Boolean(
+      currentUser.department &&
+      t.department &&
+      normalizeDeptName(t.department) === normalizeDeptName(currentUser.department)
+    );
+    return matchesAssignee || matchesCreator || matchesDept;
+  });
+  const displayTasks = squadTasks;
   const completedTasksCount = displayTasks.filter((t: any) => t.completed || t.status === 'completed').length;
   const taskCompletionRate = displayTasks.length > 0 ? Math.round((completedTasksCount / displayTasks.length) * 100) : 0;
 
-  // Pending Squad Expenses
+  // Pending Squad Expenses (Strictly Department Scoped)
   const pendingSquadExpenses = expensesList.filter((ex: any) => {
     const isPending = ex.status === 'pending' || ex.status === 'pending_manager';
     if (!isPending) return false;
-    return (
-      squadEmployees.some((e) => e.employee_code === ex.employeeId || e.name === ex.employeeName) ||
-      (currentUser.department && ex.department?.toLowerCase() === currentUser.department.toLowerCase())
+    const matchesEmp = squadEmployees.some(
+      (e) => e.employee_code === ex.employeeId || e.id === ex.employeeId || e.name === ex.employeeName
     );
+    const matchesDept = Boolean(
+      currentUser.department &&
+      ex.department &&
+      normalizeDeptName(ex.department) === normalizeDeptName(currentUser.department)
+    );
+    return matchesEmp || matchesDept;
   });
   const totalPendingExpenseAmount = pendingSquadExpenses.reduce((sum: number, ex: any) => sum + (Number(ex.amount) || 0), 0);
 

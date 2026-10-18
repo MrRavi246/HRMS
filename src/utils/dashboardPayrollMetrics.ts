@@ -50,7 +50,7 @@ export function calculateDailyWorkforceMetrics(
   backendStats?: any,
   leaveRequests: any[] = []
 ): DailyWorkforcePayrollMetrics {
-  const totalEmployees = employees.length || 108;
+  const totalEmployees = employees.length;
   const todayStr = new Date().toISOString().split('T')[0];
 
   // Build lookup map for approved leaves today

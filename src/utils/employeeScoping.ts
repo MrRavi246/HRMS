@@ -14,9 +14,28 @@ export const normalizeDeptName = (dept?: string): string => {
     .trim();
 };
 
+// Known department manager code mappings (from password.md)
+export const managerDeptOverrides: Record<string, string[]> = {
+  '8': ['purchase'], // Deshani Nikunj Ashokbhai -> Purchase
+  '71': ['dispatch'], // Rathod Aavesh Sazidbhai -> Dispatch
+  '16': ['qcqa'], // Jayeshkumar Premajibhai Chaudhari -> QC_QA
+  '4': ['production'], // Pipalava Achyut Jivrajbhai -> Production
+  '2': ['production'], // Malaviya Nitinkumar Vishnubhai -> Production
+  '14': ['store'], // Babariya Vipul Babubhai -> Store
+  '86': ['npd'], // Haresh Viradiya -> NPD
+  '10019': ['account'], // Raviraj Mandaliya -> Account
+  '1002': ['salesmarketing'], // Daxini Charmi Bharatbhai -> Sales & Marketing
+  '10003': ['salesmarketing'], // Dheeraj Kashyap -> Sales & Marketing
+  '10004': ['salesmarketing'], // Aakash Sabhavath -> Sales & Marketing
+  '1045': ['hradmin'], // Riddhi Yogesh Puranik -> HR & Admin
+  '1101': ['hradmin'], // Sonalben Rahulbhai Maru -> HR & Admin
+  '10022': ['management'], // Yogesh Sangani -> Management
+  '10016': ['it'], // Jainish Khandhar -> IT
+};
+
 /**
  * Checks if an employee is under a given department manager
- * (Matches direct reporting manager name or department)
+ * (Restricts strictly to their department only)
  */
 export const isEmployeeUnderManager = (
   emp: BackendEmployee,
@@ -24,46 +43,29 @@ export const isEmployeeUnderManager = (
 ): boolean => {
   if (!emp) return false;
 
-  const empMgr = emp.reporting_manager?.toLowerCase().trim();
-  const mgrName = manager.name?.toLowerCase().trim();
+  const normEmpDept = normalizeDeptName(emp.department);
+  const normMgrDept = normalizeDeptName(manager.department);
 
-  // 1. Direct reporting manager name match
-  if (empMgr && mgrName && (empMgr === mgrName || empMgr.includes(mgrName) || mgrName.includes(empMgr))) {
-    return true;
-  }
-
-  // 2. Department match
-  if (manager.department && emp.department) {
-    const normMgrDept = normalizeDeptName(manager.department);
-    const normEmpDept = normalizeDeptName(emp.department);
-    if (normMgrDept && normEmpDept && normMgrDept === normEmpDept) {
+  // 1. Department match: If manager has an assigned department, employee must match that department
+  if (normMgrDept) {
+    if (normEmpDept && normEmpDept === normMgrDept) {
       return true;
     }
   }
 
-  // 3. Known department manager code mappings (from password.md)
-  const managerDeptOverrides: Record<string, string[]> = {
-    '8': ['purchase'], // Deshani Nikunj Ashokbhai -> Purchase
-    '71': ['dispatch'], // Rathod Aavesh Sazidbhai -> Dispatch
-    '16': ['qcqa'], // Jayeshkumar Premajibhai Chaudhari -> QC_QA
-    '4': ['production'], // Pipalava Achyut Jivrajbhai -> Production
-    '2': ['production'], // Malaviya Nitinkumar Vishnubhai -> Production
-    '14': ['store'], // Babariya Vipul Babubhai -> Store
-    '86': ['npd'], // Haresh Viradiya -> NPD
-    '10019': ['account'], // Raviraj Mandaliya -> Account
-    '1002': ['salesmarketing'], // Daxini Charmi Bharatbhai -> Sales & Marketing
-    '10003': ['salesmarketing'], // Dheeraj Kashyap -> Sales & Marketing
-    '10004': ['salesmarketing'], // Aakash Sabhavath -> Sales & Marketing
-    '1045': ['hradmin'], // Riddhi Yogesh Puranik -> HR & Admin
-    '1101': ['hradmin'], // Sonalben Rahulbhai Maru -> HR & Admin
-    '10022': ['management'], // Yogesh Sangani -> Management
-    '10016': ['it'], // Jainish Khandhar -> IT
-  };
-
+  // 2. Known department manager code mappings (from password.md)
   if (manager.employeeCode && managerDeptOverrides[manager.employeeCode]) {
     const allowedDepts = managerDeptOverrides[manager.employeeCode];
-    const normEmpDept = normalizeDeptName(emp.department);
-    if (allowedDepts.includes(normEmpDept)) {
+    if (normEmpDept && allowedDepts.includes(normEmpDept)) {
+      return true;
+    }
+  }
+
+  // 3. Direct reporting manager name match ONLY if manager has no department specified
+  if (!normMgrDept && !manager.employeeCode) {
+    const empMgr = emp.reporting_manager?.toLowerCase().trim();
+    const mgrName = manager.name?.toLowerCase().trim();
+    if (empMgr && mgrName && (empMgr === mgrName || empMgr.includes(mgrName) || mgrName.includes(empMgr))) {
       return true;
     }
   }
@@ -72,20 +74,14 @@ export const isEmployeeUnderManager = (
 };
 
 /**
- * Retrieves all employees under a department manager
+ * Retrieves all employees under a department manager (strictly their department only)
  */
 export const getEmployeesUnderManager = (
   employees: BackendEmployee[],
   manager: { name?: string; department?: string; employeeCode?: string }
 ): BackendEmployee[] => {
   if (!Array.isArray(employees) || employees.length === 0) return [];
-  const filtered = employees.filter((emp) => isEmployeeUnderManager(emp, manager));
-  // If no match found (e.g. non-standard manager), fallback to returning all or department-level
-  if (filtered.length === 0 && manager.department) {
-    const normMgrDept = normalizeDeptName(manager.department);
-    return employees.filter((emp) => normalizeDeptName(emp.department) === normMgrDept);
-  }
-  return filtered;
+  return employees.filter((emp) => isEmployeeUnderManager(emp, manager));
 };
 
 /**
@@ -146,7 +142,7 @@ export const getScopedEmployees = (
     const squad = getEmployeesUnderManager(employees, currentUser);
     const deptName = currentUser.department || 'Department';
     return {
-      scopedEmployees: squad.length > 0 ? squad : employees,
+      scopedEmployees: squad,
       scopeTitle: `${deptName} Squad Roster`,
       scopeBadge: `${squad.length} Team Members`,
       isScoped: true,

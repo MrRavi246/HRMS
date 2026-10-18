@@ -250,6 +250,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Visible pinned items (filtered by RBAC)
   const visiblePinnedItems = useMemo(() => {
     return pinnedItemIds
+      .filter((id) => id !== 'settings' && id !== 'my_master_profile')
       .map((id) => ALL_MENU_ITEMS[id])
       .filter((item): item is MenuItemConfig => Boolean(item && item.roles.includes(activeRole)));
   }, [pinnedItemIds, activeRole]);
@@ -537,10 +538,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 ? 'bg-white dark:bg-zinc-800 text-[#0A0A0A] dark:text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.3)] border border-[#E8E8EA] dark:border-zinc-700/80'
                 : 'text-[#6B7280] dark:text-zinc-400 hover:text-[#0A0A0A] dark:hover:text-zinc-100 hover:bg-[#F3F4F6] dark:hover:bg-zinc-900'
             }`}
-            title="System Settings"
+            title={activeRole === 'super_admin' ? 'System Settings' : 'Workspace Settings'}
           >
             <Settings className="w-4 h-4 shrink-0 text-[#6B7280] dark:text-zinc-400" />
-            {!effectiveCollapsed && <span>System Settings</span>}
+            {!effectiveCollapsed && (
+              <span>{activeRole === 'super_admin' ? 'System Settings' : 'Workspace Settings'}</span>
+            )}
           </button>
 
           <button

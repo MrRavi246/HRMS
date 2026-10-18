@@ -98,13 +98,6 @@ export const SIDEBAR_GROUPS: MenuGroupConfig[] = [
         roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
         badgeType: 'events',
       },
-      {
-        id: 'my_master_profile',
-        label: 'My Master Profile',
-        shortLabel: 'My Profile',
-        icon: IdCard,
-        roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
-      },
     ],
   },
   {
@@ -251,6 +244,22 @@ SIDEBAR_GROUPS.forEach((group) => {
     ALL_MENU_ITEMS[item.id] = item;
   });
 });
+
+// Preserve my_master_profile and settings in ALL_MENU_ITEMS for existing pinned items or direct lookups
+ALL_MENU_ITEMS['my_master_profile'] = {
+  id: 'my_master_profile',
+  label: 'My Master Profile',
+  shortLabel: 'My Profile',
+  icon: IdCard,
+  roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
+};
+ALL_MENU_ITEMS['settings'] = {
+  id: 'settings',
+  label: 'Workspace Settings',
+  shortLabel: 'Settings',
+  icon: Settings,
+  roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
+};
 
 // Additional items in sticky footer
 export const FOOTER_MENU_ITEMS = [

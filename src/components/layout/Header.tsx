@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   LayoutDashboard,
   Users,
+  IdCard,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -811,6 +812,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
 
         {/* Current User Profile Pill (Avatar + Name + Chevron on Desktop, Compact Avatar on Mobile) */}
         <div ref={roleMenuRef} className="relative">
+<<<<<<< Updated upstream
           {/* Desktop Full Pill */}
           <div className="hidden sm:flex items-center bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-[background-color,border-color] duration-140 shadow-2xs pl-1 pr-2.5 py-1 gap-2">
             {/* Click avatar directly to open Profile view & edit modal */}
@@ -832,36 +834,46 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 className="group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
               />
             </button>
+=======
+          {/* Desktop Full Pill — clicking anywhere opens the profile menu */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowRoleMenu(!showRoleMenu);
+            }}
+            className="hidden sm:flex items-center bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-[background-color,border-color] duration-140 shadow-2xs pl-1 pr-2.5 py-1 gap-2 cursor-pointer group/pill tap-spring select-none"
+            title="Account & Workforce Profile Menu"
+          >
+            <div className="w-7 h-7 rounded-full overflow-hidden ring-2 ring-slate-200 dark:ring-[var(--surface-4)] bg-slate-100 dark:bg-zinc-800 relative shrink-0">
+              <img
+                src={currentUser.avatar}
+                alt={currentUser.name}
+                className="block w-full h-full object-cover object-center group-hover/pill:scale-105 transition-transform duration-140 ease-out"
+                onError={(e) => {
+                  (e.currentTarget as HTMLElement).style.display = 'none';
+                  const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
+                  if (fallback) fallback.style.display = 'flex';
+                }}
+              />
+              <span className="hidden w-full h-full text-[10px] font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
+                {(currentUser.name || 'U').charAt(0)}
+              </span>
+            </div>
+>>>>>>> Stashed changes
 
-            {/* User First Name (Clicking also opens Profile modal) */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowRoleMenu(false);
-                setModalState((prev) => ({ ...prev, viewProfile: true }));
-              }}
-              className="text-xs font-bold text-primaryText truncate max-w-[90px] text-left hover:text-blue-600 transition-colors cursor-pointer"
-              title="Click to view profile & edit basic info"
-            >
+            {/* User First Name */}
+            <span className="text-xs font-bold text-primaryText truncate max-w-[95px] text-left">
               {currentUser.name.split(' ')[0]}
-            </button>
+            </span>
 
             {/* Chevron toggle inside the pill */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowRoleMenu(!showRoleMenu);
-              }}
-              className="p-0.5 -mr-1 hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] rounded-full text-slate-400 dark:text-[var(--color-text-muted)] hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer tap-spring"
-              title="More account options"
-            >
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform ${showRoleMenu ? 'rotate-180 text-slate-800' : ''}`}
-              />
-            </button>
-          </div>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform text-slate-400 dark:text-[var(--color-text-muted)] group-hover/pill:text-slate-700 dark:group-hover/pill:text-white ${
+                showRoleMenu ? 'rotate-180 text-slate-800 dark:text-white' : ''
+              }`}
+            />
+          </button>
 
           {/* Mobile-Only Compact Avatar Button */}
           <button
@@ -881,90 +893,217 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             />
           </button>
 
+          {/* Enhanced Profile & Workforce Dropdown Menu */}
           {showRoleMenu && (
-            <div className="absolute right-0 top-full mt-2 w-72 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-3xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-dropdown p-3 z-50 animate-in fade-in zoom-in-95 duration-150 specular-top">
-              {/* Profile Card */}
+            <div className="absolute right-0 top-full mt-2 w-80 bg-white/95 dark:bg-[#18191E]/95 backdrop-blur-2xl rounded-2xl border border-slate-200/80 dark:border-[#282A33] shadow-dropdown p-3 z-50 animate-in fade-in zoom-in-95 duration-150 specular-top text-xs">
+              {/* Profile Hero Card */}
               <div
                 onClick={() => {
                   setShowRoleMenu(false);
-                  setModalState((prev) => ({ ...prev, viewProfile: true }));
+                  setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }));
                 }}
-                className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors mb-3 cursor-pointer group"
-                title="Click to view & edit profile"
+                className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors mb-2.5 cursor-pointer group"
+                title="Click to view & edit personal workforce profile"
               >
+<<<<<<< Updated upstream
                 <FastAvatar
                   src={currentUser.avatar}
                   name={currentUser.name}
                   sizeClasses="w-10 h-10 ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform"
                   textSizeClasses="text-xs"
                 />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-black text-[#111318] dark:text-[var(--color-text-primary)] truncate">{currentUser.name}</p>
-                    <span className="text-[10px] text-blue-600 font-bold group-hover:underline">Edit ↗</span>
-                  </div>
-                  <p className="text-[10px] text-slate-500 font-medium truncate">{currentUser.email}</p>
-                  <span
-                    className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md mt-1"
-                    style={{ backgroundColor: 'var(--surface-3, #F1F3F6)', color: 'var(--color-text-secondary, #64748B)' }}
-                  >
-                    {activeRole.replace('_', ' ')}
+=======
+                <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform bg-slate-100 dark:bg-zinc-800 relative shrink-0">
+                  <img
+                    src={currentUser.avatar}
+                    alt={currentUser.name}
+                    className="block w-full h-full object-cover object-center"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLElement).style.display = 'none';
+                      const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
+                      if (fallback) fallback.style.display = 'flex';
+                    }}
+                  />
+                  <span className="hidden w-full h-full text-xs font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
+                    {(currentUser.name || 'U').slice(0, 2)}
                   </span>
+                </div>
+>>>>>>> Stashed changes
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="text-xs font-bold text-[#111318] dark:text-[var(--color-text-primary)] truncate">
+                      {currentUser.name}
+                    </p>
+                    <span className="text-[10px] font-mono font-bold bg-white dark:bg-zinc-800 px-1.5 py-0.2 rounded border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 shrink-0">
+                      #{currentUser.employeeCode || 'DIR-111'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                    {currentUser.designation || 'Staff'} • {currentUser.department || 'CMK'}
+                  </p>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="inline-block text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#18191E] text-white tracking-wide">
+                      {activeRole.replace('_', ' ')}
+                    </span>
+                    <span className="text-[10px] text-blue-600 dark:text-sky-400 font-semibold group-hover:underline flex items-center gap-0.5">
+                      Edit Profile ↗
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Quick Actions */}
-              <div className="pt-2 border-t border-slate-100 dark:border-[var(--color-border)] space-y-1 mb-2">
+              {/* Workforce Profile Section */}
+              <div className="space-y-1 pb-2 border-b border-slate-100 dark:border-[var(--color-border)]">
+                <div className="px-2 py-0.5 text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
+                  Personal Workforce Profile
+                </div>
+
+                {/* Option 1: Basic Info (Editable) */}
                 <button
+                  type="button"
                   onClick={() => {
                     setShowRoleMenu(false);
                     setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }));
                   }}
-                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-between transition-colors cursor-pointer tap-spring"
+                  className="w-full text-left px-2.5 py-2 rounded-xl font-medium text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2)] hover:text-[#111318] dark:hover:text-white flex items-center justify-between transition-colors cursor-pointer tap-spring"
                 >
-                  <div className="flex items-center gap-2">
-                    <User className="w-3.5 h-3.5 text-slate-500" />
-                    <span>View & Edit Profile</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                      <User className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate leading-tight">Basic Info & Contact</p>
+                      <p className="text-[10px] text-slate-400 dark:text-zinc-500 truncate">Phone, residential & emergency contact</p>
+                    </div>
                   </div>
-                  <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">
-                    Basic Info
+                  <span className="text-[9px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 px-1.5 py-0.5 rounded-full shrink-0">
+                    Editable
                   </span>
                 </button>
 
+                {/* Option 2: Official Records (Read Only) */}
                 <button
+                  type="button"
+                  onClick={() => {
+                    setShowRoleMenu(false);
+                    setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'official' }));
+                  }}
+                  className="w-full text-left px-2.5 py-2 rounded-xl font-medium text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2)] hover:text-[#111318] dark:hover:text-white flex items-center justify-between transition-colors cursor-pointer tap-spring"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate leading-tight">Official Records</p>
+                      <p className="text-[10px] text-slate-400 dark:text-zinc-500 truncate">Role, branch, shift & joining date</p>
+                    </div>
+                  </div>
+                  <span className="text-[9px] font-bold bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 px-1.5 py-0.5 rounded-full shrink-0">
+                    Read Only
+                  </span>
+                </button>
+
+                {/* Option 3: Full Master Dossier (Moved from sidebar) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRoleMenu(false);
+                    setActiveTab('my_master_profile');
+                  }}
+                  className="w-full text-left px-2.5 py-2 rounded-xl font-medium text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2)] hover:text-[#111318] dark:hover:text-white flex items-center justify-between transition-colors cursor-pointer tap-spring"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                      <IdCard className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate leading-tight">My Master Profile Dossier</p>
+                      <p className="text-[10px] text-slate-400 dark:text-zinc-500 truncate">Complete 8-section employee master dossier</p>
+                    </div>
+                  </div>
+                  <span className="text-[9px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 px-1.5 py-0.5 rounded-full shrink-0">
+                    8 Sec ↗
+                  </span>
+                </button>
+              </div>
+
+              {/* Security & Workspace Settings (All Roles) */}
+              <div className="py-2 border-b border-slate-100 dark:border-[var(--color-border)] space-y-1">
+                <div className="px-2 py-0.5 text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
+                  Settings & Preferences
+                </div>
+
+                {/* Security & Password */}
+                <button
+                  type="button"
                   onClick={() => {
                     setShowRoleMenu(false);
                     setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'security' }));
                   }}
-                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-between transition-colors cursor-pointer tap-spring"
+                  className="w-full text-left px-2.5 py-2 rounded-xl font-medium text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2)] hover:text-[#111318] dark:hover:text-white flex items-center justify-between transition-colors cursor-pointer tap-spring"
                 >
-                  <div className="flex items-center gap-2">
-                    <Key className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Change Password</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <Key className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate leading-tight">Security & Password</p>
+                      <p className="text-[10px] text-slate-400 dark:text-zinc-500 truncate">Change password & credentials</p>
+                    </div>
                   </div>
-                  <span className="text-[9px] font-black bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 px-1.5 py-0.5 rounded-full">
+                  <span className="text-[9px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 px-1.5 py-0.5 rounded-full shrink-0">
                     Security
                   </span>
                 </button>
 
+                {/* Workspace Settings (Available for all roles) */}
                 <button
+                  type="button"
                   onClick={() => {
                     setShowRoleMenu(false);
                     setActiveTab('settings');
                   }}
-                  className="w-full text-left px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] flex items-center justify-between transition-colors cursor-pointer tap-spring"
+                  className="w-full text-left px-2.5 py-2 rounded-xl font-medium text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2)] hover:text-[#111318] dark:hover:text-white flex items-center justify-between transition-colors cursor-pointer tap-spring"
                 >
-                  <div className="flex items-center gap-2">
-                    <Settings className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Appearance & Settings</span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
+                      <Settings className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate leading-tight">
+                        {activeRole === 'super_admin' ? 'System & Workspace Settings' : 'Workspace Preferences'}
+                      </p>
+                      <p className="text-[10px] text-slate-400 dark:text-zinc-500 truncate">Theme, notifications & policies</p>
+                    </div>
                   </div>
                 </button>
+
+                {/* Quick Theme Mode Toggle */}
+                <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-[var(--surface-2)] transition-colors">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center shrink-0">
+                      {isDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold leading-tight">Theme Mode</p>
+                      <p className="text-[10px] text-slate-400 dark:text-zinc-500">{isDark ? 'Dark Mode' : 'Light Mode'}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    {isDark ? 'Light' : 'Dark'}
+                  </button>
+                </div>
               </div>
 
               {/* Dashboard Switcher for Elevated Roles in Profile Menu */}
               {canSwitchDashboard && (
-                <div className="pt-2 border-t border-slate-100 dark:border-[var(--color-border)] mb-2">
-                  <div className="px-3 py-1 text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
+                <div className="pt-2 border-b border-slate-100 dark:border-[var(--color-border)] pb-2 mb-1">
+                  <div className="px-2 py-0.5 text-[10px] font-bold text-slate-400 dark:text-[var(--color-text-muted)] uppercase tracking-wider">
                     Switch Dashboard
                   </div>
                   <div className="space-y-1 mt-1">
@@ -974,7 +1113,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                         setShowRoleMenu(false);
                         handleSwitchDashboard('admin');
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer tap-spring ${
+                      className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer tap-spring ${
                         dashboardViewMode === 'admin'
                           ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/50'
                           : 'text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
@@ -995,7 +1134,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                         setShowRoleMenu(false);
                         handleSwitchDashboard('ess');
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-2xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer tap-spring ${
+                      className={`w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer tap-spring ${
                         dashboardViewMode === 'ess'
                           ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50'
                           : 'text-slate-700 dark:text-[var(--color-text-secondary)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]'
@@ -1014,13 +1153,14 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
               )}
 
               {/* Sign Out Button */}
-              <div className="pt-2 border-t border-slate-100 dark:border-[var(--color-border)]">
+              <div className="pt-2">
                 <button
+                  type="button"
                   onClick={() => {
                     setShowRoleMenu(false);
                     logout();
                   }}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-[var(--color-destructive-text)] hover:bg-rose-50 dark:hover:bg-[var(--color-destructive-muted)] flex items-center justify-between transition-colors cursor-pointer tap-spring"
+                  className="w-full text-left px-2.5 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-[var(--color-destructive-text)] hover:bg-rose-50 dark:hover:bg-[var(--color-destructive-muted)] flex items-center justify-between transition-colors cursor-pointer tap-spring"
                 >
                   <div className="flex items-center gap-2">
                     <LogOut className="w-3.5 h-3.5 text-rose-500" />

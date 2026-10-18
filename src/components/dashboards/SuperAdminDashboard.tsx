@@ -390,7 +390,7 @@ export const SuperAdminDashboard: React.FC = () => {
               className="py-2.5 px-4 sm:px-5 rounded-full bg-[#111214] hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2 shadow-sm transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4 text-[#A3E635]" />
-              <span>+ Add Employee (UI / Bulk Excel)</span>
+              <span>Add Employee (UI / Bulk Excel)</span>
             </button>
 
             <button
@@ -1105,7 +1105,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 className="px-4 py-2 bg-[#111214] hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
-                <span>+ Add Employee / Bulk Excel</span>
+                <span>Add Employee / Bulk Excel</span>
               </button>
             </div>
           </div>

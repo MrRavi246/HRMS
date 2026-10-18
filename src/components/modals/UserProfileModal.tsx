@@ -20,6 +20,9 @@ import {
   EyeOff,
   ShieldCheck,
   AlertCircle,
+  Copy,
+  Check,
+  UserCheck,
 } from 'lucide-react';
 import { MasterModal } from '../common/MasterModal';
 import { EmployeeMasterModal } from './EmployeeMasterModal';
@@ -72,6 +75,25 @@ export const UserProfileModal: React.FC = () => {
   // Profile Picture Cropper / Arranger States
   const [showCropModal, setShowCropModal] = useState(false);
   const [cropImageSrc, setCropImageSrc] = useState<string>('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const handleCopyEmail = () => {
+    if (currentUser?.email) {
+      navigator.clipboard.writeText(currentUser.email);
+      setCopiedEmail(true);
+      showToast('Email address copied to clipboard');
+      setTimeout(() => setCopiedEmail(false), 2000);
+    }
+  };
+
+  const handleCopyCode = () => {
+    const code = currentUser?.employeeCode || 'DIR-111';
+    navigator.clipboard.writeText(code);
+    setCopiedCode(true);
+    showToast('Employee Code copied to clipboard');
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
 
   useEffect(() => {
     if (currentUser) {
@@ -570,30 +592,41 @@ export const UserProfileModal: React.FC = () => {
           ) : activeSection === 'official' ? (
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* 1. Employee Code */}
                 <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
                   <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Official Employee Code</span>
                   <div className="flex items-center justify-between mt-1">
                     <span className="font-mono font-bold text-xs text-[#18191E] dark:text-white">{currentUser.employeeCode || 'DIR-111'}</span>
-                    <Lock className="w-3.5 h-3.5 text-[#8A8C94]" />
+                    <button
+                      type="button"
+                      onClick={handleCopyCode}
+                      className="text-[#8A8C94] hover:text-[#18191E] dark:hover:text-white transition-colors cursor-pointer"
+                      title="Copy code"
+                    >
+                      {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
                   </div>
                 </div>
 
+                {/* 2. System Role */}
                 <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
-                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">System Role</span>
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">System Role & Access</span>
                   <div className="flex items-center justify-between mt-1">
                     <span className="font-bold text-xs text-[#18191E] dark:text-white capitalize">{currentUser.role.replace('_', ' ')}</span>
                     <Lock className="w-3.5 h-3.5 text-[#8A8C94]" />
                   </div>
                 </div>
 
+                {/* 3. Department */}
                 <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
-                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Department</span>
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Department / Unit</span>
                   <div className="flex items-center justify-between mt-1">
                     <span className="font-bold text-xs text-[#18191E] dark:text-white">{currentUser.department || 'Executive'}</span>
                     <Lock className="w-3.5 h-3.5 text-[#8A8C94]" />
                   </div>
                 </div>
 
+                {/* 4. Designation */}
                 <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
                   <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Official Designation</span>
                   <div className="flex items-center justify-between mt-1">
@@ -602,19 +635,85 @@ export const UserProfileModal: React.FC = () => {
                   </div>
                 </div>
 
+                {/* 5. Assigned Location */}
                 <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
-                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Assigned Location</span>
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Assigned Location / Branch</span>
                   <div className="flex items-center justify-between mt-1">
                     <span className="font-bold text-xs text-[#18191E] dark:text-white">{currentUser.branch || 'Head Office'}</span>
                     <Lock className="w-3.5 h-3.5 text-[#8A8C94]" />
                   </div>
                 </div>
 
+                {/* 6. Joining Date */}
                 <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
-                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Joining Date</span>
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Official Joining Date</span>
                   <div className="flex items-center justify-between mt-1">
                     <span className="font-bold text-xs text-[#18191E] dark:text-white">{currentUser.joiningDate || '2021-01-01'}</span>
                     <Lock className="w-3.5 h-3.5 text-[#8A8C94]" />
+                  </div>
+                </div>
+
+                {/* 7. Reporting Manager */}
+                <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Reporting Manager</span>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="font-bold text-xs text-[#18191E] dark:text-white">{currentUser.reportingManager || 'Board / Leadership'}</span>
+                    <UserCheck className="w-3.5 h-3.5 text-[#8A8C94]" />
+                  </div>
+                </div>
+
+                {/* 8. Shift & Schedule */}
+                <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Assigned Shift Timing</span>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="font-bold text-xs text-[#18191E] dark:text-white">{currentUser.shift ? currentUser.shift.split('(')[0].trim() : 'General Shift'}</span>
+                    <Clock className="w-3.5 h-3.5 text-[#8A8C94]" />
+                  </div>
+                </div>
+
+                {/* 9. Employment Classification */}
+                <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Employment Status</span>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="font-bold text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Permanent • On-Roll
+                    </span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  </div>
+                </div>
+
+                {/* 10. Identity & KYC Status */}
+                <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33]">
+                  <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Identity & KYC Status</span>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="font-bold text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      {currentUser.kycStatus === 'verified' ? 'Aadhaar & PAN Verified' : 'Compliance Verified'}
+                    </span>
+                    <Lock className="w-3.5 h-3.5 text-[#8A8C94]" />
+                  </div>
+                </div>
+
+                {/* 11. Work Email Address */}
+                <div className="p-3 rounded-[8px] bg-[#FAF9F5] dark:bg-[#16171B] border border-[#E5E3DC] dark:border-[#282A33] sm:col-span-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold text-[#8A8C94] block uppercase">Official Corporate Email</span>
+                    <span className="text-[10px] font-bold text-[#8A8C94] flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5" />
+                      Locked
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="font-medium text-xs text-[#18191E] dark:text-white select-all">{currentUser.email}</span>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="text-xs font-semibold text-blue-600 dark:text-sky-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                    </button>
                   </div>
                 </div>
               </div>

@@ -227,10 +227,10 @@ export const AdminDashboard: React.FC = () => {
 
   const baseEmployees = useMemo(() => {
     if (activeRole === 'department_manager' && viewScope === 'my_team') {
-      return teamEmployees.length > 0 ? teamEmployees : employees;
+      return teamEmployees;
     }
     if (activeRole === 'employee' && viewScope === 'my_colleagues') {
-      return colleagueEmployees.length > 0 ? colleagueEmployees : employees;
+      return colleagueEmployees;
     }
     return employees;
   }, [activeRole, viewScope, employees, teamEmployees, colleagueEmployees]);
@@ -561,7 +561,7 @@ export const AdminDashboard: React.FC = () => {
                     title="Add employee via UI form or bulk Excel upload"
                   >
                     <UserPlus className="w-3.5 h-3.5 text-[#A3E635]" />
-                    <span>+ Add Employee</span>
+                    <span>Add Employee</span>
                   </button>
                 )}
               </div>

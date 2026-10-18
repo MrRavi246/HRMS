@@ -27,13 +27,18 @@ import {
   Sparkles,
   Zap,
   Palette,
+  User,
+  Mail,
+  Phone,
+  Camera,
+  IdCard,
 } from 'lucide-react';
 import { ThemeSettingsPanel } from '../settings/ThemeSettingsPanel';
 
 export const SuperAdminSettingsView: React.FC = () => {
-  const { showToast, activeRole, setModalState } = useHRMS();
-  const [activeCategory, setActiveCategory] = useState<'general' | 'security' | 'notifications' | 'database' | 'api' | 'appearance'>(
-    activeRole === 'super_admin' ? 'general' : 'appearance'
+  const { currentUser, showToast, activeRole, setModalState } = useHRMS();
+  const [activeCategory, setActiveCategory] = useState<'profile' | 'general' | 'security' | 'notifications' | 'database' | 'api' | 'appearance'>(
+    'profile'
   );
   const [saving, setSaving] = useState(false);
   const [backupInProgress, setBackupInProgress] = useState(false);
@@ -194,14 +199,37 @@ export const SuperAdminSettingsView: React.FC = () => {
   );
 
   /* ── Category tab config ── */
-  const categories = [
-    { id: 'general' as const, label: 'General & Company', icon: Building2 },
-    { id: 'security' as const, label: 'Security & 2FA', icon: ShieldCheck, badge: 'SOC2' },
-    { id: 'notifications' as const, label: 'Alerts & Escalations', icon: Bell },
-    { id: 'database' as const, label: 'Database & Vault', icon: Database },
-    { id: 'api' as const, label: 'API & Webhooks', icon: Key },
-    { id: 'appearance' as const, label: 'Appearance', icon: Palette, badge: 'New' },
+  const allCategories = [
+    {
+      id: 'profile' as const,
+      label: 'Personal Profile',
+      icon: User,
+      roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'],
+    },
+    { id: 'general' as const, label: 'General & Company', icon: Building2, roles: ['super_admin', 'hr_manager'] },
+    { id: 'appearance' as const, label: 'Appearance & Theme', icon: Palette, badge: 'Theme', roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
+    { id: 'notifications' as const, label: 'Alerts & Escalations', icon: Bell, roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
+    { id: 'security' as const, label: 'Security & 2FA', icon: ShieldCheck, badge: 'SOC2', roles: ['super_admin', 'hr_manager', 'department_manager', 'employee'] },
+    { id: 'database' as const, label: 'Database & Vault', icon: Database, roles: ['super_admin'] },
+    { id: 'api' as const, label: 'API & Webhooks', icon: Key, roles: ['super_admin'] },
   ];
+
+  const handleCategoryClick = (id: typeof activeCategory) => {
+    setActiveCategory(id);
+    if (id === 'profile') {
+      setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }));
+    }
+  };
+
+  const categories = React.useMemo(() => {
+    return allCategories.filter((c) => c.roles.includes(activeRole));
+  }, [activeRole]);
+
+  useEffect(() => {
+    if (!categories.some((c) => c.id === activeCategory)) {
+      setActiveCategory(categories[0]?.id || (activeRole === 'super_admin' ? 'general' : 'appearance'));
+    }
+  }, [activeRole, categories, activeCategory]);
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-12 select-none">
@@ -274,7 +302,7 @@ export const SuperAdminSettingsView: React.FC = () => {
           return (
             <button
               key={id}
-              onClick={() => setActiveCategory(id)}
+              onClick={() => handleCategoryClick(id)}
               className={`py-2.5 px-4 rounded-xl type-caption flex items-center gap-2 transition-all shrink-0 tap-spring ${
                 isActive
                   ? 'bg-[#111214] dark:bg-[var(--surface-3)] text-white shadow-xs font-semibold'
@@ -303,6 +331,199 @@ export const SuperAdminSettingsView: React.FC = () => {
       {/* ========================================================
           3. CATEGORY CONTENT BLOCKS
           ======================================================== */}
+
+      {/* CATEGORY 0: PERSONAL WORKFORCE PROFILE */}
+      {activeCategory === 'profile' && (
+        <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl border border-[#E8EAEF] dark:border-[var(--color-border)] p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-[var(--color-border)] pb-5">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="type-caption px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-semibold">
+                  Personal Workforce Record
+                </span>
+                <span className="type-caption px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3" />
+                  Active Employee
+                </span>
+              </div>
+              <h2 className="type-h1 text-[var(--color-text-primary)]">Personal Workforce Profile & Identity</h2>
+              <p className="type-body mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+                View your company employment records, manage contact numbers, and access security credentials
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }))}
+                className="py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center gap-2 border border-slate-200 dark:border-[var(--surface-4)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-800 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-all cursor-pointer tap-spring"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <span>Open Profile Popup Dialog</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-60" />
+              </button>
+            </div>
+          </div>
+
+          {/* User Profile Hero Card matching Personal Workforce Profile */}
+          <div className="rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--surface-4)] bg-slate-50/70 dark:bg-[var(--surface-2)]/50 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <div className="w-20 h-20 rounded-full overflow-hidden ring-4 ring-white dark:ring-zinc-700 shadow-md bg-slate-200 dark:bg-zinc-800 shrink-0">
+                  <img
+                    src={currentUser?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
+                    alt={currentUser?.name || 'User'}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }))}
+                  className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md hover:bg-blue-700 transition-colors cursor-pointer"
+                  title="Upload picture or arrange in popup dialog"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    {currentUser?.name || 'User'}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-md font-mono text-xs font-semibold bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200">
+                    #{currentUser?.employeeCode || 'DIR-111'}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#111214] text-white">
+                    {(currentUser?.role || activeRole).replace('_', ' ')}
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-600 dark:text-zinc-300 font-medium mt-1">
+                  {currentUser?.designation || 'Staff'} • {currentUser?.department || 'Operations'}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-slate-500 dark:text-zinc-400">
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                    {currentUser?.branch || 'Head Office'}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    {currentUser?.shift || 'General Shift'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }))}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-4)] transition-all cursor-pointer tap-spring"
+              >
+                Edit Contact Details
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'official' }))}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-4)] transition-all cursor-pointer tap-spring"
+              >
+                Official Dossier
+              </button>
+              <button
+                type="button"
+                onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'security' }))}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-4)] transition-all cursor-pointer tap-spring"
+              >
+                Security & Password
+              </button>
+            </div>
+          </div>
+
+          {/* Profile Details Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-[var(--surface-4)] bg-slate-50/50 dark:bg-[var(--surface-2)]/30">
+              <span className="type-caption text-slate-500 dark:text-[var(--color-text-muted)] block mb-1">
+                Full Display Name
+              </span>
+              <p className="type-body font-semibold text-slate-900 dark:text-[var(--color-text-primary)]">
+                {currentUser?.name || 'User'}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-[var(--surface-4)] bg-slate-50/50 dark:bg-[var(--surface-2)]/30">
+              <span className="type-caption text-slate-500 dark:text-[var(--color-text-muted)] block mb-1">
+                Contact Phone / Mobile
+              </span>
+              <p className="type-body font-semibold text-slate-900 dark:text-[var(--color-text-primary)]">
+                {currentUser?.phone || 'Not configured'}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-[var(--surface-4)] bg-slate-50/50 dark:bg-[var(--surface-2)]/30">
+              <span className="type-caption text-slate-500 dark:text-[var(--color-text-muted)] flex items-center justify-between mb-1">
+                <span>Work Email Address</span>
+                <span className="text-[10px] text-slate-400 flex items-center gap-0.5">
+                  <Lock className="w-2.5 h-2.5" /> Locked
+                </span>
+              </span>
+              <p className="type-body font-semibold text-slate-900 dark:text-[var(--color-text-primary)] font-mono text-xs">
+                {currentUser?.email || 'user@mail.com'}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-[var(--surface-4)] bg-slate-50/50 dark:bg-[var(--surface-2)]/30">
+              <span className="type-caption text-slate-500 dark:text-[var(--color-text-muted)] block mb-1">
+                Residential / Local Address
+              </span>
+              <p className="type-body font-medium text-slate-900 dark:text-[var(--color-text-primary)]">
+                {currentUser?.address || 'Near Plant Works, Ring Road'}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-[var(--surface-4)] bg-slate-50/50 dark:bg-[var(--surface-2)]/30">
+              <span className="type-caption text-slate-500 dark:text-[var(--color-text-muted)] block mb-1">
+                Emergency Contact Name
+              </span>
+              <p className="type-body font-medium text-slate-900 dark:text-[var(--color-text-primary)]">
+                {currentUser?.emergencyContactName || 'Family Contact'}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-[var(--surface-4)] bg-slate-50/50 dark:bg-[var(--surface-2)]/30">
+              <span className="type-caption text-slate-500 dark:text-[var(--color-text-muted)] block mb-1">
+                Emergency Phone Number
+              </span>
+              <p className="type-body font-medium text-slate-900 dark:text-[var(--color-text-primary)]">
+                {currentUser?.emergencyContactPhone || '+91 98000 12345'}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Notice Banner with Action */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50">
+            <div className="flex items-start gap-3">
+              <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-blue-900 dark:text-blue-200">
+                  Need to update your profile photo, password or emergency contacts?
+                </p>
+                <p className="text-[11px] text-blue-700 dark:text-blue-300 mt-0.5">
+                  Launch the Personal Workforce Profile popup dialog for avatar cropping, image presets, and password changes.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }))}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-xs shrink-0 cursor-pointer tap-spring"
+            >
+              Open Profile Popup
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* CATEGORY 1: GENERAL & COMPANY PROFILE */}
       {activeCategory === 'general' && (
