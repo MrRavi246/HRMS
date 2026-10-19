@@ -38,11 +38,12 @@ import {
 import { Card } from '../common/Card';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
 import { BulkCtcUploadModal } from '../modals/BulkCtcUploadModal';
+import { BulkBonusUploadModal } from '../modals/BulkBonusUploadModal';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { PayslipItem } from '../../types/hrms';
-import { payrollService, loanService, exportService, attendanceService, bulkCtcService, BackendEmployee } from '../../services/api';
+import { payrollService, loanService, exportService, attendanceService, bulkCtcService, bonusUploadService, BackendEmployee } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 
@@ -130,7 +131,9 @@ export const PayrollView: React.FC = () => {
   const [showApplyLoanModal, setShowApplyLoanModal] = useState(false);
   const [showBulkUploadModal, setShowBulkUploadModal] = useState(false);
   const [showBulkCtcModal, setShowBulkCtcModal] = useState(false);
+  const [showBulkBonusModal, setShowBulkBonusModal] = useState(false);
   const [isDownloadingCtcTemplate, setIsDownloadingCtcTemplate] = useState(false);
+  const [isDownloadingBonusTemplate, setIsDownloadingBonusTemplate] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
   const [loanForm, setLoanForm] = useState({
@@ -296,6 +299,26 @@ export const PayrollView: React.FC = () => {
       showToast('Failed to download template: ' + (err.response?.data?.message || err.message));
     } finally {
       setIsDownloadingCtcTemplate(false);
+    }
+  };
+
+  const handleDownloadBonusTemplate = async () => {
+    try {
+      setIsDownloadingBonusTemplate(true);
+      const blob = await bonusUploadService.downloadTemplate(2026);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'CMK_Bonus_2026_Template.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      showToast('Downloaded Excel Diwali bonus template format (Nov-Oct monthly grid).');
+    } catch (err: any) {
+      showToast('Failed to download bonus template: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setIsDownloadingBonusTemplate(false);
     }
   };
 
@@ -1789,14 +1812,38 @@ export const PayrollView: React.FC = () => {
             <div className="space-y-4 mb-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                    Diwali Bonus Fund Register
-                  </h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                      Diwali Bonus Fund Register
+                    </h3>
+                    <Badge variant="warning">Diwali 2026 Ready</Badge>
+                  </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Monthly savings deducted towards 8.33% statutory annual Diwali bonus disbursement
+                    Monthly savings deducted towards 8.33% statutory annual Diwali bonus disbursement (matching 26 BONUS format)
                   </p>
                 </div>
-                <Badge variant="warning">Diwali 2026 Ready</Badge>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleDownloadBonusTemplate}
+                    disabled={isDownloadingBonusTemplate}
+                    className="text-xs rounded-xl border-slate-200 dark:border-slate-800"
+                    icon={<Download className="w-3.5 h-3.5" />}
+                  >
+                    {isDownloadingBonusTemplate ? 'Downloading...' : 'Download Template (.xlsx)'}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setShowBulkBonusModal(true)}
+                    className="text-xs rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-xs font-bold"
+                    icon={<Upload className="w-3.5 h-3.5" />}
+                  >
+                    Upload Bonus Excel
+                  </Button>
+                </div>
               </div>
 
               {/* Filter Bar */}
@@ -2389,6 +2436,16 @@ export const PayrollView: React.FC = () => {
         onSuccess={() => {
           loadPayrollData();
           showToast('Payroll data uploaded and synced successfully!');
+        }}
+      />
+
+      {/* 8. BULK BONUS UPLOAD MODAL */}
+      <BulkBonusUploadModal
+        isOpen={showBulkBonusModal}
+        onClose={() => setShowBulkBonusModal(false)}
+        onSuccess={() => {
+          loadPayrollData();
+          showToast('Diwali Bonus allocations updated and synchronized successfully!');
         }}
       />
     </div>

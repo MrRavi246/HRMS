@@ -375,5 +375,6 @@ export declare class PayrollService {
         totalDisbursed: number;
         currentBonusBalance: number;
         eligibleFestivalPayoutDate: string;
+        hasUploadedBonus: boolean;
     }[]>;
 }

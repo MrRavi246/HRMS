@@ -69,4 +69,65 @@ export class HolidayController {
             return sendError(res, error.message || 'Failed to bulk import holidays', 400, error.message);
         }
     }
+    /**
+     * Scan uploaded holiday Excel/CSV file with changes comparison diff
+     */
+    static async scanBulk(req, res) {
+        try {
+            const companyId = req.user?.companyId;
+            if (!companyId) {
+                return sendError(res, 'Company authentication required', 401);
+            }
+            if (!req.file) {
+                return sendError(res, 'No spreadsheet file attached. Please upload an Excel (.xlsx, .xls) or CSV file.', 400);
+            }
+            const { BulkHolidayUploadService } = await import('../services/bulkHolidayUpload.service.js');
+            const fallbackBranchId = req.body.fallbackBranchId;
+            const result = await BulkHolidayUploadService.scan(companyId, req.file.buffer, req.file.originalname, fallbackBranchId);
+            return sendSuccess(res, result, `Scanned ${result.summary.totalHolidaysInFile} holidays across ${result.summary.branchesCount} campuses.`);
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to scan holiday file', 400, error.message);
+        }
+    }
+    /**
+     * Confirm and commit scanned holidays to database
+     */
+    static async applyBulk(req, res) {
+        try {
+            const companyId = req.user?.companyId;
+            if (!companyId) {
+                return sendError(res, 'Company authentication required', 401);
+            }
+            const { token, mode } = req.body;
+            if (!token) {
+                return sendError(res, 'Missing upload session token. Please re-scan file.', 400);
+            }
+            const { BulkHolidayUploadService } = await import('../services/bulkHolidayUpload.service.js');
+            const result = await BulkHolidayUploadService.apply(companyId, token, mode || 'merge');
+            return sendSuccess(res, result, `Successfully applied ${result.totalHolidays} holidays (${result.createdCount} new, ${result.updatedCount} updated) across ${result.branchesImpacted} branches.`);
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to apply holiday updates', 400, error.message);
+        }
+    }
+    /**
+     * Download standard multi-sheet Excel template matching holidays data (1).xlsx
+     */
+    static async downloadTemplate(req, res) {
+        try {
+            const companyId = req.user?.companyId;
+            if (!companyId) {
+                return sendError(res, 'Company authentication required', 401);
+            }
+            const { BulkHolidayUploadService } = await import('../services/bulkHolidayUpload.service.js');
+            const buffer = await BulkHolidayUploadService.generateTemplate(companyId);
+            res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            res.setHeader('Content-Disposition', 'attachment; filename="CMK_Branch_Holiday_Calendar_Template.xlsx"');
+            return res.status(200).send(buffer);
+        }
+        catch (error) {
+            return sendError(res, error.message || 'Failed to generate holiday template', 500, error.message);
+        }
+    }
 }

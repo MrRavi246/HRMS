@@ -743,11 +743,27 @@ export class PayrollService {
      * Shows every employee's monthly bonus deductions and total accumulated balance for the festival payout
      */
     static async getDiwaliBonusSummary(companyId, year = 2026) {
+        const existingBonusRecords = await prisma.bonusRecord.findMany({
+            where: { companyId, year },
+        });
+        const hasBonusUploads = existingBonusRecords.length > 0;
         const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
+            where: {
+                companyId,
+                status: 'active',
+                // When bonus records exist from file uploads, strictly only query employees with records
+                ...(hasBonusUploads
+                    ? {
+                        id: { in: existingBonusRecords.map((b) => b.employeeId) },
+                    }
+                    : {}),
+            },
             include: {
                 user: { select: { name: true, email: true, avatar: true } },
                 salaryStructure: true,
+                bonusRecords: {
+                    where: { year },
+                },
                 payslips: {
                     where: { year },
                     select: { month: true, diwaliBonusDeduction: true, diwaliBonusPayout: true },
@@ -755,11 +771,18 @@ export class PayrollService {
             },
             orderBy: { employeeCode: 'asc' },
         });
-        return employees.map((emp) => {
-            const totalAccumulated = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusDeduction, 0);
+        const list = employees.map((emp) => {
+            const bonusRec = emp.bonusRecords?.[0];
+            const payslipAccumulated = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusDeduction, 0);
             const totalDisbursed = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusPayout, 0);
+            // Prioritize uploaded bonus record total, else fallback to payslip deductions
+            const totalAccumulated = bonusRec ? bonusRec.totalAmount : payslipAccumulated;
             const currentBalance = totalAccumulated - totalDisbursed;
-            const monthlyDeduction = emp.salaryStructure?.diwaliBonusMonthlyDeduction || Math.round(emp.salaryStructure?.basicSalary ? emp.salaryStructure.basicSalary * 0.0833 : 1500);
+            const monthlyDeduction = bonusRec
+                ? Math.round(bonusRec.totalAmount / 12)
+                : (emp.salaryStructure?.diwaliBonusMonthlyDeduction !== undefined && emp.salaryStructure?.diwaliBonusMonthlyDeduction !== null
+                    ? emp.salaryStructure.diwaliBonusMonthlyDeduction
+                    : (hasBonusUploads ? 0 : Math.round(emp.salaryStructure?.basicSalary ? emp.salaryStructure.basicSalary * 0.0833 : 1500)));
             return {
                 employeeId: emp.id,
                 employeeName: emp.user.name,
@@ -768,12 +791,18 @@ export class PayrollService {
                 designation: emp.designation,
                 avatar: emp.user.avatar,
                 monthlyDeduction,
-                monthsDeductedCount: emp.payslips.length,
+                monthsDeductedCount: emp.payslips.length || (bonusRec ? 12 : 1),
                 totalAccumulatedBonusFund: totalAccumulated,
                 totalDisbursed,
                 currentBonusBalance: currentBalance,
                 eligibleFestivalPayoutDate: 'Diwali 2026 (November)',
+                hasUploadedBonus: !!bonusRec,
             };
         });
+        // If bonus records have been uploaded, strictly only return employees who have uploaded bonus records
+        if (hasBonusUploads) {
+            return list.filter((emp) => emp.hasUploadedBonus);
+        }
+        return list;
     }
 }

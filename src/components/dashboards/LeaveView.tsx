@@ -12,6 +12,7 @@ import {
 import { holidayService, adminService } from '../../services/api';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { HolidayItem, BranchItem, LeaveRequest } from '../../types/hrms';
+import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
 
 // Curated comprehensive statutory 2026 holidays across all enterprise branches
 const DEFAULT_2026_HOLIDAYS = [
@@ -294,9 +295,24 @@ export const LeaveView: React.FC = () => {
   }, [allLeaveRequests, scopeTab, statusFilter, searchQuery, currentUser]);
 
   // Live holidays & branches
+  const [isBulkHolidayModalOpen, setIsBulkHolidayModalOpen] = useState(false);
   const [liveHolidays, setLiveHolidays] = useState<HolidayItem[]>([]);
   const [branches, setBranches] = useState<BranchItem[]>([]);
   const [selectedHolidayBranch, setSelectedHolidayBranch] = useState<string>('all');
+
+  const refreshHolidays = () => {
+    holidayService
+      .getHolidays({
+        branchId: selectedHolidayBranch !== 'all' ? selectedHolidayBranch : undefined,
+        year: 2026,
+      })
+      .then((res) => {
+        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+          setLiveHolidays(res.data);
+        }
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
     adminService
@@ -977,12 +993,20 @@ export const LeaveView: React.FC = () => {
               </div>
             </div>
 
-            <button
-              onClick={() => setGlobalActiveTab('branches')}
-              className="px-3 py-1.5 bg-white dark:bg-zinc-800 border border-slate-200/90 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 rounded-lg text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
-            >
-              Manage and upload
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsBulkHolidayModalOpen(true)}
+                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <span>Upload Holidays (.xlsx)</span>
+              </button>
+              <button
+                onClick={() => setGlobalActiveTab('branches')}
+                className="px-3 py-1.5 bg-white dark:bg-zinc-800 border border-slate-200/90 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 rounded-lg text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+              >
+                Branch Hub
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1183,6 +1207,14 @@ export const LeaveView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Bulk Holiday Upload Modal */}
+      <BulkHolidayUploadModal
+        isOpen={isBulkHolidayModalOpen}
+        onClose={() => setIsBulkHolidayModalOpen(false)}
+        branches={branches}
+        onSuccess={refreshHolidays}
+      />
     </div>
   );
 };
