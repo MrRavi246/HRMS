@@ -53,7 +53,6 @@ const FastAvatar: React.FC<{
   textSizeClasses?: string;
   className?: string;
 }> = React.memo(({ src, name, sizeClasses, textSizeClasses = 'text-xs', className = '' }) => {
-  const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   const resolvedUrl = useMemo(() => {
@@ -62,7 +61,6 @@ const FastAvatar: React.FC<{
   }, [src]);
 
   useEffect(() => {
-    setImageLoaded(false);
     setImageError(false);
   }, [resolvedUrl]);
 
@@ -84,20 +82,15 @@ const FastAvatar: React.FC<{
         {initials}
       </span>
 
-      {/* Foreground Image: smoothly fades in only when 100% loaded and decoded */}
+      {/* Foreground Image: rendered directly over initials without opacity-0 blocking cached renders or CORS issues */}
       {showImg && (
         <img
           src={resolvedUrl}
           alt={name}
           loading="eager"
           decoding="async"
-          fetchPriority="high"
-          crossOrigin="anonymous"
-          onLoad={() => setImageLoaded(true)}
           onError={() => setImageError(true)}
-          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-200 ${
-            imageLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
       )}
     </div>
@@ -812,29 +805,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
 
         {/* Current User Profile Pill (Avatar + Name + Chevron on Desktop, Compact Avatar on Mobile) */}
         <div ref={roleMenuRef} className="relative">
-<<<<<<< Updated upstream
-          {/* Desktop Full Pill */}
-          <div className="hidden sm:flex items-center bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-[background-color,border-color] duration-140 shadow-2xs pl-1 pr-2.5 py-1 gap-2">
-            {/* Click avatar directly to open Profile view & edit modal */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowRoleMenu(false);
-                setModalState((prev) => ({ ...prev, viewProfile: true }));
-              }}
-              className="relative rounded-full focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer group/avatar shrink-0 tap-spring"
-              title="Click profile picture to view profile & edit basic info"
-            >
-              <FastAvatar
-                src={currentUser.avatar}
-                name={currentUser.name}
-                sizeClasses="w-7 h-7 ring-2 ring-slate-200 dark:ring-[var(--surface-4)]"
-                textSizeClasses="text-[10px]"
-                className="group-hover/avatar:scale-105 transition-transform duration-140 ease-out"
-              />
-            </button>
-=======
           {/* Desktop Full Pill — clicking anywhere opens the profile menu */}
           <button
             type="button"
@@ -845,22 +815,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             className="hidden sm:flex items-center bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-[background-color,border-color] duration-140 shadow-2xs pl-1 pr-2.5 py-1 gap-2 cursor-pointer group/pill tap-spring select-none"
             title="Account & Workforce Profile Menu"
           >
-            <div className="w-7 h-7 rounded-full overflow-hidden ring-2 ring-slate-200 dark:ring-[var(--surface-4)] bg-slate-100 dark:bg-zinc-800 relative shrink-0">
-              <img
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                className="block w-full h-full object-cover object-center group-hover/pill:scale-105 transition-transform duration-140 ease-out"
-                onError={(e) => {
-                  (e.currentTarget as HTMLElement).style.display = 'none';
-                  const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
-                  if (fallback) fallback.style.display = 'flex';
-                }}
-              />
-              <span className="hidden w-full h-full text-[10px] font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
-                {(currentUser.name || 'U').charAt(0)}
-              </span>
-            </div>
->>>>>>> Stashed changes
+            <FastAvatar
+              src={currentUser.avatar}
+              name={currentUser.name}
+              sizeClasses="w-7 h-7 ring-2 ring-slate-200 dark:ring-[var(--surface-4)]"
+              textSizeClasses="text-[10px]"
+              className="group-hover/pill:scale-105 transition-transform duration-140 ease-out"
+            />
 
             {/* User First Name */}
             <span className="text-xs font-bold text-primaryText truncate max-w-[95px] text-left">
@@ -905,30 +866,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
                 className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-100 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors mb-2.5 cursor-pointer group"
                 title="Click to view & edit personal workforce profile"
               >
-<<<<<<< Updated upstream
                 <FastAvatar
                   src={currentUser.avatar}
                   name={currentUser.name}
                   sizeClasses="w-10 h-10 ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform"
                   textSizeClasses="text-xs"
                 />
-=======
-                <div className="w-11 h-11 rounded-full overflow-hidden ring-2 ring-white dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform bg-slate-100 dark:bg-zinc-800 relative shrink-0">
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    className="block w-full h-full object-cover object-center"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-                      const fallback = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
-                      if (fallback) fallback.style.display = 'flex';
-                    }}
-                  />
-                  <span className="hidden w-full h-full text-xs font-bold text-slate-700 dark:text-zinc-200 items-center justify-center select-none uppercase">
-                    {(currentUser.name || 'U').slice(0, 2)}
-                  </span>
-                </div>
->>>>>>> Stashed changes
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <p className="text-xs font-bold text-[#111318] dark:text-[var(--color-text-primary)] truncate">

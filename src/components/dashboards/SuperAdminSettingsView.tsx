@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
-import { adminService } from '../../services/api';
+import { adminService, resolveAvatarUrl } from '../../services/api';
 import {
   Building2,
   ShieldCheck,
@@ -33,6 +33,7 @@ import {
   Camera,
   IdCard,
 } from 'lucide-react';
+import { Avatar } from '../common/Avatar';
 import { ThemeSettingsPanel } from '../settings/ThemeSettingsPanel';
 
 export const SuperAdminSettingsView: React.FC = () => {
@@ -369,13 +370,11 @@ export const SuperAdminSettingsView: React.FC = () => {
           <div className="rounded-2xl p-5 border border-slate-200/80 dark:border-[var(--surface-4)] bg-slate-50/70 dark:bg-[var(--surface-2)]/50 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="flex items-center gap-4">
               <div className="relative">
-                <div className="w-20 h-20 rounded-full overflow-hidden ring-4 ring-white dark:ring-zinc-700 shadow-md bg-slate-200 dark:bg-zinc-800 shrink-0">
-                  <img
-                    src={currentUser?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
-                    alt={currentUser?.name || 'User'}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <Avatar
+                  src={currentUser?.avatar}
+                  name={currentUser?.name || 'User'}
+                  className="w-20 h-20 rounded-full ring-4 ring-white dark:ring-zinc-700 shadow-md text-xl"
+                />
                 <button
                   type="button"
                   onClick={() => setModalState((prev) => ({ ...prev, viewProfile: true, profileTab: 'basic' }))}

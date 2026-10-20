@@ -29,6 +29,7 @@ import { useHRMS } from '../../context/HRMSContext';
 import { useFaceSummaryQuery, useFaceEmployeesQuery } from '../../hooks/useHRMSQueries';
 import { faceService, fingerprintService, FingerprintEnrolledItem } from '../../services/api';
 import { FaceEmployeeItem } from '../../types/hrms';
+import { Avatar } from '../common/Avatar';
 
 export const FaceAuthView: React.FC = () => {
   const queryClient = useQueryClient();
@@ -891,13 +892,7 @@ export const FaceAuthView: React.FC = () => {
                     <tr key={emp.employeeId} className="hover:bg-slate-50/50 dark:hover:bg-[var(--surface-2)]/50 transition-colors">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          {emp.avatar ? (
-                            <img src={emp.avatar} alt={emp.name} className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700" />
-                          ) : (
-                            <div className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center text-xs">
-                              {emp.name.slice(0, 2).toUpperCase()}
-                            </div>
-                          )}
+                          <Avatar src={emp.avatar} name={emp.name} className="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-700" />
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-white">{emp.name}</div>
                             <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{emp.employeeCode}</div>
@@ -1199,17 +1194,11 @@ export const FaceAuthView: React.FC = () => {
                             }`}
                             onClick={() => (hasFace ? setInspectEmployee(emp) : undefined)}
                           >
-                            {photoUrl ? (
-                              <img
-                                src={photoUrl}
-                                alt={emp.name}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center font-bold text-slate-400">
-                                {emp.name.charAt(0)}
-                              </div>
-                            )}
+                            <Avatar
+                              src={photoUrl}
+                              name={emp.name}
+                              className="w-full h-full rounded-none"
+                            />
                           </div>
                           <div>
                             <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">

@@ -57,12 +57,13 @@ import {
   Layers,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { getExtendedEmployeeDetails, ExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
-import { BackendEmployee, employeeService, assetService, documentService } from '../../services/api';
+import { BackendEmployee, employeeService, assetService, documentService, resolveAvatarUrl } from '../../services/api';
 import { IdCardStudio } from '../idcard/IdCardStudio';
 import { canViewEmployeeProfile } from '../../utils/employeeScoping';
 import { ShiftItem, KycDocumentItem } from '../../types/hrms';
@@ -796,29 +797,11 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                       onClick={() => handleSelectEmployee(resEmp)}
                       className="w-full px-3 py-2.5 hover:bg-slate-50 flex items-center gap-2.5 text-left transition-colors border-b border-slate-50 last:border-0 cursor-pointer"
                     >
-                      {resEmp.avatar ? (
-                        <img
-                          src={resEmp.avatar}
-                          alt={resEmp.name}
-                          className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLElement).style.display = 'none';
-                            const sibling = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement;
-                            if (sibling) sibling.style.display = 'flex';
-                          }}
-                        />
-                      ) : null}
-                      <div
-                        className="w-8 h-8 rounded-full bg-[#eae7df] dark:bg-neutral-800 text-[#3a3832] dark:text-neutral-200 font-bold text-[10px] flex items-center justify-center shrink-0 ring-1 ring-slate-200"
-                        style={{ display: resEmp.avatar ? 'none' : 'flex' }}
-                      >
-                        {(() => {
-                          const p = (resEmp.name || '').trim().split(/\s+/).filter(Boolean);
-                          if (p.length === 0) return 'EM';
-                          if (p.length === 1) return p[0].slice(0, 2).toUpperCase();
-                          return (p[0][0] + p[p.length - 1][0]).toUpperCase();
-                        })()}
-                      </div>
+                      <Avatar
+                        src={resEmp.avatar}
+                        name={resEmp.name}
+                        className="w-8 h-8 rounded-full shrink-0 ring-1 ring-slate-200"
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-primaryText truncate">{resEmp.name}</span>
@@ -883,7 +866,7 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
             >
               {hasProfilePhoto ? (
                 <img
-                  src={profilePhoto}
+                  src={resolveAvatarUrl(profilePhoto)}
                   alt={details.name}
                   className="w-full h-full object-cover rounded-xl sm:rounded-2xl transition-transform duration-300 group-hover/avatar:scale-105"
                   onError={() => setAvatarError(true)}
@@ -2789,10 +2772,10 @@ export const EmployeeDetailView: React.FC<EmployeeDetailViewProps> = ({ initialE
                             {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
                           </div>
 
-                          <img
+                          <Avatar
                             src={m.avatar}
-                            alt={m.name}
-                            className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0"
+                            name={m.name}
+                            className="w-9 h-9 rounded-full border-2 border-white shadow-sm shrink-0"
                           />
 
                           <div className="flex-1 min-w-0">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MasterModal } from '../common/MasterModal';
+import { Avatar } from '../common/Avatar';
 import { BackendEmployee } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import {
@@ -145,10 +146,10 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
       <div className="space-y-4 text-xs">
         {/* Employee Summary Card */}
         <div className="p-3.5 rounded-[10px] bg-[#F4F3ED] dark:bg-[#1A1C22] border border-[#E5E3DC] dark:border-[#282A33] flex items-center gap-3">
-          <img
-            src={employee.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
-            alt={employee.name}
-            className="w-11 h-11 rounded-lg object-cover border border-[#E5E3DC] dark:border-[#282A33] bg-white shrink-0"
+          <Avatar
+            src={employee.avatar}
+            name={employee.name}
+            className="w-11 h-11 rounded-lg border border-[#E5E3DC] dark:border-[#282A33] shrink-0"
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">

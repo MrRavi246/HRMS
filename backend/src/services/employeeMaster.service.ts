@@ -75,7 +75,9 @@ export class EmployeeMasterService {
         companyId,
         OR: [
           { id: clean },
+          { userId: clean },
           { employeeCode: clean },
+          { employeeCode: clean.replace(/^#/, '') },
           { employeeCode: clean.replace(/^emp-cmk-/, '') },
           { id: `emp-cmk-${clean}` },
           { user: { email: clean } }

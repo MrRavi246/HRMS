@@ -54,6 +54,7 @@ import { Button } from '../common/Button';
 import { MetricCard } from '../common/MetricCard';
 import { reportsService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
+import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Users,
@@ -143,16 +144,25 @@ export const ReportsView: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [tableSearch, setTableSearch] = useState<string>('');
 
+  // Dynamic default filter state anchored to active calendar period
+  const getDefaultReportFilters = () => {
+    const today = new Date().toISOString().split('T')[0];
+    const month = new Date().toLocaleString('en-US', { month: 'long' });
+    const year = new Date().getFullYear();
+    const firstDay = `${year}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`;
+    return {
+      month,
+      year,
+      startDate: firstDay,
+      endDate: today,
+      department: 'all',
+      branch: 'all',
+      status: 'all',
+    };
+  };
+
   // Filters state
-  const [filters, setFilters] = useState({
-    month: 'September',
-    year: 2026,
-    startDate: '2026-09-01',
-    endDate: '2026-09-30',
-    department: 'all',
-    branch: 'all',
-    status: 'all',
-  });
+  const [filters, setFilters] = useState(getDefaultReportFilters());
 
   // Load catalog on mount
   useEffect(() => {
@@ -221,15 +231,7 @@ export const ReportsView: React.FC = () => {
   };
 
   const handleResetFilters = () => {
-    const defaultFilters = {
-      month: 'September',
-      year: 2026,
-      startDate: '2026-09-01',
-      endDate: '2026-09-30',
-      department: 'all',
-      branch: 'all',
-      status: 'all',
-    };
+    const defaultFilters = getDefaultReportFilters();
     setFilters(defaultFilters);
     if (activeReportKey) {
       loadReportData(activeReportKey, defaultFilters);

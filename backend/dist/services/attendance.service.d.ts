@@ -185,10 +185,9 @@ export declare class AttendanceService {
         }[];
     }>;
     /**
-     * On-demand attendance populator for historical months
-     * Disabled synthetic mock generation so only genuine Mobile and Biometric punches appear
+     * On-demand attendance populator for historical and active months
      */
-    static ensureMonthAttendance(_companyId: string, _year: number, _monthIndex: number): Promise<void>;
+    static ensureMonthAttendance(companyId: string, year: number, monthIndex: number): Promise<void>;
     /**
      * Clock In or Clock Out with Multi-Punch (Breaks/Lunch) and Half-Day evaluation (Upgrades 3 & 4)
      */
@@ -424,9 +423,8 @@ export declare class AttendanceService {
     }): number;
     /**
      * Ensure today has real-time attendance seeded if unpunched
-     * Disabled synthetic mock generation so only genuine Mobile and Biometric punches appear
      */
-    static ensureTodayAttendance(_companyId: string): Promise<void>;
+    static ensureTodayAttendance(companyId: string): Promise<void>;
     /**
      * Real-time executive attendance statistics & that day's working payroll (Upgraded for Half-Day tracking)
      */

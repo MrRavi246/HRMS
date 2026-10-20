@@ -33,6 +33,7 @@ import { ExpenseProofModal } from '../modals/ExpenseProofModal';
 
 export const HRDashboard: React.FC = () => {
   const {
+    currentUser,
     activeRole,
     setModalState,
     showToast,
@@ -51,9 +52,16 @@ export const HRDashboard: React.FC = () => {
     dailyActivityReports = [],
   } = useHRMS();
 
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+
   // Queries
   const { data: dbEmployees = [] } = useEmployeesQuery();
-  const { data: dbAttendance = [] } = useAttendanceQuery();
+  const { data: dbTodayAttendance = [] } = useAttendanceQuery({
+    startDate: todayStr,
+    endDate: todayStr,
+    take: 5000,
+  });
+  const { data: dbAttendance = [] } = useAttendanceQuery({ take: 5000 });
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbExpenses = [] } = useExpenseClaimsQuery();
   const { data: dbTasks = [] } = useTasksQuery();
@@ -65,7 +73,7 @@ export const HRDashboard: React.FC = () => {
 
   // Consolidate Data
   const employeesList = dbEmployees.length > 0 ? dbEmployees : contextEmployees;
-  const attendanceList = dbAttendance.length > 0 ? dbAttendance : contextAttendance;
+  const attendanceList = dbTodayAttendance.length > 0 ? dbTodayAttendance : (dbAttendance.length > 0 ? dbAttendance : contextAttendance);
   const leavesList = dbLeaves.length > 0 ? dbLeaves : contextLeaves;
   const expensesList = dbExpenses.length > 0 ? dbExpenses : contextExpenses;
   const tasksList = dbTasks.length > 0 ? dbTasks : contextTasks;
@@ -82,13 +90,12 @@ export const HRDashboard: React.FC = () => {
     );
   }, [tasksList]);
 
-  const totalStaffCount = employeesList.length > 0 ? employeesList.length : 106;
+  const totalStaffCount = employeesList.length > 0 ? employeesList.length : 114;
 
-  // Calculate Today's Metrics
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  // Calculate Today's Metrics with approved leaves taken into account
   const dailyMetrics = useMemo(() => {
-    return calculateDailyWorkforceMetrics(employeesList, attendanceList);
-  }, [employeesList, attendanceList]);
+    return calculateDailyWorkforceMetrics(employeesList, attendanceList, null, leavesList);
+  }, [employeesList, attendanceList, leavesList]);
 
   const presentPercentage = totalStaffCount > 0
     ? Math.round((dailyMetrics.presentEmployees / totalStaffCount) * 100)
@@ -125,11 +132,17 @@ export const HRDashboard: React.FC = () => {
     ? Math.round((todayDARs.length / totalStaffCount) * 100)
     : 0;
 
-  // Department Breakdown
+  // Department Breakdown (normalized to avoid casing duplicates like Account vs ACCOUNT)
   const departmentCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     employeesList.forEach((emp: any) => {
-      const dept = emp.department || 'General';
+      let dept = emp.department || 'General';
+      const upper = dept.trim().toUpperCase();
+      if (upper === 'ACCOUNT') dept = 'ACCOUNT';
+      else if (upper === 'HR_ADMIN' || upper === 'HR & ADMIN' || upper === 'HR_ ADMIN') dept = 'HR _ADMIN';
+      else if (upper === 'SALES' || upper === 'SALES & MARKETING' || upper === 'SALES_MARKETING') dept = 'SALES_MARKETING';
+      else if (upper === 'QC' || upper === 'QA' || upper === 'QC / QA' || upper === 'QCQA') dept = 'QC_QA';
+      else dept = upper;
       counts[dept] = (counts[dept] || 0) + 1;
     });
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -145,7 +158,7 @@ export const HRDashboard: React.FC = () => {
               HR Operations Console
             </span>
             <span className="text-xs text-slate-500 dark:text-zinc-400">
-              Company ID: CMK-PROJ
+              Company ID: {currentUser?.companyId || 'comp-cmk-01'}
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 mt-1">
@@ -258,6 +271,7 @@ export const HRDashboard: React.FC = () => {
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
               {pendingLeaves.length} leaves • {pendingRegularizations.length} punches • {pendingExpenses.length} claims
+              {pendingPermissions.length > 0 ? ` • ${pendingPermissions.length} permissions` : ''}
             </p>
           </div>
         </div>
@@ -270,7 +284,7 @@ export const HRDashboard: React.FC = () => {
       <DailyWorkforcePayrollCards metrics={dailyMetrics} onNavigateTab={setActiveTab} hideTotalEmployees />
       <HRWorkforceAnalytics
         employees={employeesList}
-        attendanceRecords={attendanceList}
+        attendanceRecords={dbAttendance.length > 0 ? dbAttendance : attendanceList}
         leaveRequests={leavesList}
         viewEmployeeDetail={viewEmployeeDetail}
         showToast={showToast}
