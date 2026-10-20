@@ -1021,6 +1021,22 @@ exports.Prisma.BiometricAuditLogScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.BonusRecordScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  employeeName: 'employeeName',
+  employeeCode: 'employeeCode',
+  year: 'year',
+  cycleName: 'cycleName',
+  monthlyAmounts: 'monthlyAmounts',
+  totalAmount: 'totalAmount',
+  status: 'status',
+  remarks: 'remarks',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1094,7 +1110,8 @@ exports.Prisma.ModelName = {
   AttendancePunchLog: 'AttendancePunchLog',
   FaceEnrollment: 'FaceEnrollment',
   FingerprintEnrollment: 'FingerprintEnrollment',
-  BiometricAuditLog: 'BiometricAuditLog'
+  BiometricAuditLog: 'BiometricAuditLog',
+  BonusRecord: 'BonusRecord'
 };
 
 /**

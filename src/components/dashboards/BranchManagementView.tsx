@@ -33,6 +33,7 @@ import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
+import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
 
 const SAMPLE_HOLIDAY_CSV = `date,name,type,description,branch
 2026-01-26,Republic Day,National Holiday,Celebration of the Indian Constitution,All Branches
@@ -93,6 +94,7 @@ export const BranchManagementView: React.FC = () => {
   const [isSubmittingHoliday, setIsSubmittingHoliday] = useState(false);
 
   // Bulk Excel/CSV Upload State
+  const [isBulkHolidayModalOpen, setIsBulkHolidayModalOpen] = useState(false);
   const [parsedHolidayRows, setParsedHolidayRows] = useState<any[]>([]);
   const [uploadFileName, setUploadFileName] = useState<string | null>(null);
   const [uploadTargetBranchId, setUploadTargetBranchId] = useState<string>('all');
@@ -295,17 +297,30 @@ export const BranchManagementView: React.FC = () => {
   };
 
   // Download Sample Holiday Template
-  const handleDownloadTemplate = () => {
-    const blob = new Blob([SAMPLE_HOLIDAY_CSV], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', 'cmk_branch_holiday_calendar_template.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast('Downloaded sample branch holiday calendar template (CSV)');
+  const handleDownloadTemplate = async () => {
+    try {
+      const blob = await holidayService.downloadTemplate();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'CMK_Branch_Holiday_Calendar_Template.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      showToast('Downloaded multi-campus Excel holiday template (.xlsx)');
+    } catch {
+      const blob = new Blob([SAMPLE_HOLIDAY_CSV], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'cmk_branch_holiday_calendar_template.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded sample branch holiday calendar template (CSV)');
+    }
   };
 
   // Parse CSV File for Holidays
@@ -788,23 +803,16 @@ export const BranchManagementView: React.FC = () => {
                 className="rounded-xl text-xs font-medium border-slate-200 text-slate-700 hover:bg-slate-100 bg-white dark:bg-transparent dark:border-[var(--color-border)] dark:text-slate-300 dark:hover:bg-[var(--surface-3)]"
                 icon={<Download className="w-3.5 h-3.5" />}
               >
-                Download CSV Template
+                Download Excel Template (.xlsx)
               </Button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv,.txt"
-                onChange={handleFileUpload}
-                className="hidden"
-              />
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => fileInputRef.current?.click()}
-                className="rounded-xl text-xs font-medium shadow-2xs bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                onClick={() => setIsBulkHolidayModalOpen(true)}
+                className="rounded-xl text-xs font-bold shadow-2xs bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
                 icon={<UploadCloud className="w-3.5 h-3.5" />}
               >
-                Choose Excel / CSV File
+                Upload Holiday Excel (Diff & Review)
               </Button>
             </div>
           </div>
@@ -1238,6 +1246,19 @@ export const BranchManagementView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Bulk Holiday Upload Modal */}
+      <BulkHolidayUploadModal
+        isOpen={isBulkHolidayModalOpen}
+        onClose={() => setIsBulkHolidayModalOpen(false)}
+        branches={branches}
+        onSuccess={async () => {
+          await fetchHolidays();
+          await fetchBranches();
+          showToast('Branch holidays updated successfully!');
+        }}
+      />
     </div>
   );
 };
+

@@ -72,11 +72,11 @@
     "typescript": "^5.9.3",
     "vite": "^5.4.11",
     "zod": "^3.25.76",
-    "zustand": "^5.0.15"
+    "zustand": "^5.0.15",
+    "vite-plugin-compression": "^0.5.1"
   },
   "devDependencies": {
-    "concurrently": "^10.0.5",
-    "vite-plugin-compression": "^0.5.1"
+    "concurrently": "^10.0.5"
   },
   "allowScripts": {
     "@prisma/client@5.22.0": true,

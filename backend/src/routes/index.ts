@@ -98,6 +98,7 @@ import faceRoutes from './face.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import ctcRoutes from './ctc.routes.js';
 import reportsRoutes from './reports.routes.js';
+import bonusRoutes from './bonus.routes.js';
 
 import attendancePermissionRoutes from './attendancePermission.routes.js';
 import auditLogRoutes from './auditLog.routes.js';
@@ -116,6 +117,8 @@ router.use('/integrations', integrationRoutes);
 router.use('/leaves', leaveRoutes);
 router.use('/holidays', holidayRoutes);
 router.use('/payroll', payrollRoutes);
+router.use('/payroll/bonus', bonusRoutes);
+router.use('/bonus', bonusRoutes);
 router.use('/ctc', ctcRoutes);
 router.use('/reports', reportsRoutes);
 router.use('/loans', loanRoutes);

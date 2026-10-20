@@ -502,6 +502,30 @@ export const holidayService = {
     });
     return response.data;
   },
+
+  async scanBulk(file: File, fallbackBranchId?: string): Promise<ApiResponse<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (fallbackBranchId) {
+      formData.append('fallbackBranchId', fallbackBranchId);
+    }
+    const response = await api.post<ApiResponse<any>>('/holidays/bulk-upload/scan', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  async applyBulk(token: string, mode: 'merge' | 'replace' = 'merge'): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/holidays/bulk-upload/apply', { token, mode });
+    return response.data;
+  },
+
+  async downloadTemplate(): Promise<Blob> {
+    const response = await api.get('/holidays/bulk-upload/template', {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
 };
 
 export const attendanceService = {
@@ -687,6 +711,41 @@ export const bulkCtcService = {
   async downloadTemplate(): Promise<Blob> {
     const response = await api.get('/ctc/bulk-upload/template', {
       responseType: 'blob',
+    });
+    return response.data;
+  },
+};
+
+export const bonusUploadService = {
+  async scan(file: File, year: number = 2026): Promise<ApiResponse<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('year', String(year));
+
+    const response = await api.post<ApiResponse<any>>('/payroll/bonus/scan', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  async apply(token: string, mode: 'add' | 'replace' = 'add'): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/payroll/bonus/apply', { token, mode });
+    return response.data;
+  },
+
+  async downloadTemplate(year: number = 2026): Promise<Blob> {
+    const response = await api.get('/payroll/bonus/template', {
+      params: { year },
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+
+  async getBonusList(year: number = 2026): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>('/payroll/bonus/list', {
+      params: { year },
     });
     return response.data;
   },
