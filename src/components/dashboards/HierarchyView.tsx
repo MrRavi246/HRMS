@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
+import { useEmployeesQuery } from '../../hooks/useHRMSQueries';
+import { formatDate, formatStatusLabel } from '../../utils/formatters';
 import { BackendEmployee } from '../../services/api';
 import {
   getApexAuthority,
@@ -41,11 +43,14 @@ import {
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
+import { Avatar } from '../common/Avatar';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 
 export const HierarchyView: React.FC = () => {
-  const { employees, currentUser, activeRole, viewEmployeeDetail, showToast } = useHRMS();
+  const { employees: contextEmployees, currentUser, activeRole, viewEmployeeDetail, showToast } = useHRMS();
+  const { data: dbEmployees = [] } = useEmployeesQuery();
+  const employees = dbEmployees.length > 0 ? dbEmployees : contextEmployees;
 
   // Search & Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -493,10 +498,10 @@ export const HierarchyView: React.FC = () => {
 
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
           <div className="relative shrink-0">
-            <img
+            <Avatar
               src={emp.avatar}
-              alt={emp.name}
-              className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-[var(--surface-3)] shadow-xs"
+              name={emp.name}
+              className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl ring-2 ring-slate-200 dark:ring-[var(--surface-3)] shadow-xs"
             />
             <span
               className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black ring-2 ring-white dark:ring-[var(--surface-1)] ${
@@ -735,10 +740,10 @@ export const HierarchyView: React.FC = () => {
           {/* Avatar and Info */}
           <div className="flex items-start gap-3">
             <div className="relative shrink-0">
-              <img
+              <Avatar
                 src={emp.avatar}
-                alt={emp.name}
-                className={`w-11 h-11 rounded-xl object-cover ring-2 ${
+                name={emp.name}
+                className={`w-11 h-11 rounded-xl ring-2 ${
                   isSelf
                     ? 'ring-brand-500/60'
                     : 'ring-slate-100 dark:ring-[var(--surface-3)]'

@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -351,7 +352,7 @@ export const ExpensesView: React.FC = () => {
                     {isHRorAdmin && (
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2">
-                          <img src={claim.avatar} alt={claim.submittedBy} className="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]" />
+                          <Avatar src={claim.avatar} name={claim.submittedBy} className="w-6 h-6 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)]" />
                           <span className="font-medium text-slate-700 dark:text-slate-300">{claim.submittedBy}</span>
                         </div>
                       </td>
@@ -503,7 +504,7 @@ export const ExpensesView: React.FC = () => {
 
                   {isHRorAdmin && (
                     <div className="flex items-center gap-2 pt-1">
-                      <img src={claim.avatar} alt={claim.submittedBy} className="w-5 h-5 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]" />
+                      <Avatar src={claim.avatar} name={claim.submittedBy} className="w-5 h-5 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)]" />
                       <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{claim.submittedBy}</span>
                     </div>
                   )}

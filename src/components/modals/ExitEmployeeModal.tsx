@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
+import { Avatar } from '../common/Avatar';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -217,10 +218,10 @@ export const ExitEmployeeModal: React.FC = () => {
         {/* Employee Summary Card */}
         <div className="p-3.5 bg-white dark:bg-[#16171B] rounded-[10px] border border-[#E5E3DC] dark:border-[#282A33] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <img
+            <Avatar
               src={activeEmployee.avatar}
-              alt={activeEmployee.name}
-              className="w-10 h-10 rounded-full object-cover ring-1 ring-[#E5E3DC] shrink-0"
+              name={activeEmployee.name}
+              className="w-10 h-10 rounded-full ring-1 ring-[#E5E3DC] shrink-0"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">

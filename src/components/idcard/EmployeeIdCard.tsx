@@ -14,7 +14,7 @@ import {
   Factory,
   Check,
 } from 'lucide-react';
-import { BackendEmployee } from '../../services/api';
+import { BackendEmployee, resolveAvatarUrl } from '../../services/api';
 import { ExtendedEmployeeDetails, getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 
 export type IdCardTheme = 'signature_dark' | 'royal_navy' | 'enterprise_white' | 'industrial_plant';
@@ -247,16 +247,20 @@ export const EmployeeIdCard: React.FC<EmployeeIdCardProps> = ({
           <div
             className={`w-24 h-24 rounded-full p-1 bg-gradient-to-tr ${themeStyle.highlightGradient} shadow-xl`}
           >
-            <img
-              src={details.avatar}
-              alt={details.name}
-              crossOrigin="anonymous"
-              className="w-full h-full rounded-full object-cover bg-slate-800"
-              onError={(e) => {
-                // High-contrast initial avatar fallback if image cannot load
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
+            <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-slate-800 text-white font-bold text-2xl">
+              <span>{((details.name || 'EM').trim().split(/\s+/).map((n: string) => n[0]).slice(0, 2).join('') || 'EM').toUpperCase()}</span>
+              {details.avatar ? (
+                <img
+                  src={resolveAvatarUrl(details.avatar)}
+                  alt={details.name}
+                  crossOrigin="anonymous"
+                  className="absolute inset-0 w-full h-full rounded-full object-cover"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = 'none';
+                  }}
+                />
+              ) : null}
+            </div>
           </div>
 
           {/* Active Verified Beacon */}

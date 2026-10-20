@@ -15,14 +15,32 @@ import {
   List,
   Grid,
   RotateCcw,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  X,
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { MetricCard } from '../common/MetricCard';
 import { Modal } from '../common/Modal';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
+
+const PF_CYCLES = [
+  'October 2026',
+  'September 2026',
+  'August 2026',
+  'July 2026',
+  'June 2026',
+  'May 2026',
+  'April 2026',
+  'March 2026',
+  'February 2026',
+  'January 2026',
+];
 
 export const EmployerPFView: React.FC = () => {
   const { employees, setModalState, showToast, updateEmployeeCompensation } = useHRMS();
@@ -182,6 +200,46 @@ export const EmployerPFView: React.FC = () => {
   const coveredCount = useMemo(() => {
     return pfRecords.filter((r) => r.isEmployerPfApplicable).length;
   }, [pfRecords]);
+
+  // Aggregate totals for the active filtered table view
+  const filteredTotals = useMemo(() => {
+    return filteredRecords.reduce(
+      (acc, r) => ({
+        monthlyCtc: acc.monthlyCtc + r.monthlyCtc,
+        grossSalary: acc.grossSalary + r.grossSalary,
+        pfWageBase: acc.pfWageBase + r.pfWageBase,
+        employeePf: acc.employeePf + r.employeePf,
+        epfShare: acc.epfShare + r.epfShare,
+        epsShare: acc.epsShare + r.epsShare,
+        totalEmployerPf: acc.totalEmployerPf + r.totalEmployerPf,
+        combinedRemittance: acc.combinedRemittance + r.combinedRemittance,
+      }),
+      {
+        monthlyCtc: 0,
+        grossSalary: 0,
+        pfWageBase: 0,
+        employeePf: 0,
+        epfShare: 0,
+        epsShare: 0,
+        totalEmployerPf: 0,
+        combinedRemittance: 0,
+      }
+    );
+  }, [filteredRecords]);
+
+  const handlePrevCycle = () => {
+    const idx = PF_CYCLES.indexOf(selectedCycle);
+    if (idx < PF_CYCLES.length - 1) {
+      setSelectedCycle(PF_CYCLES[idx + 1]);
+    }
+  };
+
+  const handleNextCycle = () => {
+    const idx = PF_CYCLES.indexOf(selectedCycle);
+    if (idx > 0) {
+      setSelectedCycle(PF_CYCLES[idx - 1]);
+    }
+  };
 
   // Quick PF Adjust trigger
   const handleOpenQuickPf = (r: any) => {
@@ -509,54 +567,100 @@ export const EmployerPFView: React.FC = () => {
           </div>
         </div>
 
-        {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 pb-4 border-t border-slate-100 dark:border-[var(--color-border)] text-xs mb-4">
-          <div className="lg:col-span-2 relative">
+        {/* Filter Bar with Month/Cycle Navigation */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2 pb-4 border-t border-slate-100 dark:border-[var(--color-border)] text-xs mb-4 items-center">
+          {/* Search Box */}
+          <div className="lg:col-span-4 relative">
             <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search staff, code, designation..."
+              placeholder="Search staff name, code, designation..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 text-xs transition-colors"
+              className="w-full pl-9 pr-7 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-slate-500 text-xs transition-colors"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
-          <select
-            value={selectedDept}
-            onChange={(e) => setSelectedDept(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
-          >
-            <option value="all">All Departments</option>
-            <option value="PRODUCTION">PRODUCTION</option>
-            <option value="SALES_MARKETING">SALES_MARKETING</option>
-            <option value="MANAGEMENT">MANAGEMENT</option>
-            <option value="ACCOUNT">ACCOUNT</option>
-            <option value="PURCHASE">PURCHASE</option>
-            <option value="HR _ADMIN">HR _ADMIN</option>
-            <option value="QC_QA">QC_QA</option>
-            <option value="DISPATCH">DISPATCH</option>
-          </select>
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value as any)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
-          >
-            <option value="all">All Coverage</option>
-            <option value="covered">PF Covered</option>
-            <option value="exempt">PF Exempted</option>
-          </select>
-          <select
-            value={selectedCycle}
-            onChange={(e) => setSelectedCycle(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
-          >
-            <option value="September 2026">Sep 2026</option>
-            <option value="August 2026">Aug 2026</option>
-            <option value="July 2026">Jul 2026</option>
-          </select>
-          <div className="flex items-center">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[var(--surface-2)] px-3 py-2 rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] w-full text-center">
-              Active: <span className="font-bold text-slate-800 dark:text-white">{filteredRecords.length} staff</span>
+
+          {/* Department Filter */}
+          <div className="lg:col-span-2">
+            <select
+              value={selectedDept}
+              onChange={(e) => setSelectedDept(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Departments</option>
+              <option value="PRODUCTION">PRODUCTION</option>
+              <option value="SALES_MARKETING">SALES_MARKETING</option>
+              <option value="MANAGEMENT">MANAGEMENT</option>
+              <option value="ACCOUNT">ACCOUNT</option>
+              <option value="PURCHASE">PURCHASE</option>
+              <option value="HR _ADMIN">HR _ADMIN</option>
+              <option value="QC_QA">QC_QA</option>
+              <option value="DISPATCH">DISPATCH</option>
+              <option value="IT">IT</option>
+            </select>
+          </div>
+
+          {/* PF Coverage Filter */}
+          <div className="lg:col-span-2">
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value as any)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+            >
+              <option value="all">All Coverage</option>
+              <option value="covered">PF Covered</option>
+              <option value="exempt">PF Exempted</option>
+            </select>
+          </div>
+
+          {/* Month / Pay Cycle Selector with Prev/Next Controls */}
+          <div className="lg:col-span-3 flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handlePrevCycle}
+              title="Previous Pay Cycle"
+              className="p-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors cursor-pointer shrink-0"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <div className="relative flex-1">
+              <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                value={selectedCycle}
+                onChange={(e) => setSelectedCycle(e.target.value)}
+                className="w-full pl-8 pr-2.5 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs font-semibold focus:outline-none cursor-pointer"
+              >
+                {PF_CYCLES.map((cycle) => (
+                  <option key={cycle} value={cycle}>
+                    {cycle}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={handleNextCycle}
+              title="Next Pay Cycle"
+              className="p-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors cursor-pointer shrink-0"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Active Staff Counter */}
+          <div className="lg:col-span-1 flex items-center">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-[var(--surface-2)] px-2.5 py-2 rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] w-full text-center truncate">
+              <strong className="text-slate-800 dark:text-white tabular-nums">{filteredRecords.length}</strong> staff
             </span>
           </div>
         </div>
@@ -572,10 +676,10 @@ export const EmployerPFView: React.FC = () => {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <img
+                      <Avatar
                         src={r.avatar}
-                        alt={r.name}
-                        className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200/80 dark:ring-white/10"
+                        name={r.name}
+                        className="w-10 h-10 rounded-full ring-1 ring-slate-200/80 dark:ring-white/10"
                       />
                       <div>
                         <h4 className="font-semibold text-slate-900 dark:text-white text-sm leading-tight">{r.name}</h4>
@@ -593,19 +697,19 @@ export const EmployerPFView: React.FC = () => {
                   <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] text-center text-xs">
                     <div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">Monthly CTC</span>
-                      <span className="font-mono font-bold text-slate-900 dark:text-white mt-0.5 block">
+                      <span className="tabular-nums font-semibold text-slate-900 dark:text-white mt-0.5 block">
                         ₹{r.monthlyCtc.toLocaleString('en-IN')}
                       </span>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">Gross Wage</span>
-                      <span className="font-mono font-bold text-slate-900 dark:text-white mt-0.5 block">
+                      <span className="tabular-nums font-semibold text-slate-900 dark:text-white mt-0.5 block">
                         ₹{r.grossSalary.toLocaleString('en-IN')}
                       </span>
                     </div>
                     <div>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">PF Wage Base</span>
-                      <span className="font-mono font-semibold text-slate-600 dark:text-slate-300 mt-0.5 block">
+                      <span className="tabular-nums font-medium text-slate-600 dark:text-slate-300 mt-0.5 block">
                         ₹{r.pfWageBase.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -614,37 +718,38 @@ export const EmployerPFView: React.FC = () => {
                   <div className="space-y-1.5 text-xs">
                     <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                       <span>Employee Share (EE):</span>
-                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
                         {r.isEmployeePfApplicable ? `₹${r.employeePf.toLocaleString('en-IN')}` : 'Exempted'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                       <span>Employer EPF (3.67%):</span>
-                      <span className="font-mono text-blue-600 dark:text-blue-400 font-medium">
+                      <span className="tabular-nums text-blue-600 dark:text-blue-400 font-medium">
                         {r.isEmployerPfApplicable ? `₹${r.epfShare.toLocaleString('en-IN')}` : '₹0'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                       <span>Employer EPS (8.33%):</span>
-                      <span className="font-mono text-purple-600 dark:text-purple-400 font-medium">
+                      <span className="tabular-nums text-purple-600 dark:text-purple-400 font-medium">
                         {r.isEmployerPfApplicable ? `₹${r.epsShare.toLocaleString('en-IN')}` : '₹0'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-[var(--color-border)] font-semibold text-slate-900 dark:text-white">
                       <span>Total ER PF Cut:</span>
-                      <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                      <span className="tabular-nums text-emerald-700 dark:text-emerald-400">
                         {r.isEmployerPfApplicable ? `₹${r.totalEmployerPf.toLocaleString('en-IN')}` : 'Exempted'}
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center justify-between text-xs font-semibold">
+                  <div className="p-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center justify-between text-xs font-semibold">
                     <span className="text-[11px] opacity-80">Combined EPFO Remittance:</span>
-                    <span className="font-mono font-bold">₹{r.combinedRemittance.toLocaleString('en-IN')}</span>
+                    <span className="tabular-nums font-bold text-sm">₹{r.combinedRemittance.toLocaleString('en-IN')}</span>
                   </div>
 
                   <div className="flex items-center gap-2 pt-1">
                     <button
+                      type="button"
                       onClick={() => handleOpenQuickPf(r)}
                       className="flex-1 py-1.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-[var(--surface-2)] text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200/60 dark:border-[var(--color-border)]"
                     >
@@ -652,6 +757,7 @@ export const EmployerPFView: React.FC = () => {
                       Quick PF
                     </button>
                     <button
+                      type="button"
                       onClick={() =>
                         setModalState((prev) => ({
                           ...prev,
@@ -678,140 +784,193 @@ export const EmployerPFView: React.FC = () => {
             )}
           </div>
         ) : (
-          /* Table View */
-          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)]">
-            <table className="w-full text-left text-xs border-collapse">
+          /* Table View — Financial Grid Layout */
+          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs bg-white dark:bg-[var(--surface-1)]">
+            <table className="w-full text-left text-xs border-collapse min-w-[1240px]">
               <thead>
-                <tr className="bg-slate-50 dark:bg-[var(--surface-2)] border-b border-slate-200 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                  <th className="py-3 px-4">Employee</th>
-                  <th className="py-3 px-4">Department</th>
-                  <th className="py-3 px-4">Monthly CTC</th>
-                  <th className="py-3 px-4">Gross Wage</th>
-                  <th className="py-3 px-4">PF Wage Base</th>
-                  <th className="py-3 px-4">Employee PF</th>
-                  <th className="py-3 px-4">ER EPF (3.67%)</th>
-                  <th className="py-3 px-4">ER EPS (8.33%)</th>
-                  <th className="py-3 px-4">Total ER PF</th>
-                  <th className="py-3 px-4">Remittance</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                <tr className="bg-slate-50/90 dark:bg-[var(--surface-2)]/90 backdrop-blur-xs border-b border-slate-200 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
+                  <th className="py-3.5 px-4 text-left w-[220px]">Employee</th>
+                  <th className="py-3.5 px-3 text-left w-[120px]">Department</th>
+                  <th className="py-3.5 px-3 text-right">Monthly CTC</th>
+                  <th className="py-3.5 px-3 text-right">Gross Wage</th>
+                  <th className="py-3.5 px-3 text-right">PF Wage Base</th>
+                  <th className="py-3.5 px-3 text-right">Employee PF</th>
+                  <th className="py-3.5 px-3 text-right">ER EPF (3.67%)</th>
+                  <th className="py-3.5 px-3 text-right">ER EPS (8.33%)</th>
+                  <th className="py-3.5 px-3 text-right">Total ER PF</th>
+                  <th className="py-3.5 px-3 text-right">Remittance</th>
+                  <th className="py-3.5 px-4 text-right w-[160px]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
                 {filteredRecords.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
+                  <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors group">
+                    {/* Employee Profile */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
-                        <img
+                        <Avatar
                           src={r.avatar}
-                          alt={r.name}
-                          className="w-7 h-7 rounded-full object-cover"
+                          name={r.name}
+                          className="w-8 h-8 rounded-full ring-1 ring-slate-200/80 dark:ring-white/10 shrink-0"
                         />
-                        <div>
-                          <p className="font-medium text-slate-900 dark:text-white leading-tight">{r.name}</p>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 dark:text-white leading-tight truncate">{r.name}</p>
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{r.employeeCode}</span>
-                            <span className="text-[10px] text-slate-400 dark:text-slate-500">• {r.designation}</span>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate">• {r.designation}</span>
                           </div>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 font-medium">
+                    {/* Department */}
+                    <td className="py-3.5 px-3">
+                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 font-medium border border-slate-200/50 dark:border-[var(--color-border)]">
                         {r.department}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-slate-900 dark:text-white">
-                      <div className="flex flex-col">
-                        <span className="font-semibold">₹{r.monthlyCtc.toLocaleString('en-IN')}</span>
+                    {/* Monthly CTC */}
+                    <td className="py-3.5 px-3 text-right">
+                      <div className="flex flex-col items-end">
+                        <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
+                          ₹{r.monthlyCtc.toLocaleString('en-IN')}
+                        </span>
                         {r.isEmployerPfApplicable && r.totalEmployerPf > 0 ? (
-                          <span className="text-[9px] font-medium text-amber-600 dark:text-amber-400">
+                          <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
                             -₹{r.totalEmployerPf.toLocaleString('en-IN')} ER cut
                           </span>
                         ) : (
-                          <span className="text-[9px] text-slate-400">No ER cut</span>
+                          <span className="text-[10px] text-slate-400">No ER cut</span>
                         )}
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono font-semibold text-slate-900 dark:text-white">
-                      ₹{r.grossSalary.toLocaleString('en-IN')}
+                    {/* Gross Wage */}
+                    <td className="py-3.5 px-3 text-right">
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-white">
+                        ₹{r.grossSalary.toLocaleString('en-IN')}
+                      </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">
-                      ₹{r.pfWageBase.toLocaleString('en-IN')}
+                    {/* PF Wage Base */}
+                    <td className="py-3.5 px-3 text-right">
+                      <span className="font-medium tabular-nums text-slate-600 dark:text-slate-400">
+                        ₹{r.pfWageBase.toLocaleString('en-IN')}
+                      </span>
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono">
+                    {/* Employee PF */}
+                    <td className="py-3.5 px-3 text-right">
                       {r.isEmployeePfApplicable ? (
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        <div className="flex flex-col items-end">
+                          <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                             ₹{r.employeePf.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
                             {r.employeePfType === 'amount' ? 'Fixed ₹' : `${r.employeePfVal}%`}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[10px] text-slate-400">Exempt</span>
+                        <span className="text-[11px] font-medium text-slate-400">Exempt</span>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-blue-700 dark:text-blue-400">
+                    {/* ER EPF (3.67%) */}
+                    <td className="py-3.5 px-3 text-right font-medium tabular-nums text-blue-600 dark:text-blue-400">
                       {r.isEmployerPfApplicable ? `₹${r.epfShare.toLocaleString('en-IN')}` : '₹0'}
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono text-purple-700 dark:text-purple-400">
+                    {/* ER EPS (8.33%) */}
+                    <td className="py-3.5 px-3 text-right font-medium tabular-nums text-purple-600 dark:text-purple-400">
                       {r.isEmployerPfApplicable ? `₹${r.epsShare.toLocaleString('en-IN')}` : '₹0'}
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    {/* Total ER PF */}
+                    <td className="py-3.5 px-3 text-right">
                       {r.isEmployerPfApplicable ? (
-                        <div className="flex flex-col">
-                          <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                        <div className="flex flex-col items-end">
+                          <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                             ₹{r.totalEmployerPf.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-[9px] text-slate-500 dark:text-slate-400">
+                          <span className="text-[10px] text-slate-400 dark:text-slate-500">
                             {r.employerPfType === 'amount' ? 'Fixed ₹' : `${r.employerPfVal}%`}
                           </span>
                         </div>
                       ) : (
-                        <Badge variant="neutral">Exempted</Badge>
+                        <Badge variant="neutral" className="text-[10px]">Exempted</Badge>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
+                    {/* Remittance */}
+                    <td className="py-3.5 px-3 text-right font-bold tabular-nums text-slate-900 dark:text-white">
                       ₹{r.combinedRemittance.toLocaleString('en-IN')}
                     </td>
 
+                    {/* Actions */}
                     <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => handleOpenQuickPf(r)}
-                          className="px-2.5 py-1 rounded-xl text-[10px] font-medium bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
                         >
                           <Calculator className="w-3 h-3" />
-                          Quick PF
+                          <span>Quick PF</span>
                         </button>
                         <button
+                          type="button"
                           onClick={() =>
                             setModalState((prev) => ({
                               ...prev,
                               editCompensation: r.rawEmployee,
                             }))
                           }
-                          className="px-2 py-1 rounded-xl text-[10px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 flex items-center gap-1 transition-colors cursor-pointer border border-slate-200/80 dark:border-white/10"
+                          className="px-2.5 py-1 rounded-xl text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] flex items-center gap-1 transition-colors cursor-pointer border border-slate-200/80 dark:border-[var(--color-border)]"
                           title="Open full wage structure configuration"
                         >
-                          <Sliders className="w-3 h-3" />
-                          CTC
+                          <Sliders className="w-3 h-3 text-slate-500" />
+                          <span>CTC</span>
                         </button>
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
+
+              {/* Comprehensive Summary Totals Footer */}
+              <tfoot className="bg-slate-50/95 dark:bg-[var(--surface-2)]/95 border-t-2 border-slate-200 dark:border-[var(--color-border)] font-bold text-slate-900 dark:text-white text-xs">
+                <tr>
+                  <td className="py-3.5 px-4 font-bold" colSpan={2}>
+                    Total Summary ({filteredRecords.length} Staff)
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums">
+                    ₹{filteredTotals.monthlyCtc.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums">
+                    ₹{filteredTotals.grossSalary.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums text-slate-600 dark:text-slate-400 font-medium">
+                    ₹{filteredTotals.pfWageBase.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400">
+                    ₹{filteredTotals.employeePf.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums text-blue-600 dark:text-blue-400 font-medium">
+                    ₹{filteredTotals.epfShare.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums text-purple-600 dark:text-purple-400 font-medium">
+                    ₹{filteredTotals.epsShare.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums text-emerald-700 dark:text-emerald-400">
+                    ₹{filteredTotals.totalEmployerPf.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-3 text-right tabular-nums text-slate-900 dark:text-white font-extrabold text-sm">
+                    ₹{filteredTotals.combinedRemittance.toLocaleString('en-IN')}
+                  </td>
+                  <td className="py-3.5 px-4 text-right"></td>
+                </tr>
+              </tfoot>
             </table>
 
             {filteredRecords.length === 0 && (

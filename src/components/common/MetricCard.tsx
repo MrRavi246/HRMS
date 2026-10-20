@@ -4,7 +4,7 @@ import { LucideIcon } from 'lucide-react';
 
 interface MetricCardProps {
   title: string;
-  value: string | number;
+  value: string | number | React.ReactNode;
   subtitle?: string;
   icon: LucideIcon | React.ReactNode;
   trend?: {
@@ -51,9 +51,9 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       className="flex flex-col justify-between relative overflow-hidden bg-white/90 dark:bg-[var(--surface-1)]/90 backdrop-blur-xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-glass-card specular-top tap-spring"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <p className="text-[11px] font-bold text-slate-500 dark:text-[var(--color-text-muted)] tracking-wider uppercase">{title}</p>
-          <h3 className="text-2xl lg:text-3xl font-black text-[#111318] dark:text-[var(--color-text-primary)] tracking-tight tabular-nums">{value}</h3>
+        <div className="space-y-1 min-w-0">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-[var(--color-text-muted)] tracking-wider uppercase truncate">{title}</p>
+          <div className="text-2xl lg:text-3xl font-black text-[#111318] dark:text-[var(--color-text-primary)] tracking-tight tabular-nums flex items-baseline gap-1.5 flex-wrap">{value}</div>
         </div>
         <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${iconColors[accentColor]} shrink-0 specular-top`}>
           {renderIcon()}

@@ -47,6 +47,7 @@ import {
   personalTodoService,
   BackendEmployee,
   ApiResponse,
+  resolveAvatarUrl,
 } from "../services/api";
 import { initialDARs } from "../data/initialDARs";
 import {
@@ -340,16 +341,18 @@ const defaultUser: User = {
 
 const initialAttendance: AttendanceRecord[] = [];
 
+const currentCalendarMonth = new Date().getMonth() + 1; // 1-12
+const defaultAccruedLeaves = Math.round(currentCalendarMonth * 1.5 * 10) / 10;
 const initialLeaveBalances: LeaveBalance[] = [
   {
     type: "LEAVE",
     name: "Monthly Leave (1.5 Days/Mo)",
     allocated: 18,
     monthlyAccrual: 1.5,
-    accruedYTD: 13.5, // 9 months * 1.5 days = 13.5 days in September 2026
+    accruedYTD: defaultAccruedLeaves,
     used: 3,
     pending: 0,
-    remaining: 10.5, // 13.5 - 3 = 10.5 days available (accumulated rollover)
+    remaining: Math.max(0, defaultAccruedLeaves - 3),
     rolloverNotice:
       "1.5 days/month accrued. Unused days roll over and accumulate each month.",
   },
@@ -861,11 +864,16 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
             ((typeof parsed.role === "string"
               ? parsed.role
               : parsed.role?.name) as Role) || "super_admin";
-          return { ...defaultUser, ...parsed, role: mappedRole };
+          return {
+            ...defaultUser,
+            ...parsed,
+            avatar: resolveAvatarUrl(parsed.avatar || defaultUser.avatar),
+            role: mappedRole,
+          };
         }
       }
     } catch (e) {}
-    return defaultUser;
+    return { ...defaultUser, avatar: resolveAvatarUrl(defaultUser.avatar) };
   });
   // User's base administrative role (super_admin | hr_manager | department_manager | employee)
   const [adminRole, setAdminRoleState] = useState<Role>(() => {
@@ -2326,6 +2334,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     const nextUser: User = {
       ...currentUser,
       ...allowedUpdates,
+      avatar: allowedUpdates.avatar ? resolveAvatarUrl(allowedUpdates.avatar) : currentUser.avatar,
     };
 
     // 2. Immediate state update for snappy UI
@@ -3369,7 +3378,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
               id: `usr-${u.id}`,
               name: u.name,
               email: u.email,
-              avatar: u.avatar || defaultUser.avatar,
+              avatar: resolveAvatarUrl(u.avatar || defaultUser.avatar),
               role: mappedRole,
               employeeCode:
                 u.employeeCode ||
@@ -3557,6 +3566,15 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
       .catch(() => {});
 
     refreshPersonalTodos().catch(() => {});
+    refreshEmployees().catch(() => {});
+    leaveService
+      .getBalances()
+      .then((res) => {
+        if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
+          setLeaveBalances(res.data as any);
+        }
+      })
+      .catch(() => {});
   }, [isAuthenticated, activeRole, currentUser?.id]);
 
   const refreshEmployees = async () => {
@@ -3592,7 +3610,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           id: `usr-${u.id}`,
           name: u.name,
           email: u.email,
-          avatar: u.avatar || defaultUser.avatar,
+          avatar: resolveAvatarUrl(u.avatar || defaultUser.avatar),
           role: mappedRole,
           employeeCode:
             u.employeeCode ||

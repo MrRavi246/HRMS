@@ -21,6 +21,7 @@ import {
   Info,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -828,10 +829,10 @@ export const ShiftManagementView: React.FC = () => {
                           }}
                           className="rounded border-slate-300 text-slate-900 focus:ring-slate-500 cursor-pointer"
                         />
-                        <img
+                        <Avatar
                           src={emp.avatar}
-                          alt={emp.name}
-                          className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-white/10"
+                          name={emp.name}
+                          className="w-8 h-8 rounded-full border border-slate-200 dark:border-white/10"
                         />
                         <div>
                           <div className="font-medium text-slate-900 dark:text-white text-xs leading-tight">

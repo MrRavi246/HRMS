@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import html2canvas from 'html2canvas';
 import {
   Download,
   Printer,
@@ -21,6 +20,7 @@ import {
 import { BackendEmployee } from '../../services/api';
 import { EmployeeIdCard, IdCardTheme } from './EmployeeIdCard';
 import { Button } from '../common/Button';
+import { Avatar } from '../common/Avatar';
 import { useHRMS } from '../../context/HRMSContext';
 
 interface IdCardStudioProps {
@@ -62,6 +62,7 @@ export const IdCardStudio: React.FC<IdCardStudioProps> = ({ employee, onClose, i
       setIsExporting(true);
       showToast(`Generating ultra high-resolution 9:16 ${side.toUpperCase()} ID Card...`);
 
+      const html2canvas = (await import('html2canvas')).default;
       const canvas = await html2canvas(targetElement, {
         scale: 3, // 3x scale produces 1080x1920 crisp print resolution
         useCORS: true,
@@ -342,10 +343,10 @@ export const IdCardStudio: React.FC<IdCardStudioProps> = ({ employee, onClose, i
               </button>
             </div>
             <div className="flex items-center gap-3">
-              <img
+              <Avatar
                 src={employee.avatar}
-                alt={employee.name}
-                className="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-xs"
+                name={employee.name}
+                className="w-10 h-10 rounded-full ring-2 ring-white shadow-xs"
               />
               <div className="min-w-0 flex-1">
                 <p className="font-black text-sm text-[#111318] truncate">{employee.name}</p>

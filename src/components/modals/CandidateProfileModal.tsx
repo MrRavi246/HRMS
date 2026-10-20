@@ -1,6 +1,7 @@
 import React from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
+import { Avatar } from '../common/Avatar';
 import { Sparkles, Phone, Mail, Check } from 'lucide-react';
 
 export const CandidateProfileModal: React.FC = () => {
@@ -19,17 +20,11 @@ export const CandidateProfileModal: React.FC = () => {
       onClose={handleClose}
       width="lg"
       leadIcon={
-        candidate.avatar ? (
-          <img
-            src={candidate.avatar}
-            alt={candidate.name}
-            className="w-10 h-10 rounded-[8px] object-cover ring-1 ring-[#E4E4DE]"
-          />
-        ) : (
-          <div className="w-10 h-10 rounded-[8px] border border-[#E4E4DE] dark:border-[#27282F] bg-[#F2F2EB] dark:bg-zinc-800 flex items-center justify-center font-semibold text-xs text-zinc-700 dark:text-zinc-200">
-            {candidate.name.slice(0, 2).toUpperCase()}
-          </div>
-        )
+        <Avatar
+          src={candidate.avatar}
+          name={candidate.name}
+          className="w-10 h-10 rounded-[8px] ring-1 ring-[#E4E4DE]"
+        />
       }
       title={candidate.name}
       description={`${candidate.role} · ${candidate.source} · ${candidate.experience} experience`}

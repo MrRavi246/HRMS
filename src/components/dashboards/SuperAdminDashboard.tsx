@@ -30,7 +30,6 @@ import {
   ScanFace,
 } from 'lucide-react';
 import {
-  useAuditLogsQuery,
   useDepartmentsQuery,
   useAdminUsersQuery,
   useAttendanceQuery,
@@ -38,13 +37,23 @@ import {
   useLeaveRequestsQuery,
   useFaceSummaryQuery,
   useDashboardOverviewQuery,
+  useEmployeesQuery,
 } from '../../hooks/useHRMSQueries';
+import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
-import { HierarchyView } from './HierarchyView';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
 import { WorkforceOverview } from './WorkforceOverview';
-import { TodayAttendanceModal, AttendanceTabType } from '../modals/TodayAttendanceModal';
+import type { AttendanceTabType } from '../modals/TodayAttendanceModal';
+import { Avatar } from '../common/Avatar';
+
+// Lazy-load heavy tab and modal components to maximize initial paint & LCP performance
+const HierarchyView = React.lazy(() =>
+  import('./HierarchyView').then((m) => ({ default: m.HierarchyView }))
+);
+const TodayAttendanceModal = React.lazy(() =>
+  import('../modals/TodayAttendanceModal').then((m) => ({ default: m.TodayAttendanceModal }))
+);
 
 export const SuperAdminDashboard: React.FC = () => {
   const {
@@ -56,10 +65,12 @@ export const SuperAdminDashboard: React.FC = () => {
     leaveRequests: contextLeaves = [],
   } = useHRMS();
 
-  const { data: auditLogs = [] } = useAuditLogsQuery();
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const { data: dbDepartments = [] } = useDepartmentsQuery();
+  const { data: dbEmployees = [] } = useEmployeesQuery();
   const { data: dbAdminUsers = [] } = useAdminUsersQuery();
-  const { data: dbAttendance = [] } = useAttendanceQuery();
+  const { data: dbTodayAttendance = [] } = useAttendanceQuery({ startDate: todayStr, endDate: todayStr });
+  const { data: dbRecentAttendance = [] } = useAttendanceQuery({ take: 100 });
   const { data: dbAttendanceStats } = useAttendanceStatsQuery();
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: faceSummary } = useFaceSummaryQuery();
@@ -126,13 +137,16 @@ export const SuperAdminDashboard: React.FC = () => {
 
   const dailyWorkforceMetrics = useMemo(() => {
     const roster =
-      dbAdminUsers.length > 0
+      dbEmployees.length > 0
+        ? dbEmployees
+        : dbAdminUsers.length > 0
         ? dbAdminUsers
         : employees.length > 0
         ? employees
         : MASTER_EMPLOYEES;
-    return calculateDailyWorkforceMetrics(roster as any, dbAttendance, dbAttendanceStats, leaveList);
-  }, [dbAdminUsers, employees, dbAttendance, dbAttendanceStats, leaveList]);
+    const attData = dbTodayAttendance.length > 0 ? dbTodayAttendance : dbRecentAttendance;
+    return calculateDailyWorkforceMetrics(roster as any, attData, dbAttendanceStats, leaveList);
+  }, [dbEmployees, dbAdminUsers, employees, dbTodayAttendance, dbRecentAttendance, dbAttendanceStats, leaveList]);
 
   // Download Pre-written CSV Template
   const handleDownloadTemplate = () => {
@@ -241,13 +255,13 @@ export const SuperAdminDashboard: React.FC = () => {
     );
   };
 
-  // Metrics from screenshot: 111 staff total, 55 present, 4 late, 0 leave, 52 absent, ₹38,669 today's payroll
-  const totalEmployeesCount = dailyWorkforceMetrics.totalEmployees || 111;
-  const presentEmployeesCount = dailyWorkforceMetrics.presentEmployees || 55;
-  const lateEmployeesCount = dailyWorkforceMetrics.lateEmployees || 4;
-  const onLeaveEmployeesCount = dailyWorkforceMetrics.onLeaveEmployees || 0;
-  const absentEmployeesCount = dailyWorkforceMetrics.absentEmployees || 52;
-  const targetPct = totalEmployeesCount > 0 ? Math.round((presentEmployeesCount / totalEmployeesCount) * 100) : 50;
+  // Dynamic live metrics derived purely from workforce logs and roster
+  const totalEmployeesCount = dailyWorkforceMetrics.totalEmployees;
+  const presentEmployeesCount = dailyWorkforceMetrics.presentEmployees;
+  const lateEmployeesCount = dailyWorkforceMetrics.lateEmployees;
+  const onLeaveEmployeesCount = dailyWorkforceMetrics.onLeaveEmployees;
+  const absentEmployeesCount = dailyWorkforceMetrics.absentEmployees;
+  const targetPct = totalEmployeesCount > 0 ? Math.round((presentEmployeesCount / totalEmployeesCount) * 100) : 0;
 
   // Donut chart stroke math — PROD / SALES / DISP / OTHER split derived live from
   // the department breakdown, matched by code/name with a static fallback.
@@ -996,10 +1010,10 @@ export const SuperAdminDashboard: React.FC = () => {
                         {/* Employee Identity */}
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
-                            <img
-                              src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
-                              alt={user.name}
-                              className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-zinc-700"
+                            <Avatar
+                              src={user.avatar}
+                              name={user.name}
+                              className="w-8 h-8 rounded-full shrink-0 ring-1 ring-slate-200 dark:ring-zinc-700"
                             />
                             <div className="min-w-0">
                               <p className="font-bold text-slate-900 dark:text-white leading-tight truncate">
@@ -1157,10 +1171,10 @@ export const SuperAdminDashboard: React.FC = () => {
                     <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors">
                       <td className="p-3.5">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'}
-                            alt={user.name}
-                            className="w-8 h-8 rounded-full object-cover shrink-0"
+                          <Avatar
+                            src={user.avatar}
+                            name={user.name}
+                            className="w-8 h-8 rounded-full shrink-0"
                           />
                           <div>
                             <p className="font-bold text-slate-900 dark:text-white text-xs">{user.name}</p>
@@ -1203,7 +1217,9 @@ export const SuperAdminDashboard: React.FC = () => {
       {/* --- TAB: ORG HIERARCHY TREE --- */}
       {activeViewTab === 'hierarchy' && (
         <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 shadow-2xs">
-          <HierarchyView />
+          <React.Suspense fallback={<div className="p-8 text-center text-sm text-slate-500">Loading organizational hierarchy...</div>}>
+            <HierarchyView />
+          </React.Suspense>
         </div>
       )}
 
@@ -1277,14 +1293,16 @@ export const SuperAdminDashboard: React.FC = () => {
 
       {/* Interactive Attendance Drill-Down Modal */}
       {attendanceModalTab && (
-        <TodayAttendanceModal
-          isOpen={true}
-          onClose={() => setAttendanceModalTab(null)}
-          metrics={dailyWorkforceMetrics}
-          initialTab={attendanceModalTab}
-          onViewEmployeeDetail={viewEmployeeDetail}
-          onNavigateTab={setActiveTab}
-        />
+        <React.Suspense fallback={null}>
+          <TodayAttendanceModal
+            isOpen={true}
+            onClose={() => setAttendanceModalTab(null)}
+            metrics={dailyWorkforceMetrics}
+            initialTab={attendanceModalTab}
+            onViewEmployeeDetail={viewEmployeeDetail}
+            onNavigateTab={setActiveTab}
+          />
+        </React.Suspense>
       )}
     </div>
   );

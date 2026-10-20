@@ -29,6 +29,7 @@ import {
 import { employeeMasterService } from '../../services/api';
 import { MasterTrackerRecord, MasterTrackerMetrics, EmployeeMasterData } from '../../types/hrms';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
+import { Avatar } from '../common/Avatar';
 
 export const EmployeeMasterTrackerView: React.FC = () => {
   const { employees, showToast } = useHRMS();
@@ -469,10 +470,10 @@ export const EmployeeMasterTrackerView: React.FC = () => {
                       {/* EMPLOYEE INFO */}
                       <td className="py-3.5 px-6">
                         <div className="flex items-center gap-3">
-                          <img
+                          <Avatar
                             src={emp.avatar}
-                            alt={emp.name}
-                            className="w-10 h-10 rounded-xl object-cover ring-2 ring-slate-100 dark:ring-white/10 shrink-0"
+                            name={emp.name}
+                            className="w-10 h-10 rounded-xl ring-2 ring-slate-100 dark:ring-white/10 shrink-0"
                           />
                           <div className="min-w-0">
                             <p className="font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
@@ -674,7 +675,7 @@ export const EmployeeMasterTrackerView: React.FC = () => {
                     className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-colors pt-2"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <img src={r.avatar} alt={r.name} className="w-8 h-8 rounded-lg object-cover" />
+                      <Avatar src={r.avatar} name={r.name} className="w-8 h-8 rounded-lg" />
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {r.name} <span className="text-[10px] text-slate-400">({r.employeeCode})</span>

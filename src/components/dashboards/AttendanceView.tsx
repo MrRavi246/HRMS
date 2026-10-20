@@ -43,6 +43,7 @@ import { Card } from "../common/Card";
 import { Button } from "../common/Button";
 import { Badge } from "../common/Badge";
 import { MetricCard } from "../common/MetricCard";
+import { Avatar } from "../common/Avatar";
 
 const MONTH_NAMES = [
   "January",
@@ -78,14 +79,84 @@ export const AttendanceView: React.FC = () => {
     activeRole === "hr_manager" ||
     activeRole === "department_manager";
 
-  // Month & Year Filter State
-  const currentRealMonth = MONTH_NAMES[new Date().getMonth()];
+  // Real-time anchor constants (strictly disallow future attendance selection)
+  const realNow = useMemo(() => new Date(), []);
+  const currentRealYear = realNow.getFullYear();
+  const currentRealMonthIdx = realNow.getMonth();
+  const currentRealMonth = MONTH_NAMES[currentRealMonthIdx];
+  const todayDateStr = useMemo(
+    () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
+    [],
+  );
+
+  // Available selectable years (strictly up to current year, no future years)
+  const availableYears = useMemo(() => {
+    const years: number[] = [];
+    for (let y = 2024; y <= currentRealYear; y++) {
+      years.push(y);
+    }
+    return years;
+  }, [currentRealYear]);
+
+  // Month & Year Filter State (initialized to current active month and year)
   const [filterMonth, setFilterMonth] = useState<string>(
     currentRealMonth || "October",
   );
-  const [filterYear, setFilterYear] = useState<number>(
-    new Date().getFullYear(),
-  );
+  const [filterYear, setFilterYear] = useState<number>(currentRealYear);
+  // Single Date Filter State (e.g. "2026-10-20" or "" for all dates)
+  const [filterDate, setFilterDate] = useState<string>("");
+
+  // Check if navigator is currently on the latest allowable month
+  const isAtLatestMonth = useMemo(() => {
+    if (filterYear > currentRealYear) return true;
+    if (filterYear === currentRealYear) {
+      const curIdx = MONTH_NAMES.indexOf(filterMonth);
+      return curIdx >= currentRealMonthIdx;
+    }
+    return false;
+  }, [filterYear, filterMonth, currentRealYear, currentRealMonthIdx]);
+
+  const handlePrevMonth = () => {
+    const curIdx = MONTH_NAMES.indexOf(filterMonth);
+    if (curIdx === 0) {
+      setFilterMonth(MONTH_NAMES[11]);
+      setFilterYear((y) => y - 1);
+    } else {
+      setFilterMonth(MONTH_NAMES[curIdx - 1]);
+    }
+    setFilterDate("");
+  };
+
+  const handleNextMonth = () => {
+    if (isAtLatestMonth) return;
+    const curIdx = MONTH_NAMES.indexOf(filterMonth);
+    if (curIdx === 11) {
+      if (filterYear + 1 > currentRealYear) return;
+      setFilterMonth(MONTH_NAMES[0]);
+      setFilterYear((y) => y + 1);
+    } else {
+      if (filterYear === currentRealYear && curIdx + 1 > currentRealMonthIdx) return;
+      setFilterMonth(MONTH_NAMES[curIdx + 1]);
+    }
+    setFilterDate("");
+  };
+
+  const handleSelectDate = (dateStr: string) => {
+    if (dateStr && dateStr > todayDateStr) {
+      showToast("Cannot select future dates for attendance");
+      return;
+    }
+    setFilterDate(dateStr);
+    if (dateStr) {
+      const parts = dateStr.split("-");
+      if (parts.length === 3) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        if (!isNaN(y)) setFilterYear(Math.min(y, currentRealYear));
+        if (MONTH_NAMES[m]) setFilterMonth(MONTH_NAMES[m]);
+      }
+    }
+  };
 
   // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records) vs 'mobile_punches' vs 'biometric_punches'
   const [viewMode, setViewMode] = useState<
@@ -443,10 +514,11 @@ export const AttendanceView: React.FC = () => {
       const matchesDept = filterDept === "all" || dept === filterDept;
       const matchesSource =
         filterSource === "all" || resolvedSource === filterSource;
+      const matchesDate = !filterDate || log.date === filterDate;
 
-      return matchesSearch && matchesStatus && matchesDept && matchesSource;
+      return matchesSearch && matchesStatus && matchesDept && matchesSource && matchesDate;
     });
-  }, [liveLogs, searchTerm, filterStatus, filterDept, filterSource]);
+  }, [liveLogs, searchTerm, filterStatus, filterDept, filterSource, filterDate]);
 
   const formatTime = (secs: number) => {
     const hours = Math.floor(secs / 3600);
@@ -682,23 +754,29 @@ export const AttendanceView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
-      {/* 1. Top Level Mode Switcher & Actions Bar (Inspired by TasksView) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+      {/* 1. Top Level Mode Switcher & Actions Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2.5 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
           {isHRorAdmin ? (
             <>
               <button
                 type="button"
                 onClick={() => setViewMode("matrix")}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                   viewMode === "matrix"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
-                <Grid3X3 className="w-3.5 h-3.5" />
-                <span>Muster Roll Grid</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
+                <Grid3X3 className="w-3.5 h-3.5 shrink-0" />
+                <span className="whitespace-nowrap">Muster Roll Grid</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums ${
+                    viewMode === "matrix"
+                      ? "bg-white/20 text-white dark:bg-slate-900/10 dark:text-slate-900"
+                      : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
+                  }`}
+                >
                   {filteredEmployeesInMatrix.length}
                 </span>
               </button>
@@ -706,15 +784,21 @@ export const AttendanceView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode("logs")}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                   viewMode === "logs"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
-                <ListOrdered className="w-3.5 h-3.5" />
-                <span>Detailed Records</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
+                <ListOrdered className="w-3.5 h-3.5 shrink-0" />
+                <span className="whitespace-nowrap">Detailed Records</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums ${
+                    viewMode === "logs"
+                      ? "bg-white/20 text-white dark:bg-slate-900/10 dark:text-slate-900"
+                      : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
+                  }`}
+                >
                   {filteredLogsList.length}
                 </span>
               </button>
@@ -722,16 +806,16 @@ export const AttendanceView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode("biometric_punches")}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                   viewMode === "biometric_punches"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
-                <Fingerprint className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Biometric Machine</span>
+                <Fingerprint className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span className="whitespace-nowrap">Biometric Machine</span>
                 {punchSourceCounts.biometric > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold tabular-nums">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold tabular-nums">
                     {punchSourceCounts.biometric}
                   </span>
                 )}
@@ -740,16 +824,16 @@ export const AttendanceView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode("mobile_punches")}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                   viewMode === "mobile_punches"
                     ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span>Mobile GPS</span>
+                <Smartphone className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
+                <span className="whitespace-nowrap">Mobile GPS</span>
                 {punchSourceCounts.mobile > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono font-bold tabular-nums">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono font-bold tabular-nums">
                     {punchSourceCounts.mobile}
                   </span>
                 )}
@@ -763,64 +847,61 @@ export const AttendanceView: React.FC = () => {
           )}
         </div>
 
-        {/* Quick Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Quick Action Buttons Toolbar */}
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
           {/* 1-Hr Shift Permission Button */}
-          <Button
+          <button
+            type="button"
             onClick={() =>
               setModalState((prev) => ({ ...prev, applyPermission: true }))
             }
-            variant="outline"
-            size="sm"
-            className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-blue-500/30 bg-blue-50/50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100"
             title="Apply for up to 1 hr early going or late coming permission"
+            className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-blue-500/30 bg-blue-50/60 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/40 transition-colors"
           >
-            <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 inline-block mr-2" />
-            <span>Apply Permission (1 hr)</span>
-          </Button>
+            <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+            <span className="whitespace-nowrap">Apply Permission (1 hr)</span>
+          </button>
 
           {isHRorAdmin && (
             <>
-              <Button
+              <button
+                type="button"
                 onClick={() => {
                   setModifyAttendanceRecord(null);
                   setIsModifyModalOpen(true);
                 }}
-                variant="outline"
-                size="sm"
-                className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-amber-500/40 bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100"
+                className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/50 transition-colors"
               >
-                <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 inline-block mr-2" />
-                <span>Modify Attendance</span>
-              </Button>
+                <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span className="whitespace-nowrap">Modify Attendance</span>
+              </button>
 
-              <Button
+              <button
+                type="button"
                 onClick={() => setActiveTab("face_auth")}
-                variant="outline"
-                size="sm"
-                className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
+                className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition-colors"
               >
-                <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 inline-block mr-2" />
-                <span>Face Kiosk</span>
-              </Button>
+                <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="whitespace-nowrap">Face Kiosk</span>
+              </button>
             </>
           )}
 
-          <Button
+          <button
+            type="button"
             onClick={handleExportCsv}
-            variant="outline"
-            size="sm"
-            className="rounded-xl px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-2)]"
+            className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 bg-white dark:bg-[var(--surface-1)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-colors"
           >
-            <Download className="w-3.5 h-3.5 inline-block mr-2" />
-            <span>Export CSV</span>
-          </Button>
+            <Download className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
+            <span className="whitespace-nowrap">Export CSV</span>
+          </button>
 
           <button
+            type="button"
             onClick={fetchAttendanceData}
             disabled={loading}
             title="Refresh attendance records"
-            className="p-2 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] transition-colors cursor-pointer"
+            className="h-8.5 w-8.5 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`}
@@ -830,23 +911,36 @@ export const AttendanceView: React.FC = () => {
       </div>
 
       {/* 2. Month-Year Timeline Navigator Bar */}
-      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-center text-slate-700 dark:text-[var(--color-text-primary)] shrink-0">
-            <Calendar className="w-5 h-5 text-slate-700 dark:text-slate-200" />
+      <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-800/40 flex items-center justify-center text-blue-700 dark:text-blue-300 shrink-0 shadow-2xs">
+            <Calendar className="w-5 h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[var(--color-text-primary)] tracking-tight">
                 {isHRorAdmin
                   ? "Enterprise Attendance & Leave Register"
                   : "My Attendance & Leave History"}
               </h2>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40 tabular-nums">
                 {filterMonth} {filterYear}
               </span>
+              {filterDate && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center gap-1.5 tabular-nums">
+                  <span>Filtered: {filterDate}</span>
+                  <button
+                    type="button"
+                    onClick={() => setFilterDate("")}
+                    className="hover:text-rose-600 font-bold ml-0.5 cursor-pointer transition-colors"
+                    title="Remove single date filter"
+                  >
+                    ✕
+                  </button>
+                </span>
+              )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal">
+            <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5 truncate">
               {isHRorAdmin
                 ? "Real-time swipe synchronization, biometric hardware logs, and leave accounting"
                 : "Your daily attendance history, swipe logs, and leave status records"}
@@ -854,20 +948,66 @@ export const AttendanceView: React.FC = () => {
           </div>
         </div>
 
-        {/* Month Selector Pills + Year Dropdown + Shortcut */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center p-1 bg-slate-100 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] overflow-x-auto max-w-full scrollbar-none">
-            {MONTH_NAMES.map((m) => {
+        {/* Month Selector Pills + Controls */}
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
+          {/* Previous / Next Month quick buttons */}
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrevMonth}
+              title="Previous month"
+              className="w-8 h-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] transition-colors flex items-center justify-center cursor-pointer active:scale-95"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNextMonth}
+              disabled={isAtLatestMonth}
+              title={
+                isAtLatestMonth
+                  ? "Future attendance cannot be selected"
+                  : "Next month"
+              }
+              className={`w-8 h-8 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 transition-colors flex items-center justify-center ${
+                isAtLatestMonth
+                  ? "opacity-30 cursor-not-allowed pointer-events-none"
+                  : "hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] cursor-pointer active:scale-95"
+              }`}
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* 12-Month Segmented Control */}
+          <div className="flex items-center p-1 bg-slate-100/90 dark:bg-[var(--surface-2)] rounded-xl border border-slate-200/60 dark:border-[var(--color-border)] overflow-x-auto scrollbar-none max-w-full">
+            {MONTH_NAMES.map((m, idx) => {
               const isSelected = filterMonth === m;
+              const isFutureMonth =
+                filterYear > currentRealYear ||
+                (filterYear === currentRealYear && idx > currentRealMonthIdx);
+
               return (
                 <button
                   key={m}
                   type="button"
-                  onClick={() => setFilterMonth(m)}
-                  className={`px-2 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white shadow-2xs"
-                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  disabled={isFutureMonth}
+                  onClick={() => {
+                    if (isFutureMonth) return;
+                    setFilterMonth(m);
+                    setFilterDate("");
+                  }}
+                  title={
+                    isFutureMonth
+                      ? "Future attendance cannot be selected"
+                      : m
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
+                    isFutureMonth
+                      ? "opacity-30 cursor-not-allowed text-slate-400 dark:text-slate-600 select-none pointer-events-none"
+                      : isSelected
+                        ? "bg-white dark:bg-[var(--surface-1)] text-slate-900 dark:text-white font-bold shadow-2xs ring-1 ring-black/5 dark:ring-white/10 cursor-pointer"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/5 cursor-pointer"
                   }`}
                 >
                   {m.slice(0, 3)}
@@ -876,25 +1016,43 @@ export const AttendanceView: React.FC = () => {
             })}
           </div>
 
+          {/* Year Dropdown (Strictly past and current years only) */}
           <select
             value={filterYear}
-            onChange={(e) => setFilterYear(Number(e.target.value))}
-            className="h-8 px-2.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs font-semibold focus:outline-none cursor-pointer"
+            onChange={(e) => {
+              const selectedY = Number(e.target.value);
+              setFilterYear(selectedY);
+              // If user switches to current year and previously viewed month was in the future, clamp to current month
+              if (
+                selectedY === currentRealYear &&
+                MONTH_NAMES.indexOf(filterMonth) > currentRealMonthIdx
+              ) {
+                setFilterMonth(currentRealMonth);
+              }
+              setFilterDate("");
+            }}
+            className="h-8 px-2.5 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs font-bold focus:outline-none cursor-pointer shrink-0"
           >
-            <option value={2025}>2025</option>
-            <option value={2026}>2026</option>
-            <option value={2027}>2027</option>
+            {availableYears.map((yr) => (
+              <option key={yr} value={yr}>
+                {yr}
+              </option>
+            ))}
           </select>
 
+          {/* This Month Button */}
           <button
             type="button"
             onClick={() => {
               setFilterMonth(currentRealMonth);
-              setFilterYear(2026);
+              setFilterYear(currentRealYear);
+              setFilterDate("");
             }}
-            className={`h-8 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-              filterMonth === currentRealMonth && filterYear === 2026
-                ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-xs"
+            className={`h-8 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
+              filterMonth === currentRealMonth &&
+              filterYear === currentRealYear &&
+              !filterDate
+                ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-xs font-bold"
                 : "bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-[var(--color-border)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)]"
             }`}
           >
@@ -903,15 +1061,17 @@ export const AttendanceView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Monthly Executive Summary KPI Cards (MetricCard components) */}
+      {/* 3. Monthly Executive Summary KPI Cards */}
       {isHRorAdmin && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <MetricCard
             title="Monitored Workforce"
             value={
-              monthlyData?.companyMetrics?.totalEmployees ??
-              employees?.length ??
-              110
+              <span className="tabular-nums font-black">
+                {monthlyData?.companyMetrics?.totalEmployees ??
+                  employees?.length ??
+                  110}
+              </span>
             }
             subtitle={`${filterMonth} ${filterYear} Master Roster`}
             icon={Users}
@@ -919,14 +1079,32 @@ export const AttendanceView: React.FC = () => {
           />
           <MetricCard
             title="Attendance Rate"
-            value={`${monthlyData?.companyMetrics?.avgAttendancePercentage ?? 0}%`}
+            value={
+              <div className="flex items-baseline">
+                <span className="tabular-nums font-black">
+                  {monthlyData?.companyMetrics?.avgAttendancePercentage ?? 0}
+                </span>
+                <span className="text-base font-bold text-slate-500 dark:text-slate-400 ml-0.5">
+                  %
+                </span>
+              </div>
+            }
             subtitle={`${monthlyData?.companyMetrics?.totalPresentDays ?? 0} Duty Days Logged`}
             icon={CheckCircle}
             accentColor="emerald"
           />
           <MetricCard
             title="Approved Leave Days"
-            value={monthlyData?.companyMetrics?.totalLeaveDays ?? 0}
+            value={
+              <div className="flex items-baseline">
+                <span className="tabular-nums font-black">
+                  {monthlyData?.companyMetrics?.totalLeaveDays ?? 0}
+                </span>
+                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 ml-1">
+                  days
+                </span>
+              </div>
+            }
             subtitle={
               filterStatus === "on_leave"
                 ? "Active Filter (Click to Reset)"
@@ -940,14 +1118,41 @@ export const AttendanceView: React.FC = () => {
           />
           <MetricCard
             title="Shift Exceptions"
-            value={`${monthlyData?.companyMetrics?.totalLateDays ?? 0} L / ${monthlyData?.companyMetrics?.totalHalfDays ?? 0} HD`}
+            value={
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="tabular-nums font-black text-amber-600 dark:text-amber-400">
+                  {monthlyData?.companyMetrics?.totalLateDays ?? 0}
+                </span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                  Late
+                </span>
+                <span className="text-slate-300 dark:text-slate-600 font-light mx-0.5">
+                  /
+                </span>
+                <span className="tabular-nums font-black text-slate-800 dark:text-slate-200">
+                  {monthlyData?.companyMetrics?.totalHalfDays ?? 0}
+                </span>
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                  Half Day
+                </span>
+              </div>
+            }
             subtitle="Late Arrivals & Half Days"
             icon={AlertTriangle}
             accentColor="amber"
           />
           <MetricCard
             title="Total Working Hours"
-            value={monthlyData?.companyMetrics?.totalWorkingHours ?? "0 hrs"}
+            value={
+              <div className="flex items-baseline gap-1">
+                <span className="tabular-nums font-black">
+                  {String(monthlyData?.companyMetrics?.totalWorkingHours ?? "0").replace(/[^0-9.]/g, "") || "0"}
+                </span>
+                <span className="text-xs font-bold text-purple-600 dark:text-purple-400">
+                  hrs
+                </span>
+              </div>
+            }
             subtitle={`${monthlyData?.companyMetrics?.totalBiometricPunches ?? 0} Bio • ${monthlyData?.companyMetrics?.totalMobilePunches ?? 0} Mob`}
             icon={Clock}
             accentColor="purple"
@@ -1029,12 +1234,15 @@ export const AttendanceView: React.FC = () => {
       <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-4 border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
-              Filter & Search Attendance Directory
+            <div className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-[var(--surface-2)] flex items-center justify-center text-slate-600 dark:text-slate-300">
+              <Filter className="w-3.5 h-3.5" />
+            </div>
+            <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              Search & Filter Attendance Register
             </h4>
           </div>
           {(searchTerm ||
+            filterDate ||
             filterStatus !== "all" ||
             filterSource !== "all" ||
             (isHRorAdmin && filterDept !== "all")) && (
@@ -1042,18 +1250,20 @@ export const AttendanceView: React.FC = () => {
               type="button"
               onClick={() => {
                 setSearchTerm("");
+                setFilterDate("");
                 setFilterStatus("all");
                 setFilterSource("all");
                 setFilterDept("all");
               }}
-              className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer"
+              className="text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer flex items-center gap-1 transition-colors"
             >
-              Reset all filters
+              <span>✕</span>
+              <span>Reset all filters</span>
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1 text-xs">
           {/* Search Box */}
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1069,6 +1279,29 @@ export const AttendanceView: React.FC = () => {
                 type="button"
                 onClick={() => setSearchTerm("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          {/* Date / Day Filter */}
+          <div className="relative flex items-center">
+            <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="date"
+              max={todayDateStr}
+              value={filterDate}
+              onChange={(e) => handleSelectDate(e.target.value)}
+              title="Filter by specific date (up to today)"
+              className="w-full pl-9 pr-7 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+            />
+            {filterDate && (
+              <button
+                type="button"
+                onClick={() => setFilterDate("")}
+                title="Clear date filter (show all month)"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-600 text-xs font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -1250,23 +1483,53 @@ export const AttendanceView: React.FC = () => {
                   </th>
 
                   {/* Calendar Days Headers (1..30/31) */}
-                  {monthlyData?.calendarDays?.map((cDay: any) => (
-                    <th
-                      key={cDay.day}
-                      className={`py-2 px-1 text-center min-w-[34px] border-l border-slate-200/60 dark:border-[var(--color-border)] ${
-                        cDay.isWeeklyOff
-                          ? "bg-slate-100/70 dark:bg-[#1f1f22] text-slate-700 dark:text-slate-200 font-semibold"
-                          : "bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
-                      }`}
-                    >
-                      <div className="text-[11px] font-semibold tabular-nums">
-                        {cDay.day}
-                      </div>
-                      <div className="text-[8px] font-medium text-slate-400 dark:text-slate-500 uppercase">
-                        {cDay.dayOfWeek}
-                      </div>
-                    </th>
-                  ))}
+                  {monthlyData?.calendarDays?.map((cDay: any) => {
+                    const dayStr = String(cDay.day).padStart(2, "0");
+                    const monthIdx = String(MONTH_NAMES.indexOf(filterMonth) + 1).padStart(2, "0");
+                    const dateForDay = `${filterYear}-${monthIdx}-${dayStr}`;
+                    const isSelectedDay = filterDate === dateForDay;
+                    const isFutureDay = dateForDay > todayDateStr;
+
+                    return (
+                      <th
+                        key={cDay.day}
+                        onClick={() => {
+                          if (isFutureDay) {
+                            showToast("Cannot filter future dates for attendance");
+                            return;
+                          }
+                          handleSelectDate(isSelectedDay ? "" : dateForDay);
+                        }}
+                        title={
+                          isFutureDay
+                            ? `Day ${cDay.day} (${cDay.dayOfWeek}) - Future date`
+                            : `Click to filter Day ${cDay.day} (${cDay.dayOfWeek})`
+                        }
+                        className={`py-2 px-1 text-center min-w-[34px] border-l border-slate-200/60 dark:border-[var(--color-border)] transition-all ${
+                          isFutureDay
+                            ? "opacity-35 cursor-not-allowed select-none bg-slate-50/50 dark:bg-transparent"
+                            : "cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-950/40"
+                        } ${
+                          isSelectedDay
+                            ? "bg-blue-600 text-white font-bold ring-2 ring-blue-500 ring-inset"
+                            : cDay.isWeeklyOff
+                              ? "bg-slate-100/70 dark:bg-[#1f1f22] text-slate-700 dark:text-slate-200 font-semibold"
+                              : "bg-slate-50 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
+                        }`}
+                      >
+                        <div className="text-[11px] font-semibold tabular-nums">
+                          {cDay.day}
+                        </div>
+                        <div
+                          className={`text-[8px] font-medium uppercase ${
+                            isSelectedDay ? "text-blue-100" : "text-slate-400 dark:text-slate-500"
+                          }`}
+                        >
+                          {cDay.dayOfWeek}
+                        </div>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
 
@@ -1304,10 +1567,10 @@ export const AttendanceView: React.FC = () => {
                       {/* Sticky Employee Identity Cell */}
                       <td className="py-2.5 px-3 sticky left-0 z-10 bg-white dark:bg-[var(--surface-1)] group-hover:bg-slate-50 dark:group-hover:bg-[var(--surface-2)] border-r border-slate-100 dark:border-[var(--color-border)]">
                         <div className="flex items-center gap-2.5">
-                          <img
+                          <Avatar
                             src={emp.avatar}
-                            alt={emp.name}
-                            className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                            name={emp.name}
+                            className="w-7 h-7 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
                           />
                           <div className="truncate max-w-[150px]">
                             <p className="font-semibold text-xs text-slate-900 dark:text-white truncate leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
@@ -1383,11 +1646,26 @@ export const AttendanceView: React.FC = () => {
         <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs bg-white dark:bg-[var(--surface-1)] rounded-2xl">
           <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-[var(--color-border)] flex items-center justify-between bg-slate-50/50 dark:bg-[var(--surface-2)]/40">
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                {isHRorAdmin
-                  ? `Detailed Attendance Logs & Swipe History (${filteredLogsList.length} records)`
-                  : `My Attendance Logs (${filterMonth} ${filterYear})`}
-              </h3>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  {isHRorAdmin
+                    ? `Detailed Attendance Logs & Swipe History (${filteredLogsList.length} records)`
+                    : `My Attendance Logs (${filterMonth} ${filterYear})`}
+                </h3>
+                {filterDate && (
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40 flex items-center gap-1">
+                    <span>Filtered Date: {filterDate}</span>
+                    <button
+                      type="button"
+                      onClick={() => setFilterDate("")}
+                      className="hover:text-rose-600 font-bold ml-1 cursor-pointer"
+                      title="Clear single date filter"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-0.5">
                 Detailed biometric punch timings, shift durations, overtime, and
                 leave days
@@ -1460,13 +1738,10 @@ export const AttendanceView: React.FC = () => {
                         {/* Employee */}
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
-                            <img
-                              src={
-                                log.avatar ||
-                                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-                              }
-                              alt={log.employeeName}
-                              className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
+                            <Avatar
+                              src={log.avatar}
+                              name={log.employeeName}
+                              className="w-7 h-7 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
                             />
                             <div>
                               <p className="font-semibold text-slate-900 dark:text-white leading-tight">
@@ -1746,8 +2021,15 @@ export const AttendanceView: React.FC = () => {
               {biometricFilterScope === "date" && (
                 <input
                   type="date"
+                  max={todayDateStr}
                   value={biometricDate}
-                  onChange={(e) => setBiometricDate(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.value > todayDateStr) {
+                      showToast("Cannot select future dates for biometric punches");
+                      return;
+                    }
+                    setBiometricDate(e.target.value);
+                  }}
                   className="bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
                 />
               )}
@@ -1870,13 +2152,10 @@ export const AttendanceView: React.FC = () => {
                         </td>
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-2.5">
-                            <img
-                              src={
-                                log.avatar ||
-                                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-                              }
-                              alt={log.employeeName}
-                              className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
+                            <Avatar
+                              src={log.avatar}
+                              name={log.employeeName}
+                              className="w-7 h-7 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
                             />
                             <div>
                               <p className="font-semibold text-slate-900 dark:text-white leading-tight">
@@ -1993,8 +2272,15 @@ export const AttendanceView: React.FC = () => {
               {mobileFilterScope === "date" && (
                 <input
                   type="date"
+                  max={todayDateStr}
                   value={mobilePunchDate}
-                  onChange={(e) => setMobilePunchDate(e.target.value)}
+                  onChange={(e) => {
+                    if (e.target.value > todayDateStr) {
+                      showToast("Cannot select future dates for mobile punches");
+                      return;
+                    }
+                    setMobilePunchDate(e.target.value);
+                  }}
                   className="bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] text-xs px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-200 outline-none focus:bg-white dark:focus:bg-[var(--surface-1)] font-medium cursor-pointer"
                 />
               )}
@@ -2056,17 +2342,11 @@ export const AttendanceView: React.FC = () => {
                       </>
                     ) : (
                       <div className="flex flex-col items-center gap-2 text-slate-400 dark:text-slate-500">
-                        {log.avatar ? (
-                          <img
-                            src={log.avatar}
-                            alt={log.employeeName}
-                            className="w-14 h-14 rounded-full object-cover ring-2 ring-white dark:ring-[var(--color-border)] shadow-sm"
-                          />
-                        ) : (
-                          <div className="w-14 h-14 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] flex items-center justify-center text-xl font-bold text-slate-500">
-                            {(log.employeeName || "?")[0]}
-                          </div>
-                        )}
+                        <Avatar
+                          src={log.avatar}
+                          name={log.employeeName}
+                          className="w-14 h-14 rounded-full ring-2 ring-white dark:ring-[var(--color-border)] shadow-sm"
+                        />
                         <span className="text-[11px] font-medium">
                           No selfie captured
                         </span>
@@ -2207,10 +2487,10 @@ export const AttendanceView: React.FC = () => {
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/60 dark:border-[var(--color-border)]">
               <div className="flex items-center gap-3">
-                <img
+                <Avatar
                   src={selectedEmployeeDossier.avatar}
-                  alt={selectedEmployeeDossier.name}
-                  className="w-11 h-11 rounded-xl object-cover ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
+                  name={selectedEmployeeDossier.name}
+                  className="w-11 h-11 rounded-xl ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
                 />
                 <div>
                   <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -2519,10 +2799,10 @@ export const AttendanceView: React.FC = () => {
             {/* Employee Banner */}
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <img
+                <Avatar
                   src={auditLog.avatar}
-                  alt={auditLog.employeeName}
-                  className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
+                  name={auditLog.employeeName}
+                  className="w-10 h-10 rounded-xl ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
                 />
                 <div>
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-white">

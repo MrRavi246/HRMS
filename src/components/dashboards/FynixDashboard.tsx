@@ -30,6 +30,7 @@ import {
   BarChart3,
   Calendar,
 } from 'lucide-react';
+import { Avatar } from '../common/Avatar';
 
 export const FynixDashboard: React.FC = () => {
   const {
@@ -623,7 +624,7 @@ export const FynixDashboard: React.FC = () => {
                   className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 hover:bg-slate-100/60 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <img src={log.avatar} alt={log.name} className="w-8 h-8 rounded-full object-cover ring-1 ring-white" />
+                    <Avatar src={log.avatar} name={log.name} className="w-8 h-8 rounded-full ring-1 ring-white" />
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-primaryText truncate">{log.name}</p>
                       <p className="text-[10px] text-secondaryText truncate">{log.department}</p>

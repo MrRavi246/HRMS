@@ -379,6 +379,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <img
                   src="/cmk-logo.png"
                   alt="CMK Electro Power"
+                  width="40"
+                  height="40"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -405,6 +407,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <img
                   src="/cmk-logo.png"
                   alt="CMK Electro Power"
+                  width="40"
+                  height="40"
                   className="w-full h-full object-contain"
                 />
               </div>

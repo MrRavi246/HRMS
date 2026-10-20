@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MasterModal } from '../common/MasterModal';
+import { Avatar } from '../common/Avatar';
 import { useHRMS } from '../../context/HRMSContext';
 import { attendanceService } from '../../services/api';
 import {
@@ -58,12 +59,16 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 }) => {
   const { employees = [], attendanceRecords = [], showToast } = useHRMS();
 
-  // Form State
+  // Form State & Date Anchors (strictly disallow future attendance selection)
+  const realNow = useMemo(() => new Date(), []);
+  const todayDateStr = useMemo(
+    () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
+    []
+  );
+
   const [selectedEmpId, setSelectedEmpId] = useState<string>('');
   const [activeAttendanceId, setActiveAttendanceId] = useState<string | undefined>(undefined);
-  const [date, setDate] = useState<string>(
-    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
-  );
+  const [date, setDate] = useState<string>(todayDateStr);
   const [status, setStatus] = useState<string>('present');
   const [punchIn, setPunchIn] = useState<string>('09:30 AM');
   const [punchOut, setPunchOut] = useState<string>('06:30 PM');
@@ -78,13 +83,26 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
   // Month & Year State (Layout matching Image 1)
   const [calMonth, setCalMonth] = useState<number>(() => {
-    if (record?.date) return new Date(record.date).getMonth();
+    if (record?.date) {
+      const clean = record.date.split('T')[0];
+      return new Date((clean > todayDateStr ? todayDateStr : clean) + 'T00:00:00').getMonth();
+    }
     return new Date().getMonth();
   });
   const [calYear, setCalYear] = useState<number>(() => {
-    if (record?.date) return new Date(record.date).getFullYear();
+    if (record?.date) {
+      const clean = record.date.split('T')[0];
+      return new Date((clean > todayDateStr ? todayDateStr : clean) + 'T00:00:00').getFullYear();
+    }
     return new Date().getFullYear();
   });
+
+  // Check if calendar is currently on the latest allowable month
+  const isAtLatestCalMonth = useMemo(() => {
+    const curY = realNow.getFullYear();
+    const curM = realNow.getMonth();
+    return calYear > curY || (calYear === curY && calMonth >= curM);
+  }, [calYear, calMonth, realNow]);
 
   const [monthlyLogs, setMonthlyLogs] = useState<any[]>([]);
   const [loadingCalendar, setLoadingCalendar] = useState<boolean>(false);
@@ -137,8 +155,9 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
         setActiveAttendanceId(record.id || record.attendanceId);
         if (record.date) {
           const cleanDate = record.date.split('T')[0];
-          setDate(cleanDate);
-          const dObj = new Date(cleanDate + 'T00:00:00');
+          const safeDate = cleanDate > todayDateStr ? todayDateStr : cleanDate;
+          setDate(safeDate);
+          const dObj = new Date(safeDate + 'T00:00:00');
           if (!isNaN(dObj.getTime())) {
             setCalMonth(dObj.getMonth());
             setCalYear(dObj.getFullYear());
@@ -436,6 +455,10 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
   const handleDayClick = (day: number) => {
     const selectedDateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    if (selectedDateStr > todayDateStr) {
+      showToast('Cannot modify attendance for future dates');
+      return;
+    }
     setDate(selectedDateStr);
 
     const existingLog = dayStatusMap[day];
@@ -482,7 +505,9 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
   };
 
   const handleNextMonth = () => {
+    if (isAtLatestCalMonth) return;
     if (calMonth === 11) {
+      if (calYear + 1 > realNow.getFullYear()) return;
       setCalMonth(0);
       setCalYear((prev) => prev + 1);
     } else {
@@ -537,6 +562,11 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
 
     if (!date) {
       setError('Please select a valid date.');
+      return;
+    }
+
+    if (date > todayDateStr) {
+      setError('Cannot modify or record attendance for future dates.');
       return;
     }
 
@@ -653,17 +683,11 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
           {record?.employeeId ? (
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200 dark:border-[var(--color-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                {currentEmp?.avatar ? (
-                  <img
-                    src={currentEmp.avatar}
-                    alt={currentEmp.name}
-                    className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
-                  />
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs shrink-0">
-                    {((currentEmp?.name || record.employeeName || 'E')[0]).toUpperCase()}
-                  </div>
-                )}
+                <Avatar
+                  src={currentEmp?.avatar}
+                  name={currentEmp?.name || record.employeeName || 'Employee'}
+                  className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
@@ -691,17 +715,11 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                   className="p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/90 dark:bg-[var(--surface-2)] dark:hover:bg-[var(--surface-3)] border border-slate-200 dark:border-[var(--color-border)] flex items-center justify-between gap-3 cursor-pointer transition-all group shadow-2xs"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    {currentEmp.avatar ? (
-                      <img
-                        src={currentEmp.avatar}
-                        alt={currentEmp.name}
-                        className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs shrink-0">
-                        {((currentEmp.name || 'E')[0]).toUpperCase()}
-                      </div>
-                    )}
+                    <Avatar
+                      src={currentEmp.avatar}
+                      name={currentEmp.name}
+                      className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                    />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-brand-600 transition-colors">
@@ -785,17 +803,11 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                               }`}
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                {emp.avatar ? (
-                                  <img
-                                    src={emp.avatar}
-                                    alt={emp.name}
-                                    className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
-                                  />
-                                ) : (
-                                  <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-[10px] shrink-0">
-                                    {((emp.name || 'E')[0]).toUpperCase()}
-                                  </div>
-                                )}
+                                <Avatar
+                                  src={emp.avatar}
+                                  name={emp.name}
+                                  className="w-7 h-7 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                                />
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-1.5">
                                     <p
@@ -880,8 +892,13 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNextMonth}
-                  className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-md border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors shadow-2xs cursor-pointer"
-                  title="Next Month"
+                  disabled={isAtLatestCalMonth}
+                  className={`w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-md border border-slate-200 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors shadow-2xs ${
+                    isAtLatestCalMonth
+                      ? 'opacity-30 cursor-not-allowed pointer-events-none'
+                      : 'hover:bg-slate-100 dark:hover:bg-[var(--surface-3)] cursor-pointer'
+                  }`}
+                  title={isAtLatestCalMonth ? 'Cannot navigate to future months' : 'Next Month'}
                 >
                   <ChevronRight className="w-3 h-3" />
                 </button>
@@ -911,6 +928,8 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
               {Array.from({ length: daysInMonth }).map((_, idx) => {
                 const day = idx + 1;
                 const isSelected = selectedDayNum === day;
+                const dayDateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isFutureDay = dayDateStr > todayDateStr;
                 const badge = getDayStatusBadge(day);
                 const isSunday = new Date(calYear, calMonth, day).getDay() === 0;
 
@@ -918,17 +937,26 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                   <button
                     key={`day-${day}`}
                     type="button"
-                    onClick={() => handleDayClick(day)}
-                    onMouseEnter={() => setHoveredDay(day)}
+                    disabled={isFutureDay}
+                    onClick={() => {
+                      if (isFutureDay) {
+                        showToast('Cannot modify attendance for future dates');
+                        return;
+                      }
+                      handleDayClick(day);
+                    }}
+                    onMouseEnter={() => !isFutureDay && setHoveredDay(day)}
                     onMouseLeave={() => setHoveredDay(null)}
-                    className={`aspect-square w-full rounded-md sm:rounded-lg p-0.5 flex flex-col items-center justify-between transition-all cursor-pointer select-none relative group border ${
-                      isSelected
-                        ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-50/70 dark:bg-brand-950/40 shadow-2xs scale-[1.03] z-10'
+                    className={`aspect-square w-full rounded-md sm:rounded-lg p-0.5 flex flex-col items-center justify-between transition-all select-none relative group border ${
+                      isFutureDay
+                        ? 'opacity-30 cursor-not-allowed border-dashed border-slate-200/50 dark:border-slate-800 bg-slate-100/30 dark:bg-slate-900/20'
+                        : isSelected
+                        ? 'border-brand-500 ring-2 ring-brand-500/20 bg-brand-50/70 dark:bg-brand-950/40 shadow-2xs scale-[1.03] z-10 cursor-pointer'
                         : isSunday
-                        ? 'border-slate-200/50 dark:border-[var(--color-border)]/50 bg-slate-100/40 dark:bg-[var(--surface-1)]/40 hover:border-slate-300'
-                        : 'border-slate-200/70 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] hover:border-slate-300 hover:shadow-2xs'
+                        ? 'border-slate-200/50 dark:border-[var(--color-border)]/50 bg-slate-100/40 dark:bg-[var(--surface-1)]/40 hover:border-slate-300 cursor-pointer'
+                        : 'border-slate-200/70 dark:border-[var(--color-border)] bg-white dark:bg-[var(--surface-1)] hover:border-slate-300 hover:shadow-2xs cursor-pointer'
                     }`}
-                    title={badge.tooltipText}
+                    title={isFutureDay ? `Day ${day}: Future date (cannot record attendance)` : badge.tooltipText}
                   >
                     {/* Day Number */}
                     <div className="flex items-center justify-center w-full leading-none pt-0.5">
@@ -1089,7 +1117,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-medium text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
+                  <label className="flex items-center gap-1 text-[10px] font-medium text-slate-600 dark:text-slate-300 mb-1">
                     <Building className="w-3 h-3 text-slate-400" /> Location Tag
                   </label>
                   <input
@@ -1108,7 +1136,7 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
         {/* MANDATORY REMARKS FIELD */}
         <div className="rounded-xl p-3 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1">
+            <label className="flex items-center gap-1 text-xs font-bold text-amber-900 dark:text-amber-200">
               <FileText className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
               <span>Modification Remarks / Justification</span>
               <span className="text-rose-600 dark:text-rose-400 font-extrabold text-sm">

@@ -29,6 +29,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -714,10 +715,10 @@ export const BranchManagementView: React.FC = () => {
                   <tr key={emp.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors">
                     <td className="py-3 pl-3">
                       <div className="flex items-center gap-3">
-                        <img
+                        <Avatar
                           src={emp.avatar}
-                          alt={emp.name}
-                          className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-white/10"
+                          name={emp.name}
+                          className="w-8 h-8 rounded-full shrink-0 ring-1 ring-slate-200 dark:ring-white/10"
                         />
                         <div>
                           <strong className="text-slate-900 dark:text-white font-medium block">{emp.name}</strong>

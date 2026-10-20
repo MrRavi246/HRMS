@@ -16,6 +16,7 @@ import {
 import { DailyWorkforcePayrollMetrics, DailyEmployeeStatusItem } from '../../utils/dashboardPayrollMetrics';
 import { BackendEmployee } from '../../services/api';
 import { MasterModal } from '../common/MasterModal';
+import { Avatar } from '../common/Avatar';
 import { cn } from '@/lib/utils';
 
 export type AttendanceTabType = 'late' | 'on_leave' | 'absent' | 'present' | 'total';
@@ -286,10 +287,10 @@ export const TodayAttendanceModal: React.FC<TodayAttendanceModalProps> = ({
                   {/* Left: Staff Identity */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="relative shrink-0">
-                      <img
+                      <Avatar
                         src={emp.avatar}
-                        alt={emp.name}
-                        className="w-10 h-10 rounded-full object-cover ring-1 ring-[#E5E3DC]"
+                        name={emp.name}
+                        className="w-10 h-10 rounded-full ring-1 ring-[#E5E3DC]"
                       />
                       <span
                         className={cn(

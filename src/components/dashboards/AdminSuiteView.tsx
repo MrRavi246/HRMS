@@ -33,6 +33,7 @@ import {
   Radio,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -562,7 +563,7 @@ export const AdminSuiteView: React.FC = () => {
                       <tr key={user.id} className="hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
                         <td className="py-3.5 pl-2">
                           <div className="flex items-center gap-2.5">
-                            <img src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'} alt={user.name} className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" />
+                            <Avatar src={user.avatar} name={user.name} className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-slate-700" />
                             <div>
                               <p className="font-semibold text-slate-900 dark:text-white leading-tight">{user.name}</p>
                               <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{user.email}</p>
@@ -761,10 +762,10 @@ export const AdminSuiteView: React.FC = () => {
                       DIRECTOR • APEX
                     </span>
                     <div className="flex items-center gap-3 mt-2.5">
-                      <img
+                      <Avatar
                         src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
-                        className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
-                        alt="Ghanshyambhai Chovatiya"
+                        name="Ghanshyambhai Chovatiya"
+                        className="w-10 h-10 rounded-xl ring-1 ring-slate-200 dark:ring-slate-700"
                       />
                       <div className="min-w-0">
                         <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight truncate">Ghanshyambhai Chovatiya</h4>
@@ -780,10 +781,10 @@ export const AdminSuiteView: React.FC = () => {
                       CEO • APEX
                     </span>
                     <div className="flex items-center gap-3 mt-2.5">
-                      <img
+                      <Avatar
                         src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80"
-                        className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
-                        alt="Maru Rahul Nanjibhai"
+                        name="Maru Rahul Nanjibhai"
+                        className="w-10 h-10 rounded-xl ring-1 ring-slate-200 dark:ring-slate-700"
                       />
                       <div className="min-w-0">
                         <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight truncate">Maru Rahul Nanjibhai</h4>
@@ -799,10 +800,10 @@ export const AdminSuiteView: React.FC = () => {
                       DIRECTOR • APEX
                     </span>
                     <div className="flex items-center gap-3 mt-2.5">
-                      <img
+                      <Avatar
                         src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80"
-                        className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
-                        alt="Chetanbhai Kothiya"
+                        name="Chetanbhai Kothiya"
+                        className="w-10 h-10 rounded-xl ring-1 ring-slate-200 dark:ring-slate-700"
                       />
                       <div className="min-w-0">
                         <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight truncate">Chetanbhai Kothiya</h4>
@@ -854,7 +855,7 @@ export const AdminSuiteView: React.FC = () => {
                 ].map((lead) => (
                   <div key={lead.name} className="p-4 rounded-xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs space-y-2">
                     <div className="flex items-center gap-2.5">
-                      <img src={lead.avatar} className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" alt={lead.name} />
+                      <Avatar src={lead.avatar} className="w-9 h-9 rounded-full ring-1 ring-slate-200 dark:ring-slate-700" name={lead.name} />
                       <div>
                         <h5 className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">{lead.name}</h5>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">{lead.role}</p>
@@ -917,7 +918,7 @@ export const AdminSuiteView: React.FC = () => {
                   <tr key={exit.id} className="hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]/60 transition-colors">
                     <td className="py-3.5 pl-2">
                       <div className="flex items-center gap-2.5">
-                        <img src={exit.avatar} alt={exit.employeeName} className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700" />
+                        <Avatar src={exit.avatar} name={exit.employeeName} className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-slate-700" />
                         <div>
                           <p className="font-semibold text-slate-900 dark:text-white leading-tight">{exit.employeeName}</p>
                           <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">{exit.employeeCode}</p>

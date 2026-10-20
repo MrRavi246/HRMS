@@ -49,7 +49,7 @@ async function runTests() {
 
   assert.ok(adminUser, 'Admin or HR user required');
 
-  const testDate = '2026-10-25';
+  const testDate = '2026-10-15';
 
   // Test 1: Attendance modification fails when remarks field is missing or empty
   await test('1. Validation: modifyAttendance rejects empty remarks', async () => {
@@ -93,6 +93,28 @@ async function runTests() {
       );
     }
     assert.strictEqual(errorCaught, true, 'Should have thrown error for whitespace remarks');
+  });
+
+  // Test 2b: Attendance modification fails when attempting to record future attendance
+  await test('2b. Validation: modifyAttendance rejects future dates', async () => {
+    let errorCaught = false;
+    try {
+      await AttendanceService.modifyAttendance(company.id, adminUser.id, {
+        employeeId: employee.id,
+        date: '2026-12-31',
+        status: 'present',
+        punchIn: '09:30 AM',
+        punchOut: '06:30 PM',
+        remarks: 'Valid remarks but future date',
+      });
+    } catch (err: any) {
+      errorCaught = true;
+      assert.ok(
+        err.message.toLowerCase().includes('future dates'),
+        `Expected future date error, got: ${err.message}`
+      );
+    }
+    assert.strictEqual(errorCaught, true, 'Should have thrown error for future date');
   });
 
   // Test 3: Attendance modification succeeds when remarks are provided

@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Badge } from '../common/Badge';
+import { Avatar } from '../common/Avatar';
 import { BackendEmployee, holidayService } from '../../services/api';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 import { useHRMS } from '../../context/HRMSContext';
@@ -892,10 +893,10 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <div className="relative">
-                        <img
+                        <Avatar
                           src={emp.avatar}
-                          alt={emp.name}
-                          className="w-10 h-10 rounded-2xl object-cover ring-2 ring-white shadow-2xs"
+                          name={emp.name}
+                          className="w-10 h-10 rounded-2xl ring-2 ring-white shadow-2xs"
                         />
                         {emp.lateCount >= 3 && (
                           <span
@@ -1104,10 +1105,10 @@ export const HRWorkforceAnalytics: React.FC<HRWorkforceAnalyticsProps> = ({
             </button>
 
             <div className="flex items-center gap-3.5 mb-5">
-              <img
+              <Avatar
                 src={inspectedEmployee.avatar}
-                alt={inspectedEmployee.name}
-                className="w-14 h-14 rounded-2xl object-cover ring-2 ring-slate-100 shadow-xs"
+                name={inspectedEmployee.name}
+                className="w-14 h-14 rounded-2xl ring-2 ring-slate-100 shadow-xs"
               />
               <div>
                 <div className="flex items-center gap-2">

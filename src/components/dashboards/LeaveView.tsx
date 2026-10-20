@@ -12,7 +12,11 @@ import {
 import { holidayService, adminService } from '../../services/api';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { HolidayItem, BranchItem, LeaveRequest } from '../../types/hrms';
+<<<<<<< HEAD
+import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
+=======
 import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
+>>>>>>> main
 
 // Curated comprehensive statutory 2026 holidays across all enterprise branches
 const DEFAULT_2026_HOLIDAYS = [
@@ -103,6 +107,7 @@ export const LeaveView: React.FC = () => {
   const {
     currentUser,
     leaveRequests: contextLeaves,
+    leaveBalances: contextBalances = [],
     managerApproveLeave,
     hrApproveLeave,
     rejectLeaveRequest,
@@ -118,6 +123,10 @@ export const LeaveView: React.FC = () => {
   // Dynamic live query from backend API
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbBalances = [] } = useLeaveBalancesQuery();
+  const balancesList = useMemo(() => {
+    return dbBalances && dbBalances.length > 0 ? dbBalances : contextBalances;
+  }, [dbBalances, contextBalances]);
+
   const allLeaveRequests: LeaveRequest[] = useMemo(() => {
     return dbLeaves && dbLeaves.length > 0 ? (dbLeaves as LeaveRequest[]) : contextLeaves;
   }, [dbLeaves, contextLeaves]);
@@ -229,7 +238,7 @@ export const LeaveView: React.FC = () => {
   }, [allLeaveRequests]);
 
   // Today string for calculations
-  const todayStr = '2026-10-11';
+  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const onLeaveTodayList = useMemo(() => {
     return allLeaveRequests.filter((r) => {
       if (r.status !== 'approved') return false;
@@ -238,7 +247,7 @@ export const LeaveView: React.FC = () => {
   }, [allLeaveRequests, todayStr]);
 
   const onLeaveCount = onLeaveTodayList.length;
-  const totalStaffCount = employees?.length || 113;
+  const totalStaffCount = employees?.length || 114;
 
   const pendingLeaves = useMemo(() => {
     return allLeaveRequests.filter(
@@ -529,7 +538,7 @@ export const LeaveView: React.FC = () => {
       {/* ======================================================== */}
       {/* 1b. MY LEAVE BALANCE (Employee's own balance portfolio)  */}
       {/* ======================================================== */}
-      {dbBalances.length > 0 && (
+      {balancesList && balancesList.length > 0 && (
         <div className="bg-white dark:bg-zinc-900/90 rounded-xl border border-slate-200/90 dark:border-zinc-800 overflow-hidden shadow-2xs">
           <div className="px-4 py-3 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -541,7 +550,7 @@ export const LeaveView: React.FC = () => {
             </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-zinc-800">
-            {dbBalances.map((bal: any, idx: number) => (
+            {balancesList.map((bal: any, idx: number) => (
               <div key={idx} className="p-4 flex flex-col gap-1">
                 <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 truncate">
                   {bal.name || bal.type}

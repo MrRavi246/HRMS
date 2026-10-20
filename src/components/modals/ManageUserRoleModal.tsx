@@ -20,6 +20,7 @@ import {
 import { adminService } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
+import { Avatar } from '../common/Avatar';
 import { cn } from '@/lib/utils';
 
 export interface UserToManage {
@@ -348,13 +349,10 @@ export const ManageUserRoleModal: React.FC<ManageUserRoleModalProps> = ({
         {/* User Identity Banner */}
         <div className="p-3.5 bg-[#F4F3ED] dark:bg-[#1A1C22] rounded-[10px] border border-[#E5E3DC] dark:border-[#282A33] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
-            <img
-              src={
-                user.avatar ||
-                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-              }
-              alt={user.name}
-              className="w-10 h-10 rounded-full object-cover ring-1 ring-[#E5E3DC]"
+            <Avatar
+              src={user.avatar}
+              name={user.name}
+              className="w-10 h-10 rounded-full ring-1 ring-[#E5E3DC]"
             />
             <div>
               <div className="flex items-center gap-2">

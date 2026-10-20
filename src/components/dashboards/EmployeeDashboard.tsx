@@ -53,6 +53,7 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { Avatar } from '../common/Avatar';
 import { Separator } from '../ui/separator';
 import { Progress } from '../ui/progress';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
@@ -1435,10 +1436,10 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               {teamMembers.map((member) => (
                 <div key={member.id} className="flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src={member.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face'}
-                      alt={member.name}
-                      className="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-slate-200 dark:ring-zinc-700"
+                    <Avatar
+                      src={member.avatar}
+                      name={member.name}
+                      className="w-8 h-8 rounded-full shrink-0 ring-1 ring-slate-200 dark:ring-zinc-700"
                     />
                     <div className="min-w-0">
                       <p className="font-bold text-slate-900 dark:text-zinc-100 truncate">
@@ -1798,10 +1799,10 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                     className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/80 flex items-center justify-between text-xs"
                   >
                     <div className="flex items-center gap-3">
-                      <img
-                        src={emp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face'}
-                        alt={emp.name}
-                        className="w-9 h-9 rounded-full object-cover"
+                      <Avatar
+                        src={emp.avatar}
+                        name={emp.name}
+                        className="w-9 h-9 rounded-full"
                       />
                       <div>
                         <p className="font-bold text-slate-900 dark:text-zinc-100">{emp.name}</p>

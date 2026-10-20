@@ -23,6 +23,7 @@ import {
 import { CompanyEvent, EventCategory } from '../../types/hrms';
 import { generateUpcomingCelebrations } from '../../data/initialEvents';
 import { cn } from '@/lib/utils';
+import { Avatar } from '../common/Avatar';
 
 export const UpcomingEventsView: React.FC = () => {
   const {
@@ -753,21 +754,12 @@ export const UpcomingEventsView: React.FC = () => {
                           <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                             <Calendar className="w-3.5 h-3.5" />
                           </div>
-                        ) : item.avatar ? (
-                          <img
-                            src={item.avatar}
-                            alt={item.name}
-                            className="w-8 h-8 rounded-full object-cover shrink-0"
-                          />
                         ) : (
-                          <div
-                            className={cn(
-                              'w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0',
-                              getAvatarColor(item.name)
-                            )}
-                          >
-                            {item.initials}
-                          </div>
+                          <Avatar
+                            src={item.avatar}
+                            name={item.name}
+                            className="w-8 h-8 rounded-full shrink-0"
+                          />
                         )}
 
                         {/* Info */}

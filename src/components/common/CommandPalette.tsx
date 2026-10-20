@@ -22,6 +22,7 @@ import {
   ScrollText,
 } from 'lucide-react';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
+import { Avatar } from './Avatar';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -286,10 +287,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {'avatar' in item && item.avatar ? (
-                      <img
+                      <Avatar
                         src={item.avatar as string}
-                        alt={item.title}
-                        className="w-8 h-8 rounded-full object-cover ring-1 ring-white/50 shrink-0"
+                        name={item.title}
+                        className="w-8 h-8 rounded-full ring-1 ring-white/50 shrink-0"
                       />
                     ) : (
                       <div
