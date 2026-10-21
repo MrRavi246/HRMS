@@ -32,7 +32,11 @@ model Company {
   tasks       Task[]
   auditLogs   AuditLog[]
   loans       Loan[]
+  projects    Project[]
   salaryStructures SalaryStructure[]
+  salaryRevisions  SalaryRevision[]
+  bulkCtcUploads   BulkCtcUpload[]
+  ctcChangeHistory CtcChangeHistory[]
   branches    Branch[]
   workingSites WorkingSite[]
   designations Designation[]
@@ -49,6 +53,10 @@ model Company {
   syncErrors           AttendanceSyncError[]
   punchLogs            AttendancePunchLog[]
   faceEnrollments      FaceEnrollment[]
+  fingerprintEnrollments FingerprintEnrollment[]
+  biometricAuditLogs   BiometricAuditLog[]
+  attendancePermissions AttendancePermission[]
+  bonusRecords         BonusRecord[]
 
   @@map("companies")
 }
@@ -75,7 +83,7 @@ model User {
   email       String    @unique @db.VarChar(150)
   password    String    @db.VarChar(255)
   phone       String?   @db.VarChar(30)
-  avatar      String?   @db.Text
+  avatar      String?   @db.MediumText
   status      String    @default("active") @db.VarChar(50) // active, suspended, pending
   customPermissions Json? // Granular permissions override
   lastLoginAt DateTime?
@@ -166,6 +174,8 @@ model Employee {
   assignedTasks       Task[]         @relation("AssignedTasks")
   loans               Loan[]
   salaryStructure     SalaryStructure?
+  salaryRevisions     SalaryRevision[]
+  ctcChangeHistory    CtcChangeHistory[]
   documents           Document[]
   lifecycleEvents     EmployeeLifecycleEvent[]
   master              EmployeeMaster?
@@ -173,6 +183,12 @@ model Employee {
   achievements         EmployeeAchievement[]
   punchLogs            AttendancePunchLog[]
   faceEnrollment       FaceEnrollment?
+  fingerprintEnrollments FingerprintEnrollment[]
+  biometricAuditLogs   BiometricAuditLog[]
+  taskAssignments      TaskAssignee[]   @relation("TaskAssignees")
+  projectMemberships   ProjectMember[]  @relation("ProjectMemberships")
+  attendancePermissions AttendancePermission[]
+  bonusRecords         BonusRecord[]
 
   @@index([companyId])
   @@index([department])
@@ -209,6 +225,32 @@ model Attendance {
   @@index([status])
   @@index([companyId, date, status])
   @@map("attendances")
+}
+
+model AttendancePermission {
+  id              String    @id @default(uuid())
+  companyId       String
+  employeeId      String
+  type            String    @db.VarChar(30) // 'late_coming' | 'early_going'
+  date            DateTime  @db.Date
+  durationMinutes Int       @default(60) // up to 60 minutes (1 hr)
+  expectedTime    String?   @db.VarChar(30) // e.g. "10:30 AM" or "05:30 PM"
+  shiftTiming     String?   @db.VarChar(100) // e.g. "09:30 AM - 06:30 PM"
+  reason          String    @db.Text
+  status          String    @default("pending") @db.VarChar(30) // 'pending' | 'approved' | 'rejected'
+  approvedById    String?   @db.VarChar(100)
+  approvedAt      DateTime?
+  rejectionReason String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId, date])
+  @@index([companyId, status])
+  @@map("attendance_permissions")
 }
 
 model LeaveBalance {
@@ -347,6 +389,87 @@ model SalaryStructure {
 
   @@index([companyId])
   @@map("salary_structures")
+}
+
+model SalaryRevision {
+  id              String    @id @default(uuid())
+  companyId       String
+  employeeId      String
+  ctc             Float     @default(0)
+  basicSalary     Float     @default(0)
+  hra             Float     @default(0)
+  otherAllowance  Float     @default(0)
+  pfEmployee      Float     @default(0)
+  pfEmployer      Float     @default(0)
+  pt              Float     @default(0)
+  tds             Float     @default(0)
+  bonus           Float     @default(0)
+  employeeType    String?   @db.VarChar(50) // Staff, Worker
+  effectiveFrom   DateTime? @db.Date
+  effectiveTo     DateTime? @db.Date
+  status          String    @default("active") @db.VarChar(30) // active, superseded, closed
+  remarks         String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([effectiveFrom, effectiveTo])
+  @@map("salary_revisions")
+}
+
+model BulkCtcUpload {
+  id               String             @id @default(uuid())
+  companyId        String
+  token            String             @unique @db.VarChar(100)
+  uploadedById     String?            @db.VarChar(100)
+  fileName         String             @db.VarChar(255)
+  mode             String             @db.VarChar(50) // next_month, current_month, all_time
+  status           String             @default("scanned") @db.VarChar(30) // scanned, applied, expired, failed
+  rowsInFile       Int                @default(0)
+  matchedCount     Int                @default(0)
+  missingCount     Int                @default(0)
+  notInSystemCount Int                @default(0)
+  errorCount       Int                @default(0)
+  payloadJson      String?            @db.LongText
+  expiresAt        DateTime
+  appliedAt        DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  company          Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  changeHistories  CtcChangeHistory[]
+
+  @@index([companyId])
+  @@index([token])
+  @@map("bulk_ctc_uploads")
+}
+
+model CtcChangeHistory {
+  id             String         @id @default(uuid())
+  companyId      String
+  employeeId     String
+  bulkUploadId   String?
+  previousCtc    Float?
+  newCtc         Float
+  previousBasic  Float?
+  newBasic       Float
+  effectiveFrom  DateTime?      @db.Date
+  reason         String?        @db.VarChar(255)
+  changedById    String?        @db.VarChar(100)
+  createdAt      DateTime       @default(now())
+
+  company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  bulkUpload     BulkCtcUpload? @relation(fields: [bulkUploadId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([bulkUploadId])
+  @@map("ctc_change_histories")
 }
 
 model Loan {
@@ -503,18 +626,82 @@ model Task {
   taskType     String    @default("task") @db.VarChar(50) // task, review_request, approval_request, delegation
   reviewerId   String?
   reviewStatus String    @default("none") @db.VarChar(50) // none, pending_review, approved, changes_requested
+  projectId    String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
   company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   assignedTo   Employee  @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: Cascade)
+  project      Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
   subtasks     Subtask[]
+  assignees    TaskAssignee[]
 
   @@index([companyId])
   @@index([assignedToId])
   @@index([status])
   @@index([isDeleted])
+  @@index([projectId])
   @@map("tasks")
+}
+
+/// A Project groups related tasks and has a team (owner / lead / members).
+model Project {
+  id          String   @id @default(uuid())
+  companyId   String
+  name        String   @db.VarChar(200)
+  description String?  @db.Text
+  status      String   @default("active") @db.VarChar(30) // active, on_hold, completed, archived
+  color       String?  @db.VarChar(20)
+  department  String?  @db.VarChar(100)
+  ownerId     String?  // Employee id of the project owner
+  ownerName   String?  @db.VarChar(100)
+  startDate   DateTime?
+  deadline    DateTime?
+  isDeleted   Boolean  @default(false)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  tasks       Task[]
+  members     ProjectMember[]
+
+  @@index([companyId])
+  @@index([ownerId])
+  @@index([isDeleted])
+  @@map("projects")
+}
+
+model ProjectMember {
+  id         String   @id @default(uuid())
+  projectId  String
+  employeeId String
+  role       String   @default("member") @db.VarChar(20) // owner, lead, member
+  createdAt  DateTime @default(now())
+
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee   Employee @relation("ProjectMemberships", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, employeeId])
+  @@index([projectId])
+  @@map("project_members")
+}
+
+/// Membership of a task's working group. The "lead" (also Task.assignedToId) drives
+/// status; "member" assignees collaborate (comments, attachments, subtasks).
+model TaskAssignee {
+  id         String   @id @default(uuid())
+  taskId     String
+  employeeId String
+  role       String   @default("member") @db.VarChar(20) // lead, member
+  createdAt  DateTime @default(now())
+
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  employee   Employee @relation("TaskAssignees", fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, employeeId])
+  @@index([taskId])
+  @@map("task_assignees")
 }
 
 model Subtask {
@@ -548,6 +735,26 @@ model AuditLog {
   @@index([userId])
   @@index([event])
   @@map("audit_logs")
+}
+
+/// Persistent in-app notification for the web bell (complements Expo push).
+model Notification {
+  id         String   @id @default(uuid())
+  companyId  String
+  userId     String   // recipient User id
+  type       String   @db.VarChar(50) // task_assigned, task_review_requested, task_approved, task_changes_requested, task_due_soon, mention
+  title      String   @db.VarChar(200)
+  body       String?  @db.Text
+  entityType String?  @db.VarChar(50) // task, project
+  entityId   String?  @db.VarChar(100)
+  actorName  String?  @db.VarChar(100)
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([companyId, userId, isRead])
+  @@index([userId, createdAt])
+  @@index([entityId])
+  @@map("notifications")
 }
 
 model Branch {
@@ -710,6 +917,7 @@ model EmployeeMaster {
   employeeId                  String    @unique
   
   // 1. Employee Identity & Basic Information
+  avatar                      String?   @db.MediumText
   firstName                   String?   @db.VarChar(100)
   middleName                  String?   @db.VarChar(100)
   lastName                    String?   @db.VarChar(100)
@@ -868,12 +1076,14 @@ model DailyActivityReport {
   challenges       String?   @db.Text
   nextDayPlan      String?   @db.Text
   attachments      Json?
-  status           String    @default("submitted") @db.VarChar(50) // submitted, pending, reviewed, late
+  status           String    @default("submitted") @db.VarChar(50) // draft, submitted, late, reviewed, approved, rejected
   submittedAt      DateTime  @default(now())
   reviewedById     String?   @db.VarChar(100)
   reviewedByName   String?   @db.VarChar(100)
   reviewedAt       DateTime?
   reviewRemarks    String?   @db.Text
+  rejectionReason  String?   @db.Text
+  revisionCount    Int       @default(0)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -1108,6 +1318,74 @@ model FaceEnrollment {
 
   @@index([companyId])
   @@map("face_enrollments")
+}
+
+model FingerprintEnrollment {
+  id                String    @id @default(uuid())
+  companyId         String
+  employeeId        String
+  fingerIndex       Int       // 1 = Right Thumb, 2 = Right Index, 3 = Right Middle, 4 = Right Ring, 5 = Right Little, 6 = Left Thumb, etc.
+  fingerName        String    @db.VarChar(50) // 'RIGHT_THUMB', 'RIGHT_INDEX', etc.
+  encryptedTemplate String    @db.LongText   // AES-256-GCM encrypted ISO-19794-2 minutiae
+  templateFormat    String    @default("ISO_19794_2") @db.VarChar(30)
+  qualityScore      Float     @default(0.75)
+  totalPunches      Int       @default(0)
+  lastPunchAt       DateTime?
+  enrolledAt        DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  enrolledBy        String?   @db.VarChar(100)
+
+  company           Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee          Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, fingerIndex])
+  @@index([companyId, employeeId])
+  @@map("fingerprint_enrollments")
+}
+
+model BiometricAuditLog {
+  id          String    @id @default(uuid())
+  companyId   String
+  employeeId  String?
+  action      String    @db.VarChar(50) // ENROLL, MATCH_SUCCESS, MATCH_FAIL, DELETE, CONSENT_GRANTED
+  modality    String    @db.VarChar(30) // FACE, FINGERPRINT_USB, FINGERPRINT_PHONE
+  deviceId    String?   @db.VarChar(100)
+  performedBy String?   @db.VarChar(100)
+  status      String    @db.VarChar(30) // SUCCESS, FAILED
+  details     String?   @db.Text
+  createdAt   DateTime  @default(now())
+
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee    Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, employeeId])
+  @@index([createdAt])
+  @@map("biometric_audit_logs")
+}
+
+model BonusRecord {
+  id             String    @id @default(uuid())
+  companyId      String
+  employeeId     String
+  employeeName   String    @db.VarChar(150)
+  employeeCode   String?   @db.VarChar(50)
+  year           Int       @default(2026)
+  cycleName      String    @default("Bonus - 2026") @db.VarChar(100)
+  monthlyAmounts Json      // Array/object of monthly bonus allocations
+  totalAmount    Float     @default(0)
+  status         String    @default("active") @db.VarChar(50)
+  remarks        String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, year])
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([year])
+  @@map("bonus_records")
 }
 
 

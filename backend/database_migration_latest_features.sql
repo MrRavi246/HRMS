@@ -1,7 +1,9 @@
 -- ==============================================================================
 -- CMK HRMS - 100% Idempotent Safe Database Migration Script (MySQL)
--- Updates: Bulk CTC Upload, Salary Revisions, Projects, Task Assignees, Notifications
+-- Updates: Bonus Records, Avatar Storage, Attendance Permissions, Fingerprints,
+--          Bulk CTC Upload, Salary Revisions, Projects, Tasks, Notifications
 -- Guaranteed: Safe to run multiple times, skips existing columns & constraints!
+-- Date: 2026-10-20
 -- ==============================================================================
 
 SET NAMES utf8mb4;
@@ -44,7 +46,13 @@ CALL cmk_add_col_safe('tasks', 'attachments', 'JSON NULL');
 CALL cmk_add_col_safe('tasks', 'comments', 'JSON NULL');
 CALL cmk_add_col_safe('tasks', 'isDeleted', 'BOOLEAN NOT NULL DEFAULT false');
 
+CALL cmk_add_col_safe('leave_requests', 'session', 'VARCHAR(20) NULL DEFAULT "full"');
+CALL cmk_add_col_safe('employee_masters', 'avatar', 'MEDIUMTEXT NULL AFTER `employeeId`');
+
 DROP PROCEDURE IF EXISTS cmk_add_col_safe;
+
+-- Enlarge users.avatar to MEDIUMTEXT (safe to run repeatedly)
+ALTER TABLE `users` MODIFY COLUMN `avatar` MEDIUMTEXT NULL;
 
 -- ------------------------------------------------------------------------------
 -- 2. New Table: salary_revisions (Track employee CTC/Salary history)
@@ -105,7 +113,7 @@ CREATE TABLE IF NOT EXISTS `bulk_ctc_uploads` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 4. New Table: ctc_change_histories (Audit trail of salary modifications)
+-- 4. New Table: ctc_change_histories (Audit log of all individual employee CTC changes)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `ctc_change_histories` (
     `id` VARCHAR(191) NOT NULL,
@@ -128,7 +136,7 @@ CREATE TABLE IF NOT EXISTS `ctc_change_histories` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 5. New Table: projects (Project workspace)
+-- 5. New Table: projects (Projects module to group tasks, owners, and dates)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `projects` (
     `id` VARCHAR(191) NOT NULL,
@@ -154,7 +162,7 @@ CREATE TABLE IF NOT EXISTS `projects` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 6. New Table: project_members (Multi-member assignments)
+-- 6. New Table: project_members (Team members assigned to projects)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `project_members` (
     `id` VARCHAR(191) NOT NULL,
@@ -169,7 +177,7 @@ CREATE TABLE IF NOT EXISTS `project_members` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 7. New Table: task_assignees (Multi-assignees for tasks)
+-- 7. New Table: task_assignees (Multi-assignee support for tasks)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `task_assignees` (
     `id` VARCHAR(191) NOT NULL,
@@ -184,7 +192,7 @@ CREATE TABLE IF NOT EXISTS `task_assignees` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 8. New Table: notifications (Real-time and deadline alerts)
+-- 8. New Table: notifications (Persistent in-app notification bell)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `notifications` (
     `id` VARCHAR(191) NOT NULL,
@@ -206,7 +214,7 @@ CREATE TABLE IF NOT EXISTS `notifications` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 9. Table: loans (Company employee loan and salary advances)
+-- 9. Table: loans (Company employee advances and loan ledger)
 -- ------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `loans` (
     `id` VARCHAR(191) NOT NULL,
@@ -248,7 +256,101 @@ CREATE TABLE IF NOT EXISTS `loan_repayments` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 11. Helper Stored Procedure to Safely Add Foreign Keys Only If Missing
+-- 11. Table: attendance_permissions (Late Coming & Early Going permission workflow)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `attendance_permissions` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `type` VARCHAR(30) NOT NULL,
+    `date` DATE NOT NULL,
+    `durationMinutes` INT NOT NULL DEFAULT 60,
+    `expectedTime` VARCHAR(30) NULL,
+    `shiftTiming` VARCHAR(100) NULL,
+    `reason` TEXT NOT NULL,
+    `status` VARCHAR(30) NOT NULL DEFAULT 'pending',
+    `approvedById` VARCHAR(100) NULL,
+    `approvedAt` DATETIME(3) NULL,
+    `rejectionReason` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `attendance_permissions_companyId_idx`(`companyId`),
+    INDEX `attendance_permissions_employeeId_date_idx`(`employeeId`, `date`),
+    INDEX `attendance_permissions_companyId_status_idx`(`companyId`, `status`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 12. Table: fingerprint_enrollments (Biometric Fingerprint ISO Templates)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `fingerprint_enrollments` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `fingerIndex` INT NOT NULL,
+    `fingerName` VARCHAR(50) NOT NULL,
+    `encryptedTemplate` LONGTEXT NOT NULL,
+    `templateFormat` VARCHAR(30) NOT NULL DEFAULT 'ISO_19794_2',
+    `qualityScore` DOUBLE NOT NULL DEFAULT 0.75,
+    `totalPunches` INT NOT NULL DEFAULT 0,
+    `lastPunchAt` DATETIME(3) NULL,
+    `enrolledAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    `enrolledBy` VARCHAR(100) NULL,
+
+    INDEX `fingerprint_enrollments_companyId_employeeId_idx`(`companyId`, `employeeId`),
+    UNIQUE INDEX `fingerprint_enrollments_companyId_employeeId_fingerIndex_key`(`companyId`, `employeeId`, `fingerIndex`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 13. Table: biometric_audit_logs (Biometric Audit Trail)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `biometric_audit_logs` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NULL,
+    `action` VARCHAR(50) NOT NULL,
+    `modality` VARCHAR(30) NOT NULL,
+    `deviceId` VARCHAR(100) NULL,
+    `performedBy` VARCHAR(100) NULL,
+    `status` VARCHAR(30) NOT NULL,
+    `details` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `biometric_audit_logs_companyId_employeeId_idx`(`companyId`, `employeeId`),
+    INDEX `biometric_audit_logs_createdAt_idx`(`createdAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 14. Table: bonus_records (Annual & Diwali Bonus allocations & bulk upload)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bonus_records` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `employeeName` VARCHAR(150) NOT NULL,
+    `employeeCode` VARCHAR(50) NULL,
+    `year` INT NOT NULL DEFAULT 2026,
+    `cycleName` VARCHAR(100) NOT NULL DEFAULT 'Bonus - 2026',
+    `monthlyAmounts` JSON NOT NULL,
+    `totalAmount` DOUBLE NOT NULL DEFAULT 0,
+    `status` VARCHAR(50) NOT NULL DEFAULT 'active',
+    `remarks` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `bonus_records_companyId_idx`(`companyId`),
+    INDEX `bonus_records_employeeId_idx`(`employeeId`),
+    INDEX `bonus_records_year_idx`(`year`),
+    UNIQUE INDEX `bonus_records_companyId_employeeId_year_key`(`companyId`, `employeeId`, `year`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 15. Helper Stored Procedure to Safely Add Foreign Keys Only If Missing
 -- ------------------------------------------------------------------------------
 DROP PROCEDURE IF EXISTS cmk_add_fk_safe;
 DELIMITER $$
@@ -298,6 +400,20 @@ CALL cmk_add_fk_safe('loans', 'loans_employeeId_fkey', 'FOREIGN KEY (`employeeId
 CALL cmk_add_fk_safe('loan_repayments', 'loan_repayments_loanId_fkey', 'FOREIGN KEY (`loanId`) REFERENCES `loans`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
 CALL cmk_add_fk_safe('loan_repayments', 'loan_repayments_payslipId_fkey', 'FOREIGN KEY (`payslipId`) REFERENCES `payslips`(`id`) ON DELETE SET NULL ON UPDATE CASCADE');
 
+CALL cmk_add_fk_safe('attendance_permissions', 'attendance_permissions_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('attendance_permissions', 'attendance_permissions_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('fingerprint_enrollments', 'fingerprint_enrollments_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('fingerprint_enrollments', 'fingerprint_enrollments_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('biometric_audit_logs', 'biometric_audit_logs_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('biometric_audit_logs', 'biometric_audit_logs_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE SET NULL ON UPDATE CASCADE');
+
+CALL cmk_add_fk_safe('bonus_records', 'bonus_records_companyId_fkey', 'FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL cmk_add_fk_safe('bonus_records', 'bonus_records_employeeId_fkey', 'FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+
 DROP PROCEDURE IF EXISTS cmk_add_fk_safe;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+SELECT 'CMK HRMS Safe Database Migration applied successfully!' AS status;

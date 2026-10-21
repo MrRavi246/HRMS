@@ -693,3 +693,123 @@ ALTER TABLE `face_enrollments` ADD CONSTRAINT `face_enrollments_companyId_fkey` 
 -- AddForeignKey
 ALTER TABLE `face_enrollments` ADD CONSTRAINT `face_enrollments_employeeId_fkey` FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- AlterTable
+ALTER TABLE `users` MODIFY COLUMN `avatar` MEDIUMTEXT NULL;
+
+-- AlterTable
+ALTER TABLE `employee_masters` ADD COLUMN `avatar` MEDIUMTEXT NULL;
+
+-- AlterTable
+ALTER TABLE `leave_requests` ADD COLUMN `session` VARCHAR(20) NULL;
+
+-- CreateTable
+CREATE TABLE `attendance_permissions` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `type` VARCHAR(30) NOT NULL,
+    `date` DATE NOT NULL,
+    `durationMinutes` INTEGER NOT NULL DEFAULT 60,
+    `expectedTime` VARCHAR(30) NULL,
+    `shiftTiming` VARCHAR(100) NULL,
+    `reason` TEXT NOT NULL,
+    `status` VARCHAR(30) NOT NULL DEFAULT 'pending',
+    `approvedById` VARCHAR(100) NULL,
+    `approvedAt` DATETIME(3) NULL,
+    `rejectionReason` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `attendance_permissions_companyId_idx`(`companyId`),
+    INDEX `attendance_permissions_employeeId_date_idx`(`employeeId`, `date`),
+    INDEX `attendance_permissions_companyId_status_idx`(`companyId`, `status`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `fingerprint_enrollments` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `fingerIndex` INTEGER NOT NULL,
+    `fingerName` VARCHAR(50) NOT NULL,
+    `encryptedTemplate` LONGTEXT NOT NULL,
+    `templateFormat` VARCHAR(30) NOT NULL DEFAULT 'ISO_19794_2',
+    `qualityScore` DOUBLE NOT NULL DEFAULT 0.75,
+    `totalPunches` INTEGER NOT NULL DEFAULT 0,
+    `lastPunchAt` DATETIME(3) NULL,
+    `enrolledAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    `enrolledBy` VARCHAR(100) NULL,
+
+    INDEX `fingerprint_enrollments_companyId_employeeId_idx`(`companyId`, `employeeId`),
+    UNIQUE INDEX `fingerprint_enrollments_companyId_employeeId_fingerIndex_key`(`companyId`, `employeeId`, `fingerIndex`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `biometric_audit_logs` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NULL,
+    `action` VARCHAR(50) NOT NULL,
+    `modality` VARCHAR(30) NOT NULL,
+    `deviceId` VARCHAR(100) NULL,
+    `performedBy` VARCHAR(100) NULL,
+    `status` VARCHAR(30) NOT NULL,
+    `details` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `biometric_audit_logs_companyId_employeeId_idx`(`companyId`, `employeeId`),
+    INDEX `biometric_audit_logs_createdAt_idx`(`createdAt`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `bonus_records` (
+    `id` VARCHAR(191) NOT NULL,
+    `companyId` VARCHAR(191) NOT NULL,
+    `employeeId` VARCHAR(191) NOT NULL,
+    `employeeName` VARCHAR(150) NOT NULL,
+    `employeeCode` VARCHAR(50) NULL,
+    `year` INTEGER NOT NULL DEFAULT 2026,
+    `cycleName` VARCHAR(100) NOT NULL DEFAULT 'Bonus - 2026',
+    `monthlyAmounts` JSON NOT NULL,
+    `totalAmount` DOUBLE NOT NULL DEFAULT 0,
+    `status` VARCHAR(50) NOT NULL DEFAULT 'active',
+    `remarks` TEXT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `bonus_records_companyId_idx`(`companyId`),
+    INDEX `bonus_records_employeeId_idx`(`employeeId`),
+    INDEX `bonus_records_year_idx`(`year`),
+    UNIQUE INDEX `bonus_records_companyId_employeeId_year_key`(`companyId`, `employeeId`, `year`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `attendance_permissions` ADD CONSTRAINT `attendance_permissions_companyId_fkey` FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `attendance_permissions` ADD CONSTRAINT `attendance_permissions_employeeId_fkey` FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `fingerprint_enrollments` ADD CONSTRAINT `fingerprint_enrollments_companyId_fkey` FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `fingerprint_enrollments` ADD CONSTRAINT `fingerprint_enrollments_employeeId_fkey` FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `biometric_audit_logs` ADD CONSTRAINT `biometric_audit_logs_companyId_fkey` FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `biometric_audit_logs` ADD CONSTRAINT `biometric_audit_logs_employeeId_fkey` FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `bonus_records` ADD CONSTRAINT `bonus_records_companyId_fkey` FOREIGN KEY (`companyId`) REFERENCES `companies`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `bonus_records` ADD CONSTRAINT `bonus_records_employeeId_fkey` FOREIGN KEY (`employeeId`) REFERENCES `employees`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
