@@ -1,6 +1,7 @@
 import { io, Socket } from 'socket.io-client';
 import { useEffect, useState, useRef } from 'react';
 import { API_BASE_URL } from './api';
+import { queryClient } from '../queryClient';
 
 // Derive WebSocket URL from API_BASE_URL or window location
 const getSocketUrl = (): string => {
@@ -41,6 +42,39 @@ class SocketManager {
 
       this.socket.on('connect_error', (err) => {
         console.warn('[Web Socket] Connection notice:', err.message);
+      });
+
+      // Realtime cache invalidation listeners for single source of truth across views
+      this.socket.on('attendance:punch', () => {
+        queryClient.invalidateQueries({ queryKey: ['attendance'] });
+        queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
+      });
+
+      this.socket.on('attendance:stats_updated', () => {
+        queryClient.invalidateQueries({ queryKey: ['attendance'] });
+        queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+      });
+
+      this.socket.on('leave:status_changed', () => {
+        queryClient.invalidateQueries({ queryKey: ['leave-requests'] });
+        queryClient.invalidateQueries({ queryKey: ['leave-balances'] });
+        queryClient.invalidateQueries({ queryKey: ['attendance'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+      });
+
+      this.socket.on('payslip:generated', () => {
+        queryClient.invalidateQueries({ queryKey: ['payslips'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+      });
+
+      this.socket.on('employee:updated', () => {
+        queryClient.invalidateQueries({ queryKey: ['employees'] });
+        queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+        queryClient.invalidateQueries({ queryKey: ['departments'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
       });
     }
     return this.socket;

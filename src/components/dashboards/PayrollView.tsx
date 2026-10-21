@@ -21,6 +21,8 @@ import {
   RotateCw,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Sliders,
   Calculator,
   Building2,
@@ -36,6 +38,7 @@ import {
   X,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { BulkSalaryUploadModal } from '../modals/BulkSalaryUploadModal';
 import { BulkCtcUploadModal } from '../modals/BulkCtcUploadModal';
 import { BulkBonusUploadModal } from '../modals/BulkBonusUploadModal';
@@ -43,7 +46,13 @@ import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { PayslipItem } from '../../types/hrms';
+<<<<<<< HEAD
+import { payrollService, loanService, exportService, attendanceService, bulkCtcService, BackendEmployee } from '../../services/api';
+import { useEmployeesQuery } from '../../hooks/useHRMSQueries';
+import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
+=======
 import { payrollService, loanService, exportService, attendanceService, bulkCtcService, bonusUploadService, BackendEmployee } from '../../services/api';
+>>>>>>> main
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 
@@ -83,6 +92,8 @@ export interface PayrollRecordItem extends PayslipItem {
 }
 
 const PAYROLL_CYCLES = [
+  'December 2026',
+  'November 2026',
   'October 2026',
   'September 2026',
   'August 2026',
@@ -93,8 +104,6 @@ const PAYROLL_CYCLES = [
   'March 2026',
   'February 2026',
   'January 2026',
-  'November 2026',
-  'December 2026',
 ];
 
 export const PayrollView: React.FC = () => {
@@ -108,6 +117,7 @@ export const PayrollView: React.FC = () => {
     showToast,
     employees: contextEmployees,
   } = useHRMS();
+  const { data: dbEmployees = [] } = useEmployeesQuery();
   const isHRorAdmin = activeRole !== 'employee';
 
   const [layoutMode, setLayoutMode] = useState<'table' | 'card'>('table');
@@ -116,6 +126,8 @@ export const PayrollView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedCycle, setSelectedCycle] = useState('October 2026');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [selectedDate, setSelectedDate] = useState<string>('');
   const [cycleAttendanceSummary, setCycleAttendanceSummary] = useState<any>(null);
   const [expandedEmpCode, setExpandedEmpCode] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -256,6 +268,20 @@ export const PayrollView: React.FC = () => {
     showToast(`Zoho Books journal entry CSV downloaded for ${selectedCycle}.`);
   };
 
+  const handlePrevCycle = () => {
+    const idx = PAYROLL_CYCLES.indexOf(selectedCycle);
+    if (idx < PAYROLL_CYCLES.length - 1) {
+      setSelectedCycle(PAYROLL_CYCLES[idx + 1]);
+    }
+  };
+
+  const handleNextCycle = () => {
+    const idx = PAYROLL_CYCLES.indexOf(selectedCycle);
+    if (idx > 0) {
+      setSelectedCycle(PAYROLL_CYCLES[idx - 1]);
+    }
+  };
+
   const handleExportNeft = async () => {
     try {
       setIsExporting(true);
@@ -351,8 +377,9 @@ export const PayrollView: React.FC = () => {
   };
 
   const baseEmployees = useMemo(() => {
+    if (dbEmployees && dbEmployees.length > 0) return dbEmployees;
     return contextEmployees && contextEmployees.length > 0 ? contextEmployees : MASTER_EMPLOYEES;
-  }, [contextEmployees]);
+  }, [dbEmployees, contextEmployees]);
 
   // Unified Enterprise Workforce Payroll Register
   const allPayrollRecords: PayrollRecordItem[] = useMemo(() => {
@@ -569,9 +596,26 @@ export const PayrollView: React.FC = () => {
         (p.employeeCode || '').toLowerCase().includes(q) ||
         (p.designation || '').toLowerCase().includes(q);
       const matchesDept = selectedDept === 'all' || p.department === selectedDept;
-      return matchesSearch && matchesDept;
+      const matchesStatus = selectedStatus === 'all' || p.status === selectedStatus;
+      const matchesDate = !selectedDate || (p.paidOn && p.paidOn.includes(selectedDate));
+      return matchesSearch && matchesDept && matchesStatus && matchesDate;
     });
-  }, [allPayrollRecords, searchTerm, selectedDept]);
+  }, [allPayrollRecords, searchTerm, selectedDept, selectedStatus, selectedDate]);
+
+  const payrollTotals = useMemo(() => {
+    return filteredPayslips.reduce(
+      (acc, p) => {
+        acc.gross += Number(p.grossSalary) || 0;
+        acc.basic += Number(p.basicSalary) || 0;
+        acc.allowances += (Number(p.hra) || 0) + (Number(p.conveyance) || 0) + (Number(p.specialAllowance) || 0);
+        acc.deductions += Number(p.totalDeductions) || 0;
+        acc.net += Number(p.netSalary) || 0;
+        acc.annualCtc += Number(p.annualCtc) || 0;
+        return acc;
+      },
+      { gross: 0, basic: 0, allowances: 0, deductions: 0, net: 0, annualCtc: 0 }
+    );
+  }, [filteredPayslips]);
 
   const filteredDiwali = useMemo(() => {
     return (diwaliBonusList.length > 0 ? diwaliBonusList : allPayrollRecords).filter((b) => {
@@ -888,10 +932,10 @@ export const PayrollView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Filter and Search Bar Row (Exact Task Page Grid Format) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
+              {/* Filter and Search Bar Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 xl:grid-cols-7 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
                 {/* Search */}
-                <div className="lg:col-span-2 relative">
+                <div className="lg:col-span-2 xl:col-span-2 relative">
                   <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -910,19 +954,74 @@ export const PayrollView: React.FC = () => {
                   )}
                 </div>
 
-                {/* Cycle Filter */}
-                <div className="lg:col-span-2">
+                {/* Month / Pay Cycle Navigator */}
+                <div className="lg:col-span-1 xl:col-span-2">
+                  <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] p-0.5">
+                    <button
+                      type="button"
+                      onClick={handlePrevCycle}
+                      disabled={PAYROLL_CYCLES.indexOf(selectedCycle) >= PAYROLL_CYCLES.length - 1}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                      title="Previous Month/Cycle"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <select
+                      value={selectedCycle}
+                      onChange={(e) => setSelectedCycle(e.target.value)}
+                      className="w-full bg-transparent px-1 py-1 text-slate-700 dark:text-slate-200 text-xs font-medium focus:outline-none cursor-pointer"
+                    >
+                      {PAYROLL_CYCLES.map((cycle) => (
+                        <option key={cycle} value={cycle}>
+                          {cycle} {cycle === 'October 2026' ? '(Active)' : ''}
+                        </option>
+                      ))}
+                      <option value="all">All Pay Cycles</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleNextCycle}
+                      disabled={PAYROLL_CYCLES.indexOf(selectedCycle) <= 0}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                      title="Next Month/Cycle"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Specific Date Filter */}
+                <div className="relative">
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => setSelectedDate(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
+                    title="Filter by payment/disbursement date"
+                  />
+                  {selectedDate && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDate('')}
+                      className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold"
+                      title="Clear date filter"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                {/* Status Filter */}
+                <div>
                   <select
-                    value={selectedCycle}
-                    onChange={(e) => setSelectedCycle(e.target.value)}
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
                   >
-                    {PAYROLL_CYCLES.map((cycle) => (
-                      <option key={cycle} value={cycle}>
-                        {cycle} {cycle === 'October 2026' ? '(Active Cycle)' : ''}
-                      </option>
-                    ))}
-                    <option value="all">All Pay Cycles</option>
+                    <option value="all">All Status</option>
+                    <option value="paid">Paid</option>
+                    <option value="processed">Processed</option>
+                    <option value="pending">Pending</option>
                   </select>
                 </div>
 
@@ -946,26 +1045,53 @@ export const PayrollView: React.FC = () => {
                 </div>
 
                 {/* Filter Actions */}
-                <div className="flex items-center gap-2">
-                  {searchTerm || selectedDept !== 'all' || selectedCycle !== 'October 2026' ? (
+                <div className="flex items-center justify-between sm:justify-end gap-2">
+                  {searchTerm || selectedDept !== 'all' || selectedCycle !== 'October 2026' || selectedStatus !== 'all' || selectedDate ? (
                     <button
                       type="button"
                       onClick={() => {
                         setSearchTerm('');
                         setSelectedDept('all');
                         setSelectedCycle('October 2026');
+                        setSelectedStatus('all');
+                        setSelectedDate('');
                       }}
-                      className="text-xs text-brand-600 dark:text-brand-400 hover:underline font-semibold"
+                      className="inline-flex items-center gap-1 text-xs text-brand-600 dark:text-brand-400 hover:underline font-semibold"
                     >
-                      Reset Filters
+                      <RotateCcw className="w-3 h-3" /> Reset
                     </button>
                   ) : (
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 font-medium whitespace-nowrap">
                       {filteredPayslips.length} of {allPayrollRecords.length} records
                     </span>
                   )}
                 </div>
               </div>
+
+              {/* Active Filter Tags */}
+              {(selectedDate || selectedStatus !== 'all' || (selectedCycle !== 'October 2026' && selectedCycle !== 'all')) && (
+                <div className="flex items-center gap-2 flex-wrap pt-2">
+                  <span className="text-[11px] text-slate-400 font-medium">Active Filters:</span>
+                  {selectedCycle !== 'October 2026' && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+                      Cycle: {selectedCycle}
+                      <button type="button" onClick={() => setSelectedCycle('October 2026')} className="hover:text-brand-900 dark:hover:text-white">✕</button>
+                    </span>
+                  )}
+                  {selectedDate && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                      Date: {selectedDate}
+                      <button type="button" onClick={() => setSelectedDate('')} className="hover:text-indigo-900 dark:hover:text-white">✕</button>
+                    </span>
+                  )}
+                  {selectedStatus !== 'all' && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                      Status: {selectedStatus}
+                      <button type="button" onClick={() => setSelectedStatus('all')} className="hover:text-amber-900 dark:hover:text-white">✕</button>
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Display Mode: Table or Card View */}
@@ -987,6 +1113,8 @@ export const PayrollView: React.FC = () => {
                     setSearchTerm('');
                     setSelectedDept('all');
                     setSelectedCycle('October 2026');
+                    setSelectedStatus('all');
+                    setSelectedDate('');
                   }}
                   className="text-xs rounded-xl"
                 >
@@ -1001,13 +1129,13 @@ export const PayrollView: React.FC = () => {
                     <tr className="bg-slate-50 dark:bg-[var(--surface-2)] border-b border-slate-200/80 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                       <th className="py-3 px-4">Employee</th>
                       <th className="py-3 px-4">Department</th>
-                      <th className="py-3 px-4">Annual CTC</th>
-                      <th className="py-3 px-4">Monthly Gross</th>
-                      <th className="py-3 px-4">Attendance Audit</th>
-                      <th className="py-3 px-4">Basic (60%)</th>
-                      <th className="py-3 px-4">Allowances</th>
-                      <th className="py-3 px-4">Deductions</th>
-                      <th className="py-3 px-4">Net Take-Home</th>
+                      <th className="py-3 px-4 text-right">Annual CTC</th>
+                      <th className="py-3 px-4 text-right">Monthly Gross</th>
+                      <th className="py-3 px-4 text-center">Attendance</th>
+                      <th className="py-3 px-4 text-right">Basic (60%)</th>
+                      <th className="py-3 px-4 text-right">Allowances</th>
+                      <th className="py-3 px-4 text-right">Deductions</th>
+                      <th className="py-3 px-4 text-right">Net Take-Home</th>
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -1031,10 +1159,10 @@ export const PayrollView: React.FC = () => {
                           >
                             <td className="py-3 px-4">
                               <div className="flex items-center gap-2.5">
-                                <img
-                                  src={p.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                                  alt={p.employeeName}
-                                  className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
+                                <Avatar
+                                  src={p.avatar}
+                                  name={p.employeeName}
+                                  className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
                                 />
                                 <div className="min-w-0">
                                   <p className="font-semibold text-slate-900 dark:text-white leading-tight truncate">
@@ -1058,26 +1186,26 @@ export const PayrollView: React.FC = () => {
                               </span>
                             </td>
 
-                            <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-white text-[11px] whitespace-nowrap">
+                            <td className="py-3 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white text-[11px] whitespace-nowrap">
                               ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
                             </td>
 
-                            <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-white">
+                            <td className="py-3 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white">
                               ₹{p.grossSalary?.toLocaleString('en-IN')}
                             </td>
 
-                            <td className="py-3 px-4">
+                            <td className="py-3 px-4 text-center">
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setInspectAttendanceEmp(p);
                                 }}
-                                className="text-left group hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] p-1.5 rounded-xl transition-all cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-[var(--color-border)]"
+                                className="text-center group hover:bg-slate-100 dark:hover:bg-[var(--surface-2)] p-1.5 rounded-xl transition-all cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-[var(--color-border)] inline-block"
                                 title="Click to inspect monthly attendance audit"
                               >
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-semibold text-slate-900 dark:text-white text-[11px] font-mono">
+                                <div className="flex items-center justify-center gap-1.5">
+                                  <span className="font-semibold text-slate-900 dark:text-white text-[11px] tabular-nums">
                                     {p.payableDays}/{p.workingDays}d
                                   </span>
                                   <span
@@ -1091,9 +1219,9 @@ export const PayrollView: React.FC = () => {
                                   </span>
                                 </div>
                                 {p.unpaidDays > 0 ? (
-                                  <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1 mt-0.5">
+                                  <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium flex items-center justify-center gap-1 mt-0.5">
                                     <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-                                    <span>-{p.unpaidDays}d LOP (-₹{p.lopDeduction?.toLocaleString('en-IN')})</span>
+                                    <span>-{p.unpaidDays}d (-₹{p.lopDeduction?.toLocaleString('en-IN')})</span>
                                   </span>
                                 ) : (
                                   <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium block mt-0.5">
@@ -1103,22 +1231,22 @@ export const PayrollView: React.FC = () => {
                               </button>
                             </td>
 
-                            <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">
+                            <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
                               ₹{p.basicSalary?.toLocaleString('en-IN')}
                             </td>
 
-                            <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">
+                            <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
                               <span title={`HRA: ₹${p.hra} • Conv: ₹${p.conveyance} • Spl: ₹${p.specialAllowance}`}>
                                 ₹{allowancesSum.toLocaleString('en-IN')}
                               </span>
                             </td>
 
-                            <td className="py-3 px-4 font-mono">
+                            <td className="py-3 px-4 text-right tabular-nums">
                               <div className="space-y-0.5">
                                 <span className="text-rose-600 dark:text-rose-400 font-semibold block">
                                   -₹{p.totalDeductions?.toLocaleString('en-IN')}
                                 </span>
-                                <span className="text-[9px] text-slate-500 dark:text-slate-400 block font-sans font-medium">
+                                <span className="text-[9px] text-slate-500 dark:text-slate-400 block font-medium">
                                   PF: ₹{p.pf}
                                   {p.employerPf > 0 ? ` + ER: ₹${p.employerPf}` : ''}
                                   {p.loanEmi > 0 ? ` • Ln: ₹${p.loanEmi}` : ''}
@@ -1126,7 +1254,7 @@ export const PayrollView: React.FC = () => {
                               </div>
                             </td>
 
-                            <td className="py-3 px-4 font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
+                            <td className="py-3 px-4 text-right tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
                               ₹{p.netSalary?.toLocaleString('en-IN')}
                             </td>
 
@@ -1165,10 +1293,10 @@ export const PayrollView: React.FC = () => {
                                   {/* Header */}
                                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-[var(--color-border)]">
                                     <div className="flex items-center gap-3">
-                                      <img
+                                      <Avatar
                                         src={p.avatar}
-                                        alt={p.employeeName}
-                                        className="w-10 h-10 rounded-full object-cover ring-2 ring-brand-500/30"
+                                        name={p.employeeName}
+                                        className="w-10 h-10 rounded-full ring-2 ring-brand-500/30"
                                       />
                                       <div>
                                         <div className="flex items-center gap-2 flex-wrap">
@@ -1399,6 +1527,37 @@ export const PayrollView: React.FC = () => {
                       );
                     })}
                   </tbody>
+                  <tfoot className="bg-slate-100/90 dark:bg-[var(--surface-3)] font-semibold border-t-2 border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white">
+                    <tr>
+                      <td className="py-3 px-4 font-bold text-slate-800 dark:text-slate-100" colSpan={2}>
+                        Total ({filteredPayslips.length} Staff)
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums text-xs font-semibold">
+                        ₹{(payrollTotals.annualCtc / 100000).toFixed(2)} LPA
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums text-xs font-bold text-slate-900 dark:text-white">
+                        ₹{payrollTotals.gross.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4 text-center text-[10px] text-slate-400">
+                        —
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums text-xs text-slate-700 dark:text-slate-300">
+                        ₹{payrollTotals.basic.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums text-xs text-slate-700 dark:text-slate-300">
+                        ₹{payrollTotals.allowances.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums text-xs text-rose-600 dark:text-rose-400 font-bold">
+                        -₹{payrollTotals.deductions.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                        ₹{payrollTotals.net.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3 px-4 text-right text-[10px] text-slate-400">
+                        —
+                      </td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
             ) : (
@@ -1419,10 +1578,10 @@ export const PayrollView: React.FC = () => {
                         {/* Top: Avatar, Name, Dept Badge */}
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <img
-                              src={p.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                              alt={p.employeeName}
-                              className="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200/80 dark:ring-white/10"
+                            <Avatar
+                              src={p.avatar}
+                              name={p.employeeName}
+                              className="w-10 h-10 rounded-full ring-1 ring-slate-200/80 dark:ring-white/10"
                             />
                             <div>
                               <h4 className="font-bold text-slate-900 dark:text-white text-sm leading-tight">
@@ -1591,8 +1750,8 @@ export const PayrollView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Filter Bar */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
+              {/* Filter Bar with Month/Cycle Selector */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-xs">
                 <div className="lg:col-span-2 relative">
                   <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -1610,6 +1769,40 @@ export const PayrollView: React.FC = () => {
                       ✕
                     </button>
                   )}
+                </div>
+
+                {/* Month / Pay Cycle Selector */}
+                <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] p-0.5">
+                  <button
+                    type="button"
+                    onClick={handlePrevCycle}
+                    disabled={PAYROLL_CYCLES.indexOf(selectedCycle) >= PAYROLL_CYCLES.length - 1}
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                    title="Previous Month/Cycle"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <select
+                    value={selectedCycle}
+                    onChange={(e) => setSelectedCycle(e.target.value)}
+                    className="w-full bg-transparent px-1 py-1 text-slate-700 dark:text-slate-200 text-xs font-medium focus:outline-none cursor-pointer"
+                  >
+                    {PAYROLL_CYCLES.map((cycle) => (
+                      <option key={cycle} value={cycle}>
+                        {cycle} {cycle === 'October 2026' ? '(Active)' : ''}
+                      </option>
+                    ))}
+                    <option value="all">All Pay Cycles</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleNextCycle}
+                    disabled={PAYROLL_CYCLES.indexOf(selectedCycle) <= 0}
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                    title="Next Month/Cycle"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
 
                 <div>
@@ -1630,7 +1823,7 @@ export const PayrollView: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between sm:justify-end gap-2">
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                     {filteredPayslips.length} Employees in roster
                   </span>
@@ -1644,17 +1837,17 @@ export const PayrollView: React.FC = () => {
                   <tr className="bg-slate-50 dark:bg-[var(--surface-2)] border-b border-slate-200 dark:border-[var(--color-border)] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-4">Employee</th>
                     <th className="py-3 px-4">Department</th>
-                    <th className="py-3 px-4">Annual CTC</th>
-                    <th className="py-3 px-4">Monthly CTC</th>
-                    <th className="py-3 px-4">ER PF Cut</th>
-                    <th className="py-3 px-4">Monthly Gross</th>
-                    <th className="py-3 px-4">Basic (60%)</th>
-                    <th className="py-3 px-4">HRA (25%)</th>
-                    <th className="py-3 px-4">Allowances</th>
-                    <th className="py-3 px-4">Statutory</th>
-                    <th className="py-3 px-4">Gratuity</th>
-                    <th className="py-3 px-4">Diwali Cut</th>
-                    <th className="py-3 px-4">Net Take-Home</th>
+                    <th className="py-3 px-4 text-right">Annual CTC</th>
+                    <th className="py-3 px-4 text-right">Monthly CTC</th>
+                    <th className="py-3 px-4 text-right">ER PF Cut</th>
+                    <th className="py-3 px-4 text-right">Monthly Gross</th>
+                    <th className="py-3 px-4 text-right">Basic (60%)</th>
+                    <th className="py-3 px-4 text-right">HRA (25%)</th>
+                    <th className="py-3 px-4 text-right">Allowances</th>
+                    <th className="py-3 px-4 text-center">Statutory</th>
+                    <th className="py-3 px-4 text-right">Gratuity</th>
+                    <th className="py-3 px-4 text-right">Diwali Cut</th>
+                    <th className="py-3 px-4 text-right">Net Take-Home</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -1668,10 +1861,10 @@ export const PayrollView: React.FC = () => {
                       <tr key={`ctc-row-${p.id || p.employeeCode}`} className="hover:bg-slate-50/70 dark:hover:bg-[var(--surface-2)]/40 transition-colors">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2.5">
-                            <img
-                              src={p.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                              alt={p.employeeName}
-                              className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
+                            <Avatar
+                              src={p.avatar}
+                              name={p.employeeName}
+                              className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
                             />
                             <div>
                               <p className="font-semibold text-slate-900 dark:text-white leading-tight">{p.employeeName}</p>
@@ -1689,20 +1882,20 @@ export const PayrollView: React.FC = () => {
                           </span>
                         </td>
 
-                        <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 font-bold text-[11px] whitespace-nowrap">
+                        <td className="py-3 px-4 text-right">
+                          <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 font-bold text-[11px] whitespace-nowrap tabular-nums">
                             ₹{(Number(p.annualCtc) / 100000).toFixed(2)} LPA
                           </span>
                         </td>
 
-                        <td className="py-3 px-4 font-mono font-bold text-slate-800 dark:text-slate-200">
+                        <td className="py-3 px-4 text-right tabular-nums font-semibold text-slate-800 dark:text-slate-200">
                           ₹{monthlyCtc.toLocaleString('en-IN')}
                         </td>
 
-                        <td className="py-3 px-4">
+                        <td className="py-3 px-4 text-right">
                           {erPf > 0 ? (
-                            <div className="flex flex-col">
-                              <span className="font-mono font-bold text-amber-700 dark:text-amber-400 text-xs">
+                            <div className="flex flex-col items-end">
+                              <span className="tabular-nums font-semibold text-amber-700 dark:text-amber-400 text-xs">
                                 -₹{erPf.toLocaleString('en-IN')}
                               </span>
                               <span className="text-[9px] text-amber-800 dark:text-amber-300 font-medium">
@@ -1714,43 +1907,43 @@ export const PayrollView: React.FC = () => {
                           )}
                         </td>
 
-                        <td className="py-3 px-4 font-mono font-bold text-slate-900 dark:text-white">
+                        <td className="py-3 px-4 text-right tabular-nums font-semibold text-slate-900 dark:text-white">
                           ₹{p.grossSalary?.toLocaleString('en-IN')}
                         </td>
 
-                        <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">
+                        <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
                           ₹{p.basicSalary?.toLocaleString('en-IN')}
                         </td>
 
-                        <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">
+                        <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
                           ₹{p.hra?.toLocaleString('en-IN')}
                         </td>
 
-                        <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">
+                        <td className="py-3 px-4 text-right tabular-nums text-slate-600 dark:text-slate-400">
                           <span title={`Conveyance: ₹${p.conveyance} • Special: ₹${p.specialAllowance}`}>
                             ₹{allowancesSum.toLocaleString('en-IN')}
                           </span>
                         </td>
 
-                        <td className="py-3 px-4">
-                          <div className="flex flex-wrap items-center gap-1">
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                        <td className="py-3 px-4 text-center">
+                          <div className="flex flex-wrap items-center justify-center gap-1">
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 tabular-nums">
                               PF: ₹{p.pf}
                             </span>
                             {p.esic > 0 && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 tabular-nums">
                                 ESIC: ₹{p.esic}
                               </span>
                             )}
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)]">
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] tabular-nums">
                               PT: ₹{p.pt}
                             </span>
                           </div>
                         </td>
 
-                        <td className="py-3 px-4">
-                          <div className="flex flex-col">
-                            <span className="font-mono font-bold text-slate-800 dark:text-slate-200 text-xs">
+                        <td className="py-3 px-4 text-right">
+                          <div className="flex flex-col items-end">
+                            <span className="tabular-nums font-semibold text-slate-800 dark:text-slate-200 text-xs">
                               ₹{(p.gratuity || 0).toLocaleString('en-IN')}
                               <span className="text-[10px] text-slate-400 font-normal">/mo</span>
                             </span>
@@ -1762,13 +1955,13 @@ export const PayrollView: React.FC = () => {
                           </div>
                         </td>
 
-                        <td className="py-3 px-4 font-mono">
-                          <span className="font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60 text-[11px]">
+                        <td className="py-3 px-4 text-right">
+                          <span className="font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60 text-[11px] tabular-nums">
                             -₹{(p.diwaliBonusDeduction || 2499).toLocaleString('en-IN')}
                           </span>
                         </td>
 
-                        <td className="py-3 px-4 font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
+                        <td className="py-3 px-4 text-right tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm whitespace-nowrap">
                           ₹{p.netSalary?.toLocaleString('en-IN')}
                         </td>
 
@@ -1911,10 +2104,10 @@ export const PayrollView: React.FC = () => {
                     <tr key={b.employeeId || b.employeeCode} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/40 transition-colors">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <img
-                            src={b.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                            alt={b.employeeName}
-                            className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
+                          <Avatar
+                            src={b.avatar}
+                            name={b.employeeName}
+                            className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
                           />
                           <div>
                             <p className="font-semibold text-slate-900 dark:text-white leading-tight">{b.employeeName}</p>
@@ -1988,10 +2181,10 @@ export const PayrollView: React.FC = () => {
                     <tr key={l.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/40 transition-colors">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
-                          <img
-                            src={l.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                            alt={l.employeeName}
-                            className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
+                          <Avatar
+                            src={l.avatar}
+                            name={l.employeeName}
+                            className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
                           />
                           <div>
                             <p className="font-semibold text-slate-900 dark:text-white leading-tight">{l.employeeName}</p>
@@ -2298,10 +2491,10 @@ export const PayrollView: React.FC = () => {
           <div className="bg-white dark:bg-[var(--surface-1)] rounded-2xl p-6 max-w-lg w-full shadow-xl space-y-4 border border-slate-200/80 dark:border-[var(--color-border)]">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/60 dark:border-[var(--color-border)]">
               <div className="flex items-center gap-3">
-                <img
+                <Avatar
                   src={inspectAttendanceEmp.avatar}
-                  alt={inspectAttendanceEmp.employeeName}
-                  className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
+                  name={inspectAttendanceEmp.employeeName}
+                  className="w-10 h-10 rounded-xl ring-1 ring-slate-200/80 dark:ring-[var(--color-border)]"
                 />
                 <div>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">

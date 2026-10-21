@@ -39,22 +39,18 @@ import { MetricCard } from '../common/MetricCard';
 import { Card } from '../common/Card';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { Avatar } from '../common/Avatar';
 import { employeeService, BackendEmployee } from '../../services/api';
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { ManageUserRoleModal } from '../modals/ManageUserRoleModal';
 import { ResetPasswordModal } from '../modals/ResetPasswordModal';
 
 import { getEmployeesUnderManager, getColleaguesForEmployee, normalizeDeptName, canViewEmployeeProfile } from '../../utils/employeeScoping';
+import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
 
 function formatJoinDate(dateStr?: string): string {
   if (!dateStr) return 'Active';
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  } catch {
-    return dateStr;
-  }
+  return formatDate(dateStr, 'monthYear');
 }
 
 function formatDepartment(dept?: string): string {
@@ -178,7 +174,7 @@ export const AdminDashboard: React.FC = () => {
         status: selectedStatus !== 'all' ? selectedStatus : undefined,
         search: searchQuery || undefined,
       });
-      if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+      if (res.success && Array.isArray(res.data)) {
         setEmployees(res.data);
       } else {
         setEmployees(MASTER_EMPLOYEES);
@@ -667,20 +663,13 @@ export const AdminDashboard: React.FC = () => {
                       <div className="p-5 pt-3.5">
                         <div className="flex items-center gap-3.5 mb-3.5">
                           <div className="relative shrink-0">
-                            <img
+                            <Avatar
                               src={emp.avatar}
-                              alt={emp.name}
-                              className="w-12 h-12 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform duration-150"
-                            />
-                            <span
-                              className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white dark:ring-zinc-900 ${
-                                emp.status === 'resigned'
-                                  ? 'bg-amber-500'
-                                  : emp.status === 'terminated'
-                                  ? 'bg-rose-600'
-                                  : 'bg-emerald-500'
-                              }`}
-                              title={isExited ? `${emp.status?.toUpperCase()} (Access Revoked)` : 'Active Account'}
+                              name={emp.name}
+                              className="w-12 h-12 rounded-xl ring-1 ring-slate-200 dark:ring-zinc-700 shadow-2xs group-hover:scale-105 transition-transform duration-150"
+                              status={emp.status}
+                              showStatusIndicator
+                              statusTitle={isExited ? `${emp.status?.toUpperCase()} (Access Revoked)` : 'Active Account'}
                             />
                           </div>
 
@@ -867,10 +856,10 @@ export const AdminDashboard: React.FC = () => {
                         >
                           <td className="py-3 pl-5">
                             <div className="flex items-center gap-3">
-                              <img
+                              <Avatar
                                 src={emp.avatar}
-                                alt={emp.name}
-                                className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-white/10"
+                                name={emp.name}
+                                className="w-9 h-9 rounded-xl ring-1 ring-slate-200 dark:ring-white/10"
                               />
                               <div>
                                 <p className="font-black text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-lime-400 transition-colors">
@@ -1077,10 +1066,10 @@ export const AdminDashboard: React.FC = () => {
                     className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3">
-                      <img
+                      <Avatar
                         src={req.avatar}
-                        alt={req.employeeName}
-                        className="w-10 h-10 rounded-2xl object-cover ring-2 ring-white"
+                        name={req.employeeName}
+                        className="w-10 h-10 rounded-2xl ring-2 ring-white"
                       />
                       <div>
                         <div className="flex items-center gap-2">

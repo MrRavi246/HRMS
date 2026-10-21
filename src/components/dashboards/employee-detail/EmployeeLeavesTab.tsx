@@ -21,6 +21,7 @@ import { Badge } from '../../common/Badge';
 import { Button } from '../../common/Button';
 import { leaveService, BackendEmployee } from '../../../services/api';
 import { ExtendedEmployeeDetails } from '../../../utils/employeeExtendedData';
+import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../../utils/formatters';
 
 interface EmployeeLeavesTabProps {
   employee: BackendEmployee;
@@ -223,6 +224,24 @@ export const EmployeeLeavesTab: React.FC<EmployeeLeavesTabProps> = ({
     };
   }, [leaveRequests]);
 
+  const currentMonthIdx = new Date().getMonth() + 1;
+  const standardAccrued = Math.round(currentMonthIdx * 1.5 * 10) / 10;
+  const primaryBal = useMemo(() => {
+    if (leaveBalances && leaveBalances.length > 0) {
+      return leaveBalances[0];
+    }
+    const approved = leaveStats.approvedDays || 3;
+    const remaining = Math.max(0, standardAccrued - approved);
+    return {
+      allocated: 18,
+      accruedYTD: standardAccrued,
+      monthlyAccrual: 1.5,
+      used: approved,
+      pending: leaveStats.pendingCount || 0,
+      remaining,
+    };
+  }, [leaveBalances, standardAccrued, leaveStats]);
+
   // CSV Export
   const handleExportCsv = () => {
     if (filteredRequests.length === 0) {
@@ -291,70 +310,70 @@ export const EmployeeLeavesTab: React.FC<EmployeeLeavesTabProps> = ({
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. LEAVE PORTFOLIO & ENTITLEMENT BALANCES */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {/* Casual Leave */}
+        {/* Monthly Accrual Policy */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Casual Leave (CL)</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Monthly Accrual</span>
             <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-xs">
+              1.5
+            </div>
+          </div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+            {primaryBal.monthlyAccrual || 1.5} <span className="text-xs text-slate-400 font-normal">Days / Month</span>
+          </div>
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-[11px] text-slate-500 flex justify-between">
+            <span>Annual Quota: <strong>{primaryBal.allocated || 18} Days</strong></span>
+            <span className="text-indigo-600 dark:text-indigo-400 font-medium">Accumulating</span>
+          </div>
+        </div>
+
+        {/* Accrued YTD */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Earned YTD Quota</span>
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
+              YTD
+            </div>
+          </div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
+            {primaryBal.accruedYTD ?? standardAccrued} <span className="text-xs text-slate-400 font-normal">/ {primaryBal.allocated || 18} Days</span>
+          </div>
+          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-[11px] text-slate-500 flex justify-between">
+            <span>Accrued: <strong>Month {currentMonthIdx}</strong></span>
+            <span className="text-emerald-600 font-medium">Earned</span>
+          </div>
+        </div>
+
+        {/* Availed / Used */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Availed / Used</span>
+            <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs">
               CL
             </div>
           </div>
           <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-            7.0 <span className="text-xs text-slate-400 font-normal">/ 12 Days</span>
+            {primaryBal.used ?? leaveStats.approvedDays} <span className="text-xs text-slate-400 font-normal">Days</span>
           </div>
           <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-[11px] text-slate-500 flex justify-between">
-            <span>Used: <strong>5.0 Days</strong></span>
-            <span className="text-emerald-600 font-medium">Available</span>
+            <span>Pending: <strong>{primaryBal.pending ?? leaveStats.pendingCount} Days</strong></span>
+            <span className="text-purple-600 font-medium">{leaveStats.approvedCount} Approved</span>
           </div>
         </div>
 
-        {/* Sick Leave */}
+        {/* Total Available Balance */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sick Leave (SL)</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
-              SL
-            </div>
-          </div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-            8.0 <span className="text-xs text-slate-400 font-normal">/ 10 Days</span>
-          </div>
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-[11px] text-slate-500 flex justify-between">
-            <span>Used: <strong>2.0 Days</strong></span>
-            <span className="text-emerald-600 font-medium">Available</span>
-          </div>
-        </div>
-
-        {/* Privilege Leave */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Privilege Leave (PL)</span>
-            <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs">
-              PL
-            </div>
-          </div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white">
-            15.0 <span className="text-xs text-slate-400 font-normal">/ 18 Days</span>
-          </div>
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-[11px] text-slate-500 flex justify-between">
-            <span>Used: <strong>3.0 Days</strong></span>
-            <span className="text-purple-600 font-medium">Accruing</span>
-          </div>
-        </div>
-
-        {/* Total Available */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Available Balance</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Net Available Balance</span>
             <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs">
               <CalendarCheck className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
-            30.0 Days
+            {primaryBal.remaining ?? Math.max(0, standardAccrued - 3)} Days
           </div>
           <div className="mt-2 pt-2 border-t border-slate-100 dark:border-[var(--color-border)] text-[11px] text-slate-500 flex justify-between">
-            <span>Availed: <strong>{leaveStats.approvedDays} Days</strong></span>
+            <span>Availed: <strong>{primaryBal.used ?? leaveStats.approvedDays} Days</strong></span>
             <span className="text-slate-700 dark:text-slate-300 font-semibold">{leaveStats.totalRequests} Requests</span>
           </div>
         </div>

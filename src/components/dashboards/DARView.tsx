@@ -23,6 +23,7 @@ import {
   ThumbsDown,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -918,17 +919,11 @@ export const DARView: React.FC = () => {
                         <tr key={dar.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                           <td className="py-3.5 px-3">
                             <div className="flex items-center gap-2.5">
-                              {dar.avatar ? (
-                                <img
-                                  src={dar.avatar}
-                                  alt={dar.employeeName}
-                                  className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200"
-                                />
-                              ) : (
-                                <div className="w-8 h-8 rounded-full bg-brand-500/10 text-brand-700 font-bold flex items-center justify-center text-xs">
-                                  {dar.employeeName.charAt(0)}
-                                </div>
-                              )}
+                              <Avatar
+                                src={dar.avatar}
+                                name={dar.employeeName}
+                                className="w-8 h-8 rounded-full ring-1 ring-slate-200"
+                              />
                               <div>
                                 <p className="font-bold text-primaryText">{dar.employeeName}</p>
                                 <span className="font-mono text-[10.5px] text-secondaryText">
@@ -1043,17 +1038,11 @@ export const DARView: React.FC = () => {
                         <tr key={emp.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                           <td className="py-3.5 px-3">
                             <div className="flex items-center gap-2.5">
-                              {emp.avatar ? (
-                                <img
-                                  src={emp.avatar}
-                                  alt={emp.name}
-                                  className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200"
-                                />
-                              ) : (
-                                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold flex items-center justify-center text-xs">
-                                  {emp.name.charAt(0)}
-                                </div>
-                              )}
+                              <Avatar
+                                src={emp.avatar}
+                                name={emp.name}
+                                className="w-8 h-8 rounded-full ring-1 ring-slate-200"
+                              />
                               <div>
                                 <p className="font-bold text-primaryText">{emp.name}</p>
                                 <span className="font-mono text-[10.5px] text-secondaryText">

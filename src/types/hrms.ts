@@ -32,6 +32,7 @@ export interface User {
   kycStatus?: 'pending' | 'verified' | 'rejected';
   kycVerifiedAt?: string;
   kycVerifiedBy?: string;
+  companyId?: string;
 }
 
 export interface WorkingSite {

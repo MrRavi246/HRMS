@@ -53,7 +53,6 @@ const FastAvatar: React.FC<{
   textSizeClasses?: string;
   className?: string;
 }> = React.memo(({ src, name, sizeClasses, textSizeClasses = 'text-xs', className = '' }) => {
-  const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   const resolvedUrl = useMemo(() => {
@@ -62,7 +61,6 @@ const FastAvatar: React.FC<{
   }, [src]);
 
   useEffect(() => {
-    setImageLoaded(false);
     setImageError(false);
   }, [resolvedUrl]);
 
@@ -84,20 +82,15 @@ const FastAvatar: React.FC<{
         {initials}
       </span>
 
-      {/* Foreground Image: smoothly fades in only when 100% loaded and decoded */}
+      {/* Foreground Image: rendered directly over initials without opacity-0 blocking cached renders or CORS issues */}
       {showImg && (
         <img
           src={resolvedUrl}
           alt={name}
           loading="eager"
           decoding="async"
-          fetchPriority="high"
-          crossOrigin="anonymous"
-          onLoad={() => setImageLoaded(true)}
           onError={() => setImageError(true)}
-          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-200 ${
-            imageLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
       )}
     </div>

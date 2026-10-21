@@ -27,6 +27,7 @@ import {
   Info,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 
@@ -554,17 +555,11 @@ export const AuditLogsView: React.FC = () => {
                       {/* Actor */}
                       <td className="py-3 px-4 align-top">
                         <div className="flex items-center gap-2.5">
-                          {log.user_avatar ? (
-                            <img
-                              src={log.user_avatar}
-                              alt={log.user_name}
-                              className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
-                            />
-                          ) : (
-                            <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-[var(--surface-3)] text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-bold shrink-0">
-                              {(log.user_name || 'S').charAt(0).toUpperCase()}
-                            </div>
-                          )}
+                          <Avatar
+                            src={log.user_avatar}
+                            name={log.user_name || 'System'}
+                            className="w-7 h-7 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)] shrink-0"
+                          />
                           <div className="truncate max-w-[160px]">
                             <p className="font-semibold text-xs text-slate-900 dark:text-white truncate">
                               {log.user_name || 'System'}

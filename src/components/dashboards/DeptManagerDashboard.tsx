@@ -39,6 +39,7 @@ import {
 import { getEmployeesUnderManager, normalizeDeptName } from '../../utils/employeeScoping';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
 import { DailyWorkforcePayrollCards } from './DailyWorkforcePayrollCards';
+import { Avatar } from '../common/Avatar';
 
 const ChartTooltip: React.FC<any> = ({ active, payload }) => {
   if (active && payload && payload.length) {
@@ -653,10 +654,10 @@ export const DeptManagerDashboard: React.FC = () => {
                   className="p-3 rounded-lg bg-slate-50/60 dark:bg-zinc-800/30 border border-slate-100 dark:border-zinc-800/70 hover:bg-slate-100/70 dark:hover:bg-zinc-800/60 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
+                    <Avatar
                       src={member.avatar}
-                      alt={member.name}
-                      className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200 dark:ring-zinc-700 shrink-0"
+                      name={member.name}
+                      className="w-9 h-9 rounded-full ring-1 ring-slate-200 dark:ring-zinc-700 shrink-0"
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">

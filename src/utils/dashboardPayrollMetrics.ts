@@ -71,10 +71,21 @@ export function calculateDailyWorkforceMetrics(
     }
   }
 
-  // Build a lookup map of attendance records for each employee
+  // Build a lookup map of attendance records for each employee (ensuring only today's records are matched)
   const attLogMap: Record<string, any> = {};
   if (Array.isArray(attendanceLogs) && attendanceLogs.length > 0) {
     for (const log of attendanceLogs) {
+      if (!log) continue;
+      const logDateStr = log.date
+        ? typeof log.date === 'string'
+          ? log.date.split('T')[0]
+          : log.date instanceof Date
+          ? log.date.toISOString().split('T')[0]
+          : ''
+        : '';
+      // If a date is attached and does not match today, do not treat historical records as today's live punches
+      if (logDateStr && logDateStr !== todayStr) continue;
+
       const key1 = log.employeeId || log.employee?.id;
       const key2 = log.employeeCode || log.employee?.employeeCode || log.employee_code;
       const key3 = (log.employeeName || log.name || '').toLowerCase().trim();

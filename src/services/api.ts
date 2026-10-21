@@ -12,24 +12,34 @@ export const API_BASE_URL =
  * this prepends the active API server origin to ensure images load properly anywhere.
  */
 export function resolveAvatarUrl(url?: string | null): string {
-  if (!url) {
-    return 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+  if (!url || typeof url !== 'string' || url === 'null' || url === 'undefined' || !url.trim()) {
+    return '';
   }
-  if (url.startsWith('data:') || url.startsWith('blob:')) {
-    return url;
+  const clean = url.trim();
+  if (clean.startsWith('data:') || clean.startsWith('blob:')) {
+    return clean;
   }
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url;
+  const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+  // In development, route api.cmkhr.com/api/v1 calls to the active local API server
+  if (!import.meta.env.PROD && clean.includes('api.cmkhr.com/api/v1')) {
+    return clean.replace('https://api.cmkhr.com/api/v1', API_BASE_URL).replace('http://api.cmkhr.com/api/v1', API_BASE_URL);
   }
-  if (url.startsWith('/api/')) {
-    const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
-    return `${origin}${url}`;
+  if (clean.startsWith('http://') || clean.startsWith('https://')) {
+    return clean;
   }
-  if (url.startsWith('/')) {
-    const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
-    return `${origin}${url}`;
+  if (clean.startsWith('/api/')) {
+    return `${origin}${clean}`;
   }
-  return url;
+  if (clean.startsWith('api/')) {
+    return `${origin}/${clean}`;
+  }
+  if (clean.startsWith('/employees/')) {
+    return `${origin}/api/v1${clean}`;
+  }
+  if (clean.startsWith('/')) {
+    return `${origin}${clean}`;
+  }
+  return clean;
 }
 
 // Centralized Axios instance configured for CMK HRMS Express + Prisma REST API
@@ -168,6 +178,9 @@ export const authService = {
     }
 
     if (response.data.success && response.data.data.token) {
+      if (response.data.data.user?.avatar) {
+        response.data.data.user.avatar = resolveAvatarUrl(response.data.data.user.avatar);
+      }
       localStorage.setItem('hrms_auth_token', response.data.data.token);
       localStorage.setItem('hrms_user_data', JSON.stringify(response.data.data.user));
     }
@@ -186,11 +199,17 @@ export const authService = {
 
   async getProfile(): Promise<ApiResponse<any>> {
     const response = await api.get<ApiResponse<any>>('/auth/me');
+    if (response.data?.data?.avatar) {
+      response.data.data.avatar = resolveAvatarUrl(response.data.data.avatar);
+    }
     return response.data;
   },
 
   async updateProfile(data: { name?: string; phone?: string; avatar?: string }): Promise<ApiResponse<any>> {
     const response = await api.put<ApiResponse<any>>('/auth/profile', data);
+    if (response.data?.data?.avatar) {
+      response.data.data.avatar = resolveAvatarUrl(response.data.data.avatar);
+    }
     return response.data;
   },
 
@@ -1298,6 +1317,14 @@ export const employeeMasterService = {
     const response = await api.get<ApiResponse<{ employee: BackendEmployee; master: EmployeeMasterData }>>(
       `/employee-masters/${encodeURIComponent(idOrCode)}`
     );
+    if (response.data?.data) {
+      if (response.data.data.employee?.avatar) {
+        response.data.data.employee.avatar = resolveAvatarUrl(response.data.data.employee.avatar);
+      }
+      if (response.data.data.master?.avatar) {
+        response.data.data.master.avatar = resolveAvatarUrl(response.data.data.master.avatar);
+      }
+    }
     return response.data;
   },
 
@@ -1306,6 +1333,9 @@ export const employeeMasterService = {
       `/employee-masters/${encodeURIComponent(idOrCode)}`,
       payload
     );
+    if (response.data?.data?.avatar) {
+      response.data.data.avatar = resolveAvatarUrl(response.data.data.avatar);
+    }
     return response.data;
   },
 

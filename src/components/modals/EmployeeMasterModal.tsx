@@ -39,7 +39,7 @@ import {
   MasterCertificationItem,
   MasterPreviousJobItem,
 } from '../../types/hrms';
-import { employeeMasterService, BackendEmployee, employeeService } from '../../services/api';
+import { employeeMasterService, BackendEmployee, employeeService, resolveAvatarUrl } from '../../services/api';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
 import { AvatarCropModal } from './AvatarCropModal';
@@ -129,11 +129,11 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
   const [formData, setFormData] = useState<EmployeeMasterData>({
-    avatar: initialEmployee?.avatar || (initialEmployee as any)?.user?.avatar || '',
-    firstName: '',
+    avatar: initialEmployee?.avatar || (initialEmployee as any)?.user?.avatar || currentUser?.avatar || '',
+    firstName: (initialEmployee as any)?.firstName || initialEmployee?.name?.split(' ')[0] || currentUser?.name?.split(' ')[0] || '',
     middleName: '',
-    lastName: '',
-    fullName: '',
+    lastName: (initialEmployee as any)?.lastName || (initialEmployee?.name ? initialEmployee.name.split(' ').slice(1).join(' ') : '') || '',
+    fullName: initialEmployee?.name || currentUser?.name || '',
     gender: 'Male',
     dateOfBirth: '',
     age: null,
@@ -241,15 +241,34 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
 
   const targetIdentifier = employeeIdOrCode || initialEmployee?.id || initialEmployee?.employee_code || 'me';
 
-  // Sync initialEmployee changes
+  // Sync initialEmployee changes or populate from currentUser if viewing own profile
   useEffect(() => {
     if (initialEmployee) {
       setEmployeeHeader(initialEmployee);
       if (initialEmployee.avatar) {
         setFormData((prev) => ({ ...prev, avatar: prev.avatar || initialEmployee.avatar }));
       }
+    } else if (currentUser && (targetIdentifier === 'me' || targetIdentifier === currentUser.employeeCode || targetIdentifier === currentUser.id)) {
+      setEmployeeHeader((prev: any) => prev || {
+        id: currentUser.id,
+        employee_code: currentUser.employeeCode,
+        name: currentUser.name,
+        email: currentUser.email,
+        avatar: currentUser.avatar,
+        department: currentUser.department,
+        designation: currentUser.designation,
+        branch: currentUser.branch,
+        role: currentUser.role,
+      });
+      setFormData((prev) => ({
+        ...prev,
+        avatar: prev.avatar || currentUser.avatar || '',
+        fullName: prev.fullName || currentUser.name || '',
+        personalEmail: prev.personalEmail || currentUser.email || '',
+        personalMobile: prev.personalMobile || currentUser.phone || '',
+      }));
     }
-  }, [initialEmployee]);
+  }, [initialEmployee, currentUser, targetIdentifier]);
 
   // Load master details from API
   useEffect(() => {
@@ -263,7 +282,7 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
       .then((res) => {
         if (res.success && res.data) {
           const serverAvatar = (res.data.master && (res.data.master as any).avatar) || (res.data.employee && res.data.employee.avatar);
-          const resolvedAvatar = serverAvatar || currentUser?.avatar || '';
+          const resolvedAvatar = resolveAvatarUrl(serverAvatar || currentUser?.avatar || '');
 
           if (res.data.employee) {
             setEmployeeHeader({
@@ -317,7 +336,7 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
 
   const handleOpenCropperForCurrentAvatar = () => {
     const currentSrc = formData.avatar || employeeHeader?.avatar || currentUser?.avatar || AVATAR_PRESETS[0];
-    setCropImageSrc(currentSrc);
+    setCropImageSrc(resolveAvatarUrl(currentSrc));
     setShowCropModal(true);
   };
 
@@ -805,17 +824,19 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
             className="w-20 h-20 rounded-full overflow-hidden shadow-md ring-2 ring-slate-200 dark:ring-zinc-800 ring-offset-[3px] ring-offset-white dark:ring-offset-zinc-700 bg-slate-200 dark:bg-zinc-800 cursor-pointer relative"
             title="Click to reposition & arrange your photo"
           >
-            {formData.avatar || employeeHeader?.avatar ? (
+            <div className="w-full h-full bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-bold text-lg flex items-center justify-center select-none uppercase">
+              {getInitials(formData.fullName || employeeHeader?.name || currentUser?.name || 'User')}
+            </div>
+            {formData.avatar || employeeHeader?.avatar || currentUser?.avatar ? (
               <img
-                src={formData.avatar || employeeHeader?.avatar}
-                alt={formData.fullName || employeeHeader?.name || 'User'}
-                className="block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                src={resolveAvatarUrl(formData.avatar || employeeHeader?.avatar || currentUser?.avatar)}
+                alt={formData.fullName || employeeHeader?.name || currentUser?.name || 'User'}
+                className="absolute inset-0 block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                onError={(e) => {
+                  (e.currentTarget as HTMLElement).style.display = 'none';
+                }}
               />
-            ) : (
-              <div className="w-full h-full bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-bold text-lg flex items-center justify-center select-none uppercase">
-                {getInitials(formData.fullName || employeeHeader?.name || currentUser?.name || 'DS')}
-              </div>
-            )}
+            ) : null}
 
             {/* Hover overlay hint */}
             <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-0.5 pointer-events-none rounded-full">
@@ -1080,17 +1101,19 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
                         className="w-20 h-20 rounded-full overflow-hidden shadow-md ring-2 ring-slate-200 dark:ring-zinc-800 ring-offset-[3px] ring-offset-white dark:ring-offset-zinc-700 bg-slate-200 dark:bg-zinc-800 cursor-pointer relative"
                         title="Click to reposition & arrange your photo"
                       >
-                        {formData.avatar || employeeHeader?.avatar ? (
+                        <div className="w-full h-full bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-bold text-lg flex items-center justify-center select-none uppercase">
+                          {getInitials(formData.fullName || employeeHeader?.name || currentUser?.name || 'User')}
+                        </div>
+                        {formData.avatar || employeeHeader?.avatar || currentUser?.avatar ? (
                           <img
-                            src={formData.avatar || employeeHeader?.avatar}
+                            src={resolveAvatarUrl(formData.avatar || employeeHeader?.avatar || currentUser?.avatar)}
                             alt="Profile"
-                            className="block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                            className="absolute inset-0 block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLElement).style.display = 'none';
+                            }}
                           />
-                        ) : (
-                          <div className="w-full h-full bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-bold text-lg flex items-center justify-center select-none uppercase">
-                            {getInitials(formData.fullName || employeeHeader?.name || 'DS')}
-                          </div>
-                        )}
+                        ) : null}
 
                         {/* Hover overlay hint */}
                         <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-0.5 pointer-events-none rounded-full">
@@ -2768,12 +2791,18 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
           onClose={onClose}
           width="xl"
           leadIcon={
-            <div className="w-10 h-10 rounded-full bg-[#F0F0EC] dark:bg-zinc-800 border border-[#E3E3DF] dark:border-zinc-700 flex items-center justify-center font-semibold text-xs text-[#12141A] dark:text-white shrink-0 overflow-hidden">
-              {formData.avatar || employeeHeader?.avatar ? (
-                <img src={formData.avatar || employeeHeader.avatar} alt="Avatar" className="w-full h-full object-cover" />
-              ) : (
-                <span>{getInitials(formData.fullName || employeeHeader?.name || 'DS')}</span>
-              )}
+            <div className="w-10 h-10 rounded-full bg-[#F0F0EC] dark:bg-zinc-800 border border-[#E3E3DF] dark:border-zinc-700 flex items-center justify-center font-semibold text-xs text-[#12141A] dark:text-white shrink-0 overflow-hidden relative">
+              <span>{getInitials(formData.fullName || employeeHeader?.name || currentUser?.name || 'User')}</span>
+              {formData.avatar || employeeHeader?.avatar || currentUser?.avatar ? (
+                <img
+                  src={resolveAvatarUrl(formData.avatar || employeeHeader?.avatar || currentUser?.avatar)}
+                  alt="Avatar"
+                  className="absolute inset-0 w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = 'none';
+                  }}
+                />
+              ) : null}
             </div>
           }
           title={

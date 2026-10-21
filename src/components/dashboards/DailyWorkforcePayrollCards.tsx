@@ -14,7 +14,11 @@ import {
 } from 'lucide-react';
 import { DailyWorkforcePayrollMetrics } from '../../utils/dashboardPayrollMetrics';
 import { BackendEmployee } from '../../services/api';
-import { TodayAttendanceModal, AttendanceTabType } from '../modals/TodayAttendanceModal';
+import type { AttendanceTabType } from '../modals/TodayAttendanceModal';
+
+const TodayAttendanceModal = React.lazy(() =>
+  import('../modals/TodayAttendanceModal').then((m) => ({ default: m.TodayAttendanceModal }))
+);
 
 interface DailyWorkforcePayrollCardsProps {
   metrics: DailyWorkforcePayrollMetrics;
@@ -295,14 +299,18 @@ export const DailyWorkforcePayrollCards: React.FC<DailyWorkforcePayrollCardsProp
       </div>
 
       {/* TODAY'S ATTENDANCE DRILL-DOWN MODAL */}
-      <TodayAttendanceModal
-        isOpen={modalTab !== null}
-        onClose={() => setModalTab(null)}
-        metrics={metrics}
-        initialTab={modalTab || 'late'}
-        onViewEmployeeDetail={onViewEmployeeDetail}
-        onNavigateTab={onNavigateTab}
-      />
+      {modalTab !== null && (
+        <React.Suspense fallback={null}>
+          <TodayAttendanceModal
+            isOpen={true}
+            onClose={() => setModalTab(null)}
+            metrics={metrics}
+            initialTab={modalTab || 'late'}
+            onViewEmployeeDetail={onViewEmployeeDetail}
+            onNavigateTab={onNavigateTab}
+          />
+        </React.Suspense>
+      )}
     </div>
   );
 });

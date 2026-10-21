@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useHRMS } from '../../context/HRMSContext';
 import { MasterModal } from '../common/MasterModal';
+import { Avatar } from '../common/Avatar';
 
 const PRESET_REASONS = [
   'Operational workload & urgent project delivery deadline',
@@ -106,17 +107,11 @@ export const RejectLeaveModal: React.FC = () => {
         <div className="p-3.5 bg-[#F9F9F6] dark:bg-zinc-900/40 rounded-[8px] border border-[#E4E4DE] dark:border-[#27282F] space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              {request.avatar ? (
-                <img
-                  src={request.avatar}
-                  alt={request.employeeName}
-                  className="w-8 h-8 rounded-full object-cover ring-1 ring-[#E4E4DE]"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-[#EFEFEA] dark:bg-zinc-800 flex items-center justify-center font-semibold text-xs text-zinc-700 dark:text-zinc-300">
-                  <User className="w-4 h-4" />
-                </div>
-              )}
+              <Avatar
+                src={request.avatar}
+                name={request.employeeName}
+                className="w-8 h-8 rounded-full ring-1 ring-[#E4E4DE]"
+              />
               <div>
                 <p className="font-semibold text-xs text-[#141519] dark:text-white leading-none">
                   {request.employeeName}

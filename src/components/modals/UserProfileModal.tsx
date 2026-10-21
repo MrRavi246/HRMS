@@ -28,6 +28,7 @@ import { MasterModal } from '../common/MasterModal';
 import { EmployeeMasterModal } from './EmployeeMasterModal';
 import { AvatarCropModal } from './AvatarCropModal';
 import { cn } from '@/lib/utils';
+import { resolveAvatarUrl } from '../../services/api';
 
 const AVATAR_PRESETS = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -141,7 +142,7 @@ export const UserProfileModal: React.FC = () => {
 
   const handleOpenCropperForCurrentAvatar = () => {
     const currentSrc = formData.avatar || currentUser.avatar || AVATAR_PRESETS[0];
-    setCropImageSrc(currentSrc);
+    setCropImageSrc(resolveAvatarUrl(currentSrc));
     setShowCropModal(true);
   };
 
@@ -348,7 +349,7 @@ export const UserProfileModal: React.FC = () => {
                 title="Click to reposition & arrange your photo"
               >
                 <img
-                  src={formData.avatar || currentUser.avatar}
+                  src={resolveAvatarUrl(formData.avatar || currentUser.avatar)}
                   alt={currentUser.name}
                   className="block w-full h-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
                   onError={(e) => {

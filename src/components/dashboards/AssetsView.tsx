@@ -25,6 +25,7 @@ import {
   Package,
 } from 'lucide-react';
 import { Card } from '../common/Card';
+import { Avatar } from '../common/Avatar';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
@@ -607,10 +608,10 @@ export const AssetsView: React.FC = () => {
                         <td className="py-3.5 px-4">
                           {isAssigned ? (
                             <div className="flex items-center gap-2">
-                              <img
-                                src={ast.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                                alt={ast.assignedTo}
-                                className="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
+                              <Avatar
+                                src={ast.avatar}
+                                name={ast.assignedTo}
+                                className="w-6 h-6 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
                               />
                               <div>
                                 <p className="font-medium text-slate-900 dark:text-white leading-tight">{ast.assignedTo}</p>
@@ -727,10 +728,10 @@ export const AssetsView: React.FC = () => {
                         <span className="text-[11px] text-slate-400">Custodian:</span>
                         {isAssigned ? (
                           <div className="flex items-center gap-1.5">
-                            <img
-                              src={ast.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80'}
-                              alt={ast.assignedTo}
-                              className="w-5 h-5 rounded-full object-cover"
+                            <Avatar
+                              src={ast.avatar}
+                              name={ast.assignedTo}
+                              className="w-5 h-5 rounded-full"
                             />
                             <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[140px]">{ast.assignedTo}</span>
                           </div>
@@ -1061,10 +1062,10 @@ export const AssetsView: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <img
+                      <Avatar
                         src={emp.avatar}
-                        alt={emp.name}
-                        className="w-9 h-9 rounded-full object-cover ring-1 ring-white shrink-0"
+                        name={emp.name}
+                        className="w-9 h-9 rounded-full ring-1 ring-white shrink-0"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
