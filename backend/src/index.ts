@@ -192,6 +192,7 @@ const server = !isNaN(portNumber) && portNumber > 0
     });
 
 // Daily Automated End-of-Day (EOD) Attendance Cron Scheduler (Upgrade 2)
+// Also flags missed punch-outs (punchIn present but punchOut missing) per feature spec.
 let lastEodRunDate = '';
 const eodTimer = setInterval(async () => {
   try {
@@ -207,7 +208,17 @@ const eodTimer = setInterval(async () => {
       const companies = await prisma.company.findMany({ select: { id: true } });
       for (const comp of companies) {
         const res = await AttendanceService.autoCloseDay(comp.id);
-        logger.info(`[EOD Cron] Company ${comp.id} completed: ${JSON.stringify(res)}`);
+        logger.info(`[EOD Cron] Company ${comp.id} autoCloseDay completed: ${JSON.stringify(res)}`);
+
+        // After EOD, also flag any remaining stale open punches (belt-and-suspenders)
+        const { flaggedCount } = await AttendanceService.flagStaleOpenPunches(comp.id);
+        if (flaggedCount > 0) {
+          logger.info(`[EOD Cron] Company ${comp.id}: flagged ${flaggedCount} missed punch-out(s)`);
+          // Notify connected dashboards via Socket.io
+          try {
+            SocketService.emitToCompany(comp.id, 'missed_punch_outs_updated', { flaggedCount });
+          } catch (_) {}
+        }
       }
     }
   } catch (cronErr: any) {
@@ -215,6 +226,33 @@ const eodTimer = setInterval(async () => {
   }
 }, 60 * 1000);
 eodTimer.unref();
+
+// Hourly catch-up: flag stale open punches from any previous day that may have been missed
+// (e.g. server was down at midnight, or a new date boundary just passed).
+const missedPunchCatchUpTimer = setInterval(async () => {
+  try {
+    const { flaggedCount } = await AttendanceService.flagStaleOpenPunches();
+    if (flaggedCount > 0) {
+      logger.info(`[MissedPunch CatchUp] Hourly job flagged ${flaggedCount} stale open punch(es) across all companies`);
+    }
+  } catch (err: any) {
+    logger.error(`[MissedPunch CatchUp] Hourly execution error: ${err.message}`);
+  }
+}, 60 * 60 * 1000); // every 60 minutes
+missedPunchCatchUpTimer.unref();
+
+// Boot-time catch-up: run once 30 seconds after server starts to cover any missed midnight boundary
+setTimeout(async () => {
+  try {
+    const { flaggedCount } = await AttendanceService.flagStaleOpenPunches();
+    if (flaggedCount > 0) {
+      logger.info(`[MissedPunch Boot] Boot-time catch-up flagged ${flaggedCount} stale open punch(es)`);
+    }
+  } catch (err: any) {
+    logger.error(`[MissedPunch Boot] Boot-time catch-up error: ${err.message}`);
+  }
+}, 30 * 1000).unref();
+
 
 // Task deadline reminder scanner — notifies assignees of tasks due within 24h.
 // Runs every 15 minutes (deduped per task/day); one initial pass shortly after boot.

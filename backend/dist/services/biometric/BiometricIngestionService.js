@@ -88,6 +88,8 @@ export class BiometricIngestionService {
                             data: {
                                 punchOut: punchTimeFormatted,
                                 workingHours,
+                                missedPunchOut: false,
+                                missedPunchOutAt: null,
                             },
                         });
                         result.successfullyIngested++;
@@ -100,6 +102,8 @@ export class BiometricIngestionService {
                             data: {
                                 punchOut: punchTimeFormatted,
                                 workingHours,
+                                missedPunchOut: false,
+                                missedPunchOutAt: null,
                             },
                         });
                         result.successfullyIngested++;

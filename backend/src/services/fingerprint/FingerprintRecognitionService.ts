@@ -497,6 +497,9 @@ export class FingerprintRecognitionService {
             status: finalStatus,
             location,
             regularizationReason: AttendanceService.serializeMetadata(meta),
+            // Clear missed punch-out flag when a real punch-out is recorded
+            missedPunchOut: false,
+            missedPunchOutAt: null,
           },
         });
       } else {

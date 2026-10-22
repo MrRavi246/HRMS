@@ -87,6 +87,8 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     dashboardViewMode,
     switchDashboardView,
     isCheckedIn,
+    punchState,
+    shiftEnd,
     workingSeconds,
     handleToggleCheckIn,
     leaveBalances,
@@ -573,13 +575,21 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             <button
               onClick={handleToggleCheckIn}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer tap-spring ${
-                isCheckedIn
-                  ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                  : 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-600 dark:hover:bg-blue-500'
+                punchState === 'pending_punch_out'
+                  ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse'
+                  : isCheckedIn
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-600 dark:hover:bg-blue-500'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
-              <span>{isCheckedIn ? 'Clock Out' : 'Clock In'}</span>
+              <span>
+                {punchState === 'pending_punch_out'
+                  ? 'Clock Out (Pending)'
+                  : isCheckedIn
+                    ? 'Clock Out'
+                    : 'Clock In'}
+              </span>
             </button>
           </div>
         </div>
@@ -595,11 +605,18 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           </div>
           <div className="space-y-0.5">
             <div className="font-bold text-amber-950 dark:text-amber-200 flex items-center gap-2">
-              <span>{(!myTodayDAR ? 1 : 0) + (hasKycMissing ? 1 : 0) + (directReportsPendingLeaves.length > 0 ? 1 : 0)} things need your attention</span>
+              <span>{(!myTodayDAR ? 1 : 0) + (hasKycMissing ? 1 : 0) + (directReportsPendingLeaves.length > 0 ? 1 : 0) + (punchState === 'pending_punch_out' ? 1 : 0)} things need your attention</span>
             </div>
             <div className="text-amber-800/90 dark:text-amber-300/80 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+              {punchState === 'pending_punch_out' && (
+                <span className="font-bold text-amber-900 dark:text-amber-100 flex items-center gap-1">
+                  <span>Pending Punch Out (Shift ended {shiftEnd || '06:30 PM'}) — please clock out</span>
+                </span>
+              )}
+
               {!myTodayDAR ? (
                 <span className="flex items-center gap-1">
+                  {punchState === 'pending_punch_out' && <span>·</span>}
                   <span>Submit today's Daily Activity Report</span>
                   <span className="font-bold text-amber-900 dark:text-amber-100 font-mono tabular-nums">
                     · due in {darCountdown.hours}h {darCountdown.minutes}m
@@ -607,6 +624,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 </span>
               ) : (
                 <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                  {punchState === 'pending_punch_out' && <span>·</span>}
                   ✓ Today's Daily Activity Report submitted
                 </span>
               )}

@@ -213,6 +213,11 @@ model Attendance {
   geofenceValid         Boolean   @default(true)
   regularizationStatus  String    @default("none") @db.VarChar(50) // none, pending, approved, rejected
   regularizationReason  String?   @db.Text
+  // Missed punch-out tracking: set by midnight cron when employee punched in but never punched out.
+  // Cleared by HR via modifyAttendance or updateRegularizationStatus when a valid punchOut is provided.
+  missedPunchOut        Boolean   @default(false)
+  missedPunchOutAt      DateTime? // UTC timestamp when the flag was set
+  approvedById          String?   @db.VarChar(100) // HR who resolved the missed punch-out
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
@@ -224,6 +229,7 @@ model Attendance {
   @@index([date])
   @@index([status])
   @@index([companyId, date, status])
+  @@index([companyId, missedPunchOut, date])
   @@map("attendances")
 }
 

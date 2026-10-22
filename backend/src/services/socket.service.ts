@@ -221,6 +221,15 @@ class SocketManager {
     this.io.to(`user_${userId}`).emit('notification:new', notification);
   }
 
+  /**
+   * Generic company-room broadcast. Use for non-attendance events
+   * (e.g. missed punch-out flag updates from the midnight cron).
+   */
+  public emitToCompany(companyId: string, event: string, payload: any) {
+    if (!this.io) return;
+    this.io.to(`company_${companyId}`).emit(event, payload);
+  }
+
   public emitDARSubmitted(companyId: string, darData: any) {
     if (!this.io) return;
     this.io.to(`company_${companyId}`).emit('dar:submitted', darData);

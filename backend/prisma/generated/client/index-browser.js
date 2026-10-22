@@ -223,6 +223,9 @@ exports.Prisma.AttendanceScalarFieldEnum = {
   geofenceValid: 'geofenceValid',
   regularizationStatus: 'regularizationStatus',
   regularizationReason: 'regularizationReason',
+  missedPunchOut: 'missedPunchOut',
+  missedPunchOutAt: 'missedPunchOutAt',
+  approvedById: 'approvedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

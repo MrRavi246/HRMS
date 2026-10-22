@@ -107,6 +107,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
     adminRole,
     canSwitchDashboard,
     isCheckedIn,
+    punchState,
+    shiftEnd,
     handleToggleCheckIn,
     logout,
     setModalState,
@@ -475,11 +477,21 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Desktop Live Attendance Clock-In Widget */}
-          <div className="hidden sm:flex items-center gap-2 bg-white/90 dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full px-1.5 py-1 shadow-2xs">
+          <div
+            className={`hidden sm:flex items-center gap-2 bg-white/90 dark:bg-[var(--surface-1)] border rounded-full px-1.5 py-1 shadow-2xs transition-colors ${
+              punchState === 'pending_punch_out'
+                ? 'border-amber-400 dark:border-amber-600 bg-amber-50/60 dark:bg-amber-950/30'
+                : 'border-slate-200/80 dark:border-[var(--color-border)]'
+            }`}
+          >
             <div className="flex items-center gap-1.5 text-xs">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isCheckedIn ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'
+                  punchState === 'pending_punch_out'
+                    ? 'bg-amber-500 animate-pulse'
+                    : isCheckedIn
+                      ? 'bg-emerald-500 animate-pulse'
+                      : 'bg-slate-300'
                 }`}
               />
               <LiveClockText isCheckedIn={isCheckedIn} formatTimer={formatTimer} />
@@ -487,13 +499,24 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             <button
               onClick={handleToggleCheckIn}
               className="px-3 py-1 rounded-full text-xs font-black shadow-xs btn-tactile cursor-pointer"
+              title={
+                punchState === 'pending_punch_out'
+                  ? `Shift ended ${shiftEnd || '06:30 PM'} - Clock Out Pending`
+                  : undefined
+              }
               style={
-                isCheckedIn
-                  ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
-                  : { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #FFFFFF)' }
+                punchState === 'pending_punch_out'
+                  ? { backgroundColor: '#D97706', color: '#FFFFFF' }
+                  : isCheckedIn
+                    ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
+                    : { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #FFFFFF)' }
               }
             >
-              {isCheckedIn ? 'Clock Out' : 'Clock In'}
+              {punchState === 'pending_punch_out'
+                ? 'Clock Out (Pending)'
+                : isCheckedIn
+                  ? 'Clock Out'
+                  : 'Clock In'}
             </button>
           </div>
 
@@ -1120,10 +1143,20 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
       {/* Mobile Row 2: Attendance Clock-in & Dashboard Switcher (Apple-grade compact 32px height) */}
       <div className="flex sm:hidden items-center justify-between gap-2 w-full pt-2 border-t border-slate-100 dark:border-white/5 mt-1.5">
         {/* Mobile Live Attendance Pill */}
-        <div className="flex items-center gap-1.5 bg-slate-100/90 dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] rounded-full pl-2 pr-1 py-0.5 shadow-2xs">
+        <div
+          className={`flex items-center gap-1.5 border rounded-full pl-2 pr-1 py-0.5 shadow-2xs ${
+            punchState === 'pending_punch_out'
+              ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-400 dark:border-amber-600'
+              : 'bg-slate-100/90 dark:bg-[var(--surface-1)] border-slate-200/80 dark:border-[var(--color-border)]'
+          }`}
+        >
           <span
             className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-              isCheckedIn ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300 dark:bg-slate-600'
+              punchState === 'pending_punch_out'
+                ? 'bg-amber-500 animate-pulse'
+                : isCheckedIn
+                  ? 'bg-emerald-500 animate-pulse'
+                  : 'bg-slate-300 dark:bg-slate-600'
             }`}
           />
           <div className="text-[11px]">
@@ -1133,12 +1166,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             onClick={handleToggleCheckIn}
             className="px-2.5 py-0.5 rounded-full text-[10px] font-black shadow-xs btn-tactile cursor-pointer shrink-0"
             style={
-              isCheckedIn
-                ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
-                : { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #FFFFFF)' }
+              punchState === 'pending_punch_out'
+                ? { backgroundColor: '#D97706', color: '#FFFFFF' }
+                : isCheckedIn
+                  ? { backgroundColor: '#DC2626', color: '#FFFFFF' }
+                  : { backgroundColor: 'var(--accent, #004882)', color: 'var(--accent-fg, #FFFFFF)' }
             }
           >
-            {isCheckedIn ? 'Clock Out' : 'Clock In'}
+            {punchState === 'pending_punch_out'
+              ? 'Clock Out (Pending)'
+              : isCheckedIn
+                ? 'Clock Out'
+                : 'Clock In'}
           </button>
         </div>
 

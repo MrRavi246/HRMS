@@ -1951,6 +1951,9 @@ export class FaceRecognitionService {
             status: finalStatus,
             location: punchLocation,
             regularizationReason: AttendanceService.serializeMetadata(meta),
+            // Clear missed punch-out flag when a real punch-out is recorded
+            missedPunchOut: false,
+            missedPunchOutAt: null,
           },
         });
       } else {

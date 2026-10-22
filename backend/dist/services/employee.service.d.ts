@@ -226,6 +226,9 @@ export declare class EmployeeService {
             geofenceValid: boolean;
             regularizationStatus: string;
             regularizationReason: string | null;
+            missedPunchOut: boolean;
+            missedPunchOutAt: Date | null;
+            approvedById: string | null;
         }[];
         leaveBalances: {
             type: string;
@@ -316,10 +319,10 @@ export declare class EmployeeService {
             employeeId: string;
             reason: string | null;
             effectiveDate: Date;
+            approvedById: string | null;
             eventType: string;
             previousValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             newValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
-            approvedById: string | null;
         }[];
     }>;
     static updateEmployee(companyId: string, id: string, data: any, updaterId?: string): Promise<{

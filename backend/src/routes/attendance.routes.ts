@@ -28,4 +28,11 @@ router.patch('/modify', authorize(['super_admin', 'hr_manager']), AttendanceCont
 router.post('/biometric-sync', authorize(['super_admin', 'hr_manager']), AttendanceController.biometricSync);
 router.post('/auto-close-day', authorize(['super_admin', 'hr_manager']), AttendanceController.autoCloseDay);
 
+// HR & Department Manager: missed punch-out list for resolution
+router.get(
+  '/missed-punch-outs',
+  authorize(['super_admin', 'hr_manager', 'department_manager']),
+  AttendanceController.getMissedPunchOuts
+);
+
 export default router;

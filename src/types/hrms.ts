@@ -78,6 +78,8 @@ export interface HolidayItem {
 
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'half_day' | 'on_leave' | 'holiday' | 'weekly_off';
 
+export type PunchStateValue = 'not_punched' | 'working' | 'pending_punch_out' | 'completed' | 'missed_punch_out';
+
 export interface AttendanceRecord {
   id: string;
   date: string;
@@ -96,6 +98,49 @@ export interface AttendanceRecord {
   employeeName?: string;
   employeeId?: string;
   department?: string;
+  designation?: string;
+  branch?: string;
+  shift?: string;
+  source?: string;
+  sourceLabel?: string;
+  punchState?: PunchStateValue;
+  shiftEnd?: string | null;
+  missedPunchOut?: boolean;
+  missedPunchOutAt?: string | null;
+}
+
+export interface MissedPunchOutRecord {
+  id: string;
+  date: string;
+  employeeId: string;
+  employeeName: string;
+  employeeCode: string;
+  department: string;
+  designation: string;
+  punchIn: string;
+  shiftEnd?: string | null;
+  missedPunchOutAt?: string | null;
+  regularizationStatus?: string;
+  avatar?: string | null;
+}
+
+export interface TodayAttendanceStatus {
+  isCheckedIn: boolean;
+  isOnBreak?: boolean;
+  punchIn: string | null;
+  punchOut: string | null;
+  workingHours: string;
+  status: string;
+  shift?: string;
+  quotaSeconds?: number;
+  elapsedSeconds?: number;
+  station?: string;
+  breaks?: any[];
+  sessions?: any[];
+  punchState?: PunchStateValue;
+  shiftEnd?: string | null;
+  missedPunchOut?: boolean;
+  missedPunchOutAt?: string | null;
 }
 
 export interface AttendancePermissionItem {

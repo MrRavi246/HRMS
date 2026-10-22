@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem, FaceKioskSummary, FaceEmployeeItem, AttendancePermissionItem, PermissionBalanceResponse } from '../types/hrms';
+import { ShiftItem, EmployeeMasterData, MasterTrackerRecord, MasterTrackerMetrics, BranchItem, HolidayItem, DailyActivityReport, PendingDARRecord, DARSummaryMetrics, CompanyEvent, EmployeeAchievement, CelebrationsSummary, PersonalTodoItem, TaskItem, FaceKioskSummary, FaceEmployeeItem, AttendancePermissionItem, PermissionBalanceResponse, MissedPunchOutRecord } from '../types/hrms';
 
 // Default to production API https://api.cmkhr.com/api/v1 to route to the backend server
 export const API_BASE_URL =
@@ -609,6 +609,18 @@ export const attendanceService = {
     const queryParams = typeof params === 'string' ? { employeeId: params } : params;
     const response = await api.get<ApiResponse<any>>('/attendance/my-stats', {
       params: queryParams,
+    });
+    return response.data;
+  },
+
+  async getMissedPunchOuts(filters?: {
+    startDate?: string;
+    endDate?: string;
+    department?: string;
+    employeeId?: string;
+  }): Promise<ApiResponse<MissedPunchOutRecord[]>> {
+    const response = await api.get<ApiResponse<MissedPunchOutRecord[]>>('/attendance/missed-punch-outs', {
+      params: filters,
     });
     return response.data;
   },

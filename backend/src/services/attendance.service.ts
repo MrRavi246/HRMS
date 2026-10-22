@@ -1,6 +1,9 @@
 import { prisma } from '../config/prisma.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
 import { PayrollService } from './payroll.service.js';
+import { getPunchState, getISTDateString } from '../utils/pendingPunchOut.js';
+import { resolveEmployeeShift } from '../utils/facePunchRules.js';
+import { SocketService } from './socket.service.js';
 
 export interface AttendancePunchSession {
   in: string;
@@ -387,6 +390,17 @@ export class AttendanceService {
         sourceLabel = 'Mobile Punch';
       }
 
+      // Derive punchState for this row
+      const rowDateStr = dStr;
+      const todayISTStr2 = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      const isRowToday = rowDateStr === todayISTStr2;
+      const rowPunchStateResult = getPunchState(
+        { punchIn: r.punchIn, punchOut: r.punchOut, missedPunchOut: (r as any).missedPunchOut },
+        r.employee.shift, // legacy shift string used as fallback
+        new Date(),
+        isRowToday
+      );
+
       return {
         id: r.id,
         date: dStr,
@@ -436,6 +450,11 @@ export class AttendanceService {
               reason: matchedPerm.reason,
             }
           : null,
+        // Missed punch-out enrichment
+        punchState: rowPunchStateResult.state,
+        shiftEnd: rowPunchStateResult.shiftEndLabel,
+        missedPunchOut: (r as any).missedPunchOut ?? false,
+        missedPunchOutAt: (r as any).missedPunchOutAt ?? null,
       };
     });
 
@@ -511,6 +530,7 @@ export class AttendanceService {
         where: empWhere,
         include: {
           user: true,
+          shiftRel: { select: { outTime: true } },
           leaveRequests: {
             where: {
               status: 'approved',
@@ -717,12 +737,24 @@ export class AttendanceService {
           absentCount++;
         }
 
+        const cellPunchState = att
+          ? getPunchState(
+              { punchIn: att.punchIn, punchOut: att.punchOut, missedPunchOut: (att as any).missedPunchOut },
+              (emp as any).shiftRel?.outTime || emp.shift,
+              new Date(),
+              cDay.date === todayISTStr
+            )
+          : null;
+
         dailyStatus[cDay.day] = {
           day: cDay.day,
           date: cDay.date,
           dayOfWeek: cDay.dayOfWeek,
           isWeeklyOff: cDay.isWeeklyOff,
           status,
+          punchState: cellPunchState?.state,
+          shiftEnd: cellPunchState?.shiftEndLabel,
+          missedPunchOut: (att as any)?.missedPunchOut ?? false,
           punchIn,
           lunchOut: att?.lunchOut || null,
           lunchIn: att?.lunchIn || null,
@@ -1142,6 +1174,9 @@ export class AttendanceService {
             workingHours: durationStr,
             status: evaluatedStatus,
             regularizationReason: this.serializeMetadata(meta),
+            // Clear any missed punch-out flag when a real punch-out is recorded
+            missedPunchOut: false,
+            missedPunchOutAt: null,
           },
         });
       } else {
@@ -1215,20 +1250,81 @@ export class AttendanceService {
   }
 
   /**
-   * Approve or reject an attendance regularization request (Manager / HR only)
+   * Approve or reject an attendance regularization request (Manager / HR only).
+   * When approving a row that has missedPunchOut=true and carries a punchOut value,
+   * clears the flag and recomputes workingHours + status using the existing calculation
+   * functions so payroll is consistent.
    */
   static async updateRegularizationStatus(
     companyId: string,
     recordId: string,
-    status: 'approved' | 'rejected'
+    status: 'approved' | 'rejected',
+    actorUserId?: string
   ) {
-    return await prisma.attendance.update({
-      where: { id: recordId },
-      data: {
-        regularizationStatus: status,
-        status: status === 'approved' ? 'present' : undefined,
-      },
+    const existing = await prisma.attendance.findFirst({
+      where: { id: recordId, companyId },
     });
+
+    if (!existing) {
+      throw new Error('Attendance record not found');
+    }
+
+    // Default update data
+    const updateData: any = {
+      regularizationStatus: status,
+    };
+
+    if (status === 'approved') {
+      // Resolve status from punch times if punchOut is now available
+      if (existing.punchIn && existing.punchOut) {
+        const { durationStr, totalMinutes } = this.calculateWorkingDuration(
+          existing.punchIn,
+          existing.punchOut
+        );
+        let resolvedStatus = existing.status;
+        if (resolvedStatus !== 'on_leave' && resolvedStatus !== 'weekly_off') {
+          if (totalMinutes < 120) {
+            resolvedStatus = 'absent';
+          } else if (totalMinutes < 270) {
+            resolvedStatus = 'half_day';
+          } else {
+            resolvedStatus = existing.status === 'late' ? 'late' : 'present';
+          }
+        }
+        updateData.workingHours = durationStr;
+        updateData.status = resolvedStatus;
+        // Clear missed punch-out flag when HR provides a real punch-out
+        updateData.missedPunchOut = false;
+        updateData.missedPunchOutAt = null;
+        if (actorUserId) updateData.approvedById = actorUserId;
+      } else {
+        updateData.status = 'present';
+        // If the regularization row carries a punchOut (from request body that was saved),
+        // also clear the missed flag in case it was set
+        if (existing.missedPunchOut) {
+          updateData.missedPunchOut = false;
+          updateData.missedPunchOutAt = null;
+          if (actorUserId) updateData.approvedById = actorUserId;
+        }
+      }
+    }
+
+    const updated = await prisma.attendance.update({
+      where: { id: recordId },
+      data: updateData,
+    });
+
+    if (existing.missedPunchOut) {
+      try {
+        SocketService.emitToCompany(existing.companyId, 'missed_punch_outs_updated', {
+          resolvedId: updated.id,
+          employeeId: existing.employeeId,
+          action: 'resolved_via_regularization',
+        });
+      } catch (_) {}
+    }
+
+    return updated;
   }
 
   /**
@@ -1313,6 +1409,27 @@ export class AttendanceService {
       }
     }
 
+    // When a punchOut is being set, recompute working hours and clear missed punch-out flag
+    const isSettingPunchOut = payload.punchOut && payload.punchOut.trim() !== '' && payload.punchOut !== '--:--';
+    let recomputedDuration = durationStr;
+    let recomputedStatus = payload.status;
+    let clearMissedFlag = false;
+
+    if (isSettingPunchOut && payload.punchIn) {
+      const { durationStr: recalcDur, totalMinutes } = this.calculateWorkingDuration(
+        payload.punchIn,
+        payload.punchOut!
+      );
+      recomputedDuration = recalcDur;
+      // Re-evaluate status if not explicitly overriding with a special status
+      if (payload.status !== 'on_leave' && payload.status !== 'weekly_off') {
+        if (totalMinutes < 120) recomputedStatus = 'absent';
+        else if (totalMinutes < 270) recomputedStatus = 'half_day';
+        else recomputedStatus = existing?.status === 'late' ? 'late' : 'present';
+      }
+      clearMissedFlag = true;
+    }
+
     const updated = await prisma.attendance.upsert({
       where: {
         employeeId_date: {
@@ -1321,25 +1438,29 @@ export class AttendanceService {
         },
       },
       update: {
-        status: payload.status,
+        status: recomputedStatus,
         punchIn: payload.punchIn !== undefined ? (payload.punchIn || null) : undefined,
         punchOut: payload.punchOut !== undefined ? (payload.punchOut || null) : undefined,
-        workingHours: durationStr || undefined,
+        workingHours: recomputedDuration || undefined,
         regularizationStatus: 'approved',
         regularizationReason: payload.remarks.trim(),
         location: payload.location || 'Manual Override (HR/Admin)',
+        approvedById: actorUserId,
+        // Clear missed punch-out flag when HR provides a real punch-out
+        ...(clearMissedFlag ? { missedPunchOut: false, missedPunchOutAt: null } : {}),
       },
       create: {
         companyId,
         employeeId,
         date: normalizedTarget,
-        status: payload.status,
+        status: recomputedStatus,
         punchIn: payload.punchIn || null,
         punchOut: payload.punchOut || null,
-        workingHours: durationStr || '9 hrs',
+        workingHours: recomputedDuration || '9 hrs',
         regularizationStatus: 'approved',
         regularizationReason: payload.remarks.trim(),
         location: payload.location || 'Manual Override (HR/Admin)',
+        approvedById: actorUserId,
       },
       include: {
         employee: {
@@ -1356,7 +1477,8 @@ export class AttendanceService {
       include: { role: true },
     });
 
-    // Enterprise Audit Log Recording
+    // Enterprise Audit Log Recording — includes missed punch-out resolution detail
+    const wasMissedPunchOut = existing?.missedPunchOut === true;
     await prisma.auditLog.create({
       data: {
         companyId,
@@ -1369,29 +1491,46 @@ export class AttendanceService {
           employeeName: employee.user?.name || employee.employeeCode,
           date: typeof payload.date === 'string' ? payload.date.split('T')[0] : payload.date,
           previousStatus: existing ? existing.status : 'unrecorded',
-          newStatus: payload.status,
+          newStatus: recomputedStatus,
           previousPunchIn: existing?.punchIn || null,
           newPunchIn: payload.punchIn || null,
           previousPunchOut: existing?.punchOut || null,
           newPunchOut: payload.punchOut || null,
           previousWorkingHours: existing?.workingHours || null,
-          newWorkingHours: durationStr || updated.workingHours,
+          newWorkingHours: recomputedDuration || updated.workingHours,
           remarks: payload.remarks.trim(),
           modifiedBy: actorUser?.name || 'Administrator',
           modifiedByRole: actorUser?.role?.displayName || actorUser?.role?.name || 'hr_manager',
+          // Audit trail for missed punch-out resolution
+          ...(wasMissedPunchOut && clearMissedFlag ? {
+            resolvedMissedPunchOut: true,
+            previousMissedPunchOutAt: existing?.missedPunchOutAt?.toISOString() || null,
+          } : {}),
           timestamp: new Date().toISOString(),
         },
       },
     });
+
+    if (wasMissedPunchOut && clearMissedFlag) {
+      try {
+        SocketService.emitToCompany(companyId, 'missed_punch_outs_updated', {
+          resolvedId: updated.id,
+          employeeId: employee.id,
+          action: 'resolved_via_modification',
+        });
+      } catch (_) {}
+    }
 
     return updated;
   }
 
   /**
    * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)
+   * Enriched with: punchState, shiftEnd, missedPunchOut for the frontend punch state display.
    */
   static async getTodayStatus(companyId: string, employeeId: string) {
     const today = this.getISTDate();
+    const todayISTStr = getISTDateString();
 
     const [record, employee] = await Promise.all([
       prisma.attendance.findUnique({
@@ -1404,7 +1543,7 @@ export class AttendanceService {
       }),
       prisma.employee.findUnique({
         where: { id: employeeId },
-        select: { shift: true, branch: true, workingSite: true },
+        select: { shift: true, shiftId: true, branch: true, workingSite: true, shiftRel: true },
       }),
     ]);
 
@@ -1446,6 +1585,21 @@ export class AttendanceService {
       }
     }
 
+    // Resolve shift info for punchState calculation
+    // Falls back: shiftRel entity -> legacy shift string -> 09:30 AM - 06:30 PM
+    const resolvedShift = resolveEmployeeShift(
+      (employee as any)?.shiftRel,
+      employee?.shift
+    );
+    const punchStateResult = getPunchState(
+      record
+        ? { punchIn: record.punchIn, punchOut: record.punchOut, missedPunchOut: (record as any).missedPunchOut }
+        : null,
+      resolvedShift.outTime,
+      new Date(),
+      true // getTodayStatus always queries today's row
+    );
+
     return {
       isCheckedIn: !!record && !record.punchOut,
       isOnBreak,
@@ -1459,6 +1613,11 @@ export class AttendanceService {
       station: record?.location || (employee ? `${employee.branch} (${employee.workingSite || 'Office'})` : 'Head Office'),
       breaks: meta.breaks || [],
       sessions: meta.sessions || [],
+      // Pending punch-out enrichment
+      punchState: punchStateResult.state,
+      shiftEnd: punchStateResult.shiftEndLabel,
+      missedPunchOut: (record as any)?.missedPunchOut ?? false,
+      missedPunchOutAt: (record as any)?.missedPunchOutAt ?? null,
     };
   }
 
@@ -2090,38 +2249,26 @@ export class AttendanceService {
             });
           }
         } else if (existing.punchIn && !existing.punchOut) {
-          // Employee punched in, but missed punching out before EOD
+          // Employee punched in, but missed punching out before EOD.
+          // Per feature spec: do NOT auto-fill punchOut or compute hours.
+          // Instead, set missedPunchOut=true so HR can resolve it through regularization.
+          // Keep the existing status (present/late) — do not change it.
+          // Skip rows already flagged (idempotent).
+          if ((existing as any).missedPunchOut) continue;
+
           autoClosedPunchesCount++;
-          const defaultCloseTime = '06:30 PM';
           const meta = this.parseMetadata(existing.regularizationReason);
           meta.autoClosed = true;
-
-          if (meta.sessions && meta.sessions.length > 0 && !meta.sessions[meta.sessions.length - 1].out) {
-            meta.sessions[meta.sessions.length - 1].out = defaultCloseTime;
-          } else {
-            meta.sessions = [{ in: existing.punchIn, out: defaultCloseTime }];
-          }
-
-          const { durationStr, totalMinutes } = this.calculateWorkingDuration(existing.punchIn, defaultCloseTime);
-
-          // Apply Upgrade 4 status rule
-          let finalStatus = existing.status;
-          if (totalMinutes < 120) {
-            finalStatus = 'absent';
-          } else if (totalMinutes >= 120 && totalMinutes < 270) {
-            finalStatus = 'half_day';
-          } else {
-            finalStatus = existing.status === 'late' ? 'late' : 'present';
-          }
-
-          meta.totalProductiveMinutes = totalMinutes;
+          // Store flag in metadata JSON for traceability
+          (meta as any).missedPunchOut = true;
 
           await prisma.attendance.update({
             where: { id: existing.id },
             data: {
-              punchOut: defaultCloseTime,
-              workingHours: durationStr,
-              status: finalStatus,
+              // punchOut intentionally left null — not filled
+              // workingHours intentionally left unchanged — not computed
+              missedPunchOut: true,
+              missedPunchOutAt: new Date(),
               regularizationReason: this.serializeMetadata(meta),
             },
           });
@@ -2133,6 +2280,15 @@ export class AttendanceService {
           data: recordsToCreate,
           skipDuplicates: true,
         });
+      }
+
+      if (autoClosedPunchesCount > 0) {
+        try {
+          SocketService.emitToCompany(cid, 'missed_punch_outs_updated', {
+            date: targetDateStr,
+            flaggedCount: autoClosedPunchesCount,
+          });
+        } catch (_) {}
       }
 
       results.push({
@@ -2147,5 +2303,148 @@ export class AttendanceService {
     }
 
     return results.length === 1 ? results[0] : results;
+  }
+
+  /**
+   * Catch-up job: flag any past-date open attendance rows with missedPunchOut=true.
+   * Run on server boot (after 30s delay) and hourly to cover missed midnight runs.
+   * Safe to call multiple times (idempotent — skips already-flagged rows).
+   */
+  static async flagStaleOpenPunches(companyId?: string): Promise<{ flaggedCount: number }> {
+    const todayIST = this.getISTDate();
+    const now = new Date();
+
+    const where: any = {
+      date: { lt: todayIST }, // strictly before today (past-date rows only)
+      punchIn: { not: null }, // has a punch-in
+      punchOut: null,         // missing punch-out
+      missedPunchOut: false,  // not already flagged
+      status: { notIn: ['on_leave', 'weekly_off', 'holiday', 'absent'] }, // only active attendance
+    };
+
+    if (companyId) {
+      where.companyId = companyId;
+    }
+
+    const openRows = await prisma.attendance.findMany({
+      where,
+      select: { id: true, companyId: true, regularizationReason: true },
+      take: 500, // Process in bounded batches
+    });
+
+    if (openRows.length === 0) {
+      return { flaggedCount: 0 };
+    }
+
+    let flaggedCount = 0;
+    for (const row of openRows) {
+      try {
+        const meta = this.parseMetadata(row.regularizationReason);
+        (meta as any).missedPunchOut = true;
+        meta.autoClosed = true;
+
+        await prisma.attendance.update({
+          where: { id: row.id },
+          data: {
+            missedPunchOut: true,
+            missedPunchOutAt: now,
+            regularizationReason: this.serializeMetadata(meta),
+          },
+        });
+        flaggedCount++;
+      } catch (_) {
+        // Non-fatal: continue to next row
+      }
+    }
+
+    if (flaggedCount > 0) {
+      const affectedCompanyIds = Array.from(new Set(openRows.map(r => r.companyId)));
+      for (const cid of affectedCompanyIds) {
+        try {
+          SocketService.emitToCompany(cid, 'missed_punch_outs_updated', { flaggedCount });
+        } catch (_) {}
+      }
+    }
+
+    return { flaggedCount };
+  }
+
+  /**
+   * HR / Manager endpoint: list all unresolved missed punch-outs.
+   * Department managers are scoped to their department.
+   * Filters: startDate, endDate, department, employeeId.
+   */
+  static async getMissedPunchOuts(
+    companyId: string,
+    filters?: {
+      startDate?: string;
+      endDate?: string;
+      department?: string;
+      employeeId?: string;
+      departmentManagerDept?: string; // pass to scope dept manager to own dept
+    }
+  ) {
+    const where: any = {
+      companyId,
+      missedPunchOut: true,
+      punchOut: null,
+    };
+
+    if (filters?.startDate) {
+      where.date = { ...where.date, gte: new Date(filters.startDate) };
+    }
+    if (filters?.endDate) {
+      where.date = { ...where.date, lte: new Date(filters.endDate) };
+    }
+    if (filters?.employeeId) {
+      where.employeeId = filters.employeeId;
+    }
+
+    // Department scoping — supports both manager-scoped and HR filter
+    const deptFilter = filters?.departmentManagerDept || filters?.department;
+    if (deptFilter && deptFilter !== 'all') {
+      where.employee = { department: deptFilter };
+    }
+
+    const rows = await prisma.attendance.findMany({
+      where,
+      include: {
+        employee: {
+          include: {
+            user: { select: { name: true, email: true, avatar: true } },
+            shiftRel: { select: { outTime: true, name: true } },
+          },
+        },
+      },
+      orderBy: { date: 'desc' },
+      take: 500,
+    });
+
+    return rows.map((r) => {
+      const dateStr = r.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      // Resolve shift end time for display
+      const shiftOutTime = (r.employee as any)?.shiftRel?.outTime || r.employee.shift || null;
+      const { shiftEndLabel } = getPunchState(
+        { punchIn: r.punchIn, punchOut: null, missedPunchOut: true },
+        shiftOutTime,
+        new Date(),
+        false
+      );
+
+      return {
+        id: r.id,
+        date: dateStr,
+        employeeId: r.employeeId,
+        employeeName: r.employee.user.name,
+        employeeCode: r.employee.employeeCode,
+        department: r.employee.department,
+        designation: r.employee.designation,
+        punchIn: r.punchIn || '--:--',
+        shiftEnd: shiftEndLabel,
+        missedPunchOutAt: (r as any).missedPunchOutAt || null,
+        regularizationStatus: r.regularizationStatus,
+        avatar: r.employee.user.avatar || null,
+      };
+    });
   }
 }

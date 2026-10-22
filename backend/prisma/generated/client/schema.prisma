@@ -198,23 +198,28 @@ model Employee {
 }
 
 model Attendance {
-  id                   String   @id @default(uuid())
+  id                   String    @id @default(uuid())
   companyId            String
   employeeId           String
-  date                 DateTime @db.Date
-  punchIn              String?  @db.VarChar(30)
-  lunchOut             String?  @db.VarChar(30)
-  lunchIn              String?  @db.VarChar(30)
+  date                 DateTime  @db.Date
+  punchIn              String?   @db.VarChar(30)
+  lunchOut             String?   @db.VarChar(30)
+  lunchIn              String?   @db.VarChar(30)
   lunchMinutes         Int?
-  punchOut             String?  @db.VarChar(30)
-  workingHours         String?  @default("0 hrs") @db.VarChar(30)
-  status               String   @default("present") @db.VarChar(50) // present, absent, late, half_day, on_leave, holiday, weekly_off
-  location             String   @default("Bengaluru HQ (Office Floor 4)") @db.VarChar(150)
-  geofenceValid        Boolean  @default(true)
-  regularizationStatus String   @default("none") @db.VarChar(50) // none, pending, approved, rejected
-  regularizationReason String?  @db.Text
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  punchOut             String?   @db.VarChar(30)
+  workingHours         String?   @default("0 hrs") @db.VarChar(30)
+  status               String    @default("present") @db.VarChar(50) // present, absent, late, half_day, on_leave, holiday, weekly_off
+  location             String    @default("Bengaluru HQ (Office Floor 4)") @db.VarChar(150)
+  geofenceValid        Boolean   @default(true)
+  regularizationStatus String    @default("none") @db.VarChar(50) // none, pending, approved, rejected
+  regularizationReason String?   @db.Text
+  // Missed punch-out tracking: set by midnight cron when employee punched in but never punched out.
+  // Cleared by HR via modifyAttendance or updateRegularizationStatus when a valid punchOut is provided.
+  missedPunchOut       Boolean   @default(false)
+  missedPunchOutAt     DateTime? // UTC timestamp when the flag was set
+  approvedById         String?   @db.VarChar(100) // HR who resolved the missed punch-out
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   company  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -224,6 +229,7 @@ model Attendance {
   @@index([date])
   @@index([status])
   @@index([companyId, date, status])
+  @@index([companyId, missedPunchOut, date])
   @@map("attendances")
 }
 

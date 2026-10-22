@@ -155,13 +155,45 @@ export const useAttendanceStatsQuery = () => {
   });
 };
 
+export const useTodayAttendanceQuery = (employeeId?: string) => {
+  return useQuery({
+    queryKey: ['today-attendance', employeeId],
+    queryFn: async () => {
+      const res = await attendanceService.getToday(employeeId);
+      return res.data;
+    },
+    staleTime: 15 * 1000,
+  });
+};
+
+export const useMissedPunchOutsQuery = (filters?: {
+  startDate?: string;
+  endDate?: string;
+  department?: string;
+  employeeId?: string;
+}) => {
+  return useQuery({
+    queryKey: ['missed-punch-outs', filters],
+    queryFn: async () => {
+      const res = await attendanceService.getMissedPunchOuts(filters);
+      return res.data || [];
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
 export const usePunchMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ type, location }: { type: 'in' | 'out'; location?: string }) =>
-      attendanceService.punch(type, location),
+    mutationFn: ({ type, location, employeeId }: { type: 'in' | 'out'; location?: string; employeeId?: string }) =>
+      attendanceService.punch(type, location, employeeId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['today-attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
     },
   });
 };
@@ -172,6 +204,9 @@ export const useRegularizeMutation = () => {
     mutationFn: attendanceService.regularize,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['today-attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
     },
   });
 };

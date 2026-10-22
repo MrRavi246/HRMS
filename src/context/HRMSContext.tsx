@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { TAB_ROUTES, PATH_TO_TAB } from "../routes/AppRouter";
 import { socketManager } from "../services/socket";
@@ -79,6 +79,8 @@ interface HRMSContextType {
   isCheckedIn: boolean;
   checkInTime: string | null;
   workingSeconds: number;
+  punchState?: 'not_punched' | 'working' | 'pending_punch_out' | 'completed' | 'missed_punch_out';
+  shiftEnd?: string | null;
   handleToggleCheckIn: () => void;
 
   // Data Stores
@@ -983,6 +985,33 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isCheckedIn, setIsCheckedIn] = useState<boolean>(false);
   const [checkInTime, setCheckInTime] = useState<string | null>(null);
   const [workingSeconds, setWorkingSeconds] = useState<number>(0);
+  const [punchState, setPunchState] = useState<
+    'not_punched' | 'working' | 'pending_punch_out' | 'completed' | 'missed_punch_out'
+  >('not_punched');
+  const [shiftEnd, setShiftEnd] = useState<string | null>(null);
+
+  const syncTodayStatus = useCallback(async () => {
+    try {
+      const res = await attendanceService.getToday();
+      if (res.success && res.data) {
+        setIsCheckedIn(Boolean(res.data.isCheckedIn));
+        if (res.data.punchIn) setCheckInTime(res.data.punchIn);
+        if (typeof res.data.elapsedSeconds === 'number') {
+          setWorkingSeconds(res.data.elapsedSeconds);
+        }
+        if (res.data.punchState) setPunchState(res.data.punchState);
+        if (res.data.shiftEnd) setShiftEnd(res.data.shiftEnd);
+      }
+    } catch {
+      // non-blocking
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      syncTodayStatus();
+    }
+  }, [isAuthenticated, syncTodayStatus]);
 
   // Data Stores
   const [employees, setEmployees] =
@@ -2454,6 +2483,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           `${currentUser.branch || "Head Office"} (Geofence Verified)`,
           empTarget,
         )
+        .then(() => syncTodayStatus())
         .catch(() => {});
     } else {
       setIsCheckedIn(true);
@@ -2497,6 +2527,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           `${currentUser.branch || "Head Office"} (Geofence Verified)`,
           empTarget,
         )
+        .then(() => syncTodayStatus())
         .catch(() => {});
     }
   };
@@ -3801,6 +3832,8 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
     isCheckedIn,
     checkInTime,
     workingSeconds,
+    punchState,
+    shiftEnd,
     handleToggleCheckIn,
     employees,
     attendanceRecords,
@@ -3887,7 +3920,7 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
   }), [
     isAuthenticated, currentUser, activeRole, adminRole, canSwitchDashboard,
     activeTab, dashboardViewMode, setDashboardViewMode, switchDashboardView,
-    selectedEmployee, isCheckedIn, checkInTime, workingSeconds,
+    selectedEmployee, isCheckedIn, checkInTime, workingSeconds, punchState, shiftEnd,
     employees, attendanceRecords, leaveBalances, leaveRequests, payslips,
     jobOpenings, candidates, expenseClaims, assets, tasks, aiInsights,
     projects, modalState, toastMessage, workingSites, shifts,

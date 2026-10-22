@@ -54,6 +54,11 @@ declare class SocketManager {
      * Deliver a new in-app notification to a specific user in real time.
      */
     emitNotification(userId: string, notification: any): void;
+    /**
+     * Generic company-room broadcast. Use for non-attendance events
+     * (e.g. missed punch-out flag updates from the midnight cron).
+     */
+    emitToCompany(companyId: string, event: string, payload: any): void;
     emitDARSubmitted(companyId: string, darData: any): void;
     emitDARReviewed(companyId: string, userId: string, darData: any): void;
     emitDARRejected(companyId: string, userId: string, darData: any): void;

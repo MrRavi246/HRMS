@@ -12585,6 +12585,9 @@ export namespace Prisma {
     geofenceValid: boolean | null
     regularizationStatus: string | null
     regularizationReason: string | null
+    missedPunchOut: boolean | null
+    missedPunchOutAt: Date | null
+    approvedById: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12605,6 +12608,9 @@ export namespace Prisma {
     geofenceValid: boolean | null
     regularizationStatus: string | null
     regularizationReason: string | null
+    missedPunchOut: boolean | null
+    missedPunchOutAt: Date | null
+    approvedById: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -12625,6 +12631,9 @@ export namespace Prisma {
     geofenceValid: number
     regularizationStatus: number
     regularizationReason: number
+    missedPunchOut: number
+    missedPunchOutAt: number
+    approvedById: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -12655,6 +12664,9 @@ export namespace Prisma {
     geofenceValid?: true
     regularizationStatus?: true
     regularizationReason?: true
+    missedPunchOut?: true
+    missedPunchOutAt?: true
+    approvedById?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12675,6 +12687,9 @@ export namespace Prisma {
     geofenceValid?: true
     regularizationStatus?: true
     regularizationReason?: true
+    missedPunchOut?: true
+    missedPunchOutAt?: true
+    approvedById?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -12695,6 +12710,9 @@ export namespace Prisma {
     geofenceValid?: true
     regularizationStatus?: true
     regularizationReason?: true
+    missedPunchOut?: true
+    missedPunchOutAt?: true
+    approvedById?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -12802,6 +12820,9 @@ export namespace Prisma {
     geofenceValid: boolean
     regularizationStatus: string
     regularizationReason: string | null
+    missedPunchOut: boolean
+    missedPunchOutAt: Date | null
+    approvedById: string | null
     createdAt: Date
     updatedAt: Date
     _count: AttendanceCountAggregateOutputType | null
@@ -12841,6 +12862,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: boolean
     regularizationReason?: boolean
+    missedPunchOut?: boolean
+    missedPunchOutAt?: boolean
+    approvedById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -12864,6 +12888,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: boolean
     regularizationReason?: boolean
+    missedPunchOut?: boolean
+    missedPunchOutAt?: boolean
+    approvedById?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -12895,6 +12922,9 @@ export namespace Prisma {
       geofenceValid: boolean
       regularizationStatus: string
       regularizationReason: string | null
+      missedPunchOut: boolean
+      missedPunchOutAt: Date | null
+      approvedById: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["attendance"]>
@@ -13283,6 +13313,9 @@ export namespace Prisma {
     readonly geofenceValid: FieldRef<"Attendance", 'Boolean'>
     readonly regularizationStatus: FieldRef<"Attendance", 'String'>
     readonly regularizationReason: FieldRef<"Attendance", 'String'>
+    readonly missedPunchOut: FieldRef<"Attendance", 'Boolean'>
+    readonly missedPunchOutAt: FieldRef<"Attendance", 'DateTime'>
+    readonly approvedById: FieldRef<"Attendance", 'String'>
     readonly createdAt: FieldRef<"Attendance", 'DateTime'>
     readonly updatedAt: FieldRef<"Attendance", 'DateTime'>
   }
@@ -57790,6 +57823,9 @@ export namespace Prisma {
     geofenceValid: 'geofenceValid',
     regularizationStatus: 'regularizationStatus',
     regularizationReason: 'regularizationReason',
+    missedPunchOut: 'missedPunchOut',
+    missedPunchOutAt: 'missedPunchOutAt',
+    approvedById: 'approvedById',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -59573,6 +59609,9 @@ export namespace Prisma {
     geofenceValid?: BoolFilter<"Attendance"> | boolean
     regularizationStatus?: StringFilter<"Attendance"> | string
     regularizationReason?: StringNullableFilter<"Attendance"> | string | null
+    missedPunchOut?: BoolFilter<"Attendance"> | boolean
+    missedPunchOutAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
+    approvedById?: StringNullableFilter<"Attendance"> | string | null
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeFilter<"Attendance"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -59595,6 +59634,9 @@ export namespace Prisma {
     geofenceValid?: SortOrder
     regularizationStatus?: SortOrder
     regularizationReason?: SortOrderInput | SortOrder
+    missedPunchOut?: SortOrder
+    missedPunchOutAt?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
@@ -59621,6 +59663,9 @@ export namespace Prisma {
     geofenceValid?: BoolFilter<"Attendance"> | boolean
     regularizationStatus?: StringFilter<"Attendance"> | string
     regularizationReason?: StringNullableFilter<"Attendance"> | string | null
+    missedPunchOut?: BoolFilter<"Attendance"> | boolean
+    missedPunchOutAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
+    approvedById?: StringNullableFilter<"Attendance"> | string | null
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeFilter<"Attendance"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -59643,6 +59688,9 @@ export namespace Prisma {
     geofenceValid?: SortOrder
     regularizationStatus?: SortOrder
     regularizationReason?: SortOrderInput | SortOrder
+    missedPunchOut?: SortOrder
+    missedPunchOutAt?: SortOrderInput | SortOrder
+    approvedById?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AttendanceCountOrderByAggregateInput
@@ -59671,6 +59719,9 @@ export namespace Prisma {
     geofenceValid?: BoolWithAggregatesFilter<"Attendance"> | boolean
     regularizationStatus?: StringWithAggregatesFilter<"Attendance"> | string
     regularizationReason?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
+    missedPunchOut?: BoolWithAggregatesFilter<"Attendance"> | boolean
+    missedPunchOutAt?: DateTimeNullableWithAggregatesFilter<"Attendance"> | Date | string | null
+    approvedById?: StringNullableWithAggregatesFilter<"Attendance"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Attendance"> | Date | string
   }
@@ -65449,6 +65500,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutAttendancesInput
@@ -65471,6 +65525,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -65489,6 +65546,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutAttendancesNestedInput
@@ -65511,6 +65571,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -65531,6 +65594,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -65549,6 +65615,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -65569,6 +65638,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -72227,6 +72299,9 @@ export namespace Prisma {
     geofenceValid?: SortOrder
     regularizationStatus?: SortOrder
     regularizationReason?: SortOrder
+    missedPunchOut?: SortOrder
+    missedPunchOutAt?: SortOrder
+    approvedById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -72251,6 +72326,9 @@ export namespace Prisma {
     geofenceValid?: SortOrder
     regularizationStatus?: SortOrder
     regularizationReason?: SortOrder
+    missedPunchOut?: SortOrder
+    missedPunchOutAt?: SortOrder
+    approvedById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -72271,6 +72349,9 @@ export namespace Prisma {
     geofenceValid?: SortOrder
     regularizationStatus?: SortOrder
     regularizationReason?: SortOrder
+    missedPunchOut?: SortOrder
+    missedPunchOutAt?: SortOrder
+    approvedById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -80718,6 +80799,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     employee: EmployeeCreateNestedOneWithoutAttendancesInput
@@ -80738,6 +80822,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -82523,6 +82610,9 @@ export namespace Prisma {
     geofenceValid?: BoolFilter<"Attendance"> | boolean
     regularizationStatus?: StringFilter<"Attendance"> | string
     regularizationReason?: StringNullableFilter<"Attendance"> | string | null
+    missedPunchOut?: BoolFilter<"Attendance"> | boolean
+    missedPunchOutAt?: DateTimeNullableFilter<"Attendance"> | Date | string | null
+    approvedById?: StringNullableFilter<"Attendance"> | string | null
     createdAt?: DateTimeFilter<"Attendance"> | Date | string
     updatedAt?: DateTimeFilter<"Attendance"> | Date | string
   }
@@ -85299,6 +85389,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutAttendancesInput
@@ -85319,6 +85412,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -104121,6 +104217,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -105000,6 +105099,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employee?: EmployeeUpdateOneRequiredWithoutAttendancesNestedInput
@@ -105020,6 +105122,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -105039,6 +105144,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -107343,6 +107451,9 @@ export namespace Prisma {
     geofenceValid?: boolean
     regularizationStatus?: string
     regularizationReason?: string | null
+    missedPunchOut?: boolean
+    missedPunchOutAt?: Date | string | null
+    approvedById?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -107699,6 +107810,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutAttendancesNestedInput
@@ -107719,6 +107833,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -107738,6 +107855,9 @@ export namespace Prisma {
     geofenceValid?: BoolFieldUpdateOperationsInput | boolean
     regularizationStatus?: StringFieldUpdateOperationsInput | string
     regularizationReason?: NullableStringFieldUpdateOperationsInput | string | null
+    missedPunchOut?: BoolFieldUpdateOperationsInput | boolean
+    missedPunchOutAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

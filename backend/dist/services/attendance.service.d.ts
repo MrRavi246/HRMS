@@ -118,6 +118,10 @@ export declare class AttendanceService {
             status: any;
             reason: any;
         } | null;
+        punchState: import("../utils/pendingPunchOut.js").PunchStateValue;
+        shiftEnd: string | null;
+        missedPunchOut: any;
+        missedPunchOutAt: any;
     }[]>;
     /**
      * Enterprise Monthly Attendance Matrix & Summary Register
@@ -209,6 +213,9 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
+        missedPunchOut: boolean;
+        missedPunchOutAt: Date | null;
+        approvedById: string | null;
     }>;
     /**
      * Request attendance regularization for missed punches
@@ -236,11 +243,17 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
+        missedPunchOut: boolean;
+        missedPunchOutAt: Date | null;
+        approvedById: string | null;
     }>;
     /**
-     * Approve or reject an attendance regularization request (Manager / HR only)
+     * Approve or reject an attendance regularization request (Manager / HR only).
+     * When approving a row that has missedPunchOut=true and carries a punchOut value,
+     * clears the flag and recomputes workingHours + status using the existing calculation
+     * functions so payroll is consistent.
      */
-    static updateRegularizationStatus(companyId: string, recordId: string, status: 'approved' | 'rejected'): Promise<{
+    static updateRegularizationStatus(companyId: string, recordId: string, status: 'approved' | 'rejected', actorUserId?: string): Promise<{
         status: string;
         date: Date;
         id: string;
@@ -258,6 +271,9 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
+        missedPunchOut: boolean;
+        missedPunchOutAt: Date | null;
+        approvedById: string | null;
     }>;
     /**
      * Modify attendance record by HR or Admin with mandatory remarks and audit trail
@@ -332,9 +348,13 @@ export declare class AttendanceService {
         geofenceValid: boolean;
         regularizationStatus: string;
         regularizationReason: string | null;
+        missedPunchOut: boolean;
+        missedPunchOutAt: Date | null;
+        approvedById: string | null;
     }>;
     /**
      * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)
+     * Enriched with: punchState, shiftEnd, missedPunchOut for the frontend punch state display.
      */
     static getTodayStatus(companyId: string, employeeId: string): Promise<{
         isCheckedIn: boolean;
@@ -349,6 +369,10 @@ export declare class AttendanceService {
         station: string;
         breaks: AttendanceBreakSession[];
         sessions: AttendancePunchSession[];
+        punchState: import("../utils/pendingPunchOut.js").PunchStateValue;
+        shiftEnd: string | null;
+        missedPunchOut: any;
+        missedPunchOutAt: any;
     }>;
     /**
      * Personal attendance statistics & live salary accrual for self-service employee portal
@@ -463,5 +487,38 @@ export declare class AttendanceService {
         markedWeeklyOffCount: number;
         markedOnLeaveCount: number;
         autoClosedPunchesCount: number;
+    }[]>;
+    /**
+     * Catch-up job: flag any past-date open attendance rows with missedPunchOut=true.
+     * Run on server boot (after 30s delay) and hourly to cover missed midnight runs.
+     * Safe to call multiple times (idempotent — skips already-flagged rows).
+     */
+    static flagStaleOpenPunches(companyId?: string): Promise<{
+        flaggedCount: number;
+    }>;
+    /**
+     * HR / Manager endpoint: list all unresolved missed punch-outs.
+     * Department managers are scoped to their department.
+     * Filters: startDate, endDate, department, employeeId.
+     */
+    static getMissedPunchOuts(companyId: string, filters?: {
+        startDate?: string;
+        endDate?: string;
+        department?: string;
+        employeeId?: string;
+        departmentManagerDept?: string;
+    }): Promise<{
+        id: string;
+        date: string;
+        employeeId: string;
+        employeeName: string;
+        employeeCode: string;
+        department: string;
+        designation: string;
+        punchIn: string;
+        shiftEnd: string | null;
+        missedPunchOutAt: any;
+        regularizationStatus: string;
+        avatar: string | null;
     }[]>;
 }

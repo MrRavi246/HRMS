@@ -12,4 +12,10 @@ export declare class AttendanceController {
     static biometricSync(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static biometricWebhook(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static autoCloseDay(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    /**
+     * GET /api/v1/attendance/missed-punch-outs
+     * HR / Department Manager: list all unresolved missed punch-outs.
+     * Department managers automatically scoped to their own department.
+     */
+    static getMissedPunchOuts(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

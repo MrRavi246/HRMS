@@ -169,9 +169,10 @@ export class AttendanceController {
     static async updateRegularization(req, res) {
         try {
             const companyId = req.user.companyId;
+            const actorUserId = req.user.id;
             const recordId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
             const { status } = req.body;
-            const updated = await AttendanceService.updateRegularizationStatus(companyId, recordId, status);
+            const updated = await AttendanceService.updateRegularizationStatus(companyId, recordId, status, actorUserId);
             return sendSuccess(res, updated, `Regularization marked as ${status}`);
         }
         catch (error) {
@@ -368,6 +369,55 @@ export class AttendanceController {
         }
         catch (error) {
             return sendError(res, 'EOD attendance processing failed', 500, error.message);
+        }
+    }
+    /**
+     * GET /api/v1/attendance/missed-punch-outs
+     * HR / Department Manager: list all unresolved missed punch-outs.
+     * Department managers automatically scoped to their own department.
+     */
+    static async getMissedPunchOuts(req, res) {
+        try {
+            const companyId = req.user.companyId;
+            const role = req.user.role;
+            const startDate = req.query.startDate;
+            const endDate = req.query.endDate;
+            const department = req.query.department;
+            const targetEmpId = req.query.employeeId;
+            let employeeId;
+            if (targetEmpId) {
+                const emp = await prisma.employee.findFirst({
+                    where: {
+                        companyId,
+                        OR: [
+                            { id: targetEmpId },
+                            { employeeCode: targetEmpId },
+                        ],
+                    },
+                    select: { id: true },
+                });
+                employeeId = emp?.id;
+            }
+            // Department managers are scoped to their own department automatically
+            let departmentManagerDept;
+            if (role === 'department_manager' && req.user.employee?.id) {
+                const mgr = await prisma.employee.findUnique({
+                    where: { id: req.user.employee.id },
+                    select: { department: true },
+                });
+                departmentManagerDept = mgr?.department || undefined;
+            }
+            const records = await AttendanceService.getMissedPunchOuts(companyId, {
+                startDate,
+                endDate,
+                department,
+                employeeId,
+                departmentManagerDept,
+            });
+            return sendSuccess(res, records, `${records.length} unresolved missed punch-out(s) found`);
+        }
+        catch (error) {
+            return sendError(res, 'Failed to fetch missed punch-outs', 500, error.message);
         }
     }
 }

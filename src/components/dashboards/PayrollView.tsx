@@ -46,13 +46,9 @@ import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { MetricCard } from '../common/MetricCard';
 import { PayslipItem } from '../../types/hrms';
-<<<<<<< HEAD
-import { payrollService, loanService, exportService, attendanceService, bulkCtcService, BackendEmployee } from '../../services/api';
+import { payrollService, loanService, exportService, attendanceService, bulkCtcService, bonusUploadService, BackendEmployee } from '../../services/api';
 import { useEmployeesQuery } from '../../hooks/useHRMSQueries';
 import { formatDate, formatCurrency, formatCurrencyShort, formatPercent, formatStatusLabel } from '../../utils/formatters';
-=======
-import { payrollService, loanService, exportService, attendanceService, bulkCtcService, bonusUploadService, BackendEmployee } from '../../services/api';
->>>>>>> main
 import { MASTER_EMPLOYEES } from '../../data/masterEmployees';
 import { getExtendedEmployeeDetails } from '../../utils/employeeExtendedData';
 

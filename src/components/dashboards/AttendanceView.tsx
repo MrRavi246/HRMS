@@ -8,6 +8,7 @@ import {
   Calendar,
   CheckCircle,
   AlertTriangle,
+  AlertCircle,
   FileCheck,
   Search,
   Filter,
@@ -44,6 +45,7 @@ import { Button } from "../common/Button";
 import { Badge } from "../common/Badge";
 import { MetricCard } from "../common/MetricCard";
 import { Avatar } from "../common/Avatar";
+import { MissedPunchOutRecord, TodayAttendanceStatus } from "../../types/hrms";
 
 const MONTH_NAMES = [
   "January",
@@ -158,13 +160,13 @@ export const AttendanceView: React.FC = () => {
     }
   };
 
-  // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records) vs 'mobile_punches' vs 'biometric_punches'
+  // View Mode: 'matrix' (Monthly Register Muster Roll) vs 'logs' (Detailed Daily Records) vs 'mobile_punches' vs 'biometric_punches' vs 'missed_punch_outs'
   const [viewMode, setViewMode] = useState<
-    "matrix" | "logs" | "mobile_punches" | "biometric_punches"
+    "matrix" | "logs" | "mobile_punches" | "biometric_punches" | "missed_punch_outs"
   >(isHRorAdmin ? "matrix" : "logs");
 
   useEffect(() => {
-    if (!isHRorAdmin && (viewMode === 'matrix' || viewMode === 'biometric_punches' || viewMode === 'mobile_punches')) {
+    if (!isHRorAdmin && (viewMode === 'matrix' || viewMode === 'biometric_punches' || viewMode === 'mobile_punches' || viewMode === 'missed_punch_outs')) {
       setViewMode('logs');
     }
   }, [isHRorAdmin, viewMode]);
@@ -212,6 +214,49 @@ export const AttendanceView: React.FC = () => {
   const [liveLogs, setLiveLogs] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
 
+  // Missed Punch-Outs & Today State
+  const [missedPunchOuts, setMissedPunchOuts] = useState<MissedPunchOutRecord[]>([]);
+  const [missedPunchOutsLoading, setMissedPunchOutsLoading] = useState(false);
+  const [todayStatus, setTodayStatus] = useState<TodayAttendanceStatus | null>(null);
+
+  const fetchMissedPunchOuts = async () => {
+    if (!isHRorAdmin) return;
+    setMissedPunchOutsLoading(true);
+    try {
+      const res = await attendanceService.getMissedPunchOuts({
+        department: filterDept !== "all" ? filterDept : undefined,
+        startDate: filterDate || undefined,
+        endDate: filterDate || undefined,
+      });
+      if (res.success && Array.isArray(res.data)) {
+        setMissedPunchOuts(res.data);
+      }
+    } catch (err) {
+      console.error("Failed to load missed punch-outs:", err);
+    } finally {
+      setMissedPunchOutsLoading(false);
+    }
+  };
+
+  const fetchTodayStatus = async () => {
+    try {
+      const res = await attendanceService.getToday();
+      if (res.success && res.data) {
+        setTodayStatus(res.data);
+      }
+    } catch (err) {
+      console.error("Failed to load today's status:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (isHRorAdmin) {
+      fetchMissedPunchOuts();
+    } else {
+      fetchTodayStatus();
+    }
+  }, [isHRorAdmin, filterDept, filterDate]);
+
   // Inspection Modal States
   const [selectedEmployeeDossier, setSelectedEmployeeDossier] = useState<
     any | null
@@ -237,12 +282,15 @@ export const AttendanceView: React.FC = () => {
       const punchType = (punchData.type || "in").toUpperCase();
       showToast(`⚡ Realtime: ${empName} clocked ${punchType}`);
       if (isHRorAdmin) {
+        fetchMissedPunchOuts();
         attendanceService
           .getStats()
           .then((res) => {
             if (res.success && res.data) setStats(res.data);
           })
           .catch(() => {});
+      } else {
+        fetchTodayStatus();
       }
     }
   });
@@ -294,6 +342,7 @@ export const AttendanceView: React.FC = () => {
         ) {
           setLiveLogs(logsRes.value.data);
         }
+        fetchMissedPunchOuts();
       } else {
         // Employee ESS view
         const empLogsPromise = attendanceService.getAttendance({
@@ -322,6 +371,7 @@ export const AttendanceView: React.FC = () => {
         ) {
           setStats(statsRes.value.data);
         }
+        fetchTodayStatus();
       }
     } catch (err) {
       console.error("Failed to load month-wise attendance data:", err);
@@ -510,7 +560,14 @@ export const AttendanceView: React.FC = () => {
 
       const q = searchTerm.toLowerCase().trim();
       const matchesSearch = !q || name.includes(q) || code.includes(q);
-      const matchesStatus = filterStatus === "all" || status === filterStatus;
+      const matchesStatus =
+        filterStatus === "all"
+          ? true
+          : filterStatus === "pending_punch_out"
+            ? log.punchState === "pending_punch_out"
+            : filterStatus === "missed_punch_out"
+              ? Boolean(log.missedPunchOut || log.punchState === "missed_punch_out")
+              : status === filterStatus;
       const matchesDept = filterDept === "all" || dept === filterDept;
       const matchesSource =
         filterSource === "all" || resolvedSource === filterSource;
@@ -582,6 +639,53 @@ export const AttendanceView: React.FC = () => {
           className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono text-[11px] text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-[var(--surface-2)] border border-slate-200/60 dark:border-[var(--color-border)]"
         >
           -
+        </span>
+      );
+    } else if (cell.missedPunchOut || cell.punchState === "missed_punch_out") {
+      return (
+        <span
+          title={`Day ${day}: Missed Punch Out (Flagged for HR resolution, Punch In: ${punchIn})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
+          onClick={() => {
+            if (isHRorAdmin) {
+              setModifyAttendanceRecord({
+                id: cell.id,
+                attendanceId: cell.id,
+                employeeId: emp.id,
+                employeeCode: emp.employeeCode,
+                employeeName: emp.name,
+                date: cell.date,
+                punchIn: cell.punchIn,
+                punchOut: "",
+                status: cell.status,
+                workingHours: cell.workingHours,
+                remarks: "Resolve missed punch-out",
+              });
+              setIsModifyModalOpen(true);
+            } else {
+              setSelectedEmployeeDossier(emp);
+            }
+          }}
+        >
+          M!
+          <span
+            className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-rose-500 ring-1 ring-white dark:ring-[#1C1C1E]"
+            title="Missed Punch Out - Click to resolve"
+          />
+        </span>
+      );
+    } else if (cell.punchState === "pending_punch_out") {
+      return (
+        <span
+          title={`Day ${day}: Pending Punch Out (Shift ended ${cell.shiftEnd || "06:30 PM"}, Punch In: ${punchIn})`}
+          className="inline-flex items-center justify-center w-7 h-7 rounded-lg font-mono font-bold text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 hover:scale-105 transition-transform cursor-pointer shadow-2xs relative"
+          onClick={() => setSelectedEmployeeDossier(emp)}
+        >
+          P?
+          <span
+            className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-amber-500 ring-1 ring-white dark:ring-[#1C1C1E] animate-pulse"
+            title="Pending Punch Out"
+          />
         </span>
       );
     } else if (isLateComing) {
@@ -835,6 +939,24 @@ export const AttendanceView: React.FC = () => {
                 {punchSourceCounts.mobile > 0 && (
                   <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono font-bold tabular-nums">
                     {punchSourceCounts.mobile}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setViewMode("missed_punch_outs")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                  viewMode === "missed_punch_outs"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
+                }`}
+              >
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+                <span className="whitespace-nowrap">Missed Punch-Outs</span>
+                {missedPunchOuts.length > 0 && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-mono font-bold tabular-nums">
+                    {missedPunchOuts.length}
                   </span>
                 )}
               </button>
@@ -1162,32 +1284,53 @@ export const AttendanceView: React.FC = () => {
 
       {/* 4. Employee Clock In Banner (When in ESS Mode) */}
       {!isHRorAdmin && (
-        <div className="p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border border-slate-200/80 dark:border-[var(--color-border)] shadow-glass-card flex flex-col md:flex-row items-center justify-between gap-5">
+        <div
+          className={`p-5 rounded-2xl bg-white dark:bg-[var(--surface-1)] border shadow-glass-card flex flex-col md:flex-row items-center justify-between gap-5 transition-colors ${
+            todayStatus?.punchState === "pending_punch_out"
+              ? "border-amber-300/80 dark:border-amber-700/80 bg-amber-50/40 dark:bg-amber-950/20"
+              : "border-slate-200/80 dark:border-[var(--color-border)]"
+          }`}
+        >
           <div className="flex items-center gap-3.5">
             <div
               className={`w-11 h-11 rounded-2xl flex items-center justify-center font-semibold border ${
-                isCheckedIn
-                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/40"
-                  : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 border-slate-200/60 dark:border-[var(--color-border)]"
+                todayStatus?.punchState === "pending_punch_out"
+                  ? "bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700"
+                  : isCheckedIn
+                    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/40"
+                    : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-500 border-slate-200/60 dark:border-[var(--color-border)]"
               }`}
             >
-              <Clock className="w-5 h-5 stroke-[2]" />
+              {todayStatus?.punchState === "pending_punch_out" ? (
+                <Clock className="w-5 h-5 stroke-[2] animate-pulse text-amber-600 dark:text-amber-400" />
+              ) : (
+                <Clock className="w-5 h-5 stroke-[2]" />
+              )}
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  {isCheckedIn
-                    ? "You are currently Clocked In"
-                    : "You are currently Clocked Out"}
+                  {todayStatus?.punchState === "pending_punch_out"
+                    ? `Pending Punch Out (shift ended ${todayStatus.shiftEnd || "06:30 PM"})`
+                    : isCheckedIn
+                      ? "Working (On Duty)"
+                      : "You are currently Clocked Out"}
                 </h3>
                 <span
                   className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                    isCheckedIn
-                      ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
-                      : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[var(--color-border)]"
+                    todayStatus?.punchState === "pending_punch_out"
+                      ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-medium"
+                      : isCheckedIn
+                        ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                        : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[var(--color-border)]"
                   }`}
                 >
-                  ● {isCheckedIn ? "Live Session" : "Off Duty"}
+                  ●{" "}
+                  {todayStatus?.punchState === "pending_punch_out"
+                    ? `Shift Ended ${todayStatus.shiftEnd || "06:30 PM"}`
+                    : isCheckedIn
+                      ? "Working"
+                      : "Off Duty"}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] mt-0.5">
@@ -1197,6 +1340,11 @@ export const AttendanceView: React.FC = () => {
                 </strong>{" "}
                 ({currentUser.employeeCode}) • Department:{" "}
                 {currentUser.department}
+                {todayStatus?.punchState === "pending_punch_out" && (
+                  <span className="text-amber-700 dark:text-amber-400 font-medium ml-2 block sm:inline">
+                    ⚠️ Your shift ended at {todayStatus.shiftEnd || "06:30 PM"}. Please punch out to finalize your attendance.
+                  </span>
+                )}
               </p>
             </div>
           </div>
@@ -1358,6 +1506,8 @@ export const AttendanceView: React.FC = () => {
               <option value="all">All Statuses</option>
               <option value="present">Present (On Time)</option>
               <option value="late">Late Arrival</option>
+              <option value="pending_punch_out">⏳ Pending Punch Out</option>
+              <option value="missed_punch_out">⚠️ Missed Punch Out</option>
               <option value="on_leave">On Leave</option>
               <option value="half_day">Half Day</option>
               <option value="absent">Absent</option>
@@ -1816,6 +1966,34 @@ export const AttendanceView: React.FC = () => {
                                   log.regularizationReason}
                               </p>
                             </div>
+                          ) : log.punchState === "pending_punch_out" ? (
+                            <div className="space-y-0.5">
+                              <span
+                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700"
+                                title={`Shift ended ${log.shiftEnd || "06:30 PM"}`}
+                              >
+                                <Clock className="w-2.5 h-2.5 animate-pulse text-amber-600" />
+                                Pending Punch Out
+                              </span>
+                              {log.shiftEnd && (
+                                <p className="text-[10px] text-amber-600 dark:text-amber-400 font-mono">
+                                  Shift ended {log.shiftEnd}
+                                </p>
+                              )}
+                            </div>
+                          ) : log.missedPunchOut || log.punchState === "missed_punch_out" ? (
+                            <div className="space-y-0.5">
+                              <span
+                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700"
+                                title="Shift ended across midnight without punch-out. Flagged for HR resolution."
+                              >
+                                <AlertCircle className="w-2.5 h-2.5 text-rose-600" />
+                                Missed Punch Out
+                              </span>
+                              <p className="text-[10px] text-rose-500 italic">
+                                Unresolved
+                              </p>
+                            </div>
                           ) : (
                             <Badge
                               variant={
@@ -1845,8 +2023,49 @@ export const AttendanceView: React.FC = () => {
                         </td>
 
                         {/* Punch Out */}
-                        <td className="py-3 px-3 font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                          {log.punchOut || "--:--"}
+                        <td className="py-3 px-3 font-mono tabular-nums">
+                          {log.punchOut && log.punchOut !== "--:--" ? (
+                            <span className="text-slate-700 dark:text-slate-300">{log.punchOut}</span>
+                          ) : log.punchState === "pending_punch_out" ? (
+                            <div className="space-y-0.5">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
+                                <Clock className="w-2.5 h-2.5" />
+                                Pending ({log.shiftEnd ? `Shift ended ${log.shiftEnd}` : "Shift ended"})
+                              </span>
+                            </div>
+                          ) : log.missedPunchOut || log.punchState === "missed_punch_out" ? (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
+                                Missed
+                              </span>
+                              {isHRorAdmin && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setModifyAttendanceRecord({
+                                      id: log.id,
+                                      attendanceId: log.id,
+                                      employeeId: log.employeeId,
+                                      employeeCode: log.employeeCode,
+                                      employeeName: log.employeeName,
+                                      date: log.date,
+                                      punchIn: log.punchIn,
+                                      punchOut: "",
+                                      status: log.status,
+                                      workingHours: log.workingHours,
+                                      remarks: "Regularize missed punch out",
+                                    });
+                                    setIsModifyModalOpen(true);
+                                  }}
+                                  className="text-[10px] font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 underline cursor-pointer"
+                                >
+                                  Resolve
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-500">--:--</span>
+                          )}
                         </td>
 
                         {/* Working Hours */}
@@ -2476,6 +2695,164 @@ export const AttendanceView: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+
+      {/* ========================================================
+          VIEW MODE 5: UNRESOLVED MISSED PUNCH-OUTS (HR & MANAGERS)
+          ======================================================== */}
+      {isHRorAdmin && viewMode === "missed_punch_outs" && (
+        <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-[var(--color-border)] shadow-xs bg-white dark:bg-[var(--surface-1)] rounded-2xl">
+          {/* Header */}
+          <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-[var(--color-border)] flex flex-col md:flex-row md:items-center justify-between gap-3 bg-rose-50/40 dark:bg-rose-950/20">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+                  <AlertCircle className="w-4 h-4" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Unresolved Missed Punch-Outs
+                </h3>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 font-mono tabular-nums">
+                  {missedPunchOuts.length} Action Required
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-normal mt-1">
+                Records flagged at 00:00 IST when an employee punched in but no punch-out was recorded. These rows stay open until HR sets the real punch-out time or approves regularization.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={fetchMissedPunchOuts}
+                disabled={missedPunchOutsLoading}
+                icon={<RefreshCw className={`w-3.5 h-3.5 ${missedPunchOutsLoading ? "animate-spin" : ""}`} />}
+              >
+                Refresh
+              </Button>
+            </div>
+          </div>
+
+          {/* Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 dark:bg-[var(--surface-2)] text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold tracking-wider border-b border-slate-200/80 dark:border-[var(--color-border)]">
+                <tr>
+                  <th className="py-2.5 px-4">Date</th>
+                  <th className="py-2.5 px-3">Employee</th>
+                  <th className="py-2.5 px-3">Department</th>
+                  <th className="py-2.5 px-3">Shift End</th>
+                  <th className="py-2.5 px-3">Punch In</th>
+                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
+                {missedPunchOuts.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                      <CheckCircle className="w-9 h-9 mx-auto mb-2 text-emerald-500 opacity-80" />
+                      <p className="font-semibold text-xs text-slate-700 dark:text-slate-300">
+                        All clear! No unresolved missed punch-outs.
+                      </p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                        All historical shifts have valid punch-outs or have been resolved.
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  missedPunchOuts.map((item) => (
+                    <tr
+                      key={item.id}
+                      className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/60 transition-colors"
+                    >
+                      {/* Date */}
+                      <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-slate-200 whitespace-nowrap tabular-nums">
+                        {item.date}
+                      </td>
+
+                      {/* Employee */}
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar
+                            src={item.avatar}
+                            name={item.employeeName}
+                            className="w-7 h-7 rounded-full ring-1 ring-slate-200 dark:ring-[var(--color-border)]"
+                          />
+                          <div>
+                            <p className="font-semibold text-slate-900 dark:text-white leading-tight">
+                              {item.employeeName}
+                            </p>
+                            <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                              {item.employeeCode}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Department */}
+                      <td className="py-3 px-3 text-slate-600 dark:text-slate-300">
+                        <div>{item.department}</div>
+                        <div className="text-[10px] text-slate-400">{item.designation}</div>
+                      </td>
+
+                      {/* Shift End */}
+                      <td className="py-3 px-3 font-mono font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                        {item.shiftEnd || "06:30 PM"}
+                      </td>
+
+                      {/* Punch In */}
+                      <td className="py-3 px-3 font-mono font-semibold text-slate-900 dark:text-slate-200 tabular-nums">
+                        {item.punchIn || "--:--"}
+                      </td>
+
+                      {/* Status */}
+                      <td className="py-3 px-3">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700">
+                          <AlertCircle className="w-2.5 h-2.5 text-rose-600" />
+                          Missed Punch Out
+                        </span>
+                        {item.regularizationStatus && item.regularizationStatus !== "none" && (
+                          <div className="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-0.5">
+                            Regularization: {item.regularizationStatus}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Action */}
+                      <td className="py-3 px-4 text-right">
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => {
+                            setModifyAttendanceRecord({
+                              id: item.id,
+                              attendanceId: item.id,
+                              employeeId: item.employeeId,
+                              employeeCode: item.employeeCode,
+                              employeeName: item.employeeName,
+                              date: item.date,
+                              punchIn: item.punchIn,
+                              punchOut: "",
+                              status: "present",
+                              workingHours: "",
+                              remarks: "Resolve missed punch-out",
+                            });
+                            setIsModifyModalOpen(true);
+                          }}
+                          className="rounded-lg text-xs font-semibold"
+                          icon={<Edit3 className="w-3 h-3" />}
+                        >
+                          Resolve Punch Out
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       )}
 
       {/* ========================================================

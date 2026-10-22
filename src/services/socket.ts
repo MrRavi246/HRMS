@@ -48,6 +48,15 @@ class SocketManager {
       this.socket.on('attendance:punch', () => {
         queryClient.invalidateQueries({ queryKey: ['attendance'] });
         queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
+      });
+
+      this.socket.on('missed_punch_outs_updated', () => {
+        queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
+        queryClient.invalidateQueries({ queryKey: ['attendance'] });
+        queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
       });
@@ -55,6 +64,7 @@ class SocketManager {
       this.socket.on('attendance:stats_updated', () => {
         queryClient.invalidateQueries({ queryKey: ['attendance'] });
         queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+        queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
         queryClient.invalidateQueries({ queryKey: ['dashboard-overview'] });
       });
 
