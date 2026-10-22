@@ -20,6 +20,7 @@ import {
   X,
   Smartphone,
   ScanFace,
+  Contact,
   Fingerprint,
   Play,
   Square,
@@ -755,94 +756,70 @@ export const AttendanceView: React.FC = () => {
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
       {/* 1. Top Level Mode Switcher & Actions Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[var(--surface-1)] p-2.5 rounded-2xl border border-slate-200/80 dark:border-[var(--color-border)] shadow-2xs">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+      {/* Hallmark · component: attendance-action-tabs · states: default · hover · focus · active · disabled */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[#121316] px-4 py-2.5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] shadow-2xs">
+        <div className="flex items-center gap-7 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
           {isHRorAdmin ? (
             <>
-              <button
-                type="button"
-                onClick={() => setViewMode("matrix")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === "matrix"
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
-                }`}
-              >
-                <Grid3X3 className="w-3.5 h-3.5 shrink-0" />
-                <span className="whitespace-nowrap">Muster Roll Grid</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums ${
-                    viewMode === "matrix"
-                      ? "bg-white/20 text-white dark:bg-slate-900/10 dark:text-slate-900"
-                      : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
-                  }`}
-                >
-                  {filteredEmployeesInMatrix.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewMode("logs")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === "logs"
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
-                }`}
-              >
-                <ListOrdered className="w-3.5 h-3.5 shrink-0" />
-                <span className="whitespace-nowrap">Detailed Records</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums ${
-                    viewMode === "logs"
-                      ? "bg-white/20 text-white dark:bg-slate-900/10 dark:text-slate-900"
-                      : "bg-slate-100 dark:bg-[var(--surface-2)] text-slate-600 dark:text-slate-300"
-                  }`}
-                >
-                  {filteredLogsList.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewMode("biometric_punches")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === "biometric_punches"
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
-                }`}
-              >
-                <Fingerprint className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span className="whitespace-nowrap">Biometric Machine</span>
-                {punchSourceCounts.biometric > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold tabular-nums">
-                    {punchSourceCounts.biometric}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewMode("mobile_punches")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                  viewMode === "mobile_punches"
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[var(--surface-2)]"
-                }`}
-              >
-                <Smartphone className="w-3.5 h-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
-                <span className="whitespace-nowrap">Mobile GPS</span>
-                {punchSourceCounts.mobile > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono font-bold tabular-nums">
-                    {punchSourceCounts.mobile}
-                  </span>
-                )}
-              </button>
+              {[
+                {
+                  id: "matrix" as const,
+                  label: "Muster roll",
+                  count: filteredEmployeesInMatrix.length,
+                },
+                {
+                  id: "logs" as const,
+                  label: "Detailed",
+                  count: filteredLogsList.length,
+                },
+                {
+                  id: "biometric_punches" as const,
+                  label: "Biometric",
+                  count: punchSourceCounts.biometric,
+                },
+                {
+                  id: "mobile_punches" as const,
+                  label: "GPS",
+                  count: punchSourceCounts.mobile,
+                },
+              ].map((tab) => {
+                const isActive = viewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setViewMode(tab.id)}
+                    className={`relative py-2 flex items-center gap-2 cursor-pointer transition-colors shrink-0 group ${
+                      isActive
+                        ? "text-slate-900 dark:text-white font-semibold"
+                        : "text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200 font-medium"
+                    }`}
+                  >
+                    <span className="text-xs sm:text-[13px] tracking-tight whitespace-nowrap">
+                      {tab.label}
+                    </span>
+                    <span
+                      className={`text-[11px] px-2 py-0.5 rounded-full font-medium tabular-nums transition-colors ${
+                        isActive
+                          ? "bg-blue-50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-500/30 font-semibold"
+                          : "bg-slate-100 dark:bg-zinc-800/80 text-slate-500 dark:text-zinc-400 group-hover:text-slate-700 dark:group-hover:text-zinc-300"
+                      }`}
+                    >
+                      {tab.count.toLocaleString()}
+                    </span>
+                    {isActive && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-blue-500 dark:bg-blue-500 rounded-full" />
+                    )}
+                  </button>
+                );
+              })}
             </>
           ) : (
-            <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-              <Clock className="w-3.5 h-3.5 text-blue-600" />
-              <span>My Attendance Records ({filteredLogsList.length})</span>
+            <div className="flex items-center gap-2 py-1.5 text-xs sm:text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
+              <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span>
+                My Attendance Records ({filteredLogsList.length.toLocaleString()})
+              </span>
             </div>
           )}
         </div>
@@ -856,10 +833,9 @@ export const AttendanceView: React.FC = () => {
               setModalState((prev) => ({ ...prev, applyPermission: true }))
             }
             title="Apply for up to 1 hr early going or late coming permission"
-            className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-blue-500/30 bg-blue-50/60 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/40 transition-colors"
+            className="h-8.5 px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center whitespace-nowrap border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white shadow-2xs"
           >
-            <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="whitespace-nowrap">Apply Permission (1 hr)</span>
+            <span>Apply permission</span>
           </button>
 
           {isHRorAdmin && (
@@ -870,19 +846,20 @@ export const AttendanceView: React.FC = () => {
                   setModifyAttendanceRecord(null);
                   setIsModifyModalOpen(true);
                 }}
-                className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/50 transition-colors"
+                title="Modify Attendance"
+                className="h-8.5 px-3 py-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center whitespace-nowrap border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white shadow-2xs"
               >
-                <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span className="whitespace-nowrap">Modify Attendance</span>
+                <span>Modify</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("face_auth")}
-                className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 transition-colors"
+                title="Face Kiosk"
+                aria-label="Face Kiosk"
+                className="h-8.5 w-8.5 p-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center shrink-0 border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white shadow-2xs"
               >
-                <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="whitespace-nowrap">Face Kiosk</span>
+                <Contact className="h-4 w-4 shrink-0" />
               </button>
             </>
           )}
@@ -890,10 +867,11 @@ export const AttendanceView: React.FC = () => {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="h-8.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs border border-slate-200 dark:border-[var(--color-border)] text-slate-700 dark:text-slate-200 bg-white dark:bg-[var(--surface-1)] hover:bg-slate-50 dark:hover:bg-[var(--surface-2)] transition-colors"
+            title="Export CSV"
+            aria-label="Export CSV"
+            className="h-8.5 w-8.5 p-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center shrink-0 border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white shadow-2xs"
           >
-            <Download className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
-            <span className="whitespace-nowrap">Export CSV</span>
+            <Download className="w-4 h-4 shrink-0" />
           </button>
 
           <button
@@ -901,10 +879,11 @@ export const AttendanceView: React.FC = () => {
             onClick={fetchAttendanceData}
             disabled={loading}
             title="Refresh attendance records"
-            className="h-8.5 w-8.5 rounded-xl bg-slate-100 dark:bg-[var(--surface-2)] hover:bg-slate-200 dark:hover:bg-[var(--surface-3)] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[var(--color-border)] transition-colors flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50"
+            aria-label="Refresh attendance records"
+            className="h-8.5 w-8.5 p-1 rounded-lg text-xs font-medium cursor-pointer transition-all flex items-center justify-center shrink-0 border border-slate-200 dark:border-white/[0.08] bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`}
+              className={`w-3.5 h-3.5 shrink-0 ${loading ? "animate-spin text-blue-500" : ""}`}
             />
           </button>
         </div>

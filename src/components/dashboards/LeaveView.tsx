@@ -12,11 +12,8 @@ import {
 import { holidayService, adminService } from '../../services/api';
 import { useLeaveBalancesQuery } from '../../hooks/useHRMSQueries';
 import { HolidayItem, BranchItem, LeaveRequest } from '../../types/hrms';
-<<<<<<< HEAD
 import { formatDate, formatStatusLabel, getStatusBadgeTheme } from '../../utils/formatters';
-=======
 import { BulkHolidayUploadModal } from '../modals/BulkHolidayUploadModal';
->>>>>>> main
 
 // Curated comprehensive statutory 2026 holidays across all enterprise branches
 const DEFAULT_2026_HOLIDAYS = [
