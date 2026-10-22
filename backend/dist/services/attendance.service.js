@@ -1136,6 +1136,10 @@ export class AttendanceService {
         }
         const targetDate = new Date(payload.date);
         const normalizedTarget = isNaN(targetDate.getTime()) ? this.getISTDate() : this.getISTDate(targetDate);
+        const todayDate = this.getISTDate();
+        if (normalizedTarget.getTime() > todayDate.getTime()) {
+            throw new Error('Cannot record or modify attendance for future dates');
+        }
         // Capture previous attendance status for audit trail diff
         const existing = await prisma.attendance.findUnique({
             where: {

@@ -466,9 +466,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileMenu, onOpenCommandP
             <h1 className="text-base sm:text-xl lg:text-2xl font-black text-[#111318] dark:text-[var(--color-text-primary)] tracking-tight truncate max-w-[155px] xs:max-w-[220px] sm:max-w-none">
               {title}
             </h1>
-            <p className="hidden sm:block text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-medium mt-0.5 text-pretty max-w-2xl truncate">
+            {/* <p className="hidden sm:block text-xs text-slate-500 dark:text-[var(--color-text-muted)] font-medium mt-0.5 text-pretty max-w-2xl truncate">
               {subtitle}
-            </p>
+            </p> */}
           </div>
         </div>
 
