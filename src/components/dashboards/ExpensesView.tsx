@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useHRMS } from '../../context/HRMSContext';
 import {
   Receipt,
@@ -34,35 +34,58 @@ export const ExpensesView: React.FC = () => {
     setModalState,
     activeRole,
     currentUser,
+    dashboardViewMode,
     showToast,
   } = useHRMS();
-  const isHRorAdmin = activeRole !== 'employee';
+  const isHRorAdmin = (activeRole === 'super_admin' || activeRole === 'hr_manager' || activeRole === 'department_manager') && dashboardViewMode !== 'ess';
   const [layoutMode, setLayoutMode] = useState<'table' | 'card'>('table');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [selectedReceipt, setSelectedReceipt] = useState<ExpenseClaim | null>(null);
 
-  const filteredClaims = expenseClaims.filter((exp) => {
-    if (!isHRorAdmin) {
-      if (exp.submittedBy !== currentUser.name) {
-        return false;
-      }
-    }
-    const q = searchTerm.toLowerCase().trim();
-    const matchesSearch =
-      !q ||
-      exp.title.toLowerCase().includes(q) ||
-      exp.submittedBy.toLowerCase().includes(q) ||
-      exp.category.toLowerCase().includes(q);
-    const matchesCategory = filterCategory === 'all' || exp.category === filterCategory;
-    const matchesStatus = filterStatus === 'all' || exp.status === filterStatus;
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
+  const isMyClaim = useCallback(
+    (exp: ExpenseClaim) => {
+      const uName = (currentUser.name || '').toLowerCase().trim();
+      const uCode = (currentUser.employeeCode || '').toLowerCase().trim();
+      const uId = (currentUser.id || '').toLowerCase().trim();
+      const sBy = (exp.submittedBy || '').toLowerCase().trim();
+      const eCode = ((exp as any).employeeCode || '').toLowerCase().trim();
+      const eId = ((exp as any).employeeId || '').toLowerCase().trim();
 
-  const myTotalClaims = filteredClaims.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
-  const myPendingClaims = filteredClaims.filter(c => c.status === 'pending').reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
-  const myPaidClaims = filteredClaims.filter(c => c.status === 'paid' || c.status === 'approved').reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+      return Boolean(
+        (uName && (sBy === uName || sBy.includes(uName))) ||
+        (uCode && (sBy.includes(uCode) || eCode === uCode || eId === uCode)) ||
+        (uId && (eId === uId || sBy === uId))
+      );
+    },
+    [currentUser]
+  );
+
+  const baseClaims = useMemo(() => {
+    return isHRorAdmin ? expenseClaims : expenseClaims.filter(isMyClaim);
+  }, [isHRorAdmin, expenseClaims, isMyClaim]);
+
+  const filteredClaims = useMemo(() => {
+    return baseClaims.filter((exp) => {
+      const q = searchTerm.toLowerCase().trim();
+      const matchesSearch =
+        !q ||
+        exp.title.toLowerCase().includes(q) ||
+        exp.submittedBy.toLowerCase().includes(q) ||
+        exp.category.toLowerCase().includes(q);
+      const matchesCategory = filterCategory === 'all' || exp.category === filterCategory;
+      const matchesStatus = filterStatus === 'all' || exp.status === filterStatus;
+      return matchesSearch && matchesCategory && matchesStatus;
+    });
+  }, [baseClaims, searchTerm, filterCategory, filterStatus]);
+
+  const myTotalClaims = baseClaims.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+  const myPendingClaimsList = baseClaims.filter((c) => c.status === 'pending');
+  const myPendingClaims = myPendingClaimsList.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+  const myPaidClaims = baseClaims
+    .filter((c) => c.status === 'paid' || c.status === 'approved')
+    .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
 
   const totalAllAmount = expenseClaims.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
   const pendingClaimsList = expenseClaims.filter((c) => c.status === 'pending');
@@ -99,9 +122,9 @@ export const ExpensesView: React.FC = () => {
             }`}
           >
             <Receipt className="w-3.5 h-3.5" />
-            <span>All Expense Claims</span>
+            <span>{isHRorAdmin ? 'All Expense Claims' : 'My Expense Claims'}</span>
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
-              {expenseClaims.length}
+              {isHRorAdmin ? expenseClaims.length : baseClaims.length}
             </span>
           </button>
 
@@ -116,9 +139,9 @@ export const ExpensesView: React.FC = () => {
           >
             <Clock className="w-3.5 h-3.5 text-amber-500" />
             <span>Pending Approvals</span>
-            {pendingClaimsList.length > 0 && (
+            {(isHRorAdmin ? pendingClaimsList.length : myPendingClaimsList.length) > 0 && (
               <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold tabular-nums">
-                {pendingClaimsList.length}
+                {isHRorAdmin ? pendingClaimsList.length : myPendingClaimsList.length}
               </span>
             )}
           </button>
