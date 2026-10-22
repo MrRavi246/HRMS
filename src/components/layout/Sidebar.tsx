@@ -287,6 +287,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       } else {
         displayLabel = 'ESS Dashboard';
       }
+    } else if (item.id === 'payroll') {
+      if (activeRole === 'employee' || dashboardViewMode === 'ess') {
+        displayLabel = 'My Payslips & Salary';
+      }
     }
 
     return (

@@ -110,11 +110,12 @@ export const PayrollView: React.FC = () => {
     modalState,
     activeRole,
     currentUser,
+    dashboardViewMode,
     showToast,
     employees: contextEmployees,
   } = useHRMS();
   const { data: dbEmployees = [] } = useEmployeesQuery();
-  const isHRorAdmin = activeRole !== 'employee';
+  const isHRorAdmin = (activeRole === 'super_admin' || activeRole === 'hr_manager') && dashboardViewMode !== 'ess';
 
   const [layoutMode, setLayoutMode] = useState<'table' | 'card'>('table');
   const [activeSubTab, setActiveSubTab] = useState<'register' | 'ctc' | 'diwali' | 'loans'>('register');
@@ -639,18 +640,84 @@ export const PayrollView: React.FC = () => {
   const totalPossibleDays = allPayrollRecords.reduce((sum, p) => sum + (p.workingDays || 30), 0);
 
   // Personal employee info
-  const myPayslips = allPayrollRecords.filter(
-    (p) => p.employeeCode === currentUser.employeeCode || p.employeeName === currentUser.name
-  );
-  const myLatestPayslip = myPayslips[0] || allPayrollRecords[0] || contextPayslips[0];
-  const myDiwaliRecord = diwaliBonusList.find(
-    (b) => b.employeeCode === currentUser.employeeCode || b.employeeName === currentUser.name
-  );
-  const myActiveLoans = loansList.filter(
-    (l) =>
-      (l.employeeCode === currentUser.employeeCode || l.employeeName === currentUser.name) &&
-      l.status === 'active'
-  );
+  const myPayslips = useMemo(() => {
+    const code = (currentUser.employeeCode || '').toLowerCase().trim();
+    const id = (currentUser.id || '').toLowerCase().trim();
+    const name = (currentUser.name || '').toLowerCase().trim();
+
+    return allPayrollRecords.filter((p) => {
+      const pCode = (p.employeeCode || '').toLowerCase().trim();
+      const pId = ((p as any).employeeId || '').toLowerCase().trim();
+      const pName = (p.employeeName || '').toLowerCase().trim();
+      return (
+        (code && (pCode === code || pId === code || pId.includes(code))) ||
+        (id && (pId === id || pCode === id)) ||
+        (name && (pName === name || pName.includes(name)))
+      );
+    });
+  }, [allPayrollRecords, currentUser]);
+
+  const fallbackSalary = (currentUser as any)?.salary || 50000;
+  const myLatestPayslip = myPayslips[0] || {
+    id: `ps-${currentUser.id || 'me'}`,
+    month: 'October',
+    year: 2026,
+    grossSalary: fallbackSalary,
+    basicSalary: Math.round(fallbackSalary * 0.6),
+    hra: Math.round(fallbackSalary * 0.25),
+    conveyance: 1600,
+    specialAllowance: Math.max(0, fallbackSalary - Math.round(fallbackSalary * 0.85) - 1600),
+    netSalary: Math.round(fallbackSalary * 0.9),
+    pf: 1800,
+    pt: 200,
+    tds: Math.round(fallbackSalary * 0.05),
+    totalDeductions: 2000 + Math.round(fallbackSalary * 0.05),
+    loanEmi: 0,
+    diwaliBonusDeduction: 0,
+    status: 'paid' as const,
+    paidOn: '2026-10-31',
+    employeeName: currentUser.name,
+    employeeCode: currentUser.employeeCode || 'EMP-001',
+    department: currentUser.department || 'Engineering',
+    designation: currentUser.designation || 'Specialist',
+  };
+
+  const displaySlips = useMemo(() => {
+    const code = (currentUser.employeeCode || '').toLowerCase().trim();
+    const id = (currentUser.id || '').toLowerCase().trim();
+    const name = (currentUser.name || '').toLowerCase().trim();
+
+    const filtered = payslipsList.filter((slip: any) => {
+      const sCode = (slip.employeeCode || '').toLowerCase().trim();
+      const sId = (slip.employeeId || '').toLowerCase().trim();
+      const sName = (slip.employeeName || '').toLowerCase().trim();
+      return (
+        (code && (sCode === code || sId === code || sId.includes(code))) ||
+        (id && (sId === id || sCode === id)) ||
+        (name && (sName === name || sName.includes(name)))
+      );
+    });
+
+    if (filtered.length > 0) return filtered;
+    if (myPayslips.length > 0) return myPayslips;
+    return [myLatestPayslip];
+  }, [payslipsList, myPayslips, myLatestPayslip, currentUser]);
+
+  const myDiwaliRecord = diwaliBonusList.find((b) => {
+    const code = (currentUser.employeeCode || '').toLowerCase().trim();
+    const name = (currentUser.name || '').toLowerCase().trim();
+    const bCode = (b.employeeCode || '').toLowerCase().trim();
+    const bName = (b.employeeName || '').toLowerCase().trim();
+    return (code && bCode === code) || (name && bName === name);
+  });
+
+  const myActiveLoans = loansList.filter((l) => {
+    const code = (currentUser.employeeCode || '').toLowerCase().trim();
+    const name = (currentUser.name || '').toLowerCase().trim();
+    const lCode = (l.employeeCode || '').toLowerCase().trim();
+    const lName = (l.employeeName || '').toLowerCase().trim();
+    return ((code && lCode === code) || (name && lName === name)) && l.status === 'active';
+  });
 
   return (
     <div className="space-y-6 max-w-[1500px] mx-auto pb-10">
@@ -668,9 +735,9 @@ export const PayrollView: React.FC = () => {
             }`}
           >
             <CreditCard className="w-3.5 h-3.5" />
-            <span>Payroll Register</span>
+            <span>{isHRorAdmin ? 'Payroll Register' : 'My Payslips & Compensation'}</span>
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/70 dark:bg-[var(--surface-2)] font-mono font-bold tabular-nums">
-              {allPayrollRecords.length}
+              {isHRorAdmin ? allPayrollRecords.length : myPayslips.length}
             </span>
           </button>
 
@@ -2254,7 +2321,7 @@ export const PayrollView: React.FC = () => {
                   Basic Pay (60%)
                 </span>
                 <p className="text-lg font-mono font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-                  ₹30,000
+                  ₹{myLatestPayslip?.basicSalary ? myLatestPayslip.basicSalary.toLocaleString('en-IN') : '30,000'}
                 </p>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400">PF Eligible Base</span>
               </div>
@@ -2274,7 +2341,7 @@ export const PayrollView: React.FC = () => {
                   Active Loan EMI Cut
                 </span>
                 <p className="text-lg font-mono font-bold text-purple-600 dark:text-purple-400 mt-1 tabular-nums">
-                  -₹{myLatestPayslip?.loanEmi ? myLatestPayslip.loanEmi.toLocaleString('en-IN') : '5,000'}
+                  -₹{myLatestPayslip?.loanEmi ? myLatestPayslip.loanEmi.toLocaleString('en-IN') : '0'}
                 </p>
                 <span className="text-[10px] text-purple-700 dark:text-purple-300 font-medium">Auto Loan Recovery</span>
               </div>
@@ -2320,7 +2387,7 @@ export const PayrollView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-[var(--color-border)]">
-                  {payslipsList.map((slip) => (
+                  {displaySlips.map((slip) => (
                     <tr key={slip.id} className="hover:bg-slate-50/80 dark:hover:bg-[var(--surface-2)]/40 transition-colors">
                       <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
                         {slip.month}
