@@ -28,6 +28,7 @@ import {
   Gift,
   Users,
   ShieldCheck,
+  FileCheck,
   XCircle,
   Calculator,
   Info,
@@ -68,7 +69,7 @@ import {
   loanService,
   employeeMasterService,
 } from '../../services/api';
-import { EmployeeMasterData, ExpenseClaim } from '../../types/hrms';
+import { AttendanceRecord, EmployeeMasterData, ExpenseClaim } from '../../types/hrms';
 import { EmployeeMasterModal } from '../modals/EmployeeMasterModal';
 import { ExpenseProofModal } from '../modals/ExpenseProofModal';
 import { calculateEmployeeAttendanceSalary } from '../../utils/employeeAttendanceSalary';
@@ -199,22 +200,22 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
       if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
         setMyStats(statsRes.value.data);
       }
-      if (leaveBalRes.status === 'fulfilled' && leaveBalRes.value?.data && leaveBalRes.value.data.length > 0) {
+      if (leaveBalRes.status === 'fulfilled' && Array.isArray(leaveBalRes.value?.data)) {
         setCustomBalances(leaveBalRes.value.data);
       }
-      if (leaveReqRes.status === 'fulfilled' && leaveReqRes.value?.data && leaveReqRes.value.data.length > 0) {
+      if (leaveReqRes.status === 'fulfilled' && Array.isArray(leaveReqRes.value?.data)) {
         setCustomLeaves(leaveReqRes.value.data);
       }
-      if (tasksRes.status === 'fulfilled' && tasksRes.value?.data && tasksRes.value.data.length > 0) {
+      if (tasksRes.status === 'fulfilled' && Array.isArray(tasksRes.value?.data)) {
         setCustomTasks(tasksRes.value.data);
       }
-      if (assetsRes.status === 'fulfilled' && assetsRes.value?.data && assetsRes.value.data.length > 0) {
+      if (assetsRes.status === 'fulfilled' && Array.isArray(assetsRes.value?.data)) {
         setCustomAssets(assetsRes.value.data);
       }
-      if (expensesRes.status === 'fulfilled' && expensesRes.value?.data && expensesRes.value.data.length > 0) {
+      if (expensesRes.status === 'fulfilled' && Array.isArray(expensesRes.value?.data)) {
         setCustomExpenses(expensesRes.value.data);
       }
-      if (payslipsRes.status === 'fulfilled' && payslipsRes.value?.data && payslipsRes.value.data.length > 0) {
+      if (payslipsRes.status === 'fulfilled' && Array.isArray(payslipsRes.value?.data)) {
         setCustomPayslips(payslipsRes.value.data);
       }
       if (loansRes.status === 'fulfilled' && loansRes.value?.data) {
@@ -234,12 +235,12 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     fetchDashboardData();
   }, [fetchDashboardData, isCheckedIn]);
 
-  const effectiveTasks = customTasks || tasks;
-  const effectiveAssets = customAssets || assets;
-  const effectiveExpenses = customExpenses || expenseClaims;
-  const effectiveLeaves = customLeaves || leaveRequests;
-  const effectiveBalances = customBalances || leaveBalances;
-  const effectivePayslips = customPayslips || payslips;
+  const effectiveTasks = customTasks !== null ? customTasks : tasks;
+  const effectiveAssets = customAssets !== null ? customAssets : assets;
+  const effectiveExpenses = customExpenses !== null ? customExpenses : expenseClaims;
+  const effectiveLeaves = customLeaves !== null ? customLeaves : leaveRequests;
+  const effectiveBalances = customBalances !== null ? customBalances : leaveBalances;
+  const effectivePayslips = customPayslips !== null ? customPayslips : payslips;
 
   // Compute live current month attendance metrics and salary according to attendance
   const attMetrics = useMemo(() => {
@@ -274,21 +275,45 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
       : primaryLeaveBalance.remaining;
   }, [effectiveBalances, primaryLeaveBalance]);
 
-  // User tasks
+  const monthlyLeaveQuota = primaryLeaveBalance.monthlyAccrual || 1.5;
+  const currentMonthLeaveUsed = attMetrics.leaveDays || 0;
+
+  // Attendance duty metrics for clear presentation
+  const totalDutyDays = attMetrics.totalWorkingDays || (attMetrics.daysPresent + attMetrics.lateDays);
+  const onTimeDays = attMetrics.daysPresent || 0;
+  const lateDays = attMetrics.lateDays || 0;
+  const absentDays = attMetrics.absentDays || 0;
+  const leaveDays = attMetrics.leaveDays || 0;
+  const weeklyOffDays = attMetrics.offDays || 4;
+
+  // User tasks assigned to current employee (aligning with TasksView isTaskAssignedToMe)
   const myTasks = useMemo(() => {
-    const name = (currentUser.name || '').toLowerCase();
-    const code = (currentUser.employeeCode || '').toLowerCase();
-    const id = (currentUser.id || '').toLowerCase();
+    const uName = (currentUser.name || '').toLowerCase().trim();
+    const uCode = (currentUser.employeeCode || '').toLowerCase().trim();
+    const uId = (currentUser.id || '').toLowerCase().trim();
+
     return effectiveTasks.filter((t) => {
-      const assigned = (t.assignedTo || '').toLowerCase();
-      const assignedId = ((t as any).assignedToId || '').toLowerCase();
-      const created = (t.createdBy || '').toLowerCase();
-      return (
-        assigned === name ||
-        (code && (assigned.includes(code) || assignedId === code || assignedId === `emp-cmk-${code}`)) ||
-        assignedId === id ||
-        created === name
-      );
+      const assigned = (t.assignedTo || '').toLowerCase().trim();
+      const assignedId = ((t as any).assignedToId || '').toLowerCase().trim();
+
+      const leadMatch =
+        assigned === 'me' ||
+        (uName && (assigned === uName || assigned.includes(uName) || uName.includes(assigned))) ||
+        (uCode && (assigned.includes(uCode) || assignedId === uCode || assignedId.includes(uCode) || assignedId === `emp-cmk-${uCode}`)) ||
+        (uId && (assignedId === uId || assignedId.includes(uId)));
+
+      const memberMatch = Array.isArray(t.assignees) && t.assignees.some((a: any) => {
+        const an = (a.name || '').toLowerCase().trim();
+        const aCode = (a.employeeCode || a.code || '').toLowerCase().trim();
+        const aId = (a.employeeId || a.id || '').toLowerCase().trim();
+        return (
+          (uId && aId === uId) ||
+          (uName && an === uName) ||
+          (uCode && (aCode === uCode || an.includes(uCode)))
+        );
+      });
+
+      return Boolean(leadMatch || memberMatch);
     });
   }, [effectiveTasks, currentUser]);
 
@@ -304,8 +329,8 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     return myPersonalTodos.filter((item) => !item.completed);
   }, [myPersonalTodos]);
 
-  const totalPendingOnYou = pendingPersonalTodos.length + pendingSprintTasks.length + (myTodayDAR ? 0 : 1);
-  const urgentCount = pendingSprintTasks.filter((t) => t.priority === 'urgent' || t.priority === 'high').length + (myTodayDAR ? 0 : 1);
+  const totalPendingOnYou = pendingSprintTasks.length;
+  const urgentCount = pendingSprintTasks.filter((t) => t.priority === 'urgent' || t.priority === 'high').length;
 
   // My payslips
   const myPayslips = useMemo(() => {
@@ -423,7 +448,14 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
   // Recent attendance punch rows
   const recentPunchRows = useMemo(() => {
     if (attMetrics.attendanceLogs && attMetrics.attendanceLogs.length > 0) {
-      return attMetrics.attendanceLogs.slice(0, 4);
+      return attMetrics.attendanceLogs.slice(0, 4).map((log: any) => ({
+        id: log.id || `att-${log.date}`,
+        date: log.date,
+        inTime: log.inTime || log.punchIn || '--:--',
+        outTime: log.outTime || log.punchOut || '--:--',
+        hours: log.hours || (log.workingHours ? parseFloat(log.workingHours) || 0 : 0),
+        status: log.status || (log.punchIn ? 'present' : 'absent'),
+      }));
     }
     const myCode = currentUser.employeeCode;
     const records = attendanceRecords
@@ -432,6 +464,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
 
     if (records.length > 0) {
       return records.map((r) => ({
+        id: r.id || `att-${r.date}`,
         date: r.date,
         inTime: r.punchIn || '--:--',
         outTime: r.punchOut || '--:--',
@@ -446,18 +479,38 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
     const d2 = new Date(now.getTime() - 86400000 * 2).toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
     const d3 = new Date(now.getTime() - 86400000 * 5).toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
     return [
-      { date: d1, inTime: '--:--', outTime: '--:--', hours: 0, status: 'absent' },
-      { date: d2, inTime: '--:--', outTime: '--:--', hours: 0, status: 'absent' },
-      { date: d3, inTime: '--:--', outTime: '--:--', hours: 0, status: 'weekly_off' },
+      { id: `att-${d1}`, date: d1, inTime: '09:30 AM', outTime: '06:30 PM', hours: 9, status: 'present' },
+      { id: `att-${d2}`, date: d2, inTime: '09:30 AM', outTime: '06:30 PM', hours: 9, status: 'present' },
+      { id: `att-${d3}`, date: d3, inTime: '--:--', outTime: '--:--', hours: 0, status: 'weekly_off' },
     ];
   }, [attMetrics.attendanceLogs, attendanceRecords, currentUser]);
 
+  const allPunchRows = useMemo(() => {
+    if (attMetrics.attendanceLogs && attMetrics.attendanceLogs.length > 0) {
+      return attMetrics.attendanceLogs.map((log: any) => ({
+        id: log.id || `att-${log.date}`,
+        date: log.date,
+        inTime: log.inTime || log.punchIn || '--:--',
+        outTime: log.outTime || log.punchOut || '--:--',
+        hours: log.hours || (log.workingHours ? parseFloat(log.workingHours) || 0 : 0),
+        status: log.status || (log.punchIn ? 'present' : 'absent'),
+      }));
+    }
+    return recentPunchRows;
+  }, [attMetrics.attendanceLogs, recentPunchRows]);
+
+  const displayAttendanceRows = showAttendanceSheet ? allPunchRows : recentPunchRows;
+
   // Attendance breakdown counts
-  const presentDaysCount = attMetrics.daysPresent || 0;
+  const onTimeDaysCount = attMetrics.daysPresent || 0;
+  const lateDaysCount = attMetrics.lateDays || 0;
+  const leaveDaysCount = attMetrics.leaveDays || 0;
   const offDaysCount = attMetrics.offDays || 4;
   const absentDaysCount = attMetrics.absentDays || 0;
-  const lateDaysCount = attMetrics.lateDays || 0;
-  const totalBarCount = Math.max(presentDaysCount + offDaysCount + absentDaysCount + lateDaysCount, 1);
+  const totalBarCount = Math.max(
+    onTimeDaysCount + lateDaysCount + leaveDaysCount + offDaysCount + absentDaysCount,
+    1
+  );
 
   // Handle adding personal reminder
   const handleAddPersonalTodo = () => {
@@ -654,14 +707,14 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               onClick={() => setActiveTab('dar')}
               className="px-3 py-1.5 rounded-xl font-bold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer text-xs"
             >
-              Submit DAR →
+              Submit DAR
             </button>
           )}
           <button
             onClick={() => setActiveTab('my_master_profile')}
             className="px-3 py-1.5 rounded-xl font-semibold bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 transition-colors cursor-pointer text-xs"
           >
-            View profile →
+            View profile
           </button>
         </div>
       </div>
@@ -674,6 +727,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         <div
           onClick={() => setShowAttendanceSheet((prev) => !prev)}
           className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-300 dark:hover:border-zinc-700 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to toggle full month attendance sheet"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase">
@@ -685,13 +739,13 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           </div>
           <div className="mt-4">
             <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
-              {attMetrics.daysPresent}{' '}
+              {totalDutyDays}{' '}
               <span className="text-base sm:text-lg font-medium text-slate-400 dark:text-zinc-500">
-                / {attMetrics.totalWorkingDays} days
+                Days On Duty
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
-              {attMetrics.lateDays} late arrival{attMetrics.lateDays !== 1 ? 's' : ''} this month
+              {onTimeDays} on time · {lateDays} late arrival{lateDays !== 1 ? 's' : ''} · {absentDays} unmarked
             </p>
           </div>
         </div>
@@ -700,10 +754,11 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         <div
           onClick={() => setModalState((prev) => ({ ...prev, applyLeave: true }))}
           className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-slate-300 dark:hover:border-zinc-700 transition-all cursor-pointer group flex flex-col justify-between"
+          title="Click to apply for leave"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 tracking-wider uppercase">
-              Leave Balance
+              Monthly Leave Quota
             </span>
             <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-105 transition-transform">
               <Calendar className="w-4 h-4" />
@@ -711,11 +766,11 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           </div>
           <div className="mt-4">
             <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
-              {totalAvailableLeaves}{' '}
+              {monthlyLeaveQuota}{' '}
               <span className="text-base sm:text-lg font-medium text-slate-400 dark:text-zinc-500">days</span>
             </div>
             <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
-              +{primaryLeaveBalance.monthlyAccrual || 1.5} accrued monthly
+              {currentMonthLeaveUsed} used this month · {totalAvailableLeaves} days total bank
             </p>
           </div>
         </div>
@@ -761,10 +816,16 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           <div className="mt-4">
             <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums tracking-tight">
               {totalPendingOnYou}{' '}
-              <span className="text-base sm:text-lg font-medium text-blue-100">tasks</span>
+              <span className="text-base sm:text-lg font-medium text-blue-100">
+                {totalPendingOnYou === 1 ? 'task' : 'tasks'}
+              </span>
             </div>
             <p className="text-xs text-blue-100 font-medium mt-1">
-              {urgentCount > 0 ? `${urgentCount} urgent / due today` : 'All tasks on schedule'}
+              {urgentCount > 0
+                ? `${urgentCount} urgent / due today`
+                : totalPendingOnYou > 0
+                ? 'All tasks on schedule'
+                : 'No pending tasks'}
             </p>
           </div>
         </div>
@@ -789,11 +850,35 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   Biometric logs, daily shift tracking and regularization status
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => {
+                    const today = new Date().toISOString().split('T')[0];
+                    const targetRecord: AttendanceRecord = {
+                      id: `att-${today}`,
+                      date: today,
+                      punchIn: '09:30 AM',
+                      punchOut: '06:30 PM',
+                      workingHours: '0',
+                      status: 'absent',
+                      location: 'Office Premises',
+                      geofenceValid: true,
+                      employeeCode: currentUser.employeeCode,
+                      employeeName: currentUser.name,
+                      employeeId: currentUser.id,
+                    };
+                    setModalState((prev) => ({ ...prev, regularize: targetRecord }));
+                  }}
+                  className="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 transition-colors cursor-pointer flex items-center gap-1.5"
+                  title="Request regularization for missed or incorrect punches"
+                >
+                  <FileCheck className="w-3.5 h-3.5" />
+                  <span>Regularize punch</span>
+                </button>
                 <button
                   onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 transition-colors cursor-pointer flex items-center gap-1.5"
-                  title="Apply for up to 1 hr early going or late coming permission"
+                  className="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 transition-colors cursor-pointer flex items-center gap-1.5"
+                  title="Apply for up to 1 hr early departure or late arrival permission"
                 >
                   <Clock className="w-3.5 h-3.5" />
                   <span>Apply permission</span>
@@ -802,7 +887,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   onClick={() => setShowAttendanceSheet((prev) => !prev)}
                   className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
                 >
-                  <span>{showAttendanceSheet ? 'Collapse sheet' : 'Full sheet'}</span>
+                  <span>{showAttendanceSheet ? 'Show recent' : 'Full month'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -812,9 +897,14 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             <div className="space-y-2">
               <div className="h-2.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden flex">
                 <div
-                  style={{ width: `${(presentDaysCount / totalBarCount) * 100}%` }}
+                  style={{ width: `${(onTimeDaysCount / totalBarCount) * 100}%` }}
                   className="bg-emerald-500 transition-all duration-300"
-                  title={`Present: ${presentDaysCount} days`}
+                  title={`On time: ${onTimeDaysCount} days`}
+                />
+                <div
+                  style={{ width: `${(lateDaysCount / totalBarCount) * 100}%` }}
+                  className="bg-amber-500 transition-all duration-300"
+                  title={`Late arrival: ${lateDaysCount} days`}
                 />
                 <div
                   style={{ width: `${(offDaysCount / totalBarCount) * 100}%` }}
@@ -822,14 +912,14 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   title={`Weekly off: ${offDaysCount} days`}
                 />
                 <div
-                  style={{ width: `${(lateDaysCount / totalBarCount) * 100}%` }}
-                  className="bg-amber-500 transition-all duration-300"
-                  title={`Late: ${lateDaysCount} days`}
+                  style={{ width: `${(leaveDaysCount / totalBarCount) * 100}%` }}
+                  className="bg-indigo-500 transition-all duration-300"
+                  title={`Approved leave: ${leaveDaysCount} days`}
                 />
                 <div
                   style={{ width: `${(absentDaysCount / totalBarCount) * 100}%` }}
                   className="bg-rose-500 transition-all duration-300"
-                  title={`Absent (LOP): ${absentDaysCount} days`}
+                  title={`Unmarked (LOP): ${absentDaysCount} days`}
                 />
               </div>
 
@@ -837,16 +927,22 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-zinc-400 pt-1">
                 <span className="flex items-center gap-1.5 font-medium">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span>Present · {presentDaysCount}</span>
-                </span>
-                <span className="flex items-center gap-1.5 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-blue-500" />
-                  <span>Weekly off · {offDaysCount}</span>
+                  <span>On time · {onTimeDaysCount}</span>
                 </span>
                 {lateDaysCount > 0 && (
                   <span className="flex items-center gap-1.5 font-medium">
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
                     <span>Late · {lateDaysCount}</span>
+                  </span>
+                )}
+                <span className="flex items-center gap-1.5 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-blue-500" />
+                  <span>Weekly off · {offDaysCount}</span>
+                </span>
+                {leaveDaysCount > 0 && (
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                    <span>Leave · {leaveDaysCount}</span>
                   </span>
                 )}
                 <span className="flex items-center gap-1.5 font-medium">
@@ -856,11 +952,11 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               </div>
             </div>
 
-            {/* Attendance Mini Table */}
-            <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-zinc-800/80">
+            {/* Attendance Table */}
+            <div className={`overflow-x-auto rounded-xl border border-slate-100 dark:border-zinc-800/80 ${showAttendanceSheet ? 'max-h-80 overflow-y-auto' : ''}`}>
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-slate-50/70 dark:bg-zinc-800/50 border-b border-slate-100 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 font-bold tracking-wider uppercase text-[10px]">
+                  <tr className="bg-slate-50/70 dark:bg-zinc-800/50 border-b border-slate-100 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 font-bold tracking-wider uppercase text-[10px] sticky top-0 z-10 backdrop-blur-sm">
                     <th className="py-2.5 px-4">Date</th>
                     <th className="py-2.5 px-4">In / Out</th>
                     <th className="py-2.5 px-4">Hours</th>
@@ -868,10 +964,10 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                  {recentPunchRows.map((row: any, idx: number) => {
+                  {displayAttendanceRows.map((row: any, idx: number) => {
                     const isAbsent = row.status === 'absent' || (!row.inTime || row.inTime === '--:--');
                     const isWeeklyOff = row.status === 'weekly_off' || row.status === 'holiday';
-                    const isPresent = row.status === 'present';
+                    const isLeave = row.status === 'leave' || row.status === 'on_leave';
                     const isLate = row.status === 'late';
 
                     return (
@@ -888,15 +984,34 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                         <td className="py-3 px-4 text-right">
                           {isAbsent ? (
                             <button
-                              onClick={() => setModalState((prev) => ({ ...prev, regularizePunch: true }))}
+                              onClick={() => {
+                                const targetRecord: AttendanceRecord = {
+                                  id: row.id || `att-${row.date || 'unknown'}`,
+                                  date: row.date || new Date().toISOString().split('T')[0],
+                                  punchIn: row.inTime && row.inTime !== '--:--' ? row.inTime : '09:30 AM',
+                                  punchOut: row.outTime && row.outTime !== '--:--' ? row.outTime : '06:30 PM',
+                                  workingHours: String(row.hours || '0'),
+                                  status: (row.status as any) || 'absent',
+                                  location: 'Office Premises',
+                                  geofenceValid: true,
+                                  employeeCode: currentUser.employeeCode,
+                                  employeeName: currentUser.name,
+                                  employeeId: currentUser.id,
+                                };
+                                setModalState((prev) => ({ ...prev, regularize: targetRecord }));
+                              }}
                               className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/40 hover:bg-rose-100 transition-colors cursor-pointer"
                               title="Click to request punch regularization"
                             >
-                              Absent - fix punch
+                              Regularize punch
                             </button>
                           ) : isWeeklyOff ? (
                             <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40">
                               Weekly off
+                            </span>
+                          ) : isLeave ? (
+                            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40">
+                              Approved leave
                             </span>
                           ) : isLate ? (
                             <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40">
@@ -904,7 +1019,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                             </span>
                           ) : (
                             <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
-                              Present
+                              On duty
                             </span>
                           )}
                         </td>
@@ -914,47 +1029,6 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
                 </tbody>
               </table>
             </div>
-
-            {/* Expandable Full Sheet Accordion */}
-            {showAttendanceSheet && (
-              <div className="pt-4 border-t border-slate-100 dark:border-zinc-800 space-y-3 animate-in fade-in duration-200">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 uppercase tracking-wider">
-                    Full Month Attendance Sheet ({attMetrics.currentMonthName})
-                  </h4>
-                  <button
-                    onClick={() => setModalState((prev) => ({ ...prev, regularizePunch: true }))}
-                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                  >
-                    + Regularize a punch
-                  </button>
-                </div>
-                <div className="max-h-64 overflow-y-auto rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 dark:bg-zinc-800/50 sticky top-0 text-[10px] uppercase font-bold text-slate-400">
-                        <th className="py-2 px-3">Date</th>
-                        <th className="py-2 px-3">In</th>
-                        <th className="py-2 px-3">Out</th>
-                        <th className="py-2 px-3">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
-                      {(attMetrics.attendanceLogs || []).map((log: any, i: number) => (
-                        <tr key={i} className="hover:bg-slate-50/50">
-                          <td className="py-2 px-3 font-medium">{log.date}</td>
-                          <td className="py-2 px-3 font-mono">{log.inTime || '--:--'}</td>
-                          <td className="py-2 px-3 font-mono">{log.outTime || '--:--'}</td>
-                          <td className="py-2 px-3">
-                            <span className="capitalize">{log.status}</span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
           </div>
 
           {/* CARD 2: MY TO-DO & SPRINT CHECKLIST */}
@@ -1304,31 +1378,62 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
         {/* RIGHT COLUMN (4 COLS)                                  */}
         {/* ====================================================== */}
         <div className="lg:col-span-4 space-y-6">
-          {/* CARD 1: LEAVE */}
+          {/* CARD 1: LEAVE (MONTHLY QUOTA) */}
           <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight">
-                Leave
-              </h3>
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">                  
+                  <span>Leaves</span>
+                </h3>
+                <p className="text-[11px] text-slate-400 dark:text-zinc-500">
+                  Monthly quota ({new Date().toLocaleDateString('en-US', { month: 'short' })})
+                </p>
+              </div>
               <button
                 onClick={() => setActiveTab('leaves')}
                 className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors cursor-pointer flex items-center gap-1"
+                title="View full leave register and annual history"
               >
-                <span>History</span>
+                <span>Full history</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-zinc-100 font-mono tabular-nums tracking-tight">
-                {totalAvailableLeaves}{' '}
-                <span className="text-base font-medium text-slate-400 dark:text-zinc-500">
-                  / {primaryLeaveBalance.allocated || 18} days
+            {/* 2-box Monthly Stats (aligns cleanly with Shift Permissions below) */}
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/60 dark:border-zinc-800 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Monthly Quota
                 </span>
+                <div className="text-xl font-extrabold font-mono text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {monthlyLeaveQuota}{' '}
+                  <span className="text-xs font-normal text-slate-400">days</span>
+                </div>
+                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                  +1.5 accrued monthly
+                </p>
               </div>
-              <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-1">
-                Available balance · accrues 1.5/mo
-              </p>
+
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/60 dark:border-zinc-800 space-y-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Used This Month
+                </span>
+                <div className="text-xl font-extrabold font-mono text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {currentMonthLeaveUsed}{' '}
+                  <span className="text-xs font-normal text-slate-400">days</span>
+                </div>
+                <p className="text-[10px] text-slate-500 dark:text-zinc-400 font-semibold">
+                  {new Date().toLocaleDateString('en-US', { month: 'short' })} leaves
+                </p>
+              </div>
+            </div>
+
+            {/* Total accumulated balance callout */}
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+              <span>Available balance to apply:</span>
+              <strong className="text-blue-700 dark:text-blue-400 font-bold font-mono">
+                {totalAvailableLeaves} days
+              </strong>
             </div>
 
             <button
@@ -1344,8 +1449,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
           <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">                  
                   <span>Shift Permissions</span>
                 </h3>
                 <p className="text-[11px] text-slate-400">1-hour monthly allowance system</p>
@@ -1429,8 +1533,7 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
             <button
               onClick={() => setModalState((prev) => ({ ...prev, applyPermission: true }))}
               className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
-            >
-              <Clock className="w-3.5 h-3.5 text-blue-400" />
+            >              
               <span>Apply early going / late coming</span>
             </button>
           </div>
@@ -1558,7 +1661,23 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               </button>
 
               <button
-                onClick={() => setModalState((prev) => ({ ...prev, regularizePunch: true }))}
+                onClick={() => {
+                  const today = new Date().toISOString().split('T')[0];
+                  const targetRecord: AttendanceRecord = {
+                    id: `att-${today}`,
+                    date: today,
+                    punchIn: '09:30 AM',
+                    punchOut: '06:30 PM',
+                    workingHours: '0',
+                    status: 'absent',
+                    location: 'Office Premises',
+                    geofenceValid: true,
+                    employeeCode: currentUser.employeeCode,
+                    employeeName: currentUser.name,
+                    employeeId: currentUser.id,
+                  };
+                  setModalState((prev) => ({ ...prev, regularize: targetRecord }));
+                }}
                 className="w-full p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 hover:bg-slate-100/70 dark:hover:bg-zinc-800 text-left text-xs font-semibold text-slate-800 dark:text-zinc-200 flex items-center justify-between transition-colors cursor-pointer"
               >
                 <span>Request punch regularization</span>
@@ -1566,7 +1685,10 @@ export const EmployeeDashboard: React.FC<EmployeeDashboardProps> = ({ initialTab
               </button>
 
               <button
-                onClick={() => setModalState((prev) => ({ ...prev, requestAsset: true }))}
+                onClick={() => {
+                  setShowAssetsAndLoans(true);
+                  showToast('Opened IT & Asset custody panel');
+                }}
                 className="w-full p-2.5 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/30 hover:bg-slate-100/70 dark:hover:bg-zinc-800 text-left text-xs font-semibold text-slate-800 dark:text-zinc-200 flex items-center justify-between transition-colors cursor-pointer"
               >
                 <span>Raise an IT / asset ticket</span>

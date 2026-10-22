@@ -252,6 +252,30 @@ export const LeaveView: React.FC = () => {
     );
   }, [allLeaveRequests]);
 
+  const isEmployeeView = activeRole === 'employee' && !isReportingManager;
+
+  const myLeavesList = useMemo(() => {
+    const code = (currentUser.employeeCode || '').toLowerCase().trim();
+    const name = (currentUser.name || '').toLowerCase().trim();
+    return allLeaveRequests.filter((r) => {
+      const eId = (r.employeeId || '').toLowerCase().trim();
+      const eName = (r.employeeName || '').toLowerCase().trim();
+      return (code && (eId === code || eId.includes(code))) || (name && (eName === name || eName.includes(name)));
+    });
+  }, [allLeaveRequests, currentUser]);
+
+  const myPendingLeavesList = useMemo(() => {
+    return myLeavesList.filter(
+      (r) => r.status === 'pending_manager' || r.status === 'pending_hr' || r.status === 'pending'
+    );
+  }, [myLeavesList]);
+
+  const primaryBalance = balancesList?.[0];
+  const totalRemainingBalance = useMemo(() => {
+    if (!balancesList || balancesList.length === 0) return 15;
+    return balancesList.reduce((sum: number, b: any) => sum + (Number(b.remaining) || 0), 0);
+  }, [balancesList]);
+
   // Status counts
   const approvedCount = useMemo(() => {
     return allLeaveRequests.filter((r) => r.status === 'approved').length;
@@ -465,37 +489,74 @@ export const LeaveView: React.FC = () => {
       {/* 4 TOP SUMMARY CARDS */}
       <div className="bg-white dark:bg-zinc-900/90 rounded-xl border border-slate-200/90 dark:border-zinc-800 overflow-hidden shadow-2xs">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-zinc-800">
-          {/* Card 1: On leave today */}
-          <div className="p-4 sm:p-5 flex flex-col justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
-              On leave today
-            </span>
-            <div className="my-2">
-              <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
-                {onLeaveCount}
+          {/* Card 1: On leave today / My Leave Balance */}
+          {isEmployeeView ? (
+            <div className="p-4 sm:p-5 flex flex-col justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                Available leave balance
+              </span>
+              <div className="my-2 flex items-baseline">
+                <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {totalRemainingBalance}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400 ml-1.5 font-normal">
+                  days available
+                </span>
+              </div>
+              <span className="text-xs text-slate-400 dark:text-zinc-500">
+                Primary quota: {primaryBalance?.remaining ?? 15} / {primaryBalance?.allocated ?? 18} days
               </span>
             </div>
-            <span className="text-xs text-slate-400 dark:text-zinc-500">
-              Of {totalStaffCount} active staff
-            </span>
-          </div>
+          ) : (
+            <div className="p-4 sm:p-5 flex flex-col justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                On leave today
+              </span>
+              <div className="my-2">
+                <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {onLeaveCount}
+                </span>
+              </div>
+              <span className="text-xs text-slate-400 dark:text-zinc-500">
+                Of {totalStaffCount} active staff
+              </span>
+            </div>
+          )}
 
-          {/* Card 2: Waiting for approval */}
-          <div className="p-4 sm:p-5 flex flex-col justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
-              Waiting for approval
-            </span>
-            <div className="my-2">
-              <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
-                {pendingLeaves.length}
+          {/* Card 2: Waiting for approval / My Pending Requests */}
+          {isEmployeeView ? (
+            <div className="p-4 sm:p-5 flex flex-col justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                My pending requests
+              </span>
+              <div className="my-2">
+                <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {myPendingLeavesList.length}
+                </span>
+              </div>
+              <span className="text-xs text-slate-400 dark:text-zinc-500">
+                {myPendingLeavesList.length === 0
+                  ? 'No pending leave applications'
+                  : `${myPendingLeavesList.length} request${myPendingLeavesList.length > 1 ? 's' : ''} awaiting sign-off`}
               </span>
             </div>
-            <span className="text-xs text-slate-400 dark:text-zinc-500">
-              {pendingLeaves.length === 0
-                ? 'Manager and HR queues are clear'
-                : `${pendingLeaves.length} requests awaiting executive sign-off`}
-            </span>
-          </div>
+          ) : (
+            <div className="p-4 sm:p-5 flex flex-col justify-between">
+              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                Waiting for approval
+              </span>
+              <div className="my-2">
+                <span className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 tabular-nums">
+                  {pendingLeaves.length}
+                </span>
+              </div>
+              <span className="text-xs text-slate-400 dark:text-zinc-500">
+                {pendingLeaves.length === 0
+                  ? 'Manager and HR queues are clear'
+                  : `${pendingLeaves.length} requests awaiting executive sign-off`}
+              </span>
+            </div>
+          )}
 
           {/* Card 3: Monthly accrual */}
           <div className="p-4 sm:p-5 flex flex-col justify-between">
