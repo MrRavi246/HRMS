@@ -918,6 +918,47 @@ export const recruitmentService = {
       revoke: () => URL.revokeObjectURL(url),
     };
   },
+
+  async updateJob(id: string, payload: any): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/recruitment/jobs/${id}`, payload);
+    return response.data;
+  },
+
+  async getJobMatches(jobId: string, params?: any): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/recruitment/jobs/${jobId}/matches`, { params });
+    return response.data;
+  },
+
+  async shortlistCandidates(jobId: string, candidateIds: string[]): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>(`/recruitment/jobs/${jobId}/shortlist`, { candidateIds });
+    return response.data;
+  },
+
+  async getJobApplications(jobId: string, params?: { stage?: string; callStatus?: string }): Promise<ApiResponse<any[]>> {
+    const response = await api.get<ApiResponse<any[]>>(`/recruitment/jobs/${jobId}/applications`, { params });
+    return response.data;
+  },
+
+  async updateApplicationCall(
+    applicationId: string,
+    data: { callStatus: string; calledAt?: string; notes?: string }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/recruitment/applications/${applicationId}/call`, data);
+    return response.data;
+  },
+
+  async updateApplicationStage(
+    applicationId: string,
+    data: { stage: string; rejectionReason?: string; notes?: string }
+  ): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/recruitment/applications/${applicationId}/stage`, data);
+    return response.data;
+  },
+
+  async getCandidateActivities(candidateId: string): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>(`/recruitment/candidates/${candidateId}/activities`);
+    return response.data;
+  },
 };
 
 export const expenseService = {

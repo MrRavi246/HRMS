@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { prisma } from '../config/prisma.js';
 import { ResumeParserService } from './resumeParser.service.js';
 import { RESUME_STORAGE_DIR } from '../middleware/resumeUpload.middleware.js';
+import { evaluateCandidateMatch } from './jobMatching.service.js';
 export class RecruitmentService {
     /**
      * Retrieves all job openings for the given company.
@@ -31,6 +32,7 @@ export class RecruitmentService {
             minExperienceYears: j.minExperienceYears,
             maxExperienceYears: j.maxExperienceYears,
             educationRequired: j.educationRequired,
+            description: j.description,
             createdAt: j.createdAt.toISOString(),
             updatedAt: j.updatedAt.toISOString(),
         }));
@@ -39,6 +41,13 @@ export class RecruitmentService {
      * Creates a new job opening.
      */
     static async createJobOpening(companyId, data) {
+        if (data.minExperienceYears !== undefined &&
+            data.minExperienceYears !== null &&
+            data.maxExperienceYears !== undefined &&
+            data.maxExperienceYears !== null &&
+            Number(data.minExperienceYears) > Number(data.maxExperienceYears)) {
+            throw new Error('Minimum experience years cannot exceed maximum experience years');
+        }
         return await prisma.jobOpening.create({
             data: {
                 companyId,
@@ -54,6 +63,51 @@ export class RecruitmentService {
                 minExperienceYears: data.minExperienceYears ? Number(data.minExperienceYears) : null,
                 maxExperienceYears: data.maxExperienceYears ? Number(data.maxExperienceYears) : null,
                 educationRequired: data.educationRequired || null,
+                description: data.description || null,
+            },
+        });
+    }
+    /**
+     * Updates an existing job opening.
+     */
+    static async updateJobOpening(companyId, jobId, data) {
+        if (data.minExperienceYears !== undefined &&
+            data.minExperienceYears !== null &&
+            data.maxExperienceYears !== undefined &&
+            data.maxExperienceYears !== null &&
+            Number(data.minExperienceYears) > Number(data.maxExperienceYears)) {
+            throw new Error('Minimum experience years cannot exceed maximum experience years');
+        }
+        const job = await prisma.jobOpening.findFirst({
+            where: { id: jobId, companyId },
+        });
+        if (!job) {
+            throw new Error('Job opening not found');
+        }
+        return await prisma.jobOpening.update({
+            where: { id: jobId },
+            data: {
+                title: data.title !== undefined ? data.title : job.title,
+                department: data.department !== undefined ? data.department : job.department,
+                location: data.location !== undefined ? data.location : job.location,
+                experience: data.experience !== undefined ? data.experience : job.experience,
+                vacancies: data.vacancies !== undefined ? Number(data.vacancies) : job.vacancies,
+                salaryRange: data.salaryRange !== undefined ? data.salaryRange : job.salaryRange,
+                status: data.status !== undefined ? data.status : job.status,
+                requiredSkills: data.requiredSkills !== undefined ? data.requiredSkills : job.requiredSkills,
+                preferredSkills: data.preferredSkills !== undefined ? data.preferredSkills : job.preferredSkills,
+                minExperienceYears: data.minExperienceYears !== undefined
+                    ? data.minExperienceYears !== null
+                        ? Number(data.minExperienceYears)
+                        : null
+                    : job.minExperienceYears,
+                maxExperienceYears: data.maxExperienceYears !== undefined
+                    ? data.maxExperienceYears !== null
+                        ? Number(data.maxExperienceYears)
+                        : null
+                    : job.maxExperienceYears,
+                educationRequired: data.educationRequired !== undefined ? data.educationRequired : job.educationRequired,
+                description: data.description !== undefined ? data.description : job.description,
             },
         });
     }
@@ -615,6 +669,474 @@ export class RecruitmentService {
             filePath,
             mimeType,
             downloadName,
+        };
+    }
+    /**
+     * Bulk shortlists candidates for a job opening.
+     */
+    static async shortlistCandidates(companyId, userId, jobId, candidateIds) {
+        const job = await prisma.jobOpening.findFirst({
+            where: { id: jobId, companyId },
+        });
+        if (!job) {
+            throw new Error('Job opening not found');
+        }
+        const jobInput = {
+            id: job.id,
+            title: job.title,
+            department: job.department,
+            location: job.location,
+            description: job.description,
+            requiredSkills: job.requiredSkills,
+            preferredSkills: job.preferredSkills,
+            minExperienceYears: job.minExperienceYears,
+            maxExperienceYears: job.maxExperienceYears,
+            educationRequired: job.educationRequired,
+        };
+        let shortlistedCount = 0;
+        const results = [];
+        const now = new Date();
+        for (const candidateId of candidateIds) {
+            const candidate = await prisma.candidate.findFirst({
+                where: { id: candidateId, companyId },
+            });
+            if (!candidate)
+                continue;
+            // Calculate score for this job
+            const match = evaluateCandidateMatch(jobInput, {
+                id: candidate.id,
+                name: candidate.name,
+                role: candidate.role,
+                currentDesignation: candidate.currentDesignation,
+                currentLocation: candidate.currentLocation,
+                totalExperienceYears: candidate.totalExperienceYears,
+                skills: candidate.skills,
+                education: candidate.education,
+                resumeText: candidate.resumeText ? candidate.resumeText.slice(0, 20480) : null,
+            });
+            const existingApp = await prisma.jobApplication.findUnique({
+                where: {
+                    candidateId_jobOpeningId: {
+                        candidateId,
+                        jobOpeningId: jobId,
+                    },
+                },
+            });
+            let app;
+            let previousStage = 'talent_pool';
+            if (existingApp) {
+                previousStage = existingApp.stage;
+                app = await prisma.jobApplication.update({
+                    where: { id: existingApp.id },
+                    data: {
+                        stage: 'shortlisted',
+                        shortlistedAt: now,
+                        shortlistedById: userId,
+                        callStatus: existingApp.callStatus || 'pending',
+                        matchScore: match.overallScore,
+                    },
+                });
+            }
+            else {
+                app = await prisma.jobApplication.create({
+                    data: {
+                        companyId,
+                        candidateId,
+                        jobOpeningId: jobId,
+                        stage: 'shortlisted',
+                        shortlistedAt: now,
+                        shortlistedById: userId,
+                        callStatus: 'pending',
+                        matchScore: match.overallScore,
+                    },
+                });
+            }
+            // Sync candidate model
+            await prisma.candidate.update({
+                where: { id: candidateId },
+                data: {
+                    status: 'shortlisted',
+                    matchScore: match.overallScore,
+                    jobOpeningId: candidate.jobOpeningId || jobId,
+                },
+            });
+            // Write CandidateActivity
+            await prisma.candidateActivity.create({
+                data: {
+                    companyId,
+                    candidateId,
+                    applicationId: app.id,
+                    type: 'SHORTLISTED',
+                    fromStage: previousStage,
+                    toStage: 'shortlisted',
+                    note: `Candidate shortlisted for ${job.title} with match score ${match.overallScore}%`,
+                    performedById: userId,
+                },
+            });
+            shortlistedCount++;
+            results.push({
+                candidateId,
+                applicationId: app.id,
+                matchScore: match.overallScore,
+                result: existingApp?.stage === 'shortlisted' ? 'already_shortlisted' : 'shortlisted',
+            });
+        }
+        // Write AuditLog
+        await prisma.auditLog
+            .create({
+            data: {
+                companyId,
+                userId,
+                event: 'CANDIDATES_SHORTLISTED',
+                payload: {
+                    jobId,
+                    jobTitle: job.title,
+                    count: shortlistedCount,
+                    candidateIds,
+                },
+            },
+        })
+            .catch(() => { });
+        return {
+            shortlistedCount,
+            results,
+        };
+    }
+    /**
+     * Updates call status, timestamp, and notes on an application.
+     */
+    static async updateApplicationCallStatus(companyId, userId, applicationId, data) {
+        const validCallStatuses = ['pending', 'called', 'not_reachable', 'callback_requested'];
+        if (!validCallStatuses.includes(data.callStatus)) {
+            throw new Error(`Invalid call status: ${data.callStatus}. Must be one of: ${validCallStatuses.join(', ')}`);
+        }
+        const app = await prisma.jobApplication.findFirst({
+            where: { id: applicationId, companyId },
+            include: { candidate: true, jobOpening: true },
+        });
+        if (!app) {
+            throw new Error('Application not found');
+        }
+        let calledAtDate = null;
+        if (data.calledAt) {
+            calledAtDate = new Date(data.calledAt);
+        }
+        else if (data.callStatus === 'called') {
+            calledAtDate = new Date();
+        }
+        else {
+            calledAtDate = app.calledAt;
+        }
+        const updated = await prisma.jobApplication.update({
+            where: { id: applicationId },
+            data: {
+                callStatus: data.callStatus,
+                calledAt: calledAtDate,
+                calledById: userId,
+                callNotes: data.notes !== undefined ? data.notes : app.callNotes,
+            },
+        });
+        // Write Activity entry
+        await prisma.candidateActivity.create({
+            data: {
+                companyId,
+                candidateId: app.candidateId,
+                applicationId: app.id,
+                type: 'CALL_STATUS_UPDATE',
+                fromStage: app.stage,
+                toStage: app.stage,
+                note: `Call status marked as "${data.callStatus}"${data.notes ? ` (Notes: ${data.notes})` : ''}`,
+                performedById: userId,
+            },
+        });
+        // Write AuditLog
+        await prisma.auditLog
+            .create({
+            data: {
+                companyId,
+                userId,
+                event: 'APPLICATION_CALL_UPDATED',
+                payload: {
+                    applicationId: app.id,
+                    candidateId: app.candidateId,
+                    candidateName: app.candidate.name,
+                    callStatus: data.callStatus,
+                    calledAt: calledAtDate?.toISOString(),
+                },
+            },
+        })
+            .catch(() => { });
+        return {
+            ...updated,
+            canScheduleInterview: updated.stage === 'shortlisted' && updated.callStatus === 'called',
+        };
+    }
+    /**
+     * Generic stage update with strict state machine validation.
+     */
+    static async updateApplicationStage(companyId, userId, applicationId, data) {
+        const ALLOWED_STAGE_MOVES = {
+            new: ['shortlisted', 'rejected', 'withdrawn'],
+            shortlisted: ['interview_scheduled', 'rejected', 'withdrawn'],
+            interview_scheduled: ['interviewed', 'rejected', 'withdrawn'],
+            interviewed: ['selected', 'rejected', 'withdrawn'],
+            selected: ['offer_sent', 'rejected', 'withdrawn'],
+            offer_sent: ['offer_accepted', 'offer_declined', 'rejected', 'withdrawn'],
+            offer_accepted: ['hired', 'rejected', 'withdrawn'],
+            offer_declined: ['rejected', 'withdrawn'],
+            hired: [],
+            rejected: [],
+            withdrawn: [],
+        };
+        const targetStage = data.stage;
+        const app = await prisma.jobApplication.findFirst({
+            where: { id: applicationId, companyId },
+            include: { candidate: true, jobOpening: true },
+        });
+        if (!app) {
+            throw new Error('Application not found');
+        }
+        const currentStage = app.stage;
+        if (currentStage === targetStage) {
+            return {
+                ...app,
+                canScheduleInterview: app.stage === 'shortlisted' && app.callStatus === 'called',
+            };
+        }
+        // Guard: Validate allowed forward move or rejection
+        const allowed = ALLOWED_STAGE_MOVES[currentStage] || [];
+        if (!allowed.includes(targetStage)) {
+            throw new Error(`Invalid stage transition from "${currentStage}" to "${targetStage}". Allowed transitions from this stage: ${allowed.length ? allowed.join(', ') : 'None (Terminal stage)'}`);
+        }
+        // Guard: Scheduling interview requires shortlisted + called
+        if (targetStage === 'interview_scheduled') {
+            if (currentStage !== 'shortlisted' || app.callStatus !== 'called') {
+                throw new Error('Cannot schedule interview: Candidate must be shortlisted and call status must be "called" before scheduling an interview.');
+            }
+        }
+        // Guard: Rejection requires a reason
+        if (targetStage === 'rejected') {
+            if (!data.rejectionReason || !data.rejectionReason.trim()) {
+                throw new Error('A rejection reason is required when moving a candidate to the rejected stage.');
+            }
+        }
+        const updated = await prisma.jobApplication.update({
+            where: { id: applicationId },
+            data: {
+                stage: targetStage,
+                rejectionReason: data.rejectionReason || app.rejectionReason,
+            },
+        });
+        // Map to candidate legacy status to keep legacy endpoints and views consistent
+        const legacyStatusMap = {
+            new: 'recommended',
+            shortlisted: 'shortlisted',
+            interview_scheduled: 'in_interview',
+            interviewed: 'in_interview',
+            selected: 'offered',
+            offer_sent: 'offered',
+            offer_accepted: 'offered',
+            offer_declined: 'offered',
+            hired: 'hired',
+            rejected: 'rejected',
+            withdrawn: 'rejected',
+        };
+        const mappedStatus = legacyStatusMap[targetStage] || 'recommended';
+        await prisma.candidate.update({
+            where: { id: app.candidateId },
+            data: { status: mappedStatus },
+        });
+        // Record CandidateActivity
+        await prisma.candidateActivity.create({
+            data: {
+                companyId,
+                candidateId: app.candidateId,
+                applicationId: app.id,
+                type: targetStage === 'rejected' ? 'REJECTED' : 'STAGE_CHANGE',
+                fromStage: currentStage,
+                toStage: targetStage,
+                note: data.notes ||
+                    (targetStage === 'rejected' ? `Rejection reason: ${data.rejectionReason}` : `Stage moved to ${targetStage}`),
+                performedById: userId,
+            },
+        });
+        // Write AuditLog
+        await prisma.auditLog
+            .create({
+            data: {
+                companyId,
+                userId,
+                event: 'APPLICATION_STAGE_CHANGED',
+                payload: {
+                    applicationId: app.id,
+                    candidateId: app.candidateId,
+                    candidateName: app.candidate.name,
+                    fromStage: currentStage,
+                    toStage: targetStage,
+                    rejectionReason: data.rejectionReason,
+                },
+            },
+        })
+            .catch(() => { });
+        return {
+            ...updated,
+            canScheduleInterview: updated.stage === 'shortlisted' && updated.callStatus === 'called',
+        };
+    }
+    /**
+     * Retrieves all applications for a job opening (for the pipeline board).
+     */
+    static async getJobApplications(companyId, jobId, filters) {
+        const where = {
+            companyId,
+            jobOpeningId: jobId,
+        };
+        if (filters?.stage && filters.stage !== 'all') {
+            where.stage = filters.stage;
+        }
+        if (filters?.callStatus && filters.callStatus !== 'all') {
+            where.callStatus = filters.callStatus;
+        }
+        const applications = await prisma.jobApplication.findMany({
+            where,
+            include: {
+                candidate: true,
+                interviews: {
+                    orderBy: { scheduledAt: 'desc' },
+                    take: 1,
+                },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        // Fetch caller / shortlister names if available
+        const userIds = new Set();
+        for (const a of applications) {
+            if (a.shortlistedById)
+                userIds.add(a.shortlistedById);
+            if (a.calledById)
+                userIds.add(a.calledById);
+        }
+        const users = await prisma.user.findMany({
+            where: { id: { in: Array.from(userIds) } },
+            select: { id: true, name: true },
+        });
+        const userNameMap = new Map(users.map((u) => [u.id, u.name]));
+        return applications.map((a) => {
+            const c = a.candidate;
+            let skillsArray = [];
+            if (Array.isArray(c.skills)) {
+                skillsArray = c.skills;
+            }
+            else if (typeof c.skills === 'string') {
+                try {
+                    skillsArray = JSON.parse(c.skills);
+                }
+                catch {
+                    skillsArray = [c.skills];
+                }
+            }
+            return {
+                id: a.id,
+                candidateId: a.candidateId,
+                jobOpeningId: a.jobOpeningId,
+                stage: a.stage,
+                shortlistedAt: a.shortlistedAt?.toISOString() || null,
+                shortlistedById: a.shortlistedById,
+                shortlistedByName: a.shortlistedById ? userNameMap.get(a.shortlistedById) || null : null,
+                callStatus: a.callStatus,
+                calledAt: a.calledAt?.toISOString() || null,
+                calledById: a.calledById,
+                calledByName: a.calledById ? userNameMap.get(a.calledById) || null : null,
+                callNotes: a.callNotes,
+                rejectionReason: a.rejectionReason,
+                matchScore: a.matchScore ?? c.matchScore,
+                canScheduleInterview: a.stage === 'shortlisted' && a.callStatus === 'called',
+                candidate: {
+                    id: c.id,
+                    name: c.name,
+                    role: c.role,
+                    email: c.email,
+                    phone: c.phone,
+                    experience: c.experience,
+                    totalExperienceYears: c.totalExperienceYears,
+                    currentDesignation: c.currentDesignation,
+                    currentLocation: c.currentLocation,
+                    skills: skillsArray,
+                    avatar: c.avatar,
+                    resumeFileName: c.resumeFileName,
+                    hasResume: !!c.resumeFileName,
+                    status: c.status,
+                },
+                latestInterview: a.interviews?.[0]
+                    ? {
+                        id: a.interviews[0].id,
+                        round: a.interviews[0].round,
+                        roundName: a.interviews[0].roundName,
+                        scheduledAt: a.interviews[0].scheduledAt.toISOString(),
+                        mode: a.interviews[0].mode,
+                        status: a.interviews[0].status,
+                    }
+                    : null,
+                createdAt: a.createdAt.toISOString(),
+                updatedAt: a.updatedAt.toISOString(),
+            };
+        });
+    }
+    /**
+     * Retrieves activity timeline and all applications for a candidate modal.
+     */
+    static async getCandidateActivities(companyId, candidateId) {
+        const candidate = await prisma.candidate.findFirst({
+            where: { id: candidateId, companyId },
+            include: {
+                applications: {
+                    include: {
+                        jobOpening: true,
+                    },
+                    orderBy: { createdAt: 'desc' },
+                },
+                activities: {
+                    orderBy: { createdAt: 'desc' },
+                },
+            },
+        });
+        if (!candidate) {
+            throw new Error('Candidate not found');
+        }
+        const userIds = new Set();
+        for (const act of candidate.activities) {
+            if (act.performedById)
+                userIds.add(act.performedById);
+        }
+        const users = await prisma.user.findMany({
+            where: { id: { in: Array.from(userIds) } },
+            select: { id: true, name: true },
+        });
+        const userNameMap = new Map(users.map((u) => [u.id, u.name]));
+        return {
+            candidateId: candidate.id,
+            candidateName: candidate.name,
+            applications: candidate.applications.map((app) => ({
+                id: app.id,
+                jobOpeningId: app.jobOpeningId,
+                jobTitle: app.jobOpening.title,
+                jobDepartment: app.jobOpening.department,
+                stage: app.stage,
+                callStatus: app.callStatus,
+                matchScore: app.matchScore,
+                createdAt: app.createdAt.toISOString(),
+            })),
+            activities: candidate.activities.map((act) => ({
+                id: act.id,
+                applicationId: act.applicationId,
+                type: act.type,
+                fromStage: act.fromStage,
+                toStage: act.toStage,
+                note: act.note,
+                performedById: act.performedById,
+                performedByName: act.performedById ? userNameMap.get(act.performedById) || 'HR' : 'System',
+                createdAt: act.createdAt.toISOString(),
+            })),
         };
     }
 }

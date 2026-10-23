@@ -45,6 +45,7 @@ export declare class RecruitmentService {
         minExperienceYears: number | null;
         maxExperienceYears: number | null;
         educationRequired: string | null;
+        description: string | null;
         createdAt: string;
         updatedAt: string;
     }[]>;
@@ -53,6 +54,30 @@ export declare class RecruitmentService {
      */
     static createJobOpening(companyId: string, data: any): Promise<{
         status: string;
+        description: string | null;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        department: string;
+        location: string;
+        title: string;
+        experience: string;
+        vacancies: number;
+        applicantsCount: number;
+        salaryRange: string;
+        requiredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+        preferredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+        minExperienceYears: number | null;
+        maxExperienceYears: number | null;
+        educationRequired: string | null;
+    }>;
+    /**
+     * Updates an existing job opening.
+     */
+    static updateJobOpening(companyId: string, jobId: string, data: any): Promise<{
+        status: string;
+        description: string | null;
         id: string;
         companyId: string;
         createdAt: Date;
@@ -135,19 +160,19 @@ export declare class RecruitmentService {
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
-        parseStatus: string;
-        needsReview: boolean;
-        currentLocation: string | null;
-        currentDesignation: string | null;
         phoneNormalized: string | null;
+        currentDesignation: string | null;
+        currentLocation: string | null;
         currentCtc: number | null;
         expectedCtc: number | null;
         noticePeriodDays: number | null;
         resumeFileName: string | null;
         resumeFileHash: string | null;
         resumeText: string | null;
+        parseStatus: string;
         parseConfidence: number | null;
         parseNotes: string | null;
+        needsReview: boolean;
         matchScore: number;
         aiRecommendation: string | null;
         isArchived: boolean;
@@ -174,19 +199,19 @@ export declare class RecruitmentService {
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
-        parseStatus: string;
-        needsReview: boolean;
-        currentLocation: string | null;
-        currentDesignation: string | null;
         phoneNormalized: string | null;
+        currentDesignation: string | null;
+        currentLocation: string | null;
         currentCtc: number | null;
         expectedCtc: number | null;
         noticePeriodDays: number | null;
         resumeFileName: string | null;
         resumeFileHash: string | null;
         resumeText: string | null;
+        parseStatus: string;
         parseConfidence: number | null;
         parseNotes: string | null;
+        needsReview: boolean;
         matchScore: number;
         aiRecommendation: string | null;
         isArchived: boolean;
@@ -213,19 +238,19 @@ export declare class RecruitmentService {
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
-        parseStatus: string;
-        needsReview: boolean;
-        currentLocation: string | null;
-        currentDesignation: string | null;
         phoneNormalized: string | null;
+        currentDesignation: string | null;
+        currentLocation: string | null;
         currentCtc: number | null;
         expectedCtc: number | null;
         noticePeriodDays: number | null;
         resumeFileName: string | null;
         resumeFileHash: string | null;
         resumeText: string | null;
+        parseStatus: string;
         parseConfidence: number | null;
         parseNotes: string | null;
+        needsReview: boolean;
         matchScore: number;
         aiRecommendation: string | null;
         isArchived: boolean;
@@ -252,19 +277,19 @@ export declare class RecruitmentService {
         experience: string;
         skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
         jobOpeningId: string | null;
-        parseStatus: string;
-        needsReview: boolean;
-        currentLocation: string | null;
-        currentDesignation: string | null;
         phoneNormalized: string | null;
+        currentDesignation: string | null;
+        currentLocation: string | null;
         currentCtc: number | null;
         expectedCtc: number | null;
         noticePeriodDays: number | null;
         resumeFileName: string | null;
         resumeFileHash: string | null;
         resumeText: string | null;
+        parseStatus: string;
         parseConfidence: number | null;
         parseNotes: string | null;
+        needsReview: boolean;
         matchScore: number;
         aiRecommendation: string | null;
         isArchived: boolean;
@@ -289,5 +314,217 @@ export declare class RecruitmentService {
         filePath: string;
         mimeType: string;
         downloadName: string;
+    }>;
+    /**
+     * Bulk shortlists candidates for a job opening.
+     */
+    static shortlistCandidates(companyId: string, userId: string, jobId: string, candidateIds: string[]): Promise<{
+        shortlistedCount: number;
+        results: {
+            candidateId: string;
+            applicationId: string;
+            matchScore: number;
+            result: "shortlisted" | "already_shortlisted";
+        }[];
+    }>;
+    /**
+     * Updates call status, timestamp, and notes on an application.
+     */
+    static updateApplicationCallStatus(companyId: string, userId: string, applicationId: string, data: {
+        callStatus: string;
+        calledAt?: string | null;
+        notes?: string | null;
+    }): Promise<{
+        canScheduleInterview: boolean;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        rejectionReason: string | null;
+        jobOpeningId: string;
+        matchScore: number | null;
+        candidateId: string;
+        stage: string;
+        shortlistedAt: Date | null;
+        shortlistedById: string | null;
+        callStatus: string;
+        calledAt: Date | null;
+        calledById: string | null;
+        callNotes: string | null;
+    }>;
+    /**
+     * Generic stage update with strict state machine validation.
+     */
+    static updateApplicationStage(companyId: string, userId: string, applicationId: string, data: {
+        stage: string;
+        rejectionReason?: string | null;
+        notes?: string | null;
+    }): Promise<{
+        canScheduleInterview: boolean;
+        jobOpening: {
+            status: string;
+            description: string | null;
+            id: string;
+            companyId: string;
+            createdAt: Date;
+            updatedAt: Date;
+            department: string;
+            location: string;
+            title: string;
+            experience: string;
+            vacancies: number;
+            applicantsCount: number;
+            salaryRange: string;
+            requiredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            preferredSkills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            minExperienceYears: number | null;
+            maxExperienceYears: number | null;
+            educationRequired: string | null;
+        };
+        candidate: {
+            status: string;
+            id: string;
+            companyId: string;
+            name: string;
+            createdAt: Date;
+            updatedAt: Date;
+            email: string;
+            phone: string;
+            role: string;
+            employeeId: string | null;
+            avatar: string | null;
+            totalExperienceYears: number | null;
+            source: string;
+            education: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            createdById: string | null;
+            experience: string;
+            skills: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            jobOpeningId: string | null;
+            phoneNormalized: string | null;
+            currentDesignation: string | null;
+            currentLocation: string | null;
+            currentCtc: number | null;
+            expectedCtc: number | null;
+            noticePeriodDays: number | null;
+            resumeFileName: string | null;
+            resumeFileHash: string | null;
+            resumeText: string | null;
+            parseStatus: string;
+            parseConfidence: number | null;
+            parseNotes: string | null;
+            needsReview: boolean;
+            matchScore: number;
+            aiRecommendation: string | null;
+            isArchived: boolean;
+        };
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        rejectionReason: string | null;
+        jobOpeningId: string;
+        matchScore: number | null;
+        candidateId: string;
+        stage: string;
+        shortlistedAt: Date | null;
+        shortlistedById: string | null;
+        callStatus: string;
+        calledAt: Date | null;
+        calledById: string | null;
+        callNotes: string | null;
+    } | {
+        canScheduleInterview: boolean;
+        id: string;
+        companyId: string;
+        createdAt: Date;
+        updatedAt: Date;
+        rejectionReason: string | null;
+        jobOpeningId: string;
+        matchScore: number | null;
+        candidateId: string;
+        stage: string;
+        shortlistedAt: Date | null;
+        shortlistedById: string | null;
+        callStatus: string;
+        calledAt: Date | null;
+        calledById: string | null;
+        callNotes: string | null;
+    }>;
+    /**
+     * Retrieves all applications for a job opening (for the pipeline board).
+     */
+    static getJobApplications(companyId: string, jobId: string, filters?: {
+        stage?: string;
+        callStatus?: string;
+    }): Promise<{
+        id: string;
+        candidateId: string;
+        jobOpeningId: string;
+        stage: string;
+        shortlistedAt: string | null;
+        shortlistedById: string | null;
+        shortlistedByName: string | null;
+        callStatus: string;
+        calledAt: string | null;
+        calledById: string | null;
+        calledByName: string | null;
+        callNotes: string | null;
+        rejectionReason: string | null;
+        matchScore: number;
+        canScheduleInterview: boolean;
+        candidate: {
+            id: string;
+            name: string;
+            role: string;
+            email: string;
+            phone: string;
+            experience: string;
+            totalExperienceYears: number | null;
+            currentDesignation: string | null;
+            currentLocation: string | null;
+            skills: string[];
+            avatar: string | null;
+            resumeFileName: string | null;
+            hasResume: boolean;
+            status: string;
+        };
+        latestInterview: {
+            id: string;
+            round: number;
+            roundName: string | null;
+            scheduledAt: string;
+            mode: string;
+            status: string;
+        } | null;
+        createdAt: string;
+        updatedAt: string;
+    }[]>;
+    /**
+     * Retrieves activity timeline and all applications for a candidate modal.
+     */
+    static getCandidateActivities(companyId: string, candidateId: string): Promise<{
+        candidateId: string;
+        candidateName: string;
+        applications: {
+            id: string;
+            jobOpeningId: string;
+            jobTitle: string;
+            jobDepartment: string;
+            stage: string;
+            callStatus: string;
+            matchScore: number | null;
+            createdAt: string;
+        }[];
+        activities: {
+            id: string;
+            applicationId: string | null;
+            type: string;
+            fromStage: string | null;
+            toStage: string | null;
+            note: string | null;
+            performedById: string | null;
+            performedByName: string;
+            createdAt: string;
+        }[];
     }>;
 }

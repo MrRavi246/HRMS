@@ -77,6 +77,7 @@ CALL cmk_add_col_safe('job_openings', 'preferredSkills', 'JSON NULL');
 CALL cmk_add_col_safe('job_openings', 'minExperienceYears', 'DOUBLE NULL');
 CALL cmk_add_col_safe('job_openings', 'maxExperienceYears', 'DOUBLE NULL');
 CALL cmk_add_col_safe('job_openings', 'educationRequired', 'VARCHAR(191) COLLATE utf8mb4_unicode_ci NULL');
+CALL cmk_add_col_safe('job_openings', 'description', 'TEXT COLLATE utf8mb4_unicode_ci NULL');
 
 -- ------------------------------------------------------------------------------------
 -- 3. Modify Existing Tables: candidates

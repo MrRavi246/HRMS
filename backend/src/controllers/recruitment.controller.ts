@@ -1,7 +1,14 @@
 import { Request, Response } from 'express';
 import fs from 'fs';
 import { RecruitmentService } from '../services/recruitment.service.js';
+import { JobMatchingService } from '../services/jobMatching.service.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import {
+  jobOpeningSchema,
+  shortlistCandidatesSchema,
+  updateCallStatusSchema,
+  updateStageSchema,
+} from '../validators/recruitment.validator.js';
 
 export class RecruitmentController {
   static async getJobs(req: Request, res: Response) {
@@ -17,10 +24,26 @@ export class RecruitmentController {
   static async createJob(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const job = await RecruitmentService.createJobOpening(companyId, req.body);
+      const parsed = jobOpeningSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendError(res, parsed.error.issues[0]?.message || 'Invalid job details', 400);
+      }
+      const job = await RecruitmentService.createJobOpening(companyId, parsed.data);
       return sendSuccess(res, job, 'Job opening created successfully', 201);
     } catch (error: any) {
       return sendError(res, 'Failed to create job opening', 500, error.message);
+    }
+  }
+
+  static async updateJob(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const jobId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const job = await RecruitmentService.updateJobOpening(companyId, jobId, req.body);
+      return sendSuccess(res, job, 'Job opening updated successfully');
+    } catch (error: any) {
+      const statusCode = error.message.includes('not found') ? 404 : 400;
+      return sendError(res, error.message || 'Failed to update job opening', statusCode);
     }
   }
 
@@ -160,6 +183,144 @@ export class RecruitmentController {
     } catch (error: any) {
       const status = error.message.includes('not found') ? 404 : 500;
       return sendError(res, error.message || 'Failed to stream resume file', status);
+    }
+  }
+
+  static async getJobMatches(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const jobId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const {
+        minScore,
+        limit,
+        page,
+        includeApplied,
+        location,
+        minExp,
+        maxExp,
+      } = req.query;
+
+      const result = await JobMatchingService.getJobMatches({
+        jobId,
+        companyId,
+        minScore: minScore ? Number(minScore) : 0,
+        limit: limit ? Number(limit) : 50,
+        page: page ? Number(page) : 1,
+        includeApplied: includeApplied !== 'false',
+        location: location as string,
+        minExp: minExp !== undefined && minExp !== '' ? Number(minExp) : undefined,
+        maxExp: maxExp !== undefined && maxExp !== '' ? Number(maxExp) : undefined,
+      });
+
+      return sendSuccess(res, result, 'Candidate matches calculated successfully');
+    } catch (error: any) {
+      const status = error.message.includes('not found') ? 404 : 500;
+      return sendError(res, error.message || 'Failed to calculate job matches', status);
+    }
+  }
+
+  static async shortlistCandidates(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const userId = req.user!.id;
+      const jobId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const parsed = shortlistCandidatesSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendError(res, parsed.error.issues[0]?.message || 'Invalid candidate IDs list', 400);
+      }
+
+      const result = await RecruitmentService.shortlistCandidates(
+        companyId,
+        userId,
+        jobId,
+        parsed.data.candidateIds
+      );
+
+      return sendSuccess(res, result, `Successfully shortlisted ${result.shortlistedCount} candidate(s)`);
+    } catch (error: any) {
+      const status = error.message.includes('not found') ? 404 : 400;
+      return sendError(res, error.message || 'Failed to shortlist candidates', status);
+    }
+  }
+
+  static async updateApplicationCall(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const userId = req.user!.id;
+      const applicationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const parsed = updateCallStatusSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendError(res, parsed.error.issues[0]?.message || 'Invalid call status data', 400);
+      }
+
+      const result = await RecruitmentService.updateApplicationCallStatus(
+        companyId,
+        userId,
+        applicationId,
+        parsed.data
+      );
+
+      return sendSuccess(res, result, `Call status updated to ${parsed.data.callStatus}`);
+    } catch (error: any) {
+      const status = error.message.includes('not found') ? 404 : 400;
+      return sendError(res, error.message || 'Failed to update application call status', status);
+    }
+  }
+
+  static async updateApplicationStage(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const userId = req.user!.id;
+      const applicationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const parsed = updateStageSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendError(res, parsed.error.issues[0]?.message || 'Invalid stage transition data', 400);
+      }
+
+      const result = await RecruitmentService.updateApplicationStage(
+        companyId,
+        userId,
+        applicationId,
+        parsed.data
+      );
+
+      return sendSuccess(res, result, `Application stage successfully updated to ${parsed.data.stage}`);
+    } catch (error: any) {
+      const isNotFound = error.message.includes('not found');
+      return sendError(res, error.message || 'Failed to update application stage', isNotFound ? 404 : 400);
+    }
+  }
+
+  static async getJobApplications(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const jobId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+      const { stage, callStatus } = req.query;
+
+      const result = await RecruitmentService.getJobApplications(companyId, jobId, {
+        stage: stage as string,
+        callStatus: callStatus as string,
+      });
+
+      return sendSuccess(res, result, 'Job applications retrieved successfully');
+    } catch (error: any) {
+      return sendError(res, error.message || 'Failed to retrieve job applications', 500);
+    }
+  }
+
+  static async getCandidateActivities(req: Request, res: Response) {
+    try {
+      const companyId = req.user!.companyId;
+      const candidateId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+
+      const result = await RecruitmentService.getCandidateActivities(companyId, candidateId);
+      return sendSuccess(res, result, 'Candidate activity timeline retrieved successfully');
+    } catch (error: any) {
+      const status = error.message.includes('not found') ? 404 : 500;
+      return sendError(res, error.message || 'Failed to retrieve candidate activities', status);
     }
   }
 }

@@ -25753,6 +25753,7 @@ export namespace Prisma {
     minExperienceYears: number | null
     maxExperienceYears: number | null
     educationRequired: string | null
+    description: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -25771,6 +25772,7 @@ export namespace Prisma {
     minExperienceYears: number | null
     maxExperienceYears: number | null
     educationRequired: string | null
+    description: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -25791,6 +25793,7 @@ export namespace Prisma {
     minExperienceYears: number
     maxExperienceYears: number
     educationRequired: number
+    description: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -25825,6 +25828,7 @@ export namespace Prisma {
     minExperienceYears?: true
     maxExperienceYears?: true
     educationRequired?: true
+    description?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -25843,6 +25847,7 @@ export namespace Prisma {
     minExperienceYears?: true
     maxExperienceYears?: true
     educationRequired?: true
+    description?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -25863,6 +25868,7 @@ export namespace Prisma {
     minExperienceYears?: true
     maxExperienceYears?: true
     educationRequired?: true
+    description?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -25970,6 +25976,7 @@ export namespace Prisma {
     minExperienceYears: number | null
     maxExperienceYears: number | null
     educationRequired: string | null
+    description: string | null
     createdAt: Date
     updatedAt: Date
     _count: JobOpeningCountAggregateOutputType | null
@@ -26009,6 +26016,7 @@ export namespace Prisma {
     minExperienceYears?: boolean
     maxExperienceYears?: boolean
     educationRequired?: boolean
+    description?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | CompanyDefaultArgs<ExtArgs>
@@ -26034,6 +26042,7 @@ export namespace Prisma {
     minExperienceYears?: boolean
     maxExperienceYears?: boolean
     educationRequired?: boolean
+    description?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
@@ -26068,6 +26077,7 @@ export namespace Prisma {
       minExperienceYears: number | null
       maxExperienceYears: number | null
       educationRequired: string | null
+      description: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["jobOpening"]>
@@ -26457,6 +26467,7 @@ export namespace Prisma {
     readonly minExperienceYears: FieldRef<"JobOpening", 'Float'>
     readonly maxExperienceYears: FieldRef<"JobOpening", 'Float'>
     readonly educationRequired: FieldRef<"JobOpening", 'String'>
+    readonly description: FieldRef<"JobOpening", 'String'>
     readonly createdAt: FieldRef<"JobOpening", 'DateTime'>
     readonly updatedAt: FieldRef<"JobOpening", 'DateTime'>
   }
@@ -66556,6 +66567,7 @@ export namespace Prisma {
     minExperienceYears: 'minExperienceYears',
     maxExperienceYears: 'maxExperienceYears',
     educationRequired: 'educationRequired',
+    description: 'description',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -69674,6 +69686,7 @@ export namespace Prisma {
     minExperienceYears?: FloatNullableFilter<"JobOpening"> | number | null
     maxExperienceYears?: FloatNullableFilter<"JobOpening"> | number | null
     educationRequired?: StringNullableFilter<"JobOpening"> | string | null
+    description?: StringNullableFilter<"JobOpening"> | string | null
     createdAt?: DateTimeFilter<"JobOpening"> | Date | string
     updatedAt?: DateTimeFilter<"JobOpening"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -69697,6 +69710,7 @@ export namespace Prisma {
     minExperienceYears?: SortOrderInput | SortOrder
     maxExperienceYears?: SortOrderInput | SortOrder
     educationRequired?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     company?: CompanyOrderByWithRelationInput
@@ -69723,6 +69737,7 @@ export namespace Prisma {
     minExperienceYears?: FloatNullableFilter<"JobOpening"> | number | null
     maxExperienceYears?: FloatNullableFilter<"JobOpening"> | number | null
     educationRequired?: StringNullableFilter<"JobOpening"> | string | null
+    description?: StringNullableFilter<"JobOpening"> | string | null
     createdAt?: DateTimeFilter<"JobOpening"> | Date | string
     updatedAt?: DateTimeFilter<"JobOpening"> | Date | string
     company?: XOR<CompanyRelationFilter, CompanyWhereInput>
@@ -69746,6 +69761,7 @@ export namespace Prisma {
     minExperienceYears?: SortOrderInput | SortOrder
     maxExperienceYears?: SortOrderInput | SortOrder
     educationRequired?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: JobOpeningCountOrderByAggregateInput
@@ -69774,6 +69790,7 @@ export namespace Prisma {
     minExperienceYears?: FloatNullableWithAggregatesFilter<"JobOpening"> | number | null
     maxExperienceYears?: FloatNullableWithAggregatesFilter<"JobOpening"> | number | null
     educationRequired?: StringNullableWithAggregatesFilter<"JobOpening"> | string | null
+    description?: StringNullableWithAggregatesFilter<"JobOpening"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"JobOpening"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"JobOpening"> | Date | string
   }
@@ -76644,6 +76661,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutJobsInput
@@ -76667,6 +76685,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     candidates?: CandidateUncheckedCreateNestedManyWithoutJobOpeningInput
@@ -76688,6 +76707,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutJobsNestedInput
@@ -76711,6 +76731,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     candidates?: CandidateUncheckedUpdateManyWithoutJobOpeningNestedInput
@@ -76733,6 +76754,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -76752,6 +76774,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -76772,6 +76795,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -83768,6 +83792,7 @@ export namespace Prisma {
     minExperienceYears?: SortOrder
     maxExperienceYears?: SortOrder
     educationRequired?: SortOrder
+    description?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -83793,6 +83818,7 @@ export namespace Prisma {
     minExperienceYears?: SortOrder
     maxExperienceYears?: SortOrder
     educationRequired?: SortOrder
+    description?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -83811,6 +83837,7 @@ export namespace Prisma {
     minExperienceYears?: SortOrder
     maxExperienceYears?: SortOrder
     educationRequired?: SortOrder
+    description?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -92975,6 +93002,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     candidates?: CandidateCreateNestedManyWithoutJobOpeningInput
@@ -92996,6 +93024,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     candidates?: CandidateUncheckedCreateNestedManyWithoutJobOpeningInput
@@ -95044,6 +95073,7 @@ export namespace Prisma {
     minExperienceYears?: FloatNullableFilter<"JobOpening"> | number | null
     maxExperienceYears?: FloatNullableFilter<"JobOpening"> | number | null
     educationRequired?: StringNullableFilter<"JobOpening"> | string | null
+    description?: StringNullableFilter<"JobOpening"> | string | null
     createdAt?: DateTimeFilter<"JobOpening"> | Date | string
     updatedAt?: DateTimeFilter<"JobOpening"> | Date | string
   }
@@ -106408,6 +106438,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutJobsInput
@@ -106430,6 +106461,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     applications?: JobApplicationUncheckedCreateNestedManyWithoutJobOpeningInput
@@ -106671,6 +106703,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutJobsNestedInput
@@ -106693,6 +106726,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     applications?: JobApplicationUncheckedUpdateManyWithoutJobOpeningNestedInput
@@ -106941,6 +106975,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company: CompanyCreateNestedOneWithoutJobsInput
@@ -106963,6 +106998,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     candidates?: CandidateUncheckedCreateNestedManyWithoutJobOpeningInput
@@ -107329,6 +107365,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneRequiredWithoutJobsNestedInput
@@ -107351,6 +107388,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     candidates?: CandidateUncheckedUpdateManyWithoutJobOpeningNestedInput
@@ -122978,6 +123016,7 @@ export namespace Prisma {
     minExperienceYears?: number | null
     maxExperienceYears?: number | null
     educationRequired?: string | null
+    description?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -124184,6 +124223,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     candidates?: CandidateUpdateManyWithoutJobOpeningNestedInput
@@ -124205,6 +124245,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     candidates?: CandidateUncheckedUpdateManyWithoutJobOpeningNestedInput
@@ -124226,6 +124267,7 @@ export namespace Prisma {
     minExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     maxExperienceYears?: NullableFloatFieldUpdateOperationsInput | number | null
     educationRequired?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

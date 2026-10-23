@@ -583,3 +583,135 @@ export const useArchiveCandidateMutation = () => {
     },
   });
 };
+
+export const useCreateJobMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: any) => {
+      return await recruitmentService.createJob(payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['job-openings'] });
+    },
+  });
+};
+
+export const useUpdateJobMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: string; payload: any }) => {
+      return await recruitmentService.updateJob(id, payload);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['job-openings'] });
+      queryClient.invalidateQueries({ queryKey: ['job-matches', variables.id] });
+    },
+  });
+};
+
+export const useJobMatchesQuery = (jobId?: string | null, params?: Record<string, any>) => {
+  return useQuery({
+    queryKey: ['job-matches', jobId, params],
+    queryFn: async () => {
+      if (!jobId) return null;
+      const res = await recruitmentService.getJobMatches(jobId, params);
+      return res.data;
+    },
+    enabled: !!jobId,
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useJobApplicationsQuery = (
+  jobId?: string | null,
+  params?: { stage?: string; callStatus?: string }
+) => {
+  return useQuery({
+    queryKey: ['job-applications', jobId, params],
+    queryFn: async () => {
+      if (!jobId) return [];
+      const res = await recruitmentService.getJobApplications(jobId, params);
+      return res.data || [];
+    },
+    enabled: !!jobId,
+    staleTime: 15 * 1000,
+  });
+};
+
+export const useCandidateActivitiesQuery = (candidateId?: string | null) => {
+  return useQuery({
+    queryKey: ['candidate-activities', candidateId],
+    queryFn: async () => {
+      if (!candidateId) return null;
+      const res = await recruitmentService.getCandidateActivities(candidateId);
+      return res.data;
+    },
+    enabled: !!candidateId,
+    staleTime: 20 * 1000,
+  });
+};
+
+export const useShortlistCandidatesMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ jobId, candidateIds }: { jobId: string; candidateIds: string[] }) => {
+      return await recruitmentService.shortlistCandidates(jobId, candidateIds);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['job-applications', variables.jobId] });
+      queryClient.invalidateQueries({ queryKey: ['job-matches', variables.jobId] });
+      queryClient.invalidateQueries({ queryKey: ['recruitment-candidates'] });
+    },
+  });
+};
+
+export const useUpdateApplicationCallMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      jobId,
+      data,
+    }: {
+      applicationId: string;
+      jobId?: string;
+      data: { callStatus: string; calledAt?: string; notes?: string };
+    }) => {
+      return await recruitmentService.updateApplicationCall(applicationId, data);
+    },
+    onSuccess: (_, variables) => {
+      if (variables.jobId) {
+        queryClient.invalidateQueries({ queryKey: ['job-applications', variables.jobId] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};
+
+export const useUpdateApplicationStageMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      jobId,
+      data,
+    }: {
+      applicationId: string;
+      jobId?: string;
+      data: { stage: string; rejectionReason?: string; notes?: string };
+    }) => {
+      return await recruitmentService.updateApplicationStage(applicationId, data);
+    },
+    onSuccess: (_, variables) => {
+      if (variables.jobId) {
+        queryClient.invalidateQueries({ queryKey: ['job-applications', variables.jobId] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ['job-applications'] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['recruitment-candidates'] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-activities'] });
+    },
+  });
+};

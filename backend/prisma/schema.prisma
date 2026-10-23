@@ -553,6 +553,7 @@ model JobOpening {
   minExperienceYears Float?
   maxExperienceYears Float?
   educationRequired  String?          @db.VarChar(191)
+  description        String?          @db.Text
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 

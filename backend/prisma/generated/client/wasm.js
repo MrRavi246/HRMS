@@ -462,6 +462,7 @@ exports.Prisma.JobOpeningScalarFieldEnum = {
   minExperienceYears: 'minExperienceYears',
   maxExperienceYears: 'maxExperienceYears',
   educationRequired: 'educationRequired',
+  description: 'description',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

@@ -348,11 +348,93 @@ export interface JobOpening {
   salaryRange: string;
   requiredSkills?: string[];
   preferredSkills?: string[];
-  minExperienceYears?: number;
-  maxExperienceYears?: number;
+  minExperienceYears?: number | null;
+  maxExperienceYears?: number | null;
   educationRequired?: string;
+  description?: string;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export type ApplicationStage =
+  | 'new'
+  | 'shortlisted'
+  | 'interview_scheduled'
+  | 'interviewed'
+  | 'selected'
+  | 'rejected'
+  | 'offer_sent'
+  | 'offer_accepted'
+  | 'offer_declined'
+  | 'hired'
+  | 'withdrawn';
+
+export type CallStatus = 'pending' | 'called' | 'not_reachable' | 'callback_requested';
+
+export interface JobApplication {
+  id: string;
+  candidateId: string;
+  jobOpeningId: string;
+  stage: ApplicationStage;
+  shortlistedAt?: string | null;
+  shortlistedById?: string | null;
+  shortlistedByName?: string | null;
+  callStatus: CallStatus;
+  calledAt?: string | null;
+  calledById?: string | null;
+  calledByName?: string | null;
+  callNotes?: string | null;
+  rejectionReason?: string | null;
+  matchScore?: number | null;
+  canScheduleInterview?: boolean;
+  candidate?: Candidate;
+  jobOpening?: JobOpening;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CandidateActivity {
+  id: string;
+  candidateId: string;
+  applicationId?: string | null;
+  type: string;
+  fromStage?: string | null;
+  toStage?: string | null;
+  note?: string | null;
+  performedById?: string | null;
+  performedByName?: string | null;
+  createdAt: string;
+}
+
+export interface JobMatchCandidate {
+  candidateId: string;
+  candidate: Candidate;
+  overallScore: number;
+  stage?: ApplicationStage | string;
+  applicationId?: string;
+  callStatus?: CallStatus;
+  canScheduleInterview?: boolean;
+  derivedFromJd?: boolean;
+  breakdown: {
+    requiredSkillsScore: number;
+    matchedRequired: string[];
+    missingRequired: string[];
+    preferredSkillsScore: number;
+    matchedPreferred: string[];
+    missingPreferred: string[];
+    experienceScore: number;
+    experience: {
+      candidate: number | null;
+      min: number | null;
+      max: number | null;
+      fit: 'perfect' | 'under' | 'over' | 'unknown';
+    };
+    similarityScore: number;
+    educationScore: number;
+    educationMatch: boolean;
+    locationScore: number;
+    locationMatch: boolean;
+  };
 }
 
 export interface CandidateEducation {

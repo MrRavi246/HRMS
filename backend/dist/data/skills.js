@@ -214,3 +214,32 @@ export function matchSkillsFromText(text) {
     }
     return Array.from(found);
 }
+/**
+ * Returns canonical skill name for an alias or name, or the trimmed original if not in dictionary.
+ */
+export function getCanonicalSkill(skillOrAlias) {
+    if (!skillOrAlias)
+        return '';
+    const trimmed = skillOrAlias.trim();
+    return ALIAS_LOOKUP.get(trimmed.toLowerCase()) || trimmed;
+}
+/**
+ * Returns true if skillA and skillB are the same canonical skill or alias.
+ */
+export function areSkillsEquivalent(skillA, skillB) {
+    if (!skillA || !skillB)
+        return false;
+    const canonicalA = getCanonicalSkill(skillA).toLowerCase();
+    const canonicalB = getCanonicalSkill(skillB).toLowerCase();
+    return canonicalA === canonicalB;
+}
+/**
+ * Suggests skills from raw text (e.g. Job Description).
+ */
+export function suggestSkillsFromText(text) {
+    return matchSkillsFromText(text);
+}
+/**
+ * All canonical skill names across categories, alphabetically sorted.
+ */
+export const ALL_CANONICAL_SKILLS = Array.from(new Set(SKILL_CATEGORIES.flatMap((c) => c.skills.map((s) => s.name)))).sort((a, b) => a.localeCompare(b));

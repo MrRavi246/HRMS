@@ -1,10 +1,14 @@
 import { prisma } from '../config/prisma.js';
 
 async function main() {
-  const jobCount = await prisma.jobOpening.count();
-  const jobs = await prisma.jobOpening.findMany();
-  console.log('Total JobOpenings:', jobCount);
-  console.log('Jobs:', jobs.map(j => ({ id: j.id, title: j.title, status: j.status, companyId: j.companyId })));
+  const cols: any = await prisma.$queryRawUnsafe('SHOW COLUMNS FROM job_openings');
+  const exists = cols.some((c: any) => c.Field === 'description');
+  if (!exists) {
+    await prisma.$queryRawUnsafe('ALTER TABLE job_openings ADD COLUMN description TEXT NULL');
+    console.log('Added description column to job_openings');
+  } else {
+    console.log('description column already exists on job_openings');
+  }
 
   const candidateCount = await prisma.candidate.count();
   const candidates = await prisma.candidate.findMany();

@@ -146,7 +146,36 @@ async function runSecurityTests() {
     404,
     'Non-existent candidate should return 404 for authorized HR'
   );
-  console.log('✓ HR user passes authorization check successfully (returns 404 for non-existent candidate)!');
+  // 5. Test non-HR user gets 403 on GET /api/v1/recruitment/jobs/:id/matches
+  console.log('\n[Security Test 5] Non-HR employee access to GET /api/v1/recruitment/jobs/some-id/matches:');
+  const matchesRes = await makeRequest('GET', '/api/v1/recruitment/jobs/some-id/matches', employeeToken);
+  console.log('Status:', matchesRes.status, 'Response:', matchesRes.body);
+  assert.strictEqual(matchesRes.status, 403, 'Non-HR user must receive HTTP 403 Forbidden on job matches');
+  console.log('✓ Non-HR user gets 403 on job candidate matches!');
+
+  // 6. Test non-HR user gets 403 on POST /api/v1/recruitment/jobs/:id/shortlist
+  console.log('\n[Security Test 6] Non-HR employee access to POST /api/v1/recruitment/jobs/some-id/shortlist:');
+  const shortlistRes = await makeRequest(
+    'POST',
+    '/api/v1/recruitment/jobs/some-id/shortlist',
+    employeeToken,
+    { candidateIds: ['cand-1'] }
+  );
+  console.log('Status:', shortlistRes.status, 'Response:', shortlistRes.body);
+  assert.strictEqual(shortlistRes.status, 403, 'Non-HR user must receive HTTP 403 Forbidden on candidate shortlist');
+  console.log('✓ Non-HR user gets 403 on candidate shortlisting!');
+
+  // 7. Test non-HR user gets 403 on PATCH /api/v1/recruitment/applications/:id/stage
+  console.log('\n[Security Test 7] Non-HR employee access to PATCH /api/v1/recruitment/applications/some-id/stage:');
+  const stageRes = await makeRequest(
+    'PATCH',
+    '/api/v1/recruitment/applications/some-id/stage',
+    employeeToken,
+    { stage: 'shortlisted' }
+  );
+  console.log('Status:', stageRes.status, 'Response:', stageRes.body);
+  assert.strictEqual(stageRes.status, 403, 'Non-HR user must receive HTTP 403 Forbidden on application stage change');
+  console.log('✓ Non-HR user gets 403 on application stage change!');
 
   console.log('\n--- ALL RECRUITMENT SECURITY TESTS PASSED SUCCESSFULLY! ---');
   await prisma.$disconnect();
