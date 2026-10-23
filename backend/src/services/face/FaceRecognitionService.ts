@@ -10,6 +10,7 @@ import { AttendanceService } from '../attendance.service.js';
 import { SocketService } from '../socket.service.js';
 import { logger } from '../../utils/logger.js';
 import { isManualPhoto } from '../employee.service.js';
+import { isEmployedOn } from '../../utils/employmentWindow.js';
 import {
   resolveEmployeeShift,
   resolveAttendanceDate,
@@ -1757,6 +1758,7 @@ export class FaceRecognitionService {
         company: { select: { id: true, status: true } },
         user: { select: { id: true, status: true, avatar: true } },
         shiftRel: true,
+        lifecycleEvents: true,
       },
     });
 
@@ -1786,6 +1788,17 @@ export class FaceRecognitionService {
 
     // Resolve attendance date boundary in IST (handles night shifts spanning midnight)
     const { normalizedDate } = resolveAttendanceDate(now, resolvedShift);
+
+    if (!isEmployedOn(activeEmp, normalizedDate)) {
+      return {
+        success: false,
+        matched: false,
+        confidence: match.confidence,
+        rawSimilarity: match.rawSimilarity,
+        message: 'Employee has exited the company',
+        diagnostics: match.diagnostics,
+      };
+    }
 
     const punchLocation = location || deviceName || 'Office Kiosk Terminal';
     const usedDeviceId = deviceId || 'kiosk';
@@ -2602,6 +2615,7 @@ export class FaceRecognitionService {
         company: { select: { id: true, status: true } },
         user: { select: { id: true, name: true, email: true, password: true, avatar: true, phone: true, status: true } },
         shiftRel: true,
+        lifecycleEvents: true,
       },
     });
 
@@ -2639,6 +2653,14 @@ export class FaceRecognitionService {
     const now = new Date();
     const nowDisplay = getISTTimeString(now);
     const { normalizedDate } = resolveAttendanceDate(now, resolvedShift);
+
+    if (!isEmployedOn(emp, normalizedDate)) {
+      return {
+        success: false,
+        matched: false,
+        message: 'Employee has exited the company',
+      };
+    }
     const usedDeviceId = deviceId || 'kiosk_pin';
     const punchLocation = location || deviceName || 'Office Kiosk Terminal (PIN Fallback)';
     const rulesConfig = getPunchRulesConfig();

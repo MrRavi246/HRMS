@@ -8,13 +8,13 @@ export declare const claimExpenseSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     date: string;
     amount: number;
-    category: "Office" | "Travel" | "Food" | "Fuel" | "Hotel" | "Internet";
+    category: "Office" | "Travel" | "Food" | "Hotel" | "Fuel" | "Internet";
     title: string;
     receiptUrl?: string | undefined;
 }, {
     date: string;
     amount: number;
-    category: "Office" | "Travel" | "Food" | "Fuel" | "Hotel" | "Internet";
+    category: "Office" | "Travel" | "Food" | "Hotel" | "Fuel" | "Internet";
     title: string;
     receiptUrl?: string | undefined;
 }>;

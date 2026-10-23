@@ -46,8 +46,8 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        title: string;
         eventType: string;
+        title: string;
         createdById: string | null;
         venue: string | null;
         eventDate: Date;
@@ -74,8 +74,8 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        title: string;
         eventType: string;
+        title: string;
         createdById: string | null;
         venue: string | null;
         eventDate: Date;
@@ -104,8 +104,8 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        title: string;
         eventType: string;
+        title: string;
         createdById: string | null;
         venue: string | null;
         eventDate: Date;
@@ -132,8 +132,8 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        title: string;
         eventType: string;
+        title: string;
         createdById: string | null;
         venue: string | null;
         eventDate: Date;
@@ -160,8 +160,8 @@ export declare class EventService {
         updatedAt: Date;
         departmentId: string | null;
         branchId: string | null;
-        title: string;
         eventType: string;
+        title: string;
         createdById: string | null;
         venue: string | null;
         eventDate: Date;
@@ -184,11 +184,11 @@ export declare class EventService {
         category?: string;
     }): Promise<({
         employee: {
+            employeeCode: string;
             user: {
                 name: string;
                 avatar: string | null;
             };
-            employeeCode: string;
         };
     } & {
         description: string | null;
@@ -196,8 +196,8 @@ export declare class EventService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
-        department: string | null;
         employeeCode: string | null;
+        department: string | null;
         employeeId: string;
         category: string;
         title: string;
@@ -215,8 +215,8 @@ export declare class EventService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
-        department: string | null;
         employeeCode: string | null;
+        department: string | null;
         employeeId: string;
         category: string;
         title: string;
@@ -233,7 +233,22 @@ export declare class EventService {
      * 4. Upcoming Marriage Anniversaries (Calculated from Wedding Date)
      * 5. Recent Achievements
      */
-    static getCelebrationsSummary(companyId: string): Promise<{
+    static getCelebrationsSummary(companyId: string, options?: {
+        days?: number | string;
+        department?: string;
+        branch?: string;
+    }): Promise<{
+        windowDays: number;
+        generatedFor: string;
+        todayCount: number;
+        counts: {
+            birthdays: number;
+            workAnniversaries: number;
+            marriageAnniversaries: number;
+        };
+        birthdays: any[];
+        workAnniversaries: any[];
+        marriageAnniversaries: any[];
         companyEvents: {
             status: string;
             description: string | null;
@@ -243,8 +258,8 @@ export declare class EventService {
             updatedAt: Date;
             departmentId: string | null;
             branchId: string | null;
-            title: string;
             eventType: string;
+            title: string;
             createdById: string | null;
             venue: string | null;
             eventDate: Date;
@@ -259,17 +274,14 @@ export declare class EventService {
             createdByName: string | null;
             rsvpCount: number;
         }[];
-        birthdays: any[];
-        workAnniversaries: any[];
-        marriageAnniversaries: any[];
         achievements: {
             description: string | null;
             id: string;
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
-            department: string | null;
             employeeCode: string | null;
+            department: string | null;
             employeeId: string;
             category: string;
             title: string;

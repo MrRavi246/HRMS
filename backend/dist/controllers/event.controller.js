@@ -1,4 +1,5 @@
 import { EventService } from '../services/event.service.js';
+import { sendSuccess, sendError } from '../utils/response.js';
 export class EventController {
     static async getEvents(req, res) {
         try {
@@ -124,15 +125,17 @@ export class EventController {
     static async getCelebrationsSummary(req, res) {
         try {
             const companyId = req.user?.companyId || 'comp-cmk-01';
-            const summary = await EventService.getCelebrationsSummary(companyId);
-            res.json({
-                success: true,
-                data: summary,
+            const { days, department, branch } = req.query;
+            const summary = await EventService.getCelebrationsSummary(companyId, {
+                days: days ? parseInt(days, 10) : undefined,
+                department: department,
+                branch: branch,
             });
+            return sendSuccess(res, summary, 'Upcoming celebrations summary retrieved successfully');
         }
         catch (error) {
             console.error('Error fetching celebrations summary:', error);
-            res.status(500).json({ success: false, message: error.message || 'Failed to fetch celebrations summary' });
+            return sendError(res, error.message || 'Failed to fetch celebrations summary', 500);
         }
     }
 }

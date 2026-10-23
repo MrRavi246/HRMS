@@ -9,7 +9,8 @@ export class ReportsController {
    */
   static async getCatalog(req: Request, res: Response) {
     try {
-      const catalog = ReportsService.getCatalog();
+      const companyId = req.user?.companyId;
+      const catalog = await ReportsService.getCatalog(companyId);
       return sendSuccess(res, catalog, 'Report catalog retrieved successfully');
     } catch (error: any) {
       return sendError(res, 'Failed to fetch report catalog', 500, error.message);

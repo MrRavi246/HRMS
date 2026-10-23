@@ -69,6 +69,9 @@ export class EmployeeMasterController {
       const updated = await EmployeeMasterService.updateMaster(companyId, targetId, req.body, updater);
       return sendSuccess(res, updated, 'Employee master dossier updated successfully');
     } catch (error: any) {
+      if (error.message?.startsWith('VALIDATION_ERROR:')) {
+        return sendError(res, error.message.replace('VALIDATION_ERROR: ', ''), 400);
+      }
       if (error.message === 'ACCESS_DENIED') {
         return sendForbidden(res, 'Access denied: You are not authorized to update this employee master');
       }

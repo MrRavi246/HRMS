@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { PayrollConfigService } from './payrollConfig.service.js';
+import { isEmployedInMonth, getEmploymentWindowForMonth, getExitDate, normalizeToISTMidnight } from '../utils/employmentWindow.js';
 export class PayrollService {
     /**
      * Resolve month index (0-11) from name or string
@@ -167,13 +168,83 @@ export class PayrollService {
         const startOfMonth = new Date(Date.UTC(year, monthIdx, 1, 0, 0, 0));
         const endOfMonth = new Date(Date.UTC(year, monthIdx + 1, 0, 23, 59, 59, 999));
         const totalDaysInMonth = new Date(Date.UTC(year, monthIdx + 1, 0)).getUTCDate();
-        // 1. Fetch all active employees
-        const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
+        // 1. Fetch all active and exited employees for employment window verification
+        const allEmployees = await prisma.employee.findMany({
+            where: {
+                companyId,
+                OR: [
+                    { status: 'active' },
+                    { status: { in: ['resigned', 'terminated'] } },
+                ],
+            },
             include: {
                 user: { select: { name: true, email: true } },
+                lifecycleEvents: true,
             },
         });
+        const employees = [];
+        const skippedEmployees = [];
+        for (const emp of allEmployees) {
+            if (isEmployedInMonth(emp, monthIdx, year)) {
+                employees.push(emp);
+            }
+            else {
+                skippedEmployees.push(emp);
+            }
+        }
+        const skippedExitedCount = skippedEmployees.length;
+        const skippedEmpIds = skippedEmployees.map((e) => e.id);
+        // Identify stale existing payslips for exited employees in this month (do not auto-delete)
+        let staleExitedPayslips = [];
+        if (skippedEmpIds.length > 0) {
+            const staleSlips = await prisma.payslip.findMany({
+                where: {
+                    companyId,
+                    month: formattedMonth,
+                    year,
+                    employeeId: { in: skippedEmpIds },
+                },
+                include: {
+                    employee: {
+                        include: { user: { select: { name: true } } },
+                    },
+                },
+            });
+            staleExitedPayslips = staleSlips.map((s) => ({
+                payslipId: s.id,
+                employeeId: s.employeeId,
+                employeeCode: s.employee.employeeCode,
+                employeeName: s.employee.user.name,
+                netSalary: s.netSalary,
+                status: s.status,
+            }));
+        }
+        // Flag active loans for exited employees without deducting EMI
+        let exitedEmployeesWithActiveLoan = [];
+        if (skippedEmpIds.length > 0) {
+            const exitedLoans = await prisma.loan.findMany({
+                where: {
+                    companyId,
+                    employeeId: { in: skippedEmpIds },
+                    status: 'active',
+                    balanceAmount: { gt: 0 },
+                },
+                include: {
+                    employee: {
+                        include: { user: { select: { name: true } } },
+                    },
+                },
+            });
+            exitedEmployeesWithActiveLoan = exitedLoans.map((l) => ({
+                loanId: l.id,
+                employeeId: l.employeeId,
+                employeeCode: l.employee.employeeCode,
+                employeeName: l.employee.user.name,
+                loanType: l.loanType,
+                balanceAmount: l.balanceAmount,
+                monthlyEmi: l.monthlyEmi,
+            }));
+        }
         const empIds = employees.map((e) => e.id);
         // 2. Count Sundays and holidays in the month
         let weeklyOffDays = 0;
@@ -278,11 +349,16 @@ export class PayrollService {
                     generatedPayslips.push(existingSlip);
                     continue;
                 }
-                // Employment period proration (joiners)
-                const empJoinDate = emp.joiningDate ? new Date(emp.joiningDate) : startOfMonth;
-                const empEffectiveStart = empJoinDate > startOfMonth ? empJoinDate : startOfMonth;
-                const joinDayOfMonth = empJoinDate > startOfMonth ? empJoinDate.getUTCDate() : 1;
-                const scheduledEmploymentDays = totalDaysInMonth - joinDayOfMonth + 1;
+                // Employment period window calculation (joiners, exits, and join+exit in same month)
+                const empWindow = getEmploymentWindowForMonth(emp, monthIdx, year);
+                if (!empWindow.isEmployedInMonth) {
+                    continue;
+                }
+                const scheduledEmploymentDays = empWindow.employedDays;
+                const firstPaidDay = empWindow.firstPaidDay;
+                const lastPaidDay = empWindow.lastPaidDay;
+                const empEffectiveStart = new Date(Date.UTC(year, monthIdx, firstPaidDay, 0, 0, 0, 0));
+                const empEffectiveEnd = new Date(Date.UTC(year, monthIdx, lastPaidDay, 23, 59, 59, 999));
                 // Attendance & LOP calculation
                 const empAtts = attByEmp.get(emp.id) || [];
                 const empLeaves = leavesByEmp.get(emp.id) || [];
@@ -294,6 +370,10 @@ export class PayrollService {
                 let mobilePunchCount = 0;
                 const attendedDates = new Set();
                 for (const a of empAtts) {
+                    const aDate = normalizeToISTMidnight(a.date);
+                    if (aDate && (aDate.getTime() < empEffectiveStart.getTime() || aDate.getTime() > empEffectiveEnd.getTime())) {
+                        continue; // guard against attendance outside employment window
+                    }
                     const dStr = new Date(a.date).toISOString().split('T')[0];
                     attendedDates.add(dStr);
                     const loc = (a.location || '').toLowerCase();
@@ -319,7 +399,7 @@ export class PayrollService {
                 let paidLeaveDays = 0;
                 for (const l of empLeaves) {
                     const cur = new Date(Math.max(new Date(l.startDate).getTime(), empEffectiveStart.getTime()));
-                    const end = new Date(Math.min(new Date(l.endDate).getTime(), endOfMonth.getTime()));
+                    const end = new Date(Math.min(new Date(l.endDate).getTime(), empEffectiveEnd.getTime()));
                     const leaveCreditPerDay = typeof l.days === 'number' && l.days < 1.0 ? l.days : 1.0;
                     while (cur <= end) {
                         const dStr = cur.toISOString().split('T')[0];
@@ -333,13 +413,13 @@ export class PayrollService {
                 let applicableHolidays = 0;
                 for (const hStr of holidayDateSet) {
                     const hDate = new Date(`${hStr}T00:00:00.000Z`);
-                    if (hDate >= empEffectiveStart && !attendedDates.has(hStr)) {
+                    if (hDate >= empEffectiveStart && hDate <= empEffectiveEnd && !attendedDates.has(hStr)) {
                         applicableHolidays++;
                     }
                 }
                 // Scheduled Sundays during employment period
                 let applicableSundays = 0;
-                for (let d = joinDayOfMonth; d <= totalDaysInMonth; d++) {
+                for (let d = firstPaidDay; d <= lastPaidDay; d++) {
                     const dt = new Date(Date.UTC(year, monthIdx, d));
                     if (dt.getUTCDay() === 0)
                         applicableSundays++;
@@ -366,10 +446,12 @@ export class PayrollService {
                     unpaidDays = 0;
                 }
                 const perDayWage = structure.grossSalary / totalDaysInMonth;
-                // Pre-joining unworked days proration for mid-month joiners
-                const unworkedPreJoiningDays = totalDaysInMonth - scheduledEmploymentDays;
-                const preJoiningDeduction = Math.round(perDayWage * unworkedPreJoiningDays);
-                const lopDeduction = Math.round(perDayWage * unpaidDays);
+                // Non-employment unworked days proration for mid-month joiners & exits
+                const unworkedNonEmployedDays = totalDaysInMonth - scheduledEmploymentDays;
+                const nonEmploymentDeduction = Math.round(perDayWage * unworkedNonEmployedDays);
+                const absenceLopDeduction = Math.round(perDayWage * unpaidDays);
+                const totalLopDeduction = absenceLopDeduction + nonEmploymentDeduction;
+                const totalUnpaidDays = Math.round((unpaidDays + unworkedNonEmployedDays) * 10) / 10;
                 // Earnings
                 const basicSalary = structure.basicSalary;
                 const hra = structure.hra;
@@ -425,7 +507,7 @@ export class PayrollService {
                 let loanEmi = 0;
                 const activeLoan = loanMap.get(emp.id);
                 const existingRepayment = activeLoan ? loanRepaymentMap.get(activeLoan.id) : null;
-                const statutoryDeductionsTotal = pf + esic + pt + tds + lopDeduction + preJoiningDeduction;
+                const statutoryDeductionsTotal = pf + esic + pt + tds + totalLopDeduction;
                 const maxAvailableForLoan = Math.max(0, totalEarnings - statutoryDeductionsTotal);
                 if (existingRepayment) {
                     // If a repayment was already recorded in this month, preserve the exact recorded EMI amount
@@ -446,8 +528,27 @@ export class PayrollService {
                     }
                 }
                 // Correct Net Salary: Employer PF is NOT deducted from employee take-home pay
-                const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + lopDeduction + preJoiningDeduction;
+                const totalDeductions = pf + esic + pt + tds + loanEmi + diwaliBonusDeduction + totalLopDeduction;
                 const netSalary = Math.max(0, Math.round(totalEarnings - totalDeductions));
+                let remarks = '';
+                const exitDateObj = empWindow.exitDate;
+                const joinDateObj = empWindow.joinDate;
+                const formatISTDate = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+                if (empWindow.isExitMonth && empWindow.isJoinMonth && exitDateObj && joinDateObj) {
+                    remarks = `Joined on ${formatISTDate(joinDateObj)}, exited on ${formatISTDate(exitDateObj)}: salary prorated for ${payableDays} of ${totalDaysInMonth} days.`;
+                }
+                else if (empWindow.isExitMonth && exitDateObj) {
+                    remarks = `Exited on ${formatISTDate(exitDateObj)}: salary prorated for ${payableDays} of ${totalDaysInMonth} days.`;
+                }
+                else if (empWindow.isJoinMonth && joinDateObj) {
+                    remarks = `Joined on ${formatISTDate(joinDateObj)}: salary prorated for ${payableDays} of ${totalDaysInMonth} days.`;
+                }
+                else if (totalUnpaidDays > 0) {
+                    remarks = `${payableDays} Payable Days (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${halfDays} Half-Day, ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays). ${totalUnpaidDays} day(s) deduction applied.`;
+                }
+                else {
+                    remarks = `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays).`;
+                }
                 const payslipData = {
                     companyId,
                     employeeId: emp.id,
@@ -468,15 +569,13 @@ export class PayrollService {
                     tds,
                     loanEmi,
                     diwaliBonusDeduction,
-                    lopDeduction: lopDeduction + preJoiningDeduction,
+                    lopDeduction: totalLopDeduction,
                     gratuity,
                     totalDeductions,
                     netSalary,
                     workingDays,
-                    unpaidDays: Math.round(unpaidDays),
-                    remarks: unpaidDays > 0 || unworkedPreJoiningDays > 0
-                        ? `${payableDays} Payable Days (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${halfDays} Half-Day, ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays). ${unpaidDays + unworkedPreJoiningDays} day(s) deduction applied.`
-                        : `Full monthly attendance verified (${presentDays + lateDays} Present [${biometricPunchCount} Bio, ${mobilePunchCount} Mob], ${paidLeaveDays} Leave, ${applicableSundays} Offs, ${applicableHolidays} Holidays).`,
+                    unpaidDays: totalUnpaidDays,
+                    remarks,
                     status: disburseNow ? 'paid' : (existingSlip?.status === 'paid' ? 'paid' : 'processed'),
                     paidOn: disburseNow ? new Date().toISOString().split('T')[0] : (existingSlip?.paidOn || null),
                 };
@@ -538,10 +637,42 @@ export class PayrollService {
                 }
                 generatedPayslips.push(payslip);
             }
+            // Refresh exited employees with active loans (both skipped employees and employees who exited in this cycle month)
+            const currentMonthExitedIds = employees
+                .filter((e) => getEmploymentWindowForMonth(e, monthIdx, year).isExitMonth)
+                .map((e) => e.id);
+            const allExitedEmpIds = Array.from(new Set([...skippedEmpIds, ...currentMonthExitedIds]));
+            if (allExitedEmpIds.length > 0) {
+                const remainingExitedLoans = await tx.loan.findMany({
+                    where: {
+                        companyId,
+                        employeeId: { in: allExitedEmpIds },
+                        status: 'active',
+                        balanceAmount: { gt: 0 },
+                    },
+                    include: {
+                        employee: {
+                            include: { user: { select: { name: true } } },
+                        },
+                    },
+                });
+                exitedEmployeesWithActiveLoan = remainingExitedLoans.map((l) => ({
+                    loanId: l.id,
+                    employeeId: l.employeeId,
+                    employeeCode: l.employee.employeeCode,
+                    employeeName: l.employee.user.name,
+                    loanType: l.loanType,
+                    balanceAmount: l.balanceAmount,
+                    monthlyEmi: l.monthlyEmi,
+                }));
+            }
             return {
                 month: formattedMonth,
                 year,
                 processedEmployeesCount: generatedPayslips.length,
+                skippedExitedCount,
+                staleExitedPayslips,
+                exitedEmployeesWithActiveLoan,
                 loanDeductionsCount: loanDeductionsProcessed.length,
                 loanDeductions: loanDeductionsProcessed,
                 status: disburseNow ? 'paid' : 'processed',
@@ -573,6 +704,7 @@ export class PayrollService {
                         user: {
                             select: { name: true, email: true, avatar: true },
                         },
+                        lifecycleEvents: true,
                         salaryStructure: true,
                         master: true,
                     },
@@ -581,7 +713,8 @@ export class PayrollService {
             },
             orderBy: [{ year: 'desc' }, { createdAt: 'desc' }],
         });
-        return payslips.map((p) => ({
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+        return validPayslips.map((p) => ({
             id: p.id,
             employeeId: p.employeeId,
             employeeName: p.employee.user.name,
@@ -647,6 +780,7 @@ export class PayrollService {
                 ifscCode: p.employee.salaryStructure.ifscCode,
             } : null,
             remarks: p.remarks,
+            exitDate: getExitDate(p.employee) ? getExitDate(p.employee).toISOString().split('T')[0] : null,
             status: p.status,
             paidOn: p.paidOn || (p.status === 'paid' ? '2026-08-31' : 'Pending'),
             bankAccount: p.employee.salaryStructure?.accountNumber
@@ -709,19 +843,27 @@ export class PayrollService {
             where.month = { contains: month };
         if (year)
             where.year = year;
-        const payslips = await prisma.payslip.findMany({ where });
-        const totalGross = payslips.reduce((sum, p) => sum + p.grossSalary, 0);
-        const totalNet = payslips.reduce((sum, p) => sum + p.netSalary, 0);
-        const totalPf = payslips.reduce((sum, p) => sum + p.pf, 0);
-        const totalEsic = payslips.reduce((sum, p) => sum + p.esic, 0);
-        const totalPt = payslips.reduce((sum, p) => sum + p.pt, 0);
-        const totalTds = payslips.reduce((sum, p) => sum + p.tds, 0);
-        const totalLoanEmi = payslips.reduce((sum, p) => sum + p.loanEmi, 0);
-        const totalDiwaliBonusDeductions = payslips.reduce((sum, p) => sum + p.diwaliBonusDeduction, 0);
-        const totalLopDeductions = payslips.reduce((sum, p) => sum + p.lopDeduction, 0);
+        const payslips = await prisma.payslip.findMany({
+            where,
+            include: {
+                employee: {
+                    include: { lifecycleEvents: true },
+                },
+            },
+        });
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+        const totalGross = validPayslips.reduce((sum, p) => sum + p.grossSalary, 0);
+        const totalNet = validPayslips.reduce((sum, p) => sum + p.netSalary, 0);
+        const totalPf = validPayslips.reduce((sum, p) => sum + p.pf, 0);
+        const totalEsic = validPayslips.reduce((sum, p) => sum + p.esic, 0);
+        const totalPt = validPayslips.reduce((sum, p) => sum + p.pt, 0);
+        const totalTds = validPayslips.reduce((sum, p) => sum + p.tds, 0);
+        const totalLoanEmi = validPayslips.reduce((sum, p) => sum + p.loanEmi, 0);
+        const totalDiwaliBonusDeductions = validPayslips.reduce((sum, p) => sum + p.diwaliBonusDeduction, 0);
+        const totalLopDeductions = validPayslips.reduce((sum, p) => sum + p.lopDeduction, 0);
         return {
             month: month || 'Current Cycle',
-            totalEmployees: payslips.length,
+            totalEmployees: validPayslips.length,
             totalGross,
             totalNet,
             statutoryEscrow: {
@@ -750,7 +892,10 @@ export class PayrollService {
         const employees = await prisma.employee.findMany({
             where: {
                 companyId,
-                status: 'active',
+                OR: [
+                    { status: 'active' },
+                    { status: { in: ['resigned', 'terminated'] } },
+                ],
                 // When bonus records exist from file uploads, strictly only query employees with records
                 ...(hasBonusUploads
                     ? {
@@ -760,6 +905,7 @@ export class PayrollService {
             },
             include: {
                 user: { select: { name: true, email: true, avatar: true } },
+                lifecycleEvents: true,
                 salaryStructure: true,
                 bonusRecords: {
                     where: { year },
@@ -771,7 +917,14 @@ export class PayrollService {
             },
             orderBy: { employeeCode: 'asc' },
         });
-        const list = employees.map((emp) => {
+        const eligibleEmployees = employees.filter((emp) => {
+            for (let m = 0; m < 12; m++) {
+                if (isEmployedInMonth(emp, m, year))
+                    return true;
+            }
+            return false;
+        });
+        const list = eligibleEmployees.map((emp) => {
             const bonusRec = emp.bonusRecords?.[0];
             const payslipAccumulated = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusDeduction, 0);
             const totalDisbursed = emp.payslips.reduce((sum, p) => sum + p.diwaliBonusPayout, 0);

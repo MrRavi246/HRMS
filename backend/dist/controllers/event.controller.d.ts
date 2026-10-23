@@ -7,5 +7,5 @@ export declare class EventController {
     static rsvpEvent(req: Request, res: Response): Promise<void>;
     static getAchievements(req: Request, res: Response): Promise<void>;
     static createAchievement(req: Request, res: Response): Promise<void>;
-    static getCelebrationsSummary(req: Request, res: Response): Promise<void>;
+    static getCelebrationsSummary(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
 }

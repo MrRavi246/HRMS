@@ -22,6 +22,7 @@ export declare class EmployeeService {
         phone: string;
         shift: string;
         status: string;
+        exitDate: string | null;
         allowMobilePunch: boolean;
         role: string;
         salaryStructure: {
@@ -64,6 +65,7 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
+            reason: string | null;
             loanType: string;
             amount: number;
             monthlyEmi: number;
@@ -72,7 +74,6 @@ export declare class EmployeeService {
             totalPaid: number;
             balanceAmount: number;
             disbursedDate: Date | null;
-            reason: string | null;
         };
         hasFaceLinked: boolean;
         facePhotoUrl: string | null;
@@ -181,6 +182,7 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
+            reason: string | null;
             loanType: string;
             amount: number;
             monthlyEmi: number;
@@ -189,7 +191,6 @@ export declare class EmployeeService {
             totalPaid: number;
             balanceAmount: number;
             disbursedDate: Date | null;
-            reason: string | null;
         }[];
         activeLoan: {
             status: string;
@@ -198,6 +199,7 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
+            reason: string | null;
             loanType: string;
             amount: number;
             monthlyEmi: number;
@@ -206,7 +208,6 @@ export declare class EmployeeService {
             totalPaid: number;
             balanceAmount: number;
             disbursedDate: Date | null;
-            reason: string | null;
         } | null;
         attendances: {
             status: string;
@@ -216,6 +217,7 @@ export declare class EmployeeService {
             createdAt: Date;
             updatedAt: Date;
             employeeId: string;
+            approvedById: string | null;
             punchIn: string | null;
             lunchOut: string | null;
             lunchIn: string | null;
@@ -228,7 +230,6 @@ export declare class EmployeeService {
             regularizationReason: string | null;
             missedPunchOut: boolean;
             missedPunchOutAt: Date | null;
-            approvedById: string | null;
         }[];
         leaveBalances: {
             type: string;
@@ -252,13 +253,13 @@ export declare class EmployeeService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            month: string;
             employeeId: string;
             grossSalary: number;
             basicSalary: number;
             hra: number;
             conveyance: number;
             specialAllowance: number;
-            month: string;
             overtimePay: number;
             diwaliBonusPayout: number;
             totalEarnings: number;
@@ -317,12 +318,12 @@ export declare class EmployeeService {
             companyId: string;
             createdAt: Date;
             employeeId: string;
-            reason: string | null;
-            effectiveDate: Date;
-            approvedById: string | null;
             eventType: string;
             previousValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
             newValue: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+            effectiveDate: Date;
+            reason: string | null;
+            approvedById: string | null;
         }[];
     }>;
     static updateEmployee(companyId: string, id: string, data: any, updaterId?: string): Promise<{
@@ -384,6 +385,7 @@ export declare class EmployeeService {
             age: number | null;
             bloodGroup: string | null;
             maritalStatus: string | null;
+            marriageDate: Date | null;
             nationality: string | null;
             personalMobile: string | null;
             personalEmail: string | null;
@@ -471,9 +473,9 @@ export declare class EmployeeService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
+        employeeCode: string;
         designation: string;
         department: string;
-        employeeCode: string;
         userId: string;
         departmentId: string | null;
         designationId: string | null;
@@ -502,9 +504,9 @@ export declare class EmployeeService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
+        employeeCode: string;
         designation: string;
         department: string;
-        employeeCode: string;
         userId: string;
         departmentId: string | null;
         designationId: string | null;
@@ -615,9 +617,9 @@ export declare class EmployeeService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
+        employeeCode: string;
         designation: string;
         department: string;
-        employeeCode: string;
         userId: string;
         departmentId: string | null;
         designationId: string | null;

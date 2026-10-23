@@ -17,6 +17,7 @@ import {
   ShiftInfo,
 } from '../../utils/facePunchRules.js';
 import { logger } from '../../utils/logger.js';
+import { isEmployedOn } from '../../utils/employmentWindow.js';
 
 export interface MinutiaePoint {
   x: number;
@@ -305,13 +306,13 @@ export class FingerprintRecognitionService {
     if (targetEmployeeId) {
       const emp = await prisma.employee.findFirst({
         where: { id: targetEmployeeId, companyId },
-        include: { user: { select: { name: true } } },
+        include: { user: { select: { name: true } }, lifecycleEvents: true },
       });
-      if (!emp || emp.status === 'terminated' || emp.status === 'resigned') {
+      if (!emp || !isEmployedOn(emp, new Date())) {
         return {
           success: false,
           matched: false,
-          message: 'Employee not found or account is inactive',
+          message: 'Employee has exited the company',
         };
       }
       match = {
@@ -368,13 +369,17 @@ export class FingerprintRecognitionService {
     const punchRecord = await prisma.$transaction(async (tx) => {
       const emp = await tx.employee.findUnique({
         where: { id: employeeId },
-        include: { user: true, shiftRel: true },
+        include: { user: true, shiftRel: true, lifecycleEvents: true },
       });
 
       if (!emp) throw new Error('Employee not found');
 
       const resolvedShift = resolveEmployeeShift(emp.shiftRel, emp.shift);
       const { normalizedDate } = resolveAttendanceDate(now, resolvedShift);
+
+      if (!isEmployedOn(emp, normalizedDate)) {
+        throw new Error('Employee has exited the company');
+      }
 
       const startOfDay = new Date(normalizedDate.getTime() - 12 * 60 * 60 * 1000);
       const endOfDay = new Date(normalizedDate.getTime() + 36 * 60 * 60 * 1000);

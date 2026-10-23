@@ -933,7 +933,7 @@ model EmployeeMaster {
   age                  Int?
   bloodGroup           String?   @db.VarChar(10)
   maritalStatus        String?   @db.VarChar(30)
-  // marriageAnniversaryDate     DateTime? @db.Date // TODO: uncomment after running hostinger_quick_patch_v4.sql
+  marriageDate         DateTime? @db.Date
   nationality          String?   @default("Indian") @db.VarChar(50)
   personalMobile       String?   @db.VarChar(30)
   personalEmail        String?   @db.VarChar(150)

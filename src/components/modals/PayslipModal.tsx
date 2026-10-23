@@ -378,6 +378,12 @@ export const PayslipModal: React.FC = () => {
       <tr class="words-row">
         <td colspan="4">Net Pay : ${netPayWords}</td>
       </tr>
+      ${payslip.remarks ? `
+      <tr style="border-top: 1px solid #dddddd; background-color: #fbfbfb;">
+        <td colspan="4" style="padding: 5px 8px; font-size: 10px; color: #555555; font-style: italic;">
+          <strong>Proration / Remarks:</strong> ${payslip.remarks}
+        </td>
+      </tr>` : ''}
     </tbody>
   </table>
 
@@ -650,6 +656,16 @@ export const PayslipModal: React.FC = () => {
                     Net Pay : {netPayWords}
                   </td>
                 </tr>
+
+                {/* Remarks / Proration Row */}
+                {payslip.remarks && (
+                  <tr className="border-b border-[#dddddd] bg-slate-50/70">
+                    <td colSpan={4} className="py-2 px-2.5 text-[#444444] text-[10.5px]">
+                      <span className="font-semibold text-slate-700">Remarks / Proration: </span>
+                      <span className="font-mono text-slate-600">{payslip.remarks}</span>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
 

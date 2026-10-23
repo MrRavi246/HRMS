@@ -119,6 +119,9 @@ export declare class PayrollService {
         month: string;
         year: number;
         processedEmployeesCount: number;
+        skippedExitedCount: number;
+        staleExitedPayslips: any[];
+        exitedEmployeesWithActiveLoan: any[];
         loanDeductionsCount: number;
         loanDeductions: any[];
         status: string;
@@ -197,6 +200,7 @@ export declare class PayrollService {
             ifscCode: string | null;
         } | null;
         remarks: string | null;
+        exitDate: string | null;
         status: string;
         paidOn: string;
         bankAccount: string;
@@ -262,9 +266,9 @@ export declare class PayrollService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            employeeCode: string;
             designation: string;
             department: string;
-            employeeCode: string;
             userId: string;
             departmentId: string | null;
             designationId: string | null;
@@ -303,13 +307,13 @@ export declare class PayrollService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
+        month: string;
         employeeId: string;
         grossSalary: number;
         basicSalary: number;
         hra: number;
         conveyance: number;
         specialAllowance: number;
-        month: string;
         overtimePay: number;
         diwaliBonusPayout: number;
         totalEarnings: number;

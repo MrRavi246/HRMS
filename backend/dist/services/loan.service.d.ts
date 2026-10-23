@@ -59,9 +59,9 @@ export declare class LoanService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            employeeCode: string;
             designation: string;
             department: string;
-            employeeCode: string;
             userId: string;
             departmentId: string | null;
             designationId: string | null;
@@ -92,6 +92,7 @@ export declare class LoanService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        reason: string | null;
         loanType: string;
         amount: number;
         monthlyEmi: number;
@@ -100,7 +101,6 @@ export declare class LoanService {
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
-        reason: string | null;
     }>;
     /**
      * Update monthly EMI deduction for an active loan
@@ -112,6 +112,7 @@ export declare class LoanService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        reason: string | null;
         loanType: string;
         amount: number;
         monthlyEmi: number;
@@ -120,7 +121,6 @@ export declare class LoanService {
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
-        reason: string | null;
     }>;
     /**
      * Approve or reject a loan application (HR / Admin)
@@ -132,6 +132,7 @@ export declare class LoanService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        reason: string | null;
         loanType: string;
         amount: number;
         monthlyEmi: number;
@@ -140,7 +141,6 @@ export declare class LoanService {
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
-        reason: string | null;
     }>;
     /**
      * Get active loan for an employee to deduct in monthly payroll
@@ -152,6 +152,7 @@ export declare class LoanService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        reason: string | null;
         loanType: string;
         amount: number;
         monthlyEmi: number;
@@ -160,7 +161,6 @@ export declare class LoanService {
         totalPaid: number;
         balanceAmount: number;
         disbursedDate: Date | null;
-        reason: string | null;
     } | null>;
     /**
      * Record monthly EMI repayment from payroll execution

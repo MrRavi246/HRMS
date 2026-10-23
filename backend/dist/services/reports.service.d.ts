@@ -23,11 +23,41 @@ export interface ReportFilterParams {
     employeeId?: string;
     search?: string;
 }
+export declare const MONTH_NAMES: string[];
+/**
+ * Format any Date/timestamp to YYYY-MM-DD in Asia/Kolkata timezone
+ */
+export declare function formatDateIST(date: Date | string | null | undefined): string;
+/**
+ * Returns UTC Date object representing UTC midnight of an IST calendar date YYYY-MM-DD
+ */
+export declare function parseISTDate(dateStr: string): Date;
+/**
+ * Parses date range into start and end Date objects in IST
+ */
+export declare function parseISTDateRange(startDateStr?: string, endDateStr?: string): {
+    startDate?: Date;
+    endDate?: Date;
+};
+/**
+ * Resolves month and year parameters to IST boundaries
+ */
+export declare function resolveMonthYear(monthParam?: string, yearParam?: number): {
+    monthName: string;
+    monthIndex: number;
+    year: number;
+    startDate: Date;
+    endDate: Date;
+};
+/**
+ * Helper to determine department filter taking into account role scoping
+ */
+export declare function resolveDepartmentFilter(userRole: string, userDept?: string, filterDept?: string): string | undefined;
 export declare class ReportsService {
     /**
-     * Returns list of all report definitions with category counts
+     * Returns list of all report definitions with category counts and dynamic department/branch filters
      */
-    static getCatalog(): {
+    static getCatalog(companyId?: string): Promise<{
         totalReports: number;
         categories: {
             id: string;
@@ -35,9 +65,11 @@ export declare class ReportsService {
             count: number;
         }[];
         reports: ReportDefinition[];
-    };
+        departments: string[];
+        branches: string[];
+    }>;
     /**
-     * Generates dynamic data for any of the 42 reports
+     * Generates dynamic real data for any of the 42 reports
      */
     static generateReport(companyId: string, reportKey: string, filters?: ReportFilterParams, userRole?: string, userDept?: string): Promise<{
         definition: ReportDefinition;

@@ -24,8 +24,8 @@ export declare class ExpenseService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        amount: number;
         approvedById: string | null;
+        amount: number;
         category: string;
         title: string;
         receiptUrl: string | null;
@@ -38,8 +38,8 @@ export declare class ExpenseService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
-        amount: number;
         approvedById: string | null;
+        amount: number;
         category: string;
         title: string;
         receiptUrl: string | null;

@@ -10,6 +10,7 @@ import { AttendanceService } from '../attendance.service.js';
 import { SocketService } from '../socket.service.js';
 import { logger } from '../../utils/logger.js';
 import { isManualPhoto } from '../employee.service.js';
+import { isEmployedOn } from '../../utils/employmentWindow.js';
 import { resolveEmployeeShift, resolveAttendanceDate, evaluateKioskToggleDecision, getPunchRulesConfig, getISTTimeString, formatWorkingDuration, parseTimeToMinutesTolerant, getISTMinutesFromMidnight, } from '../../utils/facePunchRules.js';
 export const SFACE_COSINE_THRESHOLD = parseFloat(process.env.FACE_COSINE_THRESHOLD || '0.65'); // Calibrated threshold (0.65) for 1:N open kiosk biometrics (strangers <= 0.1766, genuine 0.65-0.95)
 export const SFACE_MATCH_MARGIN = parseFloat(process.env.FACE_MATCH_MARGIN || '0.08'); // Strict margin gap required between best and second-best candidate
@@ -1410,6 +1411,7 @@ export class FaceRecognitionService {
                 company: { select: { id: true, status: true } },
                 user: { select: { id: true, status: true, avatar: true } },
                 shiftRel: true,
+                lifecycleEvents: true,
             },
         });
         if (!activeEmp ||
@@ -1433,6 +1435,16 @@ export class FaceRecognitionService {
         const nowISO = now.toISOString();
         // Resolve attendance date boundary in IST (handles night shifts spanning midnight)
         const { normalizedDate } = resolveAttendanceDate(now, resolvedShift);
+        if (!isEmployedOn(activeEmp, normalizedDate)) {
+            return {
+                success: false,
+                matched: false,
+                confidence: match.confidence,
+                rawSimilarity: match.rawSimilarity,
+                message: 'Employee has exited the company',
+                diagnostics: match.diagnostics,
+            };
+        }
         const punchLocation = location || deviceName || 'Office Kiosk Terminal';
         const usedDeviceId = deviceId || 'kiosk';
         const rulesConfig = getPunchRulesConfig();
@@ -2153,6 +2165,7 @@ export class FaceRecognitionService {
                 company: { select: { id: true, status: true } },
                 user: { select: { id: true, name: true, email: true, password: true, avatar: true, phone: true, status: true } },
                 shiftRel: true,
+                lifecycleEvents: true,
             },
         });
         if (!emp || emp.status !== 'active' || emp.user?.status !== 'active') {
@@ -2187,6 +2200,13 @@ export class FaceRecognitionService {
         const now = new Date();
         const nowDisplay = getISTTimeString(now);
         const { normalizedDate } = resolveAttendanceDate(now, resolvedShift);
+        if (!isEmployedOn(emp, normalizedDate)) {
+            return {
+                success: false,
+                matched: false,
+                message: 'Employee has exited the company',
+            };
+        }
         const usedDeviceId = deviceId || 'kiosk_pin';
         const punchLocation = location || deviceName || 'Office Kiosk Terminal (PIN Fallback)';
         const rulesConfig = getPunchRulesConfig();

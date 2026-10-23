@@ -608,6 +608,7 @@ export interface EmployeeMasterData {
   age?: number | null;
   bloodGroup?: string;
   maritalStatus?: string;
+  marriageDate?: string | null;
   marriageAnniversaryDate?: string | null;
   nationality?: string;
   personalMobile?: string;
@@ -896,32 +897,46 @@ export interface EmployeeAchievement {
 }
 
 export interface CelebrationItem {
-  id: string;
-  type: 'birthday' | 'work_anniversary' | 'marriage_anniversary';
   employeeId: string;
-  employeeCode: string;
   name: string;
   avatar: string;
   department: string;
   designation: string;
   branch?: string;
-  eventDate: string; // YYYY-MM-DD
-  daysLeft: number;
-  milestone: string;
+  day?: number;
+  month?: number;
+  nextDate?: string; // YYYY-MM-DD
+  daysAway?: number;
+  years?: number;
+  // Optional / backwards-compatibility fields
+  id?: string;
+  employeeCode?: string;
+  type?: 'birthday' | 'work_anniversary' | 'marriage_anniversary';
+  eventDate?: string;
+  daysLeft?: number;
+  milestone?: string;
   yearsCompleted?: number;
-  ageTurned?: number;
   joiningDate?: string;
   anniversaryDate?: string;
+  ageTurned?: number;
   wished?: boolean;
 }
 
 export interface CelebrationsSummary {
-  companyEvents: CompanyEvent[];
+  windowDays: number;
+  generatedFor: string;
+  todayCount: number;
+  counts: {
+    birthdays: number;
+    workAnniversaries: number;
+    marriageAnniversaries: number;
+  };
   birthdays: CelebrationItem[];
   workAnniversaries: CelebrationItem[];
   marriageAnniversaries: CelebrationItem[];
-  achievements: EmployeeAchievement[];
-  totalCelebrationsThisMonth: number;
+  companyEvents?: CompanyEvent[];
+  achievements?: EmployeeAchievement[];
+  totalCelebrationsThisMonth?: number;
 }
 
 export interface FaceKioskSummary {

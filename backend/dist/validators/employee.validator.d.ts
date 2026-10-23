@@ -53,3 +53,24 @@ export declare const resetPasswordSchema: z.ZodObject<{
 }, {
     newPassword?: string | undefined;
 }>;
+export declare const updateMarriageDateSchema: z.ZodEffects<z.ZodObject<{
+    maritalStatus: z.ZodNullable<z.ZodOptional<z.ZodString>>;
+    marriageDate: z.ZodNullable<z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodDate]>>>;
+    dateOfBirth: z.ZodNullable<z.ZodOptional<z.ZodUnion<[z.ZodString, z.ZodDate]>>>;
+}, "strip", z.ZodTypeAny, {
+    dateOfBirth?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
+    marriageDate?: string | Date | null | undefined;
+}, {
+    dateOfBirth?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
+    marriageDate?: string | Date | null | undefined;
+}>, {
+    dateOfBirth?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
+    marriageDate?: string | Date | null | undefined;
+}, {
+    dateOfBirth?: string | Date | null | undefined;
+    maritalStatus?: string | null | undefined;
+    marriageDate?: string | Date | null | undefined;
+}>;

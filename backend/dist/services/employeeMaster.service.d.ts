@@ -49,6 +49,7 @@ export declare class EmployeeMasterService {
             age: number | null;
             bloodGroup: string | null;
             maritalStatus: string | null;
+            marriageDate: Date | null;
             nationality: string | null;
             personalMobile: string | null;
             personalEmail: string | null;
@@ -137,9 +138,9 @@ export declare class EmployeeMasterService {
         companyId: string;
         createdAt: Date;
         updatedAt: Date;
+        employeeCode: string;
         designation: string;
         department: string;
-        employeeCode: string;
         userId: string;
         departmentId: string | null;
         designationId: string | null;
@@ -206,6 +207,7 @@ export declare class EmployeeMasterService {
             age: number | null;
             bloodGroup: string | null;
             maritalStatus: string | null;
+            marriageDate: Date | null;
             nationality: string | null;
             personalMobile: string | null;
             personalEmail: string | null;
@@ -316,6 +318,7 @@ export declare class EmployeeMasterService {
         age: number | null;
         bloodGroup: string | null;
         maritalStatus: string | null;
+        marriageDate: Date | null;
         nationality: string | null;
         personalMobile: string | null;
         personalEmail: string | null;
@@ -506,6 +509,7 @@ export declare class EmployeeMasterService {
         age: number | null;
         bloodGroup: string | null;
         maritalStatus: string | null;
+        marriageDate: Date | null;
         nationality: string | null;
         personalMobile: string | null;
         personalEmail: string | null;

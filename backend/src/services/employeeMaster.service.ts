@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { updateMarriageDateSchema } from '../validators/employee.validator.js';
 
 export class EmployeeMasterService {
   /**
@@ -24,6 +25,9 @@ export class EmployeeMasterService {
     check(Boolean(master.dateOfBirth), 4, 'Date of Birth (Section 1)');
     check(Boolean(master.bloodGroup), 3, 'Blood Group (Section 1)');
     check(Boolean(master.maritalStatus), 3, 'Marital Status (Section 1)');
+    if (master.maritalStatus === 'Married') {
+      check(Boolean(master.marriageDate), 2, 'Marriage Date (Section 1)');
+    }
     check(Boolean(master.personalMobile), 4, 'Personal Mobile (Section 1)');
     check(Boolean(master.personalEmail), 3, 'Personal Email (Section 1)');
     check(Boolean(master.aadhaarNumber && String(master.aadhaarNumber).trim().length >= 10), 4, 'Aadhaar Card Number (Section 1)');
@@ -203,7 +207,7 @@ export class EmployeeMasterService {
     const editableFields = [
       'avatar',
       'firstName', 'middleName', 'lastName', 'fullName', 'gender', 'dateOfBirth', 'age',
-      'bloodGroup', 'maritalStatus', 'nationality', 'personalMobile', 'personalEmail',
+      'bloodGroup', 'maritalStatus', 'marriageDate', 'nationality', 'personalMobile', 'personalEmail',
       'aadhaarNumber', 'panNumber', 'drivingLicenseNumber', 'passportNumber', 'passportExpiryDate',
       'currentAddressLine1', 'currentAddressLine2', 'currentCity', 'currentState', 'currentDistrict', 'currentPincode', 'currentCountry',
       'permanentAddressLine1', 'permanentAddressLine2', 'permanentCity', 'permanentState', 'permanentDistrict', 'permanentPincode', 'permanentCountry',
@@ -215,12 +219,34 @@ export class EmployeeMasterService {
 
     for (const f of editableFields) {
       if (payload[f] !== undefined) {
-        if (f === 'dateOfBirth' || f === 'passportExpiryDate') {
+        if (f === 'dateOfBirth' || f === 'passportExpiryDate' || f === 'marriageDate') {
           updateData[f] = payload[f] ? new Date(payload[f]) : null;
         } else {
           updateData[f] = payload[f];
         }
       }
+    }
+
+    // Validation for marriageDate: only editable when maritalStatus is 'Married', not in future, after DOB
+    const effectiveMaritalStatus = updateData.maritalStatus !== undefined ? updateData.maritalStatus : master.maritalStatus;
+    const effectiveDob = updateData.dateOfBirth !== undefined ? updateData.dateOfBirth : master.dateOfBirth;
+
+    if (payload.marriageDate !== undefined && payload.marriageDate !== null && payload.marriageDate !== '') {
+      const valResult = updateMarriageDateSchema.safeParse({
+        maritalStatus: effectiveMaritalStatus,
+        marriageDate: payload.marriageDate,
+        dateOfBirth: effectiveDob,
+      });
+
+      if (!valResult.success) {
+        const firstError = valResult.error.issues[0]?.message || 'Validation error for marriage date';
+        throw new Error(`VALIDATION_ERROR: ${firstError}`);
+      }
+    }
+
+    // Clearing marital status away from 'Married' preserves the stored marriage date (do not delete data silently)
+    if (updateData.maritalStatus !== undefined && updateData.maritalStatus !== 'Married') {
+      delete updateData.marriageDate;
     }
 
     // Auto-calculate full name if not explicitly passed

@@ -4,6 +4,7 @@ import { PayrollService } from './payroll.service.js';
 import { getPunchState, getISTDateString } from '../utils/pendingPunchOut.js';
 import { resolveEmployeeShift } from '../utils/facePunchRules.js';
 import { SocketService } from './socket.service.js';
+import { isEmployedOn, isEmployedInMonth, resolveEmployeeExitInfo } from '../utils/employmentWindow.js';
 export class AttendanceService {
     /**
      * Safely parse regularizationReason which may contain JSON metadata for multi-punch / breaks
@@ -196,7 +197,7 @@ export class AttendanceService {
                 where,
                 include: {
                     employee: {
-                        include: { user: true },
+                        include: { user: true, lifecycleEvents: true },
                     },
                 },
                 orderBy: { date: 'desc' },
@@ -255,7 +256,8 @@ export class AttendanceService {
             const dStr = p.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
             permMap.set(`${p.employeeId}_${dStr}`, p);
         }
-        const mappedLogs = records.map((r) => {
+        const activeRecords = records.filter((r) => isEmployedOn(r.employee, r.date));
+        const mappedLogs = activeRecords.map((r) => {
             const dStr = r.date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
             const matchedLeave = leaveMap.get(`${r.employeeId}_${dStr}`);
             const matchedPerm = permMap.get(`${r.employeeId}_${dStr}`);
@@ -415,8 +417,14 @@ export class AttendanceService {
                 isWeeklyOff: dayOfWeekNum === 0, // Sunday
             });
         }
-        // Employees filter
-        const empWhere = { companyId, status: 'active' };
+        // Employees filter - include active and exited employees employed in this month
+        const empWhere = {
+            companyId,
+            OR: [
+                { status: 'active' },
+                { status: { in: ['resigned', 'terminated'] } },
+            ],
+        };
         if (filters?.department && filters.department !== 'all') {
             empWhere.department = filters.department;
         }
@@ -436,6 +444,7 @@ export class AttendanceService {
                 where: empWhere,
                 include: {
                     user: true,
+                    lifecycleEvents: true,
                     shiftRel: { select: { outTime: true } },
                     leaveRequests: {
                         where: {
@@ -472,6 +481,7 @@ export class AttendanceService {
                     where: empWhere,
                     include: {
                         user: true,
+                        lifecycleEvents: true,
                         attendances: {
                             where: {
                                 date: { gte: startOfMonth, lte: endOfMonth },
@@ -486,6 +496,8 @@ export class AttendanceService {
                 throw dbError;
             }
         }
+        // Filter employees to only those employed during this cycle month
+        employees = employees.filter((emp) => isEmployedInMonth(emp, monthIdx, targetYear));
         const todayISTStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         let companyTotalPresent = 0;
         let companyTotalLate = 0;
@@ -549,8 +561,37 @@ export class AttendanceService {
             let mobileCount = 0;
             let webCount = 0;
             let empMinutes = 0;
+            const exitInfo = resolveEmployeeExitInfo(emp);
             const dailyStatus = {};
             for (const cDay of calendarDays) {
+                if (!isEmployedOn(exitInfo, cDay.date)) {
+                    dailyStatus[cDay.day] = {
+                        day: cDay.day,
+                        date: cDay.date,
+                        dayOfWeek: cDay.dayOfWeek,
+                        isWeeklyOff: cDay.isWeeklyOff,
+                        status: 'not_employed',
+                        punchState: undefined,
+                        shiftEnd: undefined,
+                        missedPunchOut: false,
+                        punchIn: '--:--',
+                        lunchOut: null,
+                        lunchIn: null,
+                        lunchMinutes: null,
+                        punchOut: '--:--',
+                        workingHours: '0 hrs',
+                        overtime: '0h 00m',
+                        leaveType: undefined,
+                        leaveReason: undefined,
+                        source: undefined,
+                        sourceLabel: undefined,
+                        deviceId: null,
+                        deviceName: null,
+                        location: 'Exited',
+                        permission: null,
+                    };
+                    continue;
+                }
                 const att = attByDate.get(cDay.date);
                 const matchedLeave = leaveByDate.get(cDay.date);
                 const isFutureDay = cDay.date > todayISTStr;
@@ -694,10 +735,10 @@ export class AttendanceService {
             const dutyCredits = presentCount + lateCount + (halfDayCount * 0.5) + leaveDaysCount + weeklyOffCount;
             const isPastCycle = targetYear < new Date().getFullYear() ||
                 (targetYear === new Date().getFullYear() && monthIdx < new Date().getMonth());
-            const payableDays = isPastCycle
+            const payableDays = isPastCycle || !exitInfo.isActive
                 ? Math.max(0, Math.min(30, Math.round(dutyCredits)))
                 : Math.max(0, Math.min(30, 30 - absentCount));
-            const pastWorkdaysInMonth = calendarDays.filter(c => !c.isWeeklyOff && c.date <= todayISTStr).length;
+            const pastWorkdaysInMonth = calendarDays.filter((c) => !c.isWeeklyOff && c.date <= todayISTStr && isEmployedOn(exitInfo, c.date)).length;
             const attendanceRate = pastWorkdaysInMonth > 0
                 ? Math.min(100, Math.round(((workingDays + leaveDaysCount) / pastWorkdaysInMonth) * 100))
                 : 100;
@@ -781,8 +822,11 @@ export class AttendanceService {
         if (existingCount >= daysInMonth * 40)
             return;
         const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
-            select: { id: true, employeeCode: true, branch: true, shift: true, workingSite: true },
+            where: {
+                companyId,
+                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+            },
+            include: { lifecycleEvents: true },
         });
         if (employees.length === 0)
             return;
@@ -816,6 +860,8 @@ export class AttendanceService {
             const isSunday = dt.getUTCDay() === 0;
             for (let idx = 0; idx < employees.length; idx++) {
                 const emp = employees[idx];
+                if (!isEmployedOn(emp, dt))
+                    continue;
                 const leaveKey = `${emp.id}_${dtStr}`;
                 const hasLeave = leaveDateMap.get(leaveKey);
                 if (hasLeave) {
@@ -933,8 +979,11 @@ export class AttendanceService {
         const nowTimeStr = this.getISTTimeString();
         const emp = await prisma.employee.findUnique({
             where: { id: employeeId },
-            select: { shift: true },
+            include: { lifecycleEvents: true },
         });
+        if (!emp || !isEmployedOn(emp, today)) {
+            throw new Error('Employee has exited the company');
+        }
         let record = await prisma.attendance.findUnique({
             where: {
                 employeeId_date: {
@@ -1085,6 +1134,13 @@ export class AttendanceService {
     static async regularize(companyId, employeeId, payload) {
         const targetDate = new Date(payload.date);
         const normalizedTarget = this.getISTDate(targetDate);
+        const emp = await prisma.employee.findUnique({
+            where: { id: employeeId },
+            include: { lifecycleEvents: true },
+        });
+        if (!emp || !isEmployedOn(emp, normalizedTarget)) {
+            throw new Error('Cannot regularize attendance for dates after employee exit');
+        }
         const { durationStr } = this.calculateWorkingDuration(payload.punchIn, payload.punchOut);
         const record = await prisma.attendance.upsert({
             where: {
@@ -1210,6 +1266,7 @@ export class AttendanceService {
             },
             include: {
                 user: { select: { id: true, name: true, email: true, avatar: true } },
+                lifecycleEvents: true,
             },
         });
         if (!employee) {
@@ -1217,6 +1274,9 @@ export class AttendanceService {
         }
         const targetDate = new Date(payload.date);
         const normalizedTarget = isNaN(targetDate.getTime()) ? this.getISTDate() : this.getISTDate(targetDate);
+        if (!isEmployedOn(employee, normalizedTarget)) {
+            throw new Error('Cannot create or edit attendance for an employee after their exit date');
+        }
         const todayDate = this.getISTDate();
         if (normalizedTarget.getTime() > todayDate.getTime()) {
             throw new Error('Cannot record or modify attendance for future dates');
@@ -1456,6 +1516,15 @@ export class AttendanceService {
         const currentMonthName = `${monthNames[currentMonth]} ${currentYear}`;
         const totalMonthDays = 30; // Statutory Indian payroll calculation basis
         const daysInMonth = new Date(Date.UTC(currentYear, currentMonth + 1, 0)).getUTCDate();
+        // Fetch employee details and lifecycle events early
+        const employee = await prisma.employee.findUnique({
+            where: { id: employeeId },
+            include: {
+                salaryStructure: true,
+                lifecycleEvents: true,
+                user: { select: { name: true, email: true, avatar: true } },
+            },
+        });
         // Elapsed days in month (capped at today if current month)
         let daysElapsed = daysInMonth;
         if (currentYear === today.getUTCFullYear() && currentMonth === today.getUTCMonth()) {
@@ -1503,7 +1572,7 @@ export class AttendanceService {
             }
         }
         // 3. Fetch attendance records for this employee in the current month
-        const records = await prisma.attendance.findMany({
+        const rawRecords = await prisma.attendance.findMany({
             where: {
                 companyId,
                 employeeId,
@@ -1514,6 +1583,7 @@ export class AttendanceService {
             },
             orderBy: { date: 'desc' },
         });
+        const records = employee ? rawRecords.filter((rec) => isEmployedOn(employee, rec.date)) : rawRecords;
         let daysPresent = 0; // On-time present
         let lateDays = 0;
         let absentDays = 0;
@@ -1561,13 +1631,6 @@ export class AttendanceService {
             },
         });
         // 4. Fetch or build salary structure for this employee
-        const employee = await prisma.employee.findUnique({
-            where: { id: employeeId },
-            include: {
-                salaryStructure: true,
-                user: { select: { name: true, email: true, avatar: true } },
-            },
-        });
         let struct = employee?.salaryStructure;
         if (!struct) {
             const defaults = PayrollService.getDefaultSalaryForDesignation(employee?.designation || '', employee?.department || '');
@@ -1743,10 +1806,14 @@ export class AttendanceService {
         if (existingCount >= 20)
             return;
         const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
-            select: { id: true, employeeCode: true, branch: true, shift: true, workingSite: true },
+            where: {
+                companyId,
+                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+            },
+            include: { lifecycleEvents: true },
         });
-        if (employees.length === 0)
+        const eligibleEmployees = employees.filter((emp) => isEmployedOn(emp, today));
+        if (eligibleEmployees.length === 0)
             return;
         const approvedLeaves = await prisma.leaveRequest.findMany({
             where: {
@@ -1761,8 +1828,8 @@ export class AttendanceService {
         const dayOfWeek = today.getUTCDay();
         const isSunday = dayOfWeek === 0;
         const recordsToCreate = [];
-        for (let idx = 0; idx < employees.length; idx++) {
-            const emp = employees[idx];
+        for (let idx = 0; idx < eligibleEmployees.length; idx++) {
+            const emp = eligibleEmployees[idx];
             const hasLeave = leaveMap.get(emp.id);
             if (hasLeave) {
                 recordsToCreate.push({
@@ -1873,16 +1940,21 @@ export class AttendanceService {
         await this.ensureTodayAttendance(companyId);
         const today = this.getISTDate();
         const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
+            where: {
+                companyId,
+                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+            },
             include: {
                 salaryStructure: true,
+                lifecycleEvents: true,
                 attendances: {
                     where: { date: today },
                     take: 1,
                 },
             },
         });
-        const totalEmployees = employees.length;
+        const activeTodayEmployees = employees.filter((emp) => isEmployedOn(emp, today));
+        const totalEmployees = activeTodayEmployees.length;
         let presentCount = 0;
         let lateCount = 0;
         let halfDayCount = 0;
@@ -1890,7 +1962,7 @@ export class AttendanceService {
         let absentCount = 0;
         let dailyWorkingPayroll = 0;
         let totalDailyPayrollBudget = 0;
-        for (const emp of employees) {
+        for (const emp of activeTodayEmployees) {
             const dailyWage = this.getEmployeeDailyWage(emp);
             totalDailyPayrollBudget += dailyWage;
             const att = emp.attendances[0];
@@ -1952,8 +2024,11 @@ export class AttendanceService {
         const results = [];
         for (const cid of companyIds) {
             const employees = await prisma.employee.findMany({
-                where: { companyId: cid, status: 'active' },
-                select: { id: true, shift: true, branch: true, workingSite: true },
+                where: {
+                    companyId: cid,
+                    OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+                },
+                include: { lifecycleEvents: true },
             });
             if (employees.length === 0)
                 continue;
@@ -1977,6 +2052,9 @@ export class AttendanceService {
             let autoClosedPunchesCount = 0;
             const recordsToCreate = [];
             for (const emp of employees) {
+                if (!isEmployedOn(emp, normalizedTarget)) {
+                    continue;
+                }
                 const existing = recordMap.get(emp.id);
                 if (!existing) {
                     // Employee did not punch at all today

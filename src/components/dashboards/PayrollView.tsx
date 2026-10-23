@@ -85,6 +85,7 @@ export interface PayrollRecordItem extends PayslipItem {
   year: number;
   status: 'paid' | 'processed' | 'pending';
   paidOn: string;
+  exitDate?: string | null;
 }
 
 const PAYROLL_CYCLES = [
@@ -129,6 +130,12 @@ export const PayrollView: React.FC = () => {
   const [expandedEmpCode, setExpandedEmpCode] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDisbursing, setIsDisbursing] = useState(false);
+  const [generationSummaryNotice, setGenerationSummaryNotice] = useState<{
+    processedEmployeesCount: number;
+    skippedExitedCount: number;
+    staleExitedPayslips: any[];
+    exitedEmployeesWithActiveLoan: any[];
+  } | null>(null);
 
   // Live data from backend
   const [payslipsList, setPayslipsList] = useState<any[]>([]);
@@ -225,6 +232,20 @@ export const PayrollView: React.FC = () => {
         showToast(
           `✅ Generated payroll for ${res.data?.processedEmployeesCount || 107} staff with Loan & Diwali Bonus deductions!`
         );
+        if (
+          (res.data?.skippedExitedCount && res.data.skippedExitedCount > 0) ||
+          (res.data?.staleExitedPayslips && res.data.staleExitedPayslips.length > 0) ||
+          (res.data?.exitedEmployeesWithActiveLoan && res.data.exitedEmployeesWithActiveLoan.length > 0)
+        ) {
+          setGenerationSummaryNotice({
+            processedEmployeesCount: res.data?.processedEmployeesCount || 0,
+            skippedExitedCount: res.data?.skippedExitedCount || 0,
+            staleExitedPayslips: res.data?.staleExitedPayslips || [],
+            exitedEmployeesWithActiveLoan: res.data?.exitedEmployeesWithActiveLoan || [],
+          });
+        } else {
+          setGenerationSummaryNotice(null);
+        }
         await loadPayrollData();
       } else {
         showToast('Payroll generation encountered an error: ' + res.message);
@@ -414,7 +435,21 @@ export const PayrollView: React.FC = () => {
       (cycleYear === now.getFullYear() && cycleMonthIdx > now.getMonth());
     const hasCyclePunches = (cycleAttendanceSummary?.companyMetrics?.totalPresentDays || 0) > 0;
 
-    return baseEmployees.map((emp) => {
+    const eligibleBaseEmployees = baseEmployees.filter((emp: any) => {
+      if (emp.status === 'resigned' || emp.status === 'terminated') {
+        const exitDateStr = emp.exitDate || emp.updatedAt?.split('T')[0];
+        if (exitDateStr) {
+          const [eYear, eMonth] = exitDateStr.split('-').map(Number);
+          const exitMonthIdx = eMonth - 1;
+          if (cycleYear > eYear || (cycleYear === eYear && cycleMonthIdx > exitMonthIdx)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    });
+
+    return eligibleBaseEmployees.map((emp) => {
       const ext = getExtendedEmployeeDetails(emp);
       const cleanCode = String(emp.employee_code).trim().toLowerCase();
       const existingSlip = cyclePayslipMap.get(cleanCode) || cyclePayslipMap.get(String(emp.id));
@@ -504,6 +539,7 @@ export const PayrollView: React.FC = () => {
             existingSlip.bankAccount ||
             (ext.accountNumber ? `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}` : 'HDFC •••• 4092'),
           remarks: existingSlip.remarks || 'Standard verified cycle',
+          exitDate: existingSlip.exitDate || (emp as any).exitDate || null,
           backendEmployee: emp,
         };
       }
@@ -579,6 +615,7 @@ export const PayrollView: React.FC = () => {
         paidOn: 'Pending NEFT Run',
         bankAccount: ext.accountNumber ? `${ext.bankName} •••• ${ext.accountNumber.slice(-4)}` : 'HDFC •••• 4092',
         remarks: 'Standard verified cycle',
+        exitDate: (emp as any).exitDate || null,
         backendEmployee: emp,
       };
     });
@@ -841,6 +878,75 @@ export const PayrollView: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Post-Generation Notices for Exited Staff & Stale Payslips & Active Loans */}
+      {generationSummaryNotice && (
+        <div className="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 shadow-sm relative animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 mt-0.5">
+                <AlertCircle className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 text-xs text-amber-900 dark:text-amber-200">
+                <p className="font-semibold text-sm">
+                  Payroll Generation Audit: {generationSummaryNotice.processedEmployeesCount} Processed, {generationSummaryNotice.skippedExitedCount} Exited Employees Skipped
+                </p>
+
+                {generationSummaryNotice.skippedExitedCount > 0 && (
+                  <p className="text-amber-800 dark:text-amber-300">
+                    ℹ️ {generationSummaryNotice.skippedExitedCount} exited staff were skipped because their exit date preceded this cycle month.
+                  </p>
+                )}
+
+                {generationSummaryNotice.staleExitedPayslips.length > 0 && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300">
+                    <p className="font-bold flex items-center gap-1.5">
+                      ⚠️ Stale Payslips Detected ({generationSummaryNotice.staleExitedPayslips.length})
+                    </p>
+                    <p className="text-[11px] mt-0.5">
+                      The following employees already had payslips in this cycle despite having exited prior to it:
+                    </p>
+                    <ul className="list-disc list-inside mt-1 space-y-0.5 font-mono text-[11px]">
+                      {generationSummaryNotice.staleExitedPayslips.map((s: any) => (
+                        <li key={s.payslipId}>
+                          {s.employeeName} ({s.employeeCode}) — Status: {s.status}, Net: ₹{Number(s.netSalary).toLocaleString('en-IN')}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {generationSummaryNotice.exitedEmployeesWithActiveLoan.length > 0 && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-300">
+                    <p className="font-bold flex items-center gap-1.5">
+                      🏦 Exited Employees with Outstanding Loan Balance ({generationSummaryNotice.exitedEmployeesWithActiveLoan.length})
+                    </p>
+                    <p className="text-[11px] mt-0.5">
+                      HR action required: manually settle remaining balances for these exited staff (no automatic EMI was deducted after exit):
+                    </p>
+                    <ul className="list-disc list-inside mt-1 space-y-0.5 font-mono text-[11px]">
+                      {generationSummaryNotice.exitedEmployeesWithActiveLoan.map((l: any) => (
+                        <li key={l.loanId}>
+                          {l.employeeName} ({l.employeeCode}) — {l.loanType}: ₹{Number(l.balanceAmount).toLocaleString('en-IN')} remaining balance
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setGenerationSummaryNotice(null)}
+              className="p-1 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer"
+              title="Dismiss notice"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 2. METRIC CARDS (Inspired by Task Page Metric Cards) */}
       {isHRorAdmin ? (
@@ -1228,9 +1334,28 @@ export const PayrollView: React.FC = () => {
                                   className="w-8 h-8 rounded-full ring-1 ring-slate-200 dark:ring-[var(--surface-3)]"
                                 />
                                 <div className="min-w-0">
-                                  <p className="font-semibold text-slate-900 dark:text-white leading-tight truncate">
-                                    {p.employeeName}
-                                  </p>
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <p className="font-semibold text-slate-900 dark:text-white leading-tight truncate">
+                                      {p.employeeName}
+                                    </p>
+                                    {(p.remarks?.toLowerCase().includes('exited on') || (p.exitDate && (() => {
+                                      const parts = String(p.exitDate).split('-');
+                                      if (parts.length === 3) {
+                                        const exitM = parseInt(parts[1], 10) - 1;
+                                        const exitY = parseInt(parts[0], 10);
+                                        const { cycleMonth, cycleYear } = getCycleParts();
+                                        const cycleM = ['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(cycleMonth.toLowerCase());
+                                        return exitM === cycleM && exitY === cycleYear;
+                                      }
+                                      return false;
+                                    })())) && (
+                                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60 shadow-xs whitespace-nowrap">
+                                        Prorated: exited {p.exitDate
+                                          ? new Date(p.exitDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+                                          : (p.remarks?.match(/Exited on ([^:]+):/)?.[1] || 'Exit')}
+                                      </span>
+                                    )}
+                                  </div>
                                   <div className="flex items-center gap-1.5 mt-0.5">
                                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                                       #{p.employeeCode}

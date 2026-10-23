@@ -42250,6 +42250,7 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
+    marriageDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -42348,6 +42349,7 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
+    marriageDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -42446,6 +42448,7 @@ export namespace Prisma {
     age: number
     bloodGroup: number
     maritalStatus: number
+    marriageDate: number
     nationality: number
     personalMobile: number
     personalEmail: number
@@ -42561,6 +42564,7 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
+    marriageDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -42659,6 +42663,7 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
+    marriageDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -42757,6 +42762,7 @@ export namespace Prisma {
     age?: true
     bloodGroup?: true
     maritalStatus?: true
+    marriageDate?: true
     nationality?: true
     personalMobile?: true
     personalEmail?: true
@@ -42947,6 +42953,7 @@ export namespace Prisma {
     age: number | null
     bloodGroup: string | null
     maritalStatus: string | null
+    marriageDate: Date | null
     nationality: string | null
     personalMobile: string | null
     personalEmail: string | null
@@ -43069,6 +43076,7 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
+    marriageDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -43174,6 +43182,7 @@ export namespace Prisma {
     age?: boolean
     bloodGroup?: boolean
     maritalStatus?: boolean
+    marriageDate?: boolean
     nationality?: boolean
     personalMobile?: boolean
     personalEmail?: boolean
@@ -43286,6 +43295,7 @@ export namespace Prisma {
       age: number | null
       bloodGroup: string | null
       maritalStatus: string | null
+      marriageDate: Date | null
       nationality: string | null
       personalMobile: string | null
       personalEmail: string | null
@@ -43756,6 +43766,7 @@ export namespace Prisma {
     readonly age: FieldRef<"EmployeeMaster", 'Int'>
     readonly bloodGroup: FieldRef<"EmployeeMaster", 'String'>
     readonly maritalStatus: FieldRef<"EmployeeMaster", 'String'>
+    readonly marriageDate: FieldRef<"EmployeeMaster", 'DateTime'>
     readonly nationality: FieldRef<"EmployeeMaster", 'String'>
     readonly personalMobile: FieldRef<"EmployeeMaster", 'String'>
     readonly personalEmail: FieldRef<"EmployeeMaster", 'String'>
@@ -58399,6 +58410,7 @@ export namespace Prisma {
     age: 'age',
     bloodGroup: 'bloodGroup',
     maritalStatus: 'maritalStatus',
+    marriageDate: 'marriageDate',
     nationality: 'nationality',
     personalMobile: 'personalMobile',
     personalEmail: 'personalEmail',
@@ -62643,6 +62655,7 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
+    marriageDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -62747,6 +62760,7 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
+    marriageDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -62854,6 +62868,7 @@ export namespace Prisma {
     age?: IntNullableFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableFilter<"EmployeeMaster"> | string | null
+    marriageDate?: DateTimeNullableFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableFilter<"EmployeeMaster"> | string | null
@@ -62958,6 +62973,7 @@ export namespace Prisma {
     age?: SortOrderInput | SortOrder
     bloodGroup?: SortOrderInput | SortOrder
     maritalStatus?: SortOrderInput | SortOrder
+    marriageDate?: SortOrderInput | SortOrder
     nationality?: SortOrderInput | SortOrder
     personalMobile?: SortOrderInput | SortOrder
     personalEmail?: SortOrderInput | SortOrder
@@ -63069,6 +63085,7 @@ export namespace Prisma {
     age?: IntNullableWithAggregatesFilter<"EmployeeMaster"> | number | null
     bloodGroup?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     maritalStatus?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
+    marriageDate?: DateTimeNullableWithAggregatesFilter<"EmployeeMaster"> | Date | string | null
     nationality?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalMobile?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
     personalEmail?: StringNullableWithAggregatesFilter<"EmployeeMaster"> | string | null
@@ -68938,6 +68955,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -69042,6 +69060,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -69144,6 +69163,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69248,6 +69268,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69351,6 +69372,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -69453,6 +69475,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69556,6 +69579,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -74190,6 +74214,7 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
+    marriageDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -74298,6 +74323,7 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
+    marriageDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -74396,6 +74422,7 @@ export namespace Prisma {
     age?: SortOrder
     bloodGroup?: SortOrder
     maritalStatus?: SortOrder
+    marriageDate?: SortOrder
     nationality?: SortOrder
     personalMobile?: SortOrder
     personalEmail?: SortOrder
@@ -86047,6 +86074,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -86149,6 +86177,7 @@ export namespace Prisma {
     age?: number | null
     bloodGroup?: string | null
     maritalStatus?: string | null
+    marriageDate?: Date | string | null
     nationality?: string | null
     personalMobile?: string | null
     personalEmail?: string | null
@@ -87276,6 +87305,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null
@@ -87378,6 +87408,7 @@ export namespace Prisma {
     age?: NullableIntFieldUpdateOperationsInput | number | null
     bloodGroup?: NullableStringFieldUpdateOperationsInput | string | null
     maritalStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    marriageDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     nationality?: NullableStringFieldUpdateOperationsInput | string | null
     personalMobile?: NullableStringFieldUpdateOperationsInput | string | null
     personalEmail?: NullableStringFieldUpdateOperationsInput | string | null

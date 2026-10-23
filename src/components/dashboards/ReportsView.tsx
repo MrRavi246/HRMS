@@ -136,11 +136,14 @@ export const ReportsView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [layoutMode, setLayoutMode] = useState<'card' | 'table'>('card');
   const [isLoadingCatalog, setIsLoadingCatalog] = useState(true);
+  const [departmentOptions, setDepartmentOptions] = useState<string[]>(DEPARTMENTS);
+  const [branchOptions, setBranchOptions] = useState<string[]>(BRANCHES);
 
   // Active Report Viewer State
   const [activeReportKey, setActiveReportKey] = useState<string | null>(null);
   const [activeReportData, setActiveReportData] = useState<any | null>(null);
   const [isLoadingReport, setIsLoadingReport] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [tableSearch, setTableSearch] = useState<string>('');
 
@@ -176,6 +179,13 @@ export const ReportsView: React.FC = () => {
       if (res.success && res.data) {
         setCatalog(res.data.reports || []);
         setCategories(res.data.categories || []);
+        const catalogData = res.data as any;
+        if (Array.isArray(catalogData.departments) && catalogData.departments.length > 0) {
+          setDepartmentOptions(catalogData.departments);
+        }
+        if (Array.isArray(catalogData.branches) && catalogData.branches.length > 0) {
+          setBranchOptions(catalogData.branches);
+        }
       }
     } catch (err: any) {
       showToast('Failed to load reports catalog: ' + (err.message || 'Error'));
@@ -187,12 +197,17 @@ export const ReportsView: React.FC = () => {
   const loadReportData = async (reportKey: string, customFilters = filters) => {
     try {
       setIsLoadingReport(true);
+      setReportError(null);
       const res = await reportsService.getReportData(reportKey, customFilters);
       if (res.success && res.data) {
         setActiveReportData(res.data);
+      } else {
+        throw new Error(res.message || 'Failed to generate report');
       }
     } catch (err: any) {
-      showToast('Failed to run report: ' + (err.response?.data?.message || err.message));
+      const errMsg = err.response?.data?.message || err.message || 'Failed to run report';
+      setReportError(errMsg);
+      showToast('Failed to run report: ' + errMsg);
     } finally {
       setIsLoadingReport(false);
     }
@@ -200,12 +215,14 @@ export const ReportsView: React.FC = () => {
 
   const handleOpenReport = (reportKey: string) => {
     setActiveReportKey(reportKey);
+    setReportError(null);
     loadReportData(reportKey);
   };
 
   const handleBackToCatalog = () => {
     setActiveReportKey(null);
     setActiveReportData(null);
+    setReportError(null);
     setTableSearch('');
   };
 
@@ -591,7 +608,7 @@ export const ReportsView: React.FC = () => {
                         className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
                       >
                         <option value="all">All Departments</option>
-                        {DEPARTMENTS.map((d) => (
+                        {departmentOptions.map((d) => (
                           <option key={d} value={d}>{d}</option>
                         ))}
                       </select>
@@ -613,7 +630,7 @@ export const ReportsView: React.FC = () => {
                         className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-xs text-slate-700 dark:text-slate-200 focus:outline-none appearance-none cursor-pointer"
                       >
                         <option value="all">All Branches</option>
-                        {BRANCHES.map((b) => (
+                        {branchOptions.map((b) => (
                           <option key={b} value={b}>{b}</option>
                         ))}
                       </select>
@@ -741,12 +758,39 @@ export const ReportsView: React.FC = () => {
                         <span className="text-xs font-semibold">Querying database and computing report analytics...</span>
                       </td>
                     </tr>
+                  ) : reportError ? (
+                    <tr>
+                      <td colSpan={activeDef.columns.length + 1} className="py-14 text-center">
+                        <div className="max-w-md mx-auto p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50">
+                          <AlertCircle className="w-8 h-8 mx-auto mb-2 text-rose-600 dark:text-rose-400" />
+                          <p className="text-xs font-bold text-rose-900 dark:text-rose-200">Failed to load report data</p>
+                          <p className="text-[11px] text-rose-700 dark:text-rose-300 mt-1 mb-3">{reportError}</p>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => loadReportData(activeReportKey)}
+                            icon={<RefreshCw className="w-3.5 h-3.5" />}
+                            className="text-xs mx-auto"
+                          >
+                            Retry
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
                   ) : filteredTableRows.length === 0 ? (
                     <tr>
                       <td colSpan={activeDef.columns.length + 1} className="py-16 text-center text-slate-400">
                         <HelpCircle className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
-                        <p className="text-xs font-bold text-slate-700 dark:text-slate-300">No records found matching the specified parameters.</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">Try widening your filters or clearing search terms.</p>
+                        <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                          {tableSearch.trim()
+                            ? `No records matching "${tableSearch}"`
+                            : 'No records found matching the specified parameters'}
+                        </p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          {tableSearch.trim()
+                            ? 'Clear the dataset search filter to show all rows.'
+                            : 'Try adjusting the date range, month/year, department, or status filters.'}
+                        </p>
                       </td>
                     </tr>
                   ) : (

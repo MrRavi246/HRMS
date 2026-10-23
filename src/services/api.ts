@@ -1454,8 +1454,8 @@ export const eventService = {
     return response.data;
   },
 
-  async getCelebrationsSummary(): Promise<ApiResponse<CelebrationsSummary>> {
-    const response = await api.get<ApiResponse<CelebrationsSummary>>('/events/celebrations/summary');
+  async getCelebrationsSummary(params?: { days?: number; department?: string; branch?: string }): Promise<ApiResponse<CelebrationsSummary>> {
+    const response = await api.get<ApiResponse<CelebrationsSummary>>('/events/celebrations/summary', { params });
     return response.data;
   },
 

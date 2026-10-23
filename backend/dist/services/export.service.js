@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma.js';
 import { AttendanceService } from './attendance.service.js';
+import { isEmployedInMonth } from '../utils/employmentWindow.js';
 function escapeCsvField(val) {
     if (val === null || val === undefined)
         return '';
@@ -95,11 +96,13 @@ export class ExportService {
                         user: true,
                         departmentRel: true,
                         designationRel: true,
+                        lifecycleEvents: true,
                     },
                 },
             },
             orderBy: { employee: { employeeCode: 'asc' } },
         });
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
         const headers = [
             'Sr. No.',
             'Employee Code',
@@ -125,8 +128,8 @@ export class ExportService {
             'Payment Status',
             'Disbursement Date',
         ];
-        if (payslips.length > 0) {
-            const rows = payslips.map((p, idx) => [
+        if (validPayslips.length > 0) {
+            const rows = validPayslips.map((p, idx) => [
                 idx + 1,
                 p.employee.employeeCode,
                 p.employee.user.name,
@@ -155,16 +158,21 @@ export class ExportService {
         }
         // Fallback: Generate prospective salary register from active employee salary structures
         const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
+            where: {
+                companyId,
+                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+            },
             include: {
                 user: true,
                 departmentRel: true,
                 designationRel: true,
                 salaryStructure: true,
+                lifecycleEvents: true,
             },
             orderBy: { employeeCode: 'asc' },
         });
-        const fallbackRows = employees.map((emp, idx) => {
+        const eligibleEmployees = employees.filter((emp) => isEmployedInMonth(emp, monthBase, year));
+        const fallbackRows = eligibleEmployees.map((emp, idx) => {
             const s = emp.salaryStructure;
             const gross = s?.grossSalary || 45000;
             const basic = s?.basicSalary || Math.round(gross * 0.6);
@@ -250,11 +258,13 @@ export class ExportService {
                     include: {
                         user: true,
                         salaryStructure: true,
+                        lifecycleEvents: true,
                     },
                 },
             },
             orderBy: { employee: { employeeCode: 'asc' } },
         });
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
         const headers = [
             'Transaction Ref',
             'Beneficiary Name',
@@ -265,8 +275,8 @@ export class ExportService {
             'Employee Code',
             'Bank Name',
         ];
-        if (payslips.length > 0) {
-            const rows = payslips.map((p, idx) => {
+        if (validPayslips.length > 0) {
+            const rows = validPayslips.map((p, idx) => {
                 const txRef = `CMK-NEFT-${year}${monthBase.substring(0, 3).toUpperCase()}-${String(idx + 1).padStart(4, '0')}`;
                 const narration = `SAL-${monthBase.substring(0, 3).toUpperCase()}${year}-${p.employee.employeeCode}`;
                 const bankAcc = p.employee.salaryStructure?.accountNumber || `50100${p.employee.employeeCode.replace(/\\D/g, '')}89`;
@@ -287,14 +297,19 @@ export class ExportService {
         }
         // Fallback: Generate NEFT batch for active employees based on salary structure
         const employees = await prisma.employee.findMany({
-            where: { companyId, status: 'active' },
+            where: {
+                companyId,
+                OR: [{ status: 'active' }, { status: { in: ['resigned', 'terminated'] } }],
+            },
             include: {
                 user: true,
                 salaryStructure: true,
+                lifecycleEvents: true,
             },
             orderBy: { employeeCode: 'asc' },
         });
-        const fallbackRows = employees.map((emp, idx) => {
+        const eligibleEmployees = employees.filter((emp) => isEmployedInMonth(emp, monthBase, year));
+        const fallbackRows = eligibleEmployees.map((emp, idx) => {
             const s = emp.salaryStructure;
             const gross = s?.grossSalary || 45000;
             const basic = s?.basicSalary || Math.round(gross * 0.6);
@@ -380,7 +395,7 @@ export class ExportService {
                 : 'None';
             const dayCells = summary.calendarDays.map((c) => {
                 const dStat = emp.dailyStatus[c.day];
-                if (!dStat)
+                if (!dStat || dStat.status === 'not_employed')
                     return '-';
                 if (dStat.status === 'present')
                     return `PRESENT (${dStat.punchIn}-${dStat.punchOut})`;

@@ -43,9 +43,9 @@ export declare class DARService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            employeeCode: string;
             designation: string;
             department: string;
-            employeeCode: string;
             userId: string;
             departmentId: string | null;
             designationId: string | null;
@@ -115,9 +115,9 @@ export declare class DARService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            employeeCode: string;
             designation: string;
             department: string;
-            employeeCode: string;
             userId: string;
             departmentId: string | null;
             designationId: string | null;

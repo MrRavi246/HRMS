@@ -417,6 +417,9 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
     } else if (p.includes('marital')) {
       targetSection = 'identity';
       targetElementId = 'field-maritalStatus';
+    } else if (p.includes('marriage')) {
+      targetSection = 'identity';
+      targetElementId = 'field-marriageDate';
     } else if (p.includes('mobile') || p.includes('phone')) {
       targetSection = 'identity';
       targetElementId = 'field-personalMobile';
@@ -679,10 +682,37 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
     setSaveSuccess(false);
 
     try {
-      const savePayload = {
+      if (formData.maritalStatus === 'Married' && formData.marriageDate) {
+        const mDate = new Date(formData.marriageDate);
+        if (isNaN(mDate.getTime())) {
+          setErrorMessage('Invalid marriage date');
+          setIsSaving(false);
+          return;
+        }
+        if (mDate.getTime() > Date.now()) {
+          setErrorMessage('Marriage date cannot be in the future');
+          setIsSaving(false);
+          return;
+        }
+        if (formData.dateOfBirth) {
+          const bDate = new Date(formData.dateOfBirth);
+          if (!isNaN(bDate.getTime()) && mDate.getTime() <= bDate.getTime()) {
+            setErrorMessage('Marriage date must be after the date of birth');
+            setIsSaving(false);
+            return;
+          }
+        }
+      }
+
+      const savePayload: any = {
         ...formData,
         avatar: formData.avatar,
       };
+
+      if (formData.maritalStatus !== 'Married') {
+        delete savePayload.marriageDate;
+        delete savePayload.marriageAnniversaryDate;
+      }
       const res = await employeeMasterService.updateMaster(targetIdentifier, savePayload);
       if (res.success && res.data) {
         const savedAvatar = formData.avatar || (res.data as any).avatar;
@@ -1447,6 +1477,27 @@ export const EmployeeMasterModal: React.FC<EmployeeMasterModalProps> = ({
                           ))}
                         </select>
                       </div>
+
+                      {formData.maritalStatus === 'Married' && (
+                        <div>
+                          <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">
+                            Marriage date
+                          </label>
+                          <input
+                            id="field-marriageDate"
+                            type="date"
+                            value={formData.marriageDate ? String(formData.marriageDate).split('T')[0] : (formData.marriageAnniversaryDate ? String(formData.marriageAnniversaryDate).split('T')[0] : '')}
+                            max={new Date().toISOString().split('T')[0]}
+                            min={formData.dateOfBirth ? String(formData.dateOfBirth).split('T')[0] : undefined}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              handleChange('marriageDate', val);
+                              handleChange('marriageAnniversaryDate', val);
+                            }}
+                            className="w-full h-10 px-3 rounded-[8px] border border-[#E3E3DF] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#12141A] dark:text-white outline-none focus:border-zinc-900 transition-colors"
+                          />
+                        </div>
+                      )}
 
                       <div>
                         <label className="block text-xs font-medium text-[#12141A] dark:text-zinc-200 mb-1.5">

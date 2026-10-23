@@ -69,13 +69,13 @@ export declare class AttendancePermissionService {
         employee: {
             shift: string;
             id: string;
+            employeeCode: string;
             user: {
                 name: string;
                 email: string;
             };
             designation: string;
             department: string;
-            employeeCode: string;
         };
     } & {
         type: string;

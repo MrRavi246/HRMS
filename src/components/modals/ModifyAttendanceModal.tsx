@@ -128,19 +128,27 @@ export const ModifyAttendanceModal: React.FC<ModifyAttendanceModalProps> = ({
     };
   }, []);
 
-  // Filtered employees list based on search query
+  // Filtered employees list based on search query and employment status on selected date
   const filteredEmployees = useMemo(() => {
     if (!employees || employees.length === 0) return [];
-    if (!employeeSearchQuery.trim()) return employees;
     const q = employeeSearchQuery.toLowerCase().trim();
     return employees.filter((emp: any) => {
+      // Do not offer exited employees for dates after their exit date
+      if (emp.status === 'resigned' || emp.status === 'terminated') {
+        const exitDate = emp.exitDate || emp.updatedAt?.split('T')[0];
+        if (exitDate && date > exitDate) {
+          return false;
+        }
+      }
+
+      if (!q) return true;
       const name = (emp.name || '').toLowerCase();
       const code = (emp.employee_code || '').toLowerCase();
       const dept = (emp.department || '').toLowerCase();
       const desig = (emp.designation || '').toLowerCase();
       return name.includes(q) || code.includes(q) || dept.includes(q) || desig.includes(q);
     });
-  }, [employees, employeeSearchQuery]);
+  }, [employees, employeeSearchQuery, date]);
 
   // Sync initial state when modal opens or record changes
   useEffect(() => {

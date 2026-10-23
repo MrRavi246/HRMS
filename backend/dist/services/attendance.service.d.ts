@@ -203,6 +203,7 @@ export declare class AttendanceService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        approvedById: string | null;
         punchIn: string | null;
         lunchOut: string | null;
         lunchIn: string | null;
@@ -215,7 +216,6 @@ export declare class AttendanceService {
         regularizationReason: string | null;
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
-        approvedById: string | null;
     }>;
     /**
      * Request attendance regularization for missed punches
@@ -233,6 +233,7 @@ export declare class AttendanceService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        approvedById: string | null;
         punchIn: string | null;
         lunchOut: string | null;
         lunchIn: string | null;
@@ -245,7 +246,6 @@ export declare class AttendanceService {
         regularizationReason: string | null;
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
-        approvedById: string | null;
     }>;
     /**
      * Approve or reject an attendance regularization request (Manager / HR only).
@@ -261,6 +261,7 @@ export declare class AttendanceService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        approvedById: string | null;
         punchIn: string | null;
         lunchOut: string | null;
         lunchIn: string | null;
@@ -273,7 +274,6 @@ export declare class AttendanceService {
         regularizationReason: string | null;
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
-        approvedById: string | null;
     }>;
     /**
      * Modify attendance record by HR or Admin with mandatory remarks and audit trail
@@ -304,9 +304,9 @@ export declare class AttendanceService {
             companyId: string;
             createdAt: Date;
             updatedAt: Date;
+            employeeCode: string;
             designation: string;
             department: string;
-            employeeCode: string;
             userId: string;
             departmentId: string | null;
             designationId: string | null;
@@ -338,6 +338,7 @@ export declare class AttendanceService {
         createdAt: Date;
         updatedAt: Date;
         employeeId: string;
+        approvedById: string | null;
         punchIn: string | null;
         lunchOut: string | null;
         lunchIn: string | null;
@@ -350,7 +351,6 @@ export declare class AttendanceService {
         regularizationReason: string | null;
         missedPunchOut: boolean;
         missedPunchOutAt: Date | null;
-        approvedById: string | null;
     }>;
     /**
      * Current daily clock status for self-service dashboard (Supports Break & Multi-Punch Tracking)

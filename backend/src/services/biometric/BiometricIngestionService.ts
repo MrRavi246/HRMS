@@ -1,6 +1,7 @@
 import { prisma } from '../../config/prisma.js';
 import { RawBiometricLog } from './BiometricProvider.interface.js';
 import { AttendanceService } from '../attendance.service.js';
+import { isEmployedOn } from '../../utils/employmentWindow.js';
 
 export interface IngestionResult {
   totalReceived: number;
@@ -35,7 +36,7 @@ export class BiometricIngestionService {
     // Pre-fetch employees for fast in-memory code mapping
     const employees = await prisma.employee.findMany({
       where: { companyId },
-      select: { id: true, employeeCode: true, shift: true },
+      include: { lifecycleEvents: true },
     });
 
     const empMap = new Map(employees.map((e) => [e.employeeCode.toUpperCase(), e]));
@@ -58,6 +59,11 @@ export class BiometricIngestionService {
         const istDateString = logDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         const [year, month, day] = istDateString.split('-').map(Number);
         const dayNormalized = new Date(Date.UTC(year, month - 1, day));
+
+        if (!isEmployedOn(emp, dayNormalized)) {
+          result.errors.push(`Punch rejected for exited employee ${log.employeeCode} on ${istDateString}: Employee has exited the company`);
+          continue;
+        }
 
         const punchTimeFormatted = logDate.toLocaleTimeString('en-US', {
           timeZone: 'Asia/Kolkata',

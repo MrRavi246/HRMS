@@ -5,6 +5,7 @@ import {
   useEventsQuery,
   useCelebrationsSummaryQuery,
   useAchievementsQuery,
+  useDepartmentsQuery,
 } from '../../hooks/useHRMSQueries';
 import {
   Calendar,
@@ -19,9 +20,9 @@ import {
   Edit3,
   Download,
   X,
+  AlertCircle,
 } from 'lucide-react';
-import { CompanyEvent, EventCategory } from '../../types/hrms';
-import { generateUpcomingCelebrations } from '../../data/initialEvents';
+import { CompanyEvent, EventCategory, CelebrationItem } from '../../types/hrms';
 import { cn } from '@/lib/utils';
 import { Avatar } from '../common/Avatar';
 
@@ -45,10 +46,37 @@ export const UpcomingEventsView: React.FC = () => {
 
   const isHrOrAdmin = activeRole === 'super_admin' || activeRole === 'hr_manager';
 
+  const [windowDays, setWindowDays] = useState<7 | 30 | 90>(30);
+  const [celebrationDept, setCelebrationDept] = useState<string>('all');
+  const [celebrationTab, setCelebrationTab] = useState<'birthdays' | 'work_anniversaries' | 'marriage_anniversaries'>('birthdays');
+
   const {
     data: backendSummary,
+    isLoading: isLoadingSummary,
+    isError: isErrorSummary,
     refetch: refetchSummary,
-  } = useCelebrationsSummaryQuery();
+  } = useCelebrationsSummaryQuery({
+    days: windowDays,
+    department: celebrationDept !== 'all' ? celebrationDept : undefined,
+  });
+
+  const { data: departmentList } = useDepartmentsQuery();
+
+  const departmentOptions = useMemo(() => {
+    const set = new Set<string>();
+    if (Array.isArray(departmentList)) {
+      departmentList.forEach((d: any) => {
+        if (typeof d === 'string') set.add(d);
+        else if (d?.name) set.add(d.name);
+      });
+    }
+    if (Array.isArray(employees)) {
+      employees.forEach((e: any) => {
+        if (e.department) set.add(e.department);
+      });
+    }
+    return Array.from(set).sort();
+  }, [departmentList, employees]);
 
   const {
     data: backendEvents,
@@ -95,22 +123,58 @@ export const UpcomingEventsView: React.FC = () => {
   }, [backendAchievements, backendSummary, employeeAchievements]);
 
   const celebrations = useMemo(() => {
-    const fallback = generateUpcomingCelebrations(employees);
     return {
-      birthdays:
-        backendSummary?.birthdays && backendSummary.birthdays.length > 0
-          ? backendSummary.birthdays
-          : fallback.birthdays,
-      workAnniversaries:
-        backendSummary?.workAnniversaries && backendSummary.workAnniversaries.length > 0
-          ? backendSummary.workAnniversaries
-          : fallback.workAnniversaries,
-      marriageAnniversaries:
-        backendSummary?.marriageAnniversaries && backendSummary.marriageAnniversaries.length > 0
-          ? backendSummary.marriageAnniversaries
-          : fallback.marriageAnniversaries,
+      birthdays: backendSummary?.birthdays || [],
+      workAnniversaries: backendSummary?.workAnniversaries || [],
+      marriageAnniversaries: backendSummary?.marriageAnniversaries || [],
+      todayCount: backendSummary?.todayCount || 0,
+      counts: backendSummary?.counts || {
+        birthdays: backendSummary?.birthdays?.length || 0,
+        workAnniversaries: backendSummary?.workAnniversaries?.length || 0,
+        marriageAnniversaries: backendSummary?.marriageAnniversaries?.length || 0,
+      },
     };
-  }, [backendSummary, employees]);
+  }, [backendSummary]);
+
+  const formatCelebrationDate = (item: any) => {
+    if (item.day && item.month) {
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${item.day} ${monthNames[item.month - 1] || ''}`;
+    }
+    if (item.nextDate || item.eventDate) {
+      const raw = item.nextDate || item.eventDate;
+      const parts = String(raw).split('-');
+      if (parts.length === 3) {
+        const d = parseInt(parts[2], 10);
+        const m = parseInt(parts[1], 10);
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${d} ${monthNames[m - 1] || ''}`;
+      }
+    }
+    return '';
+  };
+
+  const renderRelativeBadge = (daysAway: number) => {
+    if (daysAway === 0) {
+      return (
+        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+          Today
+        </span>
+      );
+    }
+    if (daysAway === 1) {
+      return (
+        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">
+          Tomorrow
+        </span>
+      );
+    }
+    return (
+      <span className="text-xs text-zinc-400 font-medium whitespace-nowrap">
+        in {daysAway} days
+      </span>
+    );
+  };
 
   const [activeTab, setActiveTab] = useState<'everything' | 'events' | 'birthdays' | 'work_anniv' | 'marriage_anniv'>('everything');
   const [searchQuery, setSearchQuery] = useState('');
@@ -334,7 +398,7 @@ export const UpcomingEventsView: React.FC = () => {
       list = list.filter(
         (b) =>
           b.name.toLowerCase().includes(q) ||
-          b.employeeCode.toLowerCase().includes(q) ||
+          (b.employeeCode ? b.employeeCode.toLowerCase().includes(q) : false) ||
           b.department.toLowerCase().includes(q)
       );
     }
@@ -348,7 +412,7 @@ export const UpcomingEventsView: React.FC = () => {
       list = list.filter(
         (w) =>
           w.name.toLowerCase().includes(q) ||
-          w.employeeCode.toLowerCase().includes(q) ||
+          (w.employeeCode ? w.employeeCode.toLowerCase().includes(q) : false) ||
           w.department.toLowerCase().includes(q)
       );
     }
@@ -362,7 +426,7 @@ export const UpcomingEventsView: React.FC = () => {
       list = list.filter(
         (m) =>
           m.name.toLowerCase().includes(q) ||
-          m.employeeCode.toLowerCase().includes(q) ||
+          (m.employeeCode ? m.employeeCode.toLowerCase().includes(q) : false) ||
           m.department.toLowerCase().includes(q)
       );
     }
@@ -413,13 +477,14 @@ export const UpcomingEventsView: React.FC = () => {
 
     if (activeTab === 'everything' || activeTab === 'birthdays') {
       filteredBirthdays.forEach((b) => {
+        const evDate = b.nextDate || b.eventDate || '';
         items.push({
           type: 'birthday',
-          id: b.id,
+          id: b.id || b.employeeId,
           name: b.name,
-          date: new Date(b.eventDate),
-          eventDate: b.eventDate,
-          daysLeft: b.daysLeft,
+          date: evDate ? new Date(evDate) : new Date(),
+          eventDate: evDate,
+          daysLeft: b.daysAway !== undefined ? b.daysAway : (b.daysLeft || 0),
           detail: `${b.designation || 'Staff'}, ${b.department}`,
           avatar: b.avatar,
           initials: b.name.split(' ').map((n: string) => n[0]).slice(0, 2).join(''),
@@ -449,13 +514,14 @@ export const UpcomingEventsView: React.FC = () => {
 
     if (activeTab === 'everything' || activeTab === 'work_anniv') {
       filteredWorkAnniv.forEach((w) => {
+        const evDate = w.nextDate || w.eventDate || '';
         items.push({
           type: 'work_anniv',
-          id: w.id,
+          id: w.id || w.employeeId,
           name: w.name,
-          date: new Date(w.eventDate),
-          eventDate: w.eventDate,
-          daysLeft: w.daysLeft,
+          date: evDate ? new Date(evDate) : new Date(),
+          eventDate: evDate,
+          daysLeft: w.daysAway !== undefined ? w.daysAway : (w.daysLeft || 0),
           detail: `${w.designation || 'Staff'}, ${w.department}`,
           avatar: w.avatar,
           initials: w.name.split(' ').map((n: string) => n[0]).slice(0, 2).join(''),
@@ -466,13 +532,14 @@ export const UpcomingEventsView: React.FC = () => {
 
     if (activeTab === 'marriage_anniv') {
       filteredMarriageAnniv.forEach((m) => {
+        const evDate = m.nextDate || m.eventDate || '';
         items.push({
           type: 'marriage_anniv',
-          id: m.id,
+          id: m.id || m.employeeId,
           name: m.name,
-          date: new Date(m.eventDate),
-          eventDate: m.eventDate,
-          daysLeft: m.daysLeft,
+          date: evDate ? new Date(evDate) : new Date(),
+          eventDate: evDate,
+          daysLeft: m.daysAway !== undefined ? m.daysAway : (m.daysLeft || 0),
           detail: `${m.designation || 'Staff'}, ${m.department}`,
           avatar: m.avatar,
           initials: m.name.split(' ').map((n: string) => n[0]).slice(0, 2).join(''),
@@ -554,7 +621,9 @@ export const UpcomingEventsView: React.FC = () => {
   // Dec 31 placeholder birthday warning
   const dec31BirthdayCount = useMemo(() => {
     return celebrations.birthdays.filter((b) => {
-      const d = new Date(b.eventDate);
+      const raw = b.nextDate || b.eventDate;
+      if (!raw) return false;
+      const d = new Date(raw);
       return d.getMonth() === 11 && d.getDate() === 31;
     }).length;
   }, [celebrations.birthdays]);
@@ -566,6 +635,72 @@ export const UpcomingEventsView: React.FC = () => {
     { key: 'birthdays' as const, label: 'Birthdays', count: celebrations.birthdays.length },
     { key: 'work_anniv' as const, label: 'Work anniversaries', count: celebrations.workAnniversaries.length },
   ];
+
+  const renderCelebrationRow = (item: any, type: 'birthday' | 'work_anniversary' | 'marriage_anniversary') => {
+    const isItemWished = wishedItems[item.id || item.employeeId];
+    const dateLabel = formatCelebrationDate(item);
+
+    return (
+      <div
+        key={`${type}-${item.employeeId}-${item.nextDate}`}
+        className="flex items-center justify-between gap-3 py-3 px-2 sm:px-3 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar
+            src={item.avatar}
+            name={item.name}
+            className="w-10 h-10 rounded-full shrink-0 border border-zinc-200 dark:border-zinc-700"
+          />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-sm font-semibold text-[#18191E] dark:text-white truncate">
+                {item.name}
+              </span>
+              {item.years !== undefined && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
+                  {item.years} {item.years === 1 ? 'year' : 'years'}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+              {item.designation || 'Staff'} • {item.department} {item.branch ? `(${item.branch})` : ''}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-right">
+            <span className="text-xs font-bold text-[#18191E] dark:text-white block">
+              {dateLabel}
+            </span>
+            <div className="mt-0.5">
+              {renderRelativeBadge(item.daysAway)}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleSendWish(item.id || item.employeeId, item.name, type)}
+            disabled={isItemWished}
+            className={cn(
+              'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
+              isItemWished
+                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 cursor-default border border-zinc-200 dark:border-zinc-700'
+                : 'border border-[#E5E3DC] dark:border-zinc-700 text-[#18191E] dark:text-zinc-200 hover:bg-[#F3F2EB] dark:hover:bg-zinc-800 shadow-2xs'
+            )}
+          >
+            {isItemWished ? (
+              'Wished ✓'
+            ) : type === 'work_anniversary' ? (
+              'Congratulate'
+            ) : (
+              'Send wishes'
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="max-w-[1480px] mx-auto pb-16 font-sans">
@@ -613,6 +748,266 @@ export const UpcomingEventsView: React.FC = () => {
                 <Plus className="w-3.5 h-3.5" />
                 <span>Schedule an event</span>
               </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* TODAY'S CELEBRATIONS STRIP */}
+      {celebrations.todayCount > 0 && (
+        <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-amber-500/10 border border-amber-200 dark:border-amber-900/40 shadow-xs">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl">🎉</span>
+              <div>
+                <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                  Today's Celebrations ({celebrations.todayCount})
+                </h3>
+                <p className="text-xs text-amber-700/80 dark:text-amber-300/70">
+                  Join in and wish your teammates today!
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {[
+              ...celebrations.birthdays.filter((b) => b.daysAway === 0).map((b) => ({ ...b, celebrationType: 'Birthday' })),
+              ...celebrations.workAnniversaries.filter((w) => w.daysAway === 0).map((w) => ({ ...w, celebrationType: `${w.years || 1} Year${(w.years || 1) > 1 ? 's' : ''} Work Anniversary` })),
+              ...celebrations.marriageAnniversaries.filter((m) => m.daysAway === 0).map((m) => ({ ...m, celebrationType: `${m.years || 1} Year${(m.years || 1) > 1 ? 's' : ''} Wedding Anniversary` })),
+            ].map((item) => {
+              const isWished = wishedItems[item.id || item.employeeId];
+              return (
+                <div
+                  key={`today-${item.employeeId}-${item.celebrationType}`}
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/80 dark:bg-zinc-900/90 border border-amber-200/60 dark:border-amber-900/30"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar src={item.avatar} name={item.name} className="w-10 h-10 rounded-full shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#18191E] dark:text-white truncate">{item.name}</p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{item.department}</p>
+                      <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                        {item.celebrationType}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSendWish(item.id || item.employeeId, item.name, item.celebrationType)}
+                    disabled={isWished}
+                    className={cn(
+                      'px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer',
+                      isWished
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 cursor-default'
+                        : 'bg-[#18191E] hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100'
+                    )}
+                  >
+                    {isWished ? 'Wished ✓' : 'Wish 🎉'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* DEDICATED CELEBRATIONS SECTION */}
+      <div className="mb-8 p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-[#E5E3DC] dark:border-zinc-800 shadow-2xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-zinc-100 dark:border-zinc-800">
+          <div>
+            <h2 className="text-lg font-bold text-[#18191E] dark:text-white flex items-center gap-2">
+              <Gift className="w-5 h-5 text-rose-500" />
+              <span>Celebrations</span>
+            </h2>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              Real upcoming birthdays, work anniversaries and marriage anniversaries computed from active workforce
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Department Filter */}
+            <div className="flex items-center gap-1.5">
+              <label htmlFor="celebration-dept-filter" className="text-xs font-medium text-zinc-500 dark:text-zinc-400 hidden sm:inline">
+                Department:
+              </label>
+              <select
+                id="celebration-dept-filter"
+                value={celebrationDept}
+                onChange={(e) => setCelebrationDept(e.target.value)}
+                className="h-8 px-2.5 rounded-lg border border-[#E5E3DC] dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-[#18191E] dark:text-zinc-200 outline-none focus:border-zinc-900 transition-colors"
+              >
+                <option value="all">All Departments</option>
+                {departmentOptions.map((dept) => (
+                  <option key={dept} value={dept}>{dept}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Window Selector */}
+            <div className="flex items-center p-0.5 rounded-lg border border-[#E5E3DC] dark:border-zinc-800 bg-[#FAF9F5] dark:bg-zinc-800/60">
+              {([7, 30, 90] as const).map((days) => (
+                <button
+                  key={days}
+                  type="button"
+                  onClick={() => setWindowDays(days)}
+                  className={cn(
+                    'px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer',
+                    windowDays === days
+                      ? 'bg-white dark:bg-zinc-900 text-[#18191E] dark:text-white shadow-2xs'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  )}
+                >
+                  {days} days
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Celebrations Tabs */}
+        <div className="flex items-center gap-2 pt-4 pb-4 overflow-x-auto scrollbar-none border-b border-zinc-100 dark:border-zinc-800">
+          <button
+            type="button"
+            onClick={() => setCelebrationTab('birthdays')}
+            className={cn(
+              'flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+              celebrationTab === 'birthdays'
+                ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 border border-transparent'
+            )}
+          >
+            <Gift className="w-4 h-4 text-rose-500" />
+            <span>Birthdays</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-rose-200/70 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200">
+              {celebrations.counts.birthdays}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCelebrationTab('work_anniversaries')}
+            className={cn(
+              'flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+              celebrationTab === 'work_anniversaries'
+                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 border border-transparent'
+            )}
+          >
+            <Award className="w-4 h-4 text-amber-600" />
+            <span>Work Anniversaries</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-amber-200/70 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">
+              {celebrations.counts.workAnniversaries}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCelebrationTab('marriage_anniversaries')}
+            className={cn(
+              'flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+              celebrationTab === 'marriage_anniversaries'
+                ? 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 border border-transparent'
+            )}
+          >
+            <Heart className="w-4 h-4 text-purple-600 fill-purple-600" />
+            <span>Marriage Anniversaries</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-purple-200/70 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200">
+              {celebrations.counts.marriageAnniversaries}
+            </span>
+          </button>
+        </div>
+
+        {/* Content per Tab */}
+        <div className="pt-2">
+          {isLoadingSummary ? (
+            <div className="space-y-3 py-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-zinc-100 dark:border-zinc-800 animate-pulse">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                    <div className="space-y-1.5">
+                      <div className="w-32 h-3.5 bg-zinc-200 dark:bg-zinc-800 rounded" />
+                      <div className="w-24 h-2.5 bg-zinc-100 dark:bg-zinc-800/60 rounded" />
+                    </div>
+                  </div>
+                  <div className="w-20 h-7 bg-zinc-200 dark:bg-zinc-800 rounded-lg" />
+                </div>
+              ))}
+            </div>
+          ) : isErrorSummary ? (
+            <div className="py-8 text-center space-y-3">
+              <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+              <p className="text-xs text-rose-500 font-medium">Failed to load celebrations from database</p>
+              <button
+                type="button"
+                onClick={() => refetchSummary()}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[#18191E] dark:text-white transition-colors cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : (
+            <>
+              {celebrationTab === 'birthdays' && (
+                celebrations.birthdays.length === 0 ? (
+                  <div className="py-12 text-center">
+                    <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-500 mx-auto flex items-center justify-center mb-3">
+                      <Gift className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-sm font-bold text-[#18191E] dark:text-white">
+                      No birthdays in the next {windowDays} days
+                    </h4>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+                      No active employees in the selected criteria have their birthday occurring in the upcoming window.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                    {celebrations.birthdays.map((b) => renderCelebrationRow(b, 'birthday'))}
+                  </div>
+                )
+              )}
+
+              {celebrationTab === 'work_anniversaries' && (
+                celebrations.workAnniversaries.length === 0 ? (
+                  <div className="py-12 text-center">
+                    <div className="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 mx-auto flex items-center justify-center mb-3">
+                      <Award className="w-6 h-6" />
+                    </div>
+                    <h4 className="text-sm font-bold text-[#18191E] dark:text-white">
+                      No work anniversaries in the next {windowDays} days
+                    </h4>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+                      Employees completing 1 or more full years will appear here as their work anniversary approaches.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                    {celebrations.workAnniversaries.map((w) => renderCelebrationRow(w, 'work_anniversary'))}
+                  </div>
+                )
+              )}
+
+              {celebrationTab === 'marriage_anniversaries' && (
+                celebrations.marriageAnniversaries.length === 0 ? (
+                  <div className="py-12 text-center">
+                    <div className="w-12 h-12 rounded-full bg-purple-50 dark:bg-purple-950/40 text-purple-600 mx-auto flex items-center justify-center mb-3">
+                      <Heart className="w-6 h-6 fill-purple-600" />
+                    </div>
+                    <h4 className="text-sm font-bold text-[#18191E] dark:text-white">
+                      No marriage anniversaries in the next {windowDays} days
+                    </h4>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+                      Employees with marriage date recorded in their master profile will show up here as their anniversary approaches.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                    {celebrations.marriageAnniversaries.map((m) => renderCelebrationRow(m, 'marriage_anniversary'))}
+                  </div>
+                )
+              )}
             </>
           )}
         </div>
@@ -1028,15 +1423,17 @@ export const UpcomingEventsView: React.FC = () => {
             {celebrations.marriageAnniversaries.length > 0 ? (
               <div className="divide-y divide-zinc-100 dark:divide-zinc-800 mt-1">
                 {celebrations.marriageAnniversaries.slice(0, 5).map((m) => {
-                  const d = new Date(m.eventDate);
-                  const dateStr = `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;
-                  const isWished = wishedItems[m.id];
+                  const mId = m.id || m.employeeId;
+                  const dateStr = formatCelebrationDate(m);
+                  const isWished = wishedItems[mId];
                   return (
-                    <div key={m.id} className="flex items-center justify-between py-2.5">
+                    <div key={mId} className="flex items-center justify-between py-2.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-6 h-6 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center text-[10px] font-bold shrink-0">
-                          {m.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
-                        </div>
+                        <Avatar
+                          src={m.avatar}
+                          name={m.name}
+                          className="w-6 h-6 rounded-full shrink-0"
+                        />
                         <div className="min-w-0">
                           <span className="text-xs font-medium text-[#18191E] dark:text-white truncate block">{m.name}</span>
                           <span className="text-[10px] text-zinc-400 truncate block">{m.department}</span>
@@ -1046,7 +1443,7 @@ export const UpcomingEventsView: React.FC = () => {
                         <span className="text-xs text-zinc-500 block">{dateStr}</span>
                         <button
                           type="button"
-                          onClick={() => handleSendWish(m.id, m.name, 'marriage_anniversary')}
+                          onClick={() => handleSendWish(mId, m.name, 'marriage_anniversary')}
                           disabled={isWished}
                           className="mt-0.5 text-[10px] font-semibold cursor-pointer hover:underline"
                           style={{ color: isWished ? 'var(--accent-muted, #999)' : 'var(--accent, #004882)' }}

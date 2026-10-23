@@ -11,6 +11,7 @@ import {
   faceService,
   dashboardService,
   attendancePermissionService,
+  reportsService,
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
@@ -246,11 +247,11 @@ export const useApplyLeaveMutation = () => {
 };
 
 // ==================== PAYROLL ====================
-export const usePayslipsQuery = () => {
+export const usePayslipsQuery = (filters?: { employeeId?: string; month?: string; year?: number; status?: string }) => {
   return useQuery({
-    queryKey: ['payslips'],
+    queryKey: ['payslips', filters],
     queryFn: async () => {
-      const res = await payrollService.getPayslips();
+      const res = await payrollService.getPayslips(filters);
       return res.data;
     },
     staleTime: 5 * 60 * 1000,
@@ -343,11 +344,11 @@ export const useEventsQuery = (params?: { eventType?: string; status?: string; s
   });
 };
 
-export const useCelebrationsSummaryQuery = () => {
+export const useCelebrationsSummaryQuery = (params?: { days?: number; department?: string; branch?: string }) => {
   return useQuery({
-    queryKey: ['celebrations-summary'],
+    queryKey: ['celebrations-summary', params],
     queryFn: async () => {
-      const res = await eventService.getCelebrationsSummary();
+      const res = await eventService.getCelebrationsSummary(params);
       return res.data;
     },
     staleTime: 60 * 1000,
@@ -507,5 +508,30 @@ export const useUpdatePermissionStatusMutation = () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard-me'] });
       queryClient.invalidateQueries({ queryKey: ['attendance'] });
     },
+  });
+};
+
+// ==================== REPORTS ====================
+export const useReportCatalogQuery = () => {
+  return useQuery({
+    queryKey: ['reports', 'catalog'],
+    queryFn: async () => {
+      const res = await reportsService.getCatalog();
+      return res.data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+export const useReportDataQuery = (reportKey: string | null, filters: Record<string, any>) => {
+  return useQuery({
+    queryKey: ['reports', 'data', reportKey, filters],
+    queryFn: async () => {
+      if (!reportKey) return null;
+      const res = await reportsService.getReportData(reportKey, filters);
+      return res.data;
+    },
+    enabled: !!reportKey,
+    staleTime: 30 * 1000,
   });
 };

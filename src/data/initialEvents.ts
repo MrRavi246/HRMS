@@ -402,9 +402,9 @@ export function generateUpcomingCelebrations(customEmployees?: any[]): {
   });
 
   // Sort chronologically by days left ascending
-  birthdays.sort((a, b) => a.daysLeft - b.daysLeft);
-  workAnniversaries.sort((a, b) => a.daysLeft - b.daysLeft);
-  marriageAnniversaries.sort((a, b) => a.daysLeft - b.daysLeft);
+  birthdays.sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
+  workAnniversaries.sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
+  marriageAnniversaries.sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
 
   return { birthdays, workAnniversaries, marriageAnniversaries };
 }

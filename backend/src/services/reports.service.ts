@@ -1,5 +1,7 @@
 import xlsx from 'xlsx';
 import { prisma } from '../config/prisma.js';
+import { logger } from '../utils/logger.js';
+import { isEmployedOn, isEmployedInMonth } from '../utils/employmentWindow.js';
 
 export interface ReportDefinition {
   key: string;
@@ -390,7 +392,7 @@ export const REPORT_CATALOG: ReportDefinition[] = [
     columns: [
       { key: 'department', label: 'Department' },
       { key: 'applicationsCount', label: 'Total Requests', type: 'number' },
-      { key: 'approvedDays', label: 'Approved Days Taken', type: 'number' },
+      { key: 'approvedDaysTaken', label: 'Approved Days Taken', type: 'number' },
       { key: 'pendingRequests', label: 'Pending Queue', type: 'number' },
       { key: 'rejectedRequests', label: 'Rejected Requests', type: 'number' },
     ],
@@ -762,11 +764,116 @@ export interface ReportFilterParams {
   search?: string;
 }
 
+export const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+/**
+ * Format any Date/timestamp to YYYY-MM-DD in Asia/Kolkata timezone
+ */
+export function formatDateIST(date: Date | string | null | undefined): string {
+  if (!date) return '—';
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+}
+
+/**
+ * Returns UTC Date object representing UTC midnight of an IST calendar date YYYY-MM-DD
+ */
+export function parseISTDate(dateStr: string): Date {
+  const parts = dateStr.split('-');
+  const y = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10) - 1;
+  const d = parseInt(parts[2], 10);
+  return new Date(Date.UTC(y, m, d, 0, 0, 0, 0));
+}
+
+/**
+ * Parses date range into start and end Date objects in IST
+ */
+export function parseISTDateRange(startDateStr?: string, endDateStr?: string): { startDate?: Date; endDate?: Date } {
+  let startDate: Date | undefined;
+  let endDate: Date | undefined;
+
+  if (startDateStr) {
+    const sParts = startDateStr.split('-');
+    if (sParts.length === 3) {
+      const y = parseInt(sParts[0], 10);
+      const m = parseInt(sParts[1], 10) - 1;
+      const d = parseInt(sParts[2], 10);
+      startDate = new Date(Date.UTC(y, m, d, 0, 0, 0, 0));
+    }
+  }
+
+  if (endDateStr) {
+    const eParts = endDateStr.split('-');
+    if (eParts.length === 3) {
+      const y = parseInt(eParts[0], 10);
+      const m = parseInt(eParts[1], 10) - 1;
+      const d = parseInt(eParts[2], 10);
+      endDate = new Date(Date.UTC(y, m, d, 23, 59, 59, 999));
+    }
+  }
+
+  return { startDate, endDate };
+}
+
+/**
+ * Resolves month and year parameters to IST boundaries
+ */
+export function resolveMonthYear(monthParam?: string, yearParam?: number): {
+  monthName: string;
+  monthIndex: number;
+  year: number;
+  startDate: Date;
+  endDate: Date;
+} {
+  const now = new Date();
+  const year = yearParam || now.getFullYear();
+
+  let monthIndex = now.getMonth();
+  if (monthParam) {
+    const mLower = monthParam.trim().toLowerCase();
+    const foundIdx = MONTH_NAMES.findIndex((m) => m.toLowerCase() === mLower || m.toLowerCase().startsWith(mLower));
+    if (foundIdx !== -1) {
+      monthIndex = foundIdx;
+    } else {
+      const num = parseInt(monthParam, 10);
+      if (!isNaN(num) && num >= 1 && num <= 12) {
+        monthIndex = num - 1;
+      }
+    }
+  }
+
+  const monthName = MONTH_NAMES[monthIndex];
+  const startDate = new Date(Date.UTC(year, monthIndex, 1, 0, 0, 0, 0));
+  const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const endDate = new Date(Date.UTC(year, monthIndex, lastDay, 23, 59, 59, 999));
+
+  return { monthName, monthIndex, year, startDate, endDate };
+}
+
+/**
+ * Helper to determine department filter taking into account role scoping
+ */
+export function resolveDepartmentFilter(
+  userRole: string,
+  userDept?: string,
+  filterDept?: string
+): string | undefined {
+  if (userRole === 'department_manager' && userDept) {
+    return userDept;
+  }
+  return filterDept && filterDept !== 'all' ? filterDept : undefined;
+}
+
 export class ReportsService {
   /**
-   * Returns list of all report definitions with category counts
+   * Returns list of all report definitions with category counts and dynamic department/branch filters
    */
-  static getCatalog() {
+  static async getCatalog(companyId?: string) {
     const categories = [
       { id: 'employee', label: 'Employee Reports', count: 0 },
       { id: 'attendance', label: 'Attendance Reports', count: 0 },
@@ -781,15 +888,41 @@ export class ReportsService {
       if (cat) cat.count++;
     }
 
+    let departments: string[] = [];
+    let branches: string[] = [];
+
+    if (companyId) {
+      try {
+        const [deptList, branchList] = await Promise.all([
+          prisma.department.findMany({
+            where: { companyId, status: 'active' },
+            select: { name: true },
+            orderBy: { name: 'asc' },
+          }),
+          prisma.branch.findMany({
+            where: { companyId, status: 'active' },
+            select: { name: true },
+            orderBy: { name: 'asc' },
+          }),
+        ]);
+        departments = deptList.map((d) => d.name);
+        branches = branchList.map((b) => b.name);
+      } catch (err) {
+        logger.warn('Failed to load dynamic departments/branches for catalog', err);
+      }
+    }
+
     return {
       totalReports: REPORT_CATALOG.length,
       categories,
       reports: REPORT_CATALOG,
+      departments,
+      branches,
     };
   }
 
   /**
-   * Generates dynamic data for any of the 42 reports
+   * Generates dynamic real data for any of the 42 reports
    */
   static async generateReport(
     companyId: string,
@@ -803,9 +936,6 @@ export class ReportsService {
       throw new Error(`Report "${reportKey}" not found in catalog.`);
     }
 
-    // Role-based scope for department manager
-    const scopedDept = userRole === 'department_manager' && userDept ? userDept : filters.department;
-
     let rows: any[] = [];
     let summary: Record<string, any> = {};
 
@@ -814,30 +944,39 @@ export class ReportsService {
       // CATEGORY 1: EMPLOYEE REPORTS (8)
       // ==========================================
       case 'employee-master': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
         const where: any = { companyId };
-        if (scopedDept && scopedDept !== 'all') where.department = scopedDept;
+        if (dept) where.department = dept;
         if (filters.branch && filters.branch !== 'all') where.branch = filters.branch;
         if (filters.status && filters.status !== 'all') where.status = filters.status;
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim();
+          where.OR = [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+            { user: { email: { contains: q } } },
+          ];
+        }
 
         const emps = await prisma.employee.findMany({
           where,
-          include: { user: true, salaryStructure: true },
+          include: { user: true, salaryStructure: true, master: true },
           orderBy: { employeeCode: 'asc' },
         });
 
         rows = emps.map((e) => ({
           employeeCode: e.employeeCode,
-          name: e.user?.name || 'Staff Member',
+          name: e.user?.name || e.employeeCode,
           department: e.department,
           designation: e.designation,
           branch: e.branch,
-          joiningDate: e.joiningDate ? e.joiningDate.toISOString().split('T')[0] : '—',
+          joiningDate: formatDateIST(e.joiningDate),
           status: e.status,
           phone: e.phone || e.user?.phone || '—',
-          panNumber: e.panNumber || '—',
-          aadharNumber: e.aadharNumber || '—',
+          panNumber: e.panNumber || e.master?.panNumber || '—',
+          aadharNumber: e.aadharNumber || e.master?.aadhaarNumber || '—',
           uanNumber: e.uanNumber || '—',
-          bankName: e.salaryStructure?.bankName || 'HDFC Bank',
+          bankName: e.salaryStructure?.bankName || '—',
           accountNumber: e.salaryStructure?.accountNumber || '—',
         }));
 
@@ -850,9 +989,17 @@ export class ReportsService {
       }
 
       case 'active-employees': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
         const where: any = { companyId, status: 'active' };
-        if (scopedDept && scopedDept !== 'all') where.department = scopedDept;
+        if (dept) where.department = dept;
         if (filters.branch && filters.branch !== 'all') where.branch = filters.branch;
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim();
+          where.OR = [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+          ];
+        }
 
         const emps = await prisma.employee.findMany({
           where,
@@ -864,16 +1011,20 @@ export class ReportsService {
         rows = emps.map((e) => {
           const join = e.joiningDate ? new Date(e.joiningDate) : now;
           const tenureMonths = Math.max(0, (now.getFullYear() - join.getFullYear()) * 12 + (now.getMonth() - join.getMonth()));
-          const monthlyCtc = e.salaryStructure ? (e.salaryStructure.ctc > 500000 && e.salaryStructure.grossSalary > 0 ? e.salaryStructure.grossSalary : e.salaryStructure.ctc || e.salaryStructure.grossSalary || 45000) : 45000;
+          const monthlyCtc = e.salaryStructure
+            ? (e.salaryStructure.grossSalary > 0
+                ? e.salaryStructure.grossSalary
+                : (e.salaryStructure.ctc > 0 ? Math.round(e.salaryStructure.ctc / 12) : 0))
+            : 0;
 
           return {
             employeeCode: e.employeeCode,
-            name: e.user?.name || 'Active Personnel',
+            name: e.user?.name || e.employeeCode,
             department: e.department,
             designation: e.designation,
             branch: e.branch,
             shift: e.shift,
-            joiningDate: e.joiningDate ? e.joiningDate.toISOString().split('T')[0] : '—',
+            joiningDate: formatDateIST(e.joiningDate),
             tenure: tenureMonths,
             monthlyCtc,
           };
@@ -889,46 +1040,79 @@ export class ReportsService {
       }
 
       case 'inactive-employees': {
-        const where: any = { companyId, status: { not: 'active' } };
-        if (scopedDept && scopedDept !== 'all') where.department = scopedDept;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const where: any = {
+          companyId,
+          status: filters.status && filters.status !== 'all' ? filters.status : { not: 'active' },
+        };
+        if (dept) where.department = dept;
         if (filters.branch && filters.branch !== 'all') where.branch = filters.branch;
-        if (filters.status && filters.status !== 'all') where.status = filters.status;
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim();
+          where.OR = [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+          ];
+        }
 
         const emps = await prisma.employee.findMany({
           where,
-          include: { user: true },
+          include: {
+            user: true,
+            lifecycleEvents: {
+              where: { eventType: { in: ['resignation', 'termination', 'exit_clearance'] } },
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+            },
+          },
           orderBy: { employeeCode: 'asc' },
         });
 
-        rows = emps.map((e) => ({
-          employeeCode: e.employeeCode,
-          name: e.user?.name || 'Separated Personnel',
-          department: e.department,
-          designation: e.designation,
-          branch: e.branch,
-          status: e.status,
-          joiningDate: e.joiningDate ? e.joiningDate.toISOString().split('T')[0] : '—',
-          remarks: e.status === 'terminated' ? 'Terminated / Notice Period Served' : e.status === 'on_leave' ? 'Extended Medical / Sabbatical' : 'Resigned / Relieved',
-        }));
+        rows = emps.map((e) => {
+          const lastEvent = e.lifecycleEvents[0];
+          const reason = lastEvent?.reason;
+          const statusLabel = e.status === 'terminated' ? 'Terminated' : e.status === 'resigned' ? 'Resigned' : e.status === 'on_leave' ? 'On Leave' : 'Separated';
+          return {
+            employeeCode: e.employeeCode,
+            name: e.user?.name || e.employeeCode,
+            department: e.department,
+            designation: e.designation,
+            branch: e.branch,
+            status: e.status,
+            joiningDate: formatDateIST(e.joiningDate),
+            remarks: reason ? `${statusLabel}: ${reason}` : statusLabel,
+          };
+        });
 
         summary = {
           totalInactive: rows.length,
-          resignedCount: rows.filter((r) => r.status === 'resigned' || r.status === 'terminated').length,
+          resignedCount: rows.filter((r) => r.status === 'resigned').length,
+          terminatedCount: rows.filter((r) => r.status === 'terminated').length,
           onLeaveCount: rows.filter((r) => r.status === 'on_leave').length,
         };
         break;
       }
 
       case 'new-joinings': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
         const where: any = { companyId };
-        if (scopedDept && scopedDept !== 'all') where.department = scopedDept;
+        if (dept) where.department = dept;
         if (filters.branch && filters.branch !== 'all') where.branch = filters.branch;
 
-        if (filters.startDate && filters.endDate) {
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        if (startDate || endDate) {
           where.joiningDate = {
-            gte: new Date(filters.startDate),
-            lte: new Date(filters.endDate),
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
           };
+        }
+
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim();
+          where.OR = [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+          ];
         }
 
         const emps = await prisma.employee.findMany({
@@ -939,13 +1123,13 @@ export class ReportsService {
 
         rows = emps.map((e) => ({
           employeeCode: e.employeeCode,
-          name: e.user?.name || 'New Joiner',
+          name: e.user?.name || e.employeeCode,
           department: e.department,
           designation: e.designation,
           branch: e.branch,
-          joiningDate: e.joiningDate ? e.joiningDate.toISOString().split('T')[0] : '—',
-          kycStatus: e.kycStatus || 'verified',
-          monthlySalary: e.salaryStructure?.grossSalary || 35000,
+          joiningDate: formatDateIST(e.joiningDate),
+          kycStatus: e.kycStatus || 'pending',
+          monthlySalary: e.salaryStructure?.grossSalary || 0,
         }));
 
         summary = {
@@ -957,55 +1141,73 @@ export class ReportsService {
       }
 
       case 'employee-exit': {
-        const where: any = { companyId, status: { in: ['terminated', 'resigned', 'probation'] } };
-        if (scopedDept && scopedDept !== 'all') where.department = scopedDept;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const eventWhere: any = {
+          companyId,
+          eventType: { in: ['resignation', 'termination', 'exit_clearance'] },
+        };
+        if (startDate || endDate) {
+          eventWhere.effectiveDate = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept) {
+          eventWhere.employee = { department: dept };
+        }
 
-        const emps = await prisma.employee.findMany({
-          where,
-          include: { user: true },
-          orderBy: { updatedAt: 'desc' },
+        const events = await prisma.employeeLifecycleEvent.findMany({
+          where: eventWhere,
+          include: { employee: { include: { user: true } } },
+          orderBy: { effectiveDate: 'desc' },
         });
 
-        rows = emps.map((e) => ({
-          employeeCode: e.employeeCode,
-          name: e.user?.name || 'Former Employee',
-          department: e.department,
-          designation: e.designation,
-          exitDate: e.updatedAt ? e.updatedAt.toISOString().split('T')[0] : '—',
-          reason: e.status === 'terminated' ? 'Involuntary Termination' : 'Career Progression / Relocation',
-          clearanceStatus: 'Complete',
+        rows = events.map((ev) => ({
+          employeeCode: ev.employee.employeeCode,
+          name: ev.employee.user?.name || ev.employee.employeeCode,
+          department: ev.employee.department,
+          designation: ev.employee.designation,
+          exitDate: formatDateIST(ev.effectiveDate),
+          reason: ev.reason || ev.eventType.replace('_', ' '),
+          clearanceStatus: ev.eventType === 'exit_clearance' ? 'Complete' : 'In Progress',
         }));
 
         summary = {
           totalExits: rows.length,
-          clearanceCompleted: rows.length,
+          clearanceCompleted: rows.filter((r) => r.clearanceStatus === 'Complete').length,
         };
         break;
       }
 
       case 'department-wise-employee': {
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const whereEmp: any = { companyId };
+        if (dept) whereEmp.department = dept;
+        if (filters.branch && filters.branch !== 'all') whereEmp.branch = filters.branch;
+
         const emps = await prisma.employee.findMany({
-          where: { companyId },
+          where: whereEmp,
           include: { salaryStructure: true },
         });
 
         const deptMap = new Map<string, any>();
         for (const e of emps) {
-          const dept = e.department || 'GENERAL';
-          if (!deptMap.has(dept)) {
-            deptMap.set(dept, {
-              department: dept,
+          const d = e.department || 'GENERAL';
+          if (!deptMap.has(d)) {
+            deptMap.set(d, {
+              department: d,
               totalEmployees: 0,
               activeCount: 0,
               inactiveCount: 0,
               totalMonthlyPayroll: 0,
             });
           }
-          const item = deptMap.get(dept);
+          const item = deptMap.get(d);
           item.totalEmployees++;
           if (e.status === 'active') item.activeCount++;
           else item.inactiveCount++;
-          const gross = e.salaryStructure?.grossSalary || 40000;
+          const gross = e.salaryStructure?.grossSalary || (e.salaryStructure?.ctc ? Math.round(e.salaryStructure.ctc / 12) : 0);
           item.totalMonthlyPayroll += gross;
         }
 
@@ -1013,6 +1215,7 @@ export class ReportsService {
           ...d,
           averageMonthlyCtc: d.totalEmployees > 0 ? Math.round(d.totalMonthlyPayroll / d.totalEmployees) : 0,
         }));
+        rows.sort((a, b) => b.totalEmployees - a.totalEmployees);
 
         summary = {
           departmentsCount: rows.length,
@@ -1023,28 +1226,43 @@ export class ReportsService {
       }
 
       case 'branch-wise-employee': {
-        const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { salaryStructure: true },
-        });
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const [branches, emps] = await Promise.all([
+          prisma.branch.findMany({ where: { companyId }, select: { name: true } }),
+          prisma.employee.findMany({
+            where: { companyId, ...(dept ? { department: dept } : {}) },
+            include: { salaryStructure: true },
+          }),
+        ]);
 
         const branchMap = new Map<string, any>();
+        for (const b of branches) {
+          branchMap.set(b.name, {
+            branch: b.name,
+            headcount: 0,
+            activeCount: 0,
+            depts: new Set<string>(),
+            totalMonthlySpend: 0,
+          });
+        }
+
         for (const e of emps) {
-          const branch = e.branch || 'Head Office';
-          if (!branchMap.has(branch)) {
-            branchMap.set(branch, {
-              branch,
+          const bName = e.branch || 'Head Office';
+          if (!branchMap.has(bName)) {
+            branchMap.set(bName, {
+              branch: bName,
               headcount: 0,
               activeCount: 0,
               depts: new Set<string>(),
               totalMonthlySpend: 0,
             });
           }
-          const item = branchMap.get(branch);
+          const item = branchMap.get(bName);
           item.headcount++;
           if (e.status === 'active') item.activeCount++;
           item.depts.add(e.department);
-          item.totalMonthlySpend += e.salaryStructure?.grossSalary || 40000;
+          const gross = e.salaryStructure?.grossSalary || (e.salaryStructure?.ctc ? Math.round(e.salaryStructure.ctc / 12) : 0);
+          item.totalMonthlySpend += gross;
         }
 
         rows = Array.from(branchMap.values()).map((b) => ({
@@ -1054,6 +1272,7 @@ export class ReportsService {
           departmentsCovered: b.depts.size,
           totalMonthlySpend: b.totalMonthlySpend,
         }));
+        rows.sort((a, b) => b.headcount - a.headcount);
 
         summary = {
           totalBranches: rows.length,
@@ -1063,8 +1282,9 @@ export class ReportsService {
       }
 
       case 'designation-wise-employee': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
         const where: any = { companyId };
-        if (scopedDept && scopedDept !== 'all') where.department = scopedDept;
+        if (dept) where.department = dept;
 
         const emps = await prisma.employee.findMany({
           where,
@@ -1086,22 +1306,22 @@ export class ReportsService {
           item.count++;
           const curDeptCount = item.departments.get(e.department) || 0;
           item.departments.set(e.department, curDeptCount + 1);
-          const salary = e.salaryStructure?.grossSalary || 35000;
-          item.salaries.push(salary);
+          const salary = e.salaryStructure?.grossSalary || (e.salaryStructure?.ctc ? Math.round(e.salaryStructure.ctc / 12) : 0);
+          if (salary > 0) item.salaries.push(salary);
         }
 
         rows = Array.from(desigMap.values()).map((d) => {
           let topDept = 'General';
           let topCount = 0;
-          for (const [dept, count] of d.departments.entries()) {
+          for (const [deptName, count] of d.departments.entries()) {
             if (count > topCount) {
               topCount = count;
-              topDept = dept;
+              topDept = deptName;
             }
           }
-          const min = Math.min(...d.salaries);
-          const max = Math.max(...d.salaries);
-          const avg = Math.round(d.salaries.reduce((a: number, b: number) => a + b, 0) / d.salaries.length);
+          const min = d.salaries.length > 0 ? Math.min(...d.salaries) : 0;
+          const max = d.salaries.length > 0 ? Math.max(...d.salaries) : 0;
+          const avg = d.salaries.length > 0 ? Math.round(d.salaries.reduce((a: number, b: number) => a + b, 0) / d.salaries.length) : 0;
 
           return {
             designation: d.designation,
@@ -1125,40 +1345,52 @@ export class ReportsService {
       // CATEGORY 2: ATTENDANCE REPORTS (9)
       // ==========================================
       case 'daily-attendance': {
-        const targetDate = filters.startDate ? new Date(filters.startDate) : new Date();
-        const dateStr = targetDate.toISOString().split('T')[0];
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const targetDateStr = filters.startDate || formatDateIST(new Date());
+        const targetDateUtc = parseISTDate(targetDateStr);
 
         const whereEmp: any = { companyId };
-        if (scopedDept && scopedDept !== 'all') whereEmp.department = scopedDept;
+        if (dept) whereEmp.department = dept;
         if (filters.branch && filters.branch !== 'all') whereEmp.branch = filters.branch;
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim();
+          whereEmp.OR = [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+          ];
+        }
 
-        const emps = await prisma.employee.findMany({
+        const rawEmps = await prisma.employee.findMany({
           where: whereEmp,
-          include: { user: true },
+          include: { user: true, lifecycleEvents: true },
           orderBy: { employeeCode: 'asc' },
         });
+
+        const emps = rawEmps.filter((e) => isEmployedOn(e, targetDateUtc));
 
         const empIds = emps.map((e) => e.id);
         const attendances = await prisma.attendance.findMany({
           where: {
+            companyId,
             employeeId: { in: empIds },
-            date: {
-              gte: new Date(`${dateStr}T00:00:00.000Z`),
-              lte: new Date(`${dateStr}T23:59:59.999Z`),
-            },
+            date: targetDateUtc,
           },
         });
 
         const attMap = new Map(attendances.map((a) => [a.employeeId, a]));
+        const todayISTStr = formatDateIST(new Date());
+        const isFuture = targetDateStr > todayISTStr;
+        const dayOfWeek = targetDateUtc.getUTCDay();
+        const isSunday = dayOfWeek === 0;
 
         rows = emps.map((e) => {
           const att = attMap.get(e.id);
-          const status = att ? att.status : 'absent';
+          const status = att ? att.status : (isFuture ? '—' : isSunday ? 'weekly_off' : 'absent');
           return {
             employeeCode: e.employeeCode,
-            name: e.user?.name || 'Employee',
+            name: e.user?.name || e.employeeCode,
             department: e.department,
-            date: dateStr,
+            date: targetDateStr,
             punchIn: att?.punchIn || '—',
             punchOut: att?.punchOut || '—',
             workingHours: att?.workingHours || '0 hrs',
@@ -1171,9 +1403,9 @@ export class ReportsService {
         }
 
         summary = {
-          date: dateStr,
-          totalHeadcount: emps.length,
-          presentCount: rows.filter((r) => r.status === 'present').length,
+          date: targetDateStr,
+          totalHeadcount: rows.length,
+          presentCount: rows.filter((r) => r.status === 'present' || r.status === 'late' || r.status === 'half_day').length,
           absentCount: rows.filter((r) => r.status === 'absent').length,
           lateCount: rows.filter((r) => r.status === 'late').length,
         };
@@ -1181,167 +1413,389 @@ export class ReportsService {
       }
 
       case 'monthly-attendance': {
-        const year = filters.year || new Date().getFullYear();
-        const month = filters.month || 'September';
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { monthName, year, startDate, endDate } = resolveMonthYear(filters.month, filters.year);
 
-        const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { user: true },
+        const whereEmp: any = { companyId };
+        if (dept) whereEmp.department = dept;
+        if (filters.branch && filters.branch !== 'all') whereEmp.branch = filters.branch;
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim();
+          whereEmp.OR = [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+          ];
+        }
+
+        const rawEmps = await prisma.employee.findMany({
+          where: whereEmp,
+          include: { user: true, lifecycleEvents: true },
           orderBy: { employeeCode: 'asc' },
         });
 
-        // Computed based on 30 working days standard
-        rows = emps.map((e, idx) => {
-          const presentDays = 26 - (idx % 4);
-          const halfDays = idx % 2 === 0 ? 1 : 0;
-          const absentDays = Math.max(0, 30 - presentDays - halfDays - 4);
-          const lateDays = idx % 3 === 0 ? 2 : 0;
-          const payableDays = presentDays + halfDays * 0.5 + 4; // Including paid Sundays
-          const rate = Math.round((presentDays / 26) * 100);
+        const emps = rawEmps.filter((e) => isEmployedInMonth(e, monthName, year));
+
+        const empIds = emps.map((e) => e.id);
+        const atts = await prisma.attendance.findMany({
+          where: {
+            companyId,
+            employeeId: { in: empIds },
+            date: { gte: startDate, lte: endDate },
+          },
+          select: { employeeId: true, status: true },
+        });
+
+        const empAttMap = new Map<string, { present: number; absent: number; halfDay: number; late: number; onLeave: number; weeklyOff: number }>();
+        for (const a of atts) {
+          if (!empAttMap.has(a.employeeId)) {
+            empAttMap.set(a.employeeId, { present: 0, absent: 0, halfDay: 0, late: 0, onLeave: 0, weeklyOff: 0 });
+          }
+          const rec = empAttMap.get(a.employeeId)!;
+          if (a.status === 'present') rec.present++;
+          else if (a.status === 'late') { rec.late++; rec.present++; }
+          else if (a.status === 'half_day') rec.halfDay++;
+          else if (a.status === 'absent') rec.absent++;
+          else if (a.status === 'on_leave') rec.onLeave++;
+          else if (a.status === 'weekly_off') rec.weeklyOff++;
+        }
+
+        rows = emps.map((e) => {
+          const counts = empAttMap.get(e.id) || { present: 0, absent: 0, halfDay: 0, late: 0, onLeave: 0, weeklyOff: 0 };
+          const presentDays = counts.present;
+          const absentDays = counts.absent;
+          const halfDays = counts.halfDay;
+          const lateDays = counts.late;
+          const payableDays = presentDays + (halfDays * 0.5) + counts.onLeave + counts.weeklyOff;
+          const workingRecorded = presentDays + absentDays + halfDays;
+          const rate = workingRecorded > 0 ? Math.round((presentDays / workingRecorded) * 100) : 0;
 
           return {
             employeeCode: e.employeeCode,
-            name: e.user?.name || 'Staff Member',
+            name: e.user?.name || e.employeeCode,
             department: e.department,
             presentDays,
             absentDays,
             halfDays,
             lateDays,
-            payableDays,
+            payableDays: Math.round(payableDays),
             attendanceRate: `${rate}%`,
           };
         });
 
         summary = {
-          month: `${month} ${year}`,
+          month: `${monthName} ${year}`,
           totalStaff: rows.length,
-          avgPayableDays: 29,
-          avgAttendanceRate: '94%',
+          avgPayableDays: rows.length > 0 ? Math.round(rows.reduce((s, r) => s + r.payableDays, 0) / rows.length) : 0,
+          avgAttendanceRate: rows.length > 0 ? `${Math.round(rows.reduce((s, r) => s + parseInt(r.attendanceRate), 0) / rows.length)}%` : '0%',
         };
         break;
       }
 
       case 'employee-wise-attendance': {
-        const emp = await prisma.employee.findFirst({
-          where: {
-            companyId,
-            ...(filters.employeeId ? { id: filters.employeeId } : {}),
-          },
-          include: { user: true },
-        });
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        let targetEmpId = filters.employeeId;
+        if (!targetEmpId || targetEmpId === 'all') {
+          const firstEmp = await prisma.employee.findFirst({
+            where: { companyId, ...(dept ? { department: dept } : {}) },
+            select: { id: true },
+            orderBy: { employeeCode: 'asc' },
+          });
+          targetEmpId = firstEmp?.id;
+        }
 
-        if (!emp) {
+        if (!targetEmpId) {
           rows = [];
+          summary = { employeeName: 'None', code: '—', presentDays: 0, lateDays: 0, leavesTaken: 0 };
           break;
         }
 
-        // Generate full calendar days of month
-        const daysInMonth = 30;
-        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        rows = [];
+        const emp = await prisma.employee.findUnique({
+          where: { id: targetEmpId },
+          include: { user: true },
+        });
 
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dt = new Date(2026, 8, d); // September 2026
-          const isSunday = dt.getDay() === 0;
-          rows.push({
-            date: dt.toISOString().split('T')[0],
-            dayOfWeek: days[dt.getDay()],
-            punchIn: isSunday ? '—' : '09:28 AM',
-            lunchDuration: isSunday ? '—' : '45 mins',
-            punchOut: isSunday ? '—' : '06:34 PM',
-            workingHours: isSunday ? '0 hrs' : '8.5 hrs',
-            status: isSunday ? 'weekly_off' : 'present',
-          });
-        }
+        const { startDate, endDate } = filters.startDate && filters.endDate
+          ? parseISTDateRange(filters.startDate, filters.endDate)
+          : resolveMonthYear(filters.month, filters.year);
+
+        const atts = await prisma.attendance.findMany({
+          where: {
+            companyId,
+            employeeId: targetEmpId,
+            date: {
+              ...(startDate ? { gte: startDate } : {}),
+              ...(endDate ? { lte: endDate } : {}),
+            },
+          },
+          orderBy: { date: 'asc' },
+        });
+
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        rows = atts.map((a) => {
+          const dt = new Date(a.date);
+          const dayIndex = dt.getUTCDay();
+          return {
+            date: formatDateIST(a.date),
+            dayOfWeek: dayNames[dayIndex],
+            punchIn: a.punchIn || '—',
+            lunchDuration: a.lunchMinutes ? `${a.lunchMinutes} mins` : '—',
+            punchOut: a.punchOut || '—',
+            workingHours: a.workingHours || '0 hrs',
+            status: a.status,
+          };
+        });
 
         summary = {
-          employeeName: emp.user?.name || emp.employeeCode,
-          code: emp.employeeCode,
-          presentDays: 25,
-          weeklyOffs: 4,
-          leavesTaken: 1,
+          employeeName: emp?.user?.name || emp?.employeeCode || 'Employee',
+          code: emp?.employeeCode || '—',
+          presentDays: rows.filter((r) => r.status === 'present' || r.status === 'late').length,
+          weeklyOffs: rows.filter((r) => r.status === 'weekly_off').length,
+          leavesTaken: rows.filter((r) => r.status === 'on_leave').length,
         };
         break;
       }
 
       case 'branch-wise-attendance': {
-        const branches = await prisma.branch.findMany({ where: { companyId } });
-        const branchNames = branches.length > 0 ? branches.map((b) => b.name) : ['Head Office', 'Factory Unit 1', 'Indore Branch'];
+        const { monthName, year, startDate, endDate } = resolveMonthYear(filters.month, filters.year);
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
 
-        rows = branchNames.map((branch, i) => ({
-          branch,
-          totalStaff: 40 + i * 25,
-          avgPresentRate: `${92 + (i % 5)}%`,
-          totalPresentDays: 880 + i * 400,
-          totalAbsentDays: 45 + i * 12,
-          totalLateInstances: 18 + i * 6,
-        }));
+        const [branches, atts] = await Promise.all([
+          prisma.branch.findMany({ where: { companyId }, select: { name: true } }),
+          prisma.attendance.findMany({
+            where: {
+              companyId,
+              date: { gte: startDate, lte: endDate },
+              ...(dept ? { employee: { department: dept } } : {}),
+            },
+            include: { employee: { select: { branch: true, id: true, status: true, lifecycleEvents: true, updatedAt: true } } },
+          }),
+        ]);
+
+        const validAtts = atts.filter((a) => isEmployedOn(a.employee, a.date));
+
+        const bMap = new Map<string, { totalStaff: Set<string>; present: number; absent: number; late: number }>();
+        for (const b of branches) {
+          bMap.set(b.name, { totalStaff: new Set(), present: 0, absent: 0, late: 0 });
+        }
+
+        for (const a of validAtts) {
+          const bName = a.employee.branch || 'Head Office';
+          if (!bMap.has(bName)) {
+            bMap.set(bName, { totalStaff: new Set(), present: 0, absent: 0, late: 0 });
+          }
+          const item = bMap.get(bName)!;
+          item.totalStaff.add(a.employee.id);
+          if (a.status === 'present' || a.status === 'half_day') item.present++;
+          else if (a.status === 'late') { item.late++; item.present++; }
+          else if (a.status === 'absent') item.absent++;
+        }
+
+        rows = Array.from(bMap.entries()).map(([branch, item]) => {
+          const totalLogged = item.present + item.absent;
+          const rate = totalLogged > 0 ? Math.round((item.present / totalLogged) * 100) : 0;
+          return {
+            branch,
+            totalStaff: item.totalStaff.size,
+            avgPresentRate: `${rate}%`,
+            totalPresentDays: item.present,
+            totalAbsentDays: item.absent,
+            totalLateInstances: item.late,
+          };
+        });
+        rows.sort((a, b) => b.totalStaff - a.totalStaff);
 
         summary = {
+          month: `${monthName} ${year}`,
           totalBranches: rows.length,
-          bestBranch: rows[0]?.branch || 'Head Office',
+          bestBranch: rows.length > 0 ? rows[0].branch : '—',
         };
         break;
       }
 
       case 'department-wise-attendance': {
-        const depts = ['PRODUCTION', 'SALES_MARKETING', 'MANAGEMENT', 'ACCOUNT', 'PURCHASE', 'HR _ADMIN', 'QC_QA', 'DISPATCH'];
-        rows = depts.map((d, i) => ({
-          department: d,
-          headcount: 15 + (i % 6) * 4,
-          presenceRate: `${93 + (i % 5)}%`,
-          avgWorkHours: '8.4 hrs',
-          lateCount: 3 + (i % 4),
-          absentCount: 2 + (i % 3),
-        }));
+        const { monthName, year, startDate, endDate } = resolveMonthYear(filters.month, filters.year);
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+
+        const [depts, atts] = await Promise.all([
+          prisma.department.findMany({
+            where: { companyId, status: 'active', ...(dept ? { name: dept } : {}) },
+            select: { name: true },
+          }),
+          prisma.attendance.findMany({
+            where: {
+              companyId,
+              date: { gte: startDate, lte: endDate },
+              ...(dept ? { employee: { department: dept } } : {}),
+              ...(filters.branch && filters.branch !== 'all' ? { employee: { branch: filters.branch } } : {}),
+            },
+            include: { employee: { select: { department: true, id: true, status: true, lifecycleEvents: true, updatedAt: true } } },
+          }),
+        ]);
+
+        const validDeptAtts = atts.filter((a) => isEmployedOn(a.employee, a.date));
+
+        const dMap = new Map<string, { totalStaff: Set<string>; present: number; absent: number; late: number; totalHours: number; countHours: number }>();
+        for (const d of depts) {
+          dMap.set(d.name, { totalStaff: new Set(), present: 0, absent: 0, late: 0, totalHours: 0, countHours: 0 });
+        }
+
+        for (const a of validDeptAtts) {
+          const dName = a.employee.department || 'GENERAL';
+          if (!dMap.has(dName)) {
+            dMap.set(dName, { totalStaff: new Set(), present: 0, absent: 0, late: 0, totalHours: 0, countHours: 0 });
+          }
+          const item = dMap.get(dName)!;
+          item.totalStaff.add(a.employee.id);
+          if (a.status === 'present' || a.status === 'half_day') item.present++;
+          else if (a.status === 'late') { item.late++; item.present++; }
+          else if (a.status === 'absent') item.absent++;
+
+          if (a.workingHours && a.workingHours.includes('h')) {
+            const match = a.workingHours.match(/(\d+)h(?:\s*(\d+)m)?/);
+            if (match) {
+              const h = parseInt(match[1], 10);
+              const m = match[2] ? parseInt(match[2], 10) : 0;
+              item.totalHours += h + (m / 60);
+              item.countHours++;
+            }
+          }
+        }
+
+        rows = Array.from(dMap.entries()).map(([department, item]) => {
+          const totalLogged = item.present + item.absent;
+          const rate = totalLogged > 0 ? Math.round((item.present / totalLogged) * 100) : 0;
+          const avgHours = item.countHours > 0 ? (item.totalHours / item.countHours).toFixed(1) : '0.0';
+          return {
+            department,
+            headcount: item.totalStaff.size,
+            presenceRate: `${rate}%`,
+            avgWorkHours: `${avgHours} hrs`,
+            lateCount: item.late,
+            absentCount: item.absent,
+          };
+        });
+        rows.sort((a, b) => b.headcount - a.headcount);
 
         summary = {
+          month: `${monthName} ${year}`,
           departmentsCount: rows.length,
-          overallPresenceRate: '95%',
+          overallPresenceRate: rows.length > 0 ? `${Math.round(rows.reduce((s, r) => s + parseInt(r.presenceRate), 0) / rows.length)}%` : '0%',
         };
         break;
       }
 
       case 'late-coming': {
-        const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { user: true },
-          take: 20,
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = {
+          companyId,
+          status: 'late',
+        };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.branch && filters.branch !== 'all') where.employee.branch = filters.branch;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
+        const atts = await prisma.attendance.findMany({
+          where,
+          include: { employee: { include: { user: true } } },
+          orderBy: { date: 'desc' },
         });
 
-        rows = emps.map((e, idx) => ({
-          date: `2026-09-${String((idx % 25) + 1).padStart(2, '0')}`,
-          employeeCode: e.employeeCode,
-          name: e.user?.name || 'Staff Member',
-          department: e.department,
-          shift: 'General Shift (09:30 AM - 06:30 PM)',
-          punchIn: `09:${35 + (idx % 20)} AM`,
-          minutesLate: 5 + (idx % 20),
-        }));
+        rows = atts.map((a) => {
+          let minutesLate = 15;
+          if (a.punchIn) {
+            const match = a.punchIn.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (match) {
+              let h = parseInt(match[1], 10);
+              const m = parseInt(match[2], 10);
+              const period = match[3].toUpperCase();
+              if (period === 'PM' && h !== 12) h += 12;
+              if (period === 'AM' && h === 12) h = 0;
+              const punchTotalMinutes = h * 60 + m;
+              const shiftStartMinutes = 570; // 09:30 AM
+              minutesLate = Math.max(1, punchTotalMinutes - shiftStartMinutes);
+            }
+          }
+          return {
+            date: formatDateIST(a.date),
+            employeeCode: a.employee.employeeCode,
+            name: a.employee.user?.name || a.employee.employeeCode,
+            department: a.employee.department,
+            shift: a.employee.shift || 'General Shift (09:30 AM - 06:30 PM)',
+            punchIn: a.punchIn || '—',
+            minutesLate,
+          };
+        });
 
         summary = {
           totalLateInstances: rows.length,
-          avgMinutesDelayed: Math.round(rows.reduce((s, r) => s + r.minutesLate, 0) / (rows.length || 1)),
+          avgMinutesDelayed: rows.length > 0 ? Math.round(rows.reduce((s, r) => s + r.minutesLate, 0) / rows.length) : 0,
         };
         break;
       }
 
       case 'absent-report': {
-        const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { user: true },
-          take: 12,
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = {
+          companyId,
+          status: 'absent',
+        };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.branch && filters.branch !== 'all') where.employee.branch = filters.branch;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
+        const atts = await prisma.attendance.findMany({
+          where,
+          include: { employee: { include: { user: true } } },
+          orderBy: [{ employeeId: 'asc' }, { date: 'asc' }],
         });
 
-        rows = emps.map((e, idx) => ({
-          date: `2026-09-${String((idx % 28) + 1).padStart(2, '0')}`,
-          employeeCode: e.employeeCode,
-          name: e.user?.name || 'Staff Member',
-          department: e.department,
-          branch: e.branch,
-          phone: e.phone || '—',
-          consecutiveAbsents: (idx % 3) + 1,
-        }));
+        const consecutiveMap = new Map<string, number>();
+        rows = atts.map((a) => {
+          const cur = (consecutiveMap.get(a.employeeId) || 0) + 1;
+          consecutiveMap.set(a.employeeId, cur);
+          return {
+            date: formatDateIST(a.date),
+            employeeCode: a.employee.employeeCode,
+            name: a.employee.user?.name || a.employee.employeeCode,
+            department: a.employee.department,
+            branch: a.employee.branch,
+            phone: a.employee.phone || a.employee.user?.phone || '—',
+            consecutiveAbsents: cur,
+          };
+        });
+        rows.sort((a, b) => (a.date > b.date ? -1 : 1));
 
         summary = {
           totalAbsentInstances: rows.length,
@@ -1351,53 +1805,118 @@ export class ReportsService {
       }
 
       case 'overtime-report': {
-        const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { user: true },
-          take: 18,
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = { companyId };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.branch && filters.branch !== 'all') where.employee.branch = filters.branch;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
+        const atts = await prisma.attendance.findMany({
+          where,
+          include: { employee: { include: { user: true, salaryStructure: true } } },
+          orderBy: { date: 'desc' },
         });
 
-        rows = emps.map((e, idx) => {
-          const otHours = 1.5 + (idx % 3) * 0.5;
-          const rate = 150;
-          return {
-            date: `2026-09-${String((idx % 26) + 1).padStart(2, '0')}`,
-            employeeCode: e.employeeCode,
-            name: e.user?.name || 'Staff Member',
-            department: e.department,
-            totalHours: `${8 + otHours} hrs`,
-            overtimeHours: `${otHours} hrs`,
-            overtimePay: Math.round(otHours * rate),
-          };
-        });
+        rows = [];
+        for (const a of atts) {
+          if (!a.workingHours || !a.workingHours.includes('h')) continue;
+          const match = a.workingHours.match(/(\d+)h(?:\s*(\d+)m)?/);
+          if (!match) continue;
+          const h = parseInt(match[1], 10);
+          const m = match[2] ? parseInt(match[2], 10) : 0;
+          const totalH = h + (m / 60);
+          const standardHours = 9.0;
+          if (totalH > standardHours) {
+            const otHours = Math.round((totalH - standardHours) * 10) / 10;
+            const basic = a.employee.salaryStructure?.basicSalary || 15000;
+            const hourlyRate = (basic / 26) / 8;
+            const overtimePay = Math.round(otHours * hourlyRate * 1.5);
+            rows.push({
+              date: formatDateIST(a.date),
+              employeeCode: a.employee.employeeCode,
+              name: a.employee.user?.name || a.employee.employeeCode,
+              department: a.employee.department,
+              totalHours: a.workingHours,
+              overtimeHours: `${otHours} hrs`,
+              overtimePay,
+            });
+          }
+        }
 
         summary = {
-          totalOtHours: rows.reduce((s, r) => s + parseFloat(r.overtimeHours), 0),
+          totalOtHours: Math.round(rows.reduce((s, r) => s + parseFloat(r.overtimeHours), 0) * 10) / 10,
           totalOtPayout: rows.reduce((s, r) => s + r.overtimePay, 0),
         };
         break;
       }
 
       case 'attendance-regularization': {
-        const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { user: true },
-          take: 15,
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = {
+          companyId,
+          OR: [
+            { regularizationStatus: { in: ['pending', 'approved', 'rejected'] } },
+            { missedPunchOut: true },
+          ],
+        };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
+        const atts = await prisma.attendance.findMany({
+          where,
+          include: { employee: { include: { user: true } } },
+          orderBy: { date: 'desc' },
         });
 
-        rows = emps.map((e, idx) => ({
-          date: `2026-09-${String((idx % 25) + 1).padStart(2, '0')}`,
-          employeeCode: e.employeeCode,
-          name: e.user?.name || 'Staff Member',
-          originalPunch: idx % 2 === 0 ? 'Missing Out-Punch' : '10:05 AM (Biometric Error)',
-          adjustedPunch: '09:30 AM - 06:30 PM',
-          reason: 'Biometric device network failure at Gate 2',
-          status: 'approved',
-        }));
+        rows = atts.map((a) => {
+          const original = a.punchIn ? `In: ${a.punchIn}${a.punchOut ? ` | Out: ${a.punchOut}` : ' (Missing Out)'}` : 'No Badging Recorded';
+          const adjusted = a.punchIn && a.punchOut ? `${a.punchIn} - ${a.punchOut}` : 'Awaiting Badging Entry';
+          return {
+            date: formatDateIST(a.date),
+            employeeCode: a.employee.employeeCode,
+            name: a.employee.user?.name || a.employee.employeeCode,
+            originalPunch: original,
+            adjustedPunch: adjusted,
+            reason: a.regularizationReason || (a.missedPunchOut ? 'Missed punch-out auto-detected' : 'Manual Regularization Request'),
+            status: a.regularizationStatus !== 'none' ? a.regularizationStatus : (a.missedPunchOut ? 'pending' : 'approved'),
+          };
+        });
 
         summary = {
           totalRequests: rows.length,
-          approvedCount: rows.length,
+          approvedCount: rows.filter((r) => r.status === 'approved').length,
         };
         break;
       }
@@ -1406,8 +1925,27 @@ export class ReportsService {
       // CATEGORY 3: LEAVE REPORTS (5)
       // ==========================================
       case 'leave-application': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
         const where: any = { companyId };
         if (filters.status && filters.status !== 'all') where.status = filters.status;
+        if (startDate || endDate) {
+          where.startDate = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
 
         const leaves = await prisma.leaveRequest.findMany({
           where,
@@ -1417,19 +1955,19 @@ export class ReportsService {
 
         rows = leaves.map((l) => ({
           employeeCode: l.employee.employeeCode,
-          name: l.employee.user?.name || 'Staff Member',
+          name: l.employee.user?.name || l.employee.employeeCode,
           leaveType: l.type,
-          startDate: l.startDate.toISOString().split('T')[0],
-          endDate: l.endDate.toISOString().split('T')[0],
+          startDate: formatDateIST(l.startDate),
+          endDate: formatDateIST(l.endDate),
           days: l.days,
           reason: l.reason,
           status: l.status,
-          appliedOn: l.appliedOn.toISOString().split('T')[0],
+          appliedOn: formatDateIST(l.appliedOn),
         }));
 
         summary = {
           totalApplications: rows.length,
-          approvedCount: rows.filter((r) => r.status.includes('approved')).length,
+          approvedCount: rows.filter((r) => r.status === 'approved').length,
           pendingCount: rows.filter((r) => r.status.includes('pending')).length,
           totalDays: rows.reduce((s, r) => s + r.days, 0),
         };
@@ -1437,19 +1975,38 @@ export class ReportsService {
       }
 
       case 'leave-balance': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const whereEmp: any = { companyId };
+        if (dept) whereEmp.department = dept;
+        if (filters.branch && filters.branch !== 'all') whereEmp.branch = filters.branch;
+        if (filters.search && filters.search.trim()) {
+          const q = filters.search.trim();
+          whereEmp.OR = [
+            { employeeCode: { contains: q } },
+            { user: { name: { contains: q } } },
+          ];
+        }
+
         const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { user: true },
+          where: whereEmp,
+          include: { user: true, leaveBalances: true },
           orderBy: { employeeCode: 'asc' },
         });
 
-        rows = emps.map((e, idx) => {
-          const casual = 5 - (idx % 3);
-          const sick = 7 - (idx % 2);
-          const earned = 12 - (idx % 4);
+        rows = emps.map((e) => {
+          let casual = 0;
+          let sick = 0;
+          let earned = 0;
+          for (const b of e.leaveBalances) {
+            const t = (b.type || '').toUpperCase();
+            if (t === 'CL' || t.includes('CASUAL')) casual += b.remaining;
+            else if (t === 'SL' || t.includes('SICK') || t.includes('MEDICAL')) sick += b.remaining;
+            else if (t === 'PL' || t === 'EL' || t.includes('EARNED') || t.includes('PRIVILEGE')) earned += b.remaining;
+            else casual += b.remaining;
+          }
           return {
             employeeCode: e.employeeCode,
-            name: e.user?.name || 'Staff Member',
+            name: e.user?.name || e.employeeCode,
             department: e.department,
             casualLeave: casual,
             sickLeave: sick,
@@ -1466,42 +2023,93 @@ export class ReportsService {
       }
 
       case 'leave-utilization': {
-        const depts = ['PRODUCTION', 'SALES_MARKETING', 'MANAGEMENT', 'ACCOUNT', 'PURCHASE', 'HR _ADMIN', 'QC_QA', 'DISPATCH'];
-        rows = depts.map((d, i) => {
-          const allotted = 240 + i * 30;
-          const consumed = 80 + i * 15;
-          const remaining = allotted - consumed;
-          const rate = Math.round((consumed / allotted) * 100);
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const [depts, balances] = await Promise.all([
+          prisma.department.findMany({
+            where: { companyId, status: 'active', ...(dept ? { name: dept } : {}) },
+            select: { name: true },
+          }),
+          prisma.leaveBalance.findMany({
+            where: {
+              companyId,
+              ...(dept ? { employee: { department: dept } } : {}),
+              ...(filters.branch && filters.branch !== 'all' ? { employee: { branch: filters.branch } } : {}),
+            },
+            include: { employee: { select: { department: true } } },
+          }),
+        ]);
+
+        const dMap = new Map<string, { allocated: number; used: number; remaining: number }>();
+        for (const d of depts) {
+          dMap.set(d.name, { allocated: 0, used: 0, remaining: 0 });
+        }
+
+        for (const b of balances) {
+          const dName = b.employee?.department || 'GENERAL';
+          if (!dMap.has(dName)) {
+            dMap.set(dName, { allocated: 0, used: 0, remaining: 0 });
+          }
+          const item = dMap.get(dName)!;
+          item.allocated += b.allocated;
+          item.used += b.used;
+          item.remaining += b.remaining;
+        }
+
+        rows = Array.from(dMap.entries()).map(([department, item]) => {
+          const rate = item.allocated > 0 ? Math.round((item.used / item.allocated) * 100) : 0;
           return {
-            department: d,
-            totalAllotted: allotted,
-            totalConsumed: consumed,
-            totalRemaining: remaining,
+            department,
+            totalAllotted: Math.round(item.allocated),
+            totalConsumed: Math.round(item.used),
+            totalRemaining: Math.round(item.remaining),
             utilizationRate: `${rate}%`,
           };
         });
+        rows.sort((a, b) => b.totalAllotted - a.totalAllotted);
 
+        const sumAllotted = rows.reduce((s, r) => s + r.totalAllotted, 0);
+        const sumConsumed = rows.reduce((s, r) => s + r.totalConsumed, 0);
         summary = {
-          overallUtilizationRate: '35%',
+          overallUtilizationRate: sumAllotted > 0 ? `${Math.round((sumConsumed / sumAllotted) * 100)}%` : '0%',
           departmentsTracked: rows.length,
         };
         break;
       }
 
       case 'employee-wise-leave': {
-        const emp = await prisma.employee.findFirst({
-          where: {
-            companyId,
-            ...(filters.employeeId ? { id: filters.employeeId } : {}),
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        let targetEmpId = filters.employeeId;
+        if (!targetEmpId || targetEmpId === 'all') {
+          const firstEmp = await prisma.employee.findFirst({
+            where: { companyId, ...(dept ? { department: dept } : {}) },
+            select: { id: true },
+            orderBy: { employeeCode: 'asc' },
+          });
+          targetEmpId = firstEmp?.id;
+        }
+
+        if (!targetEmpId) {
+          rows = [];
+          summary = { employeeName: 'None', totalApplications: 0, totalDaysTaken: 0 };
+          break;
+        }
+
+        const emp = await prisma.employee.findUnique({
+          where: { id: targetEmpId },
+          include: {
+            user: true,
+            leaveRequests: {
+              where: filters.status && filters.status !== 'all' ? { status: filters.status } : {},
+              orderBy: { appliedOn: 'desc' },
+            },
           },
-          include: { user: true, leaveRequests: true },
         });
 
         rows = (emp?.leaveRequests || []).map((l) => ({
-          appliedOn: l.appliedOn.toISOString().split('T')[0],
+          appliedOn: formatDateIST(l.appliedOn),
           leaveType: l.type,
-          startDate: l.startDate.toISOString().split('T')[0],
-          endDate: l.endDate.toISOString().split('T')[0],
+          startDate: formatDateIST(l.startDate),
+          endDate: formatDateIST(l.endDate),
           days: l.days,
           reason: l.reason,
           status: l.status,
@@ -1516,16 +2124,52 @@ export class ReportsService {
       }
 
       case 'department-wise-leave': {
-        const depts = ['PRODUCTION', 'SALES_MARKETING', 'MANAGEMENT', 'ACCOUNT', 'PURCHASE', 'HR _ADMIN', 'QC_QA', 'DISPATCH'];
-        rows = depts.map((d, i) => ({
-          department: d,
-          applicationsCount: 14 + (i % 5) * 3,
-          approvedDaysTaken: 22 + (i % 6) * 4,
-          pendingRequests: i % 2 === 0 ? 1 : 0,
-          rejectedRequests: i % 3 === 0 ? 1 : 0,
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const { monthName, year, startDate, endDate } = resolveMonthYear(filters.month, filters.year);
+
+        const [depts, leaves] = await Promise.all([
+          prisma.department.findMany({
+            where: { companyId, status: 'active', ...(dept ? { name: dept } : {}) },
+            select: { name: true },
+          }),
+          prisma.leaveRequest.findMany({
+            where: {
+              companyId,
+              appliedOn: { gte: startDate, lte: endDate },
+              ...(dept ? { employee: { department: dept } } : {}),
+            },
+            include: { employee: { select: { department: true } } },
+          }),
+        ]);
+
+        const dMap = new Map<string, { count: number; approvedDays: number; pending: number; rejected: number }>();
+        for (const d of depts) {
+          dMap.set(d.name, { count: 0, approvedDays: 0, pending: 0, rejected: 0 });
+        }
+
+        for (const l of leaves) {
+          const dName = l.employee?.department || 'GENERAL';
+          if (!dMap.has(dName)) {
+            dMap.set(dName, { count: 0, approvedDays: 0, pending: 0, rejected: 0 });
+          }
+          const item = dMap.get(dName)!;
+          item.count++;
+          if (l.status === 'approved') item.approvedDays += l.days;
+          else if (l.status.includes('pending')) item.pending++;
+          else if (l.status === 'rejected') item.rejected++;
+        }
+
+        rows = Array.from(dMap.entries()).map(([department, item]) => ({
+          department,
+          applicationsCount: item.count,
+          approvedDaysTaken: Math.round(item.approvedDays),
+          pendingRequests: item.pending,
+          rejectedRequests: item.rejected,
         }));
+        rows.sort((a, b) => b.applicationsCount - a.applicationsCount);
 
         summary = {
+          month: `${monthName} ${year}`,
           totalLeavesTaken: rows.reduce((s, r) => s + r.approvedDaysTaken, 0),
           activeDepartments: rows.length,
         };
@@ -1536,21 +2180,36 @@ export class ReportsService {
       // CATEGORY 4: PAYROLL REPORTS (9)
       // ==========================================
       case 'monthly-payroll': {
-        const month = filters.month || 'September';
-        const year = filters.year || 2026;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+        const where: any = {
+          companyId,
+          year,
+          month: { contains: monthName },
+        };
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const payslips = await prisma.payslip.findMany({
-          where: {
-            companyId,
-            year,
-            month: { contains: month },
-          },
-          include: { employee: { include: { user: true } } },
+          where,
+          include: { employee: { include: { user: true, lifecycleEvents: true } } },
           orderBy: { employee: { employeeCode: 'asc' } },
         });
 
-        rows = payslips.map((p) => ({
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+
+        rows = validPayslips.map((p) => ({
           employeeCode: p.employee.employeeCode,
-          name: p.employee.user?.name || 'Staff Member',
+          name: p.employee.user?.name || p.employee.employeeCode,
           month: p.month,
           grossSalary: p.grossSalary,
           totalEarnings: p.totalEarnings || p.grossSalary,
@@ -1560,7 +2219,7 @@ export class ReportsService {
         }));
 
         summary = {
-          cycle: `${month} ${year}`,
+          cycle: `${monthName} ${year}`,
           totalDisbursed: rows.reduce((s, r) => s + r.netSalary, 0),
           totalGross: rows.reduce((s, r) => s + r.grossSalary, 0),
           totalDeductions: rows.reduce((s, r) => s + r.totalDeductions, 0),
@@ -1570,21 +2229,37 @@ export class ReportsService {
       }
 
       case 'salary-register': {
-        const month = filters.month || 'September';
-        const year = filters.year || 2026;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+        const where: any = {
+          companyId,
+          year,
+          month: { contains: monthName },
+        };
+        if (dept || (filters.branch && filters.branch !== 'all') || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.branch && filters.branch !== 'all') where.employee.branch = filters.branch;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const payslips = await prisma.payslip.findMany({
-          where: {
-            companyId,
-            year,
-            month: { contains: month },
-          },
-          include: { employee: { include: { user: true } } },
+          where,
+          include: { employee: { include: { user: true, lifecycleEvents: true } } },
           orderBy: { employee: { employeeCode: 'asc' } },
         });
 
-        rows = payslips.map((p) => ({
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+
+        rows = validPayslips.map((p) => ({
           employeeCode: p.employee.employeeCode,
-          name: p.employee.user?.name || 'Staff Member',
+          name: p.employee.user?.name || p.employee.employeeCode,
           department: p.employee.department,
           basicSalary: p.basicSalary,
           hra: p.hra,
@@ -1609,38 +2284,55 @@ export class ReportsService {
       }
 
       case 'salary-component': {
-        const emps = await prisma.employee.findMany({
-          where: { companyId },
-          include: { salaryStructure: true },
-        });
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const { monthName, year } = resolveMonthYear(filters.month, filters.year);
 
-        const deptMap = new Map<string, any>();
-        for (const e of emps) {
-          const d = e.department || 'GENERAL';
-          if (!deptMap.has(d)) {
-            deptMap.set(d, {
-              department: d,
-              headcount: 0,
-              totalBasic: 0,
-              totalHra: 0,
-              totalSpecial: 0,
-              totalGross: 0,
-            });
-          }
-          const item = deptMap.get(d);
-          item.headcount++;
-          const sal = e.salaryStructure;
-          const basic = sal ? sal.basicSalary : 25000;
-          const hra = sal ? sal.hra : 10000;
-          const other = sal ? sal.specialAllowance : 5000;
-          item.totalBasic += basic;
-          item.totalHra += hra;
-          item.totalSpecial += other;
-          item.totalGross += basic + hra + other;
+        const [depts, payslips] = await Promise.all([
+          prisma.department.findMany({
+            where: { companyId, status: 'active', ...(dept ? { name: dept } : {}) },
+            select: { name: true },
+          }),
+          prisma.payslip.findMany({
+            where: {
+              companyId,
+              year,
+              month: { contains: monthName },
+              ...(dept ? { employee: { department: dept } } : {}),
+            },
+            include: { employee: { select: { department: true } } },
+          }),
+        ]);
+
+        const dMap = new Map<string, { headcount: number; totalBasic: number; totalHra: number; totalSpecial: number; totalGross: number }>();
+        for (const d of depts) {
+          dMap.set(d.name, { headcount: 0, totalBasic: 0, totalHra: 0, totalSpecial: 0, totalGross: 0 });
         }
 
-        rows = Array.from(deptMap.values());
+        for (const p of payslips) {
+          const dName = p.employee?.department || 'GENERAL';
+          if (!dMap.has(dName)) {
+            dMap.set(dName, { headcount: 0, totalBasic: 0, totalHra: 0, totalSpecial: 0, totalGross: 0 });
+          }
+          const item = dMap.get(dName)!;
+          item.headcount++;
+          item.totalBasic += p.basicSalary;
+          item.totalHra += p.hra;
+          item.totalSpecial += (p.specialAllowance || 0) + (p.conveyance || 0);
+          item.totalGross += p.grossSalary;
+        }
+
+        rows = Array.from(dMap.entries()).map(([department, item]) => ({
+          department,
+          headcount: item.headcount,
+          totalBasic: Math.round(item.totalBasic),
+          totalHra: Math.round(item.totalHra),
+          totalSpecial: Math.round(item.totalSpecial),
+          totalGross: Math.round(item.totalGross),
+        }));
+        rows.sort((a, b) => b.totalGross - a.totalGross);
+
         summary = {
+          cycle: `${monthName} ${year}`,
           totalGrossPool: rows.reduce((s, r) => s + r.totalGross, 0),
           totalBasicPool: rows.reduce((s, r) => s + r.totalBasic, 0),
           totalHraPool: rows.reduce((s, r) => s + r.totalHra, 0),
@@ -1649,20 +2341,36 @@ export class ReportsService {
       }
 
       case 'deduction-report': {
-        const month = filters.month || 'September';
-        const year = filters.year || 2026;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+        const where: any = {
+          companyId,
+          year,
+          month: { contains: monthName },
+        };
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const payslips = await prisma.payslip.findMany({
-          where: {
-            companyId,
-            year,
-            month: { contains: month },
-          },
-          include: { employee: { include: { user: true } } },
+          where,
+          include: { employee: { include: { user: true, lifecycleEvents: true } } },
+          orderBy: { employee: { employeeCode: 'asc' } },
         });
 
-        rows = payslips.map((p) => ({
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+
+        rows = validPayslips.map((p) => ({
           employeeCode: p.employee.employeeCode,
-          name: p.employee.user?.name || 'Staff Member',
+          name: p.employee.user?.name || p.employee.employeeCode,
           pf: p.pf,
           pt: p.pt,
           tds: p.tds,
@@ -1681,14 +2389,30 @@ export class ReportsService {
       }
 
       case 'loan-report': {
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const where: any = { companyId };
+        if (filters.status && filters.status !== 'all') where.status = filters.status;
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const loans = await prisma.loan.findMany({
-          where: { companyId },
+          where,
           include: { employee: { include: { user: true } } },
+          orderBy: { createdAt: 'desc' },
         });
 
         rows = loans.map((l) => ({
           employeeCode: l.employee.employeeCode,
-          name: l.employee.user?.name || 'Borrower',
+          name: l.employee.user?.name || l.employee.employeeCode,
           loanType: l.loanType,
           amount: l.amount,
           monthlyEmi: l.monthlyEmi,
@@ -1707,19 +2431,35 @@ export class ReportsService {
       }
 
       case 'salary-advance': {
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const where: any = {
+          companyId,
+          loanType: { in: ['festival_advance', 'emergency'] },
+        };
+        if (filters.status && filters.status !== 'all') where.status = filters.status;
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const loans = await prisma.loan.findMany({
-          where: {
-            companyId,
-            loanType: { in: ['festival_advance', 'emergency'] },
-          },
+          where,
           include: { employee: { include: { user: true } } },
+          orderBy: { createdAt: 'desc' },
         });
 
         rows = loans.map((l) => ({
           employeeCode: l.employee.employeeCode,
-          name: l.employee.user?.name || 'Staff Member',
+          name: l.employee.user?.name || l.employee.employeeCode,
           advanceAmount: l.amount,
-          disbursedDate: l.disbursedDate ? l.disbursedDate.toISOString().split('T')[0] : '2026-08-15',
+          disbursedDate: formatDateIST(l.disbursedDate),
           tenureMonths: l.tenureMonths,
           balanceAmount: l.balanceAmount,
           status: l.status,
@@ -1734,29 +2474,43 @@ export class ReportsService {
       }
 
       case 'overtime-salary': {
-        const month = filters.month || 'September';
-        const year = filters.year || 2026;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+        const where: any = {
+          companyId,
+          year,
+          month: { contains: monthName },
+          overtimePay: { gt: 0 },
+        };
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const payslips = await prisma.payslip.findMany({
-          where: {
-            companyId,
-            year,
-            month: { contains: month },
-          },
+          where,
           include: { employee: { include: { user: true } } },
+          orderBy: { employee: { employeeCode: 'asc' } },
         });
 
-        rows = payslips
-          .filter((p) => p.overtimePay > 0)
-          .map((p) => ({
-            month: p.month,
-            employeeCode: p.employee.employeeCode,
-            name: p.employee.user?.name || 'Staff Member',
-            department: p.employee.department,
-            overtimePay: p.overtimePay,
-            status: 'paid',
-          }));
+        rows = payslips.map((p) => ({
+          month: p.month,
+          employeeCode: p.employee.employeeCode,
+          name: p.employee.user?.name || p.employee.employeeCode,
+          department: p.employee.department,
+          overtimePay: p.overtimePay,
+          status: p.status,
+        }));
 
         summary = {
+          cycle: `${monthName} ${year}`,
           totalOvertimePaid: rows.reduce((s, r) => s + r.overtimePay, 0),
           eligibleStaffCount: rows.length,
         };
@@ -1764,29 +2518,48 @@ export class ReportsService {
       }
 
       case 'payroll-adjustment': {
-        const month = filters.month || 'September';
-        const year = filters.year || 2026;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+        const where: any = {
+          companyId,
+          year,
+          month: { contains: monthName },
+          OR: [
+            { lopDeduction: { gt: 0 } },
+            { unpaidDays: { gt: 0 } },
+          ],
+        };
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const payslips = await prisma.payslip.findMany({
-          where: {
-            companyId,
-            year,
-            month: { contains: month },
-          },
-          include: { employee: { include: { user: true } } },
+          where,
+          include: { employee: { include: { user: true, lifecycleEvents: true } } },
+          orderBy: { employee: { employeeCode: 'asc' } },
         });
 
-        rows = payslips
-          .filter((p) => p.lopDeduction > 0 || p.unpaidDays > 0)
-          .map((p) => ({
-            month: p.month,
-            employeeCode: p.employee.employeeCode,
-            name: p.employee.user?.name || 'Staff Member',
-            unpaidDays: p.unpaidDays,
-            lopDeduction: p.lopDeduction,
-            remarks: `Deduction for ${p.unpaidDays} unpaid loss-of-pay day(s)`,
-          }));
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+
+        rows = validPayslips.map((p) => ({
+          month: p.month,
+          employeeCode: p.employee.employeeCode,
+          name: p.employee.user?.name || p.employee.employeeCode,
+          unpaidDays: p.unpaidDays,
+          lopDeduction: p.lopDeduction,
+          remarks: p.remarks || `Deduction for ${p.unpaidDays} unpaid loss-of-pay day(s)`,
+        }));
 
         summary = {
+          cycle: `${monthName} ${year}`,
           totalAdjustedRecords: rows.length,
           totalLopSaved: rows.reduce((s, r) => s + r.lopDeduction, 0),
         };
@@ -1794,32 +2567,50 @@ export class ReportsService {
       }
 
       case 'payslip-report': {
-        const month = filters.month || 'September';
-        const year = filters.year || 2026;
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { monthName, year } = resolveMonthYear(filters.month, filters.year);
+        const where: any = {
+          companyId,
+          year,
+          month: { contains: monthName },
+        };
+        if (filters.status && filters.status !== 'all') where.status = filters.status;
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const payslips = await prisma.payslip.findMany({
-          where: {
-            companyId,
-            year,
-            month: { contains: month },
-          },
-          include: { employee: { include: { user: true } } },
+          where,
+          include: { employee: { include: { user: true, lifecycleEvents: true } } },
+          orderBy: { employee: { employeeCode: 'asc' } },
         });
 
-        rows = payslips.map((p) => ({
+        const validPayslips = payslips.filter((p) => isEmployedInMonth(p.employee, p.month, p.year));
+
+        rows = validPayslips.map((p) => ({
           month: p.month,
           employeeCode: p.employee.employeeCode,
-          name: p.employee.user?.name || 'Staff Member',
+          name: p.employee.user?.name || p.employee.employeeCode,
           department: p.employee.department,
           grossSalary: p.grossSalary,
           netSalary: p.netSalary,
           status: p.status,
-          paidOn: p.paidOn || '2026-10-01',
+          paidOn: p.paidOn ? formatDateIST(p.paidOn) : '—',
         }));
 
         summary = {
+          cycle: `${monthName} ${year}`,
           totalPayslips: rows.length,
           totalDisbursed: rows.reduce((s, r) => s + r.netSalary, 0),
-          neftReady: rows.length,
+          neftReady: rows.filter((r) => r.status === 'paid').length,
         };
         break;
       }
@@ -1828,16 +2619,38 @@ export class ReportsService {
       // CATEGORY 5: EXPENSE REPORTS (6)
       // ==========================================
       case 'employee-expense': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = { companyId };
+        if (filters.status && filters.status !== 'all') where.status = filters.status;
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const claims = await prisma.expenseClaim.findMany({
-          where: { companyId },
+          where,
           include: { employee: { include: { user: true } } },
           orderBy: { date: 'desc' },
         });
 
         rows = claims.map((c) => ({
-          date: c.date.toISOString().split('T')[0],
+          date: formatDateIST(c.date),
           employeeCode: c.employee.employeeCode,
-          name: c.employee.user?.name || 'Claimant',
+          name: c.employee.user?.name || c.employee.employeeCode,
           title: c.title,
           category: c.category,
           amount: c.amount,
@@ -1853,29 +2666,31 @@ export class ReportsService {
       }
 
       case 'category-wise-expense': {
-        const claims = await prisma.expenseClaim.findMany({ where: { companyId } });
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = { companyId };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept) where.employee = { department: dept };
+
+        const claims = await prisma.expenseClaim.findMany({ where });
         const catMap = new Map<string, any>();
 
-        const defaultCats = ['Travel', 'Food', 'Fuel', 'Hotel', 'Office Supplies', 'Internet'];
-        for (const cat of defaultCats) {
-          catMap.set(cat, {
-            category: cat,
-            claimsCount: 0,
-            totalClaimed: 0,
-            approvedAmount: 0,
-          });
-        }
-
         for (const c of claims) {
-          if (!catMap.has(c.category)) {
-            catMap.set(c.category, {
-              category: c.category,
+          const cat = c.category || 'General';
+          if (!catMap.has(cat)) {
+            catMap.set(cat, {
+              category: cat,
               claimsCount: 0,
               totalClaimed: 0,
               approvedAmount: 0,
             });
           }
-          const item = catMap.get(c.category);
+          const item = catMap.get(cat);
           item.claimsCount++;
           item.totalClaimed += c.amount;
           if (c.status === 'approved' || c.status === 'paid') item.approvedAmount += c.amount;
@@ -1885,25 +2700,41 @@ export class ReportsService {
           ...c,
           averageClaim: c.claimsCount > 0 ? Math.round(c.totalClaimed / c.claimsCount) : 0,
         }));
+        rows.sort((a, b) => b.totalClaimed - a.totalClaimed);
 
         summary = {
           totalCategories: rows.length,
           totalSpend: rows.reduce((s, r) => s + r.totalClaimed, 0),
+          totalApproved: rows.reduce((s, r) => s + r.approvedAmount, 0),
         };
         break;
       }
 
       case 'pending-reimbursement': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const where: any = { companyId, status: 'pending' };
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const claims = await prisma.expenseClaim.findMany({
-          where: { companyId, status: 'pending' },
+          where,
           include: { employee: { include: { user: true } } },
           orderBy: { date: 'desc' },
         });
 
         rows = claims.map((c) => ({
-          date: c.date.toISOString().split('T')[0],
+          date: formatDateIST(c.date),
           employeeCode: c.employee.employeeCode,
-          name: c.employee.user?.name || 'Staff Member',
+          name: c.employee.user?.name || c.employee.employeeCode,
           department: c.employee.department,
           title: c.title,
           category: c.category,
@@ -1918,20 +2749,41 @@ export class ReportsService {
       }
 
       case 'approved-expense': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = { companyId, status: { in: ['approved', 'paid'] } };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const claims = await prisma.expenseClaim.findMany({
-          where: { companyId, status: { in: ['approved', 'paid'] } },
+          where,
           include: { employee: { include: { user: true } } },
           orderBy: { date: 'desc' },
         });
 
         rows = claims.map((c) => ({
-          date: c.date.toISOString().split('T')[0],
+          date: formatDateIST(c.date),
           employeeCode: c.employee.employeeCode,
-          name: c.employee.user?.name || 'Staff Member',
+          name: c.employee.user?.name || c.employee.employeeCode,
           title: c.title,
           category: c.category,
           amount: c.amount,
-          approvedBy: 'Finance / HR Operations',
+          approvedBy: c.approvedById || 'Operations',
         }));
 
         summary = {
@@ -1942,20 +2794,41 @@ export class ReportsService {
       }
 
       case 'rejected-expense': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = { companyId, status: 'rejected' };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const claims = await prisma.expenseClaim.findMany({
-          where: { companyId, status: 'rejected' },
+          where,
           include: { employee: { include: { user: true } } },
           orderBy: { date: 'desc' },
         });
 
         rows = claims.map((c) => ({
-          date: c.date.toISOString().split('T')[0],
+          date: formatDateIST(c.date),
           employeeCode: c.employee.employeeCode,
-          name: c.employee.user?.name || 'Staff Member',
+          name: c.employee.user?.name || c.employee.employeeCode,
           title: c.title,
           category: c.category,
           amount: c.amount,
-          rejectionReason: 'Missing tax invoice / Exceeded monthly travel cap',
+          rejectionReason: '—',
         }));
 
         summary = {
@@ -1966,20 +2839,41 @@ export class ReportsService {
       }
 
       case 'reimbursement-report': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const { startDate, endDate } = parseISTDateRange(filters.startDate, filters.endDate);
+        const where: any = { companyId, status: 'paid' };
+        if (startDate || endDate) {
+          where.date = {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {}),
+          };
+        }
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const claims = await prisma.expenseClaim.findMany({
-          where: { companyId, status: 'paid' },
+          where,
           include: { employee: { include: { user: true } } },
           orderBy: { date: 'desc' },
         });
 
-        rows = claims.map((c, i) => ({
-          date: c.date.toISOString().split('T')[0],
+        rows = claims.map((c) => ({
+          date: formatDateIST(c.date),
           employeeCode: c.employee.employeeCode,
-          name: c.employee.user?.name || 'Staff Member',
+          name: c.employee.user?.name || c.employee.employeeCode,
           title: c.title,
           category: c.category,
           amount: c.amount,
-          paymentRef: `NEFT-HDFC-${98200 + i}`,
+          paymentRef: 'Settled via Payroll / Bank',
         }));
 
         summary = {
@@ -1993,8 +2887,11 @@ export class ReportsService {
       // CATEGORY 6: ASSET REPORTS (5)
       // ==========================================
       case 'asset-register': {
+        const where: any = { companyId };
+        if (filters.status && filters.status !== 'all') where.status = filters.status;
+
         const assets = await prisma.asset.findMany({
-          where: { companyId },
+          where,
           include: { employee: { include: { user: true } } },
           orderBy: { assetCode: 'asc' },
         });
@@ -2004,10 +2901,10 @@ export class ReportsService {
           name: a.name,
           category: a.category,
           serialNumber: a.serialNumber,
-          assignedTo: a.employee?.user?.name || 'In IT Stockroom',
-          department: a.employee?.department || 'IT Infrastructure',
+          assignedTo: a.employee ? (a.employee.user?.name || a.employee.employeeCode) : 'Unassigned',
+          department: a.employee?.department || '—',
           status: a.status,
-          warrantyExpiry: a.warrantyExpiry ? a.warrantyExpiry.toISOString().split('T')[0] : '2028-12-31',
+          warrantyExpiry: formatDateIST(a.warrantyExpiry),
         }));
 
         summary = {
@@ -2019,12 +2916,30 @@ export class ReportsService {
       }
 
       case 'employee-wise-asset': {
-        const emp = await prisma.employee.findFirst({
-          where: {
-            companyId,
-            ...(filters.employeeId ? { id: filters.employeeId } : {}),
-          },
-          include: { assets: true, user: true },
+        const dept = resolveDepartmentFilter(userRole, userDept, undefined);
+        let targetEmpId = filters.employeeId;
+        if (!targetEmpId || targetEmpId === 'all') {
+          const firstEmpWithAsset = await prisma.employee.findFirst({
+            where: {
+              companyId,
+              ...(dept ? { department: dept } : {}),
+              assets: { some: {} },
+            },
+            select: { id: true },
+            orderBy: { employeeCode: 'asc' },
+          });
+          targetEmpId = firstEmpWithAsset?.id;
+        }
+
+        if (!targetEmpId) {
+          rows = [];
+          summary = { employeeName: 'None', assignedAssetCount: 0 };
+          break;
+        }
+
+        const emp = await prisma.employee.findUnique({
+          where: { id: targetEmpId },
+          include: { assets: { orderBy: { assetCode: 'asc' } }, user: true },
         });
 
         rows = (emp?.assets || []).map((a) => ({
@@ -2032,7 +2947,7 @@ export class ReportsService {
           name: a.name,
           category: a.category,
           serialNumber: a.serialNumber,
-          assignedDate: a.assignedDate ? a.assignedDate.toISOString().split('T')[0] : '2026-01-10',
+          assignedDate: formatDateIST(a.assignedDate),
           status: a.status,
         }));
 
@@ -2044,9 +2959,24 @@ export class ReportsService {
       }
 
       case 'assigned-asset': {
+        const dept = resolveDepartmentFilter(userRole, userDept, filters.department);
+        const where: any = { companyId, status: 'in_use' };
+        if (dept || filters.search) {
+          where.employee = {};
+          if (dept) where.employee.department = dept;
+          if (filters.search && filters.search.trim()) {
+            const q = filters.search.trim();
+            where.employee.OR = [
+              { employeeCode: { contains: q } },
+              { user: { name: { contains: q } } },
+            ];
+          }
+        }
+
         const assets = await prisma.asset.findMany({
-          where: { companyId, status: 'in_use' },
+          where,
           include: { employee: { include: { user: true } } },
+          orderBy: { assetCode: 'asc' },
         });
 
         rows = assets.map((a) => ({
@@ -2055,14 +2985,14 @@ export class ReportsService {
           category: a.category,
           serialNumber: a.serialNumber,
           employeeCode: a.employee?.employeeCode || '—',
-          employeeName: a.employee?.user?.name || 'Staff Member',
-          department: a.employee?.department || 'Operations',
-          assignedDate: a.assignedDate ? a.assignedDate.toISOString().split('T')[0] : '2026-03-01',
+          employeeName: a.employee ? (a.employee.user?.name || a.employee.employeeCode) : '—',
+          department: a.employee?.department || '—',
+          assignedDate: formatDateIST(a.assignedDate),
         }));
 
         summary = {
           totalAssigned: rows.length,
-          activeCustodians: new Set(rows.map((r) => r.employeeCode)).size,
+          activeCustodians: new Set(rows.map((r) => r.employeeCode).filter((c) => c !== '—')).size,
         };
         break;
       }
@@ -2070,6 +3000,7 @@ export class ReportsService {
       case 'returned-asset': {
         const assets = await prisma.asset.findMany({
           where: { companyId, status: { in: ['available', 'under_repair'] } },
+          orderBy: { updatedAt: 'desc' },
         });
 
         rows = assets.map((a) => ({
@@ -2078,7 +3009,7 @@ export class ReportsService {
           category: a.category,
           serialNumber: a.serialNumber,
           status: a.status,
-          returnedDate: a.updatedAt ? a.updatedAt.toISOString().split('T')[0] : '2026-09-15',
+          returnedDate: formatDateIST(a.updatedAt),
         }));
 
         summary = {
@@ -2089,22 +3020,49 @@ export class ReportsService {
       }
 
       case 'asset-history': {
-        const assets = await prisma.asset.findMany({
-          where: { companyId },
-          include: { employee: { include: { user: true } } },
-          take: 25,
+        const auditLogs = await prisma.auditLog.findMany({
+          where: {
+            companyId,
+            event: { contains: 'asset' },
+          },
+          include: { user: true },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
         });
 
-        rows = assets.map((a, idx) => ({
-          assetCode: a.assetCode,
-          name: a.name,
-          serialNumber: a.serialNumber,
-          category: a.category,
-          event: idx % 3 === 0 ? 'Assigned' : idx % 3 === 1 ? 'Scheduled Maintenance Audit' : 'Initial Stock Check',
-          assignedTo: a.employee?.user?.name || 'Central Store',
-          eventDate: a.createdAt ? a.createdAt.toISOString().split('T')[0] : '2026-01-01',
-          notes: 'Hardware health verified, asset tagged with QR barcode.',
-        }));
+        if (auditLogs.length > 0) {
+          rows = auditLogs.map((log) => {
+            const payload = (log.payload && typeof log.payload === 'object' ? log.payload : {}) as Record<string, any>;
+            return {
+              assetCode: payload.assetCode || 'AST-LOG',
+              name: payload.name || payload.assetName || log.event,
+              serialNumber: payload.serialNumber || '—',
+              category: payload.category || 'Asset Event',
+              event: log.event,
+              assignedTo: log.user?.name || 'System Administrator',
+              eventDate: formatDateIST(log.createdAt),
+              notes: payload.notes || payload.reason || (typeof log.payload === 'string' ? log.payload : 'Logged system event'),
+            };
+          });
+        } else {
+          // Represent real asset state from Asset table
+          const assets = await prisma.asset.findMany({
+            where: { companyId },
+            include: { employee: { include: { user: true } } },
+            orderBy: { updatedAt: 'desc' },
+          });
+
+          rows = assets.map((a) => ({
+            assetCode: a.assetCode,
+            name: a.name,
+            serialNumber: a.serialNumber,
+            category: a.category,
+            event: a.status === 'in_use' ? 'Assigned' : a.status === 'under_repair' ? 'Under Repair' : 'Inventory Available',
+            assignedTo: a.employee ? (a.employee.user?.name || a.employee.employeeCode) : 'In IT Store',
+            eventDate: formatDateIST(a.assignedDate || a.updatedAt),
+            notes: `Asset status: ${a.status.replace('_', ' ')}`,
+          }));
+        }
 
         summary = {
           totalAuditEvents: rows.length,
@@ -2168,7 +3126,7 @@ export class ReportsService {
 
     xlsx.utils.book_append_sheet(wb, ws, def.title.slice(0, 31));
 
-    const dateStamp = new Date().toISOString().split('T')[0];
+    const dateStamp = formatDateIST(new Date());
     const cleanTitle = def.title.toLowerCase().replace(/[^a-z0-9]+/g, '_');
 
     if (format === 'csv') {

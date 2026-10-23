@@ -712,6 +712,7 @@ exports.Prisma.EmployeeMasterScalarFieldEnum = {
   age: 'age',
   bloodGroup: 'bloodGroup',
   maritalStatus: 'maritalStatus',
+  marriageDate: 'marriageDate',
   nationality: 'nationality',
   personalMobile: 'personalMobile',
   personalEmail: 'personalEmail',

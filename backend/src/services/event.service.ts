@@ -1,4 +1,5 @@
 import { prisma } from '../config/prisma.js';
+import { getIstToday, getNextOccurrence, yearsCompleted, parseMonthDay } from '../utils/celebrationDates.js';
 
 export interface CreateEventInput {
   title: string;
@@ -206,10 +207,13 @@ export class EventService {
    * 4. Upcoming Marriage Anniversaries (Calculated from Wedding Date)
    * 5. Recent Achievements
    */
-  static async getCelebrationsSummary(companyId: string) {
-    const today = new Date();
-    const currentYear = today.getFullYear();
-    const currentMonth = today.getMonth(); // 0-indexed
+  static async getCelebrationsSummary(
+    companyId: string,
+    options?: { days?: number | string; department?: string; branch?: string }
+  ) {
+    const todayIst = getIstToday();
+    const rawDays = options?.days ? parseInt(String(options.days), 10) : 30;
+    const windowDays = [7, 30, 90].includes(rawDays) ? rawDays : 30;
 
     // Resolve valid companyId fallback (default to CMK Enterprise HQ if unset or placeholder)
     let targetCompanyId = companyId;
@@ -224,23 +228,34 @@ export class EventService {
     }
 
     // 1. Fetch upcoming company events
+    const todayUtc = new Date(Date.UTC(todayIst.year, todayIst.month - 1, todayIst.day));
     const upcomingEvents = await prisma.companyEvent.findMany({
       where: {
         companyId: targetCompanyId,
         eventDate: {
-          gte: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
+          gte: todayUtc,
         },
       },
       orderBy: { eventDate: 'asc' },
       take: 20,
     });
 
-    // 2. Fetch all active employees with their master dossiers
-    let employees = await prisma.employee.findMany({
-      where: {
-        companyId: targetCompanyId,
-        status: 'active',
-      },
+    // 2. Build where filter for active employees
+    const employeeWhere: any = {
+      companyId: targetCompanyId,
+      status: 'active',
+    };
+
+    if (options?.department && options.department !== 'all') {
+      employeeWhere.department = options.department;
+    }
+    if (options?.branch && options.branch !== 'all') {
+      employeeWhere.branch = options.branch;
+    }
+
+    // Fetch active employees with needed fields (privacy: NEVER select age or return birth/marriage years)
+    const employees = await prisma.employee.findMany({
+      where: employeeWhere,
       select: {
         id: true,
         employeeCode: true,
@@ -258,180 +273,139 @@ export class EventService {
           select: {
             dateOfBirth: true,
             maritalStatus: true,
+            marriageDate: true,
           },
         },
       },
     });
 
-    // If company had no employees, search across all active workforce as backup
-    if (employees.length === 0) {
-      employees = await prisma.employee.findMany({
-        where: { status: 'active' },
-        select: {
-          id: true,
-          employeeCode: true,
-          department: true,
-          designation: true,
-          branch: true,
-          joiningDate: true,
-          user: {
-            select: {
-              name: true,
-              avatar: true,
-            },
-          },
-          master: {
-            select: {
-              dateOfBirth: true,
-              maritalStatus: true,
-            },
-          },
-        },
-      });
-    }
-
-    // Helper: timezone-safe component parsing (YYYY-MM-DD)
-    const parseDateParts = (raw: Date | string | null | undefined): { year: number; month: number; day: number } | null => {
-      if (!raw) return null;
-      if (raw instanceof Date) {
-        if (isNaN(raw.getTime())) return null;
-        const iso = raw.toISOString().split('T')[0];
-        const [y, m, d] = iso.split('-').map(Number);
-        return { year: y, month: m - 1, day: d };
-      }
-      const str = String(raw).trim();
-      const match = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (match) {
-        return {
-          year: parseInt(match[1], 10),
-          month: parseInt(match[2], 10) - 1,
-          day: parseInt(match[3], 10),
-        };
-      }
-      const dObj = new Date(str);
-      if (isNaN(dObj.getTime())) return null;
-      return { year: dObj.getFullYear(), month: dObj.getMonth(), day: dObj.getDate() };
-    };
-
-    // Helper: calculate days until next recurring annual date
-    const getNextOccurrence = (rawDate: Date | string | null | undefined): { dateStr: string; daysLeft: number; milestoneYear?: number } | null => {
-      const parts = parseDateParts(rawDate);
-      if (!parts) return null;
-
-      const birthMonth = parts.month;
-      const birthDay = parts.day;
-
-      let nextDate = new Date(currentYear, birthMonth, birthDay);
-      const todayZero = new Date(currentYear, today.getMonth(), today.getDate());
-
-      // If earlier than today, check next year
-      if (nextDate.getTime() < todayZero.getTime()) {
-        nextDate = new Date(currentYear + 1, birthMonth, birthDay);
-      }
-
-      const diffTime = nextDate.getTime() - todayZero.getTime();
-      const daysLeft = Math.max(0, Math.round(diffTime / (1000 * 60 * 60 * 24)));
-      const milestoneYear = nextDate.getFullYear() - parts.year;
-
-      const y = nextDate.getFullYear();
-      const m = String(nextDate.getMonth() + 1).padStart(2, '0');
-      const d = String(nextDate.getDate()).padStart(2, '0');
-
-      return {
-        dateStr: `${y}-${m}-${d}`,
-        daysLeft,
-        milestoneYear: milestoneYear > 0 ? milestoneYear : undefined,
-      };
-    };
-
     const upcomingBirthdays: any[] = [];
     const upcomingWorkAnniversaries: any[] = [];
     const upcomingMarriageAnniversaries: any[] = [];
 
-    employees.forEach((emp) => {
+    for (const emp of employees) {
       const empName = emp.user?.name || 'Staff Member';
-      const avatar = emp.user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+      const avatar = emp.user?.avatar || `/api/v1/employees/${emp.id}/photo`;
       const code = emp.employeeCode || emp.id;
+      const dept = emp.department || 'General';
+      const desig = emp.designation || 'Staff';
+      const branch = emp.branch || 'Headquarters';
 
-      // 1. Birthday
-      const dob = emp.master?.dateOfBirth;
-      if (dob) {
-        const occ = getNextOccurrence(dob);
-        if (occ && occ.daysLeft <= 90) { // within 90 days
-          upcomingBirthdays.push({
-            id: `bday-${code}-${occ.dateStr}`,
-            type: 'birthday',
-            employeeId: emp.id,
-            employeeCode: emp.employeeCode,
-            name: empName,
-            avatar,
-            department: emp.department,
-            designation: emp.designation,
-            branch: emp.branch,
-            eventDate: occ.dateStr,
-            daysLeft: occ.daysLeft,
-            milestone: occ.milestoneYear ? `Turns ${occ.milestoneYear}` : 'Birthday',
-            ageTurned: occ.milestoneYear,
-            wished: false,
-          });
+      // 1. Birthday: Day and month only; NEVER expose birth year or age
+      if (emp.master?.dateOfBirth) {
+        const dobParts = parseMonthDay(emp.master.dateOfBirth);
+        if (dobParts) {
+          const occ = getNextOccurrence(dobParts.month, dobParts.day, todayIst);
+          if (occ.daysAway <= windowDays) {
+            upcomingBirthdays.push({
+              employeeId: emp.id,
+              employeeCode: code,
+              name: empName,
+              avatar,
+              department: dept,
+              designation: desig,
+              branch,
+              day: occ.celebrationDay,
+              month: occ.celebrationMonth,
+              nextDate: occ.nextDate,
+              daysAway: occ.daysAway,
+              // Backwards compatibility keys
+              id: `bday-${code}-${occ.nextDate}`,
+              type: 'birthday',
+              eventDate: occ.nextDate,
+              daysLeft: occ.daysAway,
+              milestone: 'Birthday',
+              wished: false,
+            });
+          }
         }
       }
 
-      // 2. Work / Joining Anniversary
-      const jDate = emp.joiningDate;
-      if (jDate) {
-        const occ = getNextOccurrence(jDate);
-        if (occ && occ.daysLeft <= 90) {
-          const jDateStr = jDate instanceof Date ? jDate.toISOString().split('T')[0] : String(jDate).split('T')[0];
-          upcomingWorkAnniversaries.push({
-            id: `work-${code}-${occ.dateStr}`,
-            type: 'work_anniversary',
-            employeeId: emp.id,
-            employeeCode: emp.employeeCode,
-            name: empName,
-            avatar,
-            department: emp.department,
-            designation: emp.designation,
-            branch: emp.branch,
-            eventDate: occ.dateStr,
-            daysLeft: occ.daysLeft,
-            joiningDate: jDateStr,
-            yearsCompleted: occ.milestoneYear || 1,
-            milestone: `${occ.milestoneYear || 1} Year${(occ.milestoneYear || 1) > 1 ? 's' : ''} at CMK Electro Power`,
-            wished: false,
-          });
+      // 2. Work Anniversaries: Show only employees completing 1 or more full years (exclude joining year 0)
+      if (emp.joiningDate) {
+        const jParts = parseMonthDay(emp.joiningDate);
+        if (jParts) {
+          const occ = getNextOccurrence(jParts.month, jParts.day, todayIst);
+          if (occ.daysAway <= windowDays) {
+            const years = yearsCompleted(emp.joiningDate, occ);
+            if (years >= 1) {
+              upcomingWorkAnniversaries.push({
+                employeeId: emp.id,
+                employeeCode: code,
+                name: empName,
+                avatar,
+                department: dept,
+                designation: desig,
+                branch,
+                day: occ.celebrationDay,
+                month: occ.celebrationMonth,
+                years,
+                nextDate: occ.nextDate,
+                daysAway: occ.daysAway,
+                // Backwards compatibility keys
+                id: `work-${code}-${occ.nextDate}`,
+                type: 'work_anniversary',
+                eventDate: occ.nextDate,
+                daysLeft: occ.daysAway,
+                yearsCompleted: years,
+                milestone: `${years} Year${years > 1 ? 's' : ''}`,
+                joiningDate: emp.joiningDate instanceof Date ? emp.joiningDate.toISOString().split('T')[0] : String(emp.joiningDate).split('T')[0],
+                wished: false,
+              });
+            }
+          }
         }
       }
 
-      // 3. Marriage Anniversary
-      const mDate = (emp.master as any)?.marriageAnniversaryDate;
-      if (mDate) {
-        const occ = getNextOccurrence(mDate);
-        if (occ && occ.daysLeft <= 90) {
-          upcomingMarriageAnniversaries.push({
-            id: `marr-${code}-${occ.dateStr}`,
-            type: 'marriage_anniversary',
-            employeeId: emp.id,
-            employeeCode: emp.employeeCode,
-            name: empName,
-            avatar,
-            department: emp.department,
-            designation: emp.designation,
-            branch: emp.branch,
-            eventDate: occ.dateStr,
-            daysLeft: occ.daysLeft,
-            milestone: occ.milestoneYear ? `${occ.milestoneYear}th Wedding Anniversary` : 'Marriage Anniversary',
-            yearsCompleted: occ.milestoneYear || undefined,
-            wished: false,
-          });
+      // 3. Marriage Anniversaries: Show only employees who have a marriage date; show number of years and day/month, NEVER the marriage year
+      if (emp.master?.marriageDate && emp.master.maritalStatus === 'Married') {
+        const mParts = parseMonthDay(emp.master.marriageDate);
+        if (mParts) {
+          const occ = getNextOccurrence(mParts.month, mParts.day, todayIst);
+          if (occ.daysAway <= windowDays) {
+            const years = yearsCompleted(emp.master.marriageDate, occ);
+            upcomingMarriageAnniversaries.push({
+              employeeId: emp.id,
+              employeeCode: code,
+              name: empName,
+              avatar,
+              department: dept,
+              designation: desig,
+              branch,
+              day: occ.celebrationDay,
+              month: occ.celebrationMonth,
+              years,
+              nextDate: occ.nextDate,
+              daysAway: occ.daysAway,
+              // Backwards compatibility keys
+              id: `marr-${code}-${occ.nextDate}`,
+              type: 'marriage_anniversary',
+              eventDate: occ.nextDate,
+              daysLeft: occ.daysAway,
+              yearsCompleted: years,
+              milestone: `${years} Year${years > 1 ? 's' : ''} Anniversary`,
+              wished: false,
+            });
+          }
         }
       }
-    });
+    }
 
-    // Sort by daysLeft ascending
-    upcomingBirthdays.sort((a, b) => a.daysLeft - b.daysLeft);
-    upcomingWorkAnniversaries.sort((a, b) => a.daysLeft - b.daysLeft);
-    upcomingMarriageAnniversaries.sort((a, b) => a.daysLeft - b.daysLeft);
+    // Sort by daysAway ascending
+    upcomingBirthdays.sort((a, b) => a.daysAway - b.daysAway);
+    upcomingWorkAnniversaries.sort((a, b) => a.daysAway - b.daysAway);
+    upcomingMarriageAnniversaries.sort((a, b) => a.daysAway - b.daysAway);
+
+    const todayCount =
+      upcomingBirthdays.filter((b) => b.daysAway === 0).length +
+      upcomingWorkAnniversaries.filter((w) => w.daysAway === 0).length +
+      upcomingMarriageAnniversaries.filter((m) => m.daysAway === 0).length;
+
+    const counts = {
+      birthdays: upcomingBirthdays.length,
+      workAnniversaries: upcomingWorkAnniversaries.length,
+      marriageAnniversaries: upcomingMarriageAnniversaries.length,
+    };
 
     // 4. Fetch recent achievements
     const recentAchievements = await prisma.employeeAchievement.findMany({
@@ -441,16 +415,16 @@ export class EventService {
     });
 
     return {
-      companyEvents: upcomingEvents,
+      windowDays,
+      generatedFor: todayIst.dateStr,
+      todayCount,
+      counts,
       birthdays: upcomingBirthdays,
       workAnniversaries: upcomingWorkAnniversaries,
       marriageAnniversaries: upcomingMarriageAnniversaries,
+      companyEvents: upcomingEvents,
       achievements: recentAchievements,
-      totalCelebrationsThisMonth:
-        upcomingEvents.filter((e) => new Date(e.eventDate).getMonth() === currentMonth).length +
-        upcomingBirthdays.filter((b) => b.daysLeft <= 30).length +
-        upcomingWorkAnniversaries.filter((w) => w.daysLeft <= 30).length +
-        upcomingMarriageAnniversaries.filter((m) => m.daysLeft <= 30).length,
+      totalCelebrationsThisMonth: upcomingBirthdays.length + upcomingWorkAnniversaries.length + upcomingMarriageAnniversaries.length,
     };
   }
 }

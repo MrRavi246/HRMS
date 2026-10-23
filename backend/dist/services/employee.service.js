@@ -3,6 +3,7 @@ import path from 'path';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../config/prisma.js';
 import { WorkingSiteService } from './workingSite.service.js';
+import { getExitDate } from '../utils/employmentWindow.js';
 export function isManualPhoto(avatar) {
     if (!avatar)
         return false;
@@ -56,6 +57,7 @@ export class EmployeeService {
                         confidenceThreshold: true,
                     },
                 },
+                lifecycleEvents: true,
             },
             orderBy: { createdAt: 'desc' },
         });
@@ -100,6 +102,7 @@ export class EmployeeService {
                 phone: emp.phone || emp.user.phone || '+91 98765 43210',
                 shift: emp.shift,
                 status: emp.status,
+                exitDate: getExitDate(emp)?.toISOString().split('T')[0] || null,
                 allowMobilePunch: Boolean(emp.allowMobilePunch),
                 role: emp.user.role.name,
                 salaryStructure: emp.salaryStructure,
