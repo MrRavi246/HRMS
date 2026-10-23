@@ -12,7 +12,9 @@ import {
   MapPin,
   RefreshCw,
   Search,
+  Users,
 } from 'lucide-react';
+import { TalentPoolTab } from './TalentPoolTab';
 
 export const RecruitmentView: React.FC = () => {
   const {
@@ -25,6 +27,7 @@ export const RecruitmentView: React.FC = () => {
     showToast,
   } = useHRMS();
 
+  const [mainTab, setMainTab] = useState<'pipeline' | 'talent_pool'>('pipeline');
   const [activeFilter, setActiveFilter] = useState<'all' | 'screened' | 'interview' | 'offered'>('all');
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
   const [showPostJobModal, setShowPostJobModal] = useState<boolean>(false);
@@ -236,9 +239,41 @@ export const RecruitmentView: React.FC = () => {
           </button>
         </div>
       </div>
+      {/* View Tabs */}
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={() => setMainTab('pipeline')}
+          className={`pb-3 px-3 text-xs font-semibold cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
+            mainTab === 'pipeline'
+              ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <Briefcase className="w-4 h-4" />
+          <span>Open Roles & Pipeline</span>
+        </button>
 
-      {/* KPI Stats Cards - Single responsive panel with subtle dividers matching reference */}
-      <div className="bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setMainTab('talent_pool')}
+          className={`pb-3 px-3 text-xs font-semibold cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
+            mainTab === 'talent_pool'
+              ? 'border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400'
+              : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Talent Pool & Resumes</span>
+        </button>
+      </div>
+
+      {mainTab === 'talent_pool' ? (
+        <TalentPoolTab jobOpenings={jobOpenings} showToast={showToast} />
+      ) : (
+        <>
+          {/* KPI Stats Cards - Single responsive panel with subtle dividers matching reference */}
+          <div className="bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800">
           {/* Card 1: Open roles */}
           <div className="p-5 sm:p-6">
@@ -597,6 +632,8 @@ export const RecruitmentView: React.FC = () => {
           </div>
         </div>
       </div>
+        </>
+      )}
 
       {/* Post Job Requisition Modal */}
       {showPostJobModal && (

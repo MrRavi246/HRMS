@@ -68,6 +68,12 @@ export declare class DARService {
             kycStatus: string;
             kycVerifiedAt: Date | null;
             kycVerifiedBy: string | null;
+            probationMonths: number;
+            probationStartDate: Date | null;
+            probationEndDate: Date | null;
+            confirmationStatus: string;
+            confirmedAt: Date | null;
+            sourceCandidateId: string | null;
         };
     } & {
         status: string;
@@ -79,9 +85,9 @@ export declare class DARService {
         employeeId: string;
         rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+        summary: string;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;
-        summary: string;
         challenges: string | null;
         nextDayPlan: string | null;
         submittedAt: Date;
@@ -140,6 +146,12 @@ export declare class DARService {
             kycStatus: string;
             kycVerifiedAt: Date | null;
             kycVerifiedBy: string | null;
+            probationMonths: number;
+            probationStartDate: Date | null;
+            probationEndDate: Date | null;
+            confirmationStatus: string;
+            confirmedAt: Date | null;
+            sourceCandidateId: string | null;
         };
     } & {
         status: string;
@@ -151,9 +163,9 @@ export declare class DARService {
         employeeId: string;
         rejectionReason: string | null;
         attachments: import("../../prisma/generated/client/runtime/library.js").JsonValue | null;
+        summary: string;
         tasksCompleted: import("../../prisma/generated/client/runtime/library.js").JsonValue;
         totalHoursWorked: number;
-        summary: string;
         challenges: string | null;
         nextDayPlan: string | null;
         submittedAt: Date;

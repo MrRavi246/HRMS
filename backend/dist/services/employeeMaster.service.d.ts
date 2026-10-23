@@ -34,6 +34,7 @@ export declare class EmployeeMasterService {
             updatedAt: Date;
             panNumber: string | null;
             passportNumber: string | null;
+            probationEndDate: Date | null;
             employeeId: string;
             avatar: string | null;
             location: string | null;
@@ -95,7 +96,6 @@ export declare class EmployeeMasterService {
             costCentre: string | null;
             businessUnit: string | null;
             probationPeriod: string | null;
-            probationEndDate: Date | null;
             confirmationDate: Date | null;
             employmentCategory: string | null;
             weeklyOff: string | null;
@@ -163,6 +163,12 @@ export declare class EmployeeMasterService {
         kycStatus: string;
         kycVerifiedAt: Date | null;
         kycVerifiedBy: string | null;
+        probationMonths: number;
+        probationStartDate: Date | null;
+        probationEndDate: Date | null;
+        confirmationStatus: string;
+        confirmedAt: Date | null;
+        sourceCandidateId: string | null;
     }) | null>;
     /**
      * Get employee master dossier. Auto-creates default if not yet created.
@@ -193,6 +199,7 @@ export declare class EmployeeMasterService {
             updatedAt: Date;
             panNumber: string | null;
             passportNumber: string | null;
+            probationEndDate: Date | null;
             employeeId: string;
             location: string | null;
             verificationStatus: string;
@@ -253,7 +260,6 @@ export declare class EmployeeMasterService {
             costCentre: string | null;
             businessUnit: string | null;
             probationPeriod: string | null;
-            probationEndDate: Date | null;
             confirmationDate: Date | null;
             employmentCategory: string | null;
             weeklyOff: string | null;
@@ -304,6 +310,7 @@ export declare class EmployeeMasterService {
         updatedAt: Date;
         panNumber: string | null;
         passportNumber: string | null;
+        probationEndDate: Date | null;
         employeeId: string;
         location: string | null;
         verificationStatus: string;
@@ -364,7 +371,6 @@ export declare class EmployeeMasterService {
         costCentre: string | null;
         businessUnit: string | null;
         probationPeriod: string | null;
-        probationEndDate: Date | null;
         confirmationDate: Date | null;
         employmentCategory: string | null;
         weeklyOff: string | null;
@@ -494,6 +500,7 @@ export declare class EmployeeMasterService {
         updatedAt: Date;
         panNumber: string | null;
         passportNumber: string | null;
+        probationEndDate: Date | null;
         employeeId: string;
         avatar: string | null;
         location: string | null;
@@ -555,7 +562,6 @@ export declare class EmployeeMasterService {
         costCentre: string | null;
         businessUnit: string | null;
         probationPeriod: string | null;
-        probationEndDate: Date | null;
         confirmationDate: Date | null;
         employmentCategory: string | null;
         weeklyOff: string | null;

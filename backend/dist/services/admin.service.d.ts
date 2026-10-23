@@ -87,6 +87,12 @@ export declare class AdminService {
             kycStatus: string;
             kycVerifiedAt: Date | null;
             kycVerifiedBy: string | null;
+            probationMonths: number;
+            probationStartDate: Date | null;
+            probationEndDate: Date | null;
+            confirmationStatus: string;
+            confirmedAt: Date | null;
+            sourceCandidateId: string | null;
         };
         roleName: string;
     }>;

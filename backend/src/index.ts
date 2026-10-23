@@ -121,6 +121,11 @@ app.use((req, res, next) => {
 // API Routes
 app.use('/api/v1', apiRoutes);
 
+// Block direct static access to private storage (e.g. /uploads/private/resumes)
+app.use('/uploads/private', (_req, res) => {
+  res.status(403).json({ success: false, message: 'Access denied: private files cannot be accessed directly' });
+});
+
 // Protected Uploads Serving for Proofs and Attachments (Requires Active Authenticated Session)
 const uploadsDir = path.resolve(env.STORAGE_PATH || 'uploads');
 if (!fs.existsSync(uploadsDir)) {

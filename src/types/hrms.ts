@@ -346,6 +346,19 @@ export interface JobOpening {
   applicantsCount: number;
   status: 'active' | 'draft' | 'closed';
   salaryRange: string;
+  requiredSkills?: string[];
+  preferredSkills?: string[];
+  minExperienceYears?: number;
+  maxExperienceYears?: number;
+  educationRequired?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CandidateEducation {
+  degree: string;
+  institute?: string;
+  year?: string;
 }
 
 export interface Candidate {
@@ -354,13 +367,77 @@ export interface Candidate {
   role: string;
   email: string;
   phone: string;
+  phoneNormalized?: string;
   experience: string;
-  source: 'Naukri' | 'LinkedIn' | 'Career Portal' | 'Referral' | 'WorkIndia';
+  totalExperienceYears?: number;
+  currentDesignation?: string;
+  currentLocation?: string;
+  source: string;
   matchScore: number;
   skills: string[];
-  status: 'recommended' | 'shortlisted' | 'in_interview' | 'offered' | 'rejected';
+  education?: CandidateEducation[];
+  currentCtc?: number;
+  expectedCtc?: number;
+  noticePeriodDays?: number;
+  status: 'recommended' | 'shortlisted' | 'in_interview' | 'offered' | 'rejected' | string;
+  parseStatus?: 'parsed' | 'partial' | 'failed' | 'manual';
+  parseConfidence?: number;
+  parseNotes?: string;
+  needsReview?: boolean;
+  resumeFileName?: string;
+  hasResume?: boolean;
+  isArchived?: boolean;
   aiRecommendation: string;
   avatar: string;
+  jobTitle?: string;
+  jobDepartment?: string;
+  jobOpeningId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CandidateFilters {
+  search?: string;
+  skill?: string;
+  minExp?: number | string;
+  maxExp?: number | string;
+  location?: string;
+  parseStatus?: string;
+  needsReview?: boolean | string;
+  jobOpeningId?: string;
+  status?: string;
+  includeArchived?: boolean | string;
+  page?: number | string;
+  limit?: number | string;
+}
+
+export interface CandidateListResponse {
+  candidates: Candidate[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface BulkUploadFileResult {
+  fileName: string;
+  result: 'created' | 'duplicate' | 'failed';
+  candidateId?: string;
+  duplicateOfCandidateId?: string;
+  parseStatus?: 'parsed' | 'partial' | 'failed' | 'manual';
+  confidence?: number;
+  missingFields?: string[];
+  error?: string;
+}
+
+export interface BulkUploadResponse {
+  summary: {
+    total: number;
+    created: number;
+    duplicate: number;
+    failed: number;
+  };
+  results: BulkUploadFileResult[];
 }
 
 export interface ExpenseClaim {

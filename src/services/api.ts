@@ -864,8 +864,8 @@ export const recruitmentService = {
     return response.data;
   },
 
-  async getCandidates(params?: { jobOpeningId?: string; status?: string }): Promise<ApiResponse<any[]>> {
-    const response = await api.get<ApiResponse<any[]>>('/recruitment/candidates', { params });
+  async getCandidates(params?: any): Promise<ApiResponse<any>> {
+    const response = await api.get<ApiResponse<any>>('/recruitment/candidates', { params });
     return response.data;
   },
 
@@ -874,9 +874,49 @@ export const recruitmentService = {
     return response.data;
   },
 
+  async updateCandidate(id: string, payload: any): Promise<ApiResponse<any>> {
+    const response = await api.put<ApiResponse<any>>(`/recruitment/candidates/${id}`, payload);
+    return response.data;
+  },
+
   async updateCandidateStatus(id: string, status: string): Promise<ApiResponse<any>> {
     const response = await api.patch<ApiResponse<any>>(`/recruitment/candidates/${id}/status`, { status });
     return response.data;
+  },
+
+  async archiveCandidate(id: string, isArchived: boolean = true): Promise<ApiResponse<any>> {
+    const response = await api.patch<ApiResponse<any>>(`/recruitment/candidates/${id}/archive`, { isArchived });
+    return response.data;
+  },
+
+  async bulkUploadResumes(formData: FormData, onProgress?: (percent: number) => void): Promise<ApiResponse<any>> {
+    const response = await api.post<ApiResponse<any>>('/recruitment/resumes/bulk-upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      onUploadProgress: (progressEvent) => {
+        if (progressEvent.total && onProgress) {
+          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          onProgress(percent);
+        }
+      },
+    });
+    return response.data;
+  },
+
+  async getResumeBlobUrl(candidateId: string): Promise<{ url: string; revoke: () => void }> {
+    const response = await api.get(`/recruitment/candidates/${candidateId}/resume`, {
+      responseType: 'blob',
+    });
+    const contentType = typeof response.headers['content-type'] === 'string'
+      ? response.headers['content-type']
+      : 'application/pdf';
+    const blob = new Blob([response.data], { type: contentType });
+    const url = URL.createObjectURL(blob);
+    return {
+      url,
+      revoke: () => URL.revokeObjectURL(url),
+    };
   },
 };
 

@@ -203,6 +203,12 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   kycStatus: 'kycStatus',
   kycVerifiedAt: 'kycVerifiedAt',
   kycVerifiedBy: 'kycVerifiedBy',
+  probationMonths: 'probationMonths',
+  probationStartDate: 'probationStartDate',
+  probationEndDate: 'probationEndDate',
+  confirmationStatus: 'confirmationStatus',
+  confirmedAt: 'confirmedAt',
+  sourceCandidateId: 'sourceCandidateId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -451,6 +457,11 @@ exports.Prisma.JobOpeningScalarFieldEnum = {
   applicantsCount: 'applicantsCount',
   status: 'status',
   salaryRange: 'salaryRange',
+  requiredSkills: 'requiredSkills',
+  preferredSkills: 'preferredSkills',
+  minExperienceYears: 'minExperienceYears',
+  maxExperienceYears: 'maxExperienceYears',
+  educationRequired: 'educationRequired',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -463,13 +474,126 @@ exports.Prisma.CandidateScalarFieldEnum = {
   role: 'role',
   email: 'email',
   phone: 'phone',
+  phoneNormalized: 'phoneNormalized',
   experience: 'experience',
-  source: 'source',
-  matchScore: 'matchScore',
+  totalExperienceYears: 'totalExperienceYears',
+  currentDesignation: 'currentDesignation',
+  currentLocation: 'currentLocation',
   skills: 'skills',
+  education: 'education',
+  currentCtc: 'currentCtc',
+  expectedCtc: 'expectedCtc',
+  noticePeriodDays: 'noticePeriodDays',
+  resumeFileName: 'resumeFileName',
+  resumeFileHash: 'resumeFileHash',
+  resumeText: 'resumeText',
+  parseStatus: 'parseStatus',
+  parseConfidence: 'parseConfidence',
+  parseNotes: 'parseNotes',
+  needsReview: 'needsReview',
+  source: 'source',
+  createdById: 'createdById',
+  employeeId: 'employeeId',
+  matchScore: 'matchScore',
   status: 'status',
   aiRecommendation: 'aiRecommendation',
   avatar: 'avatar',
+  isArchived: 'isArchived',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.JobApplicationScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  candidateId: 'candidateId',
+  jobOpeningId: 'jobOpeningId',
+  stage: 'stage',
+  shortlistedAt: 'shortlistedAt',
+  shortlistedById: 'shortlistedById',
+  callStatus: 'callStatus',
+  calledAt: 'calledAt',
+  calledById: 'calledById',
+  callNotes: 'callNotes',
+  rejectionReason: 'rejectionReason',
+  matchScore: 'matchScore',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CandidateActivityScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  candidateId: 'candidateId',
+  applicationId: 'applicationId',
+  type: 'type',
+  fromStage: 'fromStage',
+  toStage: 'toStage',
+  note: 'note',
+  performedById: 'performedById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.InterviewScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  applicationId: 'applicationId',
+  round: 'round',
+  roundName: 'roundName',
+  scheduledAt: 'scheduledAt',
+  durationMinutes: 'durationMinutes',
+  mode: 'mode',
+  location: 'location',
+  meetingLink: 'meetingLink',
+  status: 'status',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.InterviewPanelistScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  interviewId: 'interviewId',
+  employeeId: 'employeeId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.InterviewFeedbackScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  interviewId: 'interviewId',
+  interviewerEmployeeId: 'interviewerEmployeeId',
+  rating: 'rating',
+  recommendation: 'recommendation',
+  strengths: 'strengths',
+  concerns: 'concerns',
+  comments: 'comments',
+  submittedAt: 'submittedAt'
+};
+
+exports.Prisma.GeneratedLetterScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  letterType: 'letterType',
+  refNo: 'refNo',
+  applicationId: 'applicationId',
+  employeeId: 'employeeId',
+  payload: 'payload',
+  fileUrl: 'fileUrl',
+  fileName: 'fileName',
+  version: 'version',
+  generatedById: 'generatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LetterSequenceScalarFieldEnum = {
+  id: 'id',
+  companyId: 'companyId',
+  letterType: 'letterType',
+  lastNumber: 'lastNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1086,6 +1210,13 @@ exports.Prisma.ModelName = {
   LoanRepayment: 'LoanRepayment',
   JobOpening: 'JobOpening',
   Candidate: 'Candidate',
+  JobApplication: 'JobApplication',
+  CandidateActivity: 'CandidateActivity',
+  Interview: 'Interview',
+  InterviewPanelist: 'InterviewPanelist',
+  InterviewFeedback: 'InterviewFeedback',
+  GeneratedLetter: 'GeneratedLetter',
+  LetterSequence: 'LetterSequence',
   ExpenseClaim: 'ExpenseClaim',
   Asset: 'Asset',
   Task: 'Task',

@@ -84,6 +84,12 @@ export declare class LoanService {
             kycStatus: string;
             kycVerifiedAt: Date | null;
             kycVerifiedBy: string | null;
+            probationMonths: number;
+            probationStartDate: Date | null;
+            probationEndDate: Date | null;
+            confirmationStatus: string;
+            confirmedAt: Date | null;
+            sourceCandidateId: string | null;
         };
     } & {
         status: string;

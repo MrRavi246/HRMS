@@ -4,5 +4,9 @@ export declare class RecruitmentController {
     static createJob(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static getCandidates(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static createCandidate(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static updateCandidate(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
     static updateCandidateStatus(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static archiveCandidate(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static bulkUploadResumes(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+    static streamResume(req: Request, res: Response): Promise<Response<any, Record<string, any>> | undefined>;
 }

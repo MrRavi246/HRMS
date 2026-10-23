@@ -57,6 +57,13 @@ model Company {
   biometricAuditLogs   BiometricAuditLog[]
   attendancePermissions AttendancePermission[]
   bonusRecords         BonusRecord[]
+  jobApplications      JobApplication[]
+  candidateActivities  CandidateActivity[]
+  interviews           Interview[]
+  interviewPanelists   InterviewPanelist[]
+  interviewFeedbacks   InterviewFeedback[]
+  generatedLetters     GeneratedLetter[]
+  letterSequences      LetterSequence[]
 
   @@map("companies")
 }
@@ -155,6 +162,12 @@ model Employee {
   kycStatus           String         @default("pending") @db.VarChar(30) // pending, verified, rejected
   kycVerifiedAt       DateTime?
   kycVerifiedBy       String?        @db.VarChar(100)
+  probationMonths     Int            @default(0)
+  probationStartDate  DateTime?      @db.Date
+  probationEndDate    DateTime?      @db.Date
+  confirmationStatus  String         @default("confirmed") @db.VarChar(20) // probation, confirmed
+  confirmedAt         DateTime?      @db.Date
+  sourceCandidateId   String?
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
@@ -189,6 +202,9 @@ model Employee {
   projectMemberships   ProjectMember[]  @relation("ProjectMemberships")
   attendancePermissions AttendancePermission[]
   bonusRecords         BonusRecord[]
+  interviewPanelists   InterviewPanelist[]
+  interviewFeedbacks   InterviewFeedback[]
+  generatedLetters     GeneratedLetter[]
 
   @@index([companyId])
   @@index([department])
@@ -213,6 +229,11 @@ model Attendance {
   geofenceValid         Boolean   @default(true)
   regularizationStatus  String    @default("none") @db.VarChar(50) // none, pending, approved, rejected
   regularizationReason  String?   @db.Text
+  // Missed punch-out tracking: set by midnight cron when employee punched in but never punched out.
+  // Cleared by HR via modifyAttendance or updateRegularizationStatus when a valid punchOut is provided.
+  missedPunchOut        Boolean   @default(false)
+  missedPunchOutAt      DateTime? // UTC timestamp when the flag was set
+  approvedById          String?   @db.VarChar(100) // HR who resolved the missed punch-out
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
 
@@ -224,6 +245,7 @@ model Attendance {
   @@index([date])
   @@index([status])
   @@index([companyId, date, status])
+  @@index([companyId, missedPunchOut, date])
   @@map("attendances")
 }
 
@@ -516,50 +538,237 @@ model LoanRepayment {
 }
 
 model JobOpening {
-  id              String      @id @default(uuid())
-  companyId       String
-  title           String      @db.VarChar(150)
-  department      String      @db.VarChar(100)
-  location        String      @db.VarChar(100)
-  experience      String      @db.VarChar(50)
-  vacancies       Int         @default(1)
-  applicantsCount Int         @default(0)
-  status          String      @default("active") @db.VarChar(50) // active, draft, closed
-  salaryRange     String      @db.VarChar(100)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id                 String           @id @default(uuid())
+  companyId          String
+  title              String           @db.VarChar(150)
+  department         String           @db.VarChar(100)
+  location           String           @db.VarChar(100)
+  experience         String           @db.VarChar(50)
+  vacancies          Int              @default(1)
+  applicantsCount    Int              @default(0)
+  status             String           @default("active") @db.VarChar(50) // active, draft, closed
+  salaryRange        String           @db.VarChar(100)
+  requiredSkills     Json?
+  preferredSkills    Json?
+  minExperienceYears Float?
+  maxExperienceYears Float?
+  educationRequired  String?          @db.VarChar(191)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
-  company         Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  candidates      Candidate[]
+  company            Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  candidates         Candidate[]
+  applications       JobApplication[]
 
   @@index([companyId])
   @@map("job_openings")
 }
 
 model Candidate {
-  id               String      @id @default(uuid())
-  companyId        String
-  jobOpeningId     String?
-  name             String      @db.VarChar(100)
-  role             String      @db.VarChar(100)
-  email            String      @db.VarChar(150)
-  phone            String      @db.VarChar(30)
-  experience       String      @db.VarChar(50)
-  source           String      @default("LinkedIn") @db.VarChar(50)
-  matchScore       Int         @default(85)
-  skills           Json?       // Array of skill strings
-  status           String      @default("recommended") @db.VarChar(50) // recommended, shortlisted, in_interview, offered, rejected
-  aiRecommendation String?     @db.Text
-  avatar           String?     @db.Text
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  id                   String              @id @default(uuid())
+  companyId            String
+  jobOpeningId         String?
+  name                 String              @db.VarChar(100)
+  role                 String              @db.VarChar(100)
+  email                String              @db.VarChar(150)
+  phone                String              @db.VarChar(30)
+  phoneNormalized      String?             @db.VarChar(15)
+  experience           String              @db.VarChar(50)
+  totalExperienceYears Float?
+  currentDesignation   String?             @db.VarChar(191)
+  currentLocation      String?             @db.VarChar(191)
+  skills               Json?               // Array of skill strings
+  education            Json?               // Array of {degree, institute, year}
+  currentCtc           Float?
+  expectedCtc          Float?
+  noticePeriodDays     Int?
+  resumeFileName       String?             @db.VarChar(255)
+  resumeFileHash       String?             @db.VarChar(64)
+  resumeText           String?             @db.LongText
+  parseStatus          String              @default("manual") @db.VarChar(20) // parsed | partial | failed | manual
+  parseConfidence      Float?
+  parseNotes           String?             @db.Text
+  needsReview          Boolean             @default(false)
+  source               String              @default("manual") @db.VarChar(30)
+  createdById          String?
+  employeeId           String?
+  matchScore           Int                 @default(85)
+  status               String              @default("recommended") @db.VarChar(50) // recommended, shortlisted, in_interview, offered, rejected
+  aiRecommendation     String?             @db.Text
+  avatar               String?             @db.Text
+  isArchived           Boolean             @default(false)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
 
-  company          Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  jobOpening       JobOpening? @relation(fields: [jobOpeningId], references: [id], onDelete: SetNull)
+  company              Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobOpening           JobOpening?         @relation(fields: [jobOpeningId], references: [id], onDelete: SetNull)
+  applications         JobApplication[]
+  activities           CandidateActivity[]
 
   @@index([companyId])
   @@index([status])
+  @@index([companyId, resumeFileHash])
+  @@index([companyId, phoneNormalized])
+  @@index([isArchived])
   @@map("candidates")
+}
+
+model JobApplication {
+  id              String              @id @default(uuid())
+  companyId       String
+  candidateId     String
+  jobOpeningId    String
+  stage           String              @default("new") @db.VarChar(30) // new, shortlisted, interview_scheduled, interviewed, selected, rejected, offer_sent, offer_accepted, offer_declined, hired, withdrawn
+  shortlistedAt   DateTime?
+  shortlistedById String?
+  callStatus      String              @default("pending") @db.VarChar(30) // pending | called | not_reachable | callback_requested
+  calledAt        DateTime?
+  calledById      String?
+  callNotes       String?             @db.Text
+  rejectionReason String?             @db.Text
+  matchScore      Float?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  company         Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  candidate       Candidate           @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobOpening      JobOpening          @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
+  interviews      Interview[]
+  activities      CandidateActivity[]
+  letters         GeneratedLetter[]
+
+  @@unique([candidateId, jobOpeningId])
+  @@index([companyId])
+  @@index([companyId, jobOpeningId, stage])
+  @@map("job_applications")
+}
+
+model CandidateActivity {
+  id            String          @id @default(uuid())
+  companyId     String
+  candidateId   String
+  applicationId String?
+  type          String          @db.VarChar(40)
+  fromStage     String?         @db.VarChar(30)
+  toStage       String?         @db.VarChar(30)
+  note          String?         @db.Text
+  performedById String?
+  createdAt     DateTime        @default(now())
+
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  candidate     Candidate       @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  application   JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([candidateId])
+  @@index([applicationId])
+  @@map("candidate_activities")
+}
+
+model Interview {
+  id              String              @id @default(uuid())
+  companyId       String
+  applicationId   String
+  round           Int                 @default(1)
+  roundName       String?             @db.VarChar(100)
+  scheduledAt     DateTime
+  durationMinutes Int                 @default(45)
+  mode            String              @db.VarChar(20) // in_person | phone | video
+  location        String?             @db.VarChar(255)
+  meetingLink     String?             @db.VarChar(500)
+  status          String              @default("scheduled") @db.VarChar(20) // scheduled | completed | cancelled | no_show
+  notes           String?             @db.Text
+  createdById     String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  company         Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  application     JobApplication      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  panelists       InterviewPanelist[]
+  feedback        InterviewFeedback[]
+
+  @@index([companyId])
+  @@index([applicationId])
+  @@map("interviews")
+}
+
+model InterviewPanelist {
+  id          String    @id @default(uuid())
+  companyId   String
+  interviewId String
+  employeeId  String
+  createdAt   DateTime  @default(now())
+
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, employeeId])
+  @@index([companyId])
+  @@index([employeeId])
+  @@map("interview_panelists")
+}
+
+model InterviewFeedback {
+  id                    String    @id @default(uuid())
+  companyId             String
+  interviewId           String
+  interviewerEmployeeId String
+  rating                Int
+  recommendation        String    @db.VarChar(20) // select | reject | hold
+  strengths             String?   @db.Text
+  concerns              String?   @db.Text
+  comments              String?   @db.Text
+  submittedAt           DateTime  @default(now())
+
+  company               Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  interview             Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  interviewer           Employee  @relation(fields: [interviewerEmployeeId], references: [id], onDelete: Cascade)
+
+  @@unique([interviewId, interviewerEmployeeId])
+  @@index([companyId])
+  @@index([interviewerEmployeeId])
+  @@map("interview_feedbacks")
+}
+
+model GeneratedLetter {
+  id            String          @id @default(uuid())
+  companyId     String
+  letterType    String          @db.VarChar(20) // offer | appointment | confirmation | termination
+  refNo         String          @db.VarChar(100)
+  applicationId String?
+  employeeId    String?
+  payload       Json
+  fileUrl       String          @db.Text
+  fileName      String          @db.VarChar(255)
+  version       Int             @default(1)
+  generatedById String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  application   JobApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  employee      Employee?       @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([applicationId])
+  @@index([employeeId])
+  @@index([letterType])
+  @@map("generated_letters")
+}
+
+model LetterSequence {
+  id         String   @id @default(uuid())
+  companyId  String
+  letterType String   @db.VarChar(20)
+  lastNumber Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, letterType])
+  @@map("letter_sequences")
 }
 
 model ExpenseClaim {
@@ -927,7 +1136,7 @@ model EmployeeMaster {
   age                         Int?
   bloodGroup                  String?   @db.VarChar(10)
   maritalStatus               String?   @db.VarChar(30)
-  // marriageAnniversaryDate     DateTime? @db.Date // TODO: uncomment after running hostinger_quick_patch_v4.sql
+  marriageDate                DateTime? @db.Date
   nationality                 String?   @default("Indian") @db.VarChar(50)
   personalMobile              String?   @db.VarChar(30)
   personalEmail               String?   @db.VarChar(150)

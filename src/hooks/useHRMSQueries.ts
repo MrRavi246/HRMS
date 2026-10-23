@@ -12,6 +12,7 @@ import {
   dashboardService,
   attendancePermissionService,
   reportsService,
+  recruitmentService,
 } from '../services/api';
 
 // ==================== EMPLOYEES ====================
@@ -533,5 +534,52 @@ export const useReportDataQuery = (reportKey: string | null, filters: Record<str
     },
     enabled: !!reportKey,
     staleTime: 30 * 1000,
+  });
+};
+
+// ==================== RECRUITMENT & TALENT POOL ====================
+export const useCandidatesQuery = (filters?: Record<string, any>) => {
+  return useQuery({
+    queryKey: ['recruitment-candidates', filters],
+    queryFn: async () => {
+      const res = await recruitmentService.getCandidates(filters);
+      return res.data;
+    },
+    staleTime: 30 * 1000,
+  });
+};
+
+export const useJobOpeningsQuery = () => {
+  return useQuery({
+    queryKey: ['job-openings'],
+    queryFn: async () => {
+      const res = await recruitmentService.getJobs();
+      return res.data;
+    },
+    staleTime: 60 * 1000,
+  });
+};
+
+export const useUpdateCandidateMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: string; payload: any }) => {
+      return await recruitmentService.updateCandidate(id, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recruitment-candidates'] });
+    },
+  });
+};
+
+export const useArchiveCandidateMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, isArchived }: { id: string; isArchived?: boolean }) => {
+      return await recruitmentService.archiveCandidate(id, isArchived);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recruitment-candidates'] });
+    },
   });
 };

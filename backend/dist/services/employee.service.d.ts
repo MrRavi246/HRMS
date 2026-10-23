@@ -370,6 +370,7 @@ export declare class EmployeeService {
             updatedAt: Date;
             panNumber: string | null;
             passportNumber: string | null;
+            probationEndDate: Date | null;
             employeeId: string;
             avatar: string | null;
             location: string | null;
@@ -431,7 +432,6 @@ export declare class EmployeeService {
             costCentre: string | null;
             businessUnit: string | null;
             probationPeriod: string | null;
-            probationEndDate: Date | null;
             confirmationDate: Date | null;
             employmentCategory: string | null;
             weeklyOff: string | null;
@@ -495,6 +495,12 @@ export declare class EmployeeService {
         kycStatus: string;
         kycVerifiedAt: Date | null;
         kycVerifiedBy: string | null;
+        probationMonths: number;
+        probationStartDate: Date | null;
+        probationEndDate: Date | null;
+        confirmationStatus: string;
+        confirmedAt: Date | null;
+        sourceCandidateId: string | null;
     }>;
     static deleteEmployee(companyId: string, id: string, updaterId?: string): Promise<{
         shift: string;
@@ -529,6 +535,12 @@ export declare class EmployeeService {
         kycStatus: string;
         kycVerifiedAt: Date | null;
         kycVerifiedBy: string | null;
+        probationMonths: number;
+        probationStartDate: Date | null;
+        probationEndDate: Date | null;
+        confirmationStatus: string;
+        confirmedAt: Date | null;
+        sourceCandidateId: string | null;
     }>;
     static exitEmployee(companyId: string, id: string, data: {
         exitType: 'resignation' | 'termination';
@@ -642,6 +654,12 @@ export declare class EmployeeService {
         kycStatus: string;
         kycVerifiedAt: Date | null;
         kycVerifiedBy: string | null;
+        probationMonths: number;
+        probationStartDate: Date | null;
+        probationEndDate: Date | null;
+        confirmationStatus: string;
+        confirmedAt: Date | null;
+        sourceCandidateId: string | null;
     }>;
     static resetPassword(companyId: string, id: string, payload: {
         newPassword?: string;
