@@ -605,6 +605,7 @@ export const attendanceService = {
     status?: string;
     search?: string;
     source?: string;
+    regularizationStatus?: string;
   }): Promise<ApiResponse<any[]>> {
     const response = await api.get<ApiResponse<any[]>>('/attendance', { params: filters });
     return response.data;

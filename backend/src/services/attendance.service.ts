@@ -202,6 +202,7 @@ export class AttendanceService {
       status?: string;
       search?: string;
       source?: string;
+      regularizationStatus?: string;
     }
   ) {
     await this.ensureTodayAttendance(companyId);
@@ -240,6 +241,10 @@ export class AttendanceService {
       where.status = filters.status;
     }
 
+    if (filters?.regularizationStatus && filters.regularizationStatus !== 'all') {
+      where.regularizationStatus = filters.regularizationStatus;
+    }
+
     if (filters?.search && filters.search.trim()) {
       const q = filters.search.trim();
       where.employee = {
@@ -252,8 +257,8 @@ export class AttendanceService {
       };
     }
 
-    // Default take limit: 5000 for single employee / month / date queries, 200 for generic feed
-    const takeLimit = filters?.take || (employeeId || monthIdx !== null || filters?.startDate ? 5000 : 200);
+    // Default take limit: 5000 for single employee / month / date / regularization queries, 200 for generic feed
+    const takeLimit = filters?.take || (employeeId || monthIdx !== null || filters?.startDate || filters?.regularizationStatus ? 5000 : 200);
 
     const [records, approvedLeaves] = await Promise.all([
       prisma.attendance.findMany({
@@ -1307,6 +1312,11 @@ export class AttendanceService {
         location: 'Regularization Pending Approval',
       },
     });
+
+    try {
+      SocketService.emitToCompany(companyId, 'attendance_regularized', record);
+      SocketService.emitToCompany(companyId, 'attendance_updated', record);
+    } catch (_) {}
 
     return record;
   }

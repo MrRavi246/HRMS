@@ -30,6 +30,7 @@ export class AttendanceController {
       const search = req.query.search as string;
       const take = req.query.take ? Number(req.query.take) : undefined;
       const source = req.query.source as string;
+      const regularizationStatus = req.query.regularizationStatus as string;
 
       const records = await AttendanceService.getAttendanceLogs(companyId, employeeId, {
         startDate,
@@ -41,6 +42,7 @@ export class AttendanceController {
         search,
         take,
         source,
+        regularizationStatus,
       });
       return sendSuccess(res, records, 'Attendance records retrieved successfully');
     } catch (error: any) {
@@ -199,7 +201,17 @@ export class AttendanceController {
   static async regularize(req: Request, res: Response) {
     try {
       const companyId = req.user!.companyId;
-      const employeeId = req.user!.employee?.id;
+      let employeeId = req.user!.employee?.id;
+
+      if (!employeeId && req.user?.id) {
+        employeeId = (await resolveEmployeeId(companyId, req.user.id)) || undefined;
+      }
+
+      // If manager or admin is regularizing for an employee
+      if (req.body.employeeId && req.user!.role !== 'employee') {
+        const resolved = await resolveEmployeeId(companyId, req.body.employeeId);
+        if (resolved) employeeId = resolved;
+      }
 
       if (!employeeId) {
         return sendError(res, 'No associated employee record found for user', 400);
@@ -220,6 +232,10 @@ export class AttendanceController {
       const { status } = req.body;
 
       const updated = await AttendanceService.updateRegularizationStatus(companyId, recordId, status, actorUserId);
+      try {
+        SocketService.emitToCompany(companyId, 'attendance_regularization_updated', updated);
+        SocketService.emitToCompany(companyId, 'attendance_updated', updated);
+      } catch (_) {}
       return sendSuccess(res, updated, `Regularization marked as ${status}`);
     } catch (error: any) {
       return sendError(res, 'Failed to update regularization status', 500, error.message);

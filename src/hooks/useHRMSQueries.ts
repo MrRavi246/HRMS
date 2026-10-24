@@ -119,6 +119,7 @@ export const useAttendanceQuery = (filters?: {
   status?: string;
   search?: string;
   take?: number;
+  regularizationStatus?: string;
 }) => {
   return useQuery({
     queryKey: ['attendance', filters],
@@ -205,6 +206,20 @@ export const useRegularizeMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: attendanceService.regularize,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['today-attendance'] });
+      queryClient.invalidateQueries({ queryKey: ['missed-punch-outs'] });
+      queryClient.invalidateQueries({ queryKey: ['attendance-stats'] });
+    },
+  });
+};
+
+export const useUpdateRegularizationMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: 'approved' | 'rejected' }) =>
+      attendanceService.updateRegularization(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['attendance'] });
       queryClient.invalidateQueries({ queryKey: ['today-attendance'] });

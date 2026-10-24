@@ -26,6 +26,7 @@ import {
   useTasksQuery,
   useAttendancePermissionsQuery,
   useUpdatePermissionStatusMutation,
+  useUpdateRegularizationMutation,
   useProbationEmployeesQuery,
 } from '../../hooks/useHRMSQueries';
 import { calculateDailyWorkforceMetrics } from '../../utils/dashboardPayrollMetrics';
@@ -67,6 +68,10 @@ export const HRDashboard: React.FC = () => {
     take: 5000,
   });
   const { data: dbAttendance = [] } = useAttendanceQuery({ take: 5000 });
+  const { data: dbPendingRegularizations = [] } = useAttendanceQuery({
+    regularizationStatus: 'pending',
+  });
+  const updateRegularizationMutation = useUpdateRegularizationMutation();
   const { data: dbLeaves = [] } = useLeaveRequestsQuery();
   const { data: dbExpenses = [] } = useExpenseClaimsQuery();
   const { data: dbTasks = [] } = useTasksQuery();
@@ -121,10 +126,23 @@ export const HRDashboard: React.FC = () => {
   }, [expensesList]);
 
   const pendingRegularizations = useMemo(() => {
-    return attendanceList.filter(
+    // 1. Direct server records with regularizationStatus: pending
+    const directPending = (dbPendingRegularizations || []).filter(
       (a: any) => a.regularizationStatus === 'pending' || a.regularizationStatus === 'PENDING'
     );
-  }, [attendanceList]);
+    if (directPending.length > 0) return directPending;
+
+    // 2. Look in dbAttendance
+    const fromDb = (dbAttendance || []).filter(
+      (a: any) => a.regularizationStatus === 'pending' || a.regularizationStatus === 'PENDING'
+    );
+    if (fromDb.length > 0) return fromDb;
+
+    // 3. Fallback to attendanceList / contextAttendance
+    return (attendanceList.length > 0 ? attendanceList : contextAttendance).filter(
+      (a: any) => a.regularizationStatus === 'pending' || a.regularizationStatus === 'PENDING'
+    );
+  }, [dbPendingRegularizations, dbAttendance, attendanceList, contextAttendance]);
 
   const pendingPermissions = useMemo(() => {
     return (dbPermissions || []).filter((p: any) => p.status === 'pending');
@@ -558,12 +576,17 @@ export const HRDashboard: React.FC = () => {
                         <span className="font-semibold text-xs text-slate-900 dark:text-zinc-100">
                           {reg.employeeName || reg.employeeId}
                         </span>
+                        {reg.employeeCode && (
+                          <span className="text-[10px] text-slate-400 font-mono">
+                            ({reg.employeeCode})
+                          </span>
+                        )}
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
                           Punch Fix
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 dark:text-zinc-400">
-                        Date: {reg.date} • Check In: {reg.checkIn || '--'} | Check Out: {reg.checkOut || '--'}
+                        Date: <strong>{reg.date}</strong> • Check In: <strong>{reg.punchIn || reg.checkIn || '--'}</strong> | Check Out: <strong>{reg.punchOut || reg.checkOut || '--'}</strong>
                       </p>
                       {reg.regularizationReason && (
                         <p className="text-xs text-slate-500 dark:text-zinc-400 italic">
@@ -574,9 +597,14 @@ export const HRDashboard: React.FC = () => {
 
                     <div className="flex items-center gap-2 shrink-0">
                       <button
-                        onClick={() => {
-                          approveRegularization(reg.id);
-                          showToast('Punch regularization approved');
+                        onClick={async () => {
+                          try {
+                            await updateRegularizationMutation.mutateAsync({ id: reg.id, status: 'approved' });
+                            approveRegularization(reg.id);
+                            showToast('Punch regularization approved');
+                          } catch (err: any) {
+                            showToast(err?.message || 'Failed to approve regularization');
+                          }
                         }}
                         className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 cursor-pointer transition-all active:scale-95"
                       >
@@ -585,11 +613,16 @@ export const HRDashboard: React.FC = () => {
                       </button>
 
                       <button
-                        onClick={() => {
-                          rejectRegularization(reg.id, 'Information incomplete');
-                          showToast('Punch regularization rejected');
+                        onClick={async () => {
+                          try {
+                            await updateRegularizationMutation.mutateAsync({ id: reg.id, status: 'rejected' });
+                            rejectRegularization(reg.id, 'Information incomplete');
+                            showToast('Punch regularization rejected');
+                          } catch (err: any) {
+                            showToast(err?.message || 'Failed to reject regularization');
+                          }
                         }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-zinc-700 hover:bg-slate-300 dark:hover:bg-zinc-600 text-slate-700 dark:text-zinc-200 flex items-center gap-1 cursor-pointer transition-all"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-zinc-700 hover:bg-slate-300 dark:hover:bg-zinc-600 text-slate-700 dark:text-zinc-200 flex items-center gap-1 cursor-pointer transition-all active:scale-95"
                       >
                         <X className="w-3.5 h-3.5" />
                         <span>Reject</span>

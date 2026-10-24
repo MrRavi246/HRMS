@@ -73,6 +73,7 @@ export declare class AttendanceService {
         status?: string;
         search?: string;
         source?: string;
+        regularizationStatus?: string;
     }): Promise<{
         id: string;
         date: string;

@@ -568,7 +568,9 @@ export const AttendanceView: React.FC = () => {
             ? log.punchState === "pending_punch_out"
             : filterStatus === "missed_punch_out"
               ? Boolean(log.missedPunchOut || log.punchState === "missed_punch_out")
-              : status === filterStatus;
+              : filterStatus === "pending_regularization"
+                ? Boolean(log.regularizationStatus === "pending" || log.regularizationStatus === "PENDING")
+                : status === filterStatus;
       const matchesDept = filterDept === "all" || dept === filterDept;
       const matchesSource =
         filterSource === "all" || resolvedSource === filterSource;
@@ -1584,6 +1586,7 @@ export const AttendanceView: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl border border-slate-200/80 dark:border-[var(--color-border)] bg-slate-50 dark:bg-[var(--surface-2)] text-slate-700 dark:text-slate-200 text-xs focus:outline-none cursor-pointer"
             >
               <option value="all">All Statuses</option>
+              <option value="pending_regularization">⚡ Pending Regularization</option>
               <option value="present">Present (On Time)</option>
               <option value="late">Late Arrival</option>
               <option value="pending_punch_out">⏳ Pending Punch Out</option>
@@ -2090,6 +2093,19 @@ export const AttendanceView: React.FC = () => {
                               {(log.status || "present").toUpperCase()}
                             </Badge>
                           )}
+                          {log.regularizationStatus && log.regularizationStatus !== "none" && (
+                            <div className="mt-1">
+                              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                                log.regularizationStatus === 'pending'
+                                  ? 'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700'
+                                  : log.regularizationStatus === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-700'
+                                  : 'bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-700'
+                              }`}>
+                                {log.regularizationStatus.toUpperCase()} REG
+                              </span>
+                            </div>
+                          )}
                         </td>
 
                         {/* Punch In */}
@@ -2218,6 +2234,42 @@ export const AttendanceView: React.FC = () => {
                         {/* Action / Audit */}
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            {isHRorAdmin && (log.regularizationStatus === "pending" || log.regularizationStatus === "PENDING") && (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      await attendanceService.updateRegularization(log.id, "approved");
+                                      showToast("Punch regularization approved");
+                                      setLiveLogs(prev => prev.map(l => l.id === log.id ? { ...l, regularizationStatus: "approved" } : l));
+                                      fetchAttendanceData();
+                                    } catch (err: any) {
+                                      showToast(err?.message || "Failed to approve regularization");
+                                    }
+                                  }}
+                                  className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                                  title="Approve regularization"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  onClick={async () => {
+                                    try {
+                                      await attendanceService.updateRegularization(log.id, "rejected");
+                                      showToast("Punch regularization rejected");
+                                      setLiveLogs(prev => prev.map(l => l.id === log.id ? { ...l, regularizationStatus: "rejected" } : l));
+                                      fetchAttendanceData();
+                                    } catch (err: any) {
+                                      showToast(err?.message || "Failed to reject regularization");
+                                    }
+                                  }}
+                                  className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-zinc-700 dark:text-zinc-200 cursor-pointer"
+                                  title="Reject regularization"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            )}
                             {isHRorAdmin && (
                               <button
                                 onClick={() => {

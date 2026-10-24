@@ -2971,6 +2971,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           : rec,
       ),
     );
+    attendanceService.updateRegularization(recordId, "approved").catch((err) => {
+      console.warn("Failed to approve regularization on backend:", err);
+    });
     showToast("Attendance punch regularization approved.");
   };
 
@@ -2982,6 +2985,9 @@ export const HRMSProvider: React.FC<{ children: React.ReactNode }> = ({
           : rec,
       ),
     );
+    attendanceService.updateRegularization(recordId, "rejected").catch((err) => {
+      console.warn("Failed to reject regularization on backend:", err);
+    });
     showToast("Attendance regularization declined.");
   };
 
